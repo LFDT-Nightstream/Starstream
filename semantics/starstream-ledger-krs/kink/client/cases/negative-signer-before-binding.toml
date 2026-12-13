@@ -1,0 +1,13 @@
+[inputs]
+PGM = { Assemble = { inputs = [{ Hydrated = { reference = { Genesis = { index = 0 } }, handle = 5, snapshot = { Snapshot = { contract = { "$hex" = "5302d6d4471d446c92bf6bf3d534965868dd1e8116c3c8b3eab948f908aa9c1d" }, instance = "counter", methods = [], storage = { "$hex" = "00" }, modules = [], input = "New" } } } }, { Hydrated = { reference = { Genesis = { index = 1 } }, handle = 5, snapshot = { Snapshot = { contract = { "$hex" = "5302d6d4471d446c92bf6bf3d534965868dd1e8116c3c8b3eab948f908aa9c1d" }, instance = "counter", methods = [], storage = { "$hex" = "00" }, modules = [], input = "New" } } } }], outcome = { Returned = { outputs = [], events = [] } } } }
+REQUIRED_SIGNERS = [17, -1]
+
+[expect]
+compare = []
+halt = "stuck"
+class = "refused"
+reason = "invalid-required-signer"
+
+[provenance]
+found_by = "Client signer predicate branch audit and ledger WIT u64 signer IDs"
+reason = "The first signer is valid and the second is negative. Signer validation must refuse before the duplicate hydrated handle can bind."

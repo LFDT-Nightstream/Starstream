@@ -1,5 +1,0 @@
-package fixture:library;
-
-world library {
-    export ping: func() -> s64;
-}

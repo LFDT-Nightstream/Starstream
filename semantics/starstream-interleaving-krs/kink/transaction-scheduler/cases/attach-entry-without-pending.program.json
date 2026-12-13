@@ -1,0 +1,61 @@
+{
+  "ScheduleTransaction": {
+    "processes": [
+      {
+        "History": {
+          "events": [
+            {
+              "EnterCall": {
+                "resources": {
+                  "Args": {
+                    "kinds": 0,
+                    "handles": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  }
+                },
+                "arguments": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "method": [
+                  1467998437,
+                  419098920,
+                  2865958853,
+                  3912235463,
+                  3961730386,
+                  2861342980,
+                  1233247732,
+                  1522958137
+                ]
+              }
+            },
+            {
+              "EnterAttach": {
+                "destination": 1,
+                "interface": 0
+              }
+            },
+            {
+              "Return": {
+                "result": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "input_methods": [],
+    "input_token_owners": []
+  }
+}

@@ -1,0 +1,7 @@
+[inputs]
+PGM = { "$data-file" = "../cases/context.typed.json" }
+ACTIONS = [{ CallExport = { name = "context", arguments = [] } }, { CallExport = { name = "height_value", arguments = [0] } }]
+HOST_REPLIES = [
+  { Failed = { id = 0, reason = "height unavailable during rollback" } },
+  { Result = { id = 1, value = 33 } },
+]

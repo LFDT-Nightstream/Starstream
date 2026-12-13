@@ -1,0 +1,1 @@
+enum _ { Empty } fn f(value: _) { match (value) { _::Empty => {} } }

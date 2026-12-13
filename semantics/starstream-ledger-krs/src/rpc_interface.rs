@@ -1,12 +1,20 @@
 //! Derive the ledger's freestanding RPC methods from a validated component inventory.
 
-use k::builtin::{Bool, KSequence, List, list, string::String};
+#[cfg(ledger_mode = "rpc_interface")]
+use k::builtin::{Bool, KSequence, list};
+use k::builtin::{List, string::String};
 
+#[cfg(ledger_mode = "rpc_interface")]
 k::sorts! {
     DeriveInterface: k::KItem;
     UtxoInstance;
     ComponentMethod;
     MethodMode;
+    ParameterError;
+    DeriveStep: k::KItem;
+}
+
+k::sorts! {
     MethodParameter;
     ValueType;
     OptionalType;
@@ -14,17 +22,21 @@ k::sorts! {
     ComponentResource;
     RpcInstance;
     RpcMethod;
-    InterfaceResult;
-    ParameterError;
-    DeriveStep: k::KItem;
 }
 
+#[cfg(any(ledger_mode = "rpc_interface", ledger_mode = "publication"))]
+k::sorts! {
+    InterfaceResult;
+}
+
+#[cfg(ledger_mode = "rpc_interface")]
 #[k::constructors(sort = DeriveInterface, result = k::KResult)]
 pub enum Derive {
     #[k::syntax("deriveRpcInterfaces")]
     Interfaces(),
 }
 
+#[cfg(ledger_mode = "rpc_interface")]
 #[k::constructors(sort = UtxoInstance, result = k::KResult)]
 pub enum Exported {
     #[k::syntax("utxoInstance({name}, {methods})")]
@@ -34,6 +46,7 @@ pub enum Exported {
     },
 }
 
+#[cfg(ledger_mode = "rpc_interface")]
 #[k::constructors(sort = ComponentMethod, result = k::KResult)]
 pub enum Export {
     #[k::syntax("componentMethod({name}, {mode}, {receiver}, {parameters}, {result})")]
@@ -46,6 +59,7 @@ pub enum Export {
     },
 }
 
+#[cfg(ledger_mode = "rpc_interface")]
 #[k::constructors(sort = MethodMode, result = k::KResult)]
 pub enum Mode {
     #[k::syntax("syncMethod")]
@@ -130,6 +144,7 @@ pub enum Function {
     },
 }
 
+#[cfg(any(ledger_mode = "rpc_interface", ledger_mode = "publication"))]
 #[k::constructors(sort = InterfaceResult, result = k::KResult, internal)]
 pub enum Policy {
     #[k::syntax("#rpcInterfacePending")]
@@ -148,6 +163,7 @@ pub enum Policy {
     Asynchronous { instance: String, method: String },
 }
 
+#[cfg(ledger_mode = "rpc_interface")]
 #[k::constructors(sort = ParameterError, result = k::KResult)]
 enum Failure {
     #[k::syntax("#noRpcParameterError")]
@@ -156,6 +172,7 @@ enum Failure {
     Named { name: String },
 }
 
+#[cfg(ledger_mode = "rpc_interface")]
 #[k::constructors(sort = DeriveStep, result = k::KResult)]
 enum Step {
     #[k::syntax("#checkRpcInstances")]
@@ -264,9 +281,42 @@ k::rules! {
     } => { k: [], interfaces: [], rpc: Policy::Derived(interfaces) };
 }
 
+#[cfg(ledger_mode = "rpc_interface")]
+#[k::end(finished)]
+pub fn derived(
+    k::cells! { k: k::configuration::KCell(), rpc: k::configuration::Cell(Policy::Derived(_)), .. }: RpcInterfacePolicy,
+) {
+}
+
+#[cfg(ledger_mode = "rpc_interface")]
+#[k::end(refused)]
+pub fn rejected_parameter(
+    k::cells! { k: k::configuration::KCell(), rpc: k::configuration::Cell(Policy::UnsupportedParameter(_, _, _)), .. }: RpcInterfacePolicy,
+) -> k::Term<String> {
+    "unsupported-parameter"
+}
+
+#[cfg(ledger_mode = "rpc_interface")]
+#[k::end(refused)]
+pub fn rejected_result(
+    k::cells! { k: k::configuration::KCell(), rpc: k::configuration::Cell(Policy::UnsupportedResult(_, _)), .. }: RpcInterfacePolicy,
+) -> k::Term<String> {
+    "unsupported-result"
+}
+
+#[cfg(ledger_mode = "rpc_interface")]
+#[k::end(refused)]
+pub fn rejected_async(
+    k::cells! { k: k::configuration::KCell(), rpc: k::configuration::Cell(Policy::Asynchronous(_, _)), .. }: RpcInterfacePolicy,
+) -> k::Term<String> {
+    "asynchronous"
+}
+
+#[cfg(ledger_mode = "rpc_interface")]
 #[k::function(total)]
 fn FirstUnsupported(parameters: k::Term<List<MethodParameter>>) -> k::Term<ParameterError>;
 
+#[cfg(ledger_mode = "rpc_interface")]
 k::equations! {
     for FirstUnsupported;
 
@@ -275,6 +325,7 @@ k::equations! {
         UnsupportedOrNext(SupportedType(ty), name, remaining);
 }
 
+#[cfg(ledger_mode = "rpc_interface")]
 #[k::function(total)]
 fn UnsupportedOrNext(
     supported: k::Term<Bool>,
@@ -282,6 +333,7 @@ fn UnsupportedOrNext(
     remaining: k::Term<List<MethodParameter>>,
 ) -> k::Term<ParameterError>;
 
+#[cfg(ledger_mode = "rpc_interface")]
 k::equations! {
     for UnsupportedOrNext;
 
@@ -289,20 +341,25 @@ k::equations! {
     unsupported_parameter: (false, name, _) => Failure::Named(name);
 }
 
+#[cfg(ledger_mode = "rpc_interface")]
 #[k::function(total)]
 fn SupportedType(ty: k::Term<ValueType>) -> k::Term<Bool>;
 
+#[cfg(ledger_mode = "rpc_interface")]
 #[k::function(total)]
 fn SupportedSlot(ty: k::Term<OptionalType>) -> k::Term<Bool>;
 
+#[cfg(ledger_mode = "rpc_interface")]
 #[k::function(total)]
 fn SupportedMembers(members: k::Term<List<ValueType>>) -> k::Term<Bool>;
 
+#[cfg(ledger_mode = "rpc_interface")]
 #[k::function(total)]
 fn SupportedWidth(width: k::Term<k::builtin::Int>) -> k::Term<Bool> {
     width == 8 || width == 16 || width == 32 || width == 64
 }
 
+#[cfg(ledger_mode = "rpc_interface")]
 k::equations! {
     for SupportedType;
 
@@ -316,6 +373,7 @@ k::equations! {
     other: (Type::Other(_)) => false;
 }
 
+#[cfg(ledger_mode = "rpc_interface")]
 k::equations! {
     for SupportedSlot;
 
@@ -323,6 +381,7 @@ k::equations! {
     present: (Slot::Present(ty)) => SupportedType(ty);
 }
 
+#[cfg(ledger_mode = "rpc_interface")]
 k::equations! {
     for SupportedMembers;
 

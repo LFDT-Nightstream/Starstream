@@ -1,0 +1,3 @@
+test "resumes" {
+    resume;
+}

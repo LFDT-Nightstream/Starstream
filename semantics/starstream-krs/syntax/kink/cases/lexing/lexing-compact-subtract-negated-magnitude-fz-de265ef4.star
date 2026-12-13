@@ -1,0 +1,1 @@
+script fn hill() -> i64 { 3--1 }

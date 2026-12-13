@@ -270,6 +270,9 @@ pub enum MemArgAttrSyntax {
 #[k::constructors(sort = ParamDecl, result = k::KResult)]
 #[rustfmt::skip]
 pub enum ParamDeclSyntax {
+    /// Empty anonymous parameter list: `(param)`.
+    #[k::syntax("(param)")]
+    Empty(),
     /// Named single parameter: `(param $x i32)`.
     #[k::syntax("(param {id} {ty})")]
     Named { id: WasmId, ty: ValType },
@@ -281,6 +284,9 @@ pub enum ParamDeclSyntax {
 #[k::constructors(sort = ResultDecl, result = k::KResult)]
 #[rustfmt::skip]
 pub enum ResultDeclSyntax {
+    /// Empty result type list: `(result)`.
+    #[k::syntax("(result)")]
+    Empty(),
     /// Result type list: `(result i32)` or `(result i32 i64)`.
     #[k::syntax("(result {tys})")]
     Result { tys: ValTypes },
@@ -289,6 +295,9 @@ pub enum ResultDeclSyntax {
 #[k::constructors(sort = LocalDecl, result = k::KResult)]
 #[rustfmt::skip]
 pub enum LocalDeclSyntax {
+    /// Empty anonymous local list: `(local)`.
+    #[k::syntax("(local)")]
+    Empty(),
     /// Named single local: `(local $tmp i32)`.
     #[k::syntax("(local {id} {ty})")]
     Named { id: WasmId, ty: ValType },

@@ -1,0 +1,14 @@
+[provenance]
+found_by = "starstream-runtime/token_mint_burn/call_token_mint"
+reason = "Add the checked u64 literal from the source mint body as an extra actual argument"
+
+[inputs]
+ENTRY = "token_mint_burn.star"
+PGM = { "$data-file" = "../artifacts/guest-call-targets-extra-mint-argument-pgm.json" }
+ACTIONS = [{ CallExport = { name = "call_token_mint", arguments = [] } }]
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome", "reason", "guest_outcome"]
+cells = { outcome = "trap", reason = "", guest_outcome = { Trapped = { kind = "invalid-token-mint-arguments" } } }

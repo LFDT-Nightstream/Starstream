@@ -1,0 +1,1 @@
+{"Modules":{"entries":[{"$string":"written-empty-block.star"}],"modules":[{"Module":{"id":"written-empty-block.star","source":{"FunctionWithoutParameters":{"body":{"EmptyBlock":[]},"name":{"$token":{"sort":"Id","text":"value"}},"ty":"U8"}},"imports":{"$map":[]}}}]}}

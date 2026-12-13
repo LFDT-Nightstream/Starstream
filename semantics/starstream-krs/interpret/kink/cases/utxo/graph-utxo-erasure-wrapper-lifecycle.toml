@@ -1,0 +1,8 @@
+[provenance]
+found_by = "upcast-guest-control.star#erasure-control"
+reason = "Compare the lifecycle of the UTXO outputs through the appended unit-returning native test."
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/graph-utxo-erasure-wrapper-lifecycle-pgm.json" }
+ENTRY = "upcast-guest-control.star"
+ACTIONS = [{ RunTest = { module = "upcast-guest-control.star", index = 0 } }]

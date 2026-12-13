@@ -1,0 +1,1 @@
+fn test(flag: bool) { if (flag) {} }

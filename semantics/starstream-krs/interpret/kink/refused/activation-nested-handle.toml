@@ -1,0 +1,15 @@
+[inputs]
+ENTRY = "suspended-argument.star"
+PGM = { "$data-file" = "../cases/artifacts/members-point-search-prepared-argument-pgm.json" }
+HYDRATED = { "$data-file" = "../cases/artifacts/activation-nested-handle.json" }
+
+[[inputs.ACTIONS]]
+CallResourceMethod = { handle = 0, arguments = [], target = { Declared = { module = "suspended-argument.star", kind = "Method", name = "Holder::finish" } } }
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["outcome", "reason"]
+[expect.cells]
+outcome = "refused"
+reason = "invalid-suspension-activation"

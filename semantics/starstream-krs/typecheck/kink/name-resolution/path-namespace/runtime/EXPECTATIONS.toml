@@ -1,7 +1,0 @@
-[[pattern]]
-id = "path-aliases-select-distinct-call-targets"
-programs = ["cases/qualified-helper-calls.toml"]
-pattern = '''
-<outcome> "completed" </outcome>
-<guestOutcome> # guestReturned(i64, 1327, .Map) </guestOutcome>
-'''

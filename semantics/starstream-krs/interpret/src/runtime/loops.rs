@@ -10,7 +10,14 @@ k::rules! {
     use EvaluatedValue::Value;
     use Instruction::{RepeatWhile, While};
     use Step::{Evaluate, Execute, NextPreparedWhile, NextWhile, Resolve, Returned, Trapped};
-    use Instruction::{CheckPreparedWhile, WhilePrepared};
+    use Instruction::{CheckPreparedWhile, RestorePreparedWhile, RestoreWhile, WhilePrepared};
+
+    restore_while_frame: {
+        k: [Execute(receiver, RestoreWhile(suffix, condition, body, next), activation), ..],
+    } => { k: [Execute(receiver, suffix, activation), NextWhile(condition, body, next), ..] };
+    restore_prepared_while_frame: {
+        k: [Execute(receiver, RestorePreparedWhile(suffix, test, slot, body, next), activation), ..],
+    } => { k: [Execute(receiver, suffix, activation), NextPreparedWhile(test, slot, body, next), ..] };
 
     evaluate_prepared_test: {
         k: [Execute(receiver, WhilePrepared(test, slot, body, next), activation), ..],
@@ -34,8 +41,6 @@ k::rules! {
     unwind_prepared_while: {
         k: [Trapped(), NextPreparedWhile(_, _, _, _), ..],
     } => { k: [Trapped(), ..] };
-
-
     evaluate_while_test: {
         k: [Execute(receiver, While(condition, body, next), activation), ..],
     } => { k: [Resolve(receiver, condition, SelectWhile(condition, body, next), activation), ..] };

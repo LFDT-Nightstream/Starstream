@@ -1,0 +1,1 @@
+{"More":{"head":{"ScriptWithoutParameters":{"body":39,"name":{"$token":{"sort":"Id","text":"seed"}},"ty":"I64"}},"rest":{"FunctionWithoutParameters":{"body":{"CallNoArguments":{"name":{"$token":{"sort":"Id","text":"seed"}}}},"name":{"$token":{"sort":"Id","text":"f"}},"ty":"I64"}}}}

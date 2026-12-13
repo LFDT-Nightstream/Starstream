@@ -1,0 +1,2 @@
+test "Named empty" {}
+test {}

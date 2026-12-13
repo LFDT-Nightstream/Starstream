@@ -1,7 +1,0 @@
-{
-  "cells": {
-    "outcome": "trap",
-    "error": "wasm `unreachable` instruction executed"
-  },
-  "end": "final"
-}

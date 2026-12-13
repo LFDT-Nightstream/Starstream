@@ -1,0 +1,6 @@
+provenance = { found_by = "Source checker derives immutable capture slots" }
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/source-handler-capture-handler-outer-read-pgm.json" }
+ENTRY = "handler-outer-read.star"
+ACTIONS = [{ RunTest = { module = "handler-outer-read.star", index = 0 } }]

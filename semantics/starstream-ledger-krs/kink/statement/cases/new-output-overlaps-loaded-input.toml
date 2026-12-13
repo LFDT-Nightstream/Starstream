@@ -1,0 +1,13 @@
+[inputs]
+PGM = { "$data-file" = "new-output-overlaps-loaded-input.json" }
+
+[expect]
+compare = ["result"]
+halt = "stuck"
+class = "refused"
+
+[expect.cells]
+result = { Rejected = { reason = "statement-output-lineage-mismatch" } }
+
+[provenance]
+found_by = "Move the derived new output ID to the last loaded input slot"

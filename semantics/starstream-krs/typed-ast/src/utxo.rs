@@ -1,8 +1,8 @@
 //! Checked UTXO storage and entry points.
 
 use crate::call::DeclarationId;
-use crate::{CheckedResult, TypedBody, TypedParameter};
 use crate::value_type::ValueType;
+use crate::{CheckedResult, TypedBody, TypedParameter};
 use k::builtin::{List, string};
 
 k::sorts! {
@@ -20,9 +20,16 @@ pub enum StorageField {
 #[k::constructors(sort = TypedUtxoPart, result = k::KResult, internal)]
 pub enum UtxoPart {
     #[k::syntax("#typedConstructor({name}, {parameters}, {body})")]
-    Constructor { name: string::String, parameters: List<TypedParameter>, body: TypedBody },
+    Constructor {
+        name: string::String,
+        parameters: List<TypedParameter>,
+        body: TypedBody,
+    },
     #[k::syntax("#typedPrivateMethod({declaration}, {method})")]
-    PrivateMethod { declaration: DeclarationId, method: TypedResourceMethod },
+    PrivateMethod {
+        declaration: DeclarationId,
+        method: TypedResourceMethod,
+    },
     #[k::syntax("#typedPublicMethod({method})")]
     PublicMethod { method: TypedResourceMethod },
     #[k::syntax("#typedAbiImplementation({abi}, {methods}, {method_order})")]

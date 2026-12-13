@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "pop-without-scope.program.json" }
+
+[provenance]
+found_by = "coordinator-guard-control"
+reason = "Separately captured scheduler control"

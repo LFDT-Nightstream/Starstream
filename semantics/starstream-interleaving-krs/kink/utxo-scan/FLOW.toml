@@ -1,0 +1,25 @@
+[spec]
+krs = { package = "starstream-interleaving-krs", definition = "utxo-scan" }
+
+[[program]]
+cases = "cases/*.toml"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "utxo-scan-result"
+kind = "end"
+compare = ["result"]
+
+[[waiver]]
+check = "obligation"
+item = "syntax:crate::Phase::Loading"
+cites = "cases/controls.toml#loading-phase"
+reason = "The ready equation selects Running. The Loading case exercises the not_ready fallback and asserts Disabled."
+
+[[waiver]]
+check = "obligation"
+item = "syntax:crate::Phase::Finished"
+cites = "cases/controls.toml#finished-phase"
+reason = "The ready equation selects Running. The Finished case exercises the not_ready fallback and asserts Disabled."

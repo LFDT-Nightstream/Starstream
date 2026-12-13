@@ -1,0 +1,54 @@
+[[pattern]]
+id = "uppercase-primary"
+programs = [ "exec/uppercase-primary.wast" ]
+pattern = "<status> # done </status>"
+
+[[pattern]]
+id = "uppercase-interface"
+programs = [ "exec/uppercase-interface.wast" ]
+pattern = "<status> # done </status>"
+
+[[pattern]]
+id = "malformed-version"
+programs = [ "refused/malformed-version.wast" ]
+pattern = "<status> # trapped(_:String) </status>"
+
+[[pattern]]
+id = "truncated-version"
+programs = [ "refused/truncated-version.wast" ]
+pattern = "<status> # trapped(_:String) </status>"
+
+[[pattern]]
+id = "nested-uninstantiated"
+programs = [ "refused/nested-uninstantiated.wast" ]
+pattern = "<status> # trapped(_:String) </status>"
+
+[[pattern]]
+id = "valid-prerelease"
+programs = [ "exec/valid-prerelease.wast" ]
+pattern = "<status> # done </status>"
+
+[[pattern]]
+id = "version-maximum"
+programs = ["exec/version-maximum.wast"]
+pattern = "<status> # done </status>"
+
+[[pattern]]
+id = "version-major"
+programs = ["refused/version-major.wast"]
+pattern = "<status> # trapped(_:String) </status>"
+
+[[pattern]]
+id = "version-minor"
+programs = ["refused/version-minor.wast"]
+pattern = "<status> # trapped(_:String) </status>"
+
+[[pattern]]
+id = "version-patch"
+programs = ["refused/version-patch.wast"]
+pattern = "<status> # trapped(_:String) </status>"
+
+[[pattern]]
+id = "version-identifier"
+programs = ["exec/version-identifier.wast"]
+pattern = "<status> # done </status>"

@@ -1,0 +1,1 @@
+struct Pair { left: i64, ready: bool } struct Short { left: i64 } fn get(data: Short) -> i64 { let Pair { left, ready }: Short = data; left }

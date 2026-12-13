@@ -1,0 +1,7 @@
+[inputs]
+PGM = { "$data-file" = "return-root-wrong-value.step.json" }
+CHECKPOINT = { "$data-file" = "return-root-wrong-value.checkpoint.json" }
+
+[provenance]
+found_by = "Isolated typed model control"
+reason = "Apply the return-root-wrong-value variation to its frozen neighboring checkpoint."

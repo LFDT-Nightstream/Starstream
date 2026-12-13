@@ -2,34 +2,43 @@
 
 use crate::abi::{NarrowAbiScope, ProbeAbi};
 use crate::names::IdentifierText;
-use crate::pattern_coverage::{Coverage, Discriminant, Path, PatternCoverage, PatternPath, PatternRegion, Region, Subtract, Test};
-use crate::plan::{ValueBindings, ValueScope, ValueScopeFor, WithValueBindings,
-    ApplyControlResult, Binding, BindingName, BindingPlace, BodyDestination, BoundName, Child, Collect,
-    DiscardDestination, EmptyTail, InferBranchDestination, Lexical, Pending, Plan, PlanBody, PlanScopedValue,
-    PlanRadix, PlanValue, Qualified, RequirePublic, Scope, WithError,
+use crate::pattern_coverage::{
+    Coverage, Discriminant, Path, PatternCoverage, PatternPath, PatternRegion, Region, Subtract,
+    Test,
+};
+use crate::plan::{
+    ApplyControlResult, Binding, BindingName, BindingPlace, BodyDestination, BoundName, Child,
+    Collect, ConditionalContinuation, ConditionalRest, Destination, DiscardDestination, EmptyTail,
+    InferBranchDestination, Lexical, Pending, Plan, PlanBody, PlanRadix, PlanScopedValue,
+    PlanValue, Qualified, RequirePublic, Scope, ValueBindings, ValueScope, ValueScopeFor,
+    WithError, WithValueBindings,
+};
+use crate::product::{
+    ApplyBindingSteps, BindProduct, BindingState, BindingStep, ExtractProductTests, PatternContext,
+    PatternMutable, PatternPublic, PatternState, PatternSteps, PlanBoundBody, PlanProductBinding,
+    PrepareProductBinding, ProductPatternContext, ProductTest, ProductTests,
 };
 use crate::product_coverage::{ProductDiscriminants, SubtractProductTests};
+use crate::record::{RecordSelection, SelectRecordField, SelectedField};
 use crate::record_coverage::SolvedCoverageSubject;
 use crate::schemes::FreeTypeRepresentatives;
-use crate::product::{
-    ApplyBindingSteps, BindProduct, BindingState, BindingStep, ExtractProductTests, PatternSteps, PatternContext, PatternMutable, PatternPublic, PatternState, ProductPatternContext,
-    PlanBoundBody, PlanProductBinding, PrepareProductBinding, ProductTest, ProductTests,
+use crate::types::{
+    ClassifyMismatch, Equate, Expected, JoinControlTypes, PreludeShape, Problem, Resolved,
+    Solution, Solved, Substitution, TypeRef, Types, Walk,
 };
-use crate::types::{ClassifyMismatch, Equate, Expected, JoinControlTypes, PreludeShape, Problem, Resolved, Solution, Solved, Substitution, TypeRef, Types, Walk};
 use crate::variants::{
-    FieldSlot, PlanNamedVariantArm, PlanTupleVariantArm, PlanUnitVariantArm, PlannedVariantBinding, SelectVariant, VariantPayloadSteps,
-    Selected, TuplePatternFields, VariantSelection,
+    FieldSlot, PlanNamedVariantArm, PlanTupleVariantArm, PlanUnitVariantArm, PlannedVariantBinding,
+    SelectVariant, Selected, TuplePatternFields, VariantPayloadSteps, VariantSelection,
 };
-use k::builtin::{Bool, Int, List, Map, Set, kequal, list, map, set, string};
+use k::builtin::{Bool, Int, List, Map, Set, kequal, list, map, set, string, token};
 use starstream_syntax::pattern::{DestructuringPattern, Structure, StructuredBindingPattern};
 use starstream_syntax::{
-    ArmSyntax, ArmsSyntax, Body, BracedBlock, BracedBlockSyntax, ConditionalExpr, ConditionalSyntax, ElseBranches, MatchArm,
-    MatchArms, Otherwise, RadixInteger, RadixTokenText, ScalarLiteral, ScalarPattern,
-    ScopedName, SourceExpr, SourceIdentifier, TuplePattern, Type, UnitExpr,
+    ArmSyntax, ArmsSyntax, Body, BracedBlock, BracedBlockSyntax, ConditionalExpr,
+    ConditionalSyntax, ElseBranches, MatchArm, MatchArms, Otherwise, RadixInteger, ScalarLiteral,
+    ScalarPattern, ScopedName, SourceExpr, SourceIdentifier, TuplePattern, Type, UnitExpr,
 };
-use starstream_typed_ast::aggregate::Payload;
 use starstream_typed_ast::structural_type::StructuralType;
-use starstream_typed_ast::value_type::{AggregateType, Representation, ValueType};
+use starstream_typed_ast::value_type::{AggregateType, Representation};
 
 #[k::function(total, internal)]
 pub fn BracedContents(body: k::Term<BracedBlock>) -> k::Term<Body>;
@@ -57,10 +66,10 @@ k::equations! {
             PlanBody(BracedContents(yes), DiscardDestination(result), Lexical::Scope(visible, set::empty()), Child(id, 2)),
             EmptyTail(result));
     abi_branch: (ConditionalSyntax::ConditionalIs(name, abi, yes, rest), result, visible, id) =>
-        ApplyControlResult(result, Pending::Branch(ProbeAbi(name, abi, visible, Child(id, 1)),
+        ApplyConditionalResult(rest, result, Pending::Branch(ProbeAbi(name, abi, visible, Child(id, 1)),
             PlanBody(BracedContents(yes), InferBranchDestination(result),
                 Lexical::Scope(NarrowAbiScope(name, abi, visible, id), set::empty()), Child(id, 2)),
-            PlanElse(rest, InferBranchDestination(result), visible, Child(id, 3))));
+            PlanElse(rest, InferBranchDestination(result), visible, Child(id, 3)), ElseContinuation(rest)));
     abi_branch_without_else: (ConditionalSyntax::ConditionalIsWithoutElse(name, abi, yes), result, visible, id) =>
         Pending::NoElse(ProbeAbi(name, abi, visible, Child(id, 1)),
             PlanBody(BracedContents(yes), DiscardDestination(result), Lexical::Scope(NarrowAbiScope(name, abi, visible, id), set::empty()), Child(id, 2)),
@@ -98,23 +107,23 @@ k::equations! {
             PlanValue(condition, Expected::Fixed(Type::Bool()), visible, Child(id, 1)),
             PlanBranchValue(BracedContents(yes), Expected::Inferred(Child(id, 2)), visible, Child(id, 2)),
             PlanElseValue(rest, Expected::Inferred(Child(id, 3)), visible, Child(id, 3)),
-            Expected::Inferred(Child(id, 2)), Expected::Inferred(Child(id, 3)), result, Problem::IfBranchMismatch());
+            Expected::Inferred(Child(id, 2)), Expected::Inferred(Child(id, 3)), result, ElseContinuation(rest));
     missing_else_value: (ConditionalSyntax::ConditionalWithoutElse(condition, yes), result, visible, id) =>
         Pending::JoinValues(
             PlanValue(condition, Expected::Fixed(Type::Bool()), visible, Child(id, 1)),
             PlanBranchValue(BracedContents(yes), Expected::Inferred(Child(id, 2)), visible, Child(id, 2)),
             Pending::Unit(Expected::Fixed(AggregateType::Unit())),
-            Expected::Inferred(Child(id, 2)), Expected::Fixed(AggregateType::Unit()), result, "value-in-if-without-else");
+            Expected::Inferred(Child(id, 2)), Expected::Fixed(AggregateType::Unit()), result, ConditionalContinuation::ImplicitElse());
     abi_branch_value: (ConditionalSyntax::ConditionalIs(name, abi, yes, rest), result, visible, id) =>
         Pending::JoinValues(ProbeAbi(name, abi, ValueBindings(visible), Child(id, 1)),
             PlanBranchValue(BracedContents(yes), Expected::Inferred(Child(id, 2)), WithValueBindings(visible, NarrowAbiScope(name, abi, ValueBindings(visible), id)), Child(id, 2)),
             PlanElseValue(rest, Expected::Inferred(Child(id, 3)), visible, Child(id, 3)),
-            Expected::Inferred(Child(id, 2)), Expected::Inferred(Child(id, 3)), result, Problem::IfBranchMismatch());
+            Expected::Inferred(Child(id, 2)), Expected::Inferred(Child(id, 3)), result, ElseContinuation(rest));
     abi_branch_value_without_else: (ConditionalSyntax::ConditionalIsWithoutElse(name, abi, yes), result, visible, id) =>
         Pending::JoinValues(ProbeAbi(name, abi, ValueBindings(visible), Child(id, 1)),
             PlanBranchValue(BracedContents(yes), Expected::Inferred(Child(id, 2)), WithValueBindings(visible, NarrowAbiScope(name, abi, ValueBindings(visible), id)), Child(id, 2)),
             Pending::Unit(Expected::Fixed(AggregateType::Unit())),
-            Expected::Inferred(Child(id, 2)), Expected::Fixed(AggregateType::Unit()), result, "value-in-if-without-else");
+            Expected::Inferred(Child(id, 2)), Expected::Fixed(AggregateType::Unit()), result, ConditionalContinuation::ImplicitElse());
 }
 
 k::equations! {
@@ -157,21 +166,66 @@ pub fn PlanConditional(
     visible: k::Term<Map<BindingName, Binding>>,
     id: k::Term<Int>,
 ) -> k::Term<Plan> {
-    ApplyControlResult(result, Pending::Branch(
-        PlanValue(
-            condition,
-            Expected::Fixed(Type::Bool()),
-            ValueScopeFor(visible, result),
-            Child(id, 1),
+    ApplyConditionalResult(
+        rest,
+        result,
+        Pending::Branch(
+            PlanValue(
+                condition,
+                Expected::Fixed(Type::Bool()),
+                ValueScopeFor(visible, result),
+                Child(id, 1),
+            ),
+            PlanBody(
+                BracedContents(yes),
+                InferBranchDestination(result),
+                Lexical::Scope(visible, set::empty()),
+                Child(id, 2),
+            ),
+            PlanElse(rest, InferBranchDestination(result), visible, Child(id, 3)),
+            ElseContinuation(rest),
         ),
-        PlanBody(
-            BracedContents(yes),
-            InferBranchDestination(result),
-            Lexical::Scope(visible, set::empty()),
-            Child(id, 2),
-        ),
-        PlanElse(rest, InferBranchDestination(result), visible, Child(id, 3)),
-    ))
+    )
+}
+
+#[k::function(total)]
+fn ElseContinuation(rest: k::Term<ElseBranches>) -> k::Term<ConditionalRest>;
+
+k::equations! {
+    for ElseContinuation;
+    braced_else_continuation: (Otherwise::Else(_)) => ConditionalContinuation::BracedElse();
+    #[k::equation(owise)]
+    source_else_if_continuation: (_) => ConditionalContinuation::ElseIf();
+}
+
+#[k::function(total)]
+fn HasFinalElse(rest: k::Term<ElseBranches>) -> k::Term<Bool>;
+
+k::equations! {
+    for HasFinalElse;
+    final_else: (Otherwise::Else(_)) => true;
+    nested_else_if: (Otherwise::ElseIf(_, _, rest)) => HasFinalElse(rest);
+    nested_abi_else_if: (Otherwise::ElseIfIs(_, _, _, rest)) => HasFinalElse(rest);
+    missing_final_else: (Otherwise::ElseIfWithoutElse(_, _)) => false;
+    missing_final_abi_else: (Otherwise::ElseIfIsWithoutElse(_, _, _)) => false;
+}
+
+#[k::function(partial)]
+fn ApplyConditionalResult(
+    rest: k::Term<ElseBranches>,
+    result: k::Term<BodyDestination>,
+    block: k::Term<Plan>,
+) -> k::Term<Plan>;
+
+k::equations! {
+    for ApplyConditionalResult;
+    // Branch collection still checks explicit returns before constraining the
+    // tail value. An incomplete chain falls through when no condition holds.
+    #[k::requires(!HasFinalElse(rest) && !kequal::eq(ty, AggregateType::Unit()))]
+    incomplete_function_tail: (rest, Destination::Returns(ty, _), block) =>
+        Pending::ControlResult(block, ty, "missing-return");
+    #[k::equation(owise)]
+    ordinary_conditional_result: (_, destination, block) => ApplyControlResult(destination, block);
 }
 
 #[k::function(partial, internal)]
@@ -217,9 +271,14 @@ k::equations! {
 
 #[k::function(partial, internal)]
 pub fn PlanLiteralLetElse(
-    pattern: k::Term<ScalarLiteral>, ty: k::Term<TypeRef>, value: k::Term<Plan>,
-    fallback: k::Term<BracedBlock>, next: k::Term<Body>, result: k::Term<BodyDestination>,
-    scope: k::Term<Scope>, id: k::Term<Int>,
+    pattern: k::Term<ScalarLiteral>,
+    ty: k::Term<TypeRef>,
+    value: k::Term<Plan>,
+    fallback: k::Term<BracedBlock>,
+    next: k::Term<Body>,
+    result: k::Term<BodyDestination>,
+    scope: k::Term<Scope>,
+    id: k::Term<Int>,
 ) -> k::Term<Plan>;
 
 k::equations! {
@@ -234,8 +293,13 @@ k::equations! {
 
 #[k::function(partial, internal)]
 pub fn PlanVariantLetElse(
-    pattern: k::Term<DestructuringPattern>, value: k::Term<SourceExpr>, fallback: k::Term<BracedBlock>,
-    next: k::Term<Body>, result: k::Term<BodyDestination>, scope: k::Term<Scope>, id: k::Term<Int>,
+    pattern: k::Term<DestructuringPattern>,
+    value: k::Term<SourceExpr>,
+    fallback: k::Term<BracedBlock>,
+    next: k::Term<Body>,
+    result: k::Term<BodyDestination>,
+    scope: k::Term<Scope>,
+    id: k::Term<Int>,
 ) -> k::Term<Plan>;
 
 k::equations! {
@@ -248,19 +312,27 @@ k::equations! {
 
 #[k::function(partial, internal)]
 pub fn PlanDestructuringLetElse(
-    pattern: k::Term<DestructuringPattern>, ty: k::Term<TypeRef>, context: k::Term<ProductPatternContext>,
-    value: k::Term<Plan>, fallback: k::Term<BracedBlock>, next: k::Term<Body>,
-    result: k::Term<BodyDestination>, scope: k::Term<Scope>, id: k::Term<Int>,
+    pattern: k::Term<DestructuringPattern>,
+    ty: k::Term<TypeRef>,
+    context: k::Term<ProductPatternContext>,
+    value: k::Term<Plan>,
+    fallback: k::Term<BracedBlock>,
+    next: k::Term<Body>,
+    result: k::Term<BodyDestination>,
+    scope: k::Term<Scope>,
+    id: k::Term<Int>,
 ) -> k::Term<Plan>;
 
 k::equations! {
     for PlanDestructuringLetElse;
     positional_variant: (pattern @ Structure::NamedTuplePattern(_, _), ty, context, value, fallback, next, result, scope, id) =>
         PlanVariantElse(ty, context, value, fallback, result, scope,
-            PlanVariantContinuation(pattern, next, ty, result, scope, VariantLetElseContext(context), Child(id, 2)), "enum-scrutinee-mismatch", id);
+            PlanVariantContinuation(pattern, next, ty, MatchSubjectLayout(value, ty), result, scope,
+                PatternContext::VariantLetElse(PatternMutable(context), PatternPublic(context)), Child(id, 2)), "enum-scrutinee-mismatch", id);
     empty_positional_variant: (pattern @ Structure::EmptyNamedTuplePattern(_), ty, context, value, fallback, next, result, scope, id) =>
         PlanVariantElse(ty, context, value, fallback, result, scope,
-            PlanVariantContinuation(pattern, next, ty, result, scope, VariantLetElseContext(context), Child(id, 2)), "enum-scrutinee-mismatch", id);
+            PlanVariantContinuation(pattern, next, ty, ty, result, scope,
+                PatternContext::VariantLetElse(PatternMutable(context), PatternPublic(context)), Child(id, 2)), "enum-scrutinee-mismatch", id);
     record_pattern: (pattern @ Structure::RecordPattern(name, _), ty, context,
             value, fallback, next, result, scope @ Lexical::Scope(visible, _), id) =>
         PlanRecordPatternLetElse(crate::record::RecordPatternType(name, visible),
@@ -269,41 +341,85 @@ k::equations! {
             value, fallback, next, result, scope @ Lexical::Scope(visible, _), id) =>
         PlanRecordPatternLetElse(crate::record::RecordPatternType(name, visible),
             name, pattern, ty, context, value, fallback, next, result, scope, id);
-    #[k::equation(owise)]
-    unsupported_let_else_pattern: (_, _, _, _, _, _, _, _, _) => Pending::Unsupported();
 }
 
 #[k::equation]
 fn unit_variant_let_else(
-    name: starstream_syntax::QualifiedName, ty: TypeRef, context: ProductPatternContext,
-    value: Plan, fallback: BracedBlock, next: Body, result: BodyDestination, visible: Map, declared: Set, id: Int,
-    k::term![PlanDestructuringLetElse(name, ty, context, value, fallback, next, result,
-        Lexical::Scope(visible, declared), id)]: k::Term<Plan>,
+    name: starstream_syntax::QualifiedName,
+    ty: TypeRef,
+    context: ProductPatternContext,
+    value: Plan,
+    fallback: BracedBlock,
+    next: Body,
+    result: BodyDestination,
+    visible: Map,
+    declared: Set,
+    id: Int,
+    k::term![PlanDestructuringLetElse(
+        name,
+        ty,
+        context,
+        value,
+        fallback,
+        next,
+        result,
+        Lexical::Scope(visible, declared),
+        id
+    )]: k::Term<Plan>,
 ) -> k::Term<Plan> {
     let scope = Lexical::Scope(visible, declared);
-    PlanVariantElse(ty, context, value, fallback, result, scope,
-        PlanBareVariantArm(SelectVariant(name, visible), next, ty, result, scope, Child(id, 2)), "enum-scrutinee-mismatch", id)
+    PlanVariantElse(
+        ty,
+        context,
+        value,
+        fallback,
+        result,
+        scope,
+        PlanUnitVariantArm(
+            SelectVariant(name, visible),
+            next,
+            ty,
+            result,
+            scope,
+            Child(id, 2),
+            PlannedArm::End(),
+        ),
+        "enum-scrutinee-mismatch",
+        id,
+    )
 }
 
 #[k::equation]
 fn tuple_let_else(
-    pattern: TuplePattern, ty: TypeRef, context: ProductPatternContext, value: Plan, fallback: BracedBlock, next: Body,
-    result: BodyDestination, scope: Scope, id: Int,
-    k::term![PlanDestructuringLetElse(pattern, ty, context, value, fallback, next, result, scope, id)]: k::Term<Plan>,
+    pattern: TuplePattern,
+    ty: TypeRef,
+    context: ProductPatternContext,
+    value: Plan,
+    fallback: BracedBlock,
+    next: Body,
+    result: BodyDestination,
+    scope: Scope,
+    id: Int,
+    k::term![PlanDestructuringLetElse(
+        pattern, ty, context, value, fallback, next, result, scope, id
+    )]: k::Term<Plan>,
 ) -> k::Term<Plan> {
-    PlanTupleLetElse(pattern, ty, context, value, fallback, next, result, scope, id)
-}
-
-#[k::function(total)]
-fn VariantLetElseContext(context: k::Term<ProductPatternContext>) -> k::Term<ProductPatternContext> {
-    PatternContext::VariantLetElse(PatternMutable(context), PatternPublic(context))
+    PlanTupleLetElse(
+        pattern, ty, context, value, fallback, next, result, scope, id,
+    )
 }
 
 #[k::function(partial)]
 fn PlanVariantElse(
-    ty: k::Term<TypeRef>, context: k::Term<ProductPatternContext>, value: k::Term<Plan>, fallback: k::Term<BracedBlock>,
-    result: k::Term<BodyDestination>, scope: k::Term<Scope>, success: k::Term<ArmPlan>,
-    subject_error: k::Term<string::String>, id: k::Term<Int>,
+    ty: k::Term<TypeRef>,
+    context: k::Term<ProductPatternContext>,
+    value: k::Term<Plan>,
+    fallback: k::Term<BracedBlock>,
+    result: k::Term<BodyDestination>,
+    scope: k::Term<Scope>,
+    success: k::Term<ArmPlan>,
+    subject_error: k::Term<string::String>,
+    id: k::Term<Int>,
 ) -> k::Term<Plan>;
 
 k::equations! {
@@ -315,9 +431,15 @@ k::equations! {
 
 #[k::function(partial, internal)]
 pub fn PlanTupleLetElse(
-    pattern: k::Term<TuplePattern>, ty: k::Term<TypeRef>, context: k::Term<ProductPatternContext>,
-    value: k::Term<Plan>, fallback: k::Term<BracedBlock>, next: k::Term<Body>,
-    result: k::Term<BodyDestination>, scope: k::Term<Scope>, id: k::Term<Int>,
+    pattern: k::Term<TuplePattern>,
+    ty: k::Term<TypeRef>,
+    context: k::Term<ProductPatternContext>,
+    value: k::Term<Plan>,
+    fallback: k::Term<BracedBlock>,
+    next: k::Term<Body>,
+    result: k::Term<BodyDestination>,
+    scope: k::Term<Scope>,
+    id: k::Term<Int>,
 ) -> k::Term<Plan>;
 
 k::equations! {
@@ -333,9 +455,14 @@ k::equations! {
 
 #[k::function(partial)]
 fn PrepareTupleElseBinding(
-    prepared: k::Term<PatternState>, pattern: k::Term<TuplePattern>, expected: k::Term<TypeRef>,
-    initializer: k::Term<Plan>, context: k::Term<ProductPatternContext>, scope: k::Term<Scope>,
-    slot: k::Term<Int>, id: k::Term<Int>,
+    prepared: k::Term<PatternState>,
+    pattern: k::Term<TuplePattern>,
+    expected: k::Term<TypeRef>,
+    initializer: k::Term<Plan>,
+    context: k::Term<ProductPatternContext>,
+    scope: k::Term<Scope>,
+    slot: k::Term<Int>,
+    id: k::Term<Int>,
 ) -> k::Term<PatternState>;
 
 k::equations! {
@@ -354,8 +481,13 @@ k::equations! {
 
 #[k::function(partial)]
 fn PrepareSolvedTupleElseBinding(
-    solved: k::Term<Solution>, pattern: k::Term<TuplePattern>, expected: k::Term<TypeRef>,
-    context: k::Term<ProductPatternContext>, scope: k::Term<Scope>, slot: k::Term<Int>, id: k::Term<Int>,
+    solved: k::Term<Solution>,
+    pattern: k::Term<TuplePattern>,
+    expected: k::Term<TypeRef>,
+    context: k::Term<ProductPatternContext>,
+    scope: k::Term<Scope>,
+    slot: k::Term<Int>,
+    id: k::Term<Int>,
 ) -> k::Term<PatternState>;
 
 k::equations! {
@@ -369,12 +501,19 @@ k::equations! {
 
 #[k::function(partial)]
 fn PlanTupleElseBody(
-    state: k::Term<PatternState>, next: k::Term<Body>, fallback: k::Term<Plan>,
-    result: k::Term<BodyDestination>, id: k::Term<Int>,
+    state: k::Term<PatternState>,
+    next: k::Term<Body>,
+    fallback: k::Term<Plan>,
+    result: k::Term<BodyDestination>,
+    id: k::Term<Int>,
 ) -> k::Term<Plan>;
 
 #[k::function(partial, internal)]
-pub fn PlanProductElseTests(tests: k::Term<ProductTests>, success: k::Term<Plan>, fallback: k::Term<Plan>) -> k::Term<Plan>;
+pub fn PlanProductElseTests(
+    tests: k::Term<ProductTests>,
+    success: k::Term<Plan>,
+    fallback: k::Term<Plan>,
+) -> k::Term<Plan>;
 
 k::equations! {
     for PlanTupleElseBody;
@@ -395,30 +534,18 @@ k::equations! {
 }
 
 #[k::function(partial)]
-fn PlanBareVariantArm(
-    variant: k::Term<VariantSelection>, next: k::Term<Body>, subject: k::Term<TypeRef>,
-    result: k::Term<BodyDestination>, scope: k::Term<Scope>, id: k::Term<Int>,
-) -> k::Term<ArmPlan>;
-
-k::equations! {
-    for PlanBareVariantArm;
-    bare_tuple_constructor: (Selected::Known(_, Payload::Tuple(_), _), _, _, _, _, _) =>
-        PlannedArm::Invalid("enum-scrutinee-mismatch");
-    bare_option_some: (Selected::OptionSome(), _, _, _, _, _) =>
-        PlannedArm::Invalid("enum-scrutinee-mismatch");
-    bare_result_constructor: (Selected::ResultCase(_), _, _, _, _, _) =>
-        PlannedArm::Invalid("enum-scrutinee-mismatch");
-    #[k::equation(owise)]
-    unit_variant_binding: (variant, next, subject, result, scope, id) =>
-        PlanUnitVariantArm(variant, next, subject, result, scope, id, PlannedArm::End());
-}
-
-#[k::function(partial)]
 fn PlanRecordPatternLetElse(
-    shape: k::Term<crate::annotations::AnnotationResolution>, name: k::Term<ScopedName>,
-    pattern: k::Term<StructuredBindingPattern>, ty: k::Term<TypeRef>, context: k::Term<ProductPatternContext>,
-    value: k::Term<Plan>, fallback: k::Term<BracedBlock>, next: k::Term<Body>, result: k::Term<BodyDestination>,
-    scope: k::Term<Scope>, id: k::Term<Int>,
+    shape: k::Term<crate::annotations::AnnotationResolution>,
+    name: k::Term<ScopedName>,
+    pattern: k::Term<StructuredBindingPattern>,
+    ty: k::Term<TypeRef>,
+    context: k::Term<ProductPatternContext>,
+    value: k::Term<Plan>,
+    fallback: k::Term<BracedBlock>,
+    next: k::Term<Body>,
+    result: k::Term<BodyDestination>,
+    scope: k::Term<Scope>,
+    id: k::Term<Int>,
 ) -> k::Term<Plan>;
 
 k::equations! {
@@ -438,18 +565,38 @@ k::equations! {
 
 #[k::function(partial, internal)]
 pub fn PlanDestructure(
-    pattern: k::Term<DestructuringPattern>, context: k::Term<ProductPatternContext>,
-    value: k::Term<SourceExpr>, next: k::Term<Body>,
-    result: k::Term<BodyDestination>, scope: k::Term<Scope>, id: k::Term<Int>,
+    pattern: k::Term<DestructuringPattern>,
+    context: k::Term<ProductPatternContext>,
+    value: k::Term<SourceExpr>,
+    next: k::Term<Body>,
+    result: k::Term<BodyDestination>,
+    scope: k::Term<Scope>,
+    id: k::Term<Int>,
 ) -> k::Term<Plan>;
 
 #[k::equation]
 fn tuple_destructure(
-    pattern: TuplePattern, context: ProductPatternContext, value: SourceExpr, next: Body,
-    result: BodyDestination, scope: Scope, id: Int,
-    k::term![PlanDestructure(pattern, context, value, next, result, scope, id)]: k::Term<Plan>,
+    pattern: TuplePattern,
+    context: ProductPatternContext,
+    value: SourceExpr,
+    next: Body,
+    result: BodyDestination,
+    scope: Scope,
+    id: Int,
+    k::term![PlanDestructure(
+        pattern, context, value, next, result, scope, id
+    )]: k::Term<Plan>,
 ) -> k::Term<Plan> {
-    PlanProductBinding(pattern, Expected::Inferred(id), context, value, next, result, scope, id)
+    PlanProductBinding(
+        pattern,
+        Expected::Inferred(id),
+        context,
+        value,
+        next,
+        result,
+        scope,
+        id,
+    )
 }
 
 k::equations! {
@@ -468,41 +615,69 @@ k::equations! {
     scoped_destructure: (pattern, context, value, next, result, scope @ Lexical::Scope(visible, _), id) =>
         Pending::VariantBinding(Expected::Inferred(id),
             RequirePublic(PatternPublic(context), PlanValue(value, Expected::Inferred(id), ValueScopeFor(visible, result), Child(id, 1))),
-            PlanVariantContinuation(pattern, next, Expected::Inferred(id), result, scope, context, Child(id, 2)), "enum-scrutinee-mismatch");
+            PlanVariantContinuation(pattern, next, Expected::Inferred(id), Expected::Inferred(id),
+                result, scope, context, Child(id, 2)), "enum-scrutinee-mismatch");
 }
 
 #[k::function(partial, internal)]
 pub fn PlanVariantContinuation(
-    pattern: k::Term<DestructuringPattern>, next: k::Term<Body>, subject: k::Term<TypeRef>,
-    result: k::Term<BodyDestination>, scope: k::Term<Scope>, context: k::Term<ProductPatternContext>, id: k::Term<Int>,
+    pattern: k::Term<DestructuringPattern>,
+    next: k::Term<Body>,
+    subject: k::Term<TypeRef>,
+    layout: k::Term<TypeRef>,
+    result: k::Term<BodyDestination>,
+    scope: k::Term<Scope>,
+    context: k::Term<ProductPatternContext>,
+    id: k::Term<Int>,
 ) -> k::Term<ArmPlan>;
 
 k::equations! {
     for PlanVariantContinuation;
-    positional_variant_continuation: (Structure::NamedTuplePattern(name, fields), next, subject, result,
+    positional_variant_continuation: (Structure::NamedTuplePattern(name, fields), next, subject, layout, result,
             scope @ Lexical::Scope(visible, _), context, id) =>
-        PlanTupleVariantArm(SelectVariant(name, visible), TuplePatternFields(fields), next, subject, subject,
+        PlanTupleVariantArm(SelectVariant(name, visible), TuplePatternFields(fields), next, subject, layout,
             result, scope, context, id, PlannedArm::End());
-    empty_variant_continuation: (Structure::EmptyNamedTuplePattern(name), next, subject, result,
+    empty_variant_continuation: (Structure::EmptyNamedTuplePattern(name), next, subject, _, result,
             scope @ Lexical::Scope(visible, _), context, id) =>
         PlanTupleVariantArm(SelectVariant(name, visible), [], next, subject, subject, result, scope, context, id, PlannedArm::End());
-    #[k::equation(owise)]
-    unsupported_structured_binding: (_, _, _, _, _, _, _) => PlannedArm::Unsupported();
 }
 
 #[k::equation]
 fn bare_variant_continuation(
-    name: starstream_syntax::QualifiedName, next: Body, subject: TypeRef,
-    result: BodyDestination, visible: Map, declared: Set, id: Int,
-    k::term![PlanVariantContinuation(name, next, subject, result,
-        Lexical::Scope(visible, declared), _, id)]: k::Term<ArmPlan>,
+    name: starstream_syntax::QualifiedName,
+    next: Body,
+    subject: TypeRef,
+    result: BodyDestination,
+    visible: Map,
+    declared: Set,
+    id: Int,
+    k::term![PlanVariantContinuation(
+        name,
+        next,
+        subject,
+        _,
+        result,
+        Lexical::Scope(visible, declared),
+        _,
+        id
+    )]: k::Term<ArmPlan>,
 ) -> k::Term<ArmPlan> {
-    PlanBareVariantArm(SelectVariant(name, visible), next, subject, result, Lexical::Scope(visible, declared), id)
+    PlanUnitVariantArm(
+        SelectVariant(name, visible),
+        next,
+        subject,
+        result,
+        Lexical::Scope(visible, declared),
+        id,
+        PlannedArm::End(),
+    )
 }
 
 #[k::function(partial, internal)]
 pub fn CollectVariantBinding(
-    arm: k::Term<ArmPlan>, irrefutable: k::Term<Bool>, subject_error: k::Term<string::String>,
+    arm: k::Term<ArmPlan>,
+    irrefutable: k::Term<Bool>,
+    subject_error: k::Term<string::String>,
     solution: k::Term<Solution>,
 ) -> k::Term<Solution>;
 
@@ -511,7 +686,10 @@ k::equations! {
     match_then_continue: (PlannedArm::Variant(subject, expected, _, _, next, _, _), false, subject_error, solution) =>
         Collect(next, ClassifyMismatch(solution, Equate(subject, expected, solution), subject_error));
     irrefutable_binding: (arm @ PlannedArm::Variant(subject, expected, _, fields, next, _, _), true, subject_error, solution) =>
-        CollectIrrefutableBinding(VariantPayloadSteps(fields, BindingStep::End()), subject, arm, next,
+        Collect(ApplyBindingSteps(VariantPayloadSteps(fields, BindingStep::End()),
+            Pending::CheckIrrefutableVariant(
+                ExtractProductTests(VariantPayloadSteps(fields, BindingStep::End()), ProductTest::End()),
+                subject, arm, next)),
             ClassifyMismatch(solution, Equate(subject, expected, solution), subject_error));
     check_subject_before_payload_error: (PlannedArm::InvalidVariantPayload(subject, expected, reason, checks, _), _, subject_error, solution) =>
         Collect(ApplyBindingSteps(checks, Pending::Error(reason)),
@@ -520,18 +698,12 @@ k::equations! {
     unsupported_let_else_variant: (PlannedArm::Unsupported(), _, _, solution) => solution;
 }
 
-#[k::function(partial)]
-fn CollectIrrefutableBinding(
-    steps: k::Term<PatternSteps>, subject: k::Term<TypeRef>, arm: k::Term<ArmPlan>, next: k::Term<Plan>,
-    solution: k::Term<Solution>,
-) -> k::Term<Solution> {
-    Collect(ApplyBindingSteps(steps, Pending::CheckIrrefutableVariant(
-        ExtractProductTests(steps, ProductTest::End()), subject, arm, next)), solution)
-}
-
 #[k::function(partial, internal)]
 pub fn RequireIrrefutableVariant(
-    tests: k::Term<ProductTests>, subject: k::Term<TypeRef>, arm: k::Term<ArmPlan>, solution: k::Term<Solution>,
+    tests: k::Term<ProductTests>,
+    subject: k::Term<TypeRef>,
+    arm: k::Term<ArmPlan>,
+    solution: k::Term<Solution>,
 ) -> k::Term<Solution>;
 
 k::equations! {
@@ -539,27 +711,13 @@ k::equations! {
     earlier_pattern_error: (_, _, _, solution @ Solved::Error(_, _)) => solution;
     #[k::requires(HasProjectedRecordArm(arm))]
     projected_record_domain: (_, subject, arm, solution @ Solved::Yes(types, _)) =>
-        CheckProjectedRecordBinding(SolvedCoverageSubject(subject, types), arm, solution);
+        CheckProjectedRecordCoverage(SolvedCoverageSubject(subject, types), arm, "refutable-let-pattern", solution);
     #[k::requires(!HasProjectedRecordArm(arm))]
     only_variant_tags: (ProductTest::End(), subject, arm, solution @ Solved::Yes(_, _)) =>
         CheckPatternCoverage(subject, arm, "refutable-let-pattern", solution);
     // A single Boolean or integer literal excludes at least one payload value.
     #[k::equation(owise)]
     refutable_payload_test: (_, _, _, solution) => WithError(solution, "refutable-let-pattern");
-}
-
-#[k::function(partial)]
-fn CheckProjectedRecordBinding(
-    subject: k::Term<TypeRef>, arm: k::Term<ArmPlan>, solution: k::Term<Solution>,
-) -> k::Term<Solution>;
-
-k::equations! {
-    for CheckProjectedRecordBinding;
-    #[k::requires(crate::record_coverage::CanCheckEnumRecordCoverage(subject, arm))]
-    check_record_binding_coverage: (subject, arm, solution) =>
-        crate::record_coverage::CheckEnumRecordBindingCoverage(subject, arm, solution);
-    #[k::equation(owise)]
-    defer_missing_binding_provenance: (_, _, solution) => solution;
 }
 
 #[k::function(partial, internal)]
@@ -577,19 +735,19 @@ pub fn CheckFallback(fallback: k::Term<Plan>, solution: k::Term<Solution>) -> k:
 }
 
 #[k::function(total, internal)]
-pub fn RequireExit(diverges: k::Term<Bool>, solution: k::Term<Solution>) -> k::Term<Solution>;
+pub fn RequireExit(diverges: k::Term<Bool>, solution: k::Term<Solution>) -> k::Term<Solution> {
+    if diverges {
+        solution
+    } else {
+        WithError(solution, "let-else-fallthrough")
+    }
+}
 
-#[k::function(partial, internal)]
+#[k::function(total, internal)]
 pub fn Diverges(plan: k::Term<Plan>) -> k::Term<Bool>;
 
-#[k::function(partial, internal)]
+#[k::function(total, internal)]
 pub fn ArmsDiverge(arms: k::Term<ArmPlan>) -> k::Term<Bool>;
-
-k::equations! {
-    for RequireExit;
-    check_exiting_fallback: (true, solution) => solution;
-    reject_fallthrough_fallback: (false, solution) => WithError(solution, "let-else-fallthrough");
-}
 
 k::equations! {
     for Diverges;
@@ -599,13 +757,14 @@ k::equations! {
     always_traps: (Trap()) => true;
     returns_before_next: (CheckRemainder(_, _)) => true;
     control_result_exit: (ControlResult(body, _, _)) => Diverges(body);
-    both_branches_exit: (Branch(_, yes, no)) => Diverges(yes) && Diverges(no);
+    both_branches_exit: (Branch(_, yes, no, _)) => Diverges(yes) && Diverges(no);
     followed_branches: (BranchThen(branch, next)) => Diverges(branch) || Diverges(next);
     after_loop: (Loop(_, _, next)) => Diverges(next);
     after_captured_assignment: (CapturedWrite(_, _, _, _, next)) => Diverges(next);
     after_try: (Try(subject, _, next)) => Diverges(subject) || Diverges(next);
     all_arms_exit: (Match(_, _, _, arms)) => ArmsDiverge(arms);
     after_pattern_check: (CheckBindingType(_, _, next)) => Diverges(next);
+    after_variant_pattern_check: (CheckVariantPatternType(_, _, _, next)) => Diverges(next);
     after_record_irrefutability: (CheckIrrefutableRecord(_, _, _, next)) => Diverges(next);
     after_pattern_literal_check: (CheckBindingLiteral(_, next)) => Diverges(next);
     after_suspension: (Yield(_, next)) => Diverges(next);
@@ -653,39 +812,28 @@ pub fn ScopedValueResult(plan: k::Term<Plan>, types: k::Term<Substitution>) -> k
 #[k::function(partial)]
 fn ScopedTailResult(tail: k::Term<Plan>, types: k::Term<Substitution>) -> k::Term<TypeRef>;
 
-#[k::function(partial)]
-fn LastMatchResult(arms: k::Term<ArmPlan>, last: k::Term<TypeRef>) -> k::Term<TypeRef>;
-
 #[k::function(total)]
-fn MatchValueResult(first: k::Term<TypeRef>, last: k::Term<TypeRef>) -> k::Term<TypeRef>;
+fn LastMatchBody(arms: k::Term<ArmPlan>, last: k::Term<Plan>) -> k::Term<Plan>;
 
 k::equations! {
     for ScopedTailResult;
-    named_match_value: (Pending::Match(_, _, _, arms), Types::Substitution(bindings, _)) =>
-        MatchValueResult(FirstArmResult(arms), Walk(LastMatchResult(arms, FirstArmResult(arms)), bindings));
+    // Collection has checked compatibility. Native match inference keeps the
+    // current arm's type, including names within structural payloads.
+    named_match_value: (Pending::Match(_, _, _, arms), types @ Types::Substitution(bindings, _)) =>
+        Walk(ScopedValueResult(LastMatchBody(arms, Pending::Unit(Expected::Fixed(AggregateType::Unit()))), types), bindings);
     #[k::equation(owise)]
     existing_scoped_tail_result: (tail, _) => TailResult(tail);
 }
 
 k::equations! {
-    for LastMatchResult;
-    last_enum_case_result: (PlannedArm::Variant(_, _, _, _, body, rest, _), _) => LastMatchResult(rest, BlockResult(body));
-    last_record_case_result: (PlannedArm::Record(_, _, _, _, body, rest), _) => LastMatchResult(rest, BlockResult(body));
-    last_product_case_result: (PlannedArm::Product(_, body, rest), _) => LastMatchResult(rest, BlockResult(body));
-    last_literal_case_result: (PlannedArm::Literal(_, body, rest), _) => LastMatchResult(rest, BlockResult(body));
-    last_default_case_result: (PlannedArm::CatchAll(body, rest), _) => LastMatchResult(rest, BlockResult(body));
+    for LastMatchBody;
+    last_enum_case_body: (PlannedArm::Variant(_, _, _, _, body, rest, _), _) => LastMatchBody(rest, body);
+    last_record_case_body: (PlannedArm::Record(_, _, _, _, body, rest), _) => LastMatchBody(rest, body);
+    last_product_case_body: (PlannedArm::Product(_, body, rest), _) => LastMatchBody(rest, body);
+    last_literal_case_body: (PlannedArm::Literal(_, body, rest), _) => LastMatchBody(rest, body);
+    last_default_case_body: (PlannedArm::CatchAll(body, rest), _) => LastMatchBody(rest, body);
     #[k::equation(owise)]
-    finished_match_value_results: (_, last) => last;
-}
-
-k::equations! {
-    for MatchValueResult;
-    // After compatibility checks, the frozen checker keeps the current row's
-    // record name while folding match results. If joins already keep the first.
-    final_named_match_record: (_, last @ Expected::NamedRecord(_, _)) => last;
-    final_structural_match_record: (_, last @ Expected::Fixed(AggregateType::Record(_))) => last;
-    #[k::equation(owise)]
-    existing_match_value_type: (first, _) => first;
+    finished_match_bodies: (_, last) => last;
 }
 
 #[k::function(total, internal)]
@@ -717,6 +865,7 @@ k::equations! {
     product_binding_tail: (ProductBinding(_, next)) => BlockTail(next);
     product_let_else_tail: (ProductLetElse(_, next, _)) => BlockTail(next);
     pattern_check_tail: (CheckBindingType(_, _, next)) => BlockTail(next);
+    variant_pattern_check_tail: (CheckVariantPatternType(_, _, _, next)) => BlockTail(next);
     record_irrefutability_tail: (CheckIrrefutableRecord(_, _, _, next)) => BlockTail(next);
     pattern_literal_check_tail: (CheckBindingLiteral(_, next)) => BlockTail(next);
     let_else_tail: (LetElse(_, _, next, _)) => BlockTail(next);
@@ -731,7 +880,7 @@ k::equations! {
     handler_value_tail: (HandlerTail(ty, _)) => Expected::Fixed(ty);
     inferred_tail: (UnusedTail(ty, _)) => ty;
     inferred_branch_tail: (InferredBranchTail(ty, _)) => ty;
-    branch_tail: (Branch(_, yes, _)) => BlockResult(yes);
+    branch_tail: (Branch(_, yes, _, _)) => BlockResult(yes);
     optional_branch_tail: (NoElse(_, _, fallback)) => BlockResult(fallback);
     match_tail: (Match(_, _, _, arms)) => FirstArmResult(arms);
     variant_let_else_tail: (VariantLetElse(_, _, success, _, _)) => FirstArmResult(success);
@@ -766,19 +915,42 @@ pub enum PlannedArm {
     #[k::syntax("#armCatchAll({body}, {rest})")]
     CatchAll { body: Plan, rest: ArmPlan },
     #[k::syntax("#armProduct({tests}, {body}, {rest})")]
-    Product { tests: ProductTests, body: Plan, rest: ArmPlan },
+    Product {
+        tests: ProductTests,
+        body: Plan,
+        rest: ArmPlan,
+    },
     #[k::syntax("#armRecord({subject}, {expected}, {written}, {tests}, {body}, {rest})")]
-    Record { subject: TypeRef, expected: TypeRef, written: string::String, tests: crate::record_coverage::RecordMatchTests, body: Plan, rest: ArmPlan },
-    #[k::syntax("#armVariant({subject}, {ty}, {index}, {bindings}, {body}, {rest}, {subject_error})")]
+    Record {
+        subject: TypeRef,
+        expected: TypeRef,
+        written: string::String,
+        tests: crate::record_coverage::RecordMatchTests,
+        body: Plan,
+        rest: ArmPlan,
+    },
+    #[k::syntax(
+        "#armVariant({subject}, {ty}, {index}, {bindings}, {body}, {rest}, {subject_error})"
+    )]
     Variant {
-        subject: TypeRef, ty: TypeRef, index: Int, bindings: List<PlannedVariantBinding>, body: Plan,
-        rest: ArmPlan, subject_error: string::String,
+        subject: TypeRef,
+        ty: TypeRef,
+        index: Int,
+        bindings: List<PlannedVariantBinding>,
+        body: Plan,
+        rest: ArmPlan,
+        subject_error: string::String,
     },
     #[k::syntax("#invalidMatchArm({reason})")]
     Invalid { reason: string::String },
-    #[k::syntax("#invalidVariantPayload({subject}, {expected}, {reason}, {checks}, {subject_error})")]
+    #[k::syntax(
+        "#invalidVariantPayload({subject}, {expected}, {reason}, {checks}, {subject_error})"
+    )]
     InvalidVariantPayload {
-        subject: TypeRef, expected: TypeRef, reason: string::String, checks: PatternSteps,
+        subject: TypeRef,
+        expected: TypeRef,
+        reason: string::String,
+        checks: PatternSteps,
         subject_error: string::String,
     },
     #[k::syntax("#unsupportedMatchArm")]
@@ -789,12 +961,27 @@ pub enum PlannedArm {
 
 #[k::function(partial, internal)]
 pub fn PlanMatchWithSubject(
-    subject: k::Term<Plan>, arms: k::Term<MatchArms>, result: k::Term<BodyDestination>,
-    visible: k::Term<Map<BindingName, Binding>>, id: k::Term<Int>,
+    subject: k::Term<Plan>,
+    arms: k::Term<MatchArms>,
+    result: k::Term<BodyDestination>,
+    visible: k::Term<Map<BindingName, Binding>>,
+    id: k::Term<Int>,
 ) -> k::Term<Plan> {
     let scrutinee = Expected::Inferred(id);
-    Pending::Match(id, scrutinee, subject, PlanArms(arms, id, scrutinee,
-        MatchSubjectLayout(subject, scrutinee), result, visible, Child(id, 2)))
+    Pending::Match(
+        id,
+        scrutinee,
+        subject,
+        PlanArms(
+            arms,
+            id,
+            scrutinee,
+            MatchSubjectLayout(subject, scrutinee),
+            result,
+            visible,
+            Child(id, 2),
+        ),
+    )
 }
 
 // The hint gives pattern planning an available layout. The normal subject
@@ -806,17 +993,76 @@ k::equations! {
     for MatchSubjectLayout;
     lexical_subject: (Pending::Reference(_, ty, _), _) => MatchPreludeLayout(ty);
     invoked_subject: (Pending::Invoke(_, _, actual, _), _) => MatchPreludeLayout(actual);
-    zero_argument_call_subject: (Pending::CallValue(_, actual, _, _), _) => MatchPreludeLayout(actual);
+    record_literal_subject: (Pending::Record(_, actual, _), _) => MatchPreludeLayout(actual);
+    projected_match_subject: (Pending::FieldRead(receiver, owner, name, _), inferred) =>
+        MatchFieldLayout(SelectRecordField(MatchSubjectLayout(receiver, owner), name), inferred);
     grouped_match_subject: (Pending::Group(subject), inferred) => MatchSubjectLayout(subject, inferred);
+    scoped_match_subject: (Pending::BlockValue(body, _), inferred) => MatchSubjectLayout(BlockTail(body), inferred);
+    scoped_match_subject_tail: (Pending::InferredBranchTail(_, value), inferred) => MatchSubjectLayout(value, inferred);
+    conditional_block_match_subject: (Pending::Branch(_, yes, no, _), inferred) =>
+        CommonMatchSubjectLayout(MatchSubjectLayout(BlockTail(yes), inferred), MatchSubjectLayout(BlockTail(no), inferred), inferred);
     conditional_match_subject: (Pending::JoinValues(_, yes, no, _, _, _, _), inferred) =>
         CommonMatchSubjectLayout(MatchSubjectLayout(yes, inferred), MatchSubjectLayout(no, inferred), inferred);
+    match_value_subject: (Pending::Match(_, _, _, arms), inferred) =>
+        MatchArmsLayout(arms, inferred);
     #[k::equation(owise)]
     inferred_match_subject: (_, inferred) => inferred;
 }
 
+#[cfg(not(typecheck_mode = "graph"))]
+k::equations! {
+    for MatchSubjectLayout;
+    zero_argument_call_subject: (Pending::CallValue(_, actual, _, _), _) => MatchPreludeLayout(actual);
+}
+
+#[k::function(total)]
+fn MatchFieldLayout(
+    field: k::Term<RecordSelection>,
+    inferred: k::Term<TypeRef>,
+) -> k::Term<TypeRef>;
+
+k::equations! {
+    for MatchFieldLayout;
+    known_match_field_layout: (SelectedField::Found(_, ty), _) => MatchPreludeLayout(ty);
+    unresolved_match_field_layout: (SelectedField::Invalid(_), inferred) => inferred;
+}
+
+#[k::function(total)]
+fn MatchArmsLayout(arms: k::Term<ArmPlan>, inferred: k::Term<TypeRef>) -> k::Term<TypeRef>;
+
+#[k::function(total)]
+fn MatchArmLayout(
+    body: k::Term<Plan>,
+    rest: k::Term<ArmPlan>,
+    inferred: k::Term<TypeRef>,
+) -> k::Term<TypeRef>;
+
+k::equations! {
+    for MatchArmsLayout;
+    literal_match_arm_layout: (PlannedArm::Literal(_, body, rest), inferred) => MatchArmLayout(body, rest, inferred);
+    default_match_arm_layout: (PlannedArm::CatchAll(body, rest), inferred) => MatchArmLayout(body, rest, inferred);
+    product_match_arm_layout: (PlannedArm::Product(_, body, rest), inferred) => MatchArmLayout(body, rest, inferred);
+    record_match_arm_layout: (PlannedArm::Record(_, _, _, _, body, rest), inferred) => MatchArmLayout(body, rest, inferred);
+    variant_match_arm_layout: (PlannedArm::Variant(_, _, _, _, body, rest, _), inferred) => MatchArmLayout(body, rest, inferred);
+    #[k::equation(owise)]
+    missing_match_arm_layout: (_, inferred) => inferred;
+}
+
+k::equations! {
+    for MatchArmLayout;
+    last_match_arm_layout: (body, PlannedArm::End(), inferred) => MatchSubjectLayout(BlockTail(body), inferred);
+    // Planning needs the shared shape. ScopedTailResult selects the arm
+    // whose record names survive after the bodies have been checked.
+    #[k::equation(owise)]
+    compare_match_arm_layout: (body, rest, inferred) =>
+        CommonMatchSubjectLayout(MatchSubjectLayout(BlockTail(body), inferred), MatchArmsLayout(rest, inferred), inferred);
+}
+
 #[k::function(total)]
 fn CommonMatchSubjectLayout(
-    yes: k::Term<TypeRef>, no: k::Term<TypeRef>, inferred: k::Term<TypeRef>,
+    yes: k::Term<TypeRef>,
+    no: k::Term<TypeRef>,
+    inferred: k::Term<TypeRef>,
 ) -> k::Term<TypeRef>;
 
 k::equations! {
@@ -834,17 +1080,28 @@ k::equations! {
 
 #[k::function(partial)]
 fn EquivalentClosedMatchLayouts(
-    yes: k::Term<TypeRef>, no: k::Term<TypeRef>, types: k::Term<Substitution>,
+    yes: k::Term<TypeRef>,
+    no: k::Term<TypeRef>,
+    types: k::Term<Substitution>,
 ) -> k::Term<Bool> {
-    set::size(FreeTypeRepresentatives(yes, types)) == 0 &&
-        set::size(FreeTypeRepresentatives(no, types)) == 0 &&
-        kequal::eq(StructuralType(Resolved(yes, types)), StructuralType(Resolved(no, types)))
+    if set::size(FreeTypeRepresentatives(yes, types)) == 0 {
+        if set::size(FreeTypeRepresentatives(no, types)) == 0 {
+            kequal::eq(
+                StructuralType(Resolved(yes, types)),
+                StructuralType(Resolved(no, types)),
+            )
+        } else {
+            false
+        }
+    } else {
+        false
+    }
 }
 
 // Callable results can carry a closed executable layout without source
 // annotation provenance. Only the two built-ins have a known structural scheme.
-#[k::function(total)]
-fn MatchPreludeLayout(reference: k::Term<TypeRef>) -> k::Term<TypeRef>;
+#[k::function(total, internal)]
+pub fn MatchPreludeLayout(reference: k::Term<TypeRef>) -> k::Term<TypeRef>;
 
 k::equations! {
     for MatchPreludeLayout;
@@ -895,9 +1152,14 @@ pub fn PlanPatternLiteral(literal: k::Term<ScalarLiteral>, ty: k::Term<TypeRef>)
 
 #[k::function(partial, internal)]
 pub fn PlanEmptyMatch(
-    subject: k::Term<SourceExpr>, visible: k::Term<ValueScope>, id: k::Term<Int>,
+    subject: k::Term<SourceExpr>,
+    visible: k::Term<ValueScope>,
+    id: k::Term<Int>,
 ) -> k::Term<Plan> {
-    EmptyMatchWithSubject(id, PlanValue(subject, Expected::Inferred(id), visible, Child(id, 1)))
+    EmptyMatchWithSubject(
+        id,
+        PlanValue(subject, Expected::Inferred(id), visible, Child(id, 1)),
+    )
 }
 
 #[k::function(partial, internal)]
@@ -952,30 +1214,71 @@ k::equations! {
 
 #[k::equation]
 fn unit_variant_arm(
-    name: starstream_syntax::QualifiedName, body: Body, ty: TypeRef,
-    result: BodyDestination, visible: Map, id: Int, rest: ArmPlan,
+    name: starstream_syntax::QualifiedName,
+    body: Body,
+    ty: TypeRef,
+    result: BodyDestination,
+    visible: Map,
+    id: Int,
+    rest: ArmPlan,
     k::term![PlanPattern(name, body, _, ty, _, result, visible, id, rest)]: k::Term<ArmPlan>,
 ) -> k::Term<ArmPlan> {
-    PlanUnitVariantArm(SelectVariant(name, visible), body, ty, result, Lexical::Scope(visible, set::empty()), id, rest)
+    PlanUnitVariantArm(
+        SelectVariant(name, visible),
+        body,
+        ty,
+        result,
+        Lexical::Scope(visible, set::empty()),
+        id,
+        rest,
+    )
 }
 
 #[k::equation]
 fn tuple_binding_arm(
-    pattern: TuplePattern, body: Body, slot: Int, ty: TypeRef, result: BodyDestination,
-    visible: Map, id: Int, rest: ArmPlan,
-    k::term![PlanPattern(pattern, body, slot, ty, _, result, visible, id, rest)]: k::Term<ArmPlan>,
+    pattern: TuplePattern,
+    body: Body,
+    slot: Int,
+    ty: TypeRef,
+    result: BodyDestination,
+    visible: Map,
+    id: Int,
+    rest: ArmPlan,
+    k::term![PlanPattern(
+        pattern,
+        body,
+        slot,
+        ty,
+        _,
+        result,
+        visible,
+        id,
+        rest
+    )]: k::Term<ArmPlan>,
 ) -> k::Term<ArmPlan> {
     TupleBindingArm(
-        BindProduct(pattern, ty, BindingPlace::Local(slot), PatternContext::Match(),
-            BindingState::Ready(Lexical::Scope(visible, set::empty()), BindingStep::End()), Child(id, 1)),
-        body, result, Child(id, 2), rest,
+        BindProduct(
+            pattern,
+            ty,
+            BindingPlace::Local(slot),
+            PatternContext::Match(),
+            BindingState::Ready(Lexical::Scope(visible, set::empty()), BindingStep::End()),
+            Child(id, 1),
+        ),
+        body,
+        result,
+        Child(id, 2),
+        rest,
     )
 }
 
 #[k::function(partial, internal)]
 pub fn TupleBindingArm(
-    binding: k::Term<PatternState>, body: k::Term<Body>, result: k::Term<BodyDestination>,
-    id: k::Term<Int>, rest: k::Term<ArmPlan>,
+    binding: k::Term<PatternState>,
+    body: k::Term<Body>,
+    result: k::Term<BodyDestination>,
+    id: k::Term<Int>,
+    rest: k::Term<ArmPlan>,
 ) -> k::Term<ArmPlan>;
 
 k::equations! {
@@ -987,7 +1290,11 @@ k::equations! {
 }
 
 #[k::function(partial, internal)]
-pub fn PlanTupleTests(tests: k::Term<ProductTests>, body: k::Term<Plan>, rest: k::Term<ArmPlan>) -> k::Term<ArmPlan>;
+pub fn PlanTupleTests(
+    tests: k::Term<ProductTests>,
+    body: k::Term<Plan>,
+    rest: k::Term<ArmPlan>,
+) -> k::Term<ArmPlan>;
 
 k::equations! {
     for PlanTupleTests;
@@ -1008,15 +1315,19 @@ k::equations! {
     empty_tuple_variant_arm: (starstream_syntax::pattern::Structure::EmptyNamedTuplePattern(name),
             body, _, ty, layout, result, visible, id, rest) =>
         PlanTupleVariantArm(SelectVariant(name, visible), [], body, ty, layout, result, Lexical::Scope(visible, set::empty()), PatternContext::Match(), id, rest);
-    #[k::equation(owise)]
-    remaining_pattern_forms: (_, _, _, _, _, _, _, _, _) => PlannedArm::Unsupported();
 }
 
 #[k::function(partial)]
 fn PlanNamedStructuredArm(
-    declared: k::Term<crate::annotations::AnnotationResolution>, name: k::Term<ScopedName>,
-    pattern: k::Term<StructuredBindingPattern>, body: k::Term<Body>, slot: k::Term<Int>, subject: k::Term<TypeRef>,
-    result: k::Term<BodyDestination>, visible: k::Term<Map<BindingName, Binding>>, id: k::Term<Int>,
+    declared: k::Term<crate::annotations::AnnotationResolution>,
+    name: k::Term<ScopedName>,
+    pattern: k::Term<StructuredBindingPattern>,
+    body: k::Term<Body>,
+    slot: k::Term<Int>,
+    subject: k::Term<TypeRef>,
+    result: k::Term<BodyDestination>,
+    visible: k::Term<Map<BindingName, Binding>>,
+    id: k::Term<Int>,
     rest: k::Term<ArmPlan>,
 ) -> k::Term<ArmPlan>;
 
@@ -1062,22 +1373,36 @@ fn bind_subject(
     visible: Map,
     id: Int,
     rest: ArmPlan,
-    k::term![PlanPattern(name, body, slot, ty, _, result, visible, id, rest)]: k::Term<ArmPlan>,
+    k::term![PlanPattern(
+        name,
+        body,
+        slot,
+        ty,
+        _,
+        result,
+        visible,
+        id,
+        rest
+    )]: k::Term<ArmPlan>,
 ) -> k::Term<ArmPlan> {
     PlannedArm::CatchAll(
-        Pending::LexicalScope(slot, ty, PlanBody(
-            body,
-            result,
-            Lexical::Scope(
-                map::update(
-                    visible,
-                    IdentifierText(name),
-                    BoundName::Bound(BindingPlace::Local(slot), ty, false),
+        Pending::LexicalScope(
+            slot,
+            ty,
+            PlanBody(
+                body,
+                result,
+                Lexical::Scope(
+                    map::update(
+                        visible,
+                        IdentifierText(name),
+                        BoundName::Bound(BindingPlace::Local(slot), ty, false),
+                    ),
+                    set::empty(),
                 ),
-                set::empty(),
+                id,
             ),
-            id,
-        )),
+        ),
         rest,
     )
 }
@@ -1125,7 +1450,7 @@ fn radix_pattern(
     ty: TypeRef,
     k::term![PlanPatternLiteral(token, ty)]: k::Term<Plan>,
 ) -> k::Term<Plan> {
-    PlanRadix(RadixTokenText(token), ty)
+    PlanRadix(token::to_string(token), ty)
 }
 
 #[k::equation]
@@ -1147,11 +1472,24 @@ fn unit_pattern(
 }
 
 #[k::function(partial, internal)]
-pub fn CollectArms(arms: k::Term<ArmPlan>, first_result: k::Term<TypeRef>, solution: k::Term<Solution>) -> k::Term<Solution>;
+pub fn CollectArms(
+    arms: k::Term<ArmPlan>,
+    first_result: k::Term<TypeRef>,
+    solution: k::Term<Solution>,
+) -> k::Term<Solution>;
 
 #[k::function(partial, internal)]
-pub fn CollectArmResult(body: k::Term<Plan>, first: k::Term<TypeRef>, solution: k::Term<Solution>) -> k::Term<Solution> {
-    JoinControlTypes(first, BlockResult(body), Problem::MatchArmMismatch(), Collect(body, solution))
+pub fn CollectArmResult(
+    body: k::Term<Plan>,
+    first: k::Term<TypeRef>,
+    solution: k::Term<Solution>,
+) -> k::Term<Solution> {
+    JoinControlTypes(
+        first,
+        BlockResult(body),
+        Problem::MatchArmMismatch(),
+        Collect(body, solution),
+    )
 }
 
 k::equations! {
@@ -1178,27 +1516,36 @@ k::equations! {
 
 #[k::function(partial, internal)]
 pub fn CheckMatchCoverage(
-    subject: k::Term<TypeRef>, arms: k::Term<ArmPlan>, solution: k::Term<Solution>,
+    subject: k::Term<TypeRef>,
+    arms: k::Term<ArmPlan>,
+    solution: k::Term<Solution>,
 ) -> k::Term<Solution> {
     CheckPatternCoverage(subject, arms, "non-exhaustive-match", solution)
 }
 
 #[k::function(partial)]
 fn CheckPatternCoverage(
-    subject: k::Term<TypeRef>, arms: k::Term<ArmPlan>, missing: k::Term<string::String>,
+    subject: k::Term<TypeRef>,
+    arms: k::Term<ArmPlan>,
+    missing: k::Term<string::String>,
     solution: k::Term<Solution>,
 ) -> k::Term<Solution>;
 
 #[k::function(partial, internal)]
 pub fn CheckEnumCoverage(
-    subject: k::Term<TypeRef>, arms: k::Term<ArmPlan>, missing: k::Term<string::String>,
+    subject: k::Term<TypeRef>,
+    arms: k::Term<ArmPlan>,
+    missing: k::Term<string::String>,
     solution: k::Term<Solution>,
 ) -> k::Term<Solution>;
 
 #[k::function(partial, internal)]
 pub fn CheckFiniteArms(
-    arms: k::Term<ArmPlan>, regions: k::Term<List<PatternRegion>>, count: k::Term<Int>,
-    missing: k::Term<string::String>, solution: k::Term<Solution>,
+    arms: k::Term<ArmPlan>,
+    regions: k::Term<List<PatternRegion>>,
+    count: k::Term<Int>,
+    missing: k::Term<string::String>,
+    solution: k::Term<Solution>,
 ) -> k::Term<Solution>;
 
 k::equations! {
@@ -1212,10 +1559,10 @@ k::equations! {
         CheckPatternDomain(Walk(subject, bindings), arms, missing, solution);
 }
 
-#[k::function(partial, internal)]
+#[k::function(total, internal)]
 pub fn HasProjectedRecordArm(arms: k::Term<ArmPlan>) -> k::Term<Bool>;
 
-#[k::function(partial)]
+#[k::function(total)]
 fn HasProjectedRecordField(fields: k::Term<List<PlannedVariantBinding>>) -> k::Term<Bool>;
 
 k::equations! {
@@ -1231,7 +1578,7 @@ k::equations! {
     for HasProjectedRecordField;
     projected_record_here: ([FieldSlot::ProjectedRecord(_, _, _, _, _, _), ..]) => true;
     projected_tuple_requires_pattern_matrix: ([FieldSlot::ProjectedTuple(_, _, _, _, _), ..]) => true;
-    projected_record_under_variant: ([FieldSlot::Nested(_, _, _, _, children), rest @ ..]) =>
+    projected_record_under_variant: ([FieldSlot::Nested(_, _, _, _, children, _), rest @ ..]) =>
         HasProjectedRecordField(children) || HasProjectedRecordField(rest);
     no_projected_fields: ([]) => false;
     #[k::equation(owise)]
@@ -1240,7 +1587,10 @@ k::equations! {
 
 #[k::function(partial)]
 fn CheckPatternDomain(
-    subject: k::Term<TypeRef>, arms: k::Term<ArmPlan>, missing: k::Term<string::String>, solution: k::Term<Solution>,
+    subject: k::Term<TypeRef>,
+    arms: k::Term<ArmPlan>,
+    missing: k::Term<string::String>,
+    solution: k::Term<Solution>,
 ) -> k::Term<Solution>;
 
 k::equations! {
@@ -1259,42 +1609,57 @@ k::equations! {
 
 #[k::function(partial)]
 fn CheckProjectedRecordCoverage(
-    subject: k::Term<TypeRef>, arms: k::Term<ArmPlan>, missing: k::Term<string::String>,
+    subject: k::Term<TypeRef>,
+    arms: k::Term<ArmPlan>,
+    missing: k::Term<string::String>,
     solution: k::Term<Solution>,
-) -> k::Term<Solution>;
-
-k::equations! {
-    for CheckProjectedRecordCoverage;
-    #[k::requires(crate::record_coverage::CanCheckEnumRecordCoverage(subject, arms))]
-    check_correlated_enum_record_rows: (subject, arms, missing, solution) =>
-        crate::record_coverage::CheckSourceRowCoverage(arms, [], subject, missing, solution);
-    #[k::equation(owise)]
-    defer_unrepresentable_enum_record_rows: (_, _, _, solution) => solution;
+) -> k::Term<Solution> {
+    if crate::record_coverage::CanCheckEnumRecordCoverage(subject, arms) {
+        crate::record_coverage::CheckSourceRowCoverage(arms, [], subject, missing, solution)
+    } else {
+        solution
+    }
 }
 
 #[k::function(partial)]
 fn CheckNamedRecordCoverage(
-    arms: k::Term<ArmPlan>, name: k::Term<string::String>, seen: k::Term<Set<string::String>>,
-    regions: k::Term<List<PatternRegion>>, wildcard: k::Term<Bool>, missing: k::Term<string::String>, solution: k::Term<Solution>,
+    arms: k::Term<ArmPlan>,
+    name: k::Term<string::String>,
+    seen: k::Term<Set<string::String>>,
+    regions: k::Term<List<PatternRegion>>,
+    wildcard: k::Term<Bool>,
+    missing: k::Term<string::String>,
+    solution: k::Term<Solution>,
 ) -> k::Term<Solution>;
 
 #[k::function(partial)]
 fn CoverNamedRecordArm(
-    coverage: k::Term<PatternCoverage>, rest: k::Term<ArmPlan>, name: k::Term<string::String>,
-    seen: k::Term<Set<string::String>>, wildcard: k::Term<Bool>, missing: k::Term<string::String>, solution: k::Term<Solution>,
+    coverage: k::Term<PatternCoverage>,
+    rest: k::Term<ArmPlan>,
+    name: k::Term<string::String>,
+    seen: k::Term<Set<string::String>>,
+    wildcard: k::Term<Bool>,
+    missing: k::Term<string::String>,
+    solution: k::Term<Solution>,
 ) -> k::Term<Solution>;
 
 #[k::function(total)]
 fn RecordDomainCovered(
-    seen: k::Term<Set<string::String>>, regions: k::Term<List<PatternRegion>>, wildcard: k::Term<Bool>,
+    seen: k::Term<Set<string::String>>,
+    regions: k::Term<List<PatternRegion>>,
+    wildcard: k::Term<Bool>,
 ) -> k::Term<Bool> {
     wildcard || (set::size(seen) == 1 && list::size(regions) == 0)
 }
 
 #[k::function(partial)]
 fn CheckRecordRemainder(
-    covered: k::Term<Bool>, arms: k::Term<ArmPlan>, name: k::Term<string::String>,
-    seen: k::Term<Set<string::String>>, missing: k::Term<string::String>, solution: k::Term<Solution>,
+    covered: k::Term<Bool>,
+    arms: k::Term<ArmPlan>,
+    name: k::Term<string::String>,
+    seen: k::Term<Set<string::String>>,
+    missing: k::Term<string::String>,
+    solution: k::Term<Solution>,
 ) -> k::Term<Solution>;
 
 k::equations! {
@@ -1347,15 +1712,16 @@ k::equations! {
     other_subject: (_, _, _, solution) => solution;
 }
 
-
 #[k::function(partial)]
 fn VariantFieldTests(
-    bindings: k::Term<List<PlannedVariantBinding>>, path: k::Term<PatternPath>, variant: k::Term<Int>,
+    bindings: k::Term<List<PlannedVariantBinding>>,
+    path: k::Term<PatternPath>,
+    variant: k::Term<Int>,
 ) -> k::Term<List<Discriminant>>;
 
 k::equations! {
     for VariantFieldTests;
-    tested_nested_field: ([FieldSlot::Nested(field, _, tag, count, children), rest @ ..], path, variant) =>
+    tested_nested_field: ([FieldSlot::Nested(field, _, tag, count, children, _), rest @ ..], path, variant) =>
         list::concat(VariantTests(Path::VariantField(path, variant, field), tag, count, children), VariantFieldTests(rest, path, variant));
     skip_binding_field: ([FieldSlot::Field(_, _, _), rest @ ..], path, variant) => VariantFieldTests(rest, path, variant);
     complete_unit_field: ([FieldSlot::UnitConstraint(_, _), rest @ ..], path, variant) => VariantFieldTests(rest, path, variant);
@@ -1373,15 +1739,24 @@ k::equations! {
 
 #[k::function(partial, internal)]
 pub fn VariantTests(
-    path: k::Term<PatternPath>, variant: k::Term<Int>, count: k::Term<Int>, bindings: k::Term<List<PlannedVariantBinding>>,
+    path: k::Term<PatternPath>,
+    variant: k::Term<Int>,
+    count: k::Term<Int>,
+    bindings: k::Term<List<PlannedVariantBinding>>,
 ) -> k::Term<List<Discriminant>> {
-    list::concat(list::item(Test::Tag(path, variant, count)), VariantFieldTests(bindings, path, variant))
+    list::concat(
+        list::item(Test::Tag(path, variant, count)),
+        VariantFieldTests(bindings, path, variant),
+    )
 }
 
 #[k::function(partial)]
 fn CoverFiniteArm(
-    coverage: k::Term<PatternCoverage>, rest: k::Term<ArmPlan>, count: k::Term<Int>,
-    missing: k::Term<string::String>, solution: k::Term<Solution>,
+    coverage: k::Term<PatternCoverage>,
+    rest: k::Term<ArmPlan>,
+    count: k::Term<Int>,
+    missing: k::Term<string::String>,
+    solution: k::Term<Solution>,
 ) -> k::Term<Solution>;
 
 k::equations! {
@@ -1408,16 +1783,36 @@ k::equations! {
 
 #[k::function(partial, internal)]
 pub fn PlanAnnotatedPattern(
-    pattern: k::Term<DestructuringPattern>, ty: k::Term<TypeRef>,
-    context: k::Term<ProductPatternContext>, value: k::Term<SourceExpr>, next: k::Term<Body>,
-    destination: k::Term<BodyDestination>, scope: k::Term<Scope>, id: k::Term<Int>,
+    pattern: k::Term<DestructuringPattern>,
+    ty: k::Term<TypeRef>,
+    context: k::Term<ProductPatternContext>,
+    value: k::Term<SourceExpr>,
+    next: k::Term<Body>,
+    destination: k::Term<BodyDestination>,
+    scope: k::Term<Scope>,
+    id: k::Term<Int>,
 ) -> k::Term<Plan>;
 
 #[k::equation]
 fn annotated_anonymous_product(
-    pattern: TuplePattern, ty: TypeRef, context: ProductPatternContext, value: SourceExpr,
-    next: Body, destination: BodyDestination, scope: Scope, id: Int,
-    k::term![PlanAnnotatedPattern(pattern, ty, context, value, next, destination, scope, id)]: k::Term<Plan>,
+    pattern: TuplePattern,
+    ty: TypeRef,
+    context: ProductPatternContext,
+    value: SourceExpr,
+    next: Body,
+    destination: BodyDestination,
+    scope: Scope,
+    id: Int,
+    k::term![PlanAnnotatedPattern(
+        pattern,
+        ty,
+        context,
+        value,
+        next,
+        destination,
+        scope,
+        id
+    )]: k::Term<Plan>,
 ) -> k::Term<Plan> {
     PlanProductBinding(pattern, ty, context, value, next, destination, scope, id)
 }
@@ -1441,26 +1836,32 @@ k::equations! {
         Pending::VariantBinding(ty,
             RequirePublic(PatternPublic(context), Pending::AnnotatedInitializer(
                 PlanValue(value, ty, ValueScopeFor(visible, destination), Child(id, 1)))),
-            PlanVariantContinuation(pattern, next, ty, destination, scope, context, Child(id, 2)), "enum-scrutinee-mismatch");
+            PlanVariantContinuation(pattern, next, ty, ty, destination, scope, context, Child(id, 2)), "enum-scrutinee-mismatch");
 }
 
 #[k::function(partial, internal)]
 pub fn PlanNamedRecordBinding(
-    name: k::Term<ScopedName>, pattern: k::Term<StructuredBindingPattern>, ty: k::Term<TypeRef>,
-    context: k::Term<ProductPatternContext>, value: k::Term<Plan>, next: k::Term<Body>,
-    destination: k::Term<BodyDestination>, scope: k::Term<Scope>, id: k::Term<Int>,
+    name: k::Term<ScopedName>,
+    pattern: k::Term<StructuredBindingPattern>,
+    ty: k::Term<TypeRef>,
+    context: k::Term<ProductPatternContext>,
+    value: k::Term<Plan>,
+    next: k::Term<Body>,
+    destination: k::Term<BodyDestination>,
+    scope: k::Term<Scope>,
+    id: k::Term<Int>,
 ) -> k::Term<Plan>;
 
 k::equations! {
     for PlanNamedRecordBinding;
-    #[k::requires(map::in_keys(Qualified::Type(IdentifierText(owner)), visible))]
-    #[k::requires(!map::in_keys(Qualified::Namespace(IdentifierText(owner)), visible))]
+    #[k::requires(crate::invoke::HasBinding(visible, Qualified::Type(IdentifierText(owner))))]
+    #[k::requires(!crate::invoke::HasBinding(visible, Qualified::Namespace(IdentifierText(owner))))]
     record_variant_binding: (starstream_syntax::Scope::Qualified(owner, member), pattern, ty, context, value, next,
             destination, scope @ Lexical::Scope(visible, _), id) =>
         Pending::VariantBinding(ty, value,
             PlanNamedVariantArm(SelectVariant(starstream_syntax::Scope::Qualified(owner, member), visible), pattern, next, ty,
                 destination, scope, context, Child(id, 2), PlannedArm::End()), "type-mismatch");
-    #[k::requires(map::in_keys(Qualified::Namespace(IdentifierText(owner)), visible))]
+    #[k::requires(crate::invoke::HasBinding(visible, Qualified::Namespace(IdentifierText(owner))))]
     namespace_record_variant_binding: (starstream_syntax::Scope::Qualified(owner, starstream_syntax::Scope::Qualified(enum_name, variant_name)),
             pattern, ty, context, value, next, destination, scope @ Lexical::Scope(visible, _), id) =>
         PlanResolvedRecordBinding(
@@ -1475,9 +1876,16 @@ k::equations! {
 
 #[k::function(partial)]
 fn PlanResolvedRecordBinding(
-    variant: k::Term<VariantSelection>, name: k::Term<ScopedName>, pattern: k::Term<StructuredBindingPattern>,
-    ty: k::Term<TypeRef>, context: k::Term<ProductPatternContext>, value: k::Term<Plan>, next: k::Term<Body>,
-    destination: k::Term<BodyDestination>, scope: k::Term<Scope>, id: k::Term<Int>,
+    variant: k::Term<VariantSelection>,
+    name: k::Term<ScopedName>,
+    pattern: k::Term<StructuredBindingPattern>,
+    ty: k::Term<TypeRef>,
+    context: k::Term<ProductPatternContext>,
+    value: k::Term<Plan>,
+    next: k::Term<Body>,
+    destination: k::Term<BodyDestination>,
+    scope: k::Term<Scope>,
+    id: k::Term<Int>,
 ) -> k::Term<Plan>;
 
 k::equations! {

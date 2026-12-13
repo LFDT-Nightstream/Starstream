@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "scalar-return-parity__graph-mutations__bare.json"
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "rejected"
+reason = "return-mismatch"

@@ -1,0 +1,1 @@
+fn control() { (pkg::foo)(1, true,) }

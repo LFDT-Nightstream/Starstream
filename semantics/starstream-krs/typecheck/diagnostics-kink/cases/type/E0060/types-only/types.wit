@@ -1,5 +1,0 @@
-package fixture:types;
-
-world api {
-    export ping: func();
-}

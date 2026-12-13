@@ -1,0 +1,1 @@
+fn packet(value: i64) -> pkg::wire::Packet { pkg::wire::Packet::Data { payload: value, } }

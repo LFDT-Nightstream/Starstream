@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "written-block-result__tier-one-residual__nested-option-tag-incomplete.json"
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "rejected"
+reason = "non-exhaustive-match"

@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "effect-call.program.json" }
+
+[provenance]
+found_by = "coordinator-original"
+reason = "starstream-interleaving-spec/coordinator_calls::effects_cross_coordinator_boundaries_and_handlers_can_call_scripts"

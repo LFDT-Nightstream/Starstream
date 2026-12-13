@@ -1,0 +1,1 @@
+fn f(i: i64) -> i64 { match i { _name => { 1 } } }

@@ -1,0 +1,8 @@
+[provenance]
+found_by = "binary-order.star#probe"
+reason = "Compare actual Starstream and KRS application events in source order."
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/match-values-binary-order-0-pgm.json" }
+ENTRY = "binary-order.star"
+ACTIONS = [{ RunTest = { module = "binary-order.star", index = 0 } }]

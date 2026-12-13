@@ -1,0 +1,4 @@
+[inputs]
+ENTRY = "token-attachment-underflow.star"
+PGM = { "$data-file" = "../artifacts/callback-trap-detach-underflow-pgm.json" }
+ACTIONS = [{ RunTest = { module = "token-attachment-underflow.star", index = 0 } }]

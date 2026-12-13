@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "signer-token-original.json" }
+
+[provenance]
+found_by = "Pinned Quint transaction completion"
+reason = "signer_and_token_statement_matches_quint variant 1"

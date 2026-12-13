@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "checker-graph-import-capture-replay__namespace-after-missing-export.json"
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "rejected"
+reason = "unknown-imported-declaration"

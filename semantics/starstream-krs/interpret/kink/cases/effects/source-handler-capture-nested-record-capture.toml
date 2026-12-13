@@ -1,0 +1,6 @@
+provenance = { found_by = "Source checker derives immutable capture slots" }
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/source-handler-capture-nested-record-capture-pgm.json" }
+ENTRY = "nested-record-capture.star"
+ACTIONS = [{ CallExport = { name = "run", arguments = [] } }]

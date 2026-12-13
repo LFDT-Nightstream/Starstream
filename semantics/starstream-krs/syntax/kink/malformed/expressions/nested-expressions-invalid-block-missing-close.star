@@ -1,0 +1,1 @@
+fn test() { choose({ 1, 2); }

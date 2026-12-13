@@ -1,0 +1,14 @@
+[[pattern]]
+id = "original-loader-retains-token-owner-and-interface"
+programs = ["cases/original-retained-token.toml"]
+pattern = '<result> # tokenLoadingAdvanced(1, 0, 0, # loadedTokenUtxoOwner(0)) </result>'
+
+[[pattern]]
+id = "local-token-load-is-detached"
+programs = ["cases/detached-execution-only.toml"]
+pattern = '<result> # tokenLoadingAdvanced(1, 0, 4, # loadedTokenWithoutOwner) </result>'
+
+[[pattern]]
+id = "second-declared-token-binds-slot-one"
+programs = ["cases/second-declared-token-other-holder.toml"]
+pattern = '<result> # tokenLoadingAdvanced(2, 1, 4, # loadedTokenUtxoOwner(2)) </result>'

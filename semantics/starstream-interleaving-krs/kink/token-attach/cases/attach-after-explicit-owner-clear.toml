@@ -1,0 +1,5 @@
+[inputs]
+PGM = { "$data-file" = "attach-after-explicit-owner-clear.json" }
+
+[provenance]
+found_by = "Frozen Quint guard test_attach_after_explicit_owner_clear"

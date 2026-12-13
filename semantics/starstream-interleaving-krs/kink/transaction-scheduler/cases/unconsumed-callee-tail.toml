@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "unconsumed-callee-tail.program.json" }
+
+[provenance]
+found_by = "coordinator-original"
+reason = "starstream-interleaving-spec/coordinator_calls::missing_and_unconsumed_coordinator_traces_are_rejected"

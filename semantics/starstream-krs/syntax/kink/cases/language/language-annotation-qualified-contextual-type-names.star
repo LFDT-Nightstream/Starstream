@@ -1,0 +1,1 @@
+fn inspect(left: i64 :: bool :: Item) -> pkg::contract::Output {}

@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "named-enum-values__hill-climb__duplicate-value-and-namespace.json"
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "rejected"
+reason = "duplicate-import-binding"

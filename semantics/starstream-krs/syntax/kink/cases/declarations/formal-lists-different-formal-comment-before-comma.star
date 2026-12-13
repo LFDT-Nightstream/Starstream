@@ -1,0 +1,1 @@
+fn documented(x: i64/* comma */, y: bool) {}

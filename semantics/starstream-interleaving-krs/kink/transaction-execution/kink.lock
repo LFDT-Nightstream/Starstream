@@ -1,0 +1,5864 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-interleaving-krs:transaction-execution"
+
+[run]
+# The verdicts of kink's `run` command (`krs kink run`, `kink-flow run`): the next run tries
+# each `killer` first, a run without --locked rewrites this section, and `run --locked` checks
+# that it is current.
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
+work_factor = 5
+
+[run.spec]
+outcome = "admitted"
+
+# Each [[run.mutation]] is a mutation of the list, by its id, and its verdict: killed (a
+# program's result differs on the mutant; `killer` names it), survived (every program agreed;
+# `horizon`, those that agreed only up to an observation horizon), equivalent or unkillable (no
+# program can tell the mutant apart), timeout, unknown or error (no verdict), invalid-mutation
+# or not-admitted (no verdict; `reason` says why: at consistency-open the consistency check
+# decided neither way, and at any other reason the mutation's author must fix it).
+# Each row's `projections` gives the mutation's status under each projection `run` lists, with
+# its `killer` where it is killed there (kept while it still kills there), or undecided (`run`
+# does not judge that projection).
+[[run.mutation]]
+id = "receive-ignores-pending-result"
+status = "killed"
+killer = "cases/execution.toml#receipt-variant-05-step-05"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/execution.toml#receipt-variant-05-step-05" },
+]
+
+[[run.mutation]]
+id = "receive-ignores-caller-identity"
+status = "killed"
+killer = "cases/execution.toml#receive-wrong-actor"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/execution.toml#receive-wrong-actor" },
+]
+
+[[run.mutation]]
+id = "receive-restores-ordinary-execution"
+status = "killed"
+killer = "cases/execution.toml#receipt-variant-01-step-11"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/execution.toml#receipt-variant-01-step-11" },
+]
+
+[[run.mutation]]
+id = "call-accepts-absent-allocator"
+status = "killed"
+killer = "cases/execution.toml#call-missing-allocator"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/execution.toml#call-missing-allocator" },
+]
+
+[[run.mutation]]
+id = "allocation-does-not-increment-coordinator-counter"
+status = "killed"
+killer = "cases/execution.toml#call-variant-00-step-02"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/execution.toml#call-variant-00-step-02" },
+]
+
+[[run.mutation]]
+id = "begin-ignores-last-loaded-abi"
+status = "killed"
+killer = "cases/execution.toml#begin-no-last-abi"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/execution.toml#begin-no-last-abi" },
+]
+
+[[run.mutation]]
+id = "begin-ignores-declared-script"
+status = "killed"
+killer = "cases/execution.toml#present-storage-variant-27-step-2"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/execution.toml#present-storage-variant-27-step-2" },
+]
+
+[[run.mutation]]
+id = "constructor-allocation-does-not-increment-counter"
+status = "killed"
+killer = "cases/execution.toml#constructor-variant-08-step-2"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/execution.toml#constructor-variant-08-step-2" },
+]
+
+[[run.mutation]]
+id = "constructor-entry-ignores-identity"
+status = "killed"
+killer = "cases/execution.toml#constructor-entry-wrong-identity"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/execution.toml#constructor-entry-wrong-identity" },
+]
+
+[[run.mutation]]
+id = "constructor-entry-ignores-arguments"
+status = "killed"
+killer = "cases/execution.toml#constructor-entry-wrong-arguments"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/execution.toml#constructor-entry-wrong-arguments" },
+]
+
+[[run.mutation]]
+id = "attach-forgets-saved-handler"
+status = "killed"
+killer = "cases/mint-attachment.toml#attach-preserves-handler-frame"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/mint-attachment.toml#attach-preserves-handler-frame" },
+]
+
+[[run.mutation]]
+id = "callback-alias-uses-caller-zero"
+status = "killed"
+killer = "cases/mint-attachment.toml#original-attachment-enter-attach"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/mint-attachment.toml#original-attachment-enter-attach" },
+]
+
+[[run.mutation]]
+id = "callback-rebinds-token-as-owner"
+status = "killed"
+killer = "cases/mint-attachment.toml#original-attachment-enter-attach"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/mint-attachment.toml#original-attachment-enter-attach" },
+]
+
+[[run.mutation]]
+id = "attach-overwrites-live-owner"
+status = "killed"
+killer = "cases/mint-attachment.toml#attach-refuses-other-token-owner"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/mint-attachment.toml#attach-refuses-other-token-owner" },
+]
+
+[[run.mutation]]
+id = "callback-ignores-token-interface"
+status = "killed"
+killer = "cases/mint-attachment.toml#enter-attach-refuses-wrong-interface"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/mint-attachment.toml#enter-attach-refuses-wrong-interface" },
+]
+
+[[run.mutation]]
+id = "complete-with-pending-call-frames"
+status = "killed"
+killer = "cases/completion/unhandled-effect-remains-pending.toml"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/completion/unhandled-effect-remains-pending.toml" },
+]
+
+[[run.mutation]]
+id = "complete-with-noncoordinator-actor"
+status = "killed"
+killer = "cases/completion/running-token.toml"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/completion/running-token.toml" },
+]
+
+[[run.mutation]]
+id = "complete-outside-running-phase"
+status = "killed"
+killer = "cases/completion/finished-coordinator.toml"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/completion/finished-coordinator.toml" },
+]
+
+[[run.mutation]]
+id = "enter-ignores-frame-identity"
+status = "killed"
+killer = "cases/frozen/variant-29-enter_call.toml"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/frozen/variant-29-enter_call.toml" },
+]
+
+[[run.mutation]]
+id = "enter-ignores-frame-arguments"
+status = "killed"
+killer = "cases/controls/enter-wrong-arguments.toml"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/controls/enter-wrong-arguments.toml" },
+]
+
+[[run.mutation]]
+id = "dispatch-permits-pending-frame"
+status = "killed"
+killer = "cases/frozen/variant-24-call_method.toml"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/frozen/variant-24-call_method.toml" },
+]
+
+[[run.mutation]]
+id = "dispatch-ignores-handle-owner"
+status = "killed"
+killer = "cases/controls/dispatch-other-owner.toml"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/controls/dispatch-other-owner.toml" },
+]
+
+[[run.mutation]]
+id = "dispatch-ignores-current-abi"
+status = "killed"
+killer = "cases/controls/dispatch-unregistered-method.toml"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/controls/dispatch-unregistered-method.toml" },
+]
+
+[[run.mutation]]
+id = "return-ignores-root-expected-result"
+status = "killed"
+killer = "cases/controls/return-root-wrong-value.toml"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/controls/return-root-wrong-value.toml" },
+]
+
+[[run.mutation]]
+id = "return-keeps-unregistered-utxo-live"
+status = "killed"
+killer = "cases/frozen/return-consumed-utxo.toml"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/frozen/return-consumed-utxo.toml" },
+]
+
+[[run.mutation]]
+id = "return-forgets-caller-effect-depth"
+status = "killed"
+killer = "cases/controls/return-restores-caller-depth.toml"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/controls/return-restores-caller-depth.toml" },
+]
+
+[[run.mutation]]
+id = "mint-allows-missing-allocator"
+status = "killed"
+killer = "cases/mint-prefix.toml#mint-allocator-unavailable"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/mint-prefix.toml#mint-allocator-unavailable" },
+]
+
+[[run.mutation]]
+id = "mint-allows-pending-invocation"
+status = "killed"
+killer = "cases/mint-prefix.toml#mint-while-call-pending"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/mint-prefix.toml#mint-while-call-pending" },
+]
+
+[[run.mutation]]
+id = "mint-does-not-advance-allocator"
+status = "killed"
+killer = "cases/mint-prefix.toml#original-mint"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/mint-prefix.toml#original-mint" },
+]
+
+[[run.mutation]]
+id = "mint-selects-slot-zero"
+status = "killed"
+killer = "cases/mint-prefix.toml#mint-nonzero-allocator"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/mint-prefix.toml#mint-nonzero-allocator" },
+]
+
+[[run.mutation]]
+id = "mint-forgets-saved-handler-phase"
+status = "killed"
+killer = "cases/mint-prefix.toml#mint-saves-active-handler-context"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/mint-prefix.toml#mint-saves-active-handler-context" },
+]
+
+[[run.mutation]]
+id = "enter-mint-ignores-constructor"
+status = "killed"
+killer = "cases/mint-prefix.toml#enter-mint-wrong-constructor"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/mint-prefix.toml#enter-mint-wrong-constructor" },
+]
+
+[[run.mutation]]
+id = "enter-mint-ignores-arguments"
+status = "killed"
+killer = "cases/mint-prefix.toml#enter-mint-wrong-arguments"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/mint-prefix.toml#enter-mint-wrong-arguments" },
+]
+
+[[run.mutation]]
+id = "enter-mint-publishes-interface-zero"
+status = "killed"
+killer = "cases/mint-prefix.toml#enter-mint-nonzero-interface"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/mint-prefix.toml#enter-mint-nonzero-interface" },
+]
+
+[[run.mutation]]
+id = "upcast-ignores-occupied-destination"
+status = "killed"
+killer = "cases/mint-prefix.toml#upcast-destination-already-bound"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/mint-prefix.toml#upcast-destination-already-bound" },
+]
+
+[[run.mutation]]
+id = "upcast-uses-handle-one-for-source"
+status = "killed"
+killer = "cases/mint-prefix.toml#upcast-source-missing"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/mint-prefix.toml#upcast-source-missing" },
+]
+
+[[run.mutation]]
+id = "upcast-allows-pending-invocation"
+status = "killed"
+killer = "cases/mint-prefix.toml#upcast-while-call-pending"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/mint-prefix.toml#upcast-while-call-pending" },
+]
+
+[[run.mutation]]
+id = "upcast-drops-original-resolver-bindings"
+status = "killed"
+killer = "cases/mint-prefix.toml#original-upcast-token"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/mint-prefix.toml#original-upcast-token" },
+]
+
+[[run.mutation]]
+id = "receive-overwrites-caller-handle"
+status = "killed"
+killer = "cases/resource-lifecycle.toml#receive-caller-already-has-handle"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/resource-lifecycle.toml#receive-caller-already-has-handle" },
+]
+
+[[run.mutation]]
+id = "receive-accepts-wrong-caller"
+status = "killed"
+killer = "cases/resource-lifecycle.toml#receive-wrong-caller"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/resource-lifecycle.toml#receive-wrong-caller" },
+]
+
+[[run.mutation]]
+id = "receive-binds-first-utxo-slot"
+status = "killed"
+killer = "cases/resource-lifecycle.toml#frozen-variant-24-step-11"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/resource-lifecycle.toml#frozen-variant-24-step-11" },
+]
+
+[[run.mutation]]
+id = "receive-restores-ordinary-phase"
+status = "killed"
+killer = "cases/resource-lifecycle.toml#receive-restores-saved-handler-phase"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/resource-lifecycle.toml#receive-restores-saved-handler-phase" },
+]
+
+[[run.mutation]]
+id = "yield-allows-non-utxo-actor"
+status = "killed"
+killer = "cases/resource-lifecycle.toml#frozen-variant-28-step-02"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/resource-lifecycle.toml#frozen-variant-28-step-02" },
+]
+
+[[run.mutation]]
+id = "yield-allows-local-scope"
+status = "killed"
+killer = "cases/resource-lifecycle.toml#yield-with-local-effect-scope"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/resource-lifecycle.toml#yield-with-local-effect-scope" },
+]
+
+[[run.mutation]]
+id = "yield-clears-neighbor-registries"
+status = "killed"
+killer = "cases/resource-lifecycle.toml#frozen-variant-25-step-14"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/resource-lifecycle.toml#frozen-variant-25-step-14" },
+]
+
+[[run.mutation]]
+id = "register-admits-256th-method"
+status = "killed"
+killer = "cases/resource-lifecycle.toml#register-256th"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/resource-lifecycle.toml#register-256th" },
+]
+
+[[run.mutation]]
+id = "register-ignores-invocation-phase"
+status = "killed"
+killer = "cases/resource-lifecycle.toml#register-before-yield"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/resource-lifecycle.toml#register-before-yield" },
+]
+
+[[run.mutation]]
+id = "register-deduplicates-ordered-list"
+status = "killed"
+killer = "cases/resource-lifecycle.toml#frozen-variant-21-step-05"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/resource-lifecycle.toml#frozen-variant-21-step-05" },
+]
+
+[[run.mutation]]
+id = "register-duplicates-enabled-method"
+status = "killed"
+killer = "cases/resource-lifecycle.toml#frozen-variant-21-step-05"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/resource-lifecycle.toml#frozen-variant-21-step-05" },
+]
+
+[[run.mutation]]
+id = "allow-absent-signer"
+status = "killed"
+killer = "cases/signer/missing-signer.toml"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/signer/missing-signer.toml" },
+]
+
+[[run.mutation]]
+id = "assert-signer-after-program-completion"
+status = "killed"
+killer = "cases/signer/empty-stack.toml"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/signer/empty-stack.toml" },
+]
+
+[[run.mutation]]
+id = "assert-signer-in-pending-invocation"
+status = "killed"
+killer = "cases/signer/pending-effect-search.toml"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/signer/pending-effect-search.toml" },
+]
+
+[[run.mutation]]
+id = "assert-signer-outside-running-phase"
+status = "killed"
+killer = "cases/signer/finished-with-frame.toml"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/signer/finished-with-frame.toml" },
+]
+
+[[run.mutation]]
+id = "has-method-ignores-abi-membership"
+status = "killed"
+killer = "cases/resources-and-has-method.toml#has-method-wrong-present"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/resources-and-has-method.toml#has-method-wrong-present" },
+]
+
+[[run.mutation]]
+id = "enter-ignores-occupied-callee-handle"
+status = "killed"
+killer = "cases/resources-and-has-method.toml#enter-rejects-occupied-handle"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/resources-and-has-method.toml#enter-rejects-occupied-handle" },
+]
+
+[[run.mutation]]
+id = "allocation-omits-ordered-registry"
+status = "killed"
+killer = "cases/execution.toml#constructor-variant-08-step-2"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/execution.toml#constructor-variant-08-step-2" },
+]
+
+[[run.mutation]]
+id = "enter-preserves-pending-resources"
+status = "killed"
+killer = "cases/controls/chain-forward.toml"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/controls/chain-forward.toml" },
+]
+
+# Each [[run.projection]] counts the mutations above under one projection: `killed`, those
+# killed under it, and `survivors`, those that survived, timed out or are unknown under it.
+[[run.projection]]
+name = "execution-result"
+killed = 57
+survivors = 0
+
+[coverage]
+# The verdicts of kink's `coverage` command (`krs kink coverage`, `kink-flow coverage`): the
+# next run tries each flip's `killer` first, a run without --locked rewrites this section, and
+# `coverage --locked` checks that it is current.
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
+krs_annotation = 10
+
+[coverage.spec]
+outcome = "admitted"
+
+[coverage.settings]
+depth = 1
+mcdc = [
+]
+work_factor = 5
+
+# Each family lists its obligations by id: `open`, those no program covers; `waived`, those a
+# waiver of FLOW.toml ([[waiver]] check = "obligation") stands in for, each with the
+# `standing` it rests on (text: its text alone; connected, checked-on-runs or proved: its
+# invariant's checks hold; unchecked: a check did not decide); `undecided`, those the records
+# cannot decide.
+[coverage.rules]
+open = [
+]
+waived = [
+]
+
+[coverage.requirements]
+open = [
+]
+waived = [
+]
+
+[coverage.syntax]
+open = [
+]
+waived = [
+  { id = "syntax:crate::transaction_execution::Invocation::EffectHandlerPending", standing = "text" },
+  { id = "syntax:crate::transaction_execution::Invocation::EffectResumePending", standing = "text" },
+  { id = "syntax:crate::Phase::Finished", standing = "text" },
+]
+
+# Each [[coverage.flip]] is a condition flip: a mutant kink generates from the definition by
+# negating one condition (`negates`, as the source writes it) or toggling one bit of an encoding
+# (`toggles`) in the `rules` it lists, and runs as `run` runs a mutation. Its status:
+# distinguished (a program's result differs on it; `killer` names it), undistinguished (every
+# comparable program agreed), unreached (no program reaches the condition), waived (a waiver
+# stands in for a program; its `standing`), equivalent (no program can tell it
+# apart), refused (the flipped definition is not admitted; `reason`), unknown (no verdict).
+[coverage.flips]
+run = true
+
+[[coverage.flip]]
+id = "flip--bind_callback_destination--IntGreater"
+negates = "depth > 0"
+rules = [
+  "rule:crate::token_attach::bind_callback_destination",
+]
+status = "distinguished"
+killer = "cases/mint-attachment.toml#original-attachment-enter-attach"
+
+[[coverage.flip]]
+id = "flip--bind_callback_destination--IntEqual"
+negates = "map::get(interfaces, token_id) == interface"
+rules = [
+  "rule:crate::token_attach::bind_callback_destination",
+]
+status = "distinguished"
+killer = "cases/mint-attachment.toml#original-attachment-enter-attach"
+
+[[coverage.flip]]
+id = "flip--bind_callback_destination--atom"
+negates = "map::in_keys(token_id, owners)"
+rules = [
+  "rule:crate::token_attach::bind_callback_destination",
+]
+status = "distinguished"
+killer = "cases/mint-attachment.toml#original-attachment-enter-attach"
+
+[[coverage.flip]]
+id = "flip--bind_callback_destination--atom-2"
+negates = "map::in_keys(Handle::Key(current, destination), resolver)"
+rules = [
+  "rule:crate::token_attach::bind_callback_destination",
+]
+status = "distinguished"
+killer = "cases/mint-attachment.toml#original-attachment-enter-attach"
+
+[[coverage.flip]]
+id = "flip--bind_detached_token--atom"
+negates = "map::in_keys(token_id, owners)"
+rules = [
+  "rule:crate::token_attach::bind_detached_token",
+]
+status = "distinguished"
+killer = "cases/mint-attachment.toml#original-attachment-attach"
+
+[[coverage.flip]]
+id = "flip--resolve_in_caller--IntGreater"
+negates = "depth > 0"
+rules = [
+  "rule:crate::token_attach::resolve_in_caller",
+]
+status = "distinguished"
+killer = "cases/mint-attachment.toml#original-attachment-attach"
+
+[[coverage.flip]]
+id = "flip--resolve_in_caller--CanCall"
+negates = "CanCall(invocation)"
+rules = [
+  "rule:crate::token_attach::resolve_in_caller",
+]
+status = "distinguished"
+killer = "cases/mint-attachment.toml#original-attachment-attach"
+
+[[coverage.flip]]
+id = "flip--resolve_in_caller--atom"
+negates = "map::in_keys(Handle::Key(current, token), resolver)"
+rules = [
+  "rule:crate::token_attach::resolve_in_caller",
+]
+status = "distinguished"
+killer = "cases/mint-attachment.toml#original-attachment-attach"
+
+[[coverage.flip]]
+id = "flip--resolve_in_caller--atom-2"
+negates = "map::in_keys(Handle::Key(current, destination), resolver)"
+rules = [
+  "rule:crate::token_attach::resolve_in_caller",
+]
+status = "distinguished"
+killer = "cases/mint-attachment.toml#original-attachment-attach"
+
+[[coverage.flip]]
+id = "flip--add_enabled_1+add_enabled_2--atom"
+negates = "list::contains(method, methods)"
+rules = [
+  "rule:crate::transaction_execution::add_enabled_1",
+  "rule:crate::transaction_execution::add_enabled_2",
+]
+status = "distinguished"
+killer = "cases/resource-lifecycle.toml#frozen-variant-05-step-04"
+
+[[coverage.flip]]
+id = "flip--after_return_frames_1+after_return_frames_2--Coord"
+negates = "kequal::eq(caller, Instance::Coord(0))"
+rules = [
+  "rule:crate::transaction_execution::after_return_frames_1",
+  "rule:crate::transaction_execution::after_return_frames_2",
+]
+status = "distinguished"
+killer = "cases/frozen/return-consumed-utxo.toml"
+
+[[coverage.flip]]
+id = "flip--after_return_phase_1+after_return_phase_2+after_return_phase_3--Coord"
+negates = "kequal::eq(caller, Instance::Coord(0))"
+rules = [
+  "rule:crate::transaction_execution::after_return_phase_1",
+  "rule:crate::transaction_execution::after_return_phase_2",
+  "rule:crate::transaction_execution::after_return_phase_3",
+]
+status = "distinguished"
+killer = "cases/frozen/return-consumed-utxo.toml"
+
+[[coverage.flip]]
+id = "flip--after_return_phase_2+after_return_phase_3--ConstructorCall"
+negates = "kequal::eq(kind, Kind::ConstructorCall"
+rules = [
+  "rule:crate::transaction_execution::after_return_phase_2",
+  "rule:crate::transaction_execution::after_return_phase_3",
+]
+status = "distinguished"
+killer = "cases/frozen/return-consumed-utxo.toml"
+
+[[coverage.flip]]
+id = "flip--assert_signed_by--IntGreater"
+negates = "list::size(frames) > 0"
+rules = [
+  "rule:crate::transaction_execution::assert_signed_by",
+]
+status = "distinguished"
+killer = "cases/signer/complete-token-endpoints.toml"
+
+[[coverage.flip]]
+id = "flip--assert_signed_by--GuestExecuting"
+negates = "GuestExecuting(invocation)"
+rules = [
+  "rule:crate::transaction_execution::assert_signed_by",
+]
+status = "distinguished"
+killer = "cases/signer/complete-token-endpoints.toml"
+
+[[coverage.flip]]
+id = "flip--assert_signed_by--atom"
+negates = "set::contains(key, signers)"
+rules = [
+  "rule:crate::transaction_execution::assert_signed_by",
+]
+status = "distinguished"
+killer = "cases/signer/complete-token-endpoints.toml"
+
+[[coverage.flip]]
+id = "flip--begin_execution--IntGreater"
+negates = "next_coordinator_id > 0"
+rules = [
+  "rule:crate::transaction_execution::begin_execution",
+]
+status = "distinguished"
+killer = "cases/execution.toml#begin-statement-free-entry"
+
+[[coverage.flip]]
+id = "flip--begin_execution--last_input_has_abi"
+negates = "last_input_has_abi"
+rules = [
+  "rule:crate::transaction_execution::begin_execution",
+]
+status = "distinguished"
+killer = "cases/execution.toml#begin-statement-free-entry"
+
+[[coverage.flip]]
+id = "flip--begin_execution--IntEqual"
+negates = "next_utxo_id == declared_utxos"
+rules = [
+  "rule:crate::transaction_execution::begin_execution",
+]
+status = "distinguished"
+killer = "cases/execution.toml#begin-statement-free-entry"
+
+[[coverage.flip]]
+id = "flip--begin_execution--ValidStorage"
+negates = "ValidStorage(arguments)"
+rules = [
+  "rule:crate::transaction_execution::begin_execution",
+]
+status = "distinguished"
+killer = "cases/execution.toml#begin-statement-free-entry"
+
+[[coverage.flip]]
+id = "flip--begin_execution--ValidEntryResources"
+negates = "ValidEntryResources(resource_ids, next_utxo_id, next_token_id)"
+rules = [
+  "rule:crate::transaction_execution::begin_execution",
+]
+status = "distinguished"
+killer = "cases/execution.toml#begin-statement-free-entry"
+
+[[coverage.flip]]
+id = "flip--begin_execution--EntryMatches"
+negates = "EntryMatches(entry, resource_ids, script, arguments, next_token_id, declared_tokens)"
+rules = [
+  "rule:crate::transaction_execution::begin_execution",
+]
+status = "distinguished"
+killer = "cases/execution.toml#begin-statement-free-entry"
+
+[[coverage.flip]]
+id = "flip--call_coordinator--IntGreater"
+negates = "next_coordinator_id > 0"
+rules = [
+  "rule:crate::transaction_execution::call_coordinator",
+]
+status = "distinguished"
+killer = "cases/execution.toml#call-variant-00-step-02"
+
+[[coverage.flip]]
+id = "flip--call_coordinator--IntGreater-2"
+negates = "list::size(frames) > 0"
+rules = [
+  "rule:crate::transaction_execution::call_coordinator",
+]
+status = "distinguished"
+killer = "cases/execution.toml#call-variant-00-step-02"
+
+[[coverage.flip]]
+id = "flip--call_coordinator--ValidStorage"
+negates = "ValidStorage(arguments)"
+rules = [
+  "rule:crate::transaction_execution::call_coordinator",
+]
+status = "distinguished"
+killer = "cases/execution.toml#call-variant-00-step-02"
+
+[[coverage.flip]]
+id = "flip--call_coordinator--ValidResources"
+negates = "ValidResources(resources)"
+rules = [
+  "rule:crate::transaction_execution::call_coordinator",
+]
+status = "distinguished"
+killer = "cases/execution.toml#call-variant-00-step-02"
+
+[[coverage.flip]]
+id = "flip--call_coordinator--Executing"
+negates = "kequal::eq(invocation, Invocation::Executing"
+rules = [
+  "rule:crate::transaction_execution::call_coordinator",
+]
+status = "distinguished"
+killer = "cases/execution.toml#call-variant-00-step-02"
+
+[[coverage.flip]]
+id = "flip--call_coordinator--EffectHandlerExecuting"
+negates = "kequal::eq(invocation, Invocation::EffectHandlerExecuting"
+rules = [
+  "rule:crate::transaction_execution::call_coordinator",
+]
+status = "distinguished"
+killer = "cases/execution.toml#call-variant-01-step-08"
+
+[[coverage.flip]]
+id = "flip--call_method--Executing"
+negates = "kequal::eq(invocation, Invocation::Executing"
+rules = [
+  "rule:crate::transaction_execution::call_method",
+]
+status = "distinguished"
+killer = "cases/frozen/call-alternate-handle.toml"
+
+[[coverage.flip]]
+id = "flip--call_method--EffectHandlerExecuting"
+negates = "kequal::eq(invocation, Invocation::EffectHandlerExecuting"
+rules = [
+  "rule:crate::transaction_execution::call_method",
+]
+status = "distinguished"
+killer = "cases/frozen/variant-24-call_method.toml"
+
+[[coverage.flip]]
+id = "flip--call_method--ValidStorage"
+negates = "ValidStorage(arguments)"
+rules = [
+  "rule:crate::transaction_execution::call_method",
+]
+status = "distinguished"
+killer = "cases/frozen/call-alternate-handle.toml"
+
+[[coverage.flip]]
+id = "flip--call_method--IntGreater"
+negates = "list::size(frames) > 0"
+rules = [
+  "rule:crate::transaction_execution::call_method",
+]
+status = "distinguished"
+killer = "cases/frozen/call-alternate-handle.toml"
+
+[[coverage.flip]]
+id = "flip--enter_call--ValidStorage"
+negates = "ValidStorage(arguments)"
+rules = [
+  "rule:crate::transaction_execution::enter_call",
+]
+status = "distinguished"
+killer = "cases/frozen/enter-method.toml"
+
+[[coverage.flip]]
+id = "flip--enter_call--ValidResources"
+negates = "ValidResources(resources)"
+rules = [
+  "rule:crate::transaction_execution::enter_call",
+]
+status = "distinguished"
+killer = "cases/frozen/enter-method.toml"
+
+[[coverage.flip]]
+id = "flip--enter_call--KEqualEq"
+negates = "kequal::eq(arguments, expected_arguments)"
+rules = [
+  "rule:crate::transaction_execution::enter_call",
+]
+status = "distinguished"
+killer = "cases/frozen/enter-method.toml"
+
+[[coverage.flip]]
+id = "flip--enter_call--KEqualEq-2"
+negates = "kequal::eq(identity, expected_identity)"
+rules = [
+  "rule:crate::transaction_execution::enter_call",
+]
+status = "distinguished"
+killer = "cases/frozen/enter-method.toml"
+
+[[coverage.flip]]
+id = "flip--enter_constructor--ValidStorage"
+negates = "ValidStorage(arguments)"
+rules = [
+  "rule:crate::transaction_execution::enter_constructor",
+]
+status = "distinguished"
+killer = "cases/execution.toml#constructor-variant-08-step-3"
+
+[[coverage.flip]]
+id = "flip--enter_constructor--KEqualEq"
+negates = "kequal::eq(arguments, expected_arguments)"
+rules = [
+  "rule:crate::transaction_execution::enter_constructor",
+]
+status = "distinguished"
+killer = "cases/execution.toml#constructor-variant-08-step-3"
+
+[[coverage.flip]]
+id = "flip--enter_constructor--KEqualEq-2"
+negates = "kequal::eq(constructor, expected_constructor)"
+rules = [
+  "rule:crate::transaction_execution::enter_constructor",
+]
+status = "distinguished"
+killer = "cases/execution.toml#constructor-variant-08-step-3"
+
+[[coverage.flip]]
+id = "flip--enter_mint--ValidStorage"
+negates = "ValidStorage(arguments)"
+rules = [
+  "rule:crate::transaction_execution::enter_mint",
+]
+status = "distinguished"
+killer = "cases/mint-prefix.toml#original-enter-mint"
+
+[[coverage.flip]]
+id = "flip--enter_mint--KEqualEq"
+negates = "kequal::eq(arguments, expected_arguments)"
+rules = [
+  "rule:crate::transaction_execution::enter_mint",
+]
+status = "distinguished"
+killer = "cases/mint-prefix.toml#original-enter-mint"
+
+[[coverage.flip]]
+id = "flip--enter_mint--KEqualEq-2"
+negates = "kequal::eq(constructor, expected_constructor)"
+rules = [
+  "rule:crate::transaction_execution::enter_mint",
+]
+status = "distinguished"
+killer = "cases/mint-prefix.toml#original-enter-mint"
+
+[[coverage.flip]]
+id = "flip--has_method--IntGreater"
+negates = "list::size(frames) > 0"
+rules = [
+  "rule:crate::transaction_execution::has_method",
+]
+status = "distinguished"
+killer = "cases/resources-and-has-method.toml#has-method-rejects-empty-frames"
+
+[[coverage.flip]]
+id = "flip--has_method--GuestExecuting"
+negates = "GuestExecuting(invocation)"
+rules = [
+  "rule:crate::transaction_execution::has_method",
+]
+status = "distinguished"
+killer = "cases/resources-and-has-method.toml#has-method-present-true"
+
+[[coverage.flip]]
+id = "flip--mint--IntGreaterEqual"
+negates = "next_token_id >= 0"
+rules = [
+  "rule:crate::transaction_execution::mint",
+]
+status = "distinguished"
+killer = "cases/mint-prefix.toml#original-mint"
+
+[[coverage.flip]]
+id = "flip--mint--IntGreater"
+negates = "list::size(frames) > 0"
+rules = [
+  "rule:crate::transaction_execution::mint",
+]
+status = "distinguished"
+killer = "cases/mint-prefix.toml#original-mint"
+
+[[coverage.flip]]
+id = "flip--mint--ValidStorage"
+negates = "ValidStorage(arguments)"
+rules = [
+  "rule:crate::transaction_execution::mint",
+]
+status = "distinguished"
+killer = "cases/mint-prefix.toml#original-mint"
+
+[[coverage.flip]]
+id = "flip--mint--Executing"
+negates = "kequal::eq(invocation, Invocation::Executing"
+rules = [
+  "rule:crate::transaction_execution::mint",
+]
+status = "distinguished"
+killer = "cases/mint-prefix.toml#original-mint"
+
+[[coverage.flip]]
+id = "flip--mint--EffectHandlerExecuting"
+negates = "kequal::eq(invocation, Invocation::EffectHandlerExecuting"
+rules = [
+  "rule:crate::transaction_execution::mint",
+]
+status = "distinguished"
+killer = "cases/mint-prefix.toml#mint-while-call-pending"
+
+[[coverage.flip]]
+id = "flip--new_utxo--IntGreaterEqual"
+negates = "next_utxo_id >= 0"
+rules = [
+  "rule:crate::transaction_execution::new_utxo",
+]
+status = "distinguished"
+killer = "cases/execution.toml#constructor-variant-08-step-2"
+
+[[coverage.flip]]
+id = "flip--new_utxo--IntGreater"
+negates = "list::size(frames) > 0"
+rules = [
+  "rule:crate::transaction_execution::new_utxo",
+]
+status = "distinguished"
+killer = "cases/execution.toml#constructor-variant-08-step-2"
+
+[[coverage.flip]]
+id = "flip--new_utxo--ValidStorage"
+negates = "ValidStorage(arguments)"
+rules = [
+  "rule:crate::transaction_execution::new_utxo",
+]
+status = "distinguished"
+killer = "cases/execution.toml#constructor-variant-08-step-2"
+
+[[coverage.flip]]
+id = "flip--new_utxo--Executing"
+negates = "kequal::eq(invocation, Invocation::Executing"
+rules = [
+  "rule:crate::transaction_execution::new_utxo",
+]
+status = "distinguished"
+killer = "cases/execution.toml#constructor-variant-08-step-2"
+
+[[coverage.flip]]
+id = "flip--new_utxo--EffectHandlerExecuting"
+negates = "kequal::eq(invocation, Invocation::EffectHandlerExecuting"
+rules = [
+  "rule:crate::transaction_execution::new_utxo",
+]
+status = "distinguished"
+killer = "cases/execution.toml#constructor-allocation-pending-phase"
+
+[[coverage.flip]]
+id = "flip--receive_call_result--ValidStorage"
+negates = "ValidStorage(result)"
+rules = [
+  "rule:crate::transaction_execution::receive_call_result",
+]
+status = "distinguished"
+killer = "cases/execution.toml#receipt-variant-00-step-07"
+
+[[coverage.flip]]
+id = "flip--receive_call_result--KEqualEq"
+negates = "kequal::eq(caller, current)"
+rules = [
+  "rule:crate::transaction_execution::receive_call_result",
+]
+status = "distinguished"
+killer = "cases/execution.toml#receipt-variant-00-step-07"
+
+[[coverage.flip]]
+id = "flip--receive_call_result--KEqualEq-2"
+negates = "kequal::eq(expected_result, result)"
+rules = [
+  "rule:crate::transaction_execution::receive_call_result",
+]
+status = "distinguished"
+killer = "cases/execution.toml#receipt-variant-00-step-07"
+
+[[coverage.flip]]
+id = "flip--receive_call_result--ReceivesCallResult"
+negates = "ReceivesCallResult(current)"
+rules = [
+  "rule:crate::transaction_execution::receive_call_result",
+]
+status = "distinguished"
+killer = "cases/execution.toml#receipt-variant-00-step-07"
+
+[[coverage.flip]]
+id = "flip--receive_resource--KEqualEq"
+negates = "kequal::eq(caller, current)"
+rules = [
+  "rule:crate::transaction_execution::receive_resource",
+]
+status = "distinguished"
+killer = "cases/resource-lifecycle.toml#frozen-variant-24-step-11"
+
+[[coverage.flip]]
+id = "flip--receive_resource--ReceivesCallResult"
+negates = "ReceivesCallResult(current)"
+rules = [
+  "rule:crate::transaction_execution::receive_resource",
+]
+status = "distinguished"
+killer = "cases/resource-lifecycle.toml#frozen-variant-24-step-11"
+
+[[coverage.flip]]
+id = "flip--receive_resource--ResolveHandle"
+negates = "kequal::eq(ResolveHandle(resolver, current, handle), Resolution::Unbound"
+rules = [
+  "rule:crate::transaction_execution::receive_resource",
+]
+status = "distinguished"
+killer = "cases/resource-lifecycle.toml#frozen-variant-24-step-11"
+
+[[coverage.flip]]
+id = "flip--register_method--IntGreater"
+negates = "list::size(frames) > 0"
+rules = [
+  "rule:crate::transaction_execution::register_method",
+]
+status = "distinguished"
+killer = "cases/resource-lifecycle.toml#frozen-variant-05-step-04"
+
+[[coverage.flip]]
+id = "flip--register_method--atom"
+negates = "map::in_keys(current, registry)"
+rules = [
+  "rule:crate::transaction_execution::register_method",
+]
+status = "distinguished"
+killer = "cases/resource-lifecycle.toml#frozen-variant-05-step-04"
+
+[[coverage.flip]]
+id = "flip--register_method--IntLess"
+negates = "list::size(map::get_or_default(registry, current, list::empty())) < 255"
+rules = [
+  "rule:crate::transaction_execution::register_method",
+]
+status = "distinguished"
+killer = "cases/resource-lifecycle.toml#frozen-variant-05-step-04"
+
+[[coverage.flip]]
+id = "flip--register_method--ConstructorExecuting"
+negates = "kequal::eq(invocation, Invocation::ConstructorExecuting"
+rules = [
+  "rule:crate::transaction_execution::register_method",
+]
+status = "distinguished"
+killer = "cases/resource-lifecycle.toml#frozen-variant-05-step-04"
+
+[[coverage.flip]]
+id = "flip--register_method--Registering"
+negates = "kequal::eq(invocation, Invocation::Registering"
+rules = [
+  "rule:crate::transaction_execution::register_method",
+]
+status = "distinguished"
+killer = "cases/resource-lifecycle.toml#frozen-variant-21-step-05"
+
+[[coverage.flip]]
+id = "flip--return_value--Executing"
+negates = "kequal::eq(invocation, Invocation::Executing"
+rules = [
+  "rule:crate::transaction_execution::return_value",
+]
+status = "distinguished"
+killer = "cases/frozen/return-live-utxo.toml"
+
+[[coverage.flip]]
+id = "flip--return_value--ConstructorExecuting"
+negates = "kequal::eq(invocation, Invocation::ConstructorExecuting"
+rules = [
+  "rule:crate::transaction_execution::return_value",
+]
+status = "distinguished"
+killer = "cases/controls/return-constructor.toml"
+
+[[coverage.flip]]
+id = "flip--return_value--Registering"
+negates = "kequal::eq(invocation, Invocation::Registering"
+rules = [
+  "rule:crate::transaction_execution::return_value",
+]
+status = "distinguished"
+killer = "cases/frozen/return-consumed-utxo.toml"
+
+[[coverage.flip]]
+id = "flip--return_value--ValidStorage"
+negates = "ValidStorage(result)"
+rules = [
+  "rule:crate::transaction_execution::return_value",
+]
+status = "distinguished"
+killer = "cases/frozen/return-consumed-utxo.toml"
+
+[[coverage.flip]]
+id = "flip--return_value--ReturnValueAllowed"
+negates = "ReturnValueAllowed(kind, caller, current, expected_result, result)"
+rules = [
+  "rule:crate::transaction_execution::return_value",
+]
+status = "distinguished"
+killer = "cases/frozen/return-consumed-utxo.toml"
+
+[[coverage.flip]]
+id = "flip--upcast--IntGreater"
+negates = "list::size(frames) > 0"
+rules = [
+  "rule:crate::transaction_execution::upcast",
+]
+status = "distinguished"
+killer = "cases/mint-prefix.toml#original-upcast-token"
+
+[[coverage.flip]]
+id = "flip--upcast--GuestExecuting"
+negates = "GuestExecuting(invocation)"
+rules = [
+  "rule:crate::transaction_execution::upcast",
+]
+status = "distinguished"
+killer = "cases/mint-prefix.toml#original-upcast-token"
+
+[[coverage.flip]]
+id = "flip--yield_begin--IntGreater"
+negates = "list::size(frames) > 0"
+rules = [
+  "rule:crate::transaction_execution::yield_begin",
+]
+status = "distinguished"
+killer = "cases/resource-lifecycle.toml#frozen-variant-25-step-14"
+
+[[coverage.flip]]
+id = "flip--check_resource_lane_1+check_resource_lane_2+check_resource_lane_3--IntEqual"
+negates = "kind == 0"
+rules = [
+  "rule:crate::transaction_execution::check_resource_lane_1",
+  "rule:crate::transaction_execution::check_resource_lane_2",
+  "rule:crate::transaction_execution::check_resource_lane_3",
+]
+status = "distinguished"
+killer = "cases/frozen/enter-method.toml"
+
+[[coverage.flip]]
+id = "flip--check_resource_lane_2+check_resource_lane_3--IntEqual"
+negates = "kind == 1"
+rules = [
+  "rule:crate::transaction_execution::check_resource_lane_2",
+  "rule:crate::transaction_execution::check_resource_lane_3",
+]
+status = "distinguished"
+killer = "cases/resources-and-has-method.toml#enter-binds-utxo-and-token-handles"
+
+[[coverage.flip]]
+id = "flip--check_resource_lane_2+check_resource_lane_3--IntEqual-2"
+negates = "kind == 2"
+rules = [
+  "rule:crate::transaction_execution::check_resource_lane_2",
+  "rule:crate::transaction_execution::check_resource_lane_3",
+]
+status = "distinguished"
+killer = "cases/resources-and-has-method.toml#enter-binds-utxo-and-token-handles"
+
+[[coverage.flip]]
+id = "flip--check_resource_lane_2+check_resource_lane_3--seen_zero"
+negates = "seen_zero"
+rules = [
+  "rule:crate::transaction_execution::check_resource_lane_2",
+  "rule:crate::transaction_execution::check_resource_lane_3",
+]
+status = "distinguished"
+killer = "cases/resources-and-has-method.toml#call-coordinator-rejects-non-trailing-zero-kind"
+
+[[coverage.flip]]
+id = "flip--check_resource_lane_2+check_resource_lane_3--IntGreaterEqual"
+negates = "handle >= 0"
+rules = [
+  "rule:crate::transaction_execution::check_resource_lane_2",
+  "rule:crate::transaction_execution::check_resource_lane_3",
+]
+status = "distinguished"
+killer = "cases/resources-and-has-method.toml#enter-binds-utxo-and-token-handles"
+
+[[coverage.flip]]
+id = "flip--check_resource_lane_2+check_resource_lane_3--IntLessEqual"
+negates = "handle <= 4_294_967_295"
+rules = [
+  "rule:crate::transaction_execution::check_resource_lane_2",
+  "rule:crate::transaction_execution::check_resource_lane_3",
+]
+status = "distinguished"
+killer = "cases/resources-and-has-method.toml#enter-binds-utxo-and-token-handles"
+
+[[coverage.flip]]
+id = "flip--enter_lane_token--IntGreater"
+negates = "id > 0"
+rules = [
+  "rule:crate::transaction_execution::enter_lane_token",
+]
+status = "distinguished"
+killer = "cases/resources-and-has-method.toml#enter-binds-utxo-and-token-handles"
+
+[[coverage.flip]]
+id = "flip--enter_lane_token--IntLessEqual"
+negates = "id <= 4_294_967_295"
+rules = [
+  "rule:crate::transaction_execution::enter_lane_token",
+]
+status = "distinguished"
+killer = "cases/resources-and-has-method.toml#enter-binds-utxo-and-token-handles"
+
+[[coverage.flip]]
+id = "flip--enter_lane_token--IntEqual"
+negates = "id % 4 == 2"
+rules = [
+  "rule:crate::transaction_execution::enter_lane_token",
+]
+status = "distinguished"
+killer = "cases/resources-and-has-method.toml#enter-binds-utxo-and-token-handles"
+
+[[coverage.flip]]
+id = "flip--enter_lane_token--ResolveHandle"
+negates = "kequal::eq(ResolveHandle(resolver, current, handle), Resolution::Unbound"
+rules = [
+  "rule:crate::transaction_execution::enter_lane_token",
+]
+status = "distinguished"
+killer = "cases/resources-and-has-method.toml#enter-binds-utxo-and-token-handles"
+
+[[coverage.flip]]
+id = "flip--enter_lane_utxo--IntGreater"
+negates = "id > 0"
+rules = [
+  "rule:crate::transaction_execution::enter_lane_utxo",
+]
+status = "distinguished"
+killer = "cases/resources-and-has-method.toml#enter-binds-utxo-and-token-handles"
+
+[[coverage.flip]]
+id = "flip--enter_lane_utxo--IntLessEqual"
+negates = "id <= 4_294_967_295"
+rules = [
+  "rule:crate::transaction_execution::enter_lane_utxo",
+]
+status = "distinguished"
+killer = "cases/resources-and-has-method.toml#enter-binds-utxo-and-token-handles"
+
+[[coverage.flip]]
+id = "flip--enter_lane_utxo--IntEqual"
+negates = "id % 4 == 1"
+rules = [
+  "rule:crate::transaction_execution::enter_lane_utxo",
+]
+status = "distinguished"
+killer = "cases/resources-and-has-method.toml#enter-binds-utxo-and-token-handles"
+
+[[coverage.flip]]
+id = "flip--enter_lane_utxo--ResolveHandle"
+negates = "kequal::eq(ResolveHandle(resolver, current, handle), Resolution::Unbound"
+rules = [
+  "rule:crate::transaction_execution::enter_lane_utxo",
+]
+status = "distinguished"
+killer = "cases/resources-and-has-method.toml#enter-binds-utxo-and-token-handles"
+
+[[coverage.flip]]
+id = "flip--has_method_utxo--KEqualEq"
+negates = "kequal::eq(list::contains(method, EnabledMethods(enabled, Instance::Utxo(slot))), present)"
+rules = [
+  "rule:crate::transaction_execution::has_method_utxo",
+]
+status = "distinguished"
+killer = "cases/resources-and-has-method.toml#has-method-wrong-present"
+
+[[coverage.flip]]
+id = "flip--live_enabled_target--atom"
+negates = "map::get_or_default(live, Instance::Utxo(slot), false)"
+rules = [
+  "rule:crate::transaction_execution::live_enabled_target",
+]
+status = "distinguished"
+killer = "cases/frozen/call-alternate-handle.toml"
+
+[[coverage.flip]]
+id = "flip--live_enabled_target--atom-2"
+negates = "list::contains(method, EnabledMethods(enabled, Instance::Utxo(slot)))"
+rules = [
+  "rule:crate::transaction_execution::live_enabled_target",
+]
+status = "distinguished"
+killer = "cases/frozen/call-alternate-handle.toml"
+
+[[coverage.flip]]
+id = "flip--match_abi_1+match_abi_2--KEqualEq"
+negates = "kequal::eq(instance, target)"
+rules = [
+  "rule:crate::transaction_execution::match_abi_1",
+  "rule:crate::transaction_execution::match_abi_2",
+]
+status = "distinguished"
+killer = "cases/frozen/call-alternate-handle.toml"
+
+[[coverage.flip]]
+id = "flip--match_binding_1+match_binding_2--KEqualEq"
+negates = "kequal::eq(owner, holder)"
+rules = [
+  "rule:crate::transaction_execution::match_binding_1",
+  "rule:crate::transaction_execution::match_binding_2",
+]
+status = "distinguished"
+killer = "cases/frozen/call-alternate-handle.toml"
+
+[[coverage.flip]]
+id = "flip--match_binding_1+match_binding_2--IntEqual"
+negates = "key == handle"
+rules = [
+  "rule:crate::transaction_execution::match_binding_1",
+  "rule:crate::transaction_execution::match_binding_2",
+]
+status = "distinguished"
+killer = "cases/frozen/call-alternate-handle.toml"
+
+[[coverage.flip]]
+id = "flip--return_value_allowed_1+return_value_allowed_2--ConstructorCall"
+negates = "kequal::eq(kind, Kind::ConstructorCall"
+rules = [
+  "rule:crate::transaction_execution::return_value_allowed_1",
+  "rule:crate::transaction_execution::return_value_allowed_2",
+]
+status = "distinguished"
+killer = "cases/controls/return-constructor.toml"
+
+[[coverage.flip]]
+id = "flip--update_enabled_entry_1+update_enabled_entry_2--KEqualEq"
+negates = "kequal::eq(instance, target)"
+rules = [
+  "rule:crate::transaction_execution::update_enabled_entry_1",
+  "rule:crate::transaction_execution::update_enabled_entry_2",
+]
+status = "distinguished"
+killer = "cases/resource-lifecycle.toml#frozen-variant-25-step-14"
+
+[[coverage.flip]]
+id = "flip--valid_entry_slot_1+3--IntLess"
+negates = "word < 0"
+rules = [
+  "rule:crate::transaction_execution::valid_entry_slot_1",
+  "rule:crate::transaction_execution::valid_entry_slot_2",
+  "rule:crate::transaction_execution::valid_entry_slot_3",
+  "rule:crate::transaction_execution::valid_entry_slot_4",
+]
+status = "distinguished"
+killer = "cases/resources-and-has-method.toml#begin-with-utxo-and-token-resources"
+
+[[coverage.flip]]
+id = "flip--valid_entry_slot_1+3--IntGreater"
+negates = "word > 4_294_967_295"
+rules = [
+  "rule:crate::transaction_execution::valid_entry_slot_1",
+  "rule:crate::transaction_execution::valid_entry_slot_2",
+  "rule:crate::transaction_execution::valid_entry_slot_3",
+  "rule:crate::transaction_execution::valid_entry_slot_4",
+]
+status = "distinguished"
+killer = "cases/resources-and-has-method.toml#begin-with-utxo-and-token-resources"
+
+[[coverage.flip]]
+id = "flip--valid_entry_slot_2+valid_entry_slot_3+valid_entry_slot_4--IntEqual"
+negates = "word % 4 == 1"
+rules = [
+  "rule:crate::transaction_execution::valid_entry_slot_2",
+  "rule:crate::transaction_execution::valid_entry_slot_3",
+  "rule:crate::transaction_execution::valid_entry_slot_4",
+]
+status = "distinguished"
+killer = "cases/resources-and-has-method.toml#begin-with-utxo-and-token-resources"
+
+[[coverage.flip]]
+id = "flip--valid_entry_slot_3+valid_entry_slot_4--IntEqual"
+negates = "word % 4 == 2"
+rules = [
+  "rule:crate::transaction_execution::valid_entry_slot_3",
+  "rule:crate::transaction_execution::valid_entry_slot_4",
+]
+status = "distinguished"
+killer = "cases/resources-and-has-method.toml#begin-with-utxo-and-token-resources"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/frozen/call-alternate-handle.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/frozen/call-live-handle.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/frozen/enter-method.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/frozen/enter-root.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/frozen/return-consumed-utxo.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/frozen/return-live-utxo.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/frozen/return-reregistered-utxo.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/frozen/return-root.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/frozen/variant-14-return.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/frozen/variant-22-return.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/frozen/variant-23-enter_call.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/frozen/variant-24-call_method.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/frozen/variant-29-enter_call.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/frozen/variant-32-call_method.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/frozen/variant-36-call_method.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/frozen/variant-44-return.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/controls/chain-allocation.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/controls/chain-forward.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/controls/chain-unbound.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/controls/dispatch-from-handler.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/controls/dispatch-invalid-width.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/controls/dispatch-no-frame.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/controls/dispatch-other-owner.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/controls/dispatch-pending-effect-resume.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/controls/dispatch-resolves-second-binding.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/controls/dispatch-retired-target.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/controls/dispatch-unregistered-method.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/controls/dispatch-without-abi-row.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/controls/enter-invalid-width.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/controls/enter-pending-constructor.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/controls/enter-wrong-arguments.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/controls/overflow-pending-token.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/controls/overflow-pending-utxo.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/controls/return-constructor-wrong-value.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/controls/return-constructor.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/controls/return-invalid-width.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/controls/return-open-effect.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/controls/return-pending-entry.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/controls/return-restores-caller-depth.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/controls/return-root-wrong-value.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/controls/return-through-effect-frame.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/controls/return-token-wrong-value.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/controls/return-token.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/signer/complete-token-endpoints.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/signer/constructor-executing.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/signer/effect-handler-executing.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/signer/empty-stack.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/signer/finished-with-frame.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/signer/loading-with-frame.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/signer/missing-signer.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/signer/pending-effect-search.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/signer/pending-entry.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/signer/pending-return.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/signer/registering.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/completion/finished-coordinator.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "53d3c12475e5298345ac825fb6876a0b706704330be539ca92693233c3b7099a"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/completion/handler-script-calls-completed.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "bc0962ff354356088d12ad720e1d61880038228741084a8c252b257ff3fcd044"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/completion/loading-coordinator.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "de03c37dc0dfbc5a64e18d007ce246468fd94d1a1e030d77be004a011589908b"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/completion/nested-script-calls-completed.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "bc0962ff354356088d12ad720e1d61880038228741084a8c252b257ff3fcd044"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/completion/returned-with-empty-stack.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "bc0962ff354356088d12ad720e1d61880038228741084a8c252b257ff3fcd044"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/completion/running-token.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "57b0ea40d6ce78db0112732098c2d8c1a3e1894efc828cf44115bd7c2c5dcf1d"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/completion/running-utxo.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "cac2d50a686fb8b68f8e24f21b58d100f0a8182bf49bf7f72a3039ccf243f6de"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/completion/unhandled-effect-remains-pending.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a0538740388a777a84d81d6d2dddd1b761e67b4951cc9681d2076952474004aa"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/completion/unreturned-callee-remains-pending.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2bee1473ee6898af0d8152cd4c113aacc323102ce9240de56298e976d64d47d9"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/execution.toml#receipt-variant-00-step-07"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/execution.toml#receipt-variant-00-step-09"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/execution.toml#receipt-variant-00-step-13"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/execution.toml#receipt-variant-01-step-11"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/execution.toml#receipt-variant-01-step-15"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/execution.toml#receipt-variant-05-step-05"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/execution.toml#call-variant-00-step-02"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/execution.toml#call-variant-00-step-04"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/execution.toml#call-variant-00-step-10"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/execution.toml#call-variant-01-step-04"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/execution.toml#call-variant-01-step-08"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/execution.toml#call-variant-08-step-04"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/execution.toml#begin-statement-free-entry"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/execution.toml#present-storage-variant-41-step-2"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/execution.toml#present-storage-variant-27-step-2"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/execution.toml#present-storage-variant-28-step-2"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/execution.toml#constructor-variant-08-step-2"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/execution.toml#constructor-variant-08-step-3"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/execution.toml#receive-invalid-width"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/execution.toml#receive-wrong-actor"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/execution.toml#receive-token-cannot-receive"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/execution.toml#receive-before-return"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/execution.toml#receive-without-frame"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/execution.toml#call-missing-allocator"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/execution.toml#call-empty-frames"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/execution.toml#call-invalid-width"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/execution.toml#call-pending-phase"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/execution.toml#begin-missing-allocator"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/execution.toml#begin-running"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/execution.toml#begin-no-last-abi"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/execution.toml#begin-omits-declared-input"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/execution.toml#begin-invalid-width"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/execution.toml#begin-present-token-count-mismatch"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/execution.toml#constructor-missing-allocator"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/execution.toml#constructor-empty-frames"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/execution.toml#constructor-allocation-invalid-width"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/execution.toml#constructor-allocation-pending-phase"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/execution.toml#constructor-entry-wrong-identity"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/execution.toml#constructor-entry-wrong-arguments"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/execution.toml#constructor-entry-invalid-width"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/execution.toml#constructor-entry-program-frame"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/execution.toml#constructor-allocation-from-handler"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resource-lifecycle.toml#frozen-variant-24-step-11"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resource-lifecycle.toml#frozen-variant-25-step-14"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resource-lifecycle.toml#frozen-variant-28-step-02"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resource-lifecycle.toml#frozen-variant-05-step-04"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resource-lifecycle.toml#frozen-variant-21-step-05"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resource-lifecycle.toml#frozen-variant-24-step-09"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resource-lifecycle.toml#frozen-variant-25-step-15"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resource-lifecycle.toml#receive-caller-already-has-handle"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resource-lifecycle.toml#receive-same-number-held-by-other-caller"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resource-lifecycle.toml#receive-wrong-caller"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resource-lifecycle.toml#receive-restores-saved-handler-phase"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resource-lifecycle.toml#receive-before-constructor-return"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resource-lifecycle.toml#receive-without-frame"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resource-lifecycle.toml#receive-token-disallowed"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resource-lifecycle.toml#yield-with-local-effect-scope"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resource-lifecycle.toml#yield-already-registering"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resource-lifecycle.toml#yield-without-frame"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resource-lifecycle.toml#yield-reset-second-slot"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resource-lifecycle.toml#yield-reinserts-absent-registry-row"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resource-lifecycle.toml#register-before-yield"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resource-lifecycle.toml#register-without-frame"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resource-lifecycle.toml#register-without-registry-key"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resource-lifecycle.toml#register-coordinator-disallowed"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resource-lifecycle.toml#register-appends-after-distinct-method"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resource-lifecycle.toml#register-255th"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resource-lifecycle.toml#register-256th"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/mint-prefix.toml#original-mint"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/mint-prefix.toml#original-enter-mint"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/mint-prefix.toml#original-return"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/mint-prefix.toml#original-receive-new-resource-handle"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/mint-prefix.toml#original-upcast-token"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/mint-prefix.toml#mint-allocator-unavailable"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/mint-prefix.toml#mint-while-call-pending"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/mint-prefix.toml#mint-with-no-call-frame"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/mint-prefix.toml#mint-nonzero-allocator"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/mint-prefix.toml#mint-saves-active-handler-context"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/mint-prefix.toml#enter-mint-wrong-constructor"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/mint-prefix.toml#enter-mint-wrong-arguments"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/mint-prefix.toml#enter-mint-nonzero-interface"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/mint-prefix.toml#upcast-source-missing"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/mint-prefix.toml#upcast-destination-already-bound"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/mint-prefix.toml#upcast-while-call-pending"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/mint-prefix.toml#upcast-destination-fresh-per-holder"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/mint-prefix.toml#mint-arguments-wrong-width"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/mint-prefix.toml#enter-mint-matching-arguments-wrong-width"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/mint-prefix.toml#upcast-with-no-call-frame"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/mint-attachment.toml#original-attachment-attach"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/mint-attachment.toml#original-attachment-enter-attach"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/mint-attachment.toml#original-attachment-return"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/mint-attachment.toml#original-attachment-receive-call-result"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/mint-attachment.toml#attach-preserves-handler-frame"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/mint-attachment.toml#attach-refuses-pending-phase"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/mint-attachment.toml#attach-refuses-empty-stack"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/mint-attachment.toml#attach-refuses-other-token-owner"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/mint-attachment.toml#attach-refuses-missing-local-token"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/mint-attachment.toml#attach-refuses-missing-local-destination"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/mint-attachment.toml#enter-attach-refuses-empty-stack"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/mint-attachment.toml#enter-attach-refuses-wrong-interface"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/mint-attachment.toml#enter-attach-refuses-missing-interface"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/mint-attachment.toml#enter-attach-refuses-missing-owner"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/mint-attachment.toml#enter-attach-refuses-occupied-local-handle"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resources-and-has-method.toml#has-method-present-true"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resources-and-has-method.toml#has-method-present-false"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resources-and-has-method.toml#has-method-token-actor-allowed"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resources-and-has-method.toml#has-method-wrong-present"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resources-and-has-method.toml#has-method-rejects-token-target"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resources-and-has-method.toml#has-method-rejects-unbound-handle"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resources-and-has-method.toml#has-method-rejects-pending-phase"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resources-and-has-method.toml#has-method-rejects-empty-frames"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resources-and-has-method.toml#begin-with-utxo-and-token-resources"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resources-and-has-method.toml#begin-rejects-wrong-entry-resource-ids"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resources-and-has-method.toml#begin-rejects-non-trailing-zero"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resources-and-has-method.toml#begin-rejects-short-resource-ids"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resources-and-has-method.toml#begin-rejects-negative-resource-id"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resources-and-has-method.toml#begin-rejects-overflow-resource-id"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resources-and-has-method.toml#begin-rejects-invalid-tag"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resources-and-has-method.toml#begin-rejects-unloaded-utxo-id"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resources-and-has-method.toml#begin-rejects-unloaded-token-id"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resources-and-has-method.toml#call-coordinator-with-utxo-and-token"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resources-and-has-method.toml#call-coordinator-rejects-wrong-kind-for-handle"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resources-and-has-method.toml#call-coordinator-rejects-nonzero-unused-handle"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resources-and-has-method.toml#call-coordinator-rejects-non-trailing-zero-kind"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resources-and-has-method.toml#call-coordinator-rejects-reserved-kind"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resources-and-has-method.toml#call-coordinator-rejects-negative-handle"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resources-and-has-method.toml#call-coordinator-rejects-overflow-handle"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resources-and-has-method.toml#call-coordinator-rejects-invalid-kinds-range-low"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resources-and-has-method.toml#call-coordinator-rejects-invalid-kinds-range-high"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resources-and-has-method.toml#call-coordinator-rejects-short-handles"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resources-and-has-method.toml#enter-binds-utxo-and-token-handles"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resources-and-has-method.toml#enter-rejects-duplicate-handle-across-lanes"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resources-and-has-method.toml#enter-rejects-occupied-handle"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resources-and-has-method.toml#enter-rejects-kind-mismatch-utxo"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resources-and-has-method.toml#enter-rejects-kind-mismatch-token"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resources-and-has-method.toml#enter-rejects-zero-pending-utxo"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resources-and-has-method.toml#enter-rejects-zero-pending-token"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resources-and-has-method.toml#enter-rejects-mismatched-pending-length"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/resources-and-has-method.toml#enter-rejects-invalid-resources"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/frozen/call-alternate-handle.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/frozen/call-live-handle.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/frozen/enter-method.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/frozen/enter-root.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/frozen/return-consumed-utxo.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/frozen/return-live-utxo.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/frozen/return-reregistered-utxo.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/frozen/return-root.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/frozen/variant-14-return.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/frozen/variant-22-return.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/frozen/variant-23-enter_call.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/frozen/variant-24-call_method.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/frozen/variant-29-enter_call.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/frozen/variant-32-call_method.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/frozen/variant-36-call_method.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/frozen/variant-44-return.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/controls/chain-allocation.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/controls/chain-forward.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/controls/chain-unbound.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/controls/dispatch-from-handler.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/controls/dispatch-invalid-width.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/controls/dispatch-no-frame.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/controls/dispatch-other-owner.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/controls/dispatch-pending-effect-resume.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/controls/dispatch-resolves-second-binding.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/controls/dispatch-retired-target.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/controls/dispatch-unregistered-method.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/controls/dispatch-without-abi-row.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/controls/enter-invalid-width.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/controls/enter-pending-constructor.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/controls/enter-wrong-arguments.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/controls/overflow-pending-token.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/controls/overflow-pending-utxo.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/controls/return-constructor-wrong-value.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/controls/return-constructor.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/controls/return-invalid-width.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/controls/return-open-effect.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/controls/return-pending-entry.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/controls/return-restores-caller-depth.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/controls/return-root-wrong-value.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/controls/return-through-effect-frame.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/controls/return-token-wrong-value.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/controls/return-token.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/signer/complete-token-endpoints.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3303b88471f7bee7b2fe9e65ac59e05d387177a6c8020f7335b7eb2c1521d39c"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/signer/constructor-executing.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "7ee6720fc08168ac80f1f3993cd6aec42e316779d1befc5c3264b5e225df31fa"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/signer/effect-handler-executing.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "73bbcf28a0b2db37c6cb092103f77dd9fa8adbd6f6750dd439c5072e1f3977b6"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/signer/empty-stack.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "24407dc5f7e000aa8301f06251212e458f89f6e3890cf7e3cb2a4fceff3c3b53"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/signer/finished-with-frame.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2d3114fe21651af8a344d5a8fe1efb7de9693299a663c6e69ce4dfd3defc9afe"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/signer/loading-with-frame.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5b0e36099c3cc1493223da9200cf85e6fd7ba644d1c9b9e5192f53d2ee5fcb37"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/signer/missing-signer.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "976c6a777dcc2f31b26ff3e21b1b1c6f81015a6f1522f664c0f9f319f997efd0"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/signer/pending-effect-search.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "53e9e21a894c23dea41c97ce1e153969abb413a9e257427d6997c4ba15293d18"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/signer/pending-entry.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3a3b2fad005e0848e12db4d49d608b84003c8071fd1ae7545c1ad861b215a7cd"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/signer/pending-return.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9878f8da8f4a96ed0e49f80fcde4633b2cbc5ee6846e5d7ca390142c15741a21"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/signer/registering.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "683313ffcd71b939afde570c7aadea2fcaf44c0269318c26d61f04a0630594f5"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/completion/finished-coordinator.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/completion/handler-script-calls-completed.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/completion/loading-coordinator.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/completion/nested-script-calls-completed.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/completion/returned-with-empty-stack.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/completion/running-token.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/completion/running-utxo.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/completion/unhandled-effect-remains-pending.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/completion/unreturned-callee-remains-pending.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/execution.toml#receipt-variant-00-step-07"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/execution.toml#receipt-variant-00-step-09"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/execution.toml#receipt-variant-00-step-13"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/execution.toml#receipt-variant-01-step-11"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/execution.toml#receipt-variant-01-step-15"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/execution.toml#receipt-variant-05-step-05"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/execution.toml#call-variant-00-step-02"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/execution.toml#call-variant-00-step-04"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/execution.toml#call-variant-00-step-10"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/execution.toml#call-variant-01-step-04"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/execution.toml#call-variant-01-step-08"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/execution.toml#call-variant-08-step-04"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/execution.toml#begin-statement-free-entry"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/execution.toml#present-storage-variant-41-step-2"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/execution.toml#present-storage-variant-27-step-2"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/execution.toml#present-storage-variant-28-step-2"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/execution.toml#constructor-variant-08-step-2"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/execution.toml#constructor-variant-08-step-3"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/execution.toml#receive-invalid-width"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/execution.toml#receive-wrong-actor"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/execution.toml#receive-token-cannot-receive"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/execution.toml#receive-before-return"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/execution.toml#receive-without-frame"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/execution.toml#call-missing-allocator"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/execution.toml#call-empty-frames"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/execution.toml#call-invalid-width"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/execution.toml#call-pending-phase"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/execution.toml#begin-missing-allocator"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/execution.toml#begin-running"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/execution.toml#begin-no-last-abi"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/execution.toml#begin-omits-declared-input"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/execution.toml#begin-invalid-width"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/execution.toml#begin-present-token-count-mismatch"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/execution.toml#constructor-missing-allocator"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/execution.toml#constructor-empty-frames"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/execution.toml#constructor-allocation-invalid-width"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/execution.toml#constructor-allocation-pending-phase"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/execution.toml#constructor-entry-wrong-identity"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/execution.toml#constructor-entry-wrong-arguments"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/execution.toml#constructor-entry-invalid-width"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/execution.toml#constructor-entry-program-frame"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/execution.toml#constructor-allocation-from-handler"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resource-lifecycle.toml#frozen-variant-24-step-11"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resource-lifecycle.toml#frozen-variant-25-step-14"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resource-lifecycle.toml#frozen-variant-28-step-02"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resource-lifecycle.toml#frozen-variant-05-step-04"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resource-lifecycle.toml#frozen-variant-21-step-05"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resource-lifecycle.toml#frozen-variant-24-step-09"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resource-lifecycle.toml#frozen-variant-25-step-15"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resource-lifecycle.toml#receive-caller-already-has-handle"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resource-lifecycle.toml#receive-same-number-held-by-other-caller"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resource-lifecycle.toml#receive-wrong-caller"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resource-lifecycle.toml#receive-restores-saved-handler-phase"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resource-lifecycle.toml#receive-before-constructor-return"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resource-lifecycle.toml#receive-without-frame"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resource-lifecycle.toml#receive-token-disallowed"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resource-lifecycle.toml#yield-with-local-effect-scope"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resource-lifecycle.toml#yield-already-registering"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resource-lifecycle.toml#yield-without-frame"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resource-lifecycle.toml#yield-reset-second-slot"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resource-lifecycle.toml#yield-reinserts-absent-registry-row"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resource-lifecycle.toml#register-before-yield"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resource-lifecycle.toml#register-without-frame"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resource-lifecycle.toml#register-without-registry-key"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resource-lifecycle.toml#register-coordinator-disallowed"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resource-lifecycle.toml#register-appends-after-distinct-method"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resource-lifecycle.toml#register-255th"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resource-lifecycle.toml#register-256th"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/mint-prefix.toml#original-mint"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/mint-prefix.toml#original-enter-mint"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/mint-prefix.toml#original-return"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/mint-prefix.toml#original-receive-new-resource-handle"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/mint-prefix.toml#original-upcast-token"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/mint-prefix.toml#mint-allocator-unavailable"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/mint-prefix.toml#mint-while-call-pending"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/mint-prefix.toml#mint-with-no-call-frame"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/mint-prefix.toml#mint-nonzero-allocator"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/mint-prefix.toml#mint-saves-active-handler-context"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/mint-prefix.toml#enter-mint-wrong-constructor"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/mint-prefix.toml#enter-mint-wrong-arguments"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/mint-prefix.toml#enter-mint-nonzero-interface"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/mint-prefix.toml#upcast-source-missing"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/mint-prefix.toml#upcast-destination-already-bound"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/mint-prefix.toml#upcast-while-call-pending"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/mint-prefix.toml#upcast-destination-fresh-per-holder"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/mint-prefix.toml#mint-arguments-wrong-width"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/mint-prefix.toml#enter-mint-matching-arguments-wrong-width"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/mint-prefix.toml#upcast-with-no-call-frame"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/mint-attachment.toml#original-attachment-attach"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/mint-attachment.toml#original-attachment-enter-attach"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/mint-attachment.toml#original-attachment-return"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/mint-attachment.toml#original-attachment-receive-call-result"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/mint-attachment.toml#attach-preserves-handler-frame"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/mint-attachment.toml#attach-refuses-pending-phase"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/mint-attachment.toml#attach-refuses-empty-stack"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/mint-attachment.toml#attach-refuses-other-token-owner"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/mint-attachment.toml#attach-refuses-missing-local-token"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/mint-attachment.toml#attach-refuses-missing-local-destination"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/mint-attachment.toml#enter-attach-refuses-empty-stack"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/mint-attachment.toml#enter-attach-refuses-wrong-interface"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/mint-attachment.toml#enter-attach-refuses-missing-interface"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/mint-attachment.toml#enter-attach-refuses-missing-owner"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/mint-attachment.toml#enter-attach-refuses-occupied-local-handle"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resources-and-has-method.toml#has-method-present-true"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resources-and-has-method.toml#has-method-present-false"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resources-and-has-method.toml#has-method-token-actor-allowed"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resources-and-has-method.toml#has-method-wrong-present"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resources-and-has-method.toml#has-method-rejects-token-target"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resources-and-has-method.toml#has-method-rejects-unbound-handle"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resources-and-has-method.toml#has-method-rejects-pending-phase"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resources-and-has-method.toml#has-method-rejects-empty-frames"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resources-and-has-method.toml#begin-with-utxo-and-token-resources"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resources-and-has-method.toml#begin-rejects-wrong-entry-resource-ids"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resources-and-has-method.toml#begin-rejects-non-trailing-zero"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resources-and-has-method.toml#begin-rejects-short-resource-ids"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resources-and-has-method.toml#begin-rejects-negative-resource-id"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resources-and-has-method.toml#begin-rejects-overflow-resource-id"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resources-and-has-method.toml#begin-rejects-invalid-tag"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resources-and-has-method.toml#begin-rejects-unloaded-utxo-id"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resources-and-has-method.toml#begin-rejects-unloaded-token-id"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resources-and-has-method.toml#call-coordinator-with-utxo-and-token"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resources-and-has-method.toml#call-coordinator-rejects-wrong-kind-for-handle"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resources-and-has-method.toml#call-coordinator-rejects-nonzero-unused-handle"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resources-and-has-method.toml#call-coordinator-rejects-non-trailing-zero-kind"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resources-and-has-method.toml#call-coordinator-rejects-reserved-kind"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resources-and-has-method.toml#call-coordinator-rejects-negative-handle"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resources-and-has-method.toml#call-coordinator-rejects-overflow-handle"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resources-and-has-method.toml#call-coordinator-rejects-invalid-kinds-range-low"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resources-and-has-method.toml#call-coordinator-rejects-invalid-kinds-range-high"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resources-and-has-method.toml#call-coordinator-rejects-short-handles"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resources-and-has-method.toml#enter-binds-utxo-and-token-handles"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resources-and-has-method.toml#enter-rejects-duplicate-handle-across-lanes"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resources-and-has-method.toml#enter-rejects-occupied-handle"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resources-and-has-method.toml#enter-rejects-kind-mismatch-utxo"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resources-and-has-method.toml#enter-rejects-kind-mismatch-token"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resources-and-has-method.toml#enter-rejects-zero-pending-utxo"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resources-and-has-method.toml#enter-rejects-zero-pending-token"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resources-and-has-method.toml#enter-rejects-mismatched-pending-length"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/resources-and-has-method.toml#enter-rejects-invalid-resources"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "frozen-quint-execution-completion"
+view = "frozen-execution-completion"
+required = true
+compared = 9
+agreeing = 9
+
+[[compare.view]]
+implementation = "frozen-quint-signer-assertion"
+view = "frozen-signer-assertion"
+required = true
+compared = 11
+agreeing = 11
+
+[query]
+# The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
+# query tries each pattern's `witness` first, a query of the whole pattern list without
+# --locked rewrites this section, and `query --locked` checks that it is current.
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
+
+[query.spec]
+outcome = "admitted"
+
+# Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
+# program's run reaches a state that matches it: hit (`witness` names one such program, kept
+# while it still hits), open (every program's run reaches none: each answered a final no) or
+# undecided (no program hits, and some program's answer is not a final no). Where a pattern
+# names explicit `programs`, `claims` records each claimed program's verdict (holds,
+# does-not-hold or inconclusive), sorted by program id.
+[[query.pattern]]
+id = "original-attachment-attach-result"
+status = "hit"
+witness = "cases/mint-attachment.toml#original-attachment-attach"
+claims = [
+  { program = "cases/mint-attachment.toml#original-attachment-attach", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "original-attachment-enter-attach-result"
+status = "hit"
+witness = "cases/mint-attachment.toml#original-attachment-enter-attach"
+claims = [
+  { program = "cases/mint-attachment.toml#original-attachment-enter-attach", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "original-attachment-return-result"
+status = "hit"
+witness = "cases/mint-attachment.toml#original-attachment-return"
+claims = [
+  { program = "cases/mint-attachment.toml#original-attachment-return", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "original-attachment-receive-call-result-result"
+status = "hit"
+witness = "cases/mint-attachment.toml#original-attachment-receive-call-result"
+claims = [
+  { program = "cases/mint-attachment.toml#original-attachment-receive-call-result", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "attach-preserves-handler-frame-result"
+status = "hit"
+witness = "cases/mint-attachment.toml#attach-preserves-handler-frame"
+claims = [
+  { program = "cases/mint-attachment.toml#attach-preserves-handler-frame", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "attachment-bridge-refusal-guards"
+status = "hit"
+witness = "cases/frozen/variant-14-return.toml"
+claims = [
+  { program = "cases/mint-attachment.toml#attach-refuses-empty-stack", verdict = "holds" },
+  { program = "cases/mint-attachment.toml#attach-refuses-missing-local-destination", verdict = "holds" },
+  { program = "cases/mint-attachment.toml#attach-refuses-missing-local-token", verdict = "holds" },
+  { program = "cases/mint-attachment.toml#attach-refuses-other-token-owner", verdict = "holds" },
+  { program = "cases/mint-attachment.toml#attach-refuses-pending-phase", verdict = "holds" },
+  { program = "cases/mint-attachment.toml#enter-attach-refuses-empty-stack", verdict = "holds" },
+  { program = "cases/mint-attachment.toml#enter-attach-refuses-missing-interface", verdict = "holds" },
+  { program = "cases/mint-attachment.toml#enter-attach-refuses-missing-owner", verdict = "holds" },
+  { program = "cases/mint-attachment.toml#enter-attach-refuses-occupied-local-handle", verdict = "holds" },
+  { program = "cases/mint-attachment.toml#enter-attach-refuses-wrong-interface", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "completion-preserves-the-returned-checkpoint"
+status = "hit"
+witness = "cases/signer/complete-token-endpoints.toml"
+claims = [
+  { program = "cases/completion/handler-script-calls-completed.toml", verdict = "holds" },
+  { program = "cases/completion/nested-script-calls-completed.toml", verdict = "holds" },
+  { program = "cases/completion/returned-with-empty-stack.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "unhandled-effect-frames-prevent-completion"
+status = "hit"
+witness = "cases/frozen/variant-14-return.toml"
+claims = [
+  { program = "cases/completion/unhandled-effect-remains-pending.toml", verdict = "holds" },
+  { program = "cases/completion/unreturned-callee-remains-pending.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "completion-requires-a-running-coordinator"
+status = "hit"
+witness = "cases/frozen/variant-14-return.toml"
+claims = [
+  { program = "cases/completion/finished-coordinator.toml", verdict = "holds" },
+  { program = "cases/completion/loading-coordinator.toml", verdict = "holds" },
+  { program = "cases/completion/running-token.toml", verdict = "holds" },
+  { program = "cases/completion/running-utxo.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "root-entry-retains-frame"
+status = "hit"
+witness = "cases/frozen/enter-root.toml"
+claims = [
+  { program = "cases/frozen/enter-root.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "method-entry-retains-utxo-actor"
+status = "hit"
+witness = "cases/frozen/enter-method.toml"
+claims = [
+  { program = "cases/frozen/enter-method.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "resolved-dispatch-pushes-a-pending-frame"
+status = "hit"
+witness = "cases/frozen/call-alternate-handle.toml"
+claims = [
+  { program = "cases/controls/dispatch-resolves-second-binding.toml", verdict = "holds" },
+  { program = "cases/frozen/call-alternate-handle.toml", verdict = "holds" },
+  { program = "cases/frozen/call-live-handle.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "handler-dispatch-saves-local-effect-context"
+status = "hit"
+witness = "cases/controls/dispatch-from-handler.toml"
+claims = [
+  { program = "cases/controls/dispatch-from-handler.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "root-return-pops-last-frame"
+status = "hit"
+witness = "cases/frozen/return-root.toml"
+claims = [
+  { program = "cases/frozen/return-root.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "import-return-retains-pending-frame"
+status = "hit"
+witness = "cases/frozen/return-consumed-utxo.toml"
+claims = [
+  { program = "cases/frozen/return-consumed-utxo.toml", verdict = "holds" },
+  { program = "cases/frozen/return-live-utxo.toml", verdict = "holds" },
+  { program = "cases/frozen/return-reregistered-utxo.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "return-without-abi-marks-slot-consumed"
+status = "hit"
+witness = "cases/frozen/return-consumed-utxo.toml"
+claims = [
+  { program = "cases/frozen/return-consumed-utxo.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "return-with-abi-preserves-live-slot"
+status = "hit"
+witness = "cases/frozen/return-live-utxo.toml"
+claims = [
+  { program = "cases/frozen/return-live-utxo.toml", verdict = "holds" },
+  { program = "cases/frozen/return-reregistered-utxo.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "constructor-return-prepares-handle-receipt"
+status = "hit"
+witness = "cases/controls/return-constructor.toml"
+claims = [
+  { program = "cases/controls/return-constructor.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "token-return-prepares-result-receipt"
+status = "hit"
+witness = "cases/controls/return-token.toml"
+claims = [
+  { program = "cases/controls/return-token.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "return-restores-effect-depth"
+status = "hit"
+witness = "cases/controls/return-restores-caller-depth.toml"
+claims = [
+  { program = "cases/controls/return-restores-caller-depth.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "frozen-refusals-disable-at-exact-checkpoint"
+status = "hit"
+witness = "cases/frozen/variant-14-return.toml"
+claims = [
+  { program = "cases/frozen/variant-14-return.toml", verdict = "holds" },
+  { program = "cases/frozen/variant-22-return.toml", verdict = "holds" },
+  { program = "cases/frozen/variant-23-enter_call.toml", verdict = "holds" },
+  { program = "cases/frozen/variant-24-call_method.toml", verdict = "holds" },
+  { program = "cases/frozen/variant-29-enter_call.toml", verdict = "holds" },
+  { program = "cases/frozen/variant-32-call_method.toml", verdict = "holds" },
+  { program = "cases/frozen/variant-36-call_method.toml", verdict = "holds" },
+  { program = "cases/frozen/variant-44-return.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "isolated-entry-guards-disable"
+status = "hit"
+witness = "cases/frozen/variant-14-return.toml"
+claims = [
+  { program = "cases/controls/enter-invalid-width.toml", verdict = "holds" },
+  { program = "cases/controls/enter-pending-constructor.toml", verdict = "holds" },
+  { program = "cases/controls/enter-wrong-arguments.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "isolated-dispatch-guards-disable"
+status = "hit"
+witness = "cases/frozen/variant-14-return.toml"
+claims = [
+  { program = "cases/controls/dispatch-invalid-width.toml", verdict = "holds" },
+  { program = "cases/controls/dispatch-no-frame.toml", verdict = "holds" },
+  { program = "cases/controls/dispatch-other-owner.toml", verdict = "holds" },
+  { program = "cases/controls/dispatch-pending-effect-resume.toml", verdict = "holds" },
+  { program = "cases/controls/dispatch-retired-target.toml", verdict = "holds" },
+  { program = "cases/controls/dispatch-unregistered-method.toml", verdict = "holds" },
+  { program = "cases/controls/dispatch-without-abi-row.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "isolated-return-guards-disable"
+status = "hit"
+witness = "cases/frozen/variant-14-return.toml"
+claims = [
+  { program = "cases/controls/return-constructor-wrong-value.toml", verdict = "holds" },
+  { program = "cases/controls/return-invalid-width.toml", verdict = "holds" },
+  { program = "cases/controls/return-open-effect.toml", verdict = "holds" },
+  { program = "cases/controls/return-pending-entry.toml", verdict = "holds" },
+  { program = "cases/controls/return-root-wrong-value.toml", verdict = "holds" },
+  { program = "cases/controls/return-through-effect-frame.toml", verdict = "holds" },
+  { program = "cases/controls/return-token-wrong-value.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "completed-step-never-stays-pending"
+status = "open"
+
+[[query.pattern]]
+id = "receipt-removes-distinct-callee-frames-in-order"
+status = "hit"
+witness = "cases/execution.toml#receipt-variant-00-step-07"
+claims = [
+  { program = "cases/execution.toml#receipt-variant-00-step-07", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "receipt-retains-the-handler-invocation"
+status = "hit"
+witness = "cases/execution.toml#receipt-variant-01-step-11"
+claims = [
+  { program = "cases/execution.toml#receipt-variant-01-step-11", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "coordinator-allocation-keeps-monotonic-counter-after-return"
+status = "hit"
+witness = "cases/execution.toml#call-variant-00-step-10"
+claims = [
+  { program = "cases/execution.toml#call-variant-00-step-10", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "coordinator-call-inherits-head-and-saves-caller-depth"
+status = "hit"
+witness = "cases/execution.toml#call-variant-01-step-04"
+claims = [
+  { program = "cases/execution.toml#call-variant-01-step-04", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "both-entry-forms-allocate-the-root-pending-frame"
+status = "hit"
+witness = "cases/execution.toml#begin-statement-free-entry"
+claims = [
+  { program = "cases/execution.toml#begin-statement-free-entry", verdict = "holds" },
+  { program = "cases/execution.toml#present-storage-variant-41-step-2", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "declared-entry-preserves-the-loaded-input-handle"
+status = "hit"
+witness = "cases/execution.toml#present-storage-variant-41-step-2"
+claims = [
+  { program = "cases/execution.toml#present-storage-variant-41-step-2", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "constructor-allocation-initializes-live-slot-before-entry"
+status = "hit"
+witness = "cases/execution.toml#constructor-variant-08-step-2"
+claims = [
+  { program = "cases/execution.toml#constructor-variant-08-step-2", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "constructor-entry-keeps-the-pending-frame-and-live-slot"
+status = "hit"
+witness = "cases/execution.toml#constructor-variant-08-step-3"
+claims = [
+  { program = "cases/execution.toml#constructor-variant-08-step-3", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "original-receipt-call-and-begin-refusals"
+status = "hit"
+witness = "cases/frozen/variant-14-return.toml"
+claims = [
+  { program = "cases/execution.toml#call-variant-08-step-04", verdict = "holds" },
+  { program = "cases/execution.toml#present-storage-variant-27-step-2", verdict = "holds" },
+  { program = "cases/execution.toml#present-storage-variant-28-step-2", verdict = "holds" },
+  { program = "cases/execution.toml#receipt-variant-05-step-05", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "isolated-receipt-refusals"
+status = "hit"
+witness = "cases/frozen/variant-14-return.toml"
+claims = [
+  { program = "cases/execution.toml#receive-before-return", verdict = "holds" },
+  { program = "cases/execution.toml#receive-invalid-width", verdict = "holds" },
+  { program = "cases/execution.toml#receive-token-cannot-receive", verdict = "holds" },
+  { program = "cases/execution.toml#receive-without-frame", verdict = "holds" },
+  { program = "cases/execution.toml#receive-wrong-actor", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "isolated-coordinator-allocation-refusals"
+status = "hit"
+witness = "cases/frozen/variant-14-return.toml"
+claims = [
+  { program = "cases/execution.toml#call-empty-frames", verdict = "holds" },
+  { program = "cases/execution.toml#call-invalid-width", verdict = "holds" },
+  { program = "cases/execution.toml#call-missing-allocator", verdict = "holds" },
+  { program = "cases/execution.toml#call-pending-phase", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "isolated-begin-refusals"
+status = "hit"
+witness = "cases/frozen/variant-14-return.toml"
+claims = [
+  { program = "cases/execution.toml#begin-invalid-width", verdict = "holds" },
+  { program = "cases/execution.toml#begin-missing-allocator", verdict = "holds" },
+  { program = "cases/execution.toml#begin-no-last-abi", verdict = "holds" },
+  { program = "cases/execution.toml#begin-omits-declared-input", verdict = "holds" },
+  { program = "cases/execution.toml#begin-present-token-count-mismatch", verdict = "holds" },
+  { program = "cases/execution.toml#begin-running", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "isolated-constructor-allocation-refusals"
+status = "hit"
+witness = "cases/frozen/variant-14-return.toml"
+claims = [
+  { program = "cases/execution.toml#constructor-allocation-invalid-width", verdict = "holds" },
+  { program = "cases/execution.toml#constructor-allocation-pending-phase", verdict = "holds" },
+  { program = "cases/execution.toml#constructor-empty-frames", verdict = "holds" },
+  { program = "cases/execution.toml#constructor-missing-allocator", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "isolated-constructor-entry-refusals"
+status = "hit"
+witness = "cases/frozen/variant-14-return.toml"
+claims = [
+  { program = "cases/execution.toml#constructor-entry-invalid-width", verdict = "holds" },
+  { program = "cases/execution.toml#constructor-entry-program-frame", verdict = "holds" },
+  { program = "cases/execution.toml#constructor-entry-wrong-arguments", verdict = "holds" },
+  { program = "cases/execution.toml#constructor-entry-wrong-identity", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "constructor-allocation-preserves-handler-caller-phase"
+status = "hit"
+witness = "cases/execution.toml#constructor-allocation-from-handler"
+claims = [
+  { program = "cases/execution.toml#constructor-allocation-from-handler", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "original-mint-exact-result"
+status = "hit"
+witness = "cases/mint-prefix.toml#original-mint"
+claims = [
+  { program = "cases/mint-prefix.toml#original-mint", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "original-enter-mint-exact-result"
+status = "hit"
+witness = "cases/mint-prefix.toml#original-enter-mint"
+claims = [
+  { program = "cases/mint-prefix.toml#original-enter-mint", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "original-return-exact-result"
+status = "hit"
+witness = "cases/mint-prefix.toml#original-return"
+claims = [
+  { program = "cases/mint-prefix.toml#original-return", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "original-receive-new-resource-handle-exact-result"
+status = "hit"
+witness = "cases/mint-prefix.toml#original-receive-new-resource-handle"
+claims = [
+  { program = "cases/mint-prefix.toml#original-receive-new-resource-handle", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "original-upcast-token-exact-result"
+status = "hit"
+witness = "cases/mint-prefix.toml#original-upcast-token"
+claims = [
+  { program = "cases/mint-prefix.toml#original-upcast-token", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "mint-nonzero-allocator-exact-result"
+status = "hit"
+witness = "cases/mint-prefix.toml#mint-nonzero-allocator"
+claims = [
+  { program = "cases/mint-prefix.toml#mint-nonzero-allocator", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "mint-saves-active-handler-context-exact-result"
+status = "hit"
+witness = "cases/mint-prefix.toml#mint-saves-active-handler-context"
+claims = [
+  { program = "cases/mint-prefix.toml#mint-saves-active-handler-context", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "enter-mint-nonzero-interface-exact-result"
+status = "hit"
+witness = "cases/mint-prefix.toml#enter-mint-nonzero-interface"
+claims = [
+  { program = "cases/mint-prefix.toml#enter-mint-nonzero-interface", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "upcast-destination-fresh-per-holder-exact-result"
+status = "hit"
+witness = "cases/mint-prefix.toml#upcast-destination-fresh-per-holder"
+claims = [
+  { program = "cases/mint-prefix.toml#upcast-destination-fresh-per-holder", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "mint-entry-and-upcast-guards"
+status = "hit"
+witness = "cases/frozen/variant-14-return.toml"
+claims = [
+  { program = "cases/mint-prefix.toml#enter-mint-matching-arguments-wrong-width", verdict = "holds" },
+  { program = "cases/mint-prefix.toml#enter-mint-wrong-arguments", verdict = "holds" },
+  { program = "cases/mint-prefix.toml#enter-mint-wrong-constructor", verdict = "holds" },
+  { program = "cases/mint-prefix.toml#mint-allocator-unavailable", verdict = "holds" },
+  { program = "cases/mint-prefix.toml#mint-arguments-wrong-width", verdict = "holds" },
+  { program = "cases/mint-prefix.toml#mint-while-call-pending", verdict = "holds" },
+  { program = "cases/mint-prefix.toml#mint-with-no-call-frame", verdict = "holds" },
+  { program = "cases/mint-prefix.toml#upcast-destination-already-bound", verdict = "holds" },
+  { program = "cases/mint-prefix.toml#upcast-source-missing", verdict = "holds" },
+  { program = "cases/mint-prefix.toml#upcast-while-call-pending", verdict = "holds" },
+  { program = "cases/mint-prefix.toml#upcast-with-no-call-frame", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "receipt-binds-actual-second-slot-and-pops-both-stacks"
+status = "hit"
+witness = "cases/resource-lifecycle.toml#frozen-variant-24-step-11"
+claims = [
+  { program = "cases/resource-lifecycle.toml#frozen-variant-24-step-11", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "receipt-resolves-handle-per-caller"
+status = "hit"
+witness = "cases/resource-lifecycle.toml#receive-same-number-held-by-other-caller"
+claims = [
+  { program = "cases/resource-lifecycle.toml#receive-same-number-held-by-other-caller", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "receipt-restores-handler-phase-with-current-scope"
+status = "hit"
+witness = "cases/resource-lifecycle.toml#receive-restores-saved-handler-phase"
+claims = [
+  { program = "cases/resource-lifecycle.toml#receive-restores-saved-handler-phase", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "receipt-guard-refusals"
+status = "hit"
+witness = "cases/frozen/variant-14-return.toml"
+claims = [
+  { program = "cases/resource-lifecycle.toml#receive-before-constructor-return", verdict = "holds" },
+  { program = "cases/resource-lifecycle.toml#receive-caller-already-has-handle", verdict = "holds" },
+  { program = "cases/resource-lifecycle.toml#receive-token-disallowed", verdict = "holds" },
+  { program = "cases/resource-lifecycle.toml#receive-without-frame", verdict = "holds" },
+  { program = "cases/resource-lifecycle.toml#receive-wrong-caller", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "yield-clears-only-the-running-utxos-two-abi-views"
+status = "hit"
+witness = "cases/resource-lifecycle.toml#frozen-variant-25-step-14"
+claims = [
+  { program = "cases/resource-lifecycle.toml#frozen-variant-25-step-14", verdict = "holds" },
+  { program = "cases/resource-lifecycle.toml#yield-reinserts-absent-registry-row", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "yield-empties-enabled-methods-but-keeps-neighbor"
+status = "hit"
+witness = "cases/resource-lifecycle.toml#frozen-variant-25-step-14"
+claims = [
+  { program = "cases/resource-lifecycle.toml#frozen-variant-25-step-14", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "yield-identifies-owner-after-the-first-abi-row"
+status = "hit"
+witness = "cases/resource-lifecycle.toml#yield-reset-second-slot"
+claims = [
+  { program = "cases/resource-lifecycle.toml#yield-reset-second-slot", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "yield-checks-actor-local-depth-phase-and-frame"
+status = "hit"
+witness = "cases/frozen/variant-14-return.toml"
+claims = [
+  { program = "cases/resource-lifecycle.toml#frozen-variant-28-step-02", verdict = "holds" },
+  { program = "cases/resource-lifecycle.toml#yield-already-registering", verdict = "holds" },
+  { program = "cases/resource-lifecycle.toml#yield-with-local-effect-scope", verdict = "holds" },
+  { program = "cases/resource-lifecycle.toml#yield-without-frame", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "first-registration-publishes-ordered-and-enabled-entry"
+status = "hit"
+witness = "cases/resource-lifecycle.toml#frozen-variant-05-step-04"
+claims = [
+  { program = "cases/resource-lifecycle.toml#frozen-variant-05-step-04", verdict = "holds" },
+  { program = "cases/resource-lifecycle.toml#frozen-variant-25-step-15", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "duplicate-registers-twice-and-enables-once"
+status = "hit"
+witness = "cases/resource-lifecycle.toml#frozen-variant-21-step-05"
+claims = [
+  { program = "cases/resource-lifecycle.toml#frozen-variant-21-step-05", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "registration-appends-in-source-order"
+status = "hit"
+witness = "cases/resource-lifecycle.toml#register-appends-after-distinct-method"
+claims = [
+  { program = "cases/resource-lifecycle.toml#register-appends-after-distinct-method", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "register-255th-method-advances"
+status = "hit"
+witness = "cases/resource-lifecycle.toml#frozen-variant-05-step-04"
+claims = [
+  { program = "cases/resource-lifecycle.toml#register-255th", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "registration-checks-phase-actor-frame-and-bound"
+status = "hit"
+witness = "cases/frozen/variant-14-return.toml"
+claims = [
+  { program = "cases/resource-lifecycle.toml#register-256th", verdict = "holds" },
+  { program = "cases/resource-lifecycle.toml#register-before-yield", verdict = "holds" },
+  { program = "cases/resource-lifecycle.toml#register-coordinator-disallowed", verdict = "holds" },
+  { program = "cases/resource-lifecycle.toml#register-without-frame", verdict = "holds" },
+  { program = "cases/resource-lifecycle.toml#register-without-registry-key", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "signer-check-preserves-the-execution-checkpoint"
+status = "hit"
+witness = "cases/signer/complete-token-endpoints.toml"
+claims = [
+  { program = "cases/signer/complete-token-endpoints.toml", verdict = "holds" },
+  { program = "cases/signer/constructor-executing.toml", verdict = "holds" },
+  { program = "cases/signer/effect-handler-executing.toml", verdict = "holds" },
+  { program = "cases/signer/registering.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "original-assertion-requires-its-key-in-the-statement"
+status = "hit"
+witness = "cases/frozen/variant-14-return.toml"
+claims = [
+  { program = "cases/signer/missing-signer.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "signer-check-needs-an-executing-invocation"
+status = "hit"
+witness = "cases/frozen/variant-14-return.toml"
+claims = [
+  { program = "cases/signer/pending-effect-search.toml", verdict = "holds" },
+  { program = "cases/signer/pending-entry.toml", verdict = "holds" },
+  { program = "cases/signer/pending-return.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "signer-check-needs-a-running-transaction-and-active-stack"
+status = "hit"
+witness = "cases/frozen/variant-14-return.toml"
+claims = [
+  { program = "cases/signer/empty-stack.toml", verdict = "holds" },
+  { program = "cases/signer/finished-with-frame.toml", verdict = "holds" },
+  { program = "cases/signer/loading-with-frame.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "has-method-checks-enabled-abi-without-mutating-state"
+status = "hit"
+witness = "cases/resources-and-has-method.toml#has-method-present-true"
+claims = [
+  { program = "cases/resources-and-has-method.toml#has-method-present-false", verdict = "holds" },
+  { program = "cases/resources-and-has-method.toml#has-method-present-true", verdict = "holds" },
+  { program = "cases/resources-and-has-method.toml#has-method-token-actor-allowed", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "has-method-refuses-mismatched-present-target-or-phase"
+status = "hit"
+witness = "cases/resources-and-has-method.toml#has-method-wrong-present"
+claims = [
+  { program = "cases/resources-and-has-method.toml#has-method-rejects-empty-frames", verdict = "holds" },
+  { program = "cases/resources-and-has-method.toml#has-method-rejects-pending-phase", verdict = "holds" },
+  { program = "cases/resources-and-has-method.toml#has-method-rejects-token-target", verdict = "holds" },
+  { program = "cases/resources-and-has-method.toml#has-method-rejects-unbound-handle", verdict = "holds" },
+  { program = "cases/resources-and-has-method.toml#has-method-wrong-present", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "coordinator-call-and-begin-populate-pending-resources"
+status = "hit"
+witness = "cases/resources-and-has-method.toml#begin-with-utxo-and-token-resources"
+claims = [
+  { program = "cases/resources-and-has-method.toml#begin-with-utxo-and-token-resources", verdict = "holds" },
+  { program = "cases/resources-and-has-method.toml#call-coordinator-with-utxo-and-token", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "enter-binds-pending-utxo-and-token-into-callee-resolver"
+status = "hit"
+witness = "cases/resources-and-has-method.toml#enter-binds-utxo-and-token-handles"
+claims = [
+  { program = "cases/resources-and-has-method.toml#enter-binds-utxo-and-token-handles", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "fresh-allocation-registers-twice-with-one-enabled-method"
+status = "hit"
+witness = "cases/controls/chain-allocation.toml"
+claims = [
+  { program = "cases/controls/chain-allocation.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "forward-entry-through-child-and-consume"
+status = "hit"
+witness = "cases/controls/chain-forward.toml"
+claims = [
+  { program = "cases/controls/chain-forward.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "stop-at-missing-child-binding"
+status = "hit"
+witness = "cases/controls/chain-unbound.toml"
+claims = [
+  { program = "cases/controls/chain-unbound.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "malformed-pending-word-retains-correct-tag"
+status = "hit"
+witness = "cases/controls/overflow-pending-token.toml"
+claims = [
+  { program = "cases/controls/overflow-pending-token.toml", verdict = "holds" },
+  { program = "cases/controls/overflow-pending-utxo.toml", verdict = "holds" },
+]

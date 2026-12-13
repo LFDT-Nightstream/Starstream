@@ -1,0 +1,159 @@
+[[mutation]]
+id = "allow-duplicate-coordinator-finalization"
+misunderstanding = "The coordinator cursor may advance when it already equals the allocation count."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_finalization--finalize_coordinator"
+find = "Coordinator:Int <Int NextCoordinator:Int"
+replace = "Coordinator:Int <=Int NextCoordinator:Int"
+
+[[mutation]]
+id = "finish-before-finalizing-every-coordinator"
+misunderstanding = "Finishing may skip an allocated coordinator."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_finalization--finish_transaction"
+find = "Coordinator:Int ==Int NextCoordinator:Int"
+replace = "Coordinator:Int <=Int NextCoordinator:Int"
+
+[[mutation]]
+id = "finish-with-unbound-preloads"
+misunderstanding = "Finishing does not need to bind the actual per-input preload sequence to the statement."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_finalization--finish_transaction"
+find = "(Loaded:List ==K Inputs:List)"
+replace = "true"
+
+[[mutation]]
+id = "finalize-coordinator-before-outputs"
+misunderstanding = "A coordinator can be finalized before the storage cursor reaches the end."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_finalization--finalize_coordinator"
+find = "(Output:Int ==Int (NextUtxo:Int +Int NextToken:Int))"
+replace = "true"
+
+[[mutation]]
+id = "finalize-coordinator-with-abi-reads-pending"
+misunderstanding = "A storage read alone makes transaction output enumeration complete."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_finalization--finalize_coordinator"
+find = "# running , true , 0 , Output:Int"
+replace = "# running , true , _:Int , Output:Int"
+
+[[mutation]]
+id = "finish-before-scanning-outputs"
+misunderstanding = "The finish action may ignore the UTXO and token scan cursor."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_finalization--finish_transaction"
+find = "(Output:Int ==Int (NextUtxo:Int +Int NextToken:Int))"
+replace = "true"
+
+[[mutation]]
+id = "finish-with-unmatched-output-declarations"
+misunderstanding = "Completing the allocation scan implies that all declared outputs were observed."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_finalization--finish_transaction"
+find = "(Seen:Int ==Int Declared:Int)"
+replace = "true"
+
+[[mutation]]
+id = "complete-before-finish"
+misunderstanding = "A running transaction can satisfy the final statement checks."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_finalization--transaction_complete"
+find = "# finished , NextToken:Int"
+replace = "_:TransactionPhase , NextToken:Int"
+
+[[mutation]]
+id = "complete-with-mismatched-token-count"
+misunderstanding = "The statement can omit an allocated token."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_finalization--transaction_complete"
+find = "(NextToken:Int ==Int size(OutputTokens:List))"
+replace = "true"
+
+[[mutation]]
+id = "allow-negative-token-input-owner"
+misunderstanding = "A negative input owner can refer to an input slot."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_finalization--valid_input_owner"
+find = "(0 <=Int Owner:Int)"
+replace = "true"
+
+[[mutation]]
+id = "allow-token-input-owner-at-count"
+misunderstanding = "The input owner range includes the number of inputs."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_finalization--valid_input_owner"
+find = "Owner:Int <Int InputCount:Int"
+replace = "Owner:Int <=Int InputCount:Int"
+
+[[mutation]]
+id = "ignore-ordered-output-token-index"
+misunderstanding = "A token output can repeat an earlier position in the statement."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_finalization--valid_output_token"
+find = "(Id:Int ==Int Ordinal:Int)"
+replace = "true"
+
+[[mutation]]
+id = "allow-token-owner-without-utxo-output"
+misunderstanding = "A token owner can name an input position with no UTXO output."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_finalization--valid_output_token"
+find = "Owner:Int in Utxos:List"
+replace = "true"
+
+[[mutation]]
+id = "ignore-token-storage-validity"
+misunderstanding = "Completion can skip validation of the declared token storage."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_finalization--valid_output_token"
+find = "validStorage ( Storage:List )"
+replace = "true"
+
+[[mutation]]
+id = "ignore-token-storage-upper-bound"
+misunderstanding = "Any word greater than the signed lower bound is a canonical field word."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--field_word"
+find = "(Word:Int <=Int 9223372034707292160)"
+replace = "true"
+
+[[mutation]]
+id = "ignore-token-storage-lower-bound"
+misunderstanding = "Any word below the signed upper bound is a canonical field word."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--field_word"
+find = "(Word:Int >=Int -9223372034707292160)"
+replace = "true"

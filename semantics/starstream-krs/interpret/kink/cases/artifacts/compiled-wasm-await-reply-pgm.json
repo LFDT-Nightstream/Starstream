@@ -1,0 +1,1 @@
+{"Definitions":{"definitions":[{"Script":{"name":"hash","parameters":[{"Parameter":{"name":"input","slot":0,"ty":"U64"}}],"result":"U64","body":{"Tail":{"value":{"Call":{"callee":{"Wasm":{"artifact":"target/wasm32-unknown-unknown/release/sha256lib.wasm","export":"sha256-u64"}},"arguments":[{"Argument":{"slot":0,"ty":"U64"}}],"result":"U64","origin":"Unlocated"}}}}}}]}}

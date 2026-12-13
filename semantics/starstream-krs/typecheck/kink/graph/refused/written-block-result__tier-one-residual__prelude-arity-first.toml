@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "written-block-result__tier-one-residual__prelude-arity-first.json"
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "rejected"
+reason = "enum-payload-mismatch"

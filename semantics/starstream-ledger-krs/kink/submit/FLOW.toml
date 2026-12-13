@@ -4,5 +4,88 @@ krs = { package = "starstream-ledger-krs", definition = "submit" }
 [[program]]
 cases = "cases/*.toml"
 
+[run]
+projections = ["submit-result", "published-application-event-state", "submission-state"]
+
+[[projection]]
+name = "submission-state"
+kind = "end"
+compare = ["live", "tips", "published", "account_nonces", "blocks"]
+
+[[projection]]
+name = "submit-result"
+kind = "end"
+compare = ["k", "outcome", "reason"]
+
+[[projection]]
+name = "published-application-event-state"
+kind = "end"
+compare = ["published"]
+domain = [
+  "cases/publish-ordered-application-events.toml",
+  "cases/rejected-application-events.toml",
+]
+
+[[projection]]
+name = "native-submit"
+kind = "end"
+run = false
+compare = ["outcome", "reason"]
+# Excludes 10 cases:
+#   - cases/identity-missing.toml: malformed decoded identity list does not fit the native wire type.
+#   - cases/checkpoint-preserve-prefix.toml: projected prior block and unrelated account nonce.
+#   - cases/authorized-amount-spend.toml: genuine spec-vs-native boundary divergence —
+#     KRS submit accepts empty SIGNERS with empty nonces on a transaction output spend,
+#     whereas native HTTP COSE_Sign (`read_envelope`, starstream-ledger/src/cose.rs:75)
+#     requires >= 1 signature (`EnvelopeReadError::SignatureMissing`).
+#   - cases/invalid-submit-digest.toml: synthetic 31-byte digest (native computes SHA-256 of CBOR).
+#   - cases/invalid-genesis-index.toml, cases/invalid-transaction-index.toml,
+#     cases/invalid-input-digest.toml, cases/invalid-output-contract.toml,
+#     cases/invalid-output-lineage.toml, cases/signer-nonce-overflow.toml:
+#     out-of-wire-width fields rejected generically by `minicbor::decode` (`EnvelopeReadError::Decoding`)
+#     before `handle_transaction_post` executes.
+domain = [
+  "cases/bad-continuation.toml",
+  "cases/continuation-contract-mismatch.toml",
+  "cases/continue.toml",
+  "cases/duplicate-original-submission.toml",
+  "cases/duplicate-output-continuation.toml",
+  "cases/http-continued-output.toml",
+  "cases/http-different-continuation-instance.toml",
+  "cases/http-duplicate-input.toml",
+  "cases/http-empty-inputs.toml",
+  "cases/http-missing-continuation-input.toml",
+  "cases/http-missing-signer-nonce.toml",
+  "cases/http-new-output.toml",
+  "cases/http-reused-signer-nonce.toml",
+  "cases/http-spent-input.toml",
+  "cases/identity-mixed.toml",
+  "cases/identity-fresh-seed.toml",
+  "cases/identity-fresh-duplicate.toml",
+  "cases/identity-continued-index.toml",
+  "cases/identity-continued-seed.toml",
+  "cases/invalid-signer-key.toml",
+  "cases/max-signer-nonce-native-peer.toml",
+  "cases/max-signer-nonce.toml",
+  "cases/non-admin-existing-genesis.toml",
+  "cases/non-admin-missing-genesis.toml",
+  "cases/nonce-for-unsigned-key.toml",
+  "cases/ordered-input-continuations.toml",
+  "cases/publish-ordered-application-events.toml",
+  "cases/rejected-application-events.toml",
+  "cases/required-signers-unavailable.toml",
+]
+
+[[implementation]]
+name = "native-starstream-submit"
+command = ["../../../../target/debug/starstream-ledger-oracle", "--submit"]
+serve = ["../../../../target/debug/starstream-ledger-oracle", "--serve", "native-starstream-submit", "--submit"]
+given = "inputs"
+omits = ["k", "identities", "live", "tips", "account_nonces", "blocks", "signers", "admin"]
+views = [
+  { projection = "native-submit", required = true },
+  { projection = "published-application-event-state", required = true },
+]
+
 [[patterns]]
-files = "EXPECTATIONS.toml"
+files = "PATTERNS.toml"

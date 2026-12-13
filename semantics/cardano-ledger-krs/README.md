@@ -7,28 +7,21 @@ A Cardano host supplies the values and their ledger context.
 Starstream checks calls against the supplied signatures and suspends the guest at runtime until the host replies.
 The [interface audit](kink/interface.ts) compares the complete binding catalog with the native WIT file.
 
-The interpreter comparison checks the same Starstream source with the KRS parser and checker, then compares guest execution with the native compiler and Wasmtime.
-The cases exercise the aliased block-height call, height followed by slot, an integer above JavaScript's safe range, both signed 64-bit endpoints, and a reply queue shared by three invocations.
-KINK projections compare completion and the ordered host calls and script results.
-The query witnesses specify the expected operation identities, order, and exact decimal output. [Interpreter flow](kink/interpreter/FLOW.toml) · [Query patterns](kink/interpreter/EXPECTATIONS.toml) · [Source fixture](kink/context.star)
+The native compiler and Wasmtime execute context.star. The KRS guest consumes the stored checked artifact, which the adapter checks for equality. The [checked input tests](../starstream-krs/interpret/checked-inputs.test.ts) regenerate it from the same source and binding catalog.
+The host view checks ordered requests, consumed results and explicit failures, remaining replies, and the final script result or trap. The adapter reconstructs process IDs and request signatures from invocation order and the fixed interface. The fixture covers both signed 64-bit endpoints, a shared queue, and failure before a malformed follow-up.
+Wrong-type replies and the pending invocation queue are KRS-only. Arity refusal compares the rejection before entry. The native Store test checks that retry after a host failure refuses re-entry without consuming the next reply. A fresh Store can consume the retained reply.
+[Canonical corpus](kink/FLOW.toml) · [Patterns](kink/PATTERNS.toml) · [Mutations](kink/MUTATIONS.toml) · [Lock](kink/kink.lock) · [Source fixture](kink/context.star)
 
-The host rejection cases use the same source to check exhaustion on the slot read and on the first height read of a later invocation. The typed guest also checks a reply of the wrong type. [Host rejection cases](kink/host-rejection/README.md)
-
-The native reference is `87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a`.
-The checked-out Cardano WIT interface and native runtime match that reference.
-The legacy component comparison records the KRS interpreter, native Starstream components, and KRS-emitted components and audits emitted import signatures. Its adapter invokes the parked KRS emitter. Its scratch receipts remain available for review. [Component flow](kink/FLOW.toml) · [Component lock](kink/kink.lock)
-
-Run from `semantics/starstream-krs`.
+Run from `semantics/starstream-krs`:
 
 ```sh
 cargo build --locked -p starstream-krs --features native-oracle --bin starstream-native-oracle
 bun ../cardano-ledger-krs/kink/interface.ts
-KRS="$KRS" bun ../cardano-ledger-krs/kink/interpreter/generate.ts
-KRS="$KRS" bun progress.ts run cardano-ledger-krs ../cardano-ledger-krs/kink/interpreter compare --locked
-KRS="$KRS" bun progress.ts run cardano-ledger-krs ../cardano-ledger-krs/kink/interpreter query --locked
-KRS="$KRS" bun ../cardano-ledger-krs/kink/host-rejection/generate.ts
-KRS="$KRS" bun progress.ts run cardano-ledger-krs ../cardano-ledger-krs/kink/host-rejection compare --locked
-KRS="$KRS" bun progress.ts run cardano-ledger-krs ../cardano-ledger-krs/kink/host-rejection query --locked
+"$KRS" kink emit --corpus ../cardano-ledger-krs/kink
+"$KRS" kink run --corpus ../cardano-ledger-krs/kink --baselines-only
+"$KRS" kink compare --corpus ../cardano-ledger-krs/kink --locked --output text
+"$KRS" kink query --corpus ../cardano-ledger-krs/kink --locked --no-explain
+"$KRS" kink check --corpus ../cardano-ledger-krs/kink
 ```
 
 Cardano chain state and transition semantics belong to a separate ledger model.

@@ -1,0 +1,267 @@
+[[pattern]]
+id = "loaded-utxo-preloads-before-entry-and-publishes-the-same-method"
+programs = ["cases/loaded-input-preload.toml", "cases/linked-coordination-continuation.toml"]
+pattern = '<result> # schedulerTransactionAccepted(ListItem(# schedulerSetStorage(# schedulerUtxoStorage, Storage:List, _:Int)) ListItem(# schedulerPreloadMethod(Method:List)) ListItem(# schedulerBeginExecution(_:List, _:List, _:List)) Rest:List ListItem(# schedulerGetStorage(OutputStorage:List)) ListItem(# schedulerReadAbi(Method)) ListItem(# schedulerFinalizeCoordinator) ListItem(# schedulerFinishTransaction), 9, ListItem(0), ListItem(1), .List, # schedulerStatement(_, ListItem(# schedulerStatementInput(Storage, ListItem(Method))), ListItem(# schedulerStatementOutput(0, OutputStorage, ListItem(Method))), .List, .List, .List)) </result>'
+
+[[pattern]]
+id = "missing-preload-beats-missing-entry"
+programs = ["cases/missing-preload-before-missing-entry.toml"]
+pattern = '<result> # schedulerRejected(# schedulerMissingStorageLoad(1)) </result>'
+
+[[pattern]]
+id = "valid-preload-leaves-entry-validation-visible"
+programs = ["cases/missing-entry-after-valid-preload.toml"]
+pattern = '<result> # schedulerRejected(# schedulerMissingEntry) </result>'
+
+[[pattern]]
+id = "missing-constructor-keeps-caller-local-index"
+programs = ["cases/missing-constructor-trace.toml"]
+pattern = '<result> # schedulerRejected(# schedulerMissingConstructorTrace(0, 1)) </result>'
+
+[[pattern]]
+id = "unassigned-process-beats-token-owner-count"
+programs = ["cases/unassigned-process-before-owner-count.toml"]
+pattern = '<result> # schedulerRejected(# schedulerUnassignedProcessTrace(1)) </result>'
+
+[[pattern]]
+id = "wrong-token-owner-count-beats-unconsumed-coordinator"
+programs = ["cases/owner-count-before-unconsumed-coordinator.toml"]
+pattern = '<result> # schedulerRejected(# schedulerInputTokenOwners) </result>'
+
+[[pattern]]
+id = "unbound-method-and-attachment-handles-retain-caller-and-handle"
+programs = ["cases/unbound-resource.toml", "cases/attach-unknown-destination.toml"]
+pattern = '<result> # schedulerRejected(# schedulerUnknownResource(0, _:Int)) </result>'
+
+[[pattern]]
+id = "minimal-constructor-method-and-output-are-one-allocation"
+programs = ["cases/minimal-method-call.toml"]
+pattern = '<result> # schedulerTransactionAccepted(Execution:List ListItem(# schedulerGetStorage(Storage:List)) ListItem(# schedulerReadAbi(Method:List)) ListItem(# schedulerFinalizeCoordinator) ListItem(# schedulerFinishTransaction), 12, ListItem(0), ListItem(1), .List, # schedulerStatement(_, .List, ListItem(# schedulerStatementOutput(0, Storage, ListItem(Method))), .List, .List, .List)) </result>'
+
+[[pattern]]
+id = "consumed-middle-slot-keeps-output-ordinals-and-abi-order"
+programs = ["cases/multiple-utxos.toml"]
+pattern = '<result> # schedulerTransactionAccepted(Execution:List ListItem(# schedulerGetStorage(First:List)) ListItem(# schedulerReadAbi(A:List)) ListItem(# schedulerReadAbi(B:List)) ListItem(# schedulerSkipConsumed) ListItem(# schedulerGetStorage(Last:List)) ListItem(# schedulerReadAbi(C:List)) ListItem(# schedulerReadAbi(D:List)) ListItem(# schedulerFinalizeCoordinator) ListItem(# schedulerFinishTransaction), 34, ListItem(0), ListItem(1) ListItem(2) ListItem(3), .List, # schedulerStatement(_, .List, ListItem(# schedulerStatementOutput(0, First, ListItem(A) ListItem(B))) ListItem(# schedulerStatementOutput(2, Last, ListItem(C) ListItem(D))), .List, .List, .List)) </result>'
+
+[[pattern]]
+id = "consumed-utxo-refusal-retains-process-cursor-and-tail-size"
+programs = ["cases/unconsumed-utxo-return.toml"]
+pattern = '<result> # schedulerRejected(# schedulerUnconsumedSteps(1, 2, 1)) </result>'
+
+[[pattern]]
+id = "minted-process-and-owner-slot-use-distinct-index-spaces"
+programs = ["cases/minted-payment.toml"]
+pattern = '<result> # schedulerTransactionAccepted(Execution:List ListItem(# schedulerGetStorage(Storage:List)) ListItem(# schedulerReadAbi(Method:List)) ListItem(# schedulerGetTokenStorage(_:Int, TokenStorage:List)) ListItem(# schedulerFinalizeCoordinator) ListItem(# schedulerFinishTransaction), 18, ListItem(0), ListItem(2), ListItem(1), # schedulerStatement(_, .List, ListItem(# schedulerStatementOutput(0, Storage, ListItem(Method))), .List, ListItem(# schedulerStatementOutputToken(0, 0, TokenStorage)), .List)) </result>'
+
+[[pattern]]
+id = "loaded-token-retains-native-owner-and-signers-are-ordered-unique"
+programs = ["cases/retained-loaded-token.toml"]
+pattern = '<result> # schedulerTransactionAccepted(_, 13, ListItem(0), ListItem(1), ListItem(2), # schedulerStatement(_, ListItem(# schedulerStatementInput(_, _)), ListItem(# schedulerStatementOutput(0, _, _)), ListItem(# schedulerStatementInputToken(0, Storage:List)), ListItem(# schedulerStatementOutputToken(0, 0, Storage)), ListItem(3) ListItem(17))) </result>'
+
+[[pattern]]
+id = "invalid-loaded-owner-precedes-token-getter-check"
+programs = ["cases/invalid-loaded-owner-before-getter.toml"]
+pattern = '<result> # schedulerRejected(# schedulerInputTokenOwners) </result>'
+
+[[pattern]]
+id = "utxo-method-rejects-a-token-target"
+programs = ["cases/call-method-on-loaded-token.toml"]
+pattern = '<result> # schedulerRejected(# schedulerTokenMethodTarget(0, 8)) </result>'
+
+[[pattern]]
+id = "missing-and-repeated-minted-getters-retain-exact-tail-size"
+programs = ["cases/missing-minted-getter.toml", "cases/duplicate-minted-getter.toml"]
+pattern = '<result> # schedulerRejected(# schedulerMissingStorageRead(1, _:Int)) </result>'
+
+[[pattern]]
+id = "minted-output-requires-a-valid-attachment-owner"
+programs = ["cases/detached-minted-output.toml"]
+pattern = '<result> # schedulerRejected(# schedulerDetachedOutputToken) </result>'
+
+[[pattern]]
+id = "attachment-source-must-be-a-token"
+programs = ["cases/attach-source-is-utxo.toml"]
+pattern = '<result> # schedulerRejected(# schedulerInvalidAttachment) </result>'
+
+[[pattern]]
+id = "upcast-cannot-overwrite-an-existing-local-handle"
+programs = ["cases/upcast-alias-already-bound.toml"]
+pattern = '<result> # schedulerRejected(# schedulerDuplicateResource(0, 1)) </result>'
+
+[[pattern]]
+id = "two-coordinators-finalize-in-allocation-order"
+programs = ["cases/call.toml"]
+pattern = '<result> # schedulerTransactionAccepted(Execution:List ListItem(# schedulerFinalizeCoordinator) ListItem(# schedulerFinalizeCoordinator) ListItem(# schedulerFinishTransaction), 7, ListItem(0) ListItem(1), .List, .List, # schedulerStatement(_, .List, .List, .List, .List, .List)) </result>'
+
+[[pattern]]
+id = "nested-handler-call-finalizes-three-coordinators"
+programs = ["cases/effect-call.toml"]
+pattern = '<result> # schedulerTransactionAccepted(Execution:List ListItem(# schedulerFinalizeCoordinator) ListItem(# schedulerFinalizeCoordinator) ListItem(# schedulerFinalizeCoordinator) ListItem(# schedulerFinishTransaction), 21, ListItem(0) ListItem(1) ListItem(2), .List, .List, # schedulerStatement(_, .List, .List, .List, .List, .List)) </result>'
+
+[[pattern]]
+id = "unregistered-inner-scope-synthesizes-a-skip"
+programs = ["cases/effect-skip-control.toml"]
+pattern = '<result> # schedulerTransactionAccepted(Prefix:List ListItem(# schedulerRaiseEffect(Effect:String, _:List)) ListItem(# schedulerSkipEffectHandler) ListItem(# schedulerEnterEffect(2, Effect, _:List)) Suffix:List, 24, ListItem(0) ListItem(1) ListItem(2), .List, .List, # schedulerStatement(_, .List, .List, .List, .List, .List)) </result>'
+
+[[pattern]]
+id = "absent-callee-is-reported-at-its-callsite"
+programs = ["cases/missing-callee.toml"]
+pattern = '<result> # schedulerRejected(# schedulerMissingCoordinatorTrace(0, 1)) </result>'
+
+[[pattern]]
+id = "exhausted-present-callee-is-reported-by-process-index"
+programs = ["cases/exhausted-callee.toml"]
+pattern = '<result> # schedulerRejected(# schedulerUnexpectedEndOfTrace(1)) </result>'
+
+[[pattern]]
+id = "extra-unassigned-process-precedes-an-allocated-tail"
+programs = ["cases/unassigned-before-tail.toml"]
+pattern = '<result> # schedulerRejected(# schedulerUnassignedProcessTrace(2)) </result>'
+
+[[pattern]]
+id = "callee-tail-retains-its-offset-and-length"
+programs = ["cases/unconsumed-callee-tail.toml"]
+pattern = '<result> # schedulerRejected(# schedulerUnconsumedSteps(1, 2, 1)) </result>'
+
+[[pattern]]
+id = "first-allocated-tail-wins"
+programs = ["cases/first-allocated-tail.toml"]
+pattern = '<result> # schedulerRejected(# schedulerUnconsumedSteps(0, 4, 1)) </result>'
+
+[[pattern]]
+id = "resumption-requires-the-pending-raiser"
+programs = ["cases/resume-from-handler-owner.toml", "cases/resume-without-raise.toml", "cases/resume-from-other-process-terminal.toml"]
+pattern = '<result> # schedulerRejected(# schedulerInvalidEffectDispatch) </result>'
+
+[[pattern]]
+id = "non-root-return-needs-a-caller"
+programs = ["cases/return-without-caller.toml"]
+pattern = '<result> # schedulerRejected(# schedulerReturnWithoutCaller(1)) </result>'
+
+[[pattern]]
+id = "only-the-scheduler-can-insert-flat-boundaries"
+programs = ["cases/local-synthetic-begin.toml", "cases/local-synthetic-skip.toml", "cases/local-synthetic-finalize.toml", "cases/local-synthetic-finish.toml"]
+pattern = '<result> # schedulerRejected(# schedulerUnexpectedTransactionStep(0, 1)) </result>'
+
+[[pattern]]
+id = "unhandled-effect-retains-its-identity"
+programs = ["cases/unhandled-effect.toml"]
+pattern = '<result> # schedulerRejected(# schedulerUnhandledEffect("0000000900000009000000090000000900000009000000090000000900000009")) </result>'
+
+[[pattern]]
+id = "local-signer-assertion-is-forwarded"
+programs = ["cases/local-signer-forwarding.toml"]
+pattern = '<result> # schedulerTransactionAccepted(Prefix:List ListItem(# schedulerAssertSignedBy(17)) Suffix:List, 4, ListItem(0), .List, .List, # schedulerStatement(_, .List, .List, .List, .List, ListItem(17))) </result>'
+
+[[pattern]]
+id = "missing-process-list-is-distinct-from-a-missing-entry"
+programs = ["cases/no-processes.toml"]
+pattern = '<result> # schedulerRejected(# schedulerMissingEntrypoint) </result>'
+
+[[pattern]]
+id = "empty-or-wrong-first-event-refuses-the-entry"
+programs = ["cases/empty-entry.toml", "cases/wrong-entry-event.toml"]
+pattern = '<result> # schedulerRejected(# schedulerMissingEntry) </result>'
+
+[[pattern]]
+id = "execution-only-reenters-method-on-the-original-bound-handle"
+programs = ["cases/interleaves-constructor-and-reentered-method-turns-1.toml"]
+pattern = '<result> # schedulerExecutionAccepted(Prefix:List ListItem(# schedulerReceiveResource(7)) ListItem(# schedulerCallMethod(7, First:List, FirstArgs:List)) ListItem(# schedulerEnterCall(_, First, FirstArgs)) ListItem(# schedulerReturn(_)) ListItem(# schedulerReceiveCallResult(_)) ListItem(# schedulerCallMethod(7, Second:List, SecondArgs:List)) ListItem(# schedulerEnterCall(_, Second, SecondArgs)) ListItem(# schedulerYieldBegin) ListItem(# schedulerRegisterMethod(_)) ListItem(# schedulerReturn(_)) ListItem(# schedulerReceiveCallResult(_)) ListItem(# schedulerReturn(_))) </result>'
+
+[[pattern]]
+id = "execution-only-routes-two-constructor-handles-in-call-order"
+programs = ["cases/binds-each-constructor-handle-to-its-own-process-1.toml"]
+pattern = '<result> # schedulerExecutionAccepted(Prefix:List ListItem(# schedulerReceiveResource(0)) Between:List ListItem(# schedulerReceiveResource(1)) ListItem(# schedulerCallMethod(1, Second:List, SecondArgs:List)) ListItem(# schedulerEnterCall(_, Second, SecondArgs)) ListItem(# schedulerReturn(_)) ListItem(# schedulerReceiveCallResult(_)) ListItem(# schedulerCallMethod(0, First:List, FirstArgs:List)) ListItem(# schedulerEnterCall(_, First, FirstArgs)) ListItem(# schedulerReturn(_)) ListItem(# schedulerReceiveCallResult(_)) ListItem(# schedulerReturn(_))) </result>'
+
+[[pattern]]
+id = "execution-only-skip-routes-to-outer-handler-then-resumes-raiser"
+programs = ["cases/effect-search-skips-scopes-without-the-effect-1.toml"]
+pattern = '<result> # schedulerExecutionAccepted(Prefix:List ListItem(# schedulerRaiseEffect(Effect:String, Arguments:List)) ListItem(# schedulerSkipEffectHandler) ListItem(# schedulerEnterEffect(1, Effect, Arguments)) ListItem(# schedulerExitEffect(Reply:List)) ListItem(# schedulerResumeEffect(Reply)) Suffix:List) </result>'
+
+[[pattern]]
+id = "execution-only-innermost-handler-handles-infallibly"
+programs = ["cases/declined-handler-continues-from-the-selected-scope-parent-1.toml"]
+pattern = '<result> # schedulerExecutionAccepted(Prefix:List ListItem(# schedulerEnterEffect(2, Effect:String, Arguments:List)) ListItem(# schedulerExitEffect(Reply:List)) ListItem(# schedulerResumeEffect(Reply)) Suffix:List) </result>'
+
+[[pattern]]
+id = "execution-only-rejects-local-transaction-boundary"
+programs = ["cases/execution-rejects-transaction-boundary-steps-1.toml"]
+pattern = '<result> # schedulerRejected(# schedulerUnexpectedTransactionStep(0, 1)) </result>'
+
+[[pattern]]
+id = "execution-only-unhandled-effect-carries-the-original-digest"
+programs = ["cases/unhandled-effect-is-rejected-1.toml"]
+pattern = '<result> # schedulerRejected(# schedulerUnhandledEffect("0000000000000001000000000000000000000000000000000000000700000000")) </result>'
+
+[[pattern]]
+id = "execution-only-root-must-start-with-an-entry-event"
+programs = ["cases/entry-call-is-synthesized-from-the-entry-event-2.toml"]
+pattern = '<result> # schedulerRejected(# schedulerMissingEntry) </result>'
+
+[[pattern]]
+id = "transaction-only-publishes-live-storage-and-skips-consumed-utxo"
+programs = ["cases/transaction-finalizes-live-and-consumed-utxos-1.toml"]
+pattern = '<result> # schedulerTransactionAccepted(Execution:List ListItem(# schedulerGetStorage(Storage:List)) ListItem(# schedulerReadAbi(A:List)) ListItem(# schedulerReadAbi(B:List)) ListItem(# schedulerSkipConsumed) ListItem(# schedulerFinalizeCoordinator) ListItem(# schedulerFinishTransaction), 19, ListItem(0), ListItem(1) ListItem(2), .List, # schedulerStatement(_, .List, ListItem(# schedulerStatementOutput(0, Storage, ListItem(A) ListItem(B))), .List, .List, .List)) </result>'
+
+[[pattern]]
+id = "live-utxo-missing-its-storage-getter-reports-native-local-process"
+programs = ["cases/transaction-requires-exactly-one-storage-read-per-live-utxo-1.toml"]
+pattern = '<result> # schedulerRejected(# schedulerMissingStorageRead(1, 0)) </result>'
+
+[[pattern]]
+id = "consumed-utxo-retaining-a-storage-getter-reports-its-local-tail"
+programs = ["cases/transaction-requires-exactly-one-storage-read-per-live-utxo-2.toml"]
+pattern = '<result> # schedulerRejected(# schedulerUnconsumedSteps(1, 2, 1)) </result>'
+
+[[pattern]]
+id = "transaction-synthesizes-entry-and-commits-the-same-script-payload"
+programs = ["cases/entry-call-is-synthesized-from-the-entry-event-1.toml"]
+pattern = '<result> # schedulerTransactionAccepted(ListItem(# schedulerBeginExecution(ResourceIds:List, Script:List, Arguments:List)) ListItem(# schedulerEnterCall(_, Script, Arguments)) ListItem(# schedulerReturn(_)) ListItem(# schedulerFinalizeCoordinator) ListItem(# schedulerFinishTransaction), 3, ListItem(0), .List, .List, # schedulerStatement(# schedulerStatementEntry(ResourceIds, Script, Arguments), .List, .List, .List, .List, .List)) </result>'
+
+[[pattern]]
+id = "pending-constructor-is-reported-before-missing-next-trace"
+programs = ["cases/constructor-pending-before-missing-trace.toml"]
+pattern = '<result> # schedulerRejected(# schedulerConstructorAlreadyPending(0, 1)) </result>'
+
+[[pattern]]
+id = "local-resource-receipt-requires-a-pending-constructor"
+programs = ["cases/receive-resource-without-constructor.toml"]
+pattern = '<result> # schedulerRejected(# schedulerConstructorResumeWithoutPendingCall(0)) </result>'
+
+[[pattern]]
+id = "empty-execution-only-inventory-requires-an-entrypoint"
+programs = ["cases/execution-empty-process-list.toml"]
+pattern = '<result> # schedulerRejected(# schedulerMissingEntrypoint) </result>'
+
+[[pattern]]
+id = "declared-utxo-input-needs-a-local-process"
+programs = ["cases/loaded-method-without-process.toml"]
+pattern = '<result> # schedulerRejected(# schedulerMissingStorageLoad(1)) </result>'
+
+[[pattern]]
+id = "local-storage-and-abi-markers-require-the-scheduler"
+programs = ["cases/local-get-storage.toml", "cases/local-get-token-storage.toml", "cases/local-preload-method.toml", "cases/local-read-abi.toml", "cases/local-set-storage.toml", "cases/local-skip-consumed.toml"]
+pattern = '<result> # schedulerRejected(# schedulerUnexpectedTransactionStep(0, 1)) </result>'
+
+[[pattern]]
+id = "attachment-callback-and-destination-must-match-the-pending-attachment"
+programs = ["cases/attach-entry-without-pending.toml", "cases/attach-destination-is-token.toml", "cases/attach-before-callback-clears-pending.toml"]
+pattern = '<result> # schedulerRejected(# schedulerInvalidAttachment) </result>'
+
+[[pattern]]
+id = "attachment-and-upcast-require-a-bound-source"
+programs = ["cases/attach-source-unbound.toml", "cases/upcast-source-unbound.toml"]
+pattern = '<result> # schedulerRejected(# schedulerUnknownResource(0, 99)) </result>'
+
+[[pattern]]
+id = "malformed-resource-wire-is-rejected-before-scheduling"
+programs = [
+  "probes/malformed-resources.toml#missing-lanes",
+  "probes/malformed-resources.toml#extra-lane",
+  "probes/malformed-resources.toml#negative-kind",
+  "probes/malformed-resources.toml#kind-overflow",
+  "probes/malformed-resources.toml#negative-handle",
+  "probes/malformed-resources.toml#handle-overflow",
+  "probes/malformed-resources.toml#short-caller-lanes",
+]
+pattern = '<result> # schedulerRejected(# schedulerMalformedResourceArguments) </result>'

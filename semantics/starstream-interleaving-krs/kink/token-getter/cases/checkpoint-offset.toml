@@ -1,0 +1,6 @@
+[inputs.PGM]
+"$data-file" = "checkpoint-offset.json"
+
+[provenance]
+found_by = "isolated semantic control"
+reason = "Two UTXO slots precede the first token."

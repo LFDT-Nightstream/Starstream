@@ -1,0 +1,562 @@
+[[mutation]]
+id = "receive-ignores-pending-result"
+misunderstanding = "An active caller may consume a different four-word result than its pending frame records."
+expect = "kill"
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--receive_call_result"
+find = "(ExpectedResult:List ==K Result:List)"
+replace = "true"
+
+[[mutation]]
+id = "receive-ignores-caller-identity"
+misunderstanding = "A correct result can be consumed by the returning callee instead of its caller."
+expect = "kill"
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--receive_call_result"
+find = "(Caller:ExecutionInstance ==K Current:ExecutionInstance)"
+replace = "true"
+
+[[mutation]]
+id = "receive-restores-ordinary-execution"
+misunderstanding = "Every resumed caller is in ordinary execution, even when it called from an effect handler."
+expect = "kill"
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--receive_call_result"
+find = "# running , SavedPhase:InvocationPhase , Caller:ExecutionInstance"
+replace = "# running , Executing , Caller:ExecutionInstance"
+
+[[mutation]]
+id = "call-accepts-absent-allocator"
+misunderstanding = "A missing allocator can use the reserved coordinator slot zero."
+expect = "kill"
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--call_coordinator"
+find = "(NextCoordinatorId:Int >Int 0)"
+replace = "true"
+
+[[mutation]]
+id = "allocation-does-not-increment-coordinator-counter"
+misunderstanding = "After allocating a coordinator, the input counter still points to the next fresh slot."
+expect = "kill"
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--fresh_coordinator"
+find = "NextCoordinatorId:Int +Int 1"
+replace = "NextCoordinatorId:Int"
+
+[[mutation]]
+id = "begin-ignores-last-loaded-abi"
+misunderstanding = "A loaded input is ready for entry even if its ABI has no method."
+expect = "kill"
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--begin_execution"
+find = "andThenBool LastInputHasAbi:Bool"
+replace = "andThenBool true"
+
+[[mutation]]
+id = "begin-ignores-declared-script"
+misunderstanding = "A matching argument block is sufficient when the begin action names a different script."
+expect = "kill"
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--statement_entry"
+find = "(ExpectedScript:List ==K Script:List)"
+replace = "true"
+
+[[mutation]]
+id = "constructor-allocation-does-not-increment-counter"
+misunderstanding = "Allocation records the new UTXO but still exposes its occupied slot as the next ID."
+expect = "kill"
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--new_utxo"
+find = "NextUtxoId:Int +Int 1"
+replace = "NextUtxoId:Int"
+
+[[mutation]]
+id = "constructor-entry-ignores-identity"
+misunderstanding = "Matching constructor arguments suffice even when the selected constructor is different."
+expect = "kill"
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--enter_constructor"
+find = "(Constructor:List ==K ExpectedConstructor:List)"
+replace = "true"
+
+[[mutation]]
+id = "constructor-entry-ignores-arguments"
+misunderstanding = "Matching the pending constructor identity suffices when its argument payload differs."
+expect = "kill"
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--enter_constructor"
+find = "(Arguments:List ==K ExpectedArguments:List)"
+replace = "true"
+
+[[mutation]]
+id = "attach-forgets-saved-handler"
+misunderstanding = "A callback scheduled by an effect handler should restore ordinary execution."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--scheduled"
+find = ".List , Invocation:InvocationPhase , Head:List , Depth:Int"
+replace = ".List , Executing , Head:List , Depth:Int"
+
+[[mutation]]
+id = "callback-alias-uses-caller-zero"
+misunderstanding = "The destination alias created at callback entry belongs to the transaction coordinator."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--bound"
+find = "# executionBinding ( Current:ExecutionInstance , Destination:Int , Owner:ExecutionInstance )"
+replace = "# executionBinding ( Coord 0 , Destination:Int , Owner:ExecutionInstance )"
+
+[[mutation]]
+id = "callback-rebinds-token-as-owner"
+misunderstanding = "The callback-local destination refers to the token executing the callback."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--bound"
+find = "# executionBinding ( Current:ExecutionInstance , Destination:Int , Owner:ExecutionInstance )"
+replace = "# executionBinding ( Current:ExecutionInstance , Destination:Int , Current:ExecutionInstance )"
+
+[[mutation]]
+id = "attach-overwrites-live-owner"
+misunderstanding = "Attaching to a destination can replace an existing owner without a detach callback."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--token_attach--bind_detached_token"
+find = "notBool TokenId:Int in_keys(Owners:Map)"
+replace = "true"
+
+[[mutation]]
+id = "callback-ignores-token-interface"
+misunderstanding = "The callback can enter the token's instance with a different interface if the token already has an owner."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--token_attach--bind_callback_destination"
+find = "({Interfaces:Map [ TokenId:Int ]}:>Int ==Int Interface:Int)"
+replace = "({Interfaces:Map [ TokenId:Int ]}:>Int ==Int {Interfaces:Map [ TokenId:Int ]}:>Int)"
+
+[[mutation]]
+id = "complete-with-pending-call-frames"
+misunderstanding = "An executing coordinator can complete without returning every call frame."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--execution_complete"
+find = ", .List ,"
+replace = ", _:List ,"
+
+[[mutation]]
+id = "complete-with-noncoordinator-actor"
+misunderstanding = "A transaction can finish guest execution with a UTXO or token as the current actor."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--execution_complete"
+find = "Coord _:Int"
+replace = "_:ExecutionInstance"
+
+[[mutation]]
+id = "complete-outside-running-phase"
+misunderstanding = "Execution completion can pass while a transaction is loading or already finalized."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--execution_complete"
+find = "# running"
+replace = "_:TransactionPhase"
+
+[[mutation]]
+id = "enter-ignores-frame-identity"
+misunderstanding = "A matching argument payload is sufficient even if the emitted entry identifies another script."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--enter_call"
+find = "(Identity:List ==K ExpectedIdentity:List)"
+replace = "true"
+
+[[mutation]]
+id = "enter-ignores-frame-arguments"
+misunderstanding = "Entry arguments do not have to match the pending frame."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--enter_call"
+find = "(Arguments:List ==K ExpectedArguments:List)"
+replace = "true"
+
+[[mutation]]
+id = "dispatch-permits-pending-frame"
+misunderstanding = "A caller may dispatch before its pending entry event executes."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--call_method"
+find = "((Invocation:InvocationPhase ==K Executing) orElseBool (Invocation:InvocationPhase ==K EffectHandlerExecuting))"
+replace = "true"
+
+[[mutation]]
+id = "dispatch-ignores-handle-owner"
+misunderstanding = "The numeric handle is global across independent caller instances."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--match_binding_1"
+find = "(Owner:ExecutionInstance ==K Holder:ExecutionInstance) andThenBool (Key:Int ==Int Handle:Int)"
+replace = "(Key:Int ==Int Handle:Int)"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--match_binding_2"
+find = "(Owner:ExecutionInstance ==K Holder:ExecutionInstance) andThenBool (Key:Int ==Int Handle:Int)"
+replace = "(Key:Int ==Int Handle:Int)"
+
+[[mutation]]
+id = "dispatch-ignores-current-abi"
+misunderstanding = "A bound live UTXO permits a call to any selector."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--live_enabled_target"
+find = "Method:List in enabledMethods ( Enabled:List , Utxo Slot:Int )"
+replace = "true"
+
+[[mutation]]
+id = "return-ignores-root-expected-result"
+misunderstanding = "Like ordinary imported results, the root result need not match the pending frame."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--other_return"
+find = "(notBool (Caller:ExecutionInstance ==K Coord 0)) orElseBool (Expected:List ==K Actual:List)"
+replace = "true"
+
+[[mutation]]
+id = "return-keeps-unregistered-utxo-live"
+misunderstanding = "Returning after an empty ABI registration leaves the slot live."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--update_utxo"
+find = "size(enabledMethods ( Enabled:List , Utxo Slot:Int )) >Int 0"
+replace = "true"
+
+[[mutation]]
+id = "return-forgets-caller-effect-depth"
+misunderstanding = "A callee with no local scope should restore the caller with zero local scopes."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--return_value"
+find = ", Caller:ExecutionInstance , Head:List , SavedDepth:Int , Instances:List , afterReturnFrames"
+replace = ", Caller:ExecutionInstance , Head:List , 0 , Instances:List , afterReturnFrames"
+
+[[mutation]]
+id = "mint-allows-missing-allocator"
+misunderstanding = "Mint may allocate when the token allocator is unavailable."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--mint"
+find = "(NextTokenId:Int >=Int 0)"
+replace = "true"
+
+[[mutation]]
+id = "mint-allows-pending-invocation"
+misunderstanding = "Mint can start while a caller is waiting for entry."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--mint"
+find = "((Invocation:InvocationPhase ==K Executing) orElseBool (Invocation:InvocationPhase ==K EffectHandlerExecuting))"
+replace = "true"
+
+[[mutation]]
+id = "mint-does-not-advance-allocator"
+misunderstanding = "Allocating a token leaves the next token identifier unchanged."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--mint"
+find = "NextTokenId:Int +Int 1"
+replace = "NextTokenId:Int"
+
+[[mutation]]
+id = "mint-selects-slot-zero"
+misunderstanding = "The new active token is always slot zero, regardless of the allocator."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--mint"
+find = "CtorEnterPending , Token NextTokenId:Int"
+replace = "CtorEnterPending , Token 0"
+
+[[mutation]]
+id = "mint-forgets-saved-handler-phase"
+misunderstanding = "A mint started in an effect handler should still save ordinary execution."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--mint"
+find = "ListItem(Constructor:List) , Invocation:InvocationPhase , Head:List , Depth:Int"
+replace = "ListItem(Constructor:List) , Executing , Head:List , Depth:Int"
+
+[[mutation]]
+id = "enter-mint-ignores-constructor"
+misunderstanding = "A token constructor can enter using an identity different from the pending call."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--enter_mint"
+find = "(Constructor:List ==K ExpectedConstructor:List)"
+replace = "true"
+
+[[mutation]]
+id = "enter-mint-ignores-arguments"
+misunderstanding = "A token constructor can enter with different valid argument words."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--enter_mint"
+find = "(Arguments:List ==K ExpectedArguments:List)"
+replace = "true"
+
+[[mutation]]
+id = "enter-mint-publishes-interface-zero"
+misunderstanding = "Mint entry always publishes interface zero."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--enter_mint"
+find = ", Token_2:Int , Interface:Int )"
+replace = ", Token_2:Int , 0 )"
+
+[[mutation]]
+id = "upcast-ignores-occupied-destination"
+misunderstanding = "Upcast is allowed even when the caller already holds the destination handle."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--upcast"
+find = "resolveHandle ( Resolver:List , Current:ExecutionInstance , Destination:Int )"
+replace = "Unbound"
+
+[[mutation]]
+id = "upcast-uses-handle-one-for-source"
+misunderstanding = "Upcast can resolve handle one even when its input specifies a different source."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--upcast"
+find = "resolveHandle ( Resolver:List , Current:ExecutionInstance , Source:Int )"
+replace = "resolveHandle ( Resolver:List , Current:ExecutionInstance , 1 )"
+
+[[mutation]]
+id = "upcast-allows-pending-invocation"
+misunderstanding = "Upcast is available while the caller waits for entry."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--upcast"
+find = "guestExecuting ( Invocation:InvocationPhase )"
+replace = "true"
+
+[[mutation]]
+id = "upcast-drops-original-resolver-bindings"
+misunderstanding = "Upcast replaces the caller's resolver bindings instead of appending an alias."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--bind_fresh_alias"
+find = "Resolver:List ListItem(# executionBinding"
+replace = "ListItem(# executionBinding"
+
+[[mutation]]
+id = "receive-overwrites-caller-handle"
+misunderstanding = "An incoming constructor handle may overwrite a binding already held by the receiving caller."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--receive_resource"
+find = "(resolveHandle ( Resolver:List , Current:ExecutionInstance , Handle:Int ) ==K Unbound)"
+replace = "true"
+
+[[mutation]]
+id = "receive-accepts-wrong-caller"
+misunderstanding = "The resource handle may be delivered to an actor other than the caller stored in the pending frame."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--receive_resource"
+find = "(Caller:ExecutionInstance ==K Current:ExecutionInstance)"
+replace = "true"
+
+[[mutation]]
+id = "receive-binds-first-utxo-slot"
+misunderstanding = "Construction always returns the first UTXO slot instead of the actual last stacked instance."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--receive_resource"
+find = "Handle:Int , Target:ExecutionInstance )) , Enabled:List"
+replace = "Handle:Int , Utxo 0 )) , Enabled:List"
+
+[[mutation]]
+id = "receive-restores-ordinary-phase"
+misunderstanding = "Receipt always resumes ordinary execution even when the caller was handling an effect."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--receive_resource"
+find = "Advanced # executionCheckpoint ( # running , SavedPhase:InvocationPhase"
+replace = "Advanced # executionCheckpoint ( # running , Executing"
+
+[[mutation]]
+id = "yield-allows-non-utxo-actor"
+misunderstanding = "Any executing instance may begin a UTXO yield."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--yield_begin"
+find = "( ( Utxo _:Int ) #as Current:ExecutionInstance )"
+replace = "Current:ExecutionInstance"
+
+[[mutation]]
+id = "yield-allows-local-scope"
+misunderstanding = "An invocation can begin a yield with an open local effect scope."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--yield_begin"
+find = "# running , Executing , ( ( Utxo _:Int ) #as Current:ExecutionInstance ) , Head:List , 0"
+replace = "# running , Executing , ( ( Utxo _:Int ) #as Current:ExecutionInstance ) , Head:List , _:Int"
+
+[[mutation]]
+id = "yield-clears-neighbor-registries"
+misunderstanding = "A new generation replaces the entire ordered registry rather than resetting one actor's entry."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--yield_begin"
+find = "Registry:Map [ Current:ExecutionInstance <- .List ]"
+replace = "(Current:ExecutionInstance |-> .List)"
+
+[[mutation]]
+id = "register-admits-256th-method"
+misunderstanding = "RegisterMethod can append one method when the existing registry already has 255."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--register_method"
+find = "<Int 255"
+replace = "<=Int 255"
+
+[[mutation]]
+id = "register-ignores-invocation-phase"
+misunderstanding = "Registration is available during ordinary execution before beginning a yield."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--register_method"
+find = "((Invocation:InvocationPhase ==K ConstructorExecuting) orElseBool (Invocation:InvocationPhase ==K Registering))"
+replace = "true"
+
+[[mutation]]
+id = "register-deduplicates-ordered-list"
+misunderstanding = "Repeated methods are ignored in both the enabled set and ordered registration list."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--register_method"
+find = "{Registry:Map [ Current:ExecutionInstance ] orDefault .List}:>List ListItem(Method:List)"
+replace = "addEnabled ( {Registry:Map [ Current:ExecutionInstance ] orDefault .List}:>List , Method:List )"
+
+[[mutation]]
+id = "register-duplicates-enabled-method"
+misunderstanding = "The enabled membership carrier repeats a method every time its registration is appended."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--add_enabled_1"
+find = "=> Methods:List"
+replace = "=> Methods:List ListItem(Method:List)"
+
+[[mutation]]
+id = "allow-absent-signer"
+misunderstanding = "The signer assertion can succeed without the named key."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--assert_signed_by"
+find = "Key:Int in Signers:Set"
+replace = "true"
+
+[[mutation]]
+id = "assert-signer-after-program-completion"
+misunderstanding = "The signer assertion can run without a live guest call frame."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--assert_signed_by"
+find = "(size(Frames:List) >Int 0)"
+replace = "true"
+
+[[mutation]]
+id = "assert-signer-in-pending-invocation"
+misunderstanding = "A pending invocation can assert a signer before entering its body."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--assert_signed_by"
+find = "guestExecuting ( Invocation:InvocationPhase )"
+replace = "true"
+
+[[mutation]]
+id = "assert-signer-outside-running-phase"
+misunderstanding = "The signer assertion can run while loading or after finish."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--assert_signed_by"
+find = "# running"
+replace = "_:TransactionPhase"
+
+[[mutation]]
+id = "has-method-ignores-abi-membership"
+misunderstanding = "HasMethod accepts any boolean result as long as the handle resolves to a UTXO."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--has_method_utxo"
+find = "Method:List in enabledMethods ( Enabled:List , Utxo Slot:Int ) ==K Present:Bool"
+replace = "true"
+
+[[mutation]]
+id = "enter-ignores-occupied-callee-handle"
+misunderstanding = "Enter can overwrite an existing handle binding in the callee."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--enter_lane_utxo"
+find = "(resolveHandle ( Resolver:List , Current:ExecutionInstance , Handle:Int ) ==K Unbound)"
+replace = "true"
+
+[[mutation]]
+id = "allocation-omits-ordered-registry"
+misunderstanding = "Creating a fresh enabled-method set is enough to permit registration."
+expect = "kill"
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--new_utxo"
+find = "Registry:Map [ Utxo NextUtxoId:Int <- .List ]"
+replace = "Registry:Map"
+
+[[mutation]]
+id = "enter-preserves-pending-resources"
+misunderstanding = "A method entry may inherit the caller's already bound resources."
+expect = "kill"
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--clear_on_enter"
+find = "# enterExecution ( _:ExecutionResources , _:List , _:List ) , _:List ) => ListItem(0) ListItem(0) ListItem(0) ListItem(0)"
+replace = "# enterExecution ( _:ExecutionResources , _:List , _:List ) , Ids:List ) => Ids:List"

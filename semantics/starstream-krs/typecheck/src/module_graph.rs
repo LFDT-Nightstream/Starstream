@@ -1,19 +1,23 @@
 //! Check dependency-ordered source modules with the same declaration rules as single files.
 
 use crate::abi::CollectAbis;
-use crate::aggregate::{AggregateRegistrationError, AggregateRegistry, AggregateTypes, ImportTypeScope, RegisteredGraphAggregates, RegisteredCallableNames, RegisteredTypeScope, RegistrationFailureOutcome, DeclarationIssues};
-use crate::calls::{CallableRegistration, Callables, ModuleExports, ModuleBodyScope, ReserveLocalAbiConstants, SignatureError, SignatureIssue};
-use crate::declaration::{CheckDeclaration, DeclarationCheck, DeclarationWarnings, DefinitionResult, FailureOutcome, FirstReason, LocateReportedDeclaration};
-use crate::effects::{EffectDeclarations, EffectDefinitions};
-use crate::host::{CatalogWithStandardEffects, NamedWitOutcome, TypedWitNamespaceImports, WitInterface, WitInterfaceMembers};
-use crate::link::{
-    ExportLocalTypes, ImportCheck, LinkImports, LinkIssue, LinkIssueReason, Linked, ModuleDeclarations,
-    ModuleLinkIssue, Published,
+use crate::abi_constants::{AbiConstant, AbiConstantBindings, AbiConstantDefinitions};
+use crate::aggregate::{AggregateRegistry, ImportTypeScope, RegisteredGraphAggregates, Registry};
+use crate::calls::{
+    CallableRegistration, Callables, ModuleExports, ReserveLocalAbiConstants, SignatureError,
+    SignatureIssue,
 };
-use crate::names::IdentifierText;
+use crate::declaration::{
+    CheckDeclaration, DeclarationCheck, DeclarationWarnings, DefinitionResult, FailureOutcome,
+    FirstReason, LocateReportedDeclaration,
+};
+use crate::host::{CatalogWithStandardEffects, NamedWitOutcome};
+use crate::link::{
+    ExportLocalTypes, ImportCheck, LinkImports, LinkIssue, LinkIssueReason, Linked,
+    ModuleDeclarations, ModuleLinkIssue, Published,
+};
 use crate::plan::{Binding, BindingName, BindingPlace, BoundName};
 use crate::resource_flow::HasDefiniteResourceReuse;
-use crate::resource_scope::EventDefinitions;
 use crate::types::Expected;
 use k::builtin::{Bool, Int, KSequence, List, Map, Set, list, map, set, string};
 use starstream_syntax::abi::AbiSignatures;
@@ -36,23 +40,41 @@ k::sorts! { GraphStep: k::KItem; ModuleDiagnostic; ModuleWarnings; }
 #[k::constructors(sort = ModuleWarnings, result = k::KResult, internal)]
 pub enum ModuleWarning {
     #[k::syntax("#moduleWarnings({module}, {declaration})")]
-    Reported { module: string::String, declaration: DeclarationWarnings },
+    Reported {
+        module: string::String,
+        declaration: DeclarationWarnings,
+    },
 }
 
 #[k::constructors(sort = ModuleDiagnostic, result = k::KResult, internal)]
 pub enum Diagnostic {
     #[k::syntax("#moduleDiagnosticAt({diagnostic}, {origin})")]
-    At { diagnostic: ModuleDiagnostic, origin: starstream_typed_ast::call::SourceOrigin },
-    #[k::syntax("#noModuleDiagnostic")]
-    None(),
+    At {
+        diagnostic: ModuleDiagnostic,
+        origin: starstream_typed_ast::call::SourceOrigin,
+    },
     #[k::syntax("#moduleDiagnostic({module}, {issue})")]
-    Import { module: string::String, issue: ModuleLinkIssue },
+    Import {
+        module: string::String,
+        issue: ModuleLinkIssue,
+    },
     #[k::syntax("#moduleSignatureDiagnostic({module}, {name}, {reason})")]
-    Signature { module: string::String, name: string::String, reason: string::String },
+    Signature {
+        module: string::String,
+        name: string::String,
+        reason: string::String,
+    },
     #[k::syntax("#moduleBodyDiagnostic({module}, {reason})")]
-    Body { module: string::String, reason: string::String },
+    Body {
+        module: string::String,
+        reason: string::String,
+    },
     #[k::syntax("#moduleArgumentMismatch({module}, {callee}, {position})")]
-    ArgumentMismatch { module: string::String, callee: CallTarget, position: Int },
+    ArgumentMismatch {
+        module: string::String,
+        callee: CallTarget,
+        position: Int,
+    },
     #[k::syntax("#moduleAbiMethodArity({module}, {abi}, {method}, {expected}, {found})")]
     AbiMethodArity {
         module: string::String,
@@ -68,7 +90,10 @@ pub enum Diagnostic {
         method: string::String,
     },
     #[k::syntax("#moduleUnknownNamespace({module}, {name})")]
-    UnknownNamespace { module: string::String, name: string::String },
+    UnknownNamespace {
+        module: string::String,
+        name: string::String,
+    },
 }
 
 #[k::constructors(sort = GraphStep, result = k::KResult, internal)]
@@ -80,20 +105,40 @@ pub enum Control {
     #[k::syntax("#linkSourceModule({source})")]
     RegisterModule { source: SourceProgram },
     #[k::syntax("#openLinkedSource({source}, {linked})")]
-    OpenModule { source: SourceProgram, linked: ImportCheck },
+    OpenModule {
+        source: SourceProgram,
+        linked: ImportCheck,
+    },
     #[k::syntax("#checkLocalDeclarations({source}, {imports}, {registration})")]
-    RegisterLocalTypes { source: SourceProgram, imports: List<CheckedImport>, registration: AggregateRegistry },
-    #[k::syntax("#publishCallableSignatures({source}, {aggregate_types}, {imports}, {callables})")]
+    RegisterLocalTypes {
+        source: SourceProgram,
+        imports: List<CheckedImport>,
+        registration: AggregateRegistry,
+    },
+    #[k::syntax(
+        "#publishCallableSignatures({source}, {aggregate_types}, {imports}, {callables}, {constants}, {nominal})"
+    )]
     PublishSignatures {
         source: SourceProgram,
         aggregate_types: Map<string::String, ValueType>,
         imports: List<CheckedImport>,
         callables: CallableRegistration,
+        constants: List<AbiConstant>,
+        nominal: Map<BindingName, Binding>,
     },
-    #[k::syntax("#checkModuleBodies({source}, {aggregate_types}, {issues})")]
-    CheckBodies { source: SourceProgram, aggregate_types: Map<string::String, ValueType>, issues: List<SignatureIssue> },
+    #[k::syntax("#checkModuleBodies({source}, {aggregate_types}, {issues}, {constants})")]
+    CheckBodies {
+        source: SourceProgram,
+        aggregate_types: Map<string::String, ValueType>,
+        issues: List<SignatureIssue>,
+        constants: List<AbiConstant>,
+    },
     #[k::syntax("#visitModuleDeclaration({source}, {aggregate_types}, {position})")]
-    Visit { source: SourceProgram, aggregate_types: Map<string::String, ValueType>, position: Int },
+    Visit {
+        source: SourceProgram,
+        aggregate_types: Map<string::String, ValueType>,
+        position: Int,
+    },
     #[k::syntax("#appendModuleDeclaration({result})")]
     Append { result: DefinitionResult },
     #[k::syntax("#sealTypedModule")]
@@ -140,8 +185,6 @@ pub struct CheckGraph {
     pub outcome: string::String,
     #[k::cell]
     pub reason: string::String,
-    #[k::cell(name = "moduleDiagnostic")]
-    pub module_diagnostic: ModuleDiagnostic,
     #[k::cell(name = "moduleDiagnostics")]
     pub module_diagnostics: List<ModuleDiagnostic>,
     #[k::cell]
@@ -156,8 +199,10 @@ impl CheckGraph {
             string::String,
             HostSignature,
         >,
-        #[k::config_var(name = "WASM_EXPORTS", default = map::empty())]
-        wasm_exports: Map<string::String, List<WasmExport>>,
+        #[k::config_var(name = "WASM_EXPORTS", default = map::empty())] wasm_exports: Map<
+            string::String,
+            List<WasmExport>,
+        >,
     ) -> Self {
         Self {
             k: k::k![Control::Open(graph)],
@@ -178,7 +223,6 @@ impl CheckGraph {
             typed_module_graph: CheckedGraph::Modules([], []),
             outcome: "running",
             reason: "",
-            module_diagnostic: Diagnostic::None(),
             module_diagnostics: [],
             warnings: [],
         }
@@ -209,7 +253,7 @@ k::rules! {
         k: [Control::Next()], pending: rest,
         seen: set::union(seen, set::item(id)),
         module_declarations: map::update(declarations, id, PublishWasmExports(id,
-            map::get(wasm_exports, id), Published::Exports(map::empty(), []))),
+            map::get(wasm_exports, id), Published::Exports(map::empty(), [], map::empty()))),
         modules: list::concat(modules, list::item(CheckedModule::Wasm(id, map::get(wasm_exports, id)))),
     };
 
@@ -228,80 +272,76 @@ k::rules! {
         k: [Control::RegisterModule(ast)], imports: edges, module_declarations: declarations, wit_bindings,
     } => {
         k: [Control::OpenModule(ast, LinkImports(ast, edges, declarations, wit_bindings, Linked::Ready(
-            ReserveLocalAbiConstants(ast, ImportTypeScope()), [])))],
+            ReserveLocalAbiConstants(ast, ImportTypeScope()), [], map::empty())))],
     };
 
     register_local_types: {
-        k: [Control::OpenModule(ast, Linked::Ready(scope, bindings))], module_id: id,
+        k: [Control::OpenModule(ast, Linked::Ready(scope, bindings, nominal))], module_id: id,
     } => {
-        k: [Control::RegisterLocalTypes(ast, bindings, RegisteredGraphAggregates(ast, id, scope))],
+        k: [Control::RegisterLocalTypes(ast, bindings, RegisteredGraphAggregates(ast, id, scope, nominal))],
     };
 
-    #[k::requires(string::eq(AggregateRegistrationError(registration), ""))]
     prepare_local_signatures: {
-        k: [Control::RegisterLocalTypes(ast, bindings, registration)], module_id: id,
+        k: [Control::RegisterLocalTypes(ast, bindings, Registry::Known(types, scope, names, issues, constants, nominal))], module_id: id,
     } => {
-        k: [Control::PublishSignatures(ast, AggregateTypes(registration), bindings,
-            Callables::Registered(ModuleBodyScope(ast, id, RegisteredTypeScope(registration)),
-                RegisteredCallableNames(registration), DeclarationIssues(registration)))],
+        k: [Control::PublishSignatures(ast, types, bindings,
+            Callables::Registered(AbiConstantBindings(constants, id, scope),
+                names, issues), constants,
+            nominal)],
     };
 
     publish_callable_signatures: {
-        k: [Control::PublishSignatures(ast, types, bindings, Callables::Registered(scope, names, issues))],
+        k: [Control::PublishSignatures(ast, types, bindings, Callables::Registered(scope, names, issues), constants, nominal)],
         module_id: id, entries, module_declarations: declarations, callable_bindings: _, resolved_imports: _,
     } => {
-        k: [Control::CheckBodies(ast, types, issues)],
+        k: [Control::CheckBodies(ast, types, issues, constants)],
         callable_bindings: scope, resolved_imports: bindings,
         module_declarations: map::update(declarations, id,
             Published::Exports(ExportLocalTypes(ast, types, scope,
-                ModuleExports(ast, id, set::contains(id, set::from_list(entries)), scope, names)), names)),
+                ModuleExports(ast, id, set::contains(id, set::from_list(entries)), scope, names, constants, nominal)), names, nominal)),
     };
 
     open_module_bodies: {
-        k: [Control::CheckBodies(ast, types, [])], module_id: id, abis: _, definitions: _, module_body_failed: _,
+        k: [Control::CheckBodies(ast, types, [], constants)], module_id: id, abis: _, definitions: _, module_body_failed: _,
     } => {
         k: [Control::Visit(ast, types, 0), Control::Seal()],
         abis: CollectAbis(ast, map::empty()),
-        definitions: list::concat(EventDefinitions(ast, id), EffectDefinitions(EffectDeclarations(ast), 0)),
+        definitions: AbiConstantDefinitions(constants, id),
         module_body_failed: false,
     };
 
     skip_bodies_after_signature_errors: {
-        k: [Control::CheckBodies(_, _, [SignatureError::Rejected(name, error), rest @ ..])],
-        module_id: id, seen, definitions: _, module_body_failed: _, reason, module_diagnostic, module_diagnostics: diagnostics,
+        k: [Control::CheckBodies(_, _, [SignatureError::Rejected(name, error), rest @ ..], _)],
+        module_id: id, seen, definitions: _, module_body_failed: _, reason, module_diagnostics: diagnostics,
     } => {
         k: [Control::Next()], seen: set::union(seen, set::item(id)), definitions: [], module_body_failed: false,
         reason: FirstReason(reason, error),
-        module_diagnostic: FirstModuleDiagnostic(reason, module_diagnostic, Diagnostic::Signature(id, name, error)),
         module_diagnostics: list::concat(diagnostics,
             list::concat(list::item(Diagnostic::Signature(id, name, error)), SignatureDiagnostics(id, rest))),
     };
 
-    #[k::requires(string::ne(AggregateRegistrationError(registration), ""))]
-    invalid_module_registration: {
-        k: [Control::RegisterLocalTypes(_, _, registration)], outcome: _, reason,
-    } => { k: [], outcome: FailureOutcome(reason, RegistrationFailureOutcome(registration)), reason: FirstReason(reason, AggregateRegistrationError(registration)) };
+    unsupported_module_registration: {
+        k: [Control::RegisterLocalTypes(_, _, Registry::Deferred(error))], outcome: _, reason,
+    } => { k: [], outcome: FailureOutcome(reason, "unsupported"), reason: FirstReason(reason, error) };
 
     #[k::requires(RecoverableImportIssue(issue))]
     reject_module_imports: {
         k: [Control::OpenModule(_, Linked::Rejected(issue))], module_id: module, seen,
-        module_declarations: declarations, reason, module_diagnostic, module_diagnostics: diagnostics,
+        module_declarations: declarations, reason, module_diagnostics: diagnostics,
     } => {
         k: [Control::Next()], seen: set::union(seen, set::item(module)),
-        module_declarations: map::update(declarations, module, Published::Exports(map::empty(), [])),
+        module_declarations: map::update(declarations, module, Published::Exports(map::empty(), [], map::empty())),
         reason: FirstReason(reason, LinkIssueReason(issue)),
-        module_diagnostic: FirstModuleDiagnostic(reason, module_diagnostic, Diagnostic::Import(module, issue)),
         module_diagnostics: list::concat(diagnostics, list::item(Diagnostic::Import(module, issue))),
     };
 
     #[k::requires(!RecoverableImportIssue(issue))]
     invalid_link: {
         k: [Control::OpenModule(_, Linked::Rejected(issue))], module_id: module,
-        outcome: _, reason, module_diagnostic, module_diagnostics: diagnostics,
+        outcome: _, reason, module_diagnostics: diagnostics,
     } => {
         k: [], outcome: FailureOutcome(reason, LinkOutcome(LinkIssueReason(issue))),
         reason: FirstReason(reason, LinkIssueReason(issue)),
-        module_diagnostic: FirstModuleDiagnostic(reason, module_diagnostic, Diagnostic::Import(module, issue)),
         module_diagnostics: list::concat(diagnostics, list::item(Diagnostic::Import(module, issue))),
     };
 
@@ -395,7 +435,10 @@ k::rules! {
 }
 
 #[k::function(partial)]
-fn SignatureDiagnostics(module: k::Term<string::String>, issues: k::Term<List<SignatureIssue>>) -> k::Term<List<ModuleDiagnostic>>;
+fn SignatureDiagnostics(
+    module: k::Term<string::String>,
+    issues: k::Term<List<SignatureIssue>>,
+) -> k::Term<List<ModuleDiagnostic>>;
 
 k::equations! {
     for SignatureDiagnostics;
@@ -405,7 +448,10 @@ k::equations! {
 }
 
 #[k::function(total, internal)]
-pub fn BodyDiagnostic(module: k::Term<string::String>, problem: k::Term<crate::types::CheckProblem>) -> k::Term<ModuleDiagnostic>;
+pub fn BodyDiagnostic(
+    module: k::Term<string::String>,
+    problem: k::Term<crate::types::CheckProblem>,
+) -> k::Term<ModuleDiagnostic>;
 
 k::equations! {
     for BodyDiagnostic;
@@ -421,13 +467,6 @@ k::equations! {
         Diagnostic::UnknownNamespace(module, name);
     #[k::equation(owise)]
     body_reason_diagnostic: (module, problem) => Diagnostic::Body(module, crate::types::ProblemReason(problem));
-}
-
-#[k::function(total, internal)]
-pub fn FirstModuleDiagnostic(
-    previous: k::Term<string::String>, current: k::Term<ModuleDiagnostic>, next: k::Term<ModuleDiagnostic>,
-) -> k::Term<ModuleDiagnostic> {
-    if string::eq(previous, "") { next } else { current }
 }
 
 #[k::function(total, internal)]
@@ -451,16 +490,17 @@ k::equations! {
 
 #[k::function(partial, internal)]
 pub fn PublishWasmExports(
-    artifact: k::Term<string::String>, exports: k::Term<List<WasmExport>>,
+    artifact: k::Term<string::String>,
+    exports: k::Term<List<WasmExport>>,
     published: k::Term<ModuleDeclarations>,
 ) -> k::Term<ModuleDeclarations>;
 
 k::equations! {
     for PublishWasmExports;
-    next_wasm_export: (artifact, [WasmFunction::Export(name, local, parameters, result), rest @ ..], Published::Exports(bindings, names)) =>
+    next_wasm_export: (artifact, [WasmFunction::Export(name, local, parameters, result), rest @ ..], Published::Exports(bindings, names, nominal)) =>
         PublishWasmExports(artifact, rest, Published::Exports(
             map::update(bindings, local, BoundName::Bound(BindingPlace::Function(Callee::Wasm(artifact, name), parameters), Expected::Fixed(result), false)),
-            list::concat(names, list::item(local))));
+            list::concat(names, list::item(local)), nominal));
     all_wasm_exports: (_, [], published) => published;
 }
 
@@ -526,28 +566,16 @@ pub fn CheckDependency(
 
 k::equations! {
     for CheckModuleDeclaration;
-    wit_namespace_definition: (ModuleDeclaration::ImportWitInterfaceNamespace(alias, namespace, package, interface),
-        _, _, catalog, _, _, _) =>
-        DeclarationCheck::Ready(Definition::HostImports(TypedWitNamespaceImports(IdentifierText(alias),
-            WitInterfaceMembers(WitInterface(namespace, package, interface), catalog))));
     #[k::requires(map::in_keys(path, imports))]
     resolved_dependency: (ModuleDeclaration::ImportDependency(path), _, _, _, imports, seen, _) =>
         CheckDependency(path, map::get(imports, path), seen);
     #[k::requires(!map::in_keys(path, imports))]
     unresolved_dependency: (ModuleDeclaration::ImportDependency(path), _, _, _, imports, _, _) =>
         DeclarationCheck::Rejected("unresolved-module-import");
-    #[k::requires(map::in_keys(path, imports))]
     resolved_named_import: (ModuleDeclaration::ImportNames(_, path), _, _, _, imports, seen, _) =>
         CheckDependency(path, map::get(imports, path), seen);
-    #[k::requires(!map::in_keys(path, imports))]
-    unresolved_named_import: (ModuleDeclaration::ImportNames(_, path), _, _, _, imports, _, _) =>
-        DeclarationCheck::Rejected("unresolved-module-import");
-    #[k::requires(map::in_keys(path, imports))]
     resolved_namespace_import: (ModuleDeclaration::ImportNamespace(_, path), _, _, _, imports, seen, _) =>
         CheckDependency(path, map::get(imports, path), seen);
-    #[k::requires(!map::in_keys(path, imports))]
-    unresolved_namespace_import: (ModuleDeclaration::ImportNamespace(_, path), _, _, _, imports, _, _) =>
-        DeclarationCheck::Rejected("unresolved-module-import");
     #[k::equation(owise)]
     check_declaration: (declaration, abis, runtime, catalog, _, _, types) => CheckDeclaration(declaration, abis, runtime, catalog, types);
 }
@@ -556,6 +584,6 @@ k::equations! {
     for CheckDependency;
     #[k::requires(set::contains(target, seen))]
     resolved_path: (path, target, seen) => DeclarationCheck::Ready(Definition::PathDependency(path, target));
-    #[k::requires(!set::contains(target, seen))]
-    dependency_not_available: (_, target, seen) => DeclarationCheck::Rejected("module-dependency-order");
+    #[k::equation(owise)]
+    dependency_not_available: (_, _, _) => DeclarationCheck::Rejected("module-dependency-order");
 }

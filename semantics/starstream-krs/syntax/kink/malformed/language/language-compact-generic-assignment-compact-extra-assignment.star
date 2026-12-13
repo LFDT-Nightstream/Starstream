@@ -1,0 +1,1 @@
+fn inspect() { let value: A<i64>==x; }

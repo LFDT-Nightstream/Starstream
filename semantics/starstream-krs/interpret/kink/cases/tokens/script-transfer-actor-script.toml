@@ -1,0 +1,12 @@
+[inputs]
+PGM = { "$data-file" = "../artifacts/token-runtime-coverage-declared-token-attach-pgm.json" }
+ENTRY = "token_attach.star"
+
+[[inputs.ACTIONS]]
+MintToken = { target = { Declared = { module = "token_attach.star", kind = "TokenMint", name = "MyToken::my_mint" } }, arguments = [] }
+
+[[inputs.ACTIONS]]
+ConstructResource = { target = { Declared = { module = "token_attach.star", kind = "Constructor", name = "Holder::new" } }, arguments = [] }
+
+[[inputs.ACTIONS]]
+CallScript = { name = "attach_any", arguments = [{ TokenHandle = { id = 0 } }, { Handle = { id = 0, resource = { Declared = { module = "token_attach.star", kind = "Utxo", name = "Holder" } } } }] }

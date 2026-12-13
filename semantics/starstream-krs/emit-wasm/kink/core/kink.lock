@@ -1,0 +1,1021 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-emit-wasm:core"
+
+[run]
+# The verdicts of kink's `run` command (`krs kink run`, `kink-flow run`): the next run tries
+# each `killer` first, a run without --locked rewrites this section, and `run --locked` checks
+# that it is current.
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
+work_factor = 5
+
+[run.spec]
+outcome = "admitted"
+
+# Each [[run.mutation]] is a mutation of the list, by its id, and its verdict: killed (a
+# program's result differs on the mutant; `killer` names it), survived (every program agreed;
+# `horizon`, those that agreed only up to an observation horizon), equivalent or unkillable (no
+# program can tell the mutant apart), timeout, unknown or error (no verdict), invalid-mutation
+# or not-admitted (no verdict; `reason` says why: at consistency-open the consistency check
+# decided neither way, and at any other reason the mutation's author must fix it).
+# Each row's `projections` gives the mutation's status under each projection `run` lists, with
+# its `killer` where it is killed there (kept while it still kills there), or undecided (`run`
+# does not judge that projection).
+[[run.mutation]]
+id = "checked-add-uses-wrapping-instruction"
+status = "killed"
+killer = "cases/add-checked.toml"
+projections = [
+  { name = "typed-core-emission", status = "killed", killer = "cases/add-checked.toml" },
+]
+
+[[run.mutation]]
+id = "discard-leaves-value-on-stack"
+status = "killed"
+killer = "cases/conditional-unit.toml"
+projections = [
+  { name = "typed-core-emission", status = "killed", killer = "cases/conditional-unit.toml" },
+]
+
+[[run.mutation]]
+id = "local-set-ignores-parameter-offset"
+status = "killed"
+killer = "cases/parameter-offset.toml"
+projections = [
+  { name = "typed-core-emission", status = "killed", killer = "cases/parameter-offset.toml" },
+]
+
+# Each [[run.projection]] counts the mutations above under one projection: `killed`, those
+# killed under it, and `survivors`, those that survived, timed out or are unknown under it.
+[[run.projection]]
+name = "typed-core-emission"
+killed = 3
+survivors = 0
+
+# Each [[run.program]] is a program of the corpus that states an expectation (`expect`, its
+# flow's `expect_for`, or that it is rejected before it runs), by its id, sorted, and whether
+# the definition meets it: holds, does-not-hold, inconclusive (no comparable end to check), or
+# waived (it does not hold, as the flow's [[waiver]] check = "expectation" states); `waiver`,
+# where the flow waives it, is the waiver's outcome (waived, lapsed or not-waived).
+[[run.program]]
+id = "cases/add-checked.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/add-wrapping.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/bitwise-precedence.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/bitwise-shl.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/bitwise-shr.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/conditional-unit.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/conditional-value.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/integer-radix.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/parameter-offset.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "refused/unknown-entry.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "refused/unsupported-loop-body.toml"
+expectation = "holds"
+
+[coverage]
+# The verdicts of kink's `coverage` command (`krs kink coverage`, `kink-flow coverage`): the
+# next run tries each flip's `killer` first, a run without --locked rewrites this section, and
+# `coverage --locked` checks that it is current.
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
+krs_annotation = 10
+
+[coverage.spec]
+outcome = "admitted"
+
+[coverage.settings]
+depth = 1
+mcdc = [
+]
+work_factor = 5
+
+# Each family lists its obligations by id: `open`, those no program covers; `waived`, those a
+# waiver of FLOW.toml ([[waiver]] check = "obligation") stands in for, each with the
+# `standing` it rests on (text: its text alone; connected, checked-on-runs or proved: its
+# invariant's checks hold; unchecked: a check did not decide); `undecided`, those the records
+# cannot decide.
+[coverage.rules]
+open = [
+  "rule:crate::core::binary_unsupported",
+  "rule:crate::core::continue_to_entry",
+  "rule:crate::core::contract_header",
+  "rule:crate::core::dependencies_unsupported",
+  "rule:crate::core::empty_else",
+  "rule:crate::core::empty_then",
+  "rule:crate::core::empty_void_body",
+  "rule:crate::core::i64_return",
+  "rule:crate::core::invalid_layout",
+  "rule:crate::core::invalid_local_layout",
+  "rule:crate::core::invalid_name",
+  "rule:crate::core::is_digit",
+  "rule:crate::core::linked_source_contract",
+  "rule:crate::core::linked_unsupported",
+  "rule:crate::core::mismatched_local",
+  "rule:crate::core::name_character_unsupported",
+  "rule:crate::core::negative_i64",
+  "rule:crate::core::no_selected_module",
+  "rule:crate::core::other_result",
+  "rule:crate::core::shift_in_return",
+  "rule:crate::core::unit_return",
+  "rule:crate::core::unit_signature",
+  "rule:crate::core::unsupported_condition",
+  "rule:crate::core::unsupported_definitions",
+  "rule:crate::core::unsupported_else",
+  "rule:crate::core::unsupported_expression",
+  "rule:crate::core::unsupported_parameter",
+  "rule:crate::core::unsupported_then",
+  "rule:crate::core::wrapping_shl",
+  "rule:crate::core::wrapping_shr",
+]
+waived = [
+]
+
+[coverage.requirements]
+open = [
+  "requirement:crate::core::argument:refuted",
+  "requirement:crate::core::argument:slot >= 0:false",
+  "requirement:crate::core::argument:slot < count:false",
+  "requirement:crate::core::binary_unsupported:held",
+  "requirement:crate::core::binary_unsupported:refuted",
+  "requirement:crate::core::declared_local:refuted",
+  "requirement:crate::core::dependencies_unsupported:held",
+  "requirement:crate::core::dependencies_unsupported:id == entry:false",
+  "requirement:crate::core::i64_parameter:refuted",
+  "requirement:crate::core::linked_source_contract:held",
+  "requirement:crate::core::linked_source_contract:refuted",
+  "requirement:crate::core::linked_source_contract:id == entry:true",
+  "requirement:crate::core::linked_source_contract:id == entry:false",
+  "requirement:crate::core::linked_source_contract:map::size(imports) == 0:true",
+  "requirement:crate::core::linked_source_contract:map::size(imports) == 0:false",
+  "requirement:crate::core::linked_source_contract:list::size(bindings) == 0:false",
+  "requirement:crate::core::linked_unsupported:held",
+  "requirement:crate::core::linked_unsupported:refuted",
+  "requirement:crate::core::linked_unsupported:id == entry:true",
+  "requirement:crate::core::linked_unsupported:id == entry:false",
+  "requirement:crate::core::linked_unsupported:map::size(imports) > 0:true",
+  "requirement:crate::core::linked_unsupported:map::size(imports) > 0:false",
+  "requirement:crate::core::linked_unsupported:list::size(bindings) > 0:true",
+  "requirement:crate::core::linked_unsupported:list::size(bindings) > 0:false",
+  "requirement:crate::core::local:refuted",
+  "requirement:crate::core::local:slot >= 0:false",
+  "requirement:crate::core::local:slot < list::size(locals):false",
+  "requirement:crate::core::name_character_supported:refuted",
+  "requirement:crate::core::name_character_supported:IsLowerLetter(code):false",
+  "requirement:crate::core::name_character_supported:index > 0:true",
+  "requirement:crate::core::name_character_supported:index > 0:false",
+  "requirement:crate::core::name_character_supported:IsDigit(code):true",
+  "requirement:crate::core::name_character_supported:IsDigit(code):false",
+  "requirement:crate::core::narrow_integer:value >= 0:false",
+  "requirement:crate::core::negative_i64:held",
+  "requirement:crate::core::next_slot:refuted",
+  "requirement:crate::core::next_slot:slot == list::size(types):false",
+  "requirement:crate::core::next_slot:SupportedLocal(ty):false",
+  "requirement:crate::core::nonempty_else:refuted",
+  "requirement:crate::core::nonempty_then:refuted",
+  "requirement:crate::core::nonempty_void_body:refuted",
+  "requirement:crate::core::positive_i64:refuted",
+  "requirement:crate::core::scalar_export:refuted",
+  "requirement:crate::core::scalar_export:SupportedResult(result):false",
+  "requirement:crate::core::scalar_export:ScalarParameters(parameters, 0):false",
+  "requirement:crate::core::scalar_export:IsSimpleExport(name, 0):false",
+  "requirement:crate::core::source_contract:refuted",
+  "requirement:crate::core::source_contract:id == entry:false",
+  "requirement:crate::core::source_contract:map::size(imports) == 0:false",
+  "requirement:crate::core::unit_signature:held",
+]
+waived = [
+]
+
+[coverage.syntax]
+open = [
+  "syntax:starstream_typed_ast::host::Function::Wit",
+  "syntax:starstream_typed_ast::abi::AbiMethod::Method",
+  "syntax:starstream_typed_ast::value_type::AggregateType::Abi",
+  "syntax:starstream_typed_ast::value_type::AggregateType::AnyToken",
+  "syntax:starstream_typed_ast::value_type::AggregateType::AnyUtxo",
+  "syntax:starstream_typed_ast::value_type::AggregateType::ConcreteToken",
+  "syntax:starstream_typed_ast::value_type::AggregateType::Enum",
+  "syntax:starstream_typed_ast::value_type::AggregateType::Record",
+  "syntax:starstream_typed_ast::value_type::AggregateType::Resource",
+  "syntax:starstream_typed_ast::value_type::AggregateType::Tuple",
+  "syntax:starstream_typed_ast::value_type::AggregateType::Unit",
+  "syntax:starstream_typed_ast::value_type::AggregateType::Variable",
+  "syntax:starstream_typed_ast::aggregate::Arm::Case",
+  "syntax:starstream_typed_ast::aggregate::Arm::Default",
+  "syntax:starstream_typed_ast::aggregate::Binding::Field",
+  "syntax:starstream_typed_ast::aggregate::Binding::NestedVariant",
+  "syntax:starstream_typed_ast::Body::Assign",
+  "syntax:starstream_typed_ast::Body::AssignCapture",
+  "syntax:starstream_typed_ast::Body::Call",
+  "syntax:starstream_typed_ast::Body::IfThen",
+  "syntax:starstream_typed_ast::Body::LetResource",
+  "syntax:starstream_typed_ast::Body::LetValue",
+  "syntax:starstream_typed_ast::Body::MatchVariants",
+  "syntax:starstream_typed_ast::Body::Resume",
+  "syntax:starstream_typed_ast::Body::Return",
+  "syntax:starstream_typed_ast::Body::StorageWrite",
+  "syntax:starstream_typed_ast::Body::TryWith",
+  "syntax:starstream_typed_ast::Body::UnreachableSuffix",
+  "syntax:starstream_typed_ast::Body::Yield",
+  "syntax:starstream_typed_ast::call::Callee::AbiMethod",
+  "syntax:starstream_typed_ast::call::Callee::Constructor",
+  "syntax:starstream_typed_ast::call::Callee::Coordinator",
+  "syntax:starstream_typed_ast::call::Callee::EnumVariantConstructor",
+  "syntax:starstream_typed_ast::call::Callee::Host",
+  "syntax:starstream_typed_ast::call::Callee::Local",
+  "syntax:starstream_typed_ast::call::Callee::Method",
+  "syntax:starstream_typed_ast::call::Callee::Script",
+  "syntax:starstream_typed_ast::call::Callee::TokenBurn",
+  "syntax:starstream_typed_ast::call::Callee::TokenMint",
+  "syntax:starstream_typed_ast::call::Callee::TokenOperation",
+  "syntax:starstream_typed_ast::call::Callee::Wasm",
+  "syntax:starstream_typed_ast::effect::Capture::Argument",
+  "syntax:starstream_typed_ast::effect::Capture::Inherited",
+  "syntax:starstream_typed_ast::effect::Capture::InheritedPlace",
+  "syntax:starstream_typed_ast::effect::Capture::Local",
+  "syntax:starstream_typed_ast::effect::Capture::LocalPlace",
+  "syntax:starstream_typed_ast::call::DeclId::AbiEvent",
+  "syntax:starstream_typed_ast::effect::EffectName::Abi",
+  "syntax:starstream_typed_ast::Expr::Call",
+  "syntax:starstream_typed_ast::Expr::Disclose",
+  "syntax:starstream_typed_ast::Expr::Emit",
+  "syntax:starstream_typed_ast::Expr::Error",
+  "syntax:starstream_typed_ast::Expr::MethodCall",
+  "syntax:starstream_typed_ast::Expr::Negate",
+  "syntax:starstream_typed_ast::Expr::Raise",
+  "syntax:starstream_typed_ast::module_graph::Module::Wasm",
+  "syntax:starstream_typed_ast::call::DeclId::AbiEffect",
+  "syntax:starstream_typed_ast::call::DeclId::Declared",
+  "syntax:starstream_typed_ast::call::DeclId::EmbeddedTest",
+  "syntax:starstream_typed_ast::call::DeclId::TokenMember",
+  "syntax:starstream_typed_ast::call::DeclId::UtxoAbiMethod",
+  "syntax:starstream_typed_ast::call::DeclId::UtxoHelper",
+  "syntax:starstream_typed_ast::call::DeclKind::Abi",
+  "syntax:starstream_typed_ast::call::DeclKind::Constructor",
+  "syntax:starstream_typed_ast::call::DeclKind::Coordinator",
+  "syntax:starstream_typed_ast::call::DeclKind::Enum",
+  "syntax:starstream_typed_ast::call::DeclKind::Helper",
+  "syntax:starstream_typed_ast::call::DeclKind::Method",
+  "syntax:starstream_typed_ast::call::DeclKind::Token",
+  "syntax:starstream_typed_ast::call::DeclKind::TokenBurn",
+  "syntax:starstream_typed_ast::call::DeclKind::TokenMint",
+  "syntax:starstream_typed_ast::call::DeclKind::Utxo",
+  "syntax:starstream_typed_ast::Definition::Abi",
+  "syntax:starstream_typed_ast::Definition::Aggregate",
+  "syntax:starstream_typed_ast::Definition::Contract",
+  "syntax:starstream_typed_ast::Definition::Effect",
+  "syntax:starstream_typed_ast::Definition::Event",
+  "syntax:starstream_typed_ast::Definition::Helper",
+  "syntax:starstream_typed_ast::Definition::HostImports",
+  "syntax:starstream_typed_ast::Definition::PathDependency",
+  "syntax:starstream_typed_ast::Definition::Test",
+  "syntax:starstream_typed_ast::Definition::Token",
+  "syntax:starstream_typed_ast::Definition::Utxo",
+  "syntax:starstream_typed_ast::test::Description::Anonymous",
+  "syntax:starstream_typed_ast::test::Description::Named",
+  "syntax:starstream_typed_ast::effect::EffectName::Wit",
+  "syntax:starstream_typed_ast::Expr::Block",
+  "syntax:starstream_typed_ast::Expr::CaptureRead",
+  "syntax:starstream_typed_ast::Expr::FunctionReference",
+  "syntax:starstream_typed_ast::Expr::HasAbi",
+  "syntax:starstream_typed_ast::Expr::If",
+  "syntax:starstream_typed_ast::Expr::NarrowedAbi",
+  "syntax:starstream_typed_ast::Expr::Record",
+  "syntax:starstream_typed_ast::Expr::RecordField",
+  "syntax:starstream_typed_ast::Expr::ResourceArgument",
+  "syntax:starstream_typed_ast::Expr::ResourceLocal",
+  "syntax:starstream_typed_ast::Expr::ResourceUpcast",
+  "syntax:starstream_typed_ast::Expr::StorageRead",
+  "syntax:starstream_typed_ast::Expr::Tuple",
+  "syntax:starstream_typed_ast::Expr::TupleElement",
+  "syntax:starstream_typed_ast::Expr::ValueArgument",
+  "syntax:starstream_typed_ast::Expr::ValueLocal",
+  "syntax:starstream_typed_ast::Expr::Variant",
+  "syntax:starstream_typed_ast::token::Field::Field",
+  "syntax:starstream_typed_ast::aggregate::Field::Named",
+  "syntax:starstream_typed_ast::effect::Handler::CapturingClause",
+  "syntax:starstream_typed_ast::effect::Handler::Clause",
+  "syntax:starstream_typed_ast::module_graph::Import::Binding",
+  "syntax:starstream_typed_ast::host::Import::Import",
+  "syntax:starstream_typed_ast::token::Kind::Attach",
+  "syntax:starstream_typed_ast::token::Kind::Burn",
+  "syntax:starstream_typed_ast::token::Kind::Detach",
+  "syntax:starstream_typed_ast::token::Kind::Helper",
+  "syntax:starstream_typed_ast::token::Kind::Mint",
+  "syntax:starstream_typed_ast::value_type::Kind::NormalFunction",
+  "syntax:starstream_typed_ast::value_type::Kind::RuntimeFunction",
+  "syntax:starstream_typed_ast::token::Member::Member",
+  "syntax:starstream_typed_ast::value_type::Members::End",
+  "syntax:starstream_typed_ast::value_type::Members::More",
+  "syntax:starstream_typed_ast::module_graph::Module::Linked",
+  "syntax:starstream_typed_ast::Operation::Divide",
+  "syntax:starstream_typed_ast::Operation::Equal",
+  "syntax:starstream_typed_ast::Operation::Greater",
+  "syntax:starstream_typed_ast::Operation::GreaterEqual",
+  "syntax:starstream_typed_ast::Operation::Less",
+  "syntax:starstream_typed_ast::Operation::LessEqual",
+  "syntax:starstream_typed_ast::Operation::Multiply",
+  "syntax:starstream_typed_ast::Operation::Remainder",
+  "syntax:starstream_typed_ast::Operation::Subtract",
+  "syntax:starstream_typed_ast::call::Origin::Span",
+  "syntax:starstream_typed_ast::call::Origin::Unlocated",
+  "syntax:starstream_typed_ast::Parameter::Resource",
+  "syntax:starstream_typed_ast::Parameter::Value",
+  "syntax:starstream_typed_ast::Parameter::WitRecord",
+  "syntax:starstream_typed_ast::aggregate::Payload::Record",
+  "syntax:starstream_typed_ast::aggregate::Payload::Tuple",
+  "syntax:starstream_typed_ast::aggregate::Payload::Unit",
+  "syntax:starstream_typed_ast::value_type::Representation::Option",
+  "syntax:starstream_typed_ast::value_type::Representation::Result",
+  "syntax:starstream_typed_ast::value_type::Representation::Variant",
+  "syntax:starstream_typed_ast::utxo::ResourceMethod::Method",
+  "syntax:starstream_typed_ast::ResultType::Abi",
+  "syntax:starstream_typed_ast::ResultType::AnyUtxo",
+  "syntax:starstream_typed_ast::ResultType::ConcreteToken",
+  "syntax:starstream_typed_ast::ResultType::Enum",
+  "syntax:starstream_typed_ast::ResultType::Record",
+  "syntax:starstream_typed_ast::ResultType::Resource",
+  "syntax:starstream_typed_ast::ResultType::Tuple",
+  "syntax:starstream_typed_ast::value_type::Signature::CallableSignature",
+  "syntax:starstream_typed_ast::host::Signature::Effect",
+  "syntax:starstream_typed_ast::host::Signature::Runtime",
+  "syntax:starstream_typed_ast::host::Signature::Type",
+  "syntax:starstream_typed_ast::utxo::StorageField::Field",
+  "syntax:starstream_typed_ast::token::TokenAction::Attach",
+  "syntax:starstream_typed_ast::token::TokenAction::Detach",
+  "syntax:starstream_typed_ast::utxo::UtxoPart::AbiImplementation",
+  "syntax:starstream_typed_ast::utxo::UtxoPart::Constructor",
+  "syntax:starstream_typed_ast::utxo::UtxoPart::PrivateMethod",
+  "syntax:starstream_typed_ast::utxo::UtxoPart::PublicMethod",
+  "syntax:starstream_typed_ast::aggregate::Variant::Case",
+  "syntax:starstream_typed_ast::module_graph::WasmFunction::Export",
+  "syntax:crate::core::LocalLayout::Invalid",
+  "syntax:starstream_syntax::Integer::I16",
+  "syntax:starstream_syntax::Integer::I32",
+  "syntax:starstream_syntax::Integer::I8",
+  "syntax:starstream_syntax::Integer::U32",
+  "syntax:starstream_syntax::Integer::U64",
+  "syntax:starstream_syntax::Type::Bool",
+  "syntax:wasm_krs::core::AnnotationPayloadsSeq::Cons",
+  "syntax:wasm_krs::core::mvp::BlockBodySyntax::Typed",
+  "syntax:wasm_krs::core::mvp::BlockEndSyntax::EndNamed",
+  "syntax:wasm_krs::core::mvp::BlockTailSyntax::Body",
+  "syntax:wasm_krs::core::bulk_memory::BulkElemItem::Item",
+  "syntax:wasm_krs::core::bulk_memory::BulkElemList::Func",
+  "syntax:wasm_krs::core::bulk_memory::BulkElemList::FuncEmpty",
+  "syntax:wasm_krs::core::bulk_memory::BulkElemList::Typed",
+  "syntax:wasm_krs::core::bulk_memory::BulkElemList::TypedEmpty",
+  "syntax:wasm_krs::core::bulk_memory::BulkMemoryInstr::DataDrop",
+  "syntax:wasm_krs::core::bulk_memory::BulkMemoryInstr::ElemDrop",
+  "syntax:wasm_krs::core::bulk_memory::BulkMemoryInstr::MemoryCopy",
+  "syntax:wasm_krs::core::bulk_memory::BulkMemoryInstr::MemoryCopyMem",
+  "syntax:wasm_krs::core::bulk_memory::BulkMemoryInstr::MemoryFill",
+  "syntax:wasm_krs::core::bulk_memory::BulkMemoryInstr::MemoryFillMem",
+  "syntax:wasm_krs::core::bulk_memory::BulkMemoryInstr::MemoryInit",
+  "syntax:wasm_krs::core::bulk_memory::BulkMemoryInstr::MemoryInitMem",
+  "syntax:wasm_krs::core::bulk_memory::BulkMemoryInstr::TableCopy",
+  "syntax:wasm_krs::core::bulk_memory::BulkMemoryInstr::TableCopyTable",
+  "syntax:wasm_krs::core::bulk_memory::BulkMemoryInstr::TableInit",
+  "syntax:wasm_krs::core::bulk_memory::BulkMemoryInstr::TableInitTable",
+  "syntax:wasm_krs::core::bulk_memory::BulkMemoryModuleField::DataPassive",
+  "syntax:wasm_krs::core::bulk_memory::BulkMemoryModuleField::DataPassiveEmpty",
+  "syntax:wasm_krs::core::bulk_memory::BulkMemoryModuleField::DataPassiveNamed",
+  "syntax:wasm_krs::core::bulk_memory::BulkMemoryModuleField::DataPassiveNamedEmpty",
+  "syntax:wasm_krs::core::bulk_memory::BulkMemoryModuleField::ElemActiveList",
+  "syntax:wasm_krs::core::bulk_memory::BulkMemoryModuleField::ElemActiveListNamed",
+  "syntax:wasm_krs::core::bulk_memory::BulkMemoryModuleField::ElemActiveTableList",
+  "syntax:wasm_krs::core::bulk_memory::BulkMemoryModuleField::ElemActiveTableListNamed",
+  "syntax:wasm_krs::core::bulk_memory::BulkMemoryModuleField::ElemDeclarative",
+  "syntax:wasm_krs::core::bulk_memory::BulkMemoryModuleField::ElemDeclarativeNamed",
+  "syntax:wasm_krs::core::bulk_memory::BulkMemoryModuleField::ElemPassive",
+  "syntax:wasm_krs::core::bulk_memory::BulkMemoryModuleField::ElemPassiveNamed",
+  "syntax:wasm_krs::core::annotations::CustomAnnotationSyntax::Custom",
+  "syntax:wasm_krs::core::annotations::CustomAnnotationSyntax::CustomAfter",
+  "syntax:wasm_krs::core::annotations::CustomAnnotationSyntax::CustomBefore",
+  "syntax:wasm_krs::core::annotations::CustomAnnotationSyntax::CustomEmpty",
+  "syntax:wasm_krs::core::annotations::CustomSectionAnchorSyntax::Code",
+  "syntax:wasm_krs::core::annotations::CustomSectionAnchorSyntax::Data",
+  "syntax:wasm_krs::core::annotations::CustomSectionAnchorSyntax::DataCount",
+  "syntax:wasm_krs::core::annotations::CustomSectionAnchorSyntax::Elem",
+  "syntax:wasm_krs::core::annotations::CustomSectionAnchorSyntax::Export",
+  "syntax:wasm_krs::core::annotations::CustomSectionAnchorSyntax::First",
+  "syntax:wasm_krs::core::annotations::CustomSectionAnchorSyntax::Func",
+  "syntax:wasm_krs::core::annotations::CustomSectionAnchorSyntax::Global",
+  "syntax:wasm_krs::core::annotations::CustomSectionAnchorSyntax::Import",
+  "syntax:wasm_krs::core::annotations::CustomSectionAnchorSyntax::Last",
+  "syntax:wasm_krs::core::annotations::CustomSectionAnchorSyntax::Memory",
+  "syntax:wasm_krs::core::annotations::CustomSectionAnchorSyntax::Start",
+  "syntax:wasm_krs::core::annotations::CustomSectionAnchorSyntax::Table",
+  "syntax:wasm_krs::core::annotations::CustomSectionAnchorSyntax::Type",
+  "syntax:wasm_krs::core::ElemItemsSeq::Cons",
+  "syntax:wasm_krs::core::mvp::ElsePartSyntax::Body",
+  "syntax:wasm_krs::core::mvp::ElsePartSyntax::Empty",
+  "syntax:wasm_krs::core::mvp::ElsePartSyntax::NamedBody",
+  "syntax:wasm_krs::core::mvp::ElsePartSyntax::NamedEmpty",
+  "syntax:wasm_krs::core::folded::FoldedElseSyntax::Empty",
+  "syntax:wasm_krs::core::folded::FoldedIfPrefixSyntax::TypedCond",
+  "syntax:wasm_krs::core::FoldedInstrsSeq::Cons",
+  "syntax:wasm_krs::core::folded::FoldedSyntax::Block",
+  "syntax:wasm_krs::core::folded::FoldedSyntax::BlockEmpty",
+  "syntax:wasm_krs::core::folded::FoldedSyntax::BlockNamed",
+  "syntax:wasm_krs::core::folded::FoldedSyntax::BlockNamedEmpty",
+  "syntax:wasm_krs::core::folded::FoldedSyntax::IfNamed",
+  "syntax:wasm_krs::core::folded::FoldedSyntax::IfNamedPrefix",
+  "syntax:wasm_krs::core::folded::FoldedSyntax::Loop",
+  "syntax:wasm_krs::core::folded::FoldedSyntax::LoopEmpty",
+  "syntax:wasm_krs::core::folded::FoldedSyntax::LoopNamed",
+  "syntax:wasm_krs::core::folded::FoldedSyntax::LoopNamedEmpty",
+  "syntax:wasm_krs::core::folded::FoldedSyntax::Plain",
+  "syntax:wasm_krs::core::folded::FoldedSyntax::PlainArgs",
+  "syntax:wasm_krs::core::folded::FoldedThenSyntax::Empty",
+  "syntax:wasm_krs::core::mvp::FuncSpecSyntax::Import",
+  "syntax:wasm_krs::core::mvp::FuncSpecSyntax::ImportEmpty",
+  "syntax:wasm_krs::core::mvp::FuncTypeSyntax::Func",
+  "syntax:wasm_krs::core::mvp::FuncTypeSyntax::FuncEmpty",
+  "syntax:wasm_krs::core::mvp::GlobalInnerSyntax::ExportsSpec",
+  "syntax:wasm_krs::core::mvp::GlobalSpecSyntax::Defined",
+  "syntax:wasm_krs::core::mvp::GlobalSpecSyntax::Import",
+  "syntax:wasm_krs::core::mvp::GlobalTypeSyntax::Mut",
+  "syntax:wasm_krs::lexical::IndicesSeq::Cons",
+  "syntax:wasm_krs::core::InlineExportsSeq::Cons",
+  "syntax:wasm_krs::core::mvp::LimitsSyntax::Min",
+  "syntax:wasm_krs::core::mvp::LimitsSyntax::MinMax",
+  "syntax:wasm_krs::core::mvp::LoadStoreOpSyntax::F32Load",
+  "syntax:wasm_krs::core::mvp::LoadStoreOpSyntax::F32Store",
+  "syntax:wasm_krs::core::mvp::LoadStoreOpSyntax::F64Load",
+  "syntax:wasm_krs::core::mvp::LoadStoreOpSyntax::F64Store",
+  "syntax:wasm_krs::core::mvp::LoadStoreOpSyntax::I32Load",
+  "syntax:wasm_krs::core::mvp::LoadStoreOpSyntax::I32Load16S",
+  "syntax:wasm_krs::core::mvp::LoadStoreOpSyntax::I32Load16U",
+  "syntax:wasm_krs::core::mvp::LoadStoreOpSyntax::I32Load8S",
+  "syntax:wasm_krs::core::mvp::LoadStoreOpSyntax::I32Load8U",
+  "syntax:wasm_krs::core::mvp::LoadStoreOpSyntax::I32Store",
+  "syntax:wasm_krs::core::mvp::LoadStoreOpSyntax::I32Store16",
+  "syntax:wasm_krs::core::mvp::LoadStoreOpSyntax::I32Store8",
+  "syntax:wasm_krs::core::mvp::LoadStoreOpSyntax::I64Load",
+  "syntax:wasm_krs::core::mvp::LoadStoreOpSyntax::I64Load16S",
+  "syntax:wasm_krs::core::mvp::LoadStoreOpSyntax::I64Load16U",
+  "syntax:wasm_krs::core::mvp::LoadStoreOpSyntax::I64Load32S",
+  "syntax:wasm_krs::core::mvp::LoadStoreOpSyntax::I64Load32U",
+  "syntax:wasm_krs::core::mvp::LoadStoreOpSyntax::I64Load8S",
+  "syntax:wasm_krs::core::mvp::LoadStoreOpSyntax::I64Load8U",
+  "syntax:wasm_krs::core::mvp::LoadStoreOpSyntax::I64Store",
+  "syntax:wasm_krs::core::mvp::LoadStoreOpSyntax::I64Store16",
+  "syntax:wasm_krs::core::mvp::LoadStoreOpSyntax::I64Store32",
+  "syntax:wasm_krs::core::mvp::LoadStoreOpSyntax::I64Store8",
+  "syntax:wasm_krs::core::LocalDeclSyntax::Empty",
+  "syntax:wasm_krs::core::LocalDeclSyntax::Named",
+  "syntax:wasm_krs::core::LocalsSeq::Cons",
+  "syntax:wasm_krs::core::MemArgAttrSyntax::Align",
+  "syntax:wasm_krs::core::MemArgAttrSyntax::Offset",
+  "syntax:wasm_krs::core::MemArgSeq::Cons",
+  "syntax:wasm_krs::core::mvp::MemoryInnerSyntax::ExportsSpec",
+  "syntax:wasm_krs::core::mvp::MemorySpecSyntax::Defined",
+  "syntax:wasm_krs::core::mvp::MemorySpecSyntax::Import",
+  "syntax:wasm_krs::core::mvp::MemorySpecSyntax::InlineData",
+  "syntax:wasm_krs::core::mvp::MemorySpecSyntax::InlineDataEmpty",
+  "syntax:wasm_krs::core::multi_value::MultiValueTypeUse::Explicit",
+  "syntax:wasm_krs::core::multi_value::MultiValueTypeUse::ExplicitSig",
+  "syntax:wasm_krs::core::mvp::MvpBlockInstr::Block",
+  "syntax:wasm_krs::core::mvp::MvpBlockInstr::BlockNamed",
+  "syntax:wasm_krs::core::mvp::MvpBlockInstr::IfNamed",
+  "syntax:wasm_krs::core::mvp::MvpBlockInstr::Loop",
+  "syntax:wasm_krs::core::mvp::MvpBlockInstr::LoopNamed",
+  "syntax:wasm_krs::core::mvp::MvpExportDesc::Func",
+  "syntax:wasm_krs::core::mvp::MvpExportDesc::Global",
+  "syntax:wasm_krs::core::mvp::MvpExportDesc::Memory",
+  "syntax:wasm_krs::core::mvp::MvpExportDesc::Table",
+  "syntax:wasm_krs::core::mvp::MvpImportDesc::Func",
+  "syntax:wasm_krs::core::mvp::MvpImportDesc::FuncEmpty",
+  "syntax:wasm_krs::core::mvp::MvpImportDesc::FuncNamed",
+  "syntax:wasm_krs::core::mvp::MvpImportDesc::FuncNamedEmpty",
+  "syntax:wasm_krs::core::mvp::MvpImportDesc::Global",
+  "syntax:wasm_krs::core::mvp::MvpImportDesc::GlobalNamed",
+  "syntax:wasm_krs::core::mvp::MvpImportDesc::Memory",
+  "syntax:wasm_krs::core::mvp::MvpImportDesc::MemoryNamed",
+  "syntax:wasm_krs::core::mvp::MvpImportDesc::Table",
+  "syntax:wasm_krs::core::mvp::MvpImportDesc::TableNamed",
+  "syntax:wasm_krs::core::mvp::MvpInstr::Br",
+  "syntax:wasm_krs::core::mvp::MvpInstr::BrIf",
+  "syntax:wasm_krs::core::mvp::MvpInstr::BrTable",
+  "syntax:wasm_krs::core::mvp::MvpInstr::CallIndirect",
+  "syntax:wasm_krs::core::mvp::MvpInstr::CallIndirectEmpty",
+  "syntax:wasm_krs::core::mvp::MvpInstr::F32Abs",
+  "syntax:wasm_krs::core::mvp::MvpInstr::F32Add",
+  "syntax:wasm_krs::core::mvp::MvpInstr::F32Ceil",
+  "syntax:wasm_krs::core::mvp::MvpInstr::F32Const",
+  "syntax:wasm_krs::core::mvp::MvpInstr::F32ConvertI32S",
+  "syntax:wasm_krs::core::mvp::MvpInstr::F32ConvertI32U",
+  "syntax:wasm_krs::core::mvp::MvpInstr::F32ConvertI64S",
+  "syntax:wasm_krs::core::mvp::MvpInstr::F32ConvertI64U",
+  "syntax:wasm_krs::core::mvp::MvpInstr::F32Copysign",
+  "syntax:wasm_krs::core::mvp::MvpInstr::F32DemoteF64",
+  "syntax:wasm_krs::core::mvp::MvpInstr::F32Div",
+  "syntax:wasm_krs::core::mvp::MvpInstr::F32Eq",
+  "syntax:wasm_krs::core::mvp::MvpInstr::F32Floor",
+  "syntax:wasm_krs::core::mvp::MvpInstr::F32Ge",
+  "syntax:wasm_krs::core::mvp::MvpInstr::F32Gt",
+  "syntax:wasm_krs::core::mvp::MvpInstr::F32Le",
+  "syntax:wasm_krs::core::mvp::MvpInstr::F32Lt",
+  "syntax:wasm_krs::core::mvp::MvpInstr::F32Max",
+  "syntax:wasm_krs::core::mvp::MvpInstr::F32Min",
+  "syntax:wasm_krs::core::mvp::MvpInstr::F32Mul",
+  "syntax:wasm_krs::core::mvp::MvpInstr::F32Ne",
+  "syntax:wasm_krs::core::mvp::MvpInstr::F32Nearest",
+  "syntax:wasm_krs::core::mvp::MvpInstr::F32Neg",
+  "syntax:wasm_krs::core::mvp::MvpInstr::F32ReinterpretI32",
+  "syntax:wasm_krs::core::mvp::MvpInstr::F32Sqrt",
+  "syntax:wasm_krs::core::mvp::MvpInstr::F32Sub",
+  "syntax:wasm_krs::core::mvp::MvpInstr::F32Trunc",
+  "syntax:wasm_krs::core::mvp::MvpInstr::F64Abs",
+  "syntax:wasm_krs::core::mvp::MvpInstr::F64Add",
+  "syntax:wasm_krs::core::mvp::MvpInstr::F64Ceil",
+  "syntax:wasm_krs::core::mvp::MvpInstr::F64Const",
+  "syntax:wasm_krs::core::mvp::MvpInstr::F64ConvertI32S",
+  "syntax:wasm_krs::core::mvp::MvpInstr::F64ConvertI32U",
+  "syntax:wasm_krs::core::mvp::MvpInstr::F64ConvertI64S",
+  "syntax:wasm_krs::core::mvp::MvpInstr::F64ConvertI64U",
+  "syntax:wasm_krs::core::mvp::MvpInstr::F64Copysign",
+  "syntax:wasm_krs::core::mvp::MvpInstr::F64Div",
+  "syntax:wasm_krs::core::mvp::MvpInstr::F64Eq",
+  "syntax:wasm_krs::core::mvp::MvpInstr::F64Floor",
+  "syntax:wasm_krs::core::mvp::MvpInstr::F64Ge",
+  "syntax:wasm_krs::core::mvp::MvpInstr::F64Gt",
+  "syntax:wasm_krs::core::mvp::MvpInstr::F64Le",
+  "syntax:wasm_krs::core::mvp::MvpInstr::F64Lt",
+  "syntax:wasm_krs::core::mvp::MvpInstr::F64Max",
+  "syntax:wasm_krs::core::mvp::MvpInstr::F64Min",
+  "syntax:wasm_krs::core::mvp::MvpInstr::F64Mul",
+  "syntax:wasm_krs::core::mvp::MvpInstr::F64Ne",
+  "syntax:wasm_krs::core::mvp::MvpInstr::F64Nearest",
+  "syntax:wasm_krs::core::mvp::MvpInstr::F64Neg",
+  "syntax:wasm_krs::core::mvp::MvpInstr::F64PromoteF32",
+  "syntax:wasm_krs::core::mvp::MvpInstr::F64ReinterpretI64",
+  "syntax:wasm_krs::core::mvp::MvpInstr::F64Sqrt",
+  "syntax:wasm_krs::core::mvp::MvpInstr::F64Sub",
+  "syntax:wasm_krs::core::mvp::MvpInstr::F64Trunc",
+  "syntax:wasm_krs::core::mvp::MvpInstr::GlobalGet",
+  "syntax:wasm_krs::core::mvp::MvpInstr::GlobalSet",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I32Add",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I32And",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I32Clz",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I32Ctz",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I32DivS",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I32DivU",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I32Eq",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I32Eqz",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I32GeS",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I32GeU",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I32GtS",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I32GtU",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I32LeS",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I32LeU",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I32LtS",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I32LtU",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I32Mul",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I32Ne",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I32Or",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I32Popcnt",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I32ReinterpretF32",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I32RemS",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I32RemU",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I32Rotl",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I32Rotr",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I32Shl",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I32ShrS",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I32ShrU",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I32Sub",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I32TruncF32S",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I32TruncF32U",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I32TruncF64S",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I32TruncF64U",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I32WrapI64",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I32Xor",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I64Clz",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I64Ctz",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I64DivS",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I64DivU",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I64Eq",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I64Eqz",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I64ExtendI32S",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I64ExtendI32U",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I64GeS",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I64GtS",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I64GtU",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I64LeS",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I64LeU",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I64LtU",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I64Mul",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I64Ne",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I64Popcnt",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I64ReinterpretF64",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I64RemS",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I64RemU",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I64Rotl",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I64Rotr",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I64ShrU",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I64Sub",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I64TruncF32S",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I64TruncF32U",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I64TruncF64S",
+  "syntax:wasm_krs::core::mvp::MvpInstr::I64TruncF64U",
+  "syntax:wasm_krs::core::mvp::MvpInstr::MemOp",
+  "syntax:wasm_krs::core::mvp::MvpInstr::MemOpArg",
+  "syntax:wasm_krs::core::mvp::MvpInstr::MemoryGrow",
+  "syntax:wasm_krs::core::mvp::MvpInstr::MemorySize",
+  "syntax:wasm_krs::core::mvp::MvpInstr::Nop",
+  "syntax:wasm_krs::core::mvp::MvpInstr::Return",
+  "syntax:wasm_krs::core::mvp::MvpInstr::Select",
+  "syntax:wasm_krs::core::mvp::MvpModule::Binary",
+  "syntax:wasm_krs::core::mvp::MvpModule::BinaryNamed",
+  "syntax:wasm_krs::core::mvp::MvpModule::Empty",
+  "syntax:wasm_krs::core::mvp::MvpModule::EmptyNamed",
+  "syntax:wasm_krs::core::mvp::MvpModuleField::DataActive",
+  "syntax:wasm_krs::core::mvp::MvpModuleField::DataActiveEmpty",
+  "syntax:wasm_krs::core::mvp::MvpModuleField::DataActiveMem",
+  "syntax:wasm_krs::core::mvp::MvpModuleField::DataActiveMemEmpty",
+  "syntax:wasm_krs::core::mvp::MvpModuleField::DataActiveMemNamed",
+  "syntax:wasm_krs::core::mvp::MvpModuleField::DataActiveMemNamedEmpty",
+  "syntax:wasm_krs::core::mvp::MvpModuleField::DataActiveNamed",
+  "syntax:wasm_krs::core::mvp::MvpModuleField::DataActiveNamedEmpty",
+  "syntax:wasm_krs::core::mvp::MvpModuleField::ElemActive",
+  "syntax:wasm_krs::core::mvp::MvpModuleField::ElemActiveEmpty",
+  "syntax:wasm_krs::core::mvp::MvpModuleField::ElemActiveNamed",
+  "syntax:wasm_krs::core::mvp::MvpModuleField::ElemActiveNamedEmpty",
+  "syntax:wasm_krs::core::mvp::MvpModuleField::ElemActiveTable",
+  "syntax:wasm_krs::core::mvp::MvpModuleField::ElemActiveTableEmpty",
+  "syntax:wasm_krs::core::mvp::MvpModuleField::ElemActiveTableNamed",
+  "syntax:wasm_krs::core::mvp::MvpModuleField::ElemActiveTableNamedEmpty",
+  "syntax:wasm_krs::core::mvp::MvpModuleField::Export",
+  "syntax:wasm_krs::core::mvp::MvpModuleField::FuncEmpty",
+  "syntax:wasm_krs::core::mvp::MvpModuleField::FuncNamed",
+  "syntax:wasm_krs::core::mvp::MvpModuleField::FuncNamedEmpty",
+  "syntax:wasm_krs::core::mvp::MvpModuleField::Global",
+  "syntax:wasm_krs::core::mvp::MvpModuleField::GlobalNamed",
+  "syntax:wasm_krs::core::mvp::MvpModuleField::Import",
+  "syntax:wasm_krs::core::mvp::MvpModuleField::Memory",
+  "syntax:wasm_krs::core::mvp::MvpModuleField::MemoryNamed",
+  "syntax:wasm_krs::core::mvp::MvpModuleField::Start",
+  "syntax:wasm_krs::core::mvp::MvpModuleField::Table",
+  "syntax:wasm_krs::core::mvp::MvpModuleField::TableNamed",
+  "syntax:wasm_krs::core::mvp::MvpModuleField::Type",
+  "syntax:wasm_krs::core::mvp::MvpModuleField::TypeNamed",
+  "syntax:wasm_krs::core::mvp::MvpModule::Quote",
+  "syntax:wasm_krs::core::mvp::MvpModule::QuoteNamed",
+  "syntax:wasm_krs::core::mvp::MvpModule::TextNamed",
+  "syntax:wasm_krs::core::mvp::NumTypeSyntax::F32",
+  "syntax:wasm_krs::core::mvp::NumTypeSyntax::F64",
+  "syntax:wasm_krs::core::mvp::OffsetExprSyntax::Offset",
+  "syntax:wasm_krs::core::ParamDeclSyntax::Empty",
+  "syntax:wasm_krs::core::ParamDeclSyntax::Named",
+  "syntax:wasm_krs::core::ParamsSeq::Cons",
+  "syntax:wasm_krs::core::reference_types::RefTypesHeapType::Extern",
+  "syntax:wasm_krs::core::reference_types::RefTypesHeapType::Func",
+  "syntax:wasm_krs::core::reference_types::RefTypesRefType::ExternRef",
+  "syntax:wasm_krs::core::reference_types::RefTypesRefType::FuncRef",
+  "syntax:wasm_krs::core::reference_types::ReferenceTypesInstr::CallIndirectTable",
+  "syntax:wasm_krs::core::reference_types::ReferenceTypesInstr::CallIndirectTableEmpty",
+  "syntax:wasm_krs::core::reference_types::ReferenceTypesInstr::RefFunc",
+  "syntax:wasm_krs::core::reference_types::ReferenceTypesInstr::RefIsNull",
+  "syntax:wasm_krs::core::reference_types::ReferenceTypesInstr::RefNull",
+  "syntax:wasm_krs::core::reference_types::ReferenceTypesInstr::TableFill",
+  "syntax:wasm_krs::core::reference_types::ReferenceTypesInstr::TableFillDefault",
+  "syntax:wasm_krs::core::reference_types::ReferenceTypesInstr::TableGet",
+  "syntax:wasm_krs::core::reference_types::ReferenceTypesInstr::TableGetDefault",
+  "syntax:wasm_krs::core::reference_types::ReferenceTypesInstr::TableGrow",
+  "syntax:wasm_krs::core::reference_types::ReferenceTypesInstr::TableGrowDefault",
+  "syntax:wasm_krs::core::reference_types::ReferenceTypesInstr::TableSet",
+  "syntax:wasm_krs::core::reference_types::ReferenceTypesInstr::TableSetDefault",
+  "syntax:wasm_krs::core::reference_types::ReferenceTypesInstr::TableSize",
+  "syntax:wasm_krs::core::reference_types::ReferenceTypesInstr::TableSizeDefault",
+  "syntax:wasm_krs::core::reference_types::ReferenceTypesInstr::TypedSelect",
+  "syntax:wasm_krs::core::ResultDeclSyntax::Empty",
+  "syntax:wasm_krs::core::ResultsSeq::Cons",
+  "syntax:wasm_krs::core::saturating_f2i::SaturatingFloatToIntInstr::I32TruncSatF32S",
+  "syntax:wasm_krs::core::saturating_f2i::SaturatingFloatToIntInstr::I32TruncSatF32U",
+  "syntax:wasm_krs::core::saturating_f2i::SaturatingFloatToIntInstr::I32TruncSatF64S",
+  "syntax:wasm_krs::core::saturating_f2i::SaturatingFloatToIntInstr::I32TruncSatF64U",
+  "syntax:wasm_krs::core::saturating_f2i::SaturatingFloatToIntInstr::I64TruncSatF32S",
+  "syntax:wasm_krs::core::saturating_f2i::SaturatingFloatToIntInstr::I64TruncSatF32U",
+  "syntax:wasm_krs::core::saturating_f2i::SaturatingFloatToIntInstr::I64TruncSatF64S",
+  "syntax:wasm_krs::core::saturating_f2i::SaturatingFloatToIntInstr::I64TruncSatF64U",
+  "syntax:wasm_krs::core::sign_extension::SignExtensionInstr::I32Extend16S",
+  "syntax:wasm_krs::core::sign_extension::SignExtensionInstr::I32Extend8S",
+  "syntax:wasm_krs::core::sign_extension::SignExtensionInstr::I64Extend16S",
+  "syntax:wasm_krs::core::sign_extension::SignExtensionInstr::I64Extend32S",
+  "syntax:wasm_krs::core::sign_extension::SignExtensionInstr::I64Extend8S",
+  "syntax:wasm_krs::core::mvp::TableInnerSyntax::ExportsSpec",
+  "syntax:wasm_krs::core::mvp::TableSpecSyntax::Defined",
+  "syntax:wasm_krs::core::mvp::TableSpecSyntax::Import",
+  "syntax:wasm_krs::core::mvp::TableSpecSyntax::InlineElem",
+  "syntax:wasm_krs::core::mvp::TableSpecSyntax::InlineElemEmpty",
+  "syntax:wasm_krs::core::mvp::TableTypeSyntax::Table",
+  "syntax:wasm_krs::core::tail_call::TailCallInstr::ReturnCall",
+  "syntax:wasm_krs::core::tail_call::TailCallInstr::ReturnCallIndirect",
+  "syntax:wasm_krs::core::tail_call::TailCallInstr::ReturnCallIndirectEmpty",
+  "syntax:wasm_krs::core::tail_call::TailCallInstr::ReturnCallIndirectTable",
+  "syntax:wasm_krs::core::tail_call::TailCallInstr::ReturnCallIndirectTableEmpty",
+  "syntax:wasm_krs::lexical::WasmStringsSeq::Cons",
+]
+waived = [
+]
+
+# Each [[coverage.flip]] is a condition flip: a mutant kink generates from the definition by
+# negating one condition (`negates`, as the source writes it) or toggling one bit of an encoding
+# (`toggles`) in the `rules` it lists, and runs as `run` runs a mutation. Its status:
+# distinguished (a program's result differs on it; `killer` names it), undistinguished (every
+# comparable program agreed), unreached (no program reaches the condition), waived (a waiver
+# stands in for a program; its `standing`), equivalent (no program can tell it
+# apart), refused (the flipped definition is not admitted; `reason`), unknown (no verdict).
+[coverage.flips]
+run = true
+
+[[coverage.flip]]
+id = "flip--i64_parameter--IntEqual"
+negates = "index == slot"
+rules = [
+  "rule:crate::core::i64_parameter",
+]
+status = "distinguished"
+killer = "cases/add-wrapping.toml"
+
+[[coverage.flip]]
+id = "flip--argument--IntGreaterEqual"
+negates = "slot >= 0"
+rules = [
+  "rule:crate::core::argument",
+]
+status = "distinguished"
+killer = "cases/add-wrapping.toml"
+
+[[coverage.flip]]
+id = "flip--argument--IntLess"
+negates = "slot < count"
+rules = [
+  "rule:crate::core::argument",
+]
+status = "distinguished"
+killer = "cases/add-wrapping.toml"
+
+[[coverage.flip]]
+id = "flip--local--IntGreaterEqual"
+negates = "slot >= 0"
+rules = [
+  "rule:crate::core::local",
+]
+status = "distinguished"
+killer = "cases/parameter-offset.toml"
+
+[[coverage.flip]]
+id = "flip--local--IntLess"
+negates = "slot < list::size(locals)"
+rules = [
+  "rule:crate::core::local",
+]
+status = "distinguished"
+killer = "cases/parameter-offset.toml"
+
+[[coverage.flip]]
+id = "flip--binary_unsupported--StringEqual"
+negates = "id == entry"
+rules = [
+  "rule:crate::core::binary_unsupported",
+]
+status = "unreached"
+
+[[coverage.flip]]
+id = "flip--dependencies_unsupported--StringEqual"
+negates = "id == entry"
+rules = [
+  "rule:crate::core::dependencies_unsupported",
+]
+status = "undistinguished"
+
+[[coverage.flip]]
+id = "flip--source_contract--StringEqual"
+negates = "id == entry"
+rules = [
+  "rule:crate::core::source_contract",
+]
+status = "distinguished"
+killer = "refused/unsupported-loop-body.toml"
+
+[[coverage.flip]]
+id = "flip--linked_source_contract--StringEqual"
+negates = "id == entry"
+rules = [
+  "rule:crate::core::linked_source_contract",
+]
+status = "unreached"
+
+[[coverage.flip]]
+id = "flip--linked_unsupported--StringEqual"
+negates = "id == entry"
+rules = [
+  "rule:crate::core::linked_unsupported",
+]
+status = "unreached"
+
+[[coverage.flip]]
+id = "flip--scalar_export--SupportedResult"
+negates = "SupportedResult(result)"
+rules = [
+  "rule:crate::core::scalar_export",
+]
+status = "distinguished"
+killer = "refused/unsupported-loop-body.toml"
+
+[[coverage.flip]]
+id = "flip--scalar_export--ScalarParameters"
+negates = "ScalarParameters(parameters, 0)"
+rules = [
+  "rule:crate::core::scalar_export",
+]
+status = "distinguished"
+killer = "refused/unsupported-loop-body.toml"
+
+[[coverage.flip]]
+id = "flip--scalar_export--IsSimpleExport"
+negates = "IsSimpleExport(name, 0)"
+rules = [
+  "rule:crate::core::scalar_export",
+]
+status = "distinguished"
+killer = "refused/unsupported-loop-body.toml"
+
+[[coverage.flip]]
+id = "flip--declared_local--KEqualEq"
+negates = "kequal::eq(declared, expected)"
+rules = [
+  "rule:crate::core::declared_local",
+]
+status = "distinguished"
+killer = "cases/parameter-offset.toml"
+
+[[coverage.flip]]
+id = "flip--name_character_supported--IsLowerLetter"
+negates = "IsLowerLetter(code)"
+rules = [
+  "rule:crate::core::name_character_supported",
+]
+status = "distinguished"
+killer = "refused/unsupported-loop-body.toml"
+
+[[coverage.flip]]
+id = "flip--name_character_supported--IntGreater"
+negates = "index > 0"
+rules = [
+  "rule:crate::core::name_character_supported",
+]
+status = "unreached"
+
+[[coverage.flip]]
+id = "flip--name_character_supported--IsDigit"
+negates = "IsDigit(code)"
+rules = [
+  "rule:crate::core::name_character_supported",
+]
+status = "unreached"
+
+[[coverage.flip]]
+id = "flip--next_slot--IntEqual"
+negates = "slot == list::size(types)"
+rules = [
+  "rule:crate::core::next_slot",
+]
+status = "distinguished"
+killer = "refused/unsupported-loop-body.toml"
+
+[[coverage.flip]]
+id = "flip--next_slot--SupportedLocal"
+negates = "SupportedLocal(ty)"
+rules = [
+  "rule:crate::core::next_slot",
+]
+status = "distinguished"
+killer = "refused/unsupported-loop-body.toml"
+
+[[coverage.flip]]
+id = "flip--selected_contract--atom"
+negates = "set::contains(entry, set::from_list(entries))"
+rules = [
+  "rule:crate::core::selected_contract",
+]
+status = "distinguished"
+killer = "refused/unsupported-loop-body.toml"
+
+[query]
+# The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
+# query tries each pattern's `witness` first, a query of the whole pattern list without
+# --locked rewrites this section, and `query --locked` checks that it is current.
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
+
+[query.spec]
+outcome = "admitted"
+
+# Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
+# program's run reaches a state that matches it: hit (`witness` names one such program, kept
+# while it still hits), open (every program's run reaches none: each answered a final no) or
+# undecided (no program hits, and some program's answer is not a final no). Where a pattern
+# names explicit `programs`, `claims` records each claimed program's verdict (holds,
+# does-not-hold or inconclusive), sorted by program id.
+[[query.pattern]]
+id = "checked-add-invokes-overflow-guard"
+status = "hit"
+witness = "cases/add-checked.toml"
+claims = [
+  { program = "cases/add-checked.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "wrapping-add-needs-no-helper"
+status = "hit"
+witness = "cases/add-wrapping.toml"
+claims = [
+  { program = "cases/add-wrapping.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "value-conditional-has-result-in-both-nested-branches"
+status = "hit"
+witness = "cases/conditional-value.toml"
+claims = [
+  { program = "cases/conditional-value.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "unit-branches-consume-each-discarded-value"
+status = "hit"
+witness = "cases/conditional-unit.toml"
+claims = [
+  { program = "cases/conditional-unit.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "neighboring-loop-body-is-refused"
+status = "hit"
+witness = "refused/unsupported-loop-body.toml"
+claims = [
+  { program = "refused/unsupported-loop-body.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "radix-local-carriers-and-slot-order"
+status = "hit"
+witness = "cases/integer-radix.toml"
+claims = [
+  { program = "cases/integer-radix.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "locals-follow-parameters-with-typed-reads"
+status = "hit"
+witness = "cases/parameter-offset.toml"
+claims = [
+  { program = "cases/parameter-offset.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "missing-entry-does-not-select-the-first-module"
+status = "hit"
+witness = "refused/unknown-entry.toml"
+claims = [
+  { program = "refused/unknown-entry.toml", verdict = "holds" },
+]

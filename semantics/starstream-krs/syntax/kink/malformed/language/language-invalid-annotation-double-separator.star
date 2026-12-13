@@ -1,0 +1,1 @@
+fn inspect(value: Outer<i64,,bool>) {}

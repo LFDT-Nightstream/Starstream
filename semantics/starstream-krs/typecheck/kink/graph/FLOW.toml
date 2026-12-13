@@ -1,0 +1,21 @@
+# Canonical kink-flow corpus for starstream-typecheck module-graph typechecking (`graph`).
+
+[spec]
+krs = { package = "starstream-typecheck", definition = "graph" }
+
+[budget]
+time_ms = 120000
+
+[[program]]
+cases = "cases/*.toml"
+
+[[program]]
+cases = "refused/*.toml"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "checked-graph"
+kind = "end"
+compare = ["outcome", "reason", "module_diagnostics", "typed_module_graph", "warnings"]

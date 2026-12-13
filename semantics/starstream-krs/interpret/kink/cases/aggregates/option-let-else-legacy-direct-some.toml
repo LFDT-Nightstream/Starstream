@@ -1,0 +1,8 @@
+[provenance]
+found_by = "starstream-to-wasm/tests/inputs/let_else.star#some"
+reason = "Reuse the exact legacy Some(-5) argument of the original single coordinator."
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/option-let-else-none-pgm.json" }
+ENTRY = "let_else.star"
+ACTIONS = [{ CallExport = { name = "unwrap_or_zero", arguments = [{ Variant = { index = 1, fields = [-5] } }] } }]

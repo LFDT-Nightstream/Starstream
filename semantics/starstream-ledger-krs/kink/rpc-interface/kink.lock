@@ -9,7 +9,9 @@ definition = "starstream-ledger-krs:rpc-interface"
 # The verdicts of kink's `run` command (`krs kink run`, `kink-flow run`): the next run tries
 # each `killer` first, a run without --locked rewrites this section, and `run --locked` checks
 # that it is current.
-profile = "no-z3"
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
 work_factor = 5
 
 [run.spec]
@@ -21,10 +23,6 @@ outcome = "admitted"
 # program can tell the mutant apart), timeout, unknown or error (no verdict), invalid-mutation
 # or not-admitted (no verdict; `reason` says why: at consistency-open the consistency check
 # decided neither way, and at any other reason the mutation's author must fix it).
-# A killed row's `killed_by`, where it has one, is every program whose comparison
-# distinguished the mutant in a run that compared every program on it (`run --full`), sorted;
-# its `killer` is one of them. A row without `killed_by` is not attested: the run that wrote
-# it did not compare every program (a first-kill run), so it says nothing of the others.
 # Each row's `projections` gives the mutation's status under each projection `run` lists, with
 # its `killer` where it is killed there (kept while it still kills there), or undecided (`run`
 # does not judge that projection).
@@ -32,30 +30,130 @@ outcome = "admitted"
 id = "accept-explicit-resource-handle"
 status = "killed"
 killer = "cases/publish_unsupported_utxo_method.toml"
-killed_by = [
-  "cases/publish_unsupported_utxo_method.toml",
-]
 projections = [
-  { name = "rpc-interface", status = "killed", killer = "cases/publish_unsupported_utxo_method.toml" },
+  { name = "rpc-interface-state", status = "killed", killer = "cases/publish_unsupported_utxo_method.toml" },
 ]
 
 [[run.mutation]]
 id = "drop-explicit-method-parameters"
 status = "killed"
 killer = "cases/rpc_get_utxo_wit.toml"
-killed_by = [
-  "cases/rpc_get_utxo_wit.toml",
-]
 projections = [
-  { name = "rpc-interface", status = "killed", killer = "cases/rpc_get_utxo_wit.toml" },
+  { name = "rpc-interface-state", status = "killed", killer = "cases/rpc_get_utxo_wit.toml" },
+]
+
+[[run.mutation]]
+id = "silently-accept-an-interface-with-an-async-method"
+status = "killed"
+killer = "cases/async-tick.toml"
+projections = [
+  { name = "rpc-interface-state", status = "killed", killer = "cases/async-tick.toml" },
+]
+
+[[run.mutation]]
+id = "stop-after-the-first-supported-parameter"
+status = "killed"
+killer = "cases/first-parameter.toml"
+projections = [
+  { name = "rpc-interface-state", status = "killed", killer = "cases/first-parameter.toml" },
+]
+
+[[run.mutation]]
+id = "keep-derived-methods-on-invalid-result"
+status = "killed"
+killer = "cases/result.toml"
+projections = [
+  { name = "rpc-interface-state", status = "killed", killer = "cases/result.toml" },
+]
+
+[[run.mutation]]
+id = "reject-boolean-rpc-type"
+status = "killed"
+killer = "cases/first-parameter.toml"
+projections = [
+  { name = "rpc-interface-state", status = "killed", killer = "cases/first-parameter.toml" },
+]
+
+[[run.mutation]]
+id = "accept-other-component-type"
+status = "killed"
+killer = "cases/first-parameter.toml"
+projections = [
+  { name = "rpc-interface-state", status = "killed", killer = "cases/first-parameter.toml" },
 ]
 
 # Each [[run.projection]] counts the mutations above under one projection: `killed`, those
 # killed under it, and `survivors`, those that survived, timed out or are unknown under it.
 [[run.projection]]
-name = "rpc-interface"
-killed = 2
+name = "rpc-interface-state"
+killed = 7
 survivors = 0
+
+[coverage]
+# The verdicts of kink's `coverage` command (`krs kink coverage`, `kink-flow coverage`): the
+# next run tries each flip's `killer` first, a run without --locked rewrites this section, and
+# `coverage --locked` checks that it is current.
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
+krs_annotation = 10
+
+[coverage.spec]
+outcome = "admitted"
+
+[coverage.settings]
+depth = 1
+mcdc = [
+]
+work_factor = 5
+
+# Each family lists its obligations by id: `open`, those no program covers; `waived`, those a
+# waiver of FLOW.toml ([[waiver]] check = "obligation") stands in for, each with the
+# `standing` it rests on (text: its text alone; connected, checked-on-runs or proved: its
+# invariant's checks hold; unchecked: a check did not decide); `undecided`, those the records
+# cannot decide.
+[coverage.rules]
+open = [
+]
+waived = [
+]
+
+[coverage.requirements]
+open = [
+]
+waived = [
+]
+
+[coverage.syntax]
+open = [
+  "syntax:crate::rpc_interface::Access::Borrow",
+  "syntax:crate::rpc_interface::Access::Own",
+  "syntax:crate::rpc_interface::Resource::Imported",
+  "syntax:crate::rpc_interface::Resource::Instance",
+  "syntax:crate::rpc_interface::Policy::Pending",
+]
+waived = [
+]
+
+# Each [[coverage.flip]] is a condition flip: a mutant kink generates from the definition by
+# negating one condition (`negates`, as the source writes it) or toggling one bit of an encoding
+# (`toggles`) in the `rules` it lists, and runs as `run` runs a mutation. Its status:
+# distinguished (a program's result differs on it; `killer` names it), undistinguished (every
+# comparable program agreed), unreached (no program reaches the condition), waived (a waiver
+# stands in for a program; its `standing`), equivalent (no program can tell it
+# apart), refused (the flipped definition is not admitted; `reason`), unknown (no verdict).
+[coverage.flips]
+run = true
+
+[[coverage.flip]]
+id = "flip--append_method+reject_result--SupportedSlot"
+negates = "SupportedSlot(result)"
+rules = [
+  "rule:crate::rpc_interface::append_method",
+  "rule:crate::rpc_interface::reject_result",
+]
+status = "distinguished"
+killer = "cases/first-parameter.toml"
 
 [compare]
 # The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
@@ -63,7 +161,9 @@ survivors = 0
 # Each verdict is a test of one build of an implementation on this corpus's programs, up to
 # the horizon it names: it says nothing of other programs or of a longer run, and it relates
 # no two definitions.
-profile = "no-z3"
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
 
 [compare.spec]
 outcome = "admitted"
@@ -83,29 +183,144 @@ outcome = "admitted"
 # how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
 # its build (its `identity` file); a run that gave no answer keeps its rows.
 [[compare.verdict]]
-implementation = "pinned-native-ledger-wit"
-program = "cases/publish_unsupported_utxo_method.toml"
-view = "rpc-interface"
+implementation = "native-starstream-rpc-interface"
+program = "cases/async-tick.toml"
+view = "native-rpc-interface"
 required = true
 verdict = "equal"
-outcome = "final"
+refused = '{"end":"crate::rpc_interface::rejected_async","reason":"asynchronous"}'
+outcome = "rejected"
+request_sha256 = "13a63edce73b5418072f93707d49819c16acad9c1f77c45e4f2f316cc8ab27e7"
+
+[[compare.verdict]]
+implementation = "native-starstream-rpc-interface"
+program = "cases/first-parameter.toml"
+view = "native-rpc-interface"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::rpc_interface::rejected_parameter","reason":"unsupported-parameter"}'
+outcome = "rejected"
+request_sha256 = "162bd76b32b637ecc0bbe284d57b0fe8b6eff69212c4e3b21a3aa15f20e308e5"
+
+[[compare.verdict]]
+implementation = "native-starstream-rpc-interface"
+program = "cases/publish_unsupported_utxo_method.toml"
+view = "native-rpc-interface"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::rpc_interface::rejected_parameter","reason":"unsupported-parameter"}'
+outcome = "rejected"
 request_sha256 = "cf45050072d6b9c5f9d775d990e656ffaa62900f6d5331014f6cdf7de84e2b1a"
 
 [[compare.verdict]]
-implementation = "pinned-native-ledger-wit"
+implementation = "native-starstream-rpc-interface"
+program = "cases/result.toml"
+view = "native-rpc-interface"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::rpc_interface::rejected_result","reason":"unsupported-result"}'
+outcome = "rejected"
+request_sha256 = "3c7f1960fb29ab5e58ccbd8b2f85ea0914a9fc11ffa8a7520f4aee6a36bf12f5"
+
+[[compare.verdict]]
+implementation = "native-starstream-rpc-interface"
 program = "cases/rpc_get_utxo_wit.toml"
-view = "rpc-interface"
+view = "native-rpc-interface"
 required = true
 verdict = "equal"
 outcome = "final"
 request_sha256 = "fdfe33753b683f1527b20205e5982985bb1864c7f4022f7bbf554fab82d0081c"
 
+[[compare.verdict]]
+implementation = "native-starstream-rpc-interface"
+program = "cases/second-parameter.toml"
+view = "native-rpc-interface"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::rpc_interface::rejected_parameter","reason":"unsupported-parameter"}'
+outcome = "rejected"
+request_sha256 = "02fe9abb307aaab06eade2e98b1ae3d7637454f0cb11932c2cb741e0e33caaaf"
+
+[[compare.verdict]]
+implementation = "native-starstream-rpc-interface"
+program = "cases/supported.toml"
+view = "native-rpc-interface"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a3050f275e3918ec665688c7ee1eef7f391d0d5eac5ccb3f3980faad2bb077f8"
+
 # Each [[compare.view]] counts one view of one implementation over the programs above:
 # `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
 # equal (or agree-up-to with every horizon the definition's).
 [[compare.view]]
-implementation = "pinned-native-ledger-wit"
-view = "rpc-interface"
+implementation = "native-starstream-rpc-interface"
+view = "native-rpc-interface"
 required = true
-compared = 2
-agreeing = 2
+compared = 7
+agreeing = 7
+
+[query]
+# The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
+# query tries each pattern's `witness` first, a query of the whole pattern list without
+# --locked rewrites this section, and `query --locked` checks that it is current.
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
+
+[query.spec]
+outcome = "admitted"
+
+# Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
+# program's run reaches a state that matches it: hit (`witness` names one such program, kept
+# while it still hits), open (every program's run reaches none: each answered a final no) or
+# undecided (no program hits, and some program's answer is not a final no). Where a pattern
+# names explicit `programs`, `claims` records each claimed program's verdict (holds,
+# does-not-hold or inconclusive), sorted by program id.
+[[query.pattern]]
+id = "async-method-refusal-clears-the-interface"
+status = "hit"
+witness = "cases/async-tick.toml"
+claims = [
+  { program = "cases/async-tick.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "clear-derived-methods-on-the-first-unsupported-parameter"
+status = "hit"
+witness = "cases/first-parameter.toml"
+claims = [
+  { program = "cases/first-parameter.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "clear-derived-methods-on-the-next-unsupported-parameter"
+status = "hit"
+witness = "cases/second-parameter.toml"
+claims = [
+  { program = "cases/second-parameter.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "clear-derived-methods-on-an-unsupported-result"
+status = "hit"
+witness = "cases/result.toml"
+claims = [
+  { program = "cases/result.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "supported-methods-derive-freestanding-rpc-interface"
+status = "hit"
+witness = "cases/supported.toml"
+claims = [
+  { program = "cases/supported.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "rpc-get-utxo-wit-derives-get-and-set-freestanding-methods"
+status = "hit"
+witness = "cases/rpc_get_utxo_wit.toml"
+claims = [
+  { program = "cases/rpc_get_utxo_wit.toml", verdict = "holds" },
+]

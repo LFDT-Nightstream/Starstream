@@ -1,0 +1,4 @@
+[inputs]
+ENTRY = "shared-mutable-place.star"
+PGM = { "$data-file" = "../artifacts/source-handler-capture-shared-mutable-place-shared-mutable-place.json" }
+ACTIONS = [{ CallExport = { name = "run", arguments = [] } }]

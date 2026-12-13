@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "checker-graph-reserved-name-frontier__user_type_cannot_shadow_prelude.json"
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "rejected"
+reason = "type-already-defined"

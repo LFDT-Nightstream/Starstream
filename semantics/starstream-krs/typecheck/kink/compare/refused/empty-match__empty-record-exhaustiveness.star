@@ -1,0 +1,1 @@
+struct Record {} fn test() { match Record {} {} }

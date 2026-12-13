@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "checker-graph-empty-match-position-frontier__empty-match-in-initializer.json"
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "rejected"
+reason = "non-exhaustive-match"

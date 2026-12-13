@@ -1,0 +1,63 @@
+[[case]]
+name = "missing-lanes"
+inputs.PGM = { ScheduleExecution = { processes = [
+  { History = { events = [
+    { EnterCall = { resources = { Args = { kinds = 1, handles = [] } }, method = [14, 0, 0, 0, 0, 0, 0, 14], arguments = [0, 0, 0, 0] } },
+    { Return = { result = [0, 0, 0, 0] } },
+  ] } },
+] } }
+
+[[case]]
+name = "extra-lane"
+inputs.PGM = { ScheduleExecution = { processes = [
+  { History = { events = [
+    { EnterCall = { resources = { Args = { kinds = 0, handles = [0, 0, 0, 0, 0] } }, method = [14, 0, 0, 0, 0, 0, 0, 14], arguments = [0, 0, 0, 0] } },
+    { Return = { result = [0, 0, 0, 0] } },
+  ] } },
+] } }
+
+[[case]]
+name = "negative-kind"
+inputs.PGM = { ScheduleExecution = { processes = [
+  { History = { events = [
+    { EnterCall = { resources = { Args = { kinds = -1, handles = [0, 0, 0, 0] } }, method = [14, 0, 0, 0, 0, 0, 0, 14], arguments = [0, 0, 0, 0] } },
+    { Return = { result = [0, 0, 0, 0] } },
+  ] } },
+] } }
+
+[[case]]
+name = "kind-overflow"
+inputs.PGM = { ScheduleExecution = { processes = [
+  { History = { events = [
+    { EnterCall = { resources = { Args = { kinds = 256, handles = [0, 0, 0, 0] } }, method = [14, 0, 0, 0, 0, 0, 0, 14], arguments = [0, 0, 0, 0] } },
+    { Return = { result = [0, 0, 0, 0] } },
+  ] } },
+] } }
+
+[[case]]
+name = "negative-handle"
+inputs.PGM = { ScheduleExecution = { processes = [
+  { History = { events = [
+    { EnterCall = { resources = { Args = { kinds = 0, handles = [-1, 0, 0, 0] } }, method = [14, 0, 0, 0, 0, 0, 0, 14], arguments = [0, 0, 0, 0] } },
+    { Return = { result = [0, 0, 0, 0] } },
+  ] } },
+] } }
+
+[[case]]
+name = "handle-overflow"
+inputs.PGM = { ScheduleExecution = { processes = [
+  { History = { events = [
+    { EnterCall = { resources = { Args = { kinds = 0, handles = [0, 0, 0, 4294967296] } }, method = [14, 0, 0, 0, 0, 0, 0, 14], arguments = [0, 0, 0, 0] } },
+    { Return = { result = [0, 0, 0, 0] } },
+  ] } },
+] } }
+
+[[case]]
+name = "short-caller-lanes"
+inputs.PGM = { ScheduleTransaction = { processes = [
+  { History = { events = [
+    { EnterCall = { resources = { Args = { kinds = 0, handles = [0, 0, 0, 0] } }, method = [14, 0, 0, 0, 0, 0, 0, 14], arguments = [0, 0, 0, 0] } },
+    { CallCoordinator = { resources = { Args = { kinds = 0, handles = [0, 0, 0] } }, script = [14, 0, 0, 0, 0, 0, 0, 14], arguments = [0, 0, 0, 0] } },
+    { Return = { result = [0, 0, 0, 0] } },
+  ] } },
+], input_methods = [], input_token_owners = [] } }

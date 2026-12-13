@@ -1,0 +1,1 @@
+enum Choice { Missing, Pick(i64) } fn f(choice: Choice) { let Choice::Missing = choice else { return; } }

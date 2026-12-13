@@ -1,0 +1,14 @@
+[provenance]
+found_by = "interpret/kink/graph/typed-export-arguments/generated/utxo-nominal-match.toml"
+reason = "Repeat the accepted export request after the first invocation retires the hydrated handle."
+
+[inputs]
+ENTRY = "concrete-utxo-result.star"
+PGM = { "$data-file" = "../cases/artifacts/graph-typed-export-arguments-utxo-nominal-match-pgm.json" }
+HYDRATED = { "$data-file" = "../cases/artifacts/graph-typed-export-arguments-utxo-nominal-match-hydrated.json" }
+
+[[inputs.ACTIONS]]
+CallExport = { name = "consume_counter", arguments = [{ Handle = { id = 0, resource = { Declared = { module = "concrete-utxo-result.star", kind = "Utxo", name = "Counter" } } } }, 42] }
+
+[[inputs.ACTIONS]]
+CallExport = { name = "consume_counter", arguments = [{ Handle = { id = 0, resource = { Declared = { module = "concrete-utxo-result.star", kind = "Utxo", name = "Counter" } } } }, 42] }

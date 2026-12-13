@@ -1,0 +1,1 @@
+fn test() { match ({ let local = missing; local }) {} }

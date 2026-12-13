@@ -1,0 +1,8 @@
+[provenance]
+found_by = "inputs/effect_raise.star/test-1"
+reason = "Compare termination and ordered scalar event payloads for ../../starstream-to-wasm/tests/inputs/effect_raise.star"
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/direct-coordinators-raise-pgm.json" }
+ENTRY = "effect_raise.star"
+ACTIONS = [{ RunTest = { module = "effect_raise.star", index = 0 } }]

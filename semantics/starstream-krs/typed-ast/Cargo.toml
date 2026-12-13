@@ -5,7 +5,7 @@ edition = "2024"
 publish = false
 
 [dependencies]
-k = { package = "krs", git = "https://github.com/midnightntwrk/k-rust", rev = "69d19e5b4ad58098c3338947be32229ab6a20e2c" }
+k = { workspace = true }
 starstream-syntax = { path = "../syntax" }
 
 [package.metadata.krs]
@@ -16,15 +16,16 @@ dependencies = ["starstream-syntax:ast"]
 
 [package.metadata.krs.definitions.event-interface]
 dependencies = ["starstream-syntax:ast"]
-cfg = ["typed_ast_mode=event_interface"]
+cfg = ["typed_ast_mode=event_interface", "syntax_mode=primitives"]
 
 [package.metadata.krs.definitions.component-exports]
 dependencies = ["starstream-syntax:ast"]
-cfg = ["typed_ast_mode=component_exports"]
+cfg = ["typed_ast_mode=component_exports", "syntax_mode=primitives"]
 
 [package.metadata.krs.definitions.component-interface]
 dependencies = ["starstream-syntax:ast"]
-cfg = ["typed_ast_mode=component_interface"]
+cfg = ["typed_ast_mode=component_interface", "syntax_mode=primitives"]
+helper-modules = ["effect", "integer_bounds", "module_graph", "structural_type", "test"]
 
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(typed_ast_mode, values("event_interface", "component_exports", "component_interface"))'] }

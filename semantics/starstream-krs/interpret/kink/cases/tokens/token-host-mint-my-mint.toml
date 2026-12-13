@@ -1,0 +1,8 @@
+[provenance]
+found_by = "starstream-runtime/tests/token_mint_burn.rs::my_mint"
+reason = "Execute the original host mint, expose the token's saved storage, and burn its returned handle."
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/token-host-mint-burn-kind-pgm.json" }
+ENTRY = "token_mint_burn.star"
+ACTIONS = { "$data-file" = "../artifacts/token-host-mint-my-mint-actions.json" }

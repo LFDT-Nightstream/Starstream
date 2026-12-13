@@ -1,0 +1,15 @@
+[inputs]
+ENTRY = "host-members.star"
+PGM = { "$data-file" = "../cases/artifacts/members-constructor-trap-pgm.json" }
+HYDRATED = { "$data-file" = "../cases/artifacts/activation-mistyped-argument.json" }
+
+[[inputs.ACTIONS]]
+CallResourceMethod = { handle = 0, arguments = [], target = { Declared = { module = "host-members.star", kind = "Method", name = "Meter::read" } } }
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["outcome", "reason"]
+[expect.cells]
+outcome = "refused"
+reason = "invalid-suspension-activation"

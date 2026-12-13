@@ -46,15 +46,6 @@ pub fn IntegerResult(
 ) -> k::Term<Evaluation>;
 
 #[k::function(partial, internal)]
-pub fn EvaluateInteger(
-    operator: k::Term<IntegerOperator>,
-    width: k::Term<IntegerType>,
-    checked: k::Term<Bool>,
-    lhs: k::Term<Evaluation>,
-    rhs: k::Term<Evaluation>,
-) -> k::Term<Evaluation>;
-
-#[k::function(partial, internal)]
 pub fn ApplyInteger(
     operator: k::Term<IntegerOperator>,
     width: k::Term<IntegerType>,
@@ -65,8 +56,12 @@ pub fn ApplyInteger(
 
 #[k::function(partial, internal)]
 pub fn FloorQuotient(lhs: k::Term<Int>, rhs: k::Term<Int>) -> k::Term<Int> {
-    if rhs < 0 && int::rem_euclid(lhs, rhs) != 0 {
-        int::div_euclid(lhs, rhs) - 1
+    if rhs < 0 {
+        if int::rem_euclid(lhs, rhs) != 0 {
+            int::div_euclid(lhs, rhs) - 1
+        } else {
+            int::div_euclid(lhs, rhs)
+        }
     } else {
         int::div_euclid(lhs, rhs)
     }
@@ -89,31 +84,6 @@ k::equations! {
     checked_result: (value, width, true) => Value(value);
     #[k::requires(value < Minimum(width) || value >= Minimum(width) + Modulus(width))]
     checked_overflow: (value, width, true) => Trap();
-}
-
-k::equations! {
-    for EvaluateInteger;
-    use EvaluatedValue::*;
-    left_trap: (_, _, _, Trap(), _) => Trap();
-    right_trap: (_, _, _, Value(_), Trap()) => Trap();
-}
-
-#[k::equation]
-fn evaluate_integer_pair(
-    operator: IntegerOperator,
-    width: IntegerType,
-    checked: Bool,
-    lhs: Int,
-    rhs: Int,
-    k::term![EvaluateInteger(
-        operator,
-        width,
-        checked,
-        EvaluatedValue::Value(lhs),
-        EvaluatedValue::Value(rhs)
-    )]: k::Term<Evaluation>,
-) -> k::Term<Evaluation> {
-    ApplyInteger(operator, width, checked, lhs, rhs)
 }
 
 k::equations! {

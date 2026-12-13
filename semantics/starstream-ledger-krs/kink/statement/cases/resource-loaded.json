@@ -1,0 +1,54 @@
+[
+  {
+    "Input": {
+      "reference": {
+        "Genesis": {
+          "index": 0
+        }
+      },
+      "snapshot": {
+        "Snapshot": {
+          "contract": {
+            "$hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "instance": "counter",
+          "methods": [],
+          "storage": {
+            "$hex": "cd"
+          },
+          "modules": [],
+          "input": "New"
+        }
+      },
+      "root": {
+        "$hex": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  },
+  {
+    "Input": {
+      "reference": {
+        "Genesis": {
+          "index": 1
+        }
+      },
+      "snapshot": {
+        "Snapshot": {
+          "contract": {
+            "$hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "instance": "counter",
+          "methods": [],
+          "storage": {
+            "$hex": "ab"
+          },
+          "modules": [],
+          "input": "New"
+        }
+      },
+      "root": {
+        "$hex": "2222222222222222222222222222222222222222222222222222222222222222"
+      }
+    }
+  }
+]

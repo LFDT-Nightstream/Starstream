@@ -1,0 +1,1 @@
+abi Tag {} utxo Counter { storage {} main fn first() {} impl Tag {} main fn second(pub key: i64) { yield(Tag); } pub fn value() -> i64 { 7 } }

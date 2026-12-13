@@ -1,0 +1,73 @@
+[spec]
+krs = { package = "starstream-interleaving-krs", definition = "token-attach" }
+
+[[program]]
+cases = "cases/*.toml"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[run]
+projections = ["attachment-result"]
+
+[[projection]]
+name = "attachment-result"
+kind = "end"
+compare = ["result"]
+
+[[projection]]
+name = "attachment-transition"
+kind = "end"
+domain = [
+  "cases/detached-payment-attach.toml",
+  "cases/callback-enters-with-owner.toml",
+  "cases/repeated-attach-refused.toml",
+  "cases/wrong-callback-interface.toml",
+  "cases/owned-ledger-input.toml",
+  "cases/owned-input-to-other-holder.toml",
+  "cases/attach-after-explicit-owner-clear.toml",
+]
+compare = ["result"]
+
+[[projection]]
+name = "attachment-guard-transition"
+kind = "end"
+domain = [
+  "cases/attach-in-handler-phase.toml",
+  "cases/attach-rejects-*.toml",
+  "cases/enter-attach-rejects-*.toml",
+]
+compare = ["result"]
+
+[[implementation]]
+name = "native-quint-attachment"
+command = ["bun", "comparators/observe-quint.ts"]
+given = "inputs"
+time_ms = 60000
+omits = ["k"]
+views = [{ projection = "attachment-transition", required = true }]
+
+[[implementation]]
+name = "frozen-quint-attachment-guards"
+command = ["bun", "comparators/observe-guards.ts"]
+given = "inputs"
+omits = ["k"]
+views = [{ projection = "attachment-guard-transition", required = true }]
+
+[[waiver]]
+check = "obligation"
+item = "syntax:crate::token_attach::Invocation::Other"
+cites = "cases/attach-rejects-pending-phase.toml"
+reason = "The pending invocation is represented as Other. CanCall handles it through its default equation, and the joined guard pattern confirms refusal."
+
+[[waiver]]
+check = "obligation"
+item = "syntax:crate::Phase::Finished"
+cites = "cases/attach-rejects-finished.toml"
+reason = "The rule requires Running and otherwise returns Disabled. The joined guard pattern confirms refusal for Finished."
+
+[[waiver]]
+check = "obligation"
+item = "syntax:crate::Phase::Loading"
+cites = "cases/attach-rejects-loading.toml"
+reason = "The rule requires Running and otherwise returns Disabled. The joined guard pattern confirms refusal for Loading."

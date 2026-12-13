@@ -1,0 +1,9 @@
+[inputs.PGM.Get]
+checkpoint = { Before = { phase = "Running", stack_empty = true, cursor = 0, next_utxo = 1, outputs_seen = 0, remaining = 0, ordinal = 0 } }
+slot = { Live = { abi_count = 0 } }
+declaration = { Output = { slot = 0, storage = [17,18,19,20], methods = [] } }
+storage = [17,18,19,20]
+
+[provenance]
+found_by = "D23 injected checkpoint"
+reason = "Change both the registered count and declared list from accepted-0-9. Return would consume this slot in a reachable history."

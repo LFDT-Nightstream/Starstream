@@ -95,7 +95,10 @@ impl Codegen {
         #[k::config_var(name = "PGM", main)] program: WasmArtifact,
         #[k::config_var(name = "ENTRY", default = "")] entry: string::String,
         #[k::config_var(name = "CHECK_OVERFLOWS", default = true)] check_overflows: Bool,
-        #[k::config_var(name = "DIGESTS", default = map::empty())] digests: Map<string::String, string::String>,
+        #[k::config_var(name = "DIGESTS", default = map::empty())] digests: Map<
+            string::String,
+            string::String,
+        >,
     ) -> Self {
         Self {
             k: k::k![Control::Emit(program, entry, check_overflows)],

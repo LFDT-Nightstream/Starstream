@@ -1,0 +1,8 @@
+[provenance]
+found_by = "Ordinary execution with an embedded test in the same source file"
+reason = "Compare interpret/kink/fixtures/execution/test-declarations/with-test.star with the native compiler and Wasmtime"
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/source-execution-embedded-test-single-file-pgm.json" }
+ACTIONS = [{ CallScript = { name = "helper", arguments = [] } }]
+HOST_REPLIES = []

@@ -1,11 +1,18 @@
 //! Interpret source type annotations in the shared ground type vocabulary.
 
-use crate::invoke::FindBinding;
+use crate::host::{TypeOrigin, WitTypeOrigin};
+use crate::invoke::{FindBinding, HasBinding, ResourceConstructorNamespace};
 use crate::names::IdentifierText;
 use crate::plan::{Binding, BindingName, BindingPlace, BoundName, Qualified};
-use crate::types::{Expected, PreludeOptionType, PreludeResultType, PreludeShape, RecordFieldLayout, RefMembers, SourceRecordField, TypeRef, TypeRefs};
+use crate::types::{
+    Expected, PreludeOptionType, PreludeResultType, PreludeShape, RecordFieldLayout, RefMembers,
+    SourceRecordField, TypeRef, TypeRefs,
+};
 use k::builtin::{Bool, List, Map, list, map, string};
-use starstream_syntax::{Annotation, AnnotationElements, AnnotationItems, PrimitiveType, Scope, ScopedName, SourceIdentifier, TypeAnnotation, UnitExpr};
+use starstream_syntax::{
+    Annotation, AnnotationElements, AnnotationItems, PrimitiveType, Scope, ScopedName,
+    SourceIdentifier, TypeAnnotation, UnitExpr,
+};
 use starstream_typed_ast::value_type::{AggregateType, Members, ValueType, ValueTypes};
 
 k::sorts! { AnnotationResolution; GenericArgumentResolution; }
@@ -15,15 +22,23 @@ pub enum ResolvedAnnotation {
     #[k::syntax("#resolvedAnnotation({ty})")]
     Known { ty: ValueType },
     #[k::syntax("#resolvedEnumFormalAnnotation({reference}, {layout})")]
-    DeclaredEnum { reference: crate::types::TypeRef, layout: ValueType },
-    #[k::syntax("#resolvedNamedRecordAnnotation({name}, {fields})")]
-    NamedRecord { name: string::String, fields: List<SourceRecordField> },
+    DeclaredEnum {
+        reference: crate::types::TypeRef,
+        layout: ValueType,
+    },
+    #[k::syntax("#resolvedNamedRecordAnnotation({name}, {fields}, {origin})")]
+    NamedRecord {
+        name: string::String,
+        fields: List<SourceRecordField>,
+        origin: WitTypeOrigin,
+    },
     #[k::syntax("#resolvedSourceTupleAnnotation({members}, {layout})")]
-    SourceTuple { members: TypeRefs, layout: ValueTypes },
+    SourceTuple {
+        members: TypeRefs,
+        layout: ValueTypes,
+    },
     #[k::syntax("#unresolvedAnnotation({reason})")]
     Rejected { reason: string::String },
-    #[k::syntax("#unsupportedAnnotation")]
-    Unsupported(),
 }
 
 #[k::constructors(sort = GenericArgumentResolution, result = k::KResult, internal)]
@@ -32,13 +47,12 @@ pub enum ResolvedGenericArguments {
     Ready { values: List<ValueType> },
     #[k::syntax("#rejectedGenericArguments({reason})")]
     Rejected { reason: string::String },
-    #[k::syntax("#unsupportedGenericArguments")]
-    Unsupported(),
 }
 
 #[k::function(partial, internal)]
 pub fn ScopedAnnotation(
-    annotation: k::Term<TypeAnnotation>, scope: k::Term<Map<BindingName, Binding>>,
+    annotation: k::Term<TypeAnnotation>,
+    scope: k::Term<Map<BindingName, Binding>>,
 ) -> k::Term<AnnotationResolution>;
 
 #[k::function(partial, internal)]
@@ -46,7 +60,8 @@ pub fn AnnotationBinding(binding: k::Term<Binding>) -> k::Term<AnnotationResolut
 
 #[k::function(partial, internal)]
 pub fn ScopedValueAnnotation(
-    annotation: k::Term<TypeAnnotation>, scope: k::Term<Map<BindingName, Binding>>,
+    annotation: k::Term<TypeAnnotation>,
+    scope: k::Term<Map<BindingName, Binding>>,
 ) -> k::Term<AnnotationResolution>;
 
 k::equations! {
@@ -55,13 +70,16 @@ k::equations! {
         ValueAnnotationBinding(SourceTypeBinding(IdentifierText(name), scope), true, false);
     source_qualified_annotation: (Annotation::QualifiedType(path), scope) =>
         QualifiedAnnotationWithOrigin(path, scope, true, false);
+    source_empty_generic_annotation: (Annotation::EmptyGenericType(path), scope) =>
+        EmptyScopedGenericAnnotation(path, scope, true, false);
     #[k::equation(owise)]
     source_structural_annotation: (annotation, scope) => ScopedAnnotation(annotation, scope);
 }
 
 #[k::function(partial, internal)]
 pub fn ScopedFormalAnnotation(
-    annotation: k::Term<TypeAnnotation>, scope: k::Term<Map<BindingName, Binding>>,
+    annotation: k::Term<TypeAnnotation>,
+    scope: k::Term<Map<BindingName, Binding>>,
 ) -> k::Term<AnnotationResolution>;
 
 k::equations! {
@@ -70,6 +88,8 @@ k::equations! {
         ValueAnnotationBinding(SourceTypeBinding(IdentifierText(name), scope), true, true);
     qualified_declared_formal_annotation: (Annotation::QualifiedType(path), scope) =>
         QualifiedAnnotationWithOrigin(path, scope, true, true);
+    empty_generic_formal_annotation: (Annotation::EmptyGenericType(path), scope) =>
+        EmptyScopedGenericAnnotation(path, scope, true, true);
     #[k::equation(owise)]
     existing_structural_formal_annotation: (annotation, scope) => ScopedValueAnnotation(annotation, scope);
 }
@@ -78,7 +98,9 @@ k::equations! {
 
 #[k::function(partial, internal)]
 pub fn ScopedAggregateFieldAnnotation(
-    annotation: k::Term<TypeAnnotation>, scope: k::Term<Map<BindingName, Binding>>, record_field: k::Term<Bool>,
+    annotation: k::Term<TypeAnnotation>,
+    scope: k::Term<Map<BindingName, Binding>>,
+    record_field: k::Term<Bool>,
 ) -> k::Term<AnnotationResolution>;
 
 k::equations! {
@@ -92,7 +114,8 @@ k::equations! {
 
 #[k::function(partial, internal)]
 pub fn DeclaredTupleTail(
-    items: k::Term<AnnotationElements>, scope: k::Term<Map<BindingName, Binding>>,
+    items: k::Term<AnnotationElements>,
+    scope: k::Term<Map<BindingName, Binding>>,
 ) -> k::Term<AnnotationResolution>;
 
 k::equations! {
@@ -106,24 +129,31 @@ k::equations! {
 
 #[k::equation]
 fn last_declared_tuple_member(
-    item: TypeAnnotation, scope: Map,
+    item: TypeAnnotation,
+    scope: Map,
     k::term![DeclaredTupleTail(item, scope)]: k::Term<AnnotationResolution>,
 ) -> k::Term<AnnotationResolution> {
-    PrependDeclaredTupleMember(item, scope, ScopedAggregateFieldAnnotation(item, scope, true),
-        ResolvedAnnotation::SourceTuple(RefMembers::End(), Members::End()))
+    PrependDeclaredTupleMember(
+        item,
+        scope,
+        ScopedAggregateFieldAnnotation(item, scope, true),
+        ResolvedAnnotation::SourceTuple(RefMembers::End(), Members::End()),
+    )
 }
 
 #[k::function(partial)]
 fn PrependDeclaredTupleMember(
-    written: k::Term<TypeAnnotation>, scope: k::Term<Map<BindingName, Binding>>,
-    head: k::Term<AnnotationResolution>, tail: k::Term<AnnotationResolution>,
+    written: k::Term<TypeAnnotation>,
+    scope: k::Term<Map<BindingName, Binding>>,
+    head: k::Term<AnnotationResolution>,
+    tail: k::Term<AnnotationResolution>,
 ) -> k::Term<AnnotationResolution>;
 
 k::equations! {
     for PrependDeclaredTupleMember;
     structural_declared_tuple_member: (written, scope, ResolvedAnnotation::Known(ty), ResolvedAnnotation::SourceTuple(rest, layout)) =>
         ResolvedAnnotation::SourceTuple(RefMembers::More(ScopedKnownTypeReference(written, ty, scope), rest), Members::More(ty, layout));
-    nominal_declared_tuple_member: (_, _, ResolvedAnnotation::NamedRecord(name, fields), ResolvedAnnotation::SourceTuple(rest, layout)) =>
+    nominal_declared_tuple_member: (_, _, ResolvedAnnotation::NamedRecord(name, fields, _), ResolvedAnnotation::SourceTuple(rest, layout)) =>
         ResolvedAnnotation::SourceTuple(RefMembers::More(Expected::NamedRecord(name, fields), rest),
             Members::More(AggregateType::Record(RecordFieldLayout(fields)), layout));
     enum_declared_tuple_member: (_, _, ResolvedAnnotation::DeclaredEnum(reference, shape), ResolvedAnnotation::SourceTuple(rest, layout)) =>
@@ -132,18 +162,21 @@ k::equations! {
         ResolvedAnnotation::SourceTuple(RefMembers::More(Expected::Product(members), rest),
             Members::More(AggregateType::Tuple(nested), layout));
     rejected_declared_tuple_member: (_, _, rejected @ ResolvedAnnotation::Rejected(_), _) => rejected;
-    unsupported_declared_tuple_member: (_, _, ResolvedAnnotation::Unsupported(), _) => ResolvedAnnotation::Unsupported();
     #[k::equation(owise)]
     earlier_accepted_declared_tuple_member: (_, _, _, tail) => tail;
 }
 
 #[k::function(partial)]
-fn ValueAnnotationBinding(binding: k::Term<Binding>, retain_name: k::Term<Bool>, retain_enum: k::Term<Bool>) -> k::Term<AnnotationResolution>;
+fn ValueAnnotationBinding(
+    binding: k::Term<Binding>,
+    retain_name: k::Term<Bool>,
+    retain_enum: k::Term<Bool>,
+) -> k::Term<AnnotationResolution>;
 
 k::equations! {
     for ValueAnnotationBinding;
-    source_record_annotation: (BoundName::Bound(BindingPlace::RecordDeclaration(_), Expected::NamedRecord(name, fields), _), true, _) =>
-        ResolvedAnnotation::NamedRecord(name, fields);
+    source_record_annotation: (BoundName::Bound(BindingPlace::RecordDeclaration(_, origin), Expected::NamedRecord(name, fields), _), true, _) =>
+        ResolvedAnnotation::NamedRecord(name, fields, origin);
     source_enum_formal_annotation: (BoundName::Bound(BindingPlace::EnumDeclaration(_), reference @ Expected::DeclaredEnum(_, layout, _), _), _, true) =>
         ResolvedAnnotation::DeclaredEnum(reference, layout);
     #[k::equation(owise)]
@@ -152,7 +185,8 @@ k::equations! {
 
 #[k::function(total, internal)]
 pub fn TypeNameOccupied(
-    name: k::Term<string::String>, scope: k::Term<Map<BindingName, Binding>>,
+    name: k::Term<string::String>,
+    scope: k::Term<Map<BindingName, Binding>>,
 ) -> k::Term<Bool> {
     map::in_keys(Qualified::Type(name), scope) || map::in_keys(Qualified::Abi(name), scope)
 }
@@ -163,39 +197,36 @@ pub fn DeclaredTypeBinding(ty: k::Term<ValueType>) -> k::Term<Binding> {
 }
 
 #[k::function(total, internal)]
-pub fn DeclaredRecordBinding(name: k::Term<string::String>, fields: k::Term<List<SourceRecordField>>) -> k::Term<Binding> {
-    BoundName::Bound(BindingPlace::RecordDeclaration(name), Expected::NamedRecord(name, fields), false)
+pub fn DeclaredRecordBinding(
+    name: k::Term<string::String>,
+    fields: k::Term<List<SourceRecordField>>,
+) -> k::Term<Binding> {
+    RecordBindingWithOrigin(name, fields, TypeOrigin::Local())
 }
 
 #[k::function(total, internal)]
-pub fn IsTypeDeclarationPlace(place: k::Term<crate::plan::Place>) -> k::Term<Bool>;
-
-k::equations! {
-    for IsTypeDeclarationPlace;
-    ordinary_type_declaration: (BindingPlace::Type()) => true;
-    source_record_type: (BindingPlace::RecordDeclaration(_)) => true;
-    source_enum_type: (BindingPlace::EnumDeclaration(_)) => true;
-    #[k::equation(owise)]
-    non_type_place: (_) => false;
+pub fn RecordBindingWithOrigin(
+    name: k::Term<string::String>,
+    fields: k::Term<List<SourceRecordField>>,
+    origin: k::Term<WitTypeOrigin>,
+) -> k::Term<Binding> {
+    BoundName::Bound(
+        BindingPlace::RecordDeclaration(name, origin),
+        Expected::NamedRecord(name, fields),
+        false,
+    )
 }
 
 #[k::function(partial, internal)]
 pub fn SourceTypeBinding(
-    name: k::Term<string::String>, scope: k::Term<Map<BindingName, Binding>>,
+    name: k::Term<string::String>,
+    scope: k::Term<Map<BindingName, Binding>>,
 ) -> k::Term<Binding> {
-    if map::in_keys(Qualified::Type(name), scope) {
+    if HasBinding(scope, Qualified::Type(name)) {
         FindBinding(scope, Qualified::Type(name))
     } else {
         FindBinding(scope, Qualified::Abi(name))
     }
-}
-
-#[k::function(partial, internal)]
-pub fn NamespaceTypeBinding(namespace: k::Term<Binding>, name: k::Term<string::String>) -> k::Term<Binding>;
-
-k::equations! {
-    for NamespaceTypeBinding;
-    namespace_type: (BoundName::Namespace(exports), name) => SourceTypeBinding(name, exports);
 }
 
 k::equations! {
@@ -208,13 +239,15 @@ k::equations! {
     generic_type: (Annotation::GenericType(name, args), scope) => ScopedGenericAnnotation(name, args, scope);
     nested_generic_type: (Annotation::NestedGenericType(name, open), scope) =>
         ScopedGenericAnnotation(name, CloseOpenGeneric(open), scope);
-    empty_generic_type: (Annotation::EmptyGenericType(name), scope) => EmptyScopedGenericAnnotation(name, scope);
+    empty_generic_type: (Annotation::EmptyGenericType(name), scope) => EmptyScopedGenericAnnotation(name, scope, false, false);
     #[k::equation(owise)]
     ordinary_type: (annotation, _) => ResolvedAnnotation::Known(Annotated(annotation));
 }
 
 #[k::function(total, internal)]
-pub fn CloseOpenGeneric(open: k::Term<starstream_syntax::OpenGenericElements>) -> k::Term<AnnotationElements>;
+pub fn CloseOpenGeneric(
+    open: k::Term<starstream_syntax::OpenGenericElements>,
+) -> k::Term<AnnotationElements>;
 
 k::equations! {
     for CloseOpenGeneric;
@@ -228,9 +261,14 @@ k::equations! {
 
 #[k::function(partial, internal)]
 pub fn ResolveTupleMembers(
-    first: k::Term<TypeAnnotation>, rest: k::Term<AnnotationElements>, scope: k::Term<Map<BindingName, Binding>>,
+    first: k::Term<TypeAnnotation>,
+    rest: k::Term<AnnotationElements>,
+    scope: k::Term<Map<BindingName, Binding>>,
 ) -> k::Term<GenericArgumentResolution> {
-    AddGenericArgument(ScopedAnnotation(first, scope), ResolveGenericArguments(rest, scope))
+    AddGenericArgument(
+        ScopedAnnotation(first, scope),
+        ResolveGenericArguments(rest, scope),
+    )
 }
 
 #[k::function(total)]
@@ -243,59 +281,52 @@ k::equations! {
 }
 
 #[k::function(total, internal)]
-pub fn ScopedTupleType(members: k::Term<GenericArgumentResolution>) -> k::Term<AnnotationResolution>;
+pub fn ScopedTupleType(
+    members: k::Term<GenericArgumentResolution>,
+) -> k::Term<AnnotationResolution>;
 
 k::equations! {
     for ScopedTupleType;
     checked_tuple_type: (ResolvedGenericArguments::Ready(members)) =>
         ResolvedAnnotation::Known(AggregateType::Tuple(TupleTypes(members)));
     rejected_tuple_type: (ResolvedGenericArguments::Rejected(reason)) => ResolvedAnnotation::Rejected(reason);
-    unsupported_tuple_type: (ResolvedGenericArguments::Unsupported()) => ResolvedAnnotation::Unsupported();
 }
 
 #[k::function(partial, internal)]
 pub fn ScopedGenericAnnotation(
-    name: k::Term<ScopedName>, args: k::Term<AnnotationElements>, scope: k::Term<Map<BindingName, Binding>>,
-) -> k::Term<AnnotationResolution>;
+    name: k::Term<ScopedName>,
+    args: k::Term<AnnotationElements>,
+    scope: k::Term<Map<BindingName, Binding>>,
+) -> k::Term<AnnotationResolution> {
+    ApplyGenericAnnotation(
+        ResolveAnnotationType(name, scope),
+        ResolveGenericArguments(args, scope),
+        false,
+        false,
+    )
+}
 
 #[k::function(partial, internal)]
 pub fn EmptyScopedGenericAnnotation(
-    name: k::Term<ScopedName>, scope: k::Term<Map<BindingName, Binding>>,
-) -> k::Term<AnnotationResolution>;
-
-#[k::equation]
-fn local_generic_annotation(
-    name: SourceIdentifier, args: AnnotationElements, scope: Map,
-    k::term![ScopedGenericAnnotation(name, args, scope)]: k::Term<AnnotationResolution>,
+    name: k::Term<ScopedName>,
+    scope: k::Term<Map<BindingName, Binding>>,
+    retain_name: k::Term<Bool>,
+    retain_enum: k::Term<Bool>,
 ) -> k::Term<AnnotationResolution> {
-    ApplyGenericAnnotation(FindBinding(scope, Qualified::Type(IdentifierText(name))), ResolveGenericArguments(args, scope))
-}
-
-#[k::equation]
-fn local_empty_generic_annotation(
-    name: SourceIdentifier, scope: Map,
-    k::term![EmptyScopedGenericAnnotation(name, scope)]: k::Term<AnnotationResolution>,
-) -> k::Term<AnnotationResolution> {
-    ApplyGenericAnnotation(FindBinding(scope, Qualified::Type(IdentifierText(name))), ResolvedGenericArguments::Ready([]))
-}
-
-k::equations! {
-    for ScopedGenericAnnotation;
-    #[k::equation(owise)]
-    unsupported_generic_annotation: (_, _, _) => ResolvedAnnotation::Unsupported();
-}
-
-k::equations! {
-    for EmptyScopedGenericAnnotation;
-    #[k::equation(owise)]
-    unsupported_empty_generic: (_, _) => ResolvedAnnotation::Unsupported();
+    ApplyGenericAnnotation(
+        ResolveAnnotationType(name, scope),
+        ResolvedGenericArguments::Ready([]),
+        retain_name,
+        retain_enum,
+    )
 }
 
 // Recover source references for the arguments of an already resolved prelude
 // application. Its value layout is still the one used by the checked signature.
 #[k::function(partial, internal)]
 pub fn ScopedKnownTypeReference(
-    annotation: k::Term<TypeAnnotation>, layout: k::Term<ValueType>,
+    annotation: k::Term<TypeAnnotation>,
+    layout: k::Term<ValueType>,
     scope: k::Term<Map<BindingName, Binding>>,
 ) -> k::Term<TypeRef>;
 
@@ -311,7 +342,8 @@ k::equations! {
 
 #[k::function(partial)]
 fn RefinePreludeReference(
-    reference: k::Term<TypeRef>, arguments: k::Term<AnnotationElements>,
+    reference: k::Term<TypeRef>,
+    arguments: k::Term<AnnotationElements>,
     scope: k::Term<Map<BindingName, Binding>>,
 ) -> k::Term<TypeRef>;
 
@@ -325,7 +357,8 @@ k::equations! {
 
 #[k::function(partial)]
 fn SourceGenericMembers(
-    arguments: k::Term<AnnotationElements>, scope: k::Term<Map<BindingName, Binding>>,
+    arguments: k::Term<AnnotationElements>,
+    scope: k::Term<Map<BindingName, Binding>>,
 ) -> k::Term<TypeRefs>;
 
 k::equations! {
@@ -338,27 +371,36 @@ k::equations! {
 
 #[k::equation]
 fn last_source_argument(
-    argument: TypeAnnotation, scope: Map,
+    argument: TypeAnnotation,
+    scope: Map,
     k::term![SourceGenericMembers(argument, scope)]: k::Term<TypeRefs>,
 ) -> k::Term<TypeRefs> {
     RefMembers::More(SourceGenericMember(argument, scope), RefMembers::End())
 }
 
 #[k::function(partial)]
-fn SourceGenericMember(annotation: k::Term<TypeAnnotation>, scope: k::Term<Map<BindingName, Binding>>) -> k::Term<TypeRef> {
-    SourceGenericMemberOf(ScopedAggregateFieldAnnotation(annotation, scope, true), annotation, scope)
+fn SourceGenericMember(
+    annotation: k::Term<TypeAnnotation>,
+    scope: k::Term<Map<BindingName, Binding>>,
+) -> k::Term<TypeRef> {
+    SourceGenericMemberOf(
+        ScopedAggregateFieldAnnotation(annotation, scope, true),
+        annotation,
+        scope,
+    )
 }
 
 #[k::function(partial)]
 fn SourceGenericMemberOf(
-    resolved: k::Term<AnnotationResolution>, annotation: k::Term<TypeAnnotation>,
+    resolved: k::Term<AnnotationResolution>,
+    annotation: k::Term<TypeAnnotation>,
     scope: k::Term<Map<BindingName, Binding>>,
 ) -> k::Term<TypeRef>;
 
 k::equations! {
     for SourceGenericMemberOf;
     enum_source_argument: (ResolvedAnnotation::DeclaredEnum(reference, _), _, _) => reference;
-    record_source_argument: (ResolvedAnnotation::NamedRecord(name, fields), _, _) =>
+    record_source_argument: (ResolvedAnnotation::NamedRecord(name, fields, _), _, _) =>
         Expected::NamedRecord(name, fields);
     tuple_source_argument: (ResolvedAnnotation::SourceTuple(members, _), _, _) => Expected::Product(members);
     known_source_argument: (ResolvedAnnotation::Known(layout), annotation, scope) =>
@@ -366,13 +408,24 @@ k::equations! {
 }
 
 #[k::function(partial, internal)]
-pub fn ResolveGenericArguments(args: k::Term<AnnotationElements>, scope: k::Term<Map<BindingName, Binding>>) -> k::Term<GenericArgumentResolution>;
+pub fn ResolveGenericArguments(
+    args: k::Term<AnnotationElements>,
+    scope: k::Term<Map<BindingName, Binding>>,
+) -> k::Term<GenericArgumentResolution>;
 
 #[k::function(total, internal)]
-pub fn AddGenericArgument(head: k::Term<AnnotationResolution>, tail: k::Term<GenericArgumentResolution>) -> k::Term<GenericArgumentResolution>;
+pub fn AddGenericArgument(
+    head: k::Term<AnnotationResolution>,
+    tail: k::Term<GenericArgumentResolution>,
+) -> k::Term<GenericArgumentResolution>;
 
-#[k::function(total, internal)]
-pub fn ApplyGenericAnnotation(binding: k::Term<Binding>, arguments: k::Term<GenericArgumentResolution>) -> k::Term<AnnotationResolution>;
+#[k::function(partial, internal)]
+pub fn ApplyGenericAnnotation(
+    binding: k::Term<Binding>,
+    arguments: k::Term<GenericArgumentResolution>,
+    retain_name: k::Term<Bool>,
+    retain_enum: k::Term<Bool>,
+) -> k::Term<AnnotationResolution>;
 
 k::equations! {
     for ResolveGenericArguments;
@@ -384,10 +437,14 @@ k::equations! {
 
 #[k::equation]
 fn last_generic_argument(
-    argument: TypeAnnotation, scope: Map,
+    argument: TypeAnnotation,
+    scope: Map,
     k::term![ResolveGenericArguments(argument, scope)]: k::Term<GenericArgumentResolution>,
 ) -> k::Term<GenericArgumentResolution> {
-    AddGenericArgument(ScopedAnnotation(argument, scope), ResolvedGenericArguments::Ready([]))
+    AddGenericArgument(
+        ScopedAnnotation(argument, scope),
+        ResolvedGenericArguments::Ready([]),
+    )
 }
 
 k::equations! {
@@ -395,71 +452,133 @@ k::equations! {
     known_generic_argument: (ResolvedAnnotation::Known(value), ResolvedGenericArguments::Ready(rest)) =>
         ResolvedGenericArguments::Ready(list::concat(list::item(value), rest));
     earlier_bad_argument: (ResolvedAnnotation::Rejected(reason), _) => ResolvedGenericArguments::Rejected(reason);
-    unsupported_argument: (ResolvedAnnotation::Unsupported(), _) => ResolvedGenericArguments::Unsupported();
     #[k::equation(owise)]
     later_bad_argument: (_, rest) => rest;
 }
 
 k::equations! {
     for ApplyGenericAnnotation;
-    applied_option: (BoundName::PreludeOption(), ResolvedGenericArguments::Ready([payload])) =>
+    applied_option: (BoundName::PreludeOption(), ResolvedGenericArguments::Ready([payload]), _, _) =>
         ResolvedAnnotation::Known(PreludeOptionType(payload));
-    applied_result: (BoundName::PreludeResult(), ResolvedGenericArguments::Ready([ok, err])) =>
+    applied_result: (BoundName::PreludeResult(), ResolvedGenericArguments::Ready([ok, err]), _, _) =>
         ResolvedAnnotation::Known(PreludeResultType(ok, err));
     #[k::requires(list::size(values) != 1)]
-    wrong_option_arity: (BoundName::PreludeOption(), ResolvedGenericArguments::Ready(values)) =>
+    wrong_option_arity: (BoundName::PreludeOption(), ResolvedGenericArguments::Ready(values), _, _) =>
         ResolvedAnnotation::Rejected("generic-arity");
     #[k::requires(list::size(values) != 2)]
-    wrong_result_arity: (BoundName::PreludeResult(), ResolvedGenericArguments::Ready(values)) =>
+    wrong_result_arity: (BoundName::PreludeResult(), ResolvedGenericArguments::Ready(values), _, _) =>
         ResolvedAnnotation::Rejected("generic-arity");
-    rejected_generic_argument: (_, ResolvedGenericArguments::Rejected(reason)) => ResolvedAnnotation::Rejected(reason);
+    rejected_generic_argument: (_, ResolvedGenericArguments::Rejected(reason), _, _) => ResolvedAnnotation::Rejected(reason);
     #[k::equation(owise)]
-    unknown_generic_declaration: (_, _) => ResolvedAnnotation::Unsupported();
+    apply_declared_annotation: (binding, ResolvedGenericArguments::Ready(values), retain_name, retain_enum) =>
+        ApplyDeclaredAnnotation(ValueAnnotationBinding(binding, retain_name, retain_enum), values);
+}
+
+#[k::function(total)]
+fn ApplyDeclaredAnnotation(
+    annotation: k::Term<AnnotationResolution>,
+    arguments: k::Term<List<ValueType>>,
+) -> k::Term<AnnotationResolution>;
+
+k::equations! {
+    for ApplyDeclaredAnnotation;
+    empty_declared_application: (annotation, []) => annotation;
+    rejected_declared_application: (ResolvedAnnotation::Rejected(reason), [_, _rest @ ..]) => ResolvedAnnotation::Rejected(reason);
+    #[k::equation(owise)]
+    wrong_declared_arity: (_, [_, _rest @ ..]) => ResolvedAnnotation::Rejected("generic-arity");
 }
 
 #[k::function(partial, internal)]
 pub fn QualifiedAnnotation(
-    path: k::Term<starstream_syntax::QualifiedName>, scope: k::Term<Map<BindingName, Binding>>,
+    path: k::Term<starstream_syntax::QualifiedName>,
+    scope: k::Term<Map<BindingName, Binding>>,
 ) -> k::Term<AnnotationResolution> {
     QualifiedAnnotationWithOrigin(path, scope, false, false)
 }
 
 #[k::function(partial)]
 fn QualifiedAnnotationWithOrigin(
-    path: k::Term<starstream_syntax::QualifiedName>, scope: k::Term<Map<BindingName, Binding>>, retain_name: k::Term<Bool>, retain_enum: k::Term<Bool>,
-) -> k::Term<AnnotationResolution>;
-
-#[k::equation]
-#[k::requires(map::in_keys(Qualified::Namespace(IdentifierText(prefix)), scope))]
-fn known_type_namespace(
-    prefix: SourceIdentifier, name: SourceIdentifier, scope: Map, retain_name: Bool, retain_enum: Bool,
-    k::term![QualifiedAnnotationWithOrigin(Scope::Qualified(prefix, name), scope, retain_name, retain_enum)]: k::Term<AnnotationResolution>,
+    path: k::Term<starstream_syntax::QualifiedName>,
+    scope: k::Term<Map<BindingName, Binding>>,
+    retain_name: k::Term<Bool>,
+    retain_enum: k::Term<Bool>,
 ) -> k::Term<AnnotationResolution> {
-    ValueAnnotationBinding(NamespaceTypeBinding(
-        map::get(scope, Qualified::Namespace(IdentifierText(prefix))), IdentifierText(name)), retain_name, retain_enum)
+    ValueAnnotationBinding(ResolveAnnotationType(path, scope), retain_name, retain_enum)
 }
 
+#[k::function(partial)]
+fn ResolveAnnotationType(
+    path: k::Term<ScopedName>,
+    scope: k::Term<Map<BindingName, Binding>>,
+) -> k::Term<Binding>;
+
 #[k::equation]
-#[k::requires(!map::in_keys(Qualified::Namespace(IdentifierText(prefix)), scope))]
-fn unknown_type_namespace(
-    prefix: SourceIdentifier, name: SourceIdentifier, scope: Map,
-    k::term![QualifiedAnnotationWithOrigin(Scope::Qualified(prefix, name), scope, _, _)]: k::Term<AnnotationResolution>,
-) -> k::Term<AnnotationResolution> {
-    ResolvedAnnotation::Rejected("unknown-namespace")
+fn terminal_annotation_type(
+    name: SourceIdentifier,
+    scope: Map,
+    k::term![ResolveAnnotationType(name, scope)]: k::Term<Binding>,
+) -> k::Term<Binding> {
+    SourceTypeBinding(IdentifierText(name), scope)
 }
 
 k::equations! {
-    for QualifiedAnnotationWithOrigin;
+    for ResolveAnnotationType;
+    qualified_annotation_type: (Scope::Qualified(prefix, rest), scope) =>
+        ResolveAnnotationChild(AnnotationNamespace(IdentifierText(prefix), scope), rest);
+}
+
+#[k::function(partial)]
+fn AnnotationNamespace(
+    name: k::Term<string::String>,
+    scope: k::Term<Map<BindingName, Binding>>,
+) -> k::Term<Binding> {
+    if HasBinding(scope, Qualified::Namespace(name)) {
+        FindBinding(scope, Qualified::Namespace(name))
+    } else {
+        AnnotationConstructorNamespace(FindBinding(scope, Qualified::Type(name)), scope)
+    }
+}
+
+#[k::function(partial)]
+fn AnnotationConstructorNamespace(
+    binding: k::Term<Binding>,
+    scope: k::Term<Map<BindingName, Binding>>,
+) -> k::Term<Binding>;
+
+k::equations! {
+    for AnnotationConstructorNamespace;
+    annotation_enum_namespace: (BoundName::Bound(BindingPlace::EnumDeclaration(owner), _, _), scope) =>
+        ResourceConstructorNamespace(owner, scope);
+    annotation_utxo_namespace: (BoundName::Bound(BindingPlace::Type(), Expected::Fixed(AggregateType::Resource(owner)), _), scope) =>
+        ResourceConstructorNamespace(owner, scope);
+    annotation_token_namespace: (BoundName::Bound(BindingPlace::Type(), Expected::Fixed(AggregateType::ConcreteToken(owner)), _), scope) =>
+        ResourceConstructorNamespace(owner, scope);
+    annotation_option_namespace: (BoundName::PreludeOption(), _) => BoundName::Namespace(map::empty());
+    annotation_result_namespace: (BoundName::PreludeResult(), _) => BoundName::Namespace(map::empty());
     #[k::equation(owise)]
-    deeper_type_namespace: (_, _, _, _) => ResolvedAnnotation::Unsupported();
+    absent_annotation_namespace: (_, _) => BoundName::Missing();
+}
+
+#[k::function(partial)]
+fn ResolveAnnotationChild(
+    namespace: k::Term<Binding>,
+    rest: k::Term<ScopedName>,
+) -> k::Term<Binding>;
+
+k::equations! {
+    for ResolveAnnotationChild;
+    annotation_child_namespace: (BoundName::Namespace(exports), rest) => ResolveAnnotationType(rest, exports);
+    // A published enum constructor namespace contains values and no types or child namespaces.
+    annotation_enum_child_namespace: (BoundName::Bound(BindingPlace::EnumDeclaration(_), _, _), rest) =>
+        ResolveAnnotationType(rest, map::empty());
+    missing_annotation_namespace: (BoundName::Missing(), _) => BoundName::MissingNamespace();
 }
 
 k::equations! {
     for AnnotationBinding;
-    #[k::requires(IsTypeDeclarationPlace(place))]
-    selected_type: (BoundName::Bound(place, Expected::Fixed(ty), _)) =>
+    selected_type: (BoundName::Bound(BindingPlace::Type(), Expected::Fixed(ty), _)) =>
         ResolvedAnnotation::Known(ty);
-    selected_record_shape: (BoundName::Bound(BindingPlace::RecordDeclaration(_), Expected::NamedRecord(_, fields), _)) =>
+    selected_record_shape: (BoundName::Bound(BindingPlace::RecordDeclaration(_, _), Expected::NamedRecord(_, fields), _)) =>
         ResolvedAnnotation::Known(AggregateType::Record(RecordFieldLayout(fields)));
     selected_declared_enum_layout: (BoundName::Bound(BindingPlace::EnumDeclaration(_), Expected::DeclaredEnum(_, layout, _), _)) =>
         ResolvedAnnotation::Known(layout);
@@ -468,6 +587,7 @@ k::equations! {
     unapplied_option_type: (BoundName::PreludeOption()) => ResolvedAnnotation::Rejected("generic-arity");
     unapplied_result_type: (BoundName::PreludeResult()) => ResolvedAnnotation::Rejected("generic-arity");
     no_such_type: (BoundName::Missing()) => ResolvedAnnotation::Rejected("unknown-parameter-type");
+    no_such_type_namespace: (BoundName::MissingNamespace()) => ResolvedAnnotation::Rejected("unknown-namespace");
 }
 
 #[k::function(partial, internal)]

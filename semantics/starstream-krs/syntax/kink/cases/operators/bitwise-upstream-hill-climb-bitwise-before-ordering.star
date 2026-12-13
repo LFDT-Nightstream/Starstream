@@ -1,0 +1,1 @@
+script fn ordered(a: i64, b: i64, c: i64) -> bool { a | b < c }

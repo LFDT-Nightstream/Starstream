@@ -1,0 +1,1 @@
+fn read(x: Option<i64>) -> i64 { match x { Option::Some(value) => { value }, Option::None => { 0 }, } }

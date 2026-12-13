@@ -1,0 +1,1 @@
+fn use_call() { ::Choice::Value() }

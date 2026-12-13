@@ -1,0 +1,33 @@
+[[inputs.SIGNERS]]
+"$data-file" = "admin-key.json"
+
+[inputs.ADMIN]
+"$data-file" = "admin-key.json"
+
+[inputs.ACCOUNT_NONCES]
+"$map" = [ [ { "$hex" = "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12" }, 2 ], [ { "$hex" = "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc" }, 7 ] ]
+
+[inputs.PGM]
+"$data-file" = "continue.json"
+
+[inputs.LIVE]
+"$data-file" = "live.json"
+
+[inputs.TIPS]
+"$data-file" = "tips.json"
+
+[[inputs.BLOCKS]]
+[inputs.BLOCKS.Funded]
+nonce = 2
+amount = 17
+
+[inputs.BLOCKS.Funded.account]
+"$hex" = "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+
+[expect]
+compare = [ "outcome" ]
+halt = "stuck"
+class = "finished"
+
+[expect.cells]
+outcome = "accepted"

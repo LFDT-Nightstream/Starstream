@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "transaction-requires-exactly-one-storage-read-per-live-utxo-2.program.json" }
+
+[provenance]
+found_by = "native-interleaver-transaction-original"
+reason = "starstream-interleaving-spec/lib::interleaver::tests::transaction_requires_exactly_one_storage_read_per_live_utxo"

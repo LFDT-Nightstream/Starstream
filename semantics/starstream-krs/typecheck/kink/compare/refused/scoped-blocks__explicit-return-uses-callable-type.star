@@ -1,0 +1,1 @@
+fn example() -> i64 { let value = { return true; }; 0 }

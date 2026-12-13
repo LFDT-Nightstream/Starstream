@@ -1,0 +1,1 @@
+fn f(value: bool) { match (value) { _ => {} } }

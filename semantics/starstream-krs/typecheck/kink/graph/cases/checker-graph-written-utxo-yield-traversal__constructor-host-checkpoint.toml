@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "checker-graph-written-utxo-yield-traversal__constructor-host-checkpoint.json"
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "completed"
+reason = ""

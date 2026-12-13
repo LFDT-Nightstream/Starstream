@@ -1,0 +1,12 @@
+[inputs]
+ENTRY = "trap.star"
+PGM = { "$data-file" = "../artifacts/source-execution-constructor-loops-controls-trap-fresh-pgm.json" }
+
+[[inputs.ACTIONS]]
+ConstructResource = { arguments = [], target = { Declared = { module = "trap.star", kind = "Constructor", name = "Counter::open" } } }
+
+[[inputs.ACTIONS]]
+CallResourceMethod = { handle = 0, arguments = [], target = { Declared = { module = "trap.star", kind = "Method", name = "Counter::read" } } }
+
+[[inputs.ACTIONS]]
+CallResourceMethod = { handle = 0, arguments = [], target = { Declared = { module = "trap.star", kind = "Method", name = "Counter::step" } } }

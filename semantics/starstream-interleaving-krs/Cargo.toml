@@ -7,7 +7,7 @@ edition = "2024"
 publish = false
 
 [dependencies]
-k = { package = "krs", git = "https://github.com/midnightntwrk/k-rust", rev = "69d19e5b4ad58098c3338947be32229ab6a20e2c" }
+k = { package = "krs", git = "https://github.com/midnightntwrk/k-rust", rev = "327760732afc556608f8e5b0686902fe256b79f9" }
 
 [package.metadata.krs]
 k-namespace = "STARSTREAM-INTERLEAVING"
@@ -26,5 +26,27 @@ cfg = ["interleaving_mode=transaction-commitment"]
 [package.metadata.krs.definitions.token-output-tail]
 cfg = ["interleaving_mode=token-output-tail"]
 
+[package.metadata.krs.definitions.transaction-finalization]
+cfg = ["interleaving_mode=transaction-finalization"]
+
+[package.metadata.krs.definitions.transaction-loading]
+cfg = ["interleaving_mode=transaction-loading"]
+
+[package.metadata.krs.definitions.effect-trace]
+cfg = ["interleaving_mode=effect-trace"]
+
+[package.metadata.krs.definitions.utxo-output-action]
+cfg = ["interleaving_mode=utxo-output-action"]
+
+[package.metadata.krs.definitions.transaction-execution]
+cfg = ["interleaving_mode=transaction-execution"]
+
+
+[package.metadata.krs.definitions.token-loading]
+cfg = ["interleaving_mode=token-loading"]
+
+[package.metadata.krs.definitions.transaction-scheduler]
+cfg = ["interleaving_mode=coordinator-scheduler"]
+
 [lints.rust]
-unexpected_cfgs = { level = "warn", check-cfg = ['cfg(interleaving_mode, values("utxo-scan", "token-attach", "transaction-commitment", "token-output-tail"))'] }
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(interleaving_mode, values("utxo-scan", "token-attach", "transaction-commitment", "token-output-tail", "transaction-finalization", "transaction-loading", "effect-trace", "utxo-output-action", "transaction-execution", "token-loading", "coordinator-scheduler"))'] }

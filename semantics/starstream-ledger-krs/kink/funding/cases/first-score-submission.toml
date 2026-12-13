@@ -1,0 +1,13 @@
+[inputs]
+PGM = { GetBlock = { height = 4 } }
+ADMIN = { "$hex" = "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12" }
+BLOCKS = [
+  { Funded = { account = { "$hex" = "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12" }, nonce = 1, amount = 9021 } },
+  { Funded = { account = { "$hex" = "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12" }, nonce = 2, amount = 1000 } },
+  { Published = { digest = { "$hex" = "2d20c7de85815c0a6ead182df326a94b8c0293caccbd5a5f564802d9095cfd6e" } } },
+  { Submitted = { digest = { "$hex" = "c64b98250e4dd81ea948c6c052b76d799248c8403898f1ce34bbec3d1e4aee4f" } } },
+]
+
+[provenance]
+found_by = "The locked Score HTTP native GetBlock readback and frozen funding publication block prefix"
+reason = "Select the fourth action through the standalone funding read."

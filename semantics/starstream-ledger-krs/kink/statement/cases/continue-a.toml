@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "continue-a.json" }
+
+[provenance]
+found_by = "Frozen pre-proof ledger bridge and KRS client handoff"
+reason = "Bind the assembled ledger transaction to the native declaration from the same invocation"

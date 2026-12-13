@@ -1,0 +1,1 @@
+{"Modules":{"entries":[{"$string":"empty-tests.star"}],"modules":[{"Module":{"id":"empty-tests.star","source":{"More":{"head":{"EmptyNamedTest":{"description":"Named empty","keyword":"test"}},"rest":{"EmptyAnonymousTest":{"keyword":"test"}}}},"imports":{"$map":[]}}}]}}

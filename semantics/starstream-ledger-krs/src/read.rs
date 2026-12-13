@@ -2,7 +2,7 @@
 
 use crate::component::{Published, PublishedComponent};
 use crate::live::LiveOutput;
-use crate::lookup::{OutputView, ResolveLiveOutput, ResolveOutput};
+use crate::lookup::{ResolveLiveOutput, ResolvePublishedOutput};
 use crate::reference::ValidDigest;
 use crate::rpc_interface::{Public, RpcInstance};
 use crate::snapshot::{Output, OutputSnapshot};
@@ -129,7 +129,7 @@ k::rules! {
 
     lookup_output: {
         k: [Read::GetInput(reference)], genesis, transactions, result: _,
-    } => { k: [], result: ResolveOutput(reference, genesis, OutputView::Transactions(transactions)) };
+    } => { k: [], result: ResolvePublishedOutput(reference, genesis, transactions) };
 
     lookup_rpc_interface: {
         k: [RpcLookup::GetRpcInterface(reference)], live, contracts, result: _,

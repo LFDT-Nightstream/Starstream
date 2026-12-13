@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "../artifacts/token-runtime-coverage-pay-to-public-key-pgm.json" }
+ENTRY = "pay_to_public_key.star"
+ACTIONS = { "$data-file" = "../artifacts/token-runtime-coverage-pay-to-public-key-actions.json" }
+HYDRATED = { "$data-file" = "../artifacts/hash-preimage-alive-request-0-host_replies.json" }
+TOKEN_INPUTS = { "$data-file" = "../artifacts/generic-arguments-attach-token_inputs.json" }

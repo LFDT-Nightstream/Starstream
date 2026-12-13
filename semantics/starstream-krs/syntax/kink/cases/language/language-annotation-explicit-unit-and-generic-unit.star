@@ -1,0 +1,1 @@
+fn inspect(value: Outer<()>, unit: ()) -> () { () }

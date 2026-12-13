@@ -1,0 +1,4 @@
+[inputs]
+PGM = { "$data-file" = "../artifacts/compiled-wasm-await-reply-pgm.json" }
+ACTIONS = [{ CallExport = { name = "hash", arguments = [2] } }]
+HOST_REPLIES = []

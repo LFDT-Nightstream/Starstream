@@ -1,0 +1,6 @@
+[inputs]
+PGM = { ScheduleExecution = { processes = [{ History = { events = [{ EnterCall = { resources = { Args = { kinds = 0, handles = [0, 0, 0, 0] } }, arguments = [0, 0, 0, 0], method = [14, 0, 0, 0, 0, 0, 0, 14] } }, { Return = { result = [0, 0, 0, 0] } }] } }, { History = { events = [{ EnterConstructor = { arguments = [0, 0, 0, 0], constructor = [12, 0, 0, 0, 0, 0, 0, 12] } }, { Return = { result = [0, 0, 0, 0] } }] } }] } }
+
+[provenance]
+found_by = "coverage-audit"
+reason = "Exercises unassigned process trace rejection in execution-only scheduling (next_process < list::size(processes))."

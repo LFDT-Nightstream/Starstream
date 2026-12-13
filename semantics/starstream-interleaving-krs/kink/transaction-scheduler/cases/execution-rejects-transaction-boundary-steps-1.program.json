@@ -1,0 +1,54 @@
+{
+  "ScheduleExecution": {
+    "processes": [
+      {
+        "History": {
+          "events": [
+            {
+              "EnterCall": {
+                "resources": {
+                  "Args": {
+                    "kinds": 0,
+                    "handles": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  }
+                },
+                "arguments": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "method": [
+                  14,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  14
+                ]
+              }
+            },
+            "FinishTransaction",
+            {
+              "Return": {
+                "result": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

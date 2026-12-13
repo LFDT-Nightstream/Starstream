@@ -1,0 +1,32 @@
+[package]
+name = "starstream-ledger-oracle"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+anyhow = { workspace = true }
+bytes = { workspace = true }
+coset = { workspace = true, features = ["std"] }
+ed25519-dalek = { workspace = true, features = ["fast", "std"] }
+futures = { workspace = true }
+hex = { workspace = true, features = ["std"] }
+http = { workspace = true, features = ["std"] }
+http-body-util = { workspace = true }
+minicbor = { workspace = true, features = ["derive", "std"] }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+starstream-ledger = { workspace = true, features = ["http", "server"] }
+tokio = { workspace = true, features = ["macros", "rt"] }
+tokio-util = { workspace = true, features = ["codec"] }
+wasm-encoder = { workspace = true }
+wasmparser = { workspace = true }
+wasmtime = { workspace = true, features = ["async", "component-model", "cranelift"] }
+wit-component = { workspace = true }
+wit-parser = { workspace = true }
+wrpc = { workspace = true, features = ["http"] }

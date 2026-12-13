@@ -1,0 +1,5 @@
+[inputs]
+PGM = { "$data-file" = "new-output-after-loaded-inputs.json" }
+
+[provenance]
+found_by = "Derived KRS statement control with an output allocated after both loaded inputs"

@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "upcast-source-unbound.program.json" }
+
+[provenance]
+found_by = "Frozen native scheduler boundary batch"
+reason = "upcast-source-unbound, derived typed local process history"

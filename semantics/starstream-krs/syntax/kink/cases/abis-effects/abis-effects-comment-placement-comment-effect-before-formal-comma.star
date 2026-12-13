@@ -1,0 +1,1 @@
+abi Effects { event Open(pub ready: bool); effect Reply(pub payload: pkg::Pair<(i64, bool)> /* after type */, count: u64,) -> pkg::Answer<i64>; fn clear(x: i64); }

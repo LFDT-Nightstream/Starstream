@@ -1,0 +1,3 @@
+[inputs]
+PGM = { "$data-file" = "../artifacts/native-interpreter-divmod-negative-negative-pgm.json" }
+ACTIONS = [{ CallScript = { name = "eval_math", arguments = [] } }]

@@ -1,0 +1,6 @@
+[inputs]
+ENTRY = ""
+PGM = { Definitions = { definitions = [{ Utxo = { name = "Probe", fields = [], parts = [{ Constructor = { name = "new", parameters = [], body = { IfThen = { condition = { Boolean = { value = true } }, yes = { AssignCapture = { slot = 0, value = { Integer = { ty = "I64", value = 1 } }, next = { Tail = { value = "Unit" } } } }, no = "Resume", next = { Tail = { value = "Unit" } } } } } }] } }, { Script = { name = "run", parameters = [], result = "I64", body = { Tail = { value = { Integer = { ty = "I64", value = 0 } } } } } }] } }
+
+[[inputs.ACTIONS]]
+CallExport = { name = "run", arguments = [] }

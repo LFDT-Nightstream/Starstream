@@ -1,0 +1,126 @@
+[[mutation]]
+id = "report-a-lineage-mismatch-as-storage"
+misunderstanding = "A continued output with the wrong lineage can report a storage mismatch."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_ledger--statement--check_output_2"
+find = '=> "statement-output-lineage-mismatch"'
+replace = '=> "statement-output-storage-mismatch"'
+
+[[mutation]]
+id = "report-a-storage-mismatch-as-methods"
+misunderstanding = "A changed output storage value can report a method registration mismatch."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_ledger--statement--check_output_4"
+find = '=> "statement-output-storage-mismatch"'
+replace = '=> "statement-output-method-mismatch"'
+
+[[mutation]]
+id = "ignore-declared-signers"
+misunderstanding = "The statement may add signers that are absent from the transaction."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_ledger--statement--validate_shape"
+find = "ExpectedSigners:Set ==K Signers:Set"
+replace = "ExpectedSigners:Set ==K ExpectedSigners:Set"
+
+[[mutation]]
+id = "ignore-loaded-input-root"
+misunderstanding = "Any digest of the correct size can stand in for the loaded input root."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_ledger--statement--loaded_input"
+find = "Observed:Bytes ==K Root:Bytes"
+replace = "Root:Bytes ==K Root:Bytes"
+
+[[mutation]]
+id = "ignore-output-registrations"
+misunderstanding = "The statement may omit methods from a continued output."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_ledger--statement--validate_survivor"
+find = "Active:Set ==K List2Set(Registrations:List)"
+replace = "Active:Set ==K Active:Set"
+
+[[mutation]]
+id = "accept-unsorted-input-methods"
+misunderstanding = "The statement can reorder methods without changing their set."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_ledger--statement--method_out_of_order"
+find = "=> false"
+replace = "=> true"
+
+[[mutation]]
+id = "allow-new-output-in-last-loaded-slot"
+misunderstanding = "The last loaded input slot is available for a newly allocated output."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_ledger--statement--newly_created"
+find = "Id:Int >=Int size(Loaded:List)"
+replace = "(Id:Int +Int 1) >=Int size(Loaded:List)"
+
+[[mutation]]
+id = "skip-first-free-output-slot"
+misunderstanding = "Fresh output IDs must strictly exceed the loaded input count."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_ledger--statement--newly_created"
+find = "Id:Int >=Int size(Loaded:List)"
+replace = "Id:Int >Int size(Loaded:List)"
+
+[[mutation]]
+id = "ignore-loaded-output-reference"
+misunderstanding = "A loaded snapshot can come from a different published output when its storage root matches."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_ledger--statement--loaded_input"
+find = "Reference:OutputRef ==K Loaded:OutputRef"
+replace = "Reference:OutputRef ==K Reference:OutputRef"
+
+[[mutation]]
+id = "allow-another-loaded-input-for-a-continuation"
+misunderstanding = "A continued output may name any in-range previous input instead of its declared output ID."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_ledger--statement--continued"
+find = "(Id:Int ==Int Index:Int) andThenBool "
+replace = ""
+
+[[mutation]]
+id = "ignore-observed-argument-order"
+misunderstanding = "A public entry can permute two valid loaded UTXO resource arguments."
+expect = "kill"
+[[mutation.edit]]
+rule = "starstream_ledger--statement--validate_shape"
+find = "(Observed:List ==K Ids:List)"
+replace = "true"
+
+[[mutation]]
+id = "accept-token-without-token-input"
+misunderstanding = "Token lanes inherit the number of available UTXOs."
+expect = "kill"
+[[mutation.edit]]
+rule = "starstream_ledger--statement--valid_lane"
+find = "((Id:Int %Int 4) ==Int 1)"
+replace = "(((Id:Int %Int 4) ==Int 1) orElseBool ((Id:Int %Int 4) ==Int 2))"
+
+[[mutation]]
+id = "allow-unloaded-public-id"
+misunderstanding = "The first unallocated slot can be an entry resource."
+expect = "kill"
+[[mutation.edit]]
+rule = "starstream_ledger--statement--valid_lane"
+find = "<Int Count:Int"
+replace = "<=Int Count:Int"

@@ -1,0 +1,4 @@
+[inputs]
+ENTRY = "caller.star"
+PGM = { "$data-file" = "../artifacts/concrete-result-coordination-result-pgm.json" }
+ACTIONS = [{ CallExport = { name = "mint_then_burn", arguments = [] } }]

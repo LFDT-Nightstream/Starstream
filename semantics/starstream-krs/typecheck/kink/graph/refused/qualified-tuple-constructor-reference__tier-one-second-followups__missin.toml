@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "qualified-tuple-constructor-reference__tier-one-second-followups__missin.json"
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "rejected"
+reason = "unknown-namespace"

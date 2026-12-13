@@ -1,0 +1,3 @@
+[inputs]
+PGM = { "$data-file" = "../artifacts/aggregate-artifact-boundary-invalid-field-receiver-pgm.json" }
+ACTIONS = [{ CallExport = { name = "read_field", arguments = [] } }]

@@ -1,188 +1,153 @@
+# Canonical kink-flow corpus for Starstream concrete syntax (`starstream-syntax:parse`).
+#
+# - `cases/<topic>/*.star`: accepted Starstream programs compared against the native parser AST.
+# - `cases/native-divergence/*.star`: valid Starstream programs where KRS and the native parser
+#   still diverge due to remaining native parser defects (handler/WIT/assignment/while comment
+#   gaps, `_0`/leading-`_` tokens, spaced unit handler) or open syntax decisions (`match x {}`).
+#   (27 comment-placement, aggregate, spaced-unit, and layout-only cases + `()<i64>` were
+#   promoted to required projections after PR #390 fixed them on main.)
+# - `cases/unicode/quoted-line-endings-utf8-*.star`: valid non-ASCII UTF-8 string programs
+#   (compared in the required `ast` projection via k-rust `afd15def63` UTF-8 String support).
+# - `cases/unicode/identifiers-unicode-*.star`: valid non-ASCII UTF-8 `SortId` identifier programs
+#   (compared in the required `ast` projection via k-rust `2318f454` UTF-8 unhooked token codec).
+# - `malformed/<topic>/*.star`: parse-rejection fixtures compared against native parser rejection.
+
 [spec]
 krs = { package = "starstream-syntax", definition = "parse" }
 
-[corpus]
-root = "../../../.."
+[budget]
+time_ms = 120000
+
+[coverage]
+parser_productions = true
 
 [[program]]
-id = "starstream-to-wasm/tests/inputs/if_expression.star"
-file = "starstream-to-wasm/tests/inputs/if_expression.star"
+files = "cases/abis-effects/*.star"
 
 [[program]]
-id = "starstream-to-wasm/tests/inputs/if_elseif_else.star"
-file = "starstream-to-wasm/tests/inputs/if_elseif_else.star"
+files = "cases/bindings/*.star"
 
 [[program]]
-id = "starstream-to-wasm/tests/inputs/add.star"
-file = "starstream-to-wasm/tests/inputs/add.star"
+files = "cases/control/*.star"
 
 [[program]]
-id = "semantics/starstream-krs/kink/cases/unsigned-return.star"
-file = "semantics/starstream-krs/interpret/kink/fixtures/execution/unsigned-return.star"
-
-# Integer annotations and operator syntax
-[[program]]
-id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i8.star"
-file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i8.star"
+files = "cases/core/*.star"
 
 [[program]]
-id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i16.star"
-file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i16.star"
+files = "cases/declarations/*.star"
 
 [[program]]
-id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i32.star"
-file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i32.star"
+files = "cases/expressions/*.star"
 
 [[program]]
-id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star"
-file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i64.star"
+files = "cases/imports/*.star"
 
 [[program]]
-id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u8.star"
-file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u8.star"
+files = "cases/language/*.star"
 
 [[program]]
-id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u16.star"
-file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u16.star"
+files = "cases/lexing/*.star"
 
 [[program]]
-id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u32.star"
-file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u32.star"
+files = "cases/modules/*.star"
 
 [[program]]
-id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u64.star"
-file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u64.star"
+files = "cases/native-divergence/*.star"
 
 [[program]]
-id = "semantics/starstream-krs/kink/parameterized/integer-min-i8.star"
-file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-min-i8.star"
+files = "cases/operators/*.star"
 
 [[program]]
-id = "semantics/starstream-krs/kink/parameterized/integer-min-i16.star"
-file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-min-i16.star"
+files = "cases/resources/*.star"
 
 [[program]]
-id = "semantics/starstream-krs/kink/parameterized/integer-min-i32.star"
-file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-min-i32.star"
+files = "cases/unicode/*.star"
 
 [[program]]
-id = "semantics/starstream-krs/kink/parameterized/integer-min-i64.star"
-file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-min-i64.star"
+files = "cases/upstream/*.star"
 
 [[program]]
-id = "semantics/starstream-krs/kink/parameterized/integer-discarded.star"
-file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-discarded.star"
-
-[[program]]
-id = "semantics/starstream-krs/kink/cases/add-overflow.star"
-file = "semantics/starstream-krs/interpret/kink/fixtures/execution/add-overflow.star"
-
-# Radix tokens, assignment, binding patterns, and control flow
-[[program]]
-id = "semantics/starstream-krs/kink/parameterized/lowercase-radix.star"
-file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/lowercase-radix.star"
-
-[[program]]
-id = "semantics/starstream-krs/kink/parameterized/radix-signed-binding.star"
-file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/radix-signed-binding.star"
-
-[[program]]
-id = "semantics/starstream-krs/kink/parameterized/destructures-irrefutable-tuple.star"
-file = "semantics/starstream-krs/interpret/kink/fixtures/control-flow/destructures-irrefutable-tuple.star"
-
-[[program]]
-id = "semantics/starstream-krs/kink/parameterized/integer-literal-patterns-match-narrow-integers.star"
-file = "semantics/starstream-krs/interpret/kink/fixtures/control-flow/integer-literal-patterns-match-narrow-integers.star"
-
-[[program]]
-id = "semantics/starstream-krs/kink/parameterized/let-else-runs-only-when-pattern-does-not-match.star"
-file = "semantics/starstream-krs/interpret/kink/fixtures/control-flow/let-else-runs-only-when-pattern-does-not-match.star"
-
-[[program]]
-id = "semantics/starstream-krs/kink/parameterized/tail-returns-on-every-path.star"
-file = "semantics/starstream-krs/interpret/kink/fixtures/control-flow/tail-returns-on-every-path.star"
-
-[[program]]
-id = "semantics/starstream-krs/kink/parameterized/unit-pattern-matches.star"
-file = "semantics/starstream-krs/interpret/kink/fixtures/control-flow/unit-pattern-matches.star"
-
-# These programs parse before the checker rejects their literals.
-[[program]]
-id = "semantics/starstream-krs/kink/diagnostics/annotated-script-binding-overflow.star"
-file = "semantics/starstream-krs/typecheck/diagnostics-kink/fixtures/annotated-script-binding-overflow.star"
-
-[[program]]
-id = "semantics/starstream-krs/kink/diagnostics/radix-signed-return-overflow.star"
-file = "semantics/starstream-krs/typecheck/diagnostics-kink/fixtures/radix-signed-return-overflow.star"
-
-[[program]]
-id = "semantics/starstream-krs/kink/diagnostics/unsigned-negation.star"
-file = "semantics/starstream-krs/typecheck/diagnostics-kink/fixtures/unsigned-negation.star"
-
-[[program]]
-id = "semantics/starstream-krs/kink/diagnostics/unsigned-literal-out-of-range.star"
-file = "semantics/starstream-krs/typecheck/diagnostics-kink/fixtures/unsigned-literal-out-of-range.star"
-
-[[program]]
-id = "semantics/starstream-krs/kink/invalid/missing-condition-parens.star"
-file = "semantics/starstream-krs/syntax/kink/fixtures/invalid/missing-condition-parens.star"
+files = "malformed/abis-effects/*.star"
 expect = { rejected = "parse" }
 
 [[program]]
-id = "starstream-to-wasm/tests/inputs/utxo_storage.star"
-file = "starstream-to-wasm/tests/inputs/utxo_storage.star"
-
-[[program]]
-id = "semantics/starstream-krs/kink/parameterized/two-yielding-constructors.star"
-file = "semantics/starstream-krs/interpret/kink/fixtures/resources/two-yielding-constructors.star"
-
-[[program]]
-id = "semantics/starstream-krs/kink/programs/source-utxo-continuation.star"
-file = "semantics/starstream-krs/interpret/kink/fixtures/resources/source-utxo-continuation.star"
-
-[[program]]
-id = "starstream-to-wasm/tests/inputs/yield.star"
-file = "starstream-to-wasm/tests/inputs/yield.star"
-
-[[program]]
-id = "starstream-to-wasm/tests/inputs/utxo_impl_abi.star"
-file = "starstream-to-wasm/tests/inputs/utxo_impl_abi.star"
-
-[[program]]
-id = "semantics/starstream-krs/kink/parameterized/abi-then-plain-yield.star"
-file = "semantics/starstream-krs/interpret/kink/fixtures/resources/abi-then-plain-yield.star"
-
-[[program]]
-id = "module-contract-and-relative-import"
-file = "semantics/starstream-krs/syntax/kink/fixtures/modules/entry.star"
-
-[[program]]
-id = "runtime-cardano-context"
-file = "semantics/starstream-krs/interpret/kink/fixtures/execution/runtime-cardano-context.star"
-
-[[program]]
-id = "upstream-blockheight"
-file = "starstream-to-wasm/tests/inputs/blockheight.star"
-
-[[program]]
-id = "sdk/compile-failure"
-text = "script fn"
+files = "malformed/bindings/*.star"
 expect = { rejected = "parse" }
+
+[[program]]
+files = "malformed/control/*.star"
+expect = { rejected = "parse" }
+
+[[program]]
+files = "malformed/core/*.star"
+expect = { rejected = "parse" }
+
+[[program]]
+files = "malformed/declarations/*.star"
+expect = { rejected = "parse" }
+
+[[program]]
+files = "malformed/expressions/*.star"
+expect = { rejected = "parse" }
+
+[[program]]
+files = "malformed/imports/*.star"
+expect = { rejected = "parse" }
+
+[[program]]
+files = "malformed/invalid/*.star"
+expect = { rejected = "parse" }
+
+[[program]]
+files = "malformed/language/*.star"
+expect = { rejected = "parse" }
+
+[[program]]
+files = "malformed/lexing/*.star"
+expect = { rejected = "parse" }
+
+[[program]]
+files = "malformed/operators/*.star"
+expect = { rejected = "parse" }
+
+[[program]]
+files = "malformed/resources/*.star"
+expect = { rejected = "parse" }
+
+[[program]]
+files = "malformed/upstream/*.star"
+expect = { rejected = "parse" }
+
+[[patterns]]
+files = "PATTERNS.toml"
 
 [[projection]]
 name = "ast"
 kind = "end"
 compare = ["ast"]
-domain = { exclude = ["semantics/starstream-krs/kink/invalid/missing-condition-parens.star", "sdk/compile-failure"] }
+domain = { exclude = ["malformed/*/*.star", "cases/native-divergence/*.star"] }
 
 [[projection]]
 name = "parse-rejection"
 kind = "accepts"
-domain = { include = ["semantics/starstream-krs/kink/invalid/missing-condition-parens.star", "sdk/compile-failure"] }
+domain = { include = ["malformed/*/*.star"] }
+
+[[projection]]
+name = "native-divergence"
+kind = "end"
+run = false
+compare = ["ast"]
+domain = { include = ["cases/native-divergence/*.star"] }
 
 [[implementation]]
 name = "native-starstream-parser"
 command = ["../../target/debug/starstream-native-oracle", "--parse"]
+serve = ["../../target/debug/starstream-native-oracle", "--serve", "native-starstream-parser", "--parse"]
 given = "inputs"
+memory_mb = 128
 omits = ["k"]
-views = [{ projection = "ast", required = true }, { projection = "parse-rejection", required = true }]
+views = [
+  { projection = "ast", required = true },
+  { projection = "parse-rejection", required = true },
+  { projection = "native-divergence", required = false },
+]

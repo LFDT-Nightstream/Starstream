@@ -1,0 +1,15 @@
+[provenance]
+found_by = "cases/add-checked.toml"
+reason = "Keep the checked graph intact and request an entry it does not declare."
+
+[inputs]
+PGM = { "$data-file" = "../cases/add.checked.json" }
+ENTRY = "missing.star"
+CHECK_OVERFLOWS = true
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["k"]
+[expect.cells]
+k = { "$seq" = [] }

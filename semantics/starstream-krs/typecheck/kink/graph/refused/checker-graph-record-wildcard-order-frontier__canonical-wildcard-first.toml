@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "checker-graph-record-wildcard-order-frontier__canonical-wildcard-first.json"
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "rejected"
+reason = "unreachable-pattern"

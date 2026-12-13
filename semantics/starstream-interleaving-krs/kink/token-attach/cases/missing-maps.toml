@@ -1,0 +1,14 @@
+[[case]]
+name = "valid-entry"
+inputs.PGM.EnterAttach = { destination = 42, interface = 3, checkpoint.Checkpoint = { transaction = "Running", invocation = "CallEnterPending", current.Token.id = 0, call_depth = 2, instances = [{ Coord.id = 1 }, { Token.id = 0 }], effect_depth = 0, resolver = [], interfaces = { "0" = 3 }, owners = { "0" = 0 } } }
+provenance = { found_by = "Synthetic callback entry control", reason = "Both maps bind the current token and the local destination is free." }
+
+[[case]]
+name = "missing-interface"
+inputs.PGM.EnterAttach = { destination = 42, interface = 3, checkpoint.Checkpoint = { transaction = "Running", invocation = "CallEnterPending", current.Token.id = 0, call_depth = 2, instances = [{ Coord.id = 1 }, { Token.id = 0 }], effect_depth = 0, resolver = [], interfaces = {}, owners = { "0" = 0 } } }
+provenance = { found_by = "Synthetic callback entry guard", reason = "Only the interface map entry is removed." }
+
+[[case]]
+name = "missing-owner"
+inputs.PGM.EnterAttach = { destination = 42, interface = 3, checkpoint.Checkpoint = { transaction = "Running", invocation = "CallEnterPending", current.Token.id = 0, call_depth = 2, instances = [{ Coord.id = 1 }, { Token.id = 0 }], effect_depth = 0, resolver = [], interfaces = { "0" = 3 }, owners = {} } }
+provenance = { found_by = "Synthetic callback entry guard", reason = "Only the owner map entry is removed." }

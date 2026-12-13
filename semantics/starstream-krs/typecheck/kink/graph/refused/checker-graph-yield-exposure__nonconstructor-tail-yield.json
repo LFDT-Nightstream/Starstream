@@ -1,0 +1,1 @@
+{"Modules":{"entries":[{"$string":"nonconstructor-tail-yield.star"}],"modules":[{"Module":{"id":"nonconstructor-tail-yield.star","source":{"UnitFunctionWithoutParameters":{"body":{"YieldNoAbis":[]},"name":{"$token":{"sort":"Id","text":"ordinary"}}}},"imports":{"$map":[]}}}]}}

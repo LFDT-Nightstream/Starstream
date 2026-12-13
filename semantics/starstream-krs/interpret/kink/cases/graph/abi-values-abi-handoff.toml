@@ -1,0 +1,8 @@
+[provenance]
+found_by = "abi-handoff.star#run"
+reason = "Compare internal ABI values through narrowing, a helper result, a local, a helper parameter, and a method call."
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/abi-values-abi-handoff-pgm.json" }
+ENTRY = "abi-handoff.star"
+ACTIONS = [{ CallExport = { name = "run", arguments = [] } }]

@@ -30,14 +30,6 @@ function cardanoInterface(path: string, requireImport: boolean): WitFunction[] {
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
-export function verifyComponentInterface(path: string) {
-  const expected = cardanoInterface(nativeWit, false);
-  const actual = cardanoInterface(path, true);
-  if (!isDeepStrictEqual(actual, expected)) {
-    throw new Error(`Emitted ${contract} interface ${JSON.stringify(actual)} differs from ${JSON.stringify(expected)}`);
-  }
-}
-
 export async function auditBindings() {
   const expected = cardanoInterface(nativeWit, false).map(({ name, kind, params, result }) => {
     if (kind !== "freestanding" || params.length !== 0 || result !== "s64") {

@@ -1,0 +1,12 @@
+[provenance]
+found_by = "Cardano context.star host-failure reentry boundary"
+reason = "When context traps on a failed slot reply, the queued follow-up invocation and reply remain unconsumed with empty effect scopes."
+
+[inputs]
+PGM = { "$data-file" = "../cases/context.typed.json" }
+ACTIONS = [{ CallExport = { name = "context", arguments = [] } }, { CallExport = { name = "height_value", arguments = [] } }]
+HOST_REPLIES = [
+  { Result = { id = 0, value = 17 } },
+  { Failed = { id = 1, reason = "no fixture response for current-slot" } },
+  { Result = { id = 2, value = 29 } },
+]

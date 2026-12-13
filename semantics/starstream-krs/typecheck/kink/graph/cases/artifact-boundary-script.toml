@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "artifact-boundary-script.json"
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome", "reason"]
+
+[expect.cells]
+outcome = "completed"
+reason = ""

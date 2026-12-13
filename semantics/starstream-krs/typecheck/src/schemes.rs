@@ -1,16 +1,28 @@
 //! Pure lexical type-scheme operations over the checker's inference types.
 
-use k::builtin::{Int, List, Map, Set, list, map, set};
+use k::builtin::{Int, List, Map, Set, list, map, set, string};
+#[cfg(typecheck_mode = "schemes")]
 use starstream_typed_ast::value_type::ValueType;
 
-use crate::types::{CheckProgress, Expected, Progress, RefMembers, Resolved, Solution, Solved, Substitution, TypeRef, TypeRefs, Types};
+#[cfg(typecheck_mode = "schemes")]
+use crate::types::Resolved;
+use crate::types::{
+    CheckProgress, Expected, Progress, RefMembers, Solution, Solved, Substitution, TypeRef,
+    TypeRefs, Types,
+};
 
-k::sorts! { TypeScheme; TypeRewrite; LexicalCheckState; SchemeUseKind; PendingSchemeUse; CheckedSchemeUse; }
+k::sorts! { TypeScheme; TypeRewrite; LexicalCheckState; LexicalSchemeScope; SchemeUseKind; PendingSchemeUse; }
+
+#[cfg(typecheck_mode = "schemes")]
+k::sorts! { CheckedSchemeUse; CheckedSchemeDeclaration; }
 
 #[k::constructors(sort = TypeScheme, result = k::KResult, internal)]
 pub enum Scheme {
     #[k::syntax("#lexicalTypeScheme({template}, {quantified})")]
-    Lexical { template: TypeRef, quantified: Map<Int, Int> },
+    Lexical {
+        template: TypeRef,
+        quantified: Map<Int, Int>,
+    },
 }
 
 #[k::constructors(sort = TypeRewrite, result = k::KResult)]
@@ -18,7 +30,10 @@ enum Rewrite {
     #[k::syntax("#zonkLexicalType({bindings})")]
     Zonk { bindings: Map<Int, TypeRef> },
     #[k::syntax("#instantiateLexicalType({quantified}, {site})")]
-    Instantiate { quantified: Map<Int, Int>, site: Int },
+    Instantiate {
+        quantified: Map<Int, Int>,
+        site: Int,
+    },
 }
 
 #[k::function(partial, internal)]
@@ -65,7 +80,10 @@ k::equations! {
 }
 
 #[k::function(partial, internal)]
-pub fn FreeTypeRepresentatives(ty: k::Term<TypeRef>, types: k::Term<Substitution>) -> k::Term<Set<Int>> {
+pub fn FreeTypeRepresentatives(
+    ty: k::Term<TypeRef>,
+    types: k::Term<Substitution>,
+) -> k::Term<Set<Int>> {
     set::from_list(TemplateVariables(ZonkType(ty, types)))
 }
 
@@ -95,22 +113,33 @@ k::equations! {
 // Remove template-bound variables before walking the current substitution.
 // A free leaf that later becomes an alias still belongs to the environment.
 #[k::function(partial, internal)]
-pub fn FreeSchemeRepresentatives(scheme: k::Term<TypeScheme>, types: k::Term<Substitution>) -> k::Term<Set<Int>>;
+pub fn FreeSchemeRepresentatives(
+    scheme: k::Term<TypeScheme>,
+    types: k::Term<Substitution>,
+) -> k::Term<Set<Int>>;
 
 k::equations! {
     for FreeSchemeRepresentatives;
     free_scheme_representatives: (Scheme::Lexical(template, quantified), types) =>
-        CurrentRepresentatives(set::to_list(set::difference(set::from_list(TemplateVariables(template)), map::keys(quantified))), types);
+        CurrentRepresentatives(TemplateVariables(template), quantified, types);
 }
 
 #[k::function(partial)]
-fn CurrentRepresentatives(ids: k::Term<List<Int>>, types: k::Term<Substitution>) -> k::Term<Set<Int>>;
+fn CurrentRepresentatives(
+    ids: k::Term<List<Int>>,
+    quantified: k::Term<Map<Int, Int>>,
+    types: k::Term<Substitution>,
+) -> k::Term<Set<Int>>;
 
 k::equations! {
     for CurrentRepresentatives;
-    refresh_next_representative: ([id, rest @ ..], types) =>
-        set::union(FreeTypeRepresentatives(Expected::Inferred(id), types), CurrentRepresentatives(rest, types));
-    no_representatives_to_refresh: ([], _) => set::empty();
+    #[k::requires(map::in_keys(id, quantified))]
+    skip_quantified_representative: ([id, rest @ ..], quantified, types) =>
+        CurrentRepresentatives(rest, quantified, types);
+    #[k::requires(!map::in_keys(id, quantified))]
+    refresh_next_representative: ([id, rest @ ..], quantified, types) =>
+        set::union(FreeTypeRepresentatives(Expected::Inferred(id), types), CurrentRepresentatives(rest, quantified, types));
+    no_representatives_to_refresh: ([], _, _) => set::empty();
 }
 
 // `environment` consists of the current free representatives of all active
@@ -118,7 +147,9 @@ k::equations! {
 // representatives during unification.
 #[k::function(partial, internal)]
 pub fn GeneralizeType(
-    ty: k::Term<TypeRef>, environment: k::Term<Set<Int>>, types: k::Term<Substitution>,
+    ty: k::Term<TypeRef>,
+    environment: k::Term<Set<Int>>,
+    types: k::Term<Substitution>,
 ) -> k::Term<TypeScheme>;
 
 k::equations! {
@@ -129,12 +160,17 @@ k::equations! {
 
 #[k::function(partial)]
 fn Quantify(template: k::Term<TypeRef>, excluded: k::Term<Set<Int>>) -> k::Term<TypeScheme> {
-    Scheme::Lexical(template, QuantifierOrdinals(TemplateVariables(template), excluded, map::empty()))
+    Scheme::Lexical(
+        template,
+        QuantifierOrdinals(TemplateVariables(template), excluded, map::empty()),
+    )
 }
 
 #[k::function(partial)]
 fn QuantifierOrdinals(
-    ids: k::Term<List<Int>>, excluded: k::Term<Set<Int>>, quantified: k::Term<Map<Int, Int>>,
+    ids: k::Term<List<Int>>,
+    excluded: k::Term<Set<Int>>,
+    quantified: k::Term<Map<Int, Int>>,
 ) -> k::Term<Map<Int, Int>>;
 
 k::equations! {
@@ -142,7 +178,7 @@ k::equations! {
     #[k::requires(set::contains(id, excluded) || map::in_keys(id, quantified))]
     skip_unquantified_or_known_representative: ([id, rest @ ..], excluded, quantified) =>
         QuantifierOrdinals(rest, excluded, quantified);
-    #[k::requires(!set::contains(id, excluded) && !map::in_keys(id, quantified))]
+    #[k::equation(owise)]
     add_first_occurrence_ordinal: ([id, rest @ ..], excluded, quantified) =>
         QuantifierOrdinals(rest, excluded, map::update(quantified, id, map::size(quantified)));
     complete_quantifier_ordinals: ([], _, quantified) => quantified;
@@ -174,6 +210,12 @@ pub fn ActiveLexicalSchemes(solution: k::Term<Solution>) -> k::Term<Map<Int, Typ
 #[k::function(total)]
 fn ProgressSchemes(progress: k::Term<CheckProgress>) -> k::Term<Map<Int, TypeScheme>>;
 
+#[k::function(total, internal)]
+pub fn SaveLexicalSchemes(solution: k::Term<Solution>) -> k::Term<LexicalSchemeScope>;
+
+#[k::function(total)]
+fn ProgressSchemeScope(progress: k::Term<CheckProgress>) -> k::Term<LexicalSchemeScope>;
+
 k::equations! {
     for ActiveLexicalSchemes;
     schemes_after_success: (Solved::Yes(_, progress)) => ProgressSchemes(progress);
@@ -182,32 +224,53 @@ k::equations! {
 
 k::equations! {
     for ProgressSchemes;
-    active_body_schemes: (Progress::Body(_, _, _, SchemeProgress::Active(schemes, _))) => schemes;
+    active_body_schemes: (Progress::Body(_, _, _, SchemeProgress::Active(schemes, _, _))) => schemes;
+}
+
+k::equations! {
+    for SaveLexicalSchemes;
+    save_schemes_after_success: (Solved::Yes(_, progress)) => ProgressSchemeScope(progress);
+    save_schemes_after_error: (Solved::Error(_, progress)) => ProgressSchemeScope(progress);
+}
+
+k::equations! {
+    for ProgressSchemeScope;
+    active_body_scheme_scope: (Progress::Body(_, _, _, SchemeProgress::Active(schemes, order, _))) =>
+        SchemeScope::Snapshot(schemes, order);
 }
 
 // Both hidden outer bindings and visible bindings contribute free variables.
 // The environment is indexed by declaration slot, independent of source names.
 #[k::function(partial)]
-fn FreeLexicalSchemes(schemes: k::Term<List<TypeScheme>>, types: k::Term<Substitution>) -> k::Term<Set<Int>>;
+fn FreeLexicalSchemes(
+    order: k::Term<List<Int>>,
+    schemes: k::Term<Map<Int, TypeScheme>>,
+    types: k::Term<Substitution>,
+) -> k::Term<Set<Int>>;
 
 k::equations! {
     for FreeLexicalSchemes;
-    next_scheme_environment_free: ([scheme, rest @ ..], types) =>
-        set::union(FreeSchemeRepresentatives(scheme, types), FreeLexicalSchemes(rest, types));
-    no_scheme_environment_free: ([], _) => set::empty();
+    next_scheme_environment_free: ([slot, rest @ ..], schemes, types) =>
+        set::union(FreeSchemeRepresentatives(map::get(schemes, slot), types), FreeLexicalSchemes(rest, schemes, types));
+    no_scheme_environment_free: ([], _, _) => set::empty();
 }
 
 // Push only after collecting the initializer or preceding pattern constraints.
 // Lexical slots are unique within a body.
 #[k::function(partial, internal)]
-pub fn PushLexicalScheme(slot: k::Term<Int>, ty: k::Term<TypeRef>, solution: k::Term<Solution>) -> k::Term<Solution>;
+pub fn PushLexicalScheme(
+    slot: k::Term<Int>,
+    ty: k::Term<TypeRef>,
+    solution: k::Term<Solution>,
+) -> k::Term<Solution>;
 
 k::equations! {
     for PushLexicalScheme;
     generalize_lexical_declaration: (slot, ty, Solved::Yes(types, Progress::Body(used, warnings, captures,
-            SchemeProgress::Active(schemes, uses)))) =>
+            SchemeProgress::Active(schemes, order, uses)))) =>
         Solved::Yes(types, Progress::Body(used, warnings, captures, SchemeProgress::Active(
-            map::update(schemes, slot, GeneralizeType(ty, FreeLexicalSchemes(map::values(schemes), types), types)), uses)));
+            map::update(schemes, slot, GeneralizeType(ty, FreeLexicalSchemes(order, schemes, types), types)),
+            list::concat(list::item(slot), order), uses)));
     do_not_push_after_problem: (_, _, failure @ Solved::Error(_, _)) => failure;
 }
 
@@ -215,13 +278,15 @@ k::equations! {
 // unique syntax site. The place remains the original declaration slot.
 #[k::function(partial, internal)]
 pub fn InstantiateLexicalSlot(
-    slot: k::Term<Int>, site: k::Term<Int>, solution: k::Term<Solution>,
+    slot: k::Term<Int>,
+    site: k::Term<Int>,
+    solution: k::Term<Solution>,
 ) -> k::Term<TypeRef>;
 
 k::equations! {
     for InstantiateLexicalSlot;
     #[k::requires(map::in_keys(slot, schemes))]
-    instantiate_active_declaration: (slot, site, Solved::Yes(_, Progress::Body(_, _, _, SchemeProgress::Active(schemes, _)))) =>
+    instantiate_active_declaration: (slot, site, Solved::Yes(_, Progress::Body(_, _, _, SchemeProgress::Active(schemes, _, _)))) =>
         InstantiateType(map::get(schemes, slot), site);
 }
 
@@ -229,21 +294,37 @@ k::equations! {
 // all checking effects collected by the scoped continuation.
 #[k::function(total, internal)]
 pub fn RestoreLexicalSchemes(
-    entry: k::Term<Map<Int, TypeScheme>>, solution: k::Term<Solution>,
+    entry: k::Term<LexicalSchemeScope>,
+    solution: k::Term<Solution>,
 ) -> k::Term<Solution>;
 
 k::equations! {
     for RestoreLexicalSchemes;
-    restore_successful_scope: (entry, Solved::Yes(types, Progress::Body(used, warnings, captures, SchemeProgress::Active(_, uses)))) =>
-        Solved::Yes(types, Progress::Body(used, warnings, captures, SchemeProgress::Active(entry, uses)));
-    restore_rejected_scope: (entry, Solved::Error(reason, Progress::Body(used, warnings, captures, SchemeProgress::Active(_, uses)))) =>
-        Solved::Error(reason, Progress::Body(used, warnings, captures, SchemeProgress::Active(entry, uses)));
+    restore_successful_scope: (SchemeScope::Snapshot(schemes, order),
+            Solved::Yes(types, Progress::Body(used, warnings, captures, SchemeProgress::Active(_, _, uses)))) =>
+        Solved::Yes(types, Progress::Body(used, warnings, captures, SchemeProgress::Active(schemes, order, uses)));
+    restore_rejected_scope: (SchemeScope::Snapshot(schemes, order),
+            Solved::Error(reason, Progress::Body(used, warnings, captures, SchemeProgress::Active(_, _, uses)))) =>
+        Solved::Error(reason, Progress::Body(used, warnings, captures, SchemeProgress::Active(schemes, order, uses)));
+}
+
+#[k::constructors(sort = LexicalSchemeScope, result = k::KResult, internal)]
+pub enum SchemeScope {
+    #[k::syntax("#schemeScope({schemes}, {order})")]
+    Snapshot {
+        schemes: Map<Int, TypeScheme>,
+        order: List<Int>,
+    },
 }
 
 #[k::constructors(sort = LexicalCheckState, result = k::KResult, internal)]
 pub enum SchemeProgress {
-    #[k::syntax("#schemeProgress({schemes}, {uses})")]
-    Active { schemes: Map<Int, TypeScheme>, uses: List<PendingSchemeUse> },
+    #[k::syntax("#schemeProgress({schemes}, {order}, {uses})")]
+    Active {
+        schemes: Map<Int, TypeScheme>,
+        order: List<Int>,
+        uses: List<PendingSchemeUse>,
+    },
 }
 
 #[k::constructors(sort = SchemeUseKind, result = k::KResult, internal)]
@@ -254,29 +335,86 @@ pub enum SchemeUse {
     Write(),
 }
 
+#[cfg(typecheck_mode = "schemes")]
 #[k::constructors(sort = PendingSchemeUse, result = k::KResult, internal)]
 pub enum PendingUse {
+    #[k::syntax("#pendingSchemeDeclaration({slot}, {name}, {ty})")]
+    Declaration {
+        slot: Int,
+        name: string::String,
+        ty: TypeRef,
+    },
     #[k::syntax("#pendingSchemeUse({slot}, {site}, {kind}, {ty})")]
-    Use { slot: Int, site: Int, kind: SchemeUseKind, ty: TypeRef },
+    Use {
+        slot: Int,
+        site: Int,
+        kind: SchemeUseKind,
+        ty: TypeRef,
+    },
 }
 
+#[cfg(typecheck_mode = "schemes")]
+#[k::constructors(sort = CheckedSchemeDeclaration, result = k::KResult, internal)]
+pub enum ObservedDeclaration {
+    #[k::syntax("#checkedSchemeDeclaration({slot}, {name}, {ty})")]
+    Declaration {
+        slot: Int,
+        name: string::String,
+        ty: ValueType,
+    },
+}
+
+#[k::function(total, internal)]
+pub fn NoteSchemeDeclaration(
+    slot: k::Term<Int>,
+    name: k::Term<string::String>,
+    ty: k::Term<TypeRef>,
+    solution: k::Term<Solution>,
+) -> k::Term<Solution>;
+
+#[cfg(typecheck_mode = "schemes")]
+k::equations! {
+    for NoteSchemeDeclaration;
+    record_scheme_declaration: (slot, name, ty, Solved::Yes(types, Progress::Body(used, warnings, captures,
+            SchemeProgress::Active(schemes, order, observations)))) =>
+        Solved::Yes(types, Progress::Body(used, warnings, captures, SchemeProgress::Active(schemes, order,
+            list::concat(observations, list::item(PendingUse::Declaration(slot, name, ty))))));
+    no_scheme_declaration_after_error: (_, _, _, error @ Solved::Error(_, _)) => error;
+}
+
+#[cfg(not(typecheck_mode = "schemes"))]
+k::equations! {
+    for NoteSchemeDeclaration;
+    omit_scheme_declaration_outside_observer: (_, _, _, solution) => solution;
+}
+
+#[cfg(typecheck_mode = "schemes")]
 #[k::constructors(sort = CheckedSchemeUse, result = k::KResult, internal)]
 pub enum ObservedUse {
     #[k::syntax("#checkedSchemeUse({slot}, {site}, {kind}, {ty})")]
-    Use { slot: Int, site: Int, kind: SchemeUseKind, ty: ValueType },
+    Use {
+        slot: Int,
+        site: Int,
+        kind: SchemeUseKind,
+        ty: ValueType,
+    },
 }
 
 #[k::function(total, internal)]
 pub fn NoteSchemeUse(
-    slot: k::Term<Int>, site: k::Term<Int>, kind: k::Term<SchemeUseKind>, ty: k::Term<TypeRef>, solution: k::Term<Solution>,
+    slot: k::Term<Int>,
+    site: k::Term<Int>,
+    kind: k::Term<SchemeUseKind>,
+    ty: k::Term<TypeRef>,
+    solution: k::Term<Solution>,
 ) -> k::Term<Solution>;
 
 #[cfg(typecheck_mode = "schemes")]
 k::equations! {
     for NoteSchemeUse;
     append_checked_lexical_use: (slot, site, kind, ty, Solved::Yes(types, Progress::Body(used, warnings, captures,
-            SchemeProgress::Active(schemes, uses)))) =>
-        Solved::Yes(types, Progress::Body(used, warnings, captures, SchemeProgress::Active(schemes,
+            SchemeProgress::Active(schemes, order, uses)))) =>
+        Solved::Yes(types, Progress::Body(used, warnings, captures, SchemeProgress::Active(schemes, order,
             list::concat(uses, list::item(PendingUse::Use(slot, site, kind, ty))))));
     no_use_after_failure: (_, _, _, _, failure @ Solved::Error(_, _)) => failure;
 }
@@ -287,23 +425,63 @@ k::equations! {
     omit_use_receipt_outside_observer: (_, _, _, _, solution) => solution;
 }
 
+#[cfg(typecheck_mode = "schemes")]
 #[k::function(partial, internal)]
 pub fn CheckedSchemeUses(solution: k::Term<Solution>) -> k::Term<List<CheckedSchemeUse>>;
 
+#[cfg(typecheck_mode = "schemes")]
 #[k::function(partial)]
-fn ResolveSchemeUses(uses: k::Term<List<PendingSchemeUse>>, types: k::Term<Substitution>) -> k::Term<List<CheckedSchemeUse>>;
+fn ResolveSchemeUses(
+    uses: k::Term<List<PendingSchemeUse>>,
+    types: k::Term<Substitution>,
+) -> k::Term<List<CheckedSchemeUse>>;
 
+#[cfg(typecheck_mode = "schemes")]
+#[k::function(partial, internal)]
+pub fn CheckedSchemeDeclarations(
+    solution: k::Term<Solution>,
+) -> k::Term<List<CheckedSchemeDeclaration>>;
+
+#[cfg(typecheck_mode = "schemes")]
+#[k::function(partial)]
+fn ResolveSchemeDeclarations(
+    observations: k::Term<List<PendingSchemeUse>>,
+    types: k::Term<Substitution>,
+) -> k::Term<List<CheckedSchemeDeclaration>>;
+
+#[cfg(typecheck_mode = "schemes")]
+k::equations! {
+    for CheckedSchemeDeclarations;
+    resolve_successful_scheme_declarations: (Solved::Yes(types, Progress::Body(_, _, _, SchemeProgress::Active(_, _, observations)))) =>
+        ResolveSchemeDeclarations(observations, types);
+    no_resolved_declarations_on_failure: (Solved::Error(_, _)) => [];
+}
+
+#[cfg(typecheck_mode = "schemes")]
+k::equations! {
+    for ResolveSchemeDeclarations;
+    resolve_next_scheme_declaration: ([PendingUse::Declaration(slot, name, ty), rest @ ..], types) =>
+        list::concat(list::item(ObservedDeclaration::Declaration(slot, name, Resolved(ty, types))),
+            ResolveSchemeDeclarations(rest, types));
+    skip_scheme_use_at_declaration_projection: ([PendingUse::Use(_, _, _, _), rest @ ..], types) =>
+        ResolveSchemeDeclarations(rest, types);
+    no_scheme_declarations_to_resolve: ([], _) => [];
+}
+
+#[cfg(typecheck_mode = "schemes")]
 k::equations! {
     for CheckedSchemeUses;
-    resolve_successful_scheme_uses: (Solved::Yes(types, Progress::Body(_, _, _, SchemeProgress::Active(_, uses)))) =>
+    resolve_successful_scheme_uses: (Solved::Yes(types, Progress::Body(_, _, _, SchemeProgress::Active(_, _, uses)))) =>
         ResolveSchemeUses(uses, types);
     no_resolved_uses_on_failure: (Solved::Error(_, _)) => [];
 }
 
+#[cfg(typecheck_mode = "schemes")]
 k::equations! {
     for ResolveSchemeUses;
     resolve_next_scheme_use: ([PendingUse::Use(slot, site, kind, ty), rest @ ..], types) =>
         list::concat(list::item(ObservedUse::Use(slot, site, kind, Resolved(ty, types))),
             ResolveSchemeUses(rest, types));
+    skip_scheme_declaration_at_use_projection: ([PendingUse::Declaration(_, _, _), rest @ ..], types) => ResolveSchemeUses(rest, types);
     no_scheme_uses_to_resolve: ([], _) => [];
 }

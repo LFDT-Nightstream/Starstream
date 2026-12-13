@@ -1,0 +1,3 @@
+
+#!starstream
+contract;

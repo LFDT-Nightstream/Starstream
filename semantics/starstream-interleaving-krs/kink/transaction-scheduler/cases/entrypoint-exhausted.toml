@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "entrypoint-exhausted.program.json" }
+
+[provenance]
+found_by = "utxo-boundary-original"
+reason = "starstream-interleaving-spec/lib::interleaver::tests::rejects_an_entrypoint_that_never_returns"

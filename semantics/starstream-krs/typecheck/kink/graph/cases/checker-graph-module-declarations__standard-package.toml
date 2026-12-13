@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "checker-graph-module-declarations__standard-package.json"
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "completed"
+reason = ""

@@ -1,0 +1,1 @@
+fn pair(input: (i64, bool)) -> (bool, i64) { input }

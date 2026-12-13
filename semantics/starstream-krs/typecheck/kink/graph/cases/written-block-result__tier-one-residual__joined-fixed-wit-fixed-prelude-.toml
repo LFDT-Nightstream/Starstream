@@ -1,0 +1,5 @@
+[inputs.PGM]
+"$data-file" = "written-block-result__tier-one-residual__joined-fixed-wit-fixed-prelude-.json"
+
+[inputs.WIT_BINDINGS]
+"$data-file" = "written-block-result__tier-one-residual__joined-fixed-wit-fixed-prelude-.wit_bindings.json"

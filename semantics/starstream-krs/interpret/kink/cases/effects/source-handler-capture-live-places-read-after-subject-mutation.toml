@@ -1,0 +1,6 @@
+provenance = { found_by = "Original source capture diagnostic fixture" }
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/source-handler-capture-live-places-read-after-subject-mutation-p.json" }
+ENTRY = "read-after-subject-mutation.star"
+ACTIONS = [{ RunTest = { module = "read-after-subject-mutation.star", index = 0 } }]

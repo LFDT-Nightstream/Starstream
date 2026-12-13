@@ -1,0 +1,20 @@
+{
+  "Coordinator": {
+    "checkpoint": {
+      "End": {
+        "phase": "Running",
+        "call_stack_empty": true,
+        "abi_remaining": 0,
+        "output_cursor": 0,
+        "next_utxo": 0,
+        "next_token": 0,
+        "coordinator_cursor": 1,
+        "next_coordinator": 2,
+        "outputs_seen": 0,
+        "output_count": 0,
+        "loaded_methods": [],
+        "input_methods": []
+      }
+    }
+  }
+}

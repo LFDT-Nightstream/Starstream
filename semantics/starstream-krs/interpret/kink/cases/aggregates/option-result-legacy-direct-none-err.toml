@@ -1,0 +1,10 @@
+[provenance]
+found_by = "starstream-to-wasm/tests/inputs/option_result.star#none-err"
+reason = "Call the original coordinator with its legacy record containing None and its separate Err(false)."
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/option-result-none-ok-pgm.json" }
+ENTRY = "option_result.star"
+
+[[inputs.ACTIONS]]
+CallExport = { name = "run", arguments = [{ Record = { fields = [{ Variant = { index = 0, fields = [] } }] } }, { Variant = { index = 1, fields = [false] } }] }

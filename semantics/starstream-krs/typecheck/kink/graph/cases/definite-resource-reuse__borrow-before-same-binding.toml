@@ -1,0 +1,2 @@
+[inputs.PGM]
+"$data-file" = "definite-resource-reuse__borrow-before-same-binding.json"

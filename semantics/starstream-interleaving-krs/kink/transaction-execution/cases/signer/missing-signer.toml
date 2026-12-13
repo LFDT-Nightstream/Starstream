@@ -1,0 +1,8 @@
+[inputs]
+PGM = { "$data-file" = "missing-signer.step.json" }
+CHECKPOINT = { "$data-file" = "missing-signer.checkpoint.json" }
+SIGNERS = { "$data-file" = "missing-signer.signers.json" }
+
+[provenance]
+found_by = "Frozen Quint signer assertions"
+reason = "signer_and_token_statement_matches_quint, missing-signer, step 5"

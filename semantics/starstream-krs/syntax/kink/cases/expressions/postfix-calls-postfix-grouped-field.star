@@ -1,0 +1,1 @@
+fn control() { (obj.method)(x) }

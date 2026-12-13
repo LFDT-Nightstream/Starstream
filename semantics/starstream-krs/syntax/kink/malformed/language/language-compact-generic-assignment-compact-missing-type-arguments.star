@@ -1,0 +1,1 @@
+fn inspect() { let value: A<,>=x; }

@@ -1,0 +1,4 @@
+[inputs]
+ENTRY = "local-nominal-effect.star"
+PGM = { "$data-file" = "../artifacts/effect-signatures-structural-result-coverage-local-nominal-effec.json" }
+ACTIONS = [{ RunTest = { module = "local-nominal-effect.star", index = 0 } }]

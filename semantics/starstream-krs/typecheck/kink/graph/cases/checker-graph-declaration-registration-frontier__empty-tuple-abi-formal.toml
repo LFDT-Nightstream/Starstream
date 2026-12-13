@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "checker-graph-declaration-registration-frontier__empty-tuple-abi-formal.json"
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "completed"
+reason = ""

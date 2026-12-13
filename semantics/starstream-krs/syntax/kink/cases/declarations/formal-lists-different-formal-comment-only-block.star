@@ -1,0 +1,1 @@
+fn documented(/* no arguments */) {}

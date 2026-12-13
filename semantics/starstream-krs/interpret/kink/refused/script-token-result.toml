@@ -1,0 +1,4 @@
+[inputs]
+ENTRY = "same-token.star"
+PGM = { "$data-file" = "../cases/artifacts/concrete-result-same-token-pgm.json" }
+ACTIONS = [{ CallScript = { name = "choose", arguments = [] } }]

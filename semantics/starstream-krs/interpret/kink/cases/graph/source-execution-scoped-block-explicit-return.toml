@@ -1,0 +1,8 @@
+[provenance]
+found_by = "Scoped source block in explicit_return"
+reason = "Compare interpret/kink/fixtures/execution/scoped-block-values.star with the native compiler and Wasmtime"
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/source-execution-scoped-block-branch-no-pgm.json" }
+ACTIONS = [{ CallScript = { name = "explicit_return", arguments = [] } }]
+HOST_REPLIES = []

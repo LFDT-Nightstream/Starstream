@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "constructor-pending-before-missing-trace.program.json" }
+
+[provenance]
+found_by = "Frozen native scheduler constructor boundary"
+reason = "constructor-pending-before-missing-trace, exact minimal-method events reused in a confined derived trace"

@@ -1,0 +1,11 @@
+[inputs]
+ENTRY = "handler-clause.star"
+PGM = { "$data-file" = "../cases/artifacts/handler-clause-graph.json" }
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["outcome", "reason"]
+[expect.cells]
+outcome = "refused"
+reason = "unsupported-yield-in-handler-clause"

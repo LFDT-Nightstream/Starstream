@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "omitted-input.json" }
+
+[provenance]
+found_by = "Exact Quint loading checkpoint from the sibling storage-loading comparison"
+reason = "Direct typed KRS request for the captured omitted-input control."

@@ -1,0 +1,243 @@
+{
+  "Modules": {
+    "entries": [
+      "aggregate-capture.star"
+    ],
+    "modules": [
+      {
+        "Module": {
+          "id": "aggregate-capture.star",
+          "imports": {},
+          "program": {
+            "Definitions": {
+              "definitions": [
+                {
+                  "Effect": {
+                    "effect": {
+                      "Abi": {
+                        "abi": "effects",
+                        "declaration": {
+                          "AbiEffect": {
+                            "abi": "Effects",
+                            "module": "aggregate-capture.star",
+                            "name": "Get"
+                          }
+                        },
+                        "name": "get"
+                      }
+                    },
+                    "parameters": [],
+                    "result": "I64"
+                  }
+                },
+                {
+                  "Abi": {
+                    "methods": [],
+                    "name": "Effects"
+                  }
+                },
+                {
+                  "Script": {
+                    "body": {
+                      "LetValue": {
+                        "mutable": false,
+                        "name": "payload",
+                        "next": {
+                          "TryWith": {
+                            "handlers": [
+                              {
+                                "CapturingClause": {
+                                  "body": {
+                                    "LetValue": {
+                                      "mutable": false,
+                                      "name": "_copy",
+                                      "next": {
+                                        "Tail": {
+                                          "value": {
+                                            "Integer": {
+                                              "ty": "I64",
+                                              "value": 7
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "slot": 0,
+                                      "ty": {
+                                        "Tuple": {
+                                          "members": {
+                                            "More": {
+                                              "head": "I64",
+                                              "rest": {
+                                                "More": {
+                                                  "head": "Bool",
+                                                  "rest": "End"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "value": {
+                                        "CaptureRead": {
+                                          "slot": 0,
+                                          "ty": {
+                                            "Tuple": {
+                                              "members": {
+                                                "More": {
+                                                  "head": "I64",
+                                                  "rest": {
+                                                    "More": {
+                                                      "head": "Bool",
+                                                      "rest": "End"
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "captures": [
+                                    {
+                                      "Local": {
+                                        "slot": 0,
+                                        "ty": {
+                                          "Tuple": {
+                                            "members": {
+                                              "More": {
+                                                "head": "I64",
+                                                "rest": {
+                                                  "More": {
+                                                    "head": "Bool",
+                                                    "rest": "End"
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  ],
+                                  "effect": {
+                                    "Abi": {
+                                      "abi": "effects",
+                                      "declaration": {
+                                        "AbiEffect": {
+                                          "abi": "Effects",
+                                          "module": "aggregate-capture.star",
+                                          "name": "Get"
+                                        }
+                                      },
+                                      "name": "get"
+                                    }
+                                  },
+                                  "parameters": [],
+                                  "result": "I64"
+                                }
+                              }
+                            ],
+                            "next": {
+                              "Tail": {
+                                "value": "Unit"
+                              }
+                            },
+                            "subject": {
+                              "Let": {
+                                "mutable": false,
+                                "name": "_result",
+                                "next": {
+                                  "Tail": {
+                                    "value": "Unit"
+                                  }
+                                },
+                                "slot": 1,
+                                "ty": "I64",
+                                "value": {
+                                  "Raise": {
+                                    "arguments": [],
+                                    "effect": {
+                                      "Abi": {
+                                        "abi": "effects",
+                                        "declaration": {
+                                          "AbiEffect": {
+                                            "abi": "Effects",
+                                            "module": "aggregate-capture.star",
+                                            "name": "Get"
+                                          }
+                                        },
+                                        "name": "get"
+                                      }
+                                    },
+                                    "result": "I64"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "slot": 0,
+                        "ty": {
+                          "Tuple": {
+                            "members": {
+                              "More": {
+                                "head": "I64",
+                                "rest": {
+                                  "More": {
+                                    "head": "Bool",
+                                    "rest": "End"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "value": {
+                          "Tuple": {
+                            "members": [
+                              {
+                                "Integer": {
+                                  "ty": "I64",
+                                  "value": 7
+                                }
+                              },
+                              {
+                                "Boolean": {
+                                  "value": true
+                                }
+                              }
+                            ],
+                            "ty": {
+                              "Tuple": {
+                                "members": {
+                                  "More": {
+                                    "head": "I64",
+                                    "rest": {
+                                      "More": {
+                                        "head": "Bool",
+                                        "rest": "End"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "name": "run",
+                    "parameters": [],
+                    "result": "Unit"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  }
+}

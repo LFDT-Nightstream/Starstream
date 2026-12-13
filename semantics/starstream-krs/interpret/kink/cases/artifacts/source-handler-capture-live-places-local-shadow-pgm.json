@@ -1,0 +1,230 @@
+{
+  "Modules": {
+    "entries": [
+      "local-shadow.star"
+    ],
+    "modules": [
+      {
+        "Module": {
+          "id": "local-shadow.star",
+          "imports": {},
+          "program": {
+            "Definitions": {
+              "definitions": [
+                {
+                  "Event": {
+                    "declaration": {
+                      "AbiEvent": {
+                        "abi": "Effects",
+                        "module": "local-shadow.star",
+                        "name": "Log"
+                      }
+                    },
+                    "parameters": [
+                      {
+                        "Parameter": {
+                          "name": "value",
+                          "slot": 0,
+                          "ty": "I64"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "Effect": {
+                    "effect": {
+                      "Abi": {
+                        "abi": "effects",
+                        "declaration": {
+                          "AbiEffect": {
+                            "abi": "Effects",
+                            "module": "local-shadow.star",
+                            "name": "Ask"
+                          }
+                        },
+                        "name": "ask"
+                      }
+                    },
+                    "parameters": [],
+                    "result": "I64"
+                  }
+                },
+                {
+                  "Abi": {
+                    "methods": [],
+                    "name": "Effects"
+                  }
+                },
+                {
+                  "Test": {
+                    "body": {
+                      "Let": {
+                        "mutable": false,
+                        "name": "count",
+                        "next": {
+                          "TryWith": {
+                            "handlers": [
+                              {
+                                "Clause": {
+                                  "body": {
+                                    "Let": {
+                                      "mutable": true,
+                                      "name": "count",
+                                      "next": {
+                                        "Assign": {
+                                          "next": {
+                                            "Tail": {
+                                              "value": {
+                                                "Local": {
+                                                  "slot": 0,
+                                                  "ty": "I64"
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "slot": 0,
+                                          "value": {
+                                            "Binary": {
+                                              "left": {
+                                                "Local": {
+                                                  "slot": 0,
+                                                  "ty": "I64"
+                                                }
+                                              },
+                                              "op": "Add",
+                                              "right": {
+                                                "Integer": {
+                                                  "ty": "I64",
+                                                  "value": 4
+                                                }
+                                              },
+                                              "ty": "I64"
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "slot": 0,
+                                      "ty": "I64",
+                                      "value": {
+                                        "Integer": {
+                                          "ty": "I64",
+                                          "value": 5
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "effect": {
+                                    "Abi": {
+                                      "abi": "effects",
+                                      "declaration": {
+                                        "AbiEffect": {
+                                          "abi": "Effects",
+                                          "module": "local-shadow.star",
+                                          "name": "Ask"
+                                        }
+                                      },
+                                      "name": "ask"
+                                    }
+                                  },
+                                  "parameters": [],
+                                  "result": "I64"
+                                }
+                              }
+                            ],
+                            "next": {
+                              "Discard": {
+                                "next": {
+                                  "Tail": {
+                                    "value": "Unit"
+                                  }
+                                },
+                                "value": {
+                                  "Emit": {
+                                    "arguments": [
+                                      {
+                                        "Local": {
+                                          "slot": 0,
+                                          "ty": "I64"
+                                        }
+                                      }
+                                    ],
+                                    "event": {
+                                      "AbiEvent": {
+                                        "abi": "Effects",
+                                        "module": "local-shadow.star",
+                                        "name": "Log"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "subject": {
+                              "Discard": {
+                                "next": {
+                                  "Tail": {
+                                    "value": "Unit"
+                                  }
+                                },
+                                "value": {
+                                  "Emit": {
+                                    "arguments": [
+                                      {
+                                        "Raise": {
+                                          "arguments": [],
+                                          "effect": {
+                                            "Abi": {
+                                              "abi": "effects",
+                                              "declaration": {
+                                                "AbiEffect": {
+                                                  "abi": "Effects",
+                                                  "module": "local-shadow.star",
+                                                  "name": "Ask"
+                                                }
+                                              },
+                                              "name": "ask"
+                                            }
+                                          },
+                                          "result": "I64"
+                                        }
+                                      }
+                                    ],
+                                    "event": {
+                                      "AbiEvent": {
+                                        "abi": "Effects",
+                                        "module": "local-shadow.star",
+                                        "name": "Log"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "slot": 0,
+                        "ty": "I64",
+                        "value": {
+                          "Integer": {
+                            "ty": "I64",
+                            "value": 2
+                          }
+                        }
+                      }
+                    },
+                    "description": {
+                      "Named": {
+                        "value": "Local shadow"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  }
+}

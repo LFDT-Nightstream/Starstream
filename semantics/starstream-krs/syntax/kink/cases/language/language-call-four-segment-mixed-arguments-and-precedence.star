@@ -1,0 +1,1 @@
+fn use_call(value: i64) -> i64 { 2 + pkg::nested::group::invoke(helper(), value,) * 3 }

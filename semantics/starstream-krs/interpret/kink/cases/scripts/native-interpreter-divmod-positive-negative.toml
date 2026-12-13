@@ -1,0 +1,8 @@
+[inputs]
+PGM = { "$data-file" = "../artifacts/native-interpreter-divmod-negative-negative-pgm.json" }
+
+[[inputs.ACTIONS]]
+CallScript = { name = "divide", arguments = [3, -16] }
+
+[[inputs.ACTIONS]]
+CallScript = { name = "remainder", arguments = [3, -16] }

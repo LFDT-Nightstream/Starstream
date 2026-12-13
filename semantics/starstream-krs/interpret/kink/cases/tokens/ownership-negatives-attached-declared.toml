@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "../artifacts/token-runtime-coverage-declared-token-attach-pgm.json" }
+ENTRY = "token_attach.star"
+ACTIONS = { "$data-file" = "../artifacts/token-runtime-coverage-load-declared-duplicate-id-actions.json" }
+HYDRATED = { "$data-file" = "../artifacts/token-runtime-coverage-load-declared-duplicate-id-hydrated.json" }
+TOKEN_INPUTS = { "$data-file" = "../artifacts/ownership-negatives-attached-declared-token_inputs.json" }

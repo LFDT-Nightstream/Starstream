@@ -1,0 +1,374 @@
+[[pattern]]
+id = "original-attachment-attach-result"
+programs = ["cases/mint-attachment.toml#original-attachment-attach"]
+pattern = '<result> # executionTokenAttached(# executionCheckpoint(# running, CallEnterPending, Token 0, .List, 0, ListItem(Coord 1) ListItem(Token 0), ListItem(# executionFrame(ProgramCall, Coord 0, ListItem(0) ListItem(0) ListItem(0) ListItem(0), ListItem(0) ListItem(0) ListItem(0) ListItem(0), ListItem(ListItem(1467998437) ListItem(419098920) ListItem(2865958853) ListItem(3912235463) ListItem(3961730386) ListItem(2861342980) ListItem(1233247732) ListItem(1522958137)), Executing, .List, 0)) ListItem(# executionFrame(ProgramCall, Coord 1, ListItem(0) ListItem(0) ListItem(0) ListItem(0), ListItem(0) ListItem(0) ListItem(0) ListItem(0), .List, Executing, .List, 0)), ListItem(# executionBinding(Coord 1, 1, Token 0)) ListItem(# executionBinding(Coord 1, 2, Token 0)) ListItem(# executionBinding(Coord 1, 3, Utxo 0)) ListItem(# executionBinding(Coord 1, 4, Utxo 0)), ListItem(# executionAbi(Utxo 0, ListItem(ListItem(899609494) ListItem(2391272553) ListItem(392956875) ListItem(2682565651) ListItem(223715420) ListItem(4083426185) ListItem(2514418821) ListItem(3739587103)))), (Utxo 0 |-> true)), (0 |-> 0)) </result>'
+
+[[pattern]]
+id = "original-attachment-enter-attach-result"
+programs = ["cases/mint-attachment.toml#original-attachment-enter-attach"]
+pattern = '<result> Advanced # executionCheckpoint(# running, Executing, Token 0, .List, 0, ListItem(Coord 1) ListItem(Token 0), ListItem(# executionFrame(ProgramCall, Coord 0, ListItem(0) ListItem(0) ListItem(0) ListItem(0), ListItem(0) ListItem(0) ListItem(0) ListItem(0), ListItem(ListItem(1467998437) ListItem(419098920) ListItem(2865958853) ListItem(3912235463) ListItem(3961730386) ListItem(2861342980) ListItem(1233247732) ListItem(1522958137)), Executing, .List, 0)) ListItem(# executionFrame(ProgramCall, Coord 1, ListItem(0) ListItem(0) ListItem(0) ListItem(0), ListItem(0) ListItem(0) ListItem(0) ListItem(0), .List, Executing, .List, 0)), ListItem(# executionBinding(Coord 1, 1, Token 0)) ListItem(# executionBinding(Coord 1, 2, Token 0)) ListItem(# executionBinding(Coord 1, 3, Utxo 0)) ListItem(# executionBinding(Coord 1, 4, Utxo 0)) ListItem(# executionBinding(Token 0, 1, Utxo 0)), ListItem(# executionAbi(Utxo 0, ListItem(ListItem(899609494) ListItem(2391272553) ListItem(392956875) ListItem(2682565651) ListItem(223715420) ListItem(4083426185) ListItem(2514418821) ListItem(3739587103)))), (Utxo 0 |-> true)) </result>'
+
+[[pattern]]
+id = "original-attachment-return-result"
+programs = ["cases/mint-attachment.toml#original-attachment-return"]
+pattern = '<result> Advanced # executionCheckpoint(# running, CallResultPending, Coord 1, .List, 0, ListItem(Coord 1) ListItem(Token 0), ListItem(# executionFrame(ProgramCall, Coord 0, ListItem(0) ListItem(0) ListItem(0) ListItem(0), ListItem(0) ListItem(0) ListItem(0) ListItem(0), ListItem(ListItem(1467998437) ListItem(419098920) ListItem(2865958853) ListItem(3912235463) ListItem(3961730386) ListItem(2861342980) ListItem(1233247732) ListItem(1522958137)), Executing, .List, 0)) ListItem(# executionFrame(ProgramCall, Coord 1, ListItem(0) ListItem(0) ListItem(0) ListItem(0), ListItem(0) ListItem(0) ListItem(0) ListItem(0), .List, Executing, .List, 0)), ListItem(# executionBinding(Coord 1, 1, Token 0)) ListItem(# executionBinding(Coord 1, 2, Token 0)) ListItem(# executionBinding(Coord 1, 3, Utxo 0)) ListItem(# executionBinding(Coord 1, 4, Utxo 0)) ListItem(# executionBinding(Token 0, 1, Utxo 0)), ListItem(# executionAbi(Utxo 0, ListItem(ListItem(899609494) ListItem(2391272553) ListItem(392956875) ListItem(2682565651) ListItem(223715420) ListItem(4083426185) ListItem(2514418821) ListItem(3739587103)))), (Utxo 0 |-> true)) </result>'
+
+[[pattern]]
+id = "original-attachment-receive-call-result-result"
+programs = ["cases/mint-attachment.toml#original-attachment-receive-call-result"]
+pattern = '<result> Advanced # executionCheckpoint(# running, Executing, Coord 1, .List, 0, ListItem(Coord 1), ListItem(# executionFrame(ProgramCall, Coord 0, ListItem(0) ListItem(0) ListItem(0) ListItem(0), ListItem(0) ListItem(0) ListItem(0) ListItem(0), ListItem(ListItem(1467998437) ListItem(419098920) ListItem(2865958853) ListItem(3912235463) ListItem(3961730386) ListItem(2861342980) ListItem(1233247732) ListItem(1522958137)), Executing, .List, 0)), ListItem(# executionBinding(Coord 1, 1, Token 0)) ListItem(# executionBinding(Coord 1, 2, Token 0)) ListItem(# executionBinding(Coord 1, 3, Utxo 0)) ListItem(# executionBinding(Coord 1, 4, Utxo 0)) ListItem(# executionBinding(Token 0, 1, Utxo 0)), ListItem(# executionAbi(Utxo 0, ListItem(ListItem(899609494) ListItem(2391272553) ListItem(392956875) ListItem(2682565651) ListItem(223715420) ListItem(4083426185) ListItem(2514418821) ListItem(3739587103)))), (Utxo 0 |-> true)) </result>'
+
+[[pattern]]
+id = "attach-preserves-handler-frame-result"
+programs = ["cases/mint-attachment.toml#attach-preserves-handler-frame"]
+pattern = '<result> # executionTokenAttached(# executionCheckpoint(# running, CallEnterPending, Token 0, ListItem(7), 0, ListItem(Coord 1) ListItem(Token 0), ListItem(# executionFrame(ProgramCall, Coord 0, ListItem(0) ListItem(0) ListItem(0) ListItem(0), ListItem(0) ListItem(0) ListItem(0) ListItem(0), ListItem(ListItem(1467998437) ListItem(419098920) ListItem(2865958853) ListItem(3912235463) ListItem(3961730386) ListItem(2861342980) ListItem(1233247732) ListItem(1522958137)), Executing, .List, 0)) ListItem(# executionFrame(ProgramCall, Coord 1, ListItem(0) ListItem(0) ListItem(0) ListItem(0), ListItem(0) ListItem(0) ListItem(0) ListItem(0), .List, EffectHandlerExecuting, ListItem(7), 2)), ListItem(# executionBinding(Coord 1, 1, Token 0)) ListItem(# executionBinding(Coord 1, 2, Token 0)) ListItem(# executionBinding(Coord 1, 3, Utxo 0)) ListItem(# executionBinding(Coord 1, 4, Utxo 0)), ListItem(# executionAbi(Utxo 0, ListItem(ListItem(899609494) ListItem(2391272553) ListItem(392956875) ListItem(2682565651) ListItem(223715420) ListItem(4083426185) ListItem(2514418821) ListItem(3739587103)))), (Utxo 0 |-> true)), (0 |-> 0)) </result>'
+
+[[pattern]]
+id = "attachment-bridge-refusal-guards"
+programs = ["cases/mint-attachment.toml#attach-refuses-pending-phase","cases/mint-attachment.toml#attach-refuses-empty-stack","cases/mint-attachment.toml#attach-refuses-other-token-owner","cases/mint-attachment.toml#attach-refuses-missing-local-token","cases/mint-attachment.toml#attach-refuses-missing-local-destination","cases/mint-attachment.toml#enter-attach-refuses-empty-stack","cases/mint-attachment.toml#enter-attach-refuses-wrong-interface","cases/mint-attachment.toml#enter-attach-refuses-missing-interface","cases/mint-attachment.toml#enter-attach-refuses-missing-owner","cases/mint-attachment.toml#enter-attach-refuses-occupied-local-handle"]
+pattern = '<result> Disabled </result>'
+
+[[pattern]]
+id = "completion-preserves-the-returned-checkpoint"
+programs = ["cases/completion/returned-with-empty-stack.toml", "cases/completion/nested-script-calls-completed.toml", "cases/completion/handler-script-calls-completed.toml"]
+pattern = '<checkpoint> State:ExecutionCheckpoint </checkpoint> <result> Advanced State </result>'
+
+[[pattern]]
+id = "unhandled-effect-frames-prevent-completion"
+programs = ["cases/completion/unhandled-effect-remains-pending.toml", "cases/completion/unreturned-callee-remains-pending.toml"]
+pattern = '<result> Disabled </result>'
+
+[[pattern]]
+id = "completion-requires-a-running-coordinator"
+programs = ["cases/completion/loading-coordinator.toml", "cases/completion/finished-coordinator.toml", "cases/completion/running-utxo.toml", "cases/completion/running-token.toml"]
+pattern = '<result> Disabled </result>'
+
+[[pattern]]
+id = "root-entry-retains-frame"
+programs = ["cases/frozen/enter-root.toml"]
+pattern = '<result> Advanced # executionCheckpoint(# running, Executing, Coord 1, .List, 0, ListItem(Coord 1), ListItem(# executionFrame(ProgramCall, Coord 0, _, _, _, Executing, .List, 0)), _, _, _) </result>'
+
+[[pattern]]
+id = "method-entry-retains-utxo-actor"
+programs = ["cases/frozen/enter-method.toml"]
+pattern = '<result> Advanced # executionCheckpoint(# running, Executing, Utxo 0, .List, 0, ListItem(Coord 1) ListItem(Utxo 0), ListItem(_) ListItem(# executionFrame(ProgramCall, Coord 1, _, _, _, Executing, .List, 0)), _, _, _) </result>'
+
+[[pattern]]
+id = "resolved-dispatch-pushes-a-pending-frame"
+programs = ["cases/frozen/call-live-handle.toml", "cases/frozen/call-alternate-handle.toml", "cases/controls/dispatch-resolves-second-binding.toml"]
+pattern = '<result> Advanced # executionCheckpoint(# running, CallEnterPending, Utxo 0, .List, 0, ListItem(Coord 1) ListItem(Utxo 0), ListItem(_) ListItem(# executionFrame(ProgramCall, Coord 1, _, _, ListItem(_), Executing, .List, 0)), _, _, _) </result>'
+
+[[pattern]]
+id = "handler-dispatch-saves-local-effect-context"
+programs = ["cases/controls/dispatch-from-handler.toml"]
+pattern = '<result> Advanced # executionCheckpoint(# running, CallEnterPending, Utxo 0, ListItem(5), 0, _, ListItem(_) ListItem(# executionFrame(ProgramCall, Coord 1, _, _, _, EffectHandlerExecuting, ListItem(5), 2)), _, _, _) </result>'
+
+[[pattern]]
+id = "root-return-pops-last-frame"
+programs = ["cases/frozen/return-root.toml"]
+pattern = '<result> Advanced # executionCheckpoint(# running, Executing, Coord 0, .List, 0, ListItem(Coord 1), .List, _, _, _) </result>'
+
+[[pattern]]
+id = "import-return-retains-pending-frame"
+programs = ["cases/frozen/return-live-utxo.toml", "cases/frozen/return-consumed-utxo.toml", "cases/frozen/return-reregistered-utxo.toml"]
+pattern = '<result> Advanced # executionCheckpoint(# running, CallResultPending, Coord 1, .List, 0, ListItem(Coord 1) ListItem(Utxo 0), ListItem(_) ListItem(# executionFrame(ProgramCall, Coord 1, _, _, _, Executing, .List, 0)), _, _, _) </result>'
+
+[[pattern]]
+id = "return-without-abi-marks-slot-consumed"
+programs = ["cases/frozen/return-consumed-utxo.toml"]
+pattern = '<result> Advanced # executionCheckpoint(# running, CallResultPending, Coord 1, _, _, _, _, _, _, (Utxo 0 |-> false)) </result>'
+
+[[pattern]]
+id = "return-with-abi-preserves-live-slot"
+programs = ["cases/frozen/return-live-utxo.toml", "cases/frozen/return-reregistered-utxo.toml"]
+pattern = '<result> Advanced # executionCheckpoint(# running, CallResultPending, Coord 1, _, _, _, _, _, _, (Utxo 0 |-> true)) </result>'
+
+[[pattern]]
+id = "constructor-return-prepares-handle-receipt"
+programs = ["cases/controls/return-constructor.toml"]
+pattern = '<result> Advanced # executionCheckpoint(# running, NewResourceHandlePending, Coord 1, _, _, _, _, _, _, _) </result>'
+
+[[pattern]]
+id = "token-return-prepares-result-receipt"
+programs = ["cases/controls/return-token.toml"]
+pattern = '<result> Advanced # executionCheckpoint(# running, CallResultPending, Coord 1, _, _, ListItem(Coord 1) ListItem(Token 0), _, _, _, _) </result>'
+
+[[pattern]]
+id = "return-restores-effect-depth"
+programs = ["cases/controls/return-restores-caller-depth.toml"]
+pattern = '<result> Advanced # executionCheckpoint(# running, CallResultPending, Coord 1, ListItem(5), 2, _, _, _, _, _) </result>'
+
+[[pattern]]
+id = "frozen-refusals-disable-at-exact-checkpoint"
+programs = ["cases/frozen/variant-14-return.toml", "cases/frozen/variant-22-return.toml", "cases/frozen/variant-23-enter_call.toml", "cases/frozen/variant-24-call_method.toml", "cases/frozen/variant-29-enter_call.toml", "cases/frozen/variant-32-call_method.toml", "cases/frozen/variant-36-call_method.toml", "cases/frozen/variant-44-return.toml"]
+pattern = '<result> Disabled </result>'
+
+[[pattern]]
+id = "isolated-entry-guards-disable"
+programs = ["cases/controls/enter-wrong-arguments.toml", "cases/controls/enter-invalid-width.toml", "cases/controls/enter-pending-constructor.toml"]
+pattern = '<result> Disabled </result>'
+
+[[pattern]]
+id = "isolated-dispatch-guards-disable"
+programs = ["cases/controls/dispatch-invalid-width.toml", "cases/controls/dispatch-no-frame.toml", "cases/controls/dispatch-other-owner.toml", "cases/controls/dispatch-retired-target.toml", "cases/controls/dispatch-unregistered-method.toml", "cases/controls/dispatch-without-abi-row.toml", "cases/controls/dispatch-pending-effect-resume.toml"]
+pattern = '<result> Disabled </result>'
+
+[[pattern]]
+id = "isolated-return-guards-disable"
+programs = ["cases/controls/return-open-effect.toml", "cases/controls/return-invalid-width.toml", "cases/controls/return-pending-entry.toml", "cases/controls/return-root-wrong-value.toml", "cases/controls/return-constructor-wrong-value.toml", "cases/controls/return-token-wrong-value.toml", "cases/controls/return-through-effect-frame.toml"]
+pattern = '<result> Disabled </result>'
+
+[[pattern]]
+id = "completed-step-never-stays-pending"
+expect = "no"
+pattern = '<k> .K </k> <result> Pending </result>'
+
+[[pattern]]
+id = "receipt-removes-distinct-callee-frames-in-order"
+programs = ["cases/execution.toml#receipt-variant-00-step-07"]
+pattern = '<result> Advanced # executionCheckpoint(# running, Executing, Coord 2, .List, 0, ListItem(Coord 1) ListItem(Coord 2), ListItem(_) ListItem(_), _, _, _) </result>'
+
+[[pattern]]
+id = "receipt-retains-the-handler-invocation"
+programs = ["cases/execution.toml#receipt-variant-01-step-11"]
+pattern = '<result> Advanced # executionCheckpoint(# running, EffectHandlerExecuting, Coord 1, _, _, _, ListItem(_) ListItem(_) ListItem(_), _, _, _) </result>'
+
+[[pattern]]
+id = "coordinator-allocation-keeps-monotonic-counter-after-return"
+programs = ["cases/execution.toml#call-variant-00-step-10"]
+pattern = '<result> # executionAllocated(# executionCheckpoint(# running, CallEnterPending, Coord 4, .List, 0, ListItem(Coord 1) ListItem(Coord 4), ListItem(_) ListItem(# executionFrame(ProgramCall, Coord 1, _, _, ListItem(_), Executing, .List, 0)), _, _, _), 5, ListItem(0) ListItem(0) ListItem(0) ListItem(0)) </result>'
+
+[[pattern]]
+id = "coordinator-call-inherits-head-and-saves-caller-depth"
+programs = ["cases/execution.toml#call-variant-01-step-04"]
+pattern = '<result> # executionAllocated(# executionCheckpoint(# running, CallEnterPending, Coord 2, Head:List, 0, _, ListItem(_) ListItem(# executionFrame(ProgramCall, Coord 1, _, _, _, Executing, Head, 1)), _, _, _), 3, ListItem(0) ListItem(0) ListItem(0) ListItem(0)) </result>'
+
+[[pattern]]
+id = "both-entry-forms-allocate-the-root-pending-frame"
+programs = ["cases/execution.toml#begin-statement-free-entry", "cases/execution.toml#present-storage-variant-41-step-2"]
+pattern = '<result> # executionAllocated(# executionCheckpoint(# running, CallEnterPending, Coord 1, .List, 0, ListItem(Coord 1), ListItem(# executionFrame(ProgramCall, Coord 0, _, _, ListItem(_), Executing, .List, 0)), _, _, _), 2, ListItem(0) ListItem(0) ListItem(0) ListItem(0)) </result>'
+
+[[pattern]]
+id = "declared-entry-preserves-the-loaded-input-handle"
+programs = ["cases/execution.toml#present-storage-variant-41-step-2"]
+pattern = '<result> # executionAllocated(# executionCheckpoint(# running, CallEnterPending, Coord 1, _, _, _, _, ListItem(# executionBinding(Coord 1, 7, Utxo 0)), ListItem(# executionAbi(Utxo 0, ListItem(_))), (Utxo 0 |-> true)), 2, ListItem(0) ListItem(0) ListItem(0) ListItem(0)) </result>'
+
+[[pattern]]
+id = "constructor-allocation-initializes-live-slot-before-entry"
+programs = ["cases/execution.toml#constructor-variant-08-step-2"]
+pattern = '<result> # executionUtxoAllocated(# executionCheckpoint(# running, CtorEnterPending, Utxo 0, .List, 0, ListItem(Coord 1) ListItem(Utxo 0), ListItem(_) ListItem(# executionFrame(ConstructorCall, Coord 1, _, _, ListItem(_), Executing, .List, 0)), .List, ListItem(# executionAbi(Utxo 0, .List)), (Utxo 0 |-> true)), 1, (Utxo 0 |-> .List)) </result>'
+
+[[pattern]]
+id = "constructor-entry-keeps-the-pending-frame-and-live-slot"
+programs = ["cases/execution.toml#constructor-variant-08-step-3"]
+pattern = '<checkpoint> # executionCheckpoint(# running, CtorEnterPending, Utxo 0, Head:List, Depth:Int, Instances:List, Frames:List, Resolver:List, Enabled:List, Live:Map) </checkpoint> <result> Advanced # executionCheckpoint(# running, ConstructorExecuting, Utxo 0, Head, Depth, Instances, Frames, Resolver, Enabled, Live) </result>'
+
+[[pattern]]
+id = "original-receipt-call-and-begin-refusals"
+programs = ["cases/execution.toml#receipt-variant-05-step-05", "cases/execution.toml#call-variant-08-step-04", "cases/execution.toml#present-storage-variant-27-step-2", "cases/execution.toml#present-storage-variant-28-step-2"]
+pattern = '<result> Disabled </result>'
+
+[[pattern]]
+id = "isolated-receipt-refusals"
+programs = ["cases/execution.toml#receive-invalid-width", "cases/execution.toml#receive-wrong-actor", "cases/execution.toml#receive-token-cannot-receive", "cases/execution.toml#receive-before-return", "cases/execution.toml#receive-without-frame"]
+pattern = '<result> Disabled </result>'
+
+[[pattern]]
+id = "isolated-coordinator-allocation-refusals"
+programs = ["cases/execution.toml#call-missing-allocator", "cases/execution.toml#call-empty-frames", "cases/execution.toml#call-invalid-width", "cases/execution.toml#call-pending-phase"]
+pattern = '<result> Disabled </result>'
+
+[[pattern]]
+id = "isolated-begin-refusals"
+programs = ["cases/execution.toml#begin-missing-allocator", "cases/execution.toml#begin-running", "cases/execution.toml#begin-no-last-abi", "cases/execution.toml#begin-omits-declared-input", "cases/execution.toml#begin-invalid-width", "cases/execution.toml#begin-present-token-count-mismatch"]
+pattern = '<result> Disabled </result>'
+
+[[pattern]]
+id = "isolated-constructor-allocation-refusals"
+programs = ["cases/execution.toml#constructor-missing-allocator", "cases/execution.toml#constructor-empty-frames", "cases/execution.toml#constructor-allocation-invalid-width", "cases/execution.toml#constructor-allocation-pending-phase"]
+pattern = '<result> Disabled </result>'
+
+[[pattern]]
+id = "isolated-constructor-entry-refusals"
+programs = ["cases/execution.toml#constructor-entry-wrong-identity", "cases/execution.toml#constructor-entry-wrong-arguments", "cases/execution.toml#constructor-entry-invalid-width", "cases/execution.toml#constructor-entry-program-frame"]
+pattern = '<result> Disabled </result>'
+
+[[pattern]]
+id = "constructor-allocation-preserves-handler-caller-phase"
+programs = ["cases/execution.toml#constructor-allocation-from-handler"]
+pattern = '<result> # executionUtxoAllocated(# executionCheckpoint(# running, CtorEnterPending, Utxo 0, Head:List, 0, _, _:List ListItem(# executionFrame(ConstructorCall, Coord 1, _, _, ListItem(_), EffectHandlerExecuting, Head, 0)), .List, ListItem(# executionAbi(Utxo 0, .List)), (Utxo 0 |-> true)), 1, (Utxo 0 |-> .List)) </result>'
+
+[[pattern]]
+id = "original-mint-exact-result"
+programs = ["cases/mint-prefix.toml#original-mint"]
+pattern = '<result> # executionTokenAllocated(# executionCheckpoint(# running, CtorEnterPending, Token 0, .List, 0, ListItem(Coord 1) ListItem(Token 0), ListItem(# executionFrame(ProgramCall, Coord 0, ListItem(0) ListItem(0) ListItem(0) ListItem(0), ListItem(0) ListItem(0) ListItem(0) ListItem(0), ListItem(ListItem(1467998437) ListItem(419098920) ListItem(2865958853) ListItem(3912235463) ListItem(3961730386) ListItem(2861342980) ListItem(1233247732) ListItem(1522958137)), Executing, .List, 0)) ListItem(# executionFrame(ConstructorCall, Coord 1, ListItem(42) ListItem(0) ListItem(0) ListItem(0), ListItem(0) ListItem(0) ListItem(0) ListItem(0), ListItem(ListItem(2827102048) ListItem(1285019245) ListItem(3799471477) ListItem(2693594245) ListItem(2054603704) ListItem(1330338834) ListItem(2393482227) ListItem(3293054818)), Executing, .List, 0)), .List, .List, .Map), 1) </result>'
+
+[[pattern]]
+id = "original-enter-mint-exact-result"
+programs = ["cases/mint-prefix.toml#original-enter-mint"]
+pattern = '<result> # executionTokenEntered(# executionCheckpoint(# running, ConstructorExecuting, Token 0, .List, 0, ListItem(Coord 1) ListItem(Token 0), ListItem(# executionFrame(ProgramCall, Coord 0, ListItem(0) ListItem(0) ListItem(0) ListItem(0), ListItem(0) ListItem(0) ListItem(0) ListItem(0), ListItem(ListItem(1467998437) ListItem(419098920) ListItem(2865958853) ListItem(3912235463) ListItem(3961730386) ListItem(2861342980) ListItem(1233247732) ListItem(1522958137)), Executing, .List, 0)) ListItem(# executionFrame(ConstructorCall, Coord 1, ListItem(42) ListItem(0) ListItem(0) ListItem(0), ListItem(0) ListItem(0) ListItem(0) ListItem(0), ListItem(ListItem(2827102048) ListItem(1285019245) ListItem(3799471477) ListItem(2693594245) ListItem(2054603704) ListItem(1330338834) ListItem(2393482227) ListItem(3293054818)), Executing, .List, 0)), .List, .List, .Map), 0, 0) </result>'
+
+[[pattern]]
+id = "original-return-exact-result"
+programs = ["cases/mint-prefix.toml#original-return"]
+pattern = '<result> Advanced # executionCheckpoint(# running, NewResourceHandlePending, Coord 1, .List, 0, ListItem(Coord 1) ListItem(Token 0), ListItem(# executionFrame(ProgramCall, Coord 0, ListItem(0) ListItem(0) ListItem(0) ListItem(0), ListItem(0) ListItem(0) ListItem(0) ListItem(0), ListItem(ListItem(1467998437) ListItem(419098920) ListItem(2865958853) ListItem(3912235463) ListItem(3961730386) ListItem(2861342980) ListItem(1233247732) ListItem(1522958137)), Executing, .List, 0)) ListItem(# executionFrame(ConstructorCall, Coord 1, ListItem(42) ListItem(0) ListItem(0) ListItem(0), ListItem(0) ListItem(0) ListItem(0) ListItem(0), ListItem(ListItem(2827102048) ListItem(1285019245) ListItem(3799471477) ListItem(2693594245) ListItem(2054603704) ListItem(1330338834) ListItem(2393482227) ListItem(3293054818)), Executing, .List, 0)), .List, .List, .Map) </result>'
+
+[[pattern]]
+id = "original-receive-new-resource-handle-exact-result"
+programs = ["cases/mint-prefix.toml#original-receive-new-resource-handle"]
+pattern = '<result> Advanced # executionCheckpoint(# running, Executing, Coord 1, .List, 0, ListItem(Coord 1), ListItem(# executionFrame(ProgramCall, Coord 0, ListItem(0) ListItem(0) ListItem(0) ListItem(0), ListItem(0) ListItem(0) ListItem(0) ListItem(0), ListItem(ListItem(1467998437) ListItem(419098920) ListItem(2865958853) ListItem(3912235463) ListItem(3961730386) ListItem(2861342980) ListItem(1233247732) ListItem(1522958137)), Executing, .List, 0)), ListItem(# executionBinding(Coord 1, 1, Token 0)), .List, .Map) </result>'
+
+[[pattern]]
+id = "original-upcast-token-exact-result"
+programs = ["cases/mint-prefix.toml#original-upcast-token"]
+pattern = '<result> Advanced # executionCheckpoint(# running, Executing, Coord 1, .List, 0, ListItem(Coord 1), ListItem(# executionFrame(ProgramCall, Coord 0, ListItem(0) ListItem(0) ListItem(0) ListItem(0), ListItem(0) ListItem(0) ListItem(0) ListItem(0), ListItem(ListItem(1467998437) ListItem(419098920) ListItem(2865958853) ListItem(3912235463) ListItem(3961730386) ListItem(2861342980) ListItem(1233247732) ListItem(1522958137)), Executing, .List, 0)), ListItem(# executionBinding(Coord 1, 1, Token 0)) ListItem(# executionBinding(Coord 1, 2, Token 0)), .List, .Map) </result>'
+
+[[pattern]]
+id = "mint-nonzero-allocator-exact-result"
+programs = ["cases/mint-prefix.toml#mint-nonzero-allocator"]
+pattern = '<result> # executionTokenAllocated(# executionCheckpoint(# running, CtorEnterPending, Token 3, .List, 0, ListItem(Coord 1) ListItem(Token 3), ListItem(# executionFrame(ProgramCall, Coord 0, ListItem(0) ListItem(0) ListItem(0) ListItem(0), ListItem(0) ListItem(0) ListItem(0) ListItem(0), ListItem(ListItem(1467998437) ListItem(419098920) ListItem(2865958853) ListItem(3912235463) ListItem(3961730386) ListItem(2861342980) ListItem(1233247732) ListItem(1522958137)), Executing, .List, 0)) ListItem(# executionFrame(ConstructorCall, Coord 1, ListItem(42) ListItem(0) ListItem(0) ListItem(0), ListItem(0) ListItem(0) ListItem(0) ListItem(0), ListItem(ListItem(2827102048) ListItem(1285019245) ListItem(3799471477) ListItem(2693594245) ListItem(2054603704) ListItem(1330338834) ListItem(2393482227) ListItem(3293054818)), Executing, .List, 0)), .List, .List, .Map), 4) </result>'
+
+[[pattern]]
+id = "mint-saves-active-handler-context-exact-result"
+programs = ["cases/mint-prefix.toml#mint-saves-active-handler-context"]
+pattern = '<result> # executionTokenAllocated(# executionCheckpoint(# running, CtorEnterPending, Token 0, ListItem(5), 0, ListItem(Coord 1) ListItem(Token 0), ListItem(# executionFrame(ProgramCall, Coord 0, ListItem(0) ListItem(0) ListItem(0) ListItem(0), ListItem(0) ListItem(0) ListItem(0) ListItem(0), ListItem(ListItem(1467998437) ListItem(419098920) ListItem(2865958853) ListItem(3912235463) ListItem(3961730386) ListItem(2861342980) ListItem(1233247732) ListItem(1522958137)), Executing, .List, 0)) ListItem(# executionFrame(ConstructorCall, Coord 1, ListItem(42) ListItem(0) ListItem(0) ListItem(0), ListItem(0) ListItem(0) ListItem(0) ListItem(0), ListItem(ListItem(2827102048) ListItem(1285019245) ListItem(3799471477) ListItem(2693594245) ListItem(2054603704) ListItem(1330338834) ListItem(2393482227) ListItem(3293054818)), EffectHandlerExecuting, ListItem(5), 2)), .List, .List, .Map), 1) </result>'
+
+[[pattern]]
+id = "enter-mint-nonzero-interface-exact-result"
+programs = ["cases/mint-prefix.toml#enter-mint-nonzero-interface"]
+pattern = '<result> # executionTokenEntered(# executionCheckpoint(# running, ConstructorExecuting, Token 0, .List, 0, ListItem(Coord 1) ListItem(Token 0), ListItem(# executionFrame(ProgramCall, Coord 0, ListItem(0) ListItem(0) ListItem(0) ListItem(0), ListItem(0) ListItem(0) ListItem(0) ListItem(0), ListItem(ListItem(1467998437) ListItem(419098920) ListItem(2865958853) ListItem(3912235463) ListItem(3961730386) ListItem(2861342980) ListItem(1233247732) ListItem(1522958137)), Executing, .List, 0)) ListItem(# executionFrame(ConstructorCall, Coord 1, ListItem(42) ListItem(0) ListItem(0) ListItem(0), ListItem(0) ListItem(0) ListItem(0) ListItem(0), ListItem(ListItem(2827102048) ListItem(1285019245) ListItem(3799471477) ListItem(2693594245) ListItem(2054603704) ListItem(1330338834) ListItem(2393482227) ListItem(3293054818)), Executing, .List, 0)), .List, .List, .Map), 0, 9) </result>'
+
+[[pattern]]
+id = "upcast-destination-fresh-per-holder-exact-result"
+programs = ["cases/mint-prefix.toml#upcast-destination-fresh-per-holder"]
+pattern = '<result> Advanced # executionCheckpoint(# running, Executing, Coord 1, .List, 0, ListItem(Coord 1), ListItem(# executionFrame(ProgramCall, Coord 0, ListItem(0) ListItem(0) ListItem(0) ListItem(0), ListItem(0) ListItem(0) ListItem(0) ListItem(0), ListItem(ListItem(1467998437) ListItem(419098920) ListItem(2865958853) ListItem(3912235463) ListItem(3961730386) ListItem(2861342980) ListItem(1233247732) ListItem(1522958137)), Executing, .List, 0)), ListItem(# executionBinding(Coord 1, 1, Token 0)) ListItem(# executionBinding(Coord 2, 2, Utxo 0)) ListItem(# executionBinding(Coord 1, 2, Token 0)), .List, .Map) </result>'
+
+[[pattern]]
+id = "mint-entry-and-upcast-guards"
+programs = ["cases/mint-prefix.toml#mint-allocator-unavailable","cases/mint-prefix.toml#mint-while-call-pending","cases/mint-prefix.toml#mint-with-no-call-frame","cases/mint-prefix.toml#enter-mint-wrong-constructor","cases/mint-prefix.toml#enter-mint-wrong-arguments","cases/mint-prefix.toml#upcast-source-missing","cases/mint-prefix.toml#upcast-destination-already-bound","cases/mint-prefix.toml#upcast-while-call-pending","cases/mint-prefix.toml#mint-arguments-wrong-width","cases/mint-prefix.toml#enter-mint-matching-arguments-wrong-width","cases/mint-prefix.toml#upcast-with-no-call-frame"]
+pattern = '<result> Disabled </result>'
+
+[[pattern]]
+id = "receipt-binds-actual-second-slot-and-pops-both-stacks"
+programs = ["cases/resource-lifecycle.toml#frozen-variant-24-step-11"]
+pattern = '<result> Advanced # executionCheckpoint(# running, Executing, Coord 1, .List, 0, ListItem(Coord 1), ListItem(_), ListItem(# executionBinding(Coord 1, 0, Utxo 0)) ListItem(# executionBinding(Coord 1, 1, Utxo 1)), _, _) </result>'
+
+[[pattern]]
+id = "receipt-resolves-handle-per-caller"
+programs = ["cases/resource-lifecycle.toml#receive-same-number-held-by-other-caller"]
+pattern = '<result> Advanced # executionCheckpoint(# running, Executing, Coord 1, _, _, ListItem(Coord 1), ListItem(_), ListItem(# executionBinding(Coord 1, 0, Utxo 0)) ListItem(# executionBinding(Coord 2, 1, Utxo 0)) ListItem(# executionBinding(Coord 1, 1, Utxo 1)), _, _) </result>'
+
+[[pattern]]
+id = "receipt-restores-handler-phase-with-current-scope"
+programs = ["cases/resource-lifecycle.toml#receive-restores-saved-handler-phase"]
+pattern = '<result> Advanced # executionCheckpoint(# running, EffectHandlerExecuting, Coord 1, ListItem(5), 2, ListItem(Coord 1), ListItem(_), _, _, _) </result>'
+
+[[pattern]]
+id = "receipt-guard-refusals"
+programs = ["cases/resource-lifecycle.toml#receive-caller-already-has-handle", "cases/resource-lifecycle.toml#receive-wrong-caller", "cases/resource-lifecycle.toml#receive-before-constructor-return", "cases/resource-lifecycle.toml#receive-without-frame", "cases/resource-lifecycle.toml#receive-token-disallowed"]
+pattern = '<result> Disabled </result>'
+
+[[pattern]]
+id = "yield-clears-only-the-running-utxos-two-abi-views"
+programs = ["cases/resource-lifecycle.toml#frozen-variant-25-step-14", "cases/resource-lifecycle.toml#yield-reinserts-absent-registry-row"]
+pattern = '<result> # executionRegistered(# executionCheckpoint(# running, Registering, Utxo 0, .List, 0, _, _, _, Enabled:List, _), ((Utxo 0 |-> .List) (Utxo 1 |-> ListItem(_)))) </result>'
+
+[[pattern]]
+id = "yield-empties-enabled-methods-but-keeps-neighbor"
+programs = ["cases/resource-lifecycle.toml#frozen-variant-25-step-14"]
+pattern = '<result> # executionRegistered(# executionCheckpoint(# running, Registering, Utxo 0, .List, 0, _, _, _, ListItem(# executionAbi(Utxo 0, .List)) ListItem(# executionAbi(Utxo 1, ListItem(Method:List))), _), ((Utxo 0 |-> .List) (Utxo 1 |-> ListItem(Method)))) </result>'
+
+[[pattern]]
+id = "yield-identifies-owner-after-the-first-abi-row"
+programs = ["cases/resource-lifecycle.toml#yield-reset-second-slot"]
+pattern = '<result> # executionRegistered(# executionCheckpoint(# running, Registering, Utxo 1, .List, 0, _, _, _, ListItem(# executionAbi(Utxo 0, ListItem(Method:List))) ListItem(# executionAbi(Utxo 1, .List)), _), ((Utxo 0 |-> ListItem(Method)) (Utxo 1 |-> .List))) </result>'
+
+[[pattern]]
+id = "yield-checks-actor-local-depth-phase-and-frame"
+programs = ["cases/resource-lifecycle.toml#frozen-variant-28-step-02", "cases/resource-lifecycle.toml#yield-with-local-effect-scope", "cases/resource-lifecycle.toml#yield-already-registering", "cases/resource-lifecycle.toml#yield-without-frame"]
+pattern = '<result> Disabled </result>'
+
+[[pattern]]
+id = "first-registration-publishes-ordered-and-enabled-entry"
+programs = ["cases/resource-lifecycle.toml#frozen-variant-05-step-04", "cases/resource-lifecycle.toml#frozen-variant-25-step-15"]
+pattern = '<result> # executionRegistered(# executionCheckpoint(# running, Registering, Utxo 0, _, _, _, _, _, ListItem(# executionAbi(Utxo 0, ListItem(Method:List))) _:List, _), ((Utxo 0 |-> ListItem(Method)) _:Map)) </result>'
+
+[[pattern]]
+id = "duplicate-registers-twice-and-enables-once"
+programs = ["cases/resource-lifecycle.toml#frozen-variant-21-step-05"]
+pattern = '<result> # executionRegistered(# executionCheckpoint(# running, Registering, Utxo 0, _, _, _, _, _, ListItem(# executionAbi(Utxo 0, ListItem(Method:List))), _), (Utxo 0 |-> ListItem(Method) ListItem(Method))) </result>'
+
+[[pattern]]
+id = "registration-appends-in-source-order"
+programs = ["cases/resource-lifecycle.toml#register-appends-after-distinct-method"]
+pattern = '<result> # executionRegistered(# executionCheckpoint(# running, Registering, Utxo 0, _, _, _, _, _, ListItem(# executionAbi(Utxo 0, ListItem(ListItem(2) FirstRest:List) ListItem(ListItem(1) SecondRest:List))), _), (Utxo 0 |-> ListItem(ListItem(2) FirstRest) ListItem(ListItem(1) SecondRest))) </result>'
+
+[[pattern]]
+id = "register-255th-method-advances"
+programs = ["cases/resource-lifecycle.toml#register-255th"]
+pattern = '<result> # executionRegistered(# executionCheckpoint(# running, Registering, Utxo 0, _, _, _, _, _, ListItem(# executionAbi(Utxo 0, ListItem(_))), _), _) </result>'
+
+[[pattern]]
+id = "registration-checks-phase-actor-frame-and-bound"
+programs = ["cases/resource-lifecycle.toml#register-before-yield", "cases/resource-lifecycle.toml#register-without-frame", "cases/resource-lifecycle.toml#register-without-registry-key", "cases/resource-lifecycle.toml#register-coordinator-disallowed", "cases/resource-lifecycle.toml#register-256th"]
+pattern = '<result> Disabled </result>'
+
+[[pattern]]
+id = "signer-check-preserves-the-execution-checkpoint"
+programs = ["cases/signer/complete-token-endpoints.toml", "cases/signer/constructor-executing.toml", "cases/signer/registering.toml", "cases/signer/effect-handler-executing.toml"]
+pattern = '<checkpoint> State:ExecutionCheckpoint </checkpoint> <result> Advanced State </result>'
+
+[[pattern]]
+id = "original-assertion-requires-its-key-in-the-statement"
+programs = ["cases/signer/missing-signer.toml"]
+pattern = '<result> Disabled </result>'
+
+[[pattern]]
+id = "signer-check-needs-an-executing-invocation"
+programs = ["cases/signer/pending-entry.toml", "cases/signer/pending-return.toml", "cases/signer/pending-effect-search.toml"]
+pattern = '<result> Disabled </result>'
+
+[[pattern]]
+id = "signer-check-needs-a-running-transaction-and-active-stack"
+programs = ["cases/signer/empty-stack.toml", "cases/signer/loading-with-frame.toml", "cases/signer/finished-with-frame.toml"]
+pattern = '<result> Disabled </result>'
+
+[[pattern]]
+id = "has-method-checks-enabled-abi-without-mutating-state"
+programs = ["cases/resources-and-has-method.toml#has-method-present-true", "cases/resources-and-has-method.toml#has-method-present-false", "cases/resources-and-has-method.toml#has-method-token-actor-allowed"]
+pattern = '<checkpoint> State:ExecutionCheckpoint </checkpoint> <result> Advanced State </result>'
+
+[[pattern]]
+id = "has-method-refuses-mismatched-present-target-or-phase"
+programs = ["cases/resources-and-has-method.toml#has-method-wrong-present", "cases/resources-and-has-method.toml#has-method-rejects-token-target", "cases/resources-and-has-method.toml#has-method-rejects-unbound-handle", "cases/resources-and-has-method.toml#has-method-rejects-pending-phase", "cases/resources-and-has-method.toml#has-method-rejects-empty-frames"]
+pattern = '<result> Disabled </result>'
+
+[[pattern]]
+id = "coordinator-call-and-begin-populate-pending-resources"
+programs = ["cases/resources-and-has-method.toml#begin-with-utxo-and-token-resources", "cases/resources-and-has-method.toml#call-coordinator-with-utxo-and-token"]
+pattern = '<result> # executionAllocated(_, _, ListItem(1) ListItem(2) ListItem(0) ListItem(0)) </result>'
+
+[[pattern]]
+id = "enter-binds-pending-utxo-and-token-into-callee-resolver"
+programs = ["cases/resources-and-has-method.toml#enter-binds-utxo-and-token-handles"]
+pattern = '<result> Advanced # executionCheckpoint(# running, Executing, Coord 2, _, _, _, _, _:List ListItem(# executionBinding(Coord 2, 11, Utxo 0)) ListItem(# executionBinding(Coord 2, 12, Token 0)), _, _) </result>'
+
+[[pattern]]
+id = "fresh-allocation-registers-twice-with-one-enabled-method"
+programs = ["cases/controls/chain-allocation.toml"]
+pattern = '<result> # executionReplayed(# executionCheckpoint(# running, Executing, Coord 0, .List, 0, _, .List, ListItem(# executionBinding(Coord 1, 7, Utxo 0)) ListItem(# executionBinding(Coord 1, 8, Token 0)) ListItem(# executionBinding(Token 0, 9, Utxo 0)), ListItem(# executionAbi(Utxo 0, ListItem(Method:List))), (Utxo 0 |-> true)), 2, 1, (Utxo 0 |-> (ListItem(Method) ListItem(Method))), 1, (0 |-> 13), (0 |-> 0), ListItem(0) ListItem(0) ListItem(0) ListItem(0)) </result>'
+
+[[pattern]]
+id = "forward-entry-through-child-and-consume"
+programs = ["cases/controls/chain-forward.toml"]
+pattern = '<result> # executionReplayed(# executionCheckpoint(# running, Executing, Coord 0, .List, 0, _, .List, ListItem(# executionBinding(Coord 1, 7, Utxo 0)) ListItem(# executionBinding(Coord 2, 11, Utxo 0)), ListItem(# executionAbi(Utxo 0, .List)), (Utxo 0 |-> false)), 3, 1, (Utxo 0 |-> .List), 0, .Map, .Map, ListItem(0) ListItem(0) ListItem(0) ListItem(0)) </result>'
+
+[[pattern]]
+id = "stop-at-missing-child-binding"
+programs = ["cases/controls/chain-unbound.toml"]
+pattern = '<result> # executionStopped(3) </result>'
+
+[[pattern]]
+id = "malformed-pending-word-retains-correct-tag"
+programs = ["cases/controls/overflow-pending-utxo.toml", "cases/controls/overflow-pending-token.toml"]
+pattern = '<result> Disabled </result>'

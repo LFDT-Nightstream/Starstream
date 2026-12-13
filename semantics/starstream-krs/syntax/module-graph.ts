@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync, realpathSync } from "node:fs";
 import { dirname, extname, join, relative, resolve } from "node:path";
-import { parseSource } from "./run";
+import { parseSource, SourceParseError } from "./run";
 
 export type Ast = string | Record<string, unknown>;
 export type ParseModuleSource = (file: string, id: string) => Ast;
@@ -22,6 +22,7 @@ type LoadingModule = {
 export type ModuleGraphDiagnostic =
   | { kind: "read" | "unknown-extension"; path: string; importer: number | null }
   | { kind: "non-relative"; path: string; importer: number }
+  | { kind: "parse"; path: string }
   | { kind: "cycle"; chain: string[] };
 
 export class ModuleGraphError extends Error {
@@ -31,6 +32,7 @@ export class ModuleGraphError extends Error {
         case "read": return `Cannot read Starstream module ${diagnostic.path}`;
         case "unknown-extension": return `Unsupported module artifact ${diagnostic.path}`;
         case "non-relative": return `Starstream import requires a relative path: ${diagnostic.path}`;
+        case "parse": return `Failed to parse Starstream module ${diagnostic.path}`;
         case "cycle": return `Cyclic Starstream import: ${diagnostic.chain.join(" → ")}`;
       }
     }).join("\n"));
@@ -121,7 +123,12 @@ function assembleGraph(
     byFile.set(file, module);
     switch (extname(file)) {
       case ".star":
-        module.contents = { kind: "source", ast: parse(file, id) };
+        try {
+          module.contents = { kind: "source", ast: parse(file, id) };
+        } catch (error) {
+          if (!(error instanceof SourceParseError)) throw error;
+          diagnostics.push({ kind: "parse", path: id });
+        }
         break;
       case ".wasm":
         try {
@@ -155,8 +162,10 @@ function assembleGraph(
   }
   if (diagnostics.length > 0) throw new ModuleGraphError(diagnostics);
 
-  const entries = modules.filter(module => module.contents?.kind === "source" &&
-    (singleEntry === undefined ? declaresContract(module.contents.ast) : module.file === singleEntry));
+  // Preserve explicit binary entries so the graph checker can diagnose them.
+  const entries = modules.filter(module => singleEntry === undefined
+    ? module.contents?.kind === "source" && declaresContract(module.contents.ast)
+    : module.file === singleEntry);
   const ordered = topologicalOrder([...entries, ...modules]).map(({ id, contents, imports }): ModuleNode => {
     if (contents?.kind === "wasm") return { Wasm: { id, bytes: { $hex: contents.bytes.toString("hex") } } };
     if (contents?.kind !== "source") throw new Error(`Module ${id} has no contents`);

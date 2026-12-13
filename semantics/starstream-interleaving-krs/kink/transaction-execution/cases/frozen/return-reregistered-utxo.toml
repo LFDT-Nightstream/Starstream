@@ -1,0 +1,7 @@
+[inputs]
+PGM = { "$data-file" = "return-reregistered-utxo.step.json" }
+CHECKPOINT = { "$data-file" = "return-reregistered-utxo.checkpoint.json" }
+
+[provenance]
+found_by = "Locked frozen execution checkpoint comparison"
+reason = "Exact projected checkpoint and action for return-reregistered-utxo."

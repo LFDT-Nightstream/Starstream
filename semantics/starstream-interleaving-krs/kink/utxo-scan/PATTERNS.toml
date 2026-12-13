@@ -1,0 +1,55 @@
+[[pattern]]
+id = "consumed-gap-advances-to-token-region"
+programs = ["cases/consumed-gap.toml"]
+pattern = '''
+<result>
+  # utxoScanAdvanced(3,
+    ListItem(# finalizedUtxoStorage(0, ("count" |-> 11)))
+    ListItem(# finalizedUtxoAbi(0, "increment"))
+    ListItem(# finalizedUtxoAbi(0, "finish"))
+    ListItem(# skippedConsumedUtxo(1))
+    ListItem(# finalizedUtxoStorage(2, ("count" |-> 31)))
+    ListItem(# finalizedUtxoAbi(2, "increment"))
+    ListItem(# finalizedUtxoAbi(2, "finish")))
+</result>
+'''
+
+[[pattern]]
+id = "invalid-utxo-getter-disables-scan"
+programs = ["cases/missing-survivor-getter.toml", "cases/extra-consumed-getter.toml"]
+pattern = '<result> # utxoScanDisabled </result>'
+
+[[pattern]]
+id = "completed-constructor-skips-retired-slot"
+programs = ["cases/controls.toml#completed-constructor"]
+pattern = '<result> # utxoScanAdvanced(1, ListItem(# skippedConsumedUtxo(0))) </result>'
+
+[[pattern]]
+id = "live-methodless-gets-its-own-result"
+programs = ["cases/controls.toml#methodless-on-cursor"]
+pattern = '<result> # utxoScanMethodlessLive </result>'
+
+[[pattern]]
+id = "ready-empty-suffix-preserves-cursor"
+programs = ["cases/controls.toml#ready-empty-suffix"]
+pattern = '<result> # utxoScanAdvanced(1, .List) </result>'
+
+[[pattern]]
+id = "incorrect-allocation-disables-scan"
+programs = ["cases/controls.toml#methodless-off-cursor", "cases/controls.toml#registered-live-wrong-slot", "cases/controls.toml#registered-live-getter-mismatch", "cases/controls.toml#retired-wrong-slot"]
+pattern = '<result> # utxoScanDisabled </result>'
+
+[[pattern]]
+id = "incorrect-start-disables-scan"
+programs = ["cases/controls.toml#negative-cursor-only", "cases/controls.toml#next-id-mismatch-only", "cases/controls.toml#loading-phase", "cases/controls.toml#finished-phase", "cases/controls.toml#nonempty-call-stack", "cases/controls.toml#pending-abi-read"]
+pattern = '<result> # utxoScanDisabled </result>'
+
+[[pattern]]
+id = "loading-scan-uses-disabled-fallback"
+programs = ["cases/controls.toml#loading-phase"]
+pattern = '<result> # utxoScanDisabled </result>'
+
+[[pattern]]
+id = "finished-scan-uses-disabled-fallback"
+programs = ["cases/controls.toml#finished-phase"]
+pattern = '<result> # utxoScanDisabled </result>'

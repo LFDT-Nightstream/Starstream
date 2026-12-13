@@ -1,0 +1,9 @@
+[inputs]
+ENTRY = "resume-terminal.star"
+PGM = { "$data-file" = "../artifacts/members-resume-terminal-close-live-pgm.json" }
+
+[[inputs.ACTIONS]]
+RestoreTerminalResource = { handle = 17, checkpoint = { Checkpoint = { resource = { Declared = { module = "resume-terminal.star", kind = "Utxo", name = "Counter" } }, storage = { count = 9 } } } }
+
+[[inputs.ACTIONS]]
+CallResourceMethod = { handle = 17, arguments = [], target = { Declared = { module = "resume-terminal.star", kind = "Method", name = "Counter::read" } } }

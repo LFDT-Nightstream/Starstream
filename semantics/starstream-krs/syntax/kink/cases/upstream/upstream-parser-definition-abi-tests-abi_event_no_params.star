@@ -1,0 +1,3 @@
+abi Events {
+    event Ping();
+}

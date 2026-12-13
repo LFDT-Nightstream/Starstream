@@ -1,0 +1,361 @@
+[[pattern]]
+id = "assembly-retains-application-event-order-and-duplicates"
+programs = ["cases/ordered-application-events.toml"]
+pattern = '''
+<result> clientAssembled(.List, .List,
+  ListItem(transactionEvent("journal", "first", b"\x09"))
+  ListItem(transactionEvent("journal", "second", b"\x04"))
+  ListItem(transactionEvent("journal", "first", b"\x09")), .Set)
+</result>
+'''
+
+[[pattern]]
+id = "prepared-outputs-follow-reference-order"
+programs = ["cases/prepare.toml"]
+pattern = '''
+<result>
+  clientPrepared(
+    ListItem(loadedLoaded(referenceGenesis(1), outputSnapshot(C:Bytes, "counter", M:Set, b"\x01\x28\x01\x28\x02", _:List, newCoroutine)))
+    ListItem(loadedLoaded(referenceGenesis(0), outputSnapshot(C:Bytes, "counter", M:Set, b"\x01\x14\x01\x14\x02", _:List, newCoroutine))))
+</result>
+'''
+
+[[pattern]]
+id = "wrong-export-rejected-before-guest-invocation"
+programs = ["cases/prepare-mismatch.toml"]
+pattern = '''
+<result> clientRejected("input-resource-mismatch") </result>
+<references> .List </references>
+<bindings> .Map </bindings>
+<outputs> .List </outputs>
+'''
+
+[[pattern]]
+id = "invalid-contract-width-refused-before-guest-hydration"
+programs = ["cases/prepare-malformed-contract.toml"]
+pattern = '''
+<result> clientRejected("invalid-contract-digest") </result>
+<genesis> .List </genesis>
+<references> .List </references>
+<bindings> .Map </bindings>
+<outputs> .List </outputs>
+'''
+
+[[pattern]]
+id = "invalid-published-contract-width-refused-before-guest-hydration"
+programs = ["cases/prepare-malformed-snapshot.toml"]
+pattern = '''
+<result> clientRejected("invalid-contract-digest") </result>
+<genesis> ListItem(outputSnapshot(b"\x01\x02", "meter", .Set, b"\x00", .List, newCoroutine)) </genesis>
+<references> .List </references>
+<bindings> .Map </bindings>
+<outputs> .List </outputs>
+'''
+
+[[pattern]]
+id = "first-survivor-retains-input-zero-and-emits-captured-update"
+programs = ["cases/continue-a.toml"]
+pattern = '''
+<result>
+  clientAssembled(
+    ListItem(referenceGenesis(0)) ListItem(referenceGenesis(1)),
+    ListItem(outputSnapshot(_:Bytes, "counter", _:Set, b"\x01\x28\x01\x14\x02", .List, originContinued(0))),
+    ListItem(eventEvent("counter-api", "updated", b"\x0a")), .Set)
+</result>
+'''
+
+[[pattern]]
+id = "second-survivor-retains-input-one-and-emits-captured-update"
+programs = ["cases/continue-b.toml"]
+pattern = '''
+<result>
+  clientAssembled(
+    ListItem(referenceGenesis(0)) ListItem(referenceGenesis(1)),
+    ListItem(outputSnapshot(_:Bytes, "counter", _:Set, b"\x01\x3e\x01\x28\x02", .List, originContinued(1))),
+    ListItem(eventEvent("counter-api", "updated", b"\x0b")), .Set)
+</result>
+'''
+
+[[pattern]]
+id = "survivors-keep-input-order-and-precede-new-outputs"
+programs = ["cases/mixed-output-lineage.toml"]
+pattern = '''
+<result>
+  clientAssembled(
+    ListItem(referenceGenesis(1)) ListItem(referenceGenesis(0)),
+    ListItem(outputSnapshot(C:Bytes, "counter", _:Set, b"\x01\x14\x01\x14\x02", _:List, originContinued(1)))
+    ListItem(outputSnapshot(C, "counter", .Set, b"\x63", .List, newCoroutine)),
+    .List, .Set)
+</result>
+'''
+
+[[pattern]]
+id = "assembly-preserves-the-required-signer-for-the-consumed-input"
+programs = ["cases/required-signer.toml"]
+pattern = '''
+<result> clientAssembled(ListItem(referenceTransaction(D:Bytes, 0)), .List, .List, SetItem(17)) </result>
+<references> ListItem(referenceTransaction(D, 0)) </references>
+'''
+
+[[pattern]]
+id = "signer-assembly-preserves-distinct-u64-ids"
+programs = ["cases/required-signer-width.toml"]
+pattern = '<result> clientAssembled(.List, .List, .List, SetItem(0) SetItem(18446744073709551615)) </result>'
+
+[[pattern]]
+id = "invalid-signer-disclosure-prevents-assembly"
+programs = ["cases/required-signer-out-of-range.toml"]
+pattern = '<result> clientRejected("invalid-required-signer") </result>'
+
+[[pattern]]
+id = "guest-trap-produces-no-transaction"
+programs = ["cases/trap.toml"]
+pattern = '''
+<result> clientTrapped("unreachable") </result>
+<references> .List </references>
+<outputs> .List </outputs>
+'''
+
+[[pattern]]
+id = "missing-second-output-prevents-publishing-partial-hydration"
+programs = ["cases/prepare-missing-output.toml"]
+pattern = '''
+<result> clientRejected("output-not-found") </result>
+<references> .List </references>
+<bindings> .Map </bindings>
+<outputs> .List </outputs>
+'''
+
+[[pattern]]
+id = "duplicate-hydrated-handle-prevents-assembly"
+programs = ["cases/duplicate-input-handle.toml"]
+pattern = '''
+<result> clientRejected("input-handle-duplicate") </result>
+<outputs> .List </outputs>
+'''
+
+[[pattern]]
+id = "duplicate-continuing-handle-prevents-assembly"
+programs = ["cases/duplicate-continuing-handle.toml"]
+pattern = '<result> clientRejected("output-handle-duplicate") </result>'
+
+[[pattern]]
+id = "continuation-cannot-change-resource-export"
+programs = ["cases/continuation-export-mismatch.toml"]
+pattern = '''
+<result> clientRejected("output-resource-mismatch") </result>
+<outputs> .List </outputs>
+'''
+
+[[pattern]]
+id = "prepare-restores-captured-transaction-output"
+programs = ["cases/prepare-transaction.toml"]
+pattern = '''
+<result>
+  clientPrepared(ListItem(loadedLoaded(referenceTransaction(D:Bytes, 0),
+    outputSnapshot(_:Bytes, "method-call-utxo",
+      SetItem(methodHash(6293323611664033217, 9940277064545634748, 5712767438110621306, 16407664355646125989)),
+      b"\x01\x01\x37\x02", .List, newCoroutine))))
+</result>
+'''
+
+[[pattern]]
+id = "unknown-transaction-refused-before-hydration"
+programs = ["cases/prepare-unknown-transaction.toml"]
+pattern = '<result> clientRejected("transaction-not-found") </result>'
+
+[[pattern]]
+id = "absent-transaction-output-refused-before-hydration"
+programs = ["cases/prepare-unknown-transaction-output.toml"]
+pattern = '''
+<result> clientRejected("output-not-found") </result>
+<transactions> _:Bytes |-> _:List </transactions>
+'''
+
+[[pattern]]
+id = "malformed-transaction-digest-refused-before-hydration"
+programs = ["cases/prepare-malformed-transaction-digest.toml"]
+pattern = '<result> clientRejected("invalid-transaction-digest") </result>'
+
+[[pattern]]
+id = "malformed-transaction-index-refused-before-hydration"
+programs = ["cases/prepare-malformed-transaction-index.toml"]
+pattern = '<result> clientRejected("invalid-output-index") </result>'
+
+[[pattern]]
+id = "out-of-range-genesis-positions-refused-before-lookup"
+programs = ["cases/prepare-genesis-negative-index.toml", "cases/prepare-genesis-overflow-index.toml"]
+pattern = '''
+<result> clientRejected("invalid-output-index") </result>
+<references> .List </references>
+<bindings> .Map </bindings>
+<outputs> .List </outputs>
+'''
+
+[[pattern]]
+id = "prepared-continuation-retains-previous-input"
+programs = ["cases/prepare-continued-snapshot.toml"]
+pattern = '''
+<result>
+  clientPrepared(ListItem(loadedLoaded(referenceTransaction(D:Bytes, 0),
+    outputSnapshot(C:Bytes, "meter", .Set, b"\x01\x37", .List, continuedInput(0)))))
+</result>
+'''
+
+[[pattern]]
+id = "malformed-continuation-lineage-refused-before-hydration"
+programs = ["cases/prepare-malformed-lineage.toml"]
+pattern = '''
+<result> clientRejected("invalid-previous-input-index") </result>
+<references> .List </references>
+<bindings> .Map </bindings>
+<outputs> .List </outputs>
+'''
+
+[[pattern]]
+id = "prepared-outputs-retain-the-captured-module-state"
+programs = ["cases/prepare.toml"]
+pattern = '''
+<genesis>
+  ListItem(outputSnapshot(CA:Bytes, "counter", MA:Set, SA:Bytes, ModulesA:List, newCoroutine))
+  ListItem(outputSnapshot(CB:Bytes, "counter", MB:Set, SB:Bytes, ModulesB:List, newCoroutine))
+</genesis>
+<result>
+  clientPrepared(
+    ListItem(loadedLoaded(referenceGenesis(1), outputSnapshot(CB, "counter", MB, SB, ModulesB, newCoroutine)))
+    ListItem(loadedLoaded(referenceGenesis(0), outputSnapshot(CA, "counter", MA, SA, ModulesA, newCoroutine))))
+</result>
+'''
+
+[[pattern]]
+id = "matching-export-does-not-hydrate-a-different-component"
+programs = ["cases/prepare-contract-mismatch.toml"]
+pattern = '''
+<result> clientRejected("input-resource-mismatch") </result>
+<references> .List </references>
+<bindings> .Map </bindings>
+<outputs> .List </outputs>
+'''
+
+[[pattern]]
+id = "matching-export-does-not-continue-a-different-component"
+programs = ["cases/continuation-contract-mismatch.toml"]
+pattern = '''
+<result> clientRejected("output-resource-mismatch") </result>
+<references> ListItem(referenceGenesis(0)) </references>
+<survivors> .Set </survivors>
+<outputs> .List </outputs>
+'''
+
+[[pattern]]
+id = "second-fresh-output-cannot-reuse-the-handle"
+programs = ["cases/duplicate-fresh-output-handle.toml"]
+pattern = '''
+<result> clientRejected("output-handle-duplicate") </result>
+<bindings> .Map </bindings>
+<survivors> SetItem(5) </survivors>
+<outputs> ListItem(outputSnapshot(_:Bytes, "counter", .Set, b"\x01", .List, newCoroutine)) </outputs>
+'''
+
+[[pattern]]
+id = "negative-signer-refuses-before-any-hydrated-handle-binds"
+programs = ["cases/negative-signer-before-binding.toml"]
+pattern = '''
+<result> clientRejected("invalid-required-signer") </result>
+<references> .List </references>
+<bindings> .Map </bindings>
+<outputs> .List </outputs>
+'''
+
+[[pattern]]
+id = "published-score-snapshots-retain-reference-order-and-lineage"
+programs = ["cases/published-score-fresh-and-continued.toml"]
+pattern = '''
+<transactions>
+  ContinuedDigest:Bytes |-> ListItem(outputSnapshot(Contract:Bytes, "score-progress", Methods:Set,
+    b"\x01\x2a\x04\x01\x02", Modules:List, continuedInput(0)))
+  FreshDigest:Bytes |-> ListItem(outputSnapshot(Contract, "score-progress", Methods,
+    b"\x01\x2a\x04\x01\x02", Modules, newCoroutine))
+</transactions>
+<result>
+  clientPrepared(
+    ListItem(loadedLoaded(referenceTransaction(ContinuedDigest, 0),
+      outputSnapshot(Contract, "score-progress", Methods, b"\x01\x2a\x04\x01\x02", Modules, continuedInput(0))))
+    ListItem(loadedLoaded(referenceTransaction(FreshDigest, 0),
+      outputSnapshot(Contract, "score-progress", Methods, b"\x01\x2a\x04\x01\x02", Modules, newCoroutine))))
+</result>
+'''
+
+[[pattern]]
+id = "prepare-keeps-native-float-bits-and-simd-lanes"
+programs = ["cases/prepare-mixed-globals.toml"]
+pattern = '''
+<result>
+  clientPrepared(ListItem(loadedLoaded(referenceGenesis(0),
+    outputSnapshot(_:Bytes, "mixed-globals", .Set, b"", ListItem(moduleSnapshot(
+      ListItem(1),
+      ListItem(globalI32(-12))
+      ListItem(globalI64(42))
+      ListItem(globalF32(3239158448))
+      ListItem(globalF64(13875910707902000077))
+      ListItem(globalV128(b"\x00\x11\x22\x33\x44\x55\x66\x77\x88\x99\xaa\xbb\xcc\xdd\xee\xff")),
+      ListItem(dataSegment(0, 8, b"snapshot")))), newCoroutine))))
+</result>
+'''
+
+[[pattern]]
+id = "exact-published-output-preparation-retains-module-state"
+programs = ["cases/prepare-transaction-full-state.toml"]
+pattern = '''
+<result>
+  clientPrepared(ListItem(loadedLoaded(referenceTransaction(_:Bytes, 0),
+    outputSnapshot(_:Bytes, "method-call-utxo",
+      SetItem(methodHash(6293323611664033217, 9940277064545634748, 5712767438110621306, 16407664355646125989)),
+      b"\x01\x01\x37\x02", ListItem(moduleSnapshot(
+        ListItem(1),
+        ListItem(globalI32(1)) ListItem(globalI32(1)) ListItem(globalI32(1)) ListItem(globalI64(55)) ListItem(globalI32(2)),
+        ListItem(dataSegment(0, 8, b"\x01\x00\x00\x00\x01\x00\x00\x00\x37")) ListItem(dataSegment(0, 24, b"\x02")))), newCoroutine))))
+</result>
+'''
+
+[[pattern]]
+id = "call-arguments-accept-distinct-utxo-and-value-parameters"
+programs = ["cases/call-args-valid.toml"]
+pattern = '''
+<result> # callArgumentsValid </result>
+'''
+
+[[pattern]]
+id = "call-arguments-reject-duplicate-utxo-reference"
+programs = ["cases/call-args-duplicate-utxo.toml"]
+pattern = '''
+<result> clientRejected("duplicate-input-reference") </result>
+'''
+
+[[pattern]]
+id = "call-arguments-reject-value-for-utxo-parameter"
+programs = ["cases/call-args-value-for-utxo.toml"]
+pattern = '''
+<result> clientRejected("parameter-takes-utxo") </result>
+'''
+
+[[pattern]]
+id = "call-arguments-reject-value-for-token-parameter"
+programs = ["cases/call-args-value-for-token.toml"]
+pattern = '''
+<result> clientRejected("parameter-takes-token") </result>
+'''
+
+[[pattern]]
+id = "call-arguments-reject-utxo-for-non-utxo-parameters"
+programs = ["cases/call-args-utxo-for-value.toml", "cases/call-args-utxo-for-token.toml"]
+pattern = '''
+<result> clientRejected("parameter-rejects-utxo") </result>
+'''
+
+[[pattern]]
+id = "call-arguments-reject-length-mismatch"
+programs = ["cases/call-args-extra-argument.toml", "cases/call-args-missing-argument.toml", "cases/call-arity-before-kind.toml", "cases/call-arity-before-duplicate.toml"]
+pattern = '''
+<result> clientRejected("argument-length-mismatch") </result>
+'''

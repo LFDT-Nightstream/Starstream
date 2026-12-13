@@ -1,0 +1,10 @@
+[provenance]
+found_by = "Cardano context.star admission-refusal retained-retry boundary"
+reason = "Retry height_value with the reply retained after an earlier extra-argument admission refusal."
+
+[inputs]
+PGM = { "$data-file" = "context.typed.json" }
+ACTIONS = [{ CallExport = { name = "height_value", arguments = [] } }]
+HOST_REPLIES = [
+  { Result = { id = 0, value = 17 } },
+]

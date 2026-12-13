@@ -1,0 +1,12 @@
+[inputs]
+PGM = { Prepare = { inputs = [{ Input = { reference = { Genesis = { index = 0 } }, contract = { "$hex" = "5fe9ff133b05c7dce71cb4cf1478975265d9559e3eebd4a7642648e89aefef5f" }, instance = "mixed-globals" } }] } }
+GENESIS = { "$data-file" = "prepare-mixed-globals-genesis.json" }
+
+[expect]
+compare = []
+halt = "stuck"
+class = "finished"
+
+[provenance]
+found_by = "starstream-ledger/src/runtime.rs::parse_state"
+reason = "Carry the native-observed module global bits unchanged through snapshot preparation. The enclosing output and genesis index are fixture inputs."

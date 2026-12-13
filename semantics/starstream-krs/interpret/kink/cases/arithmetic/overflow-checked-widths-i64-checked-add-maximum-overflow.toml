@@ -1,0 +1,14 @@
+[provenance]
+found_by = "starstream-to-wasm/tests/overflow.rs::test_overflow_traps_for_every_width"
+reason = "Pinned 87d5d7ad9a1d i64 assertion add(9223372036854775807, 1)"
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/overflow-checked-division-i64-floor-div-exact-pgm.json" }
+ENTRY = "integer-matrix-i64.star"
+ACTIONS = [{ CallExport = { name = "add", arguments = [{ "$int" = "9223372036854775807" }, 1] } }]
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome", "guest_outcome"]
+cells = { outcome = "trap", guest_outcome = { Trapped = { kind = "integer-trap" } } }

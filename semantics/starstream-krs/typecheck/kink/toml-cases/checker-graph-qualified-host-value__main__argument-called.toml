@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "checker-graph-qualified-host-value__main__argument-called.pgm.json"
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "completed"
+reason = ""

@@ -1,0 +1,1 @@
+script fn documented(pub x: i64) {}

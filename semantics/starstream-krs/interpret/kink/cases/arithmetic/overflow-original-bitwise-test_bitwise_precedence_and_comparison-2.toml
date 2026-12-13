@@ -1,0 +1,15 @@
+[provenance]
+found_by = "starstream-to-wasm/tests/bitwise.rs::test_bitwise_precedence_and_comparison:98"
+reason = "Pinned 583a8b2511f3 checked Core mask-eq(10, 5)"
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/overflow-original-bitwise-test_bitwise_precedence_and_comparison.json" }
+ENTRY = "test_bitwise_precedence_and_comparison.star"
+CHECK_OVERFLOWS = true
+ACTIONS = [{ CallExport = { name = "mask_eq", arguments = [10, 5] } }]
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome", "reason", "guest_outcome"]
+cells = { outcome = "completed", reason = "", guest_outcome = { Returned = { ty = "Bool", value = true, resources = {  } } } }

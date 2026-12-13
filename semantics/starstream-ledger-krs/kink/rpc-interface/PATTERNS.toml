@@ -1,0 +1,53 @@
+[[pattern]]
+id = "async-method-refusal-clears-the-interface"
+programs = ["cases/async-tick.toml"]
+pattern = '''
+<rpc> # rpcAsynchronous("counter", "tick") </rpc>
+<interfaces> .List </interfaces>
+<functions> .List </functions>
+'''
+
+[[pattern]]
+id = "clear-derived-methods-on-the-first-unsupported-parameter"
+programs = ["cases/first-parameter.toml"]
+pattern = '''
+<rpc> # rpcUnsupportedParameter("counter", "measure", "first") </rpc>
+<interfaces> .List </interfaces>
+<functions> .List </functions>
+'''
+
+[[pattern]]
+id = "clear-derived-methods-on-the-next-unsupported-parameter"
+programs = ["cases/second-parameter.toml"]
+pattern = '''
+<rpc> # rpcUnsupportedParameter("counter", "measure", "second") </rpc>
+<interfaces> .List </interfaces>
+<functions> .List </functions>
+'''
+
+[[pattern]]
+id = "clear-derived-methods-on-an-unsupported-result"
+programs = ["cases/result.toml"]
+pattern = '''
+<rpc> # rpcUnsupportedResult("counter", "measure") </rpc>
+<interfaces> .List </interfaces>
+<functions> .List </functions>
+'''
+
+[[pattern]]
+id = "supported-methods-derive-freestanding-rpc-interface"
+programs = ["cases/supported.toml"]
+pattern = '''
+<rpc> # rpcInterfaceDerived(ListItem(# rpcUtxoInterface("counter", ListItem(# rpcFreestanding("get", .List, rpcValue(componentBoolean))) ListItem(# rpcFreestanding("measure", ListItem(rpcArgument("valid", componentUnsigned(8))) ListItem(rpcArgument("first", componentOption(componentTuple(ListItem(componentBoolean) ListItem(componentSigned(32)))))) ListItem(rpcArgument("second", componentOption(componentSigned(64)))), rpcValue(componentTuple(ListItem(componentBoolean) ListItem(componentSigned(32))))))))) </rpc>
+<interfaces> .List </interfaces>
+<functions> .List </functions>
+'''
+
+[[pattern]]
+id = "rpc-get-utxo-wit-derives-get-and-set-freestanding-methods"
+programs = ["cases/rpc_get_utxo_wit.toml"]
+pattern = '''
+<rpc> # rpcInterfaceDerived(ListItem(# rpcUtxoInterface("counter", ListItem(# rpcFreestanding("get", .List, rpcValue(componentSigned(64)))) ListItem(# rpcFreestanding("set", ListItem(rpcArgument("index", componentOption(componentSigned(64)))) ListItem(rpcArgument("transaction", componentResult(rpcValue(componentTuple(ListItem(componentSigned(64)) ListItem(componentBoolean))), rpcValue(componentUnsigned(8))))), noRpcValue))))) </rpc>
+<interfaces> .List </interfaces>
+<functions> .List </functions>
+'''

@@ -1,6 +1,6 @@
 //! Index executable declarations by the identities assigned by the checker.
 
-use crate::image::{Entries, Entrypoints, Image, LinkedDeclaration, LinkedEntry, Program};
+use crate::image::{Entries, Entrypoints, Image, Key, LinkedDeclaration, LinkedEntry, Program};
 use crate::lower::{LowerTypedBody, RuntimeResult};
 use crate::lower_token::IndexToken;
 use crate::lower_utxo::LowerResource;
@@ -12,42 +12,56 @@ use starstream_typed_ast::{Definition, Program as TypedProgram, ResultType, Type
 
 #[k::function(partial, internal)]
 pub fn IndexModules(
-    modules: k::Term<List<TypedModule>>, index: k::Term<Int>, table: k::Term<Map<DeclarationId, LinkedDeclaration>>,
+    modules: k::Term<List<TypedModule>>,
+    index: k::Term<Int>,
+    table: k::Term<Map<DeclarationId, LinkedDeclaration>>,
 ) -> k::Term<Map<DeclarationId, LinkedDeclaration>>;
 
 #[k::function(partial, internal)]
 pub fn IndexModule(
-    module: k::Term<TypedModule>, table: k::Term<Map<DeclarationId, LinkedDeclaration>>,
+    module: k::Term<TypedModule>,
+    table: k::Term<Map<DeclarationId, LinkedDeclaration>>,
 ) -> k::Term<Map<DeclarationId, LinkedDeclaration>>;
 
 #[k::function(partial, internal)]
 pub fn IndexDefinitions(
-    module: k::Term<string::String>, definitions: k::Term<List<TypedDefinition>>, index: k::Term<Int>,
+    module: k::Term<string::String>,
+    definitions: k::Term<List<TypedDefinition>>,
+    index: k::Term<Int>,
     test_index: k::Term<Int>,
     table: k::Term<Map<DeclarationId, LinkedDeclaration>>,
 ) -> k::Term<Map<DeclarationId, LinkedDeclaration>>;
 
 #[k::function(partial, internal)]
 pub fn IndexNextDefinition(
-    module: k::Term<string::String>, definition: k::Term<TypedDefinition>,
-    definitions: k::Term<List<TypedDefinition>>, next: k::Term<Int>, test_index: k::Term<Int>,
+    module: k::Term<string::String>,
+    definition: k::Term<TypedDefinition>,
+    definitions: k::Term<List<TypedDefinition>>,
+    next: k::Term<Int>,
+    test_index: k::Term<Int>,
     table: k::Term<Map<DeclarationId, LinkedDeclaration>>,
 ) -> k::Term<Map<DeclarationId, LinkedDeclaration>>;
 
 #[k::function(partial, internal)]
 pub fn IndexDefinition(
-    module: k::Term<string::String>, definition: k::Term<TypedDefinition>,
+    module: k::Term<string::String>,
+    definition: k::Term<TypedDefinition>,
     table: k::Term<Map<DeclarationId, LinkedDeclaration>>,
 ) -> k::Term<Map<DeclarationId, LinkedDeclaration>>;
 
 #[k::function(partial, internal)]
 pub fn IndexResource(
-    module: k::Term<string::String>, image: k::Term<Program>, table: k::Term<Map<DeclarationId, LinkedDeclaration>>,
+    module: k::Term<string::String>,
+    abis: k::Term<List<DeclarationId>>,
+    image: k::Term<Program>,
+    table: k::Term<Map<DeclarationId, LinkedDeclaration>>,
 ) -> k::Term<Map<DeclarationId, LinkedDeclaration>>;
 
 #[k::function(partial, internal)]
 pub fn IndexMembers(
-    resource: k::Term<DeclarationId>, kind: k::Term<DeclarationKind>, members: k::Term<Entrypoints>,
+    resource: k::Term<DeclarationId>,
+    kind: k::Term<DeclarationKind>,
+    members: k::Term<Entrypoints>,
     table: k::Term<Map<DeclarationId, LinkedDeclaration>>,
 ) -> k::Term<Map<DeclarationId, LinkedDeclaration>>;
 
@@ -94,8 +108,10 @@ k::equations! {
         map::update(table, DeclId::Declared(module, DeclKind::Coordinator(), name), LinkedEntry::Code(parameters, LowerTypedBody(body, result)));
     index_helper: (module, Definition::Helper(name, parameters, result, body), table) =>
         map::update(table, DeclId::Declared(module, DeclKind::Helper(), name), LinkedEntry::Code(parameters, LowerTypedBody(body, result)));
+    index_interface: (module, Definition::Abi(name, methods), table) =>
+        map::update(table, DeclId::Declared(module, DeclKind::Abi(), name), LinkedEntry::Interface(methods));
     index_resource: (module, Definition::Utxo(name, fields, parts), table) =>
-        IndexResource(module, LowerResource(Definition::Utxo(name, fields, parts), Image::End()),
+        IndexResource(module, Implementations(parts), LowerResource(Definition::Utxo(name, fields, parts), Image::End()),
             IndexUtxoParts(parts, 0, DeclId::Declared(module, DeclKind::Utxo(), name), table));
     index_token: (module, Definition::Token(name, fields, members), table) =>
         IndexToken(module, name, fields, members, table);
@@ -103,12 +119,24 @@ k::equations! {
     non_executable: (_, _, table) => table;
 }
 
+#[k::function(partial)]
+fn Implementations(parts: k::Term<List<TypedUtxoPart>>) -> k::Term<List<DeclarationId>>;
+
+k::equations! {
+    for Implementations;
+    no_parts: [] => [];
+    include_abi: [UtxoPart::AbiImplementation(abi, _, _), rest @ ..] =>
+        list::concat(list::item(abi), Implementations(rest));
+    #[k::equation(owise)]
+    omit_non_abi: [_, rest @ ..] => Implementations(rest);
+}
+
 k::equations! {
     for IndexResource;
-    index_resource_members: (module, Image::Resource(name, fields, constructors, methods, _), table) =>
+    index_resource_members: (module, abis, Image::Resource(name, fields, constructors, methods, _), table) =>
         IndexMembers(DeclId::Declared(module, DeclKind::Utxo(), name), DeclKind::Method(), methods,
             IndexMembers(DeclId::Declared(module, DeclKind::Utxo(), name), DeclKind::Constructor(), constructors,
-                map::update(table, DeclId::Declared(module, DeclKind::Utxo(), name), LinkedEntry::Resource(fields, constructors))));
+                map::update(table, DeclId::Declared(module, DeclKind::Utxo(), name), LinkedEntry::Resource(fields, constructors, abis))));
 }
 
 k::equations! {
@@ -117,30 +145,38 @@ k::equations! {
     add_member: (DeclId::Declared(module, DeclKind::Utxo(), name), kind, Entries::Member(member, parameters, result, body, rest), table) =>
         IndexMembers(DeclId::Declared(module, DeclKind::Utxo(), name), kind, rest,
             map::update(table, DeclId::Declared(module, kind, string::concat(name, string::concat("::", member))),
-                LinkedEntry::Member(DeclId::Declared(module, DeclKind::Utxo(), name), member, parameters, result, body)));
+                LinkedEntry::Member(DeclId::Declared(module, DeclKind::Utxo(), name), Key::Public(member), parameters, result, body)));
 }
 
 #[k::function(partial)]
 fn IndexUtxoParts(
-    parts: k::Term<List<TypedUtxoPart>>, index: k::Term<Int>,
+    parts: k::Term<List<TypedUtxoPart>>,
+    index: k::Term<Int>,
     owner: k::Term<DeclarationId>,
     table: k::Term<Map<DeclarationId, LinkedDeclaration>>,
 ) -> k::Term<Map<DeclarationId, LinkedDeclaration>>;
 
 #[k::function(partial)]
 fn IndexUtxoPart(
-    part: k::Term<TypedUtxoPart>, owner: k::Term<DeclarationId>, table: k::Term<Map<DeclarationId, LinkedDeclaration>>,
+    part: k::Term<TypedUtxoPart>,
+    owner: k::Term<DeclarationId>,
+    table: k::Term<Map<DeclarationId, LinkedDeclaration>>,
 ) -> k::Term<Map<DeclarationId, LinkedDeclaration>>;
 
 #[k::function(partial)]
 fn IndexAbiMethods(
-    methods: k::Term<List<TypedResourceMethod>>, index: k::Term<Int>, owner: k::Term<DeclarationId>,
-    abi: k::Term<DeclarationId>, table: k::Term<Map<DeclarationId, LinkedDeclaration>>,
+    methods: k::Term<List<TypedResourceMethod>>,
+    index: k::Term<Int>,
+    owner: k::Term<DeclarationId>,
+    abi: k::Term<DeclarationId>,
+    table: k::Term<Map<DeclarationId, LinkedDeclaration>>,
 ) -> k::Term<Map<DeclarationId, LinkedDeclaration>>;
 
 #[k::function(partial)]
 fn IndexAbiMethod(
-    method: k::Term<TypedResourceMethod>, owner: k::Term<DeclarationId>, abi: k::Term<DeclarationId>,
+    method: k::Term<TypedResourceMethod>,
+    owner: k::Term<DeclarationId>,
+    abi: k::Term<DeclarationId>,
     table: k::Term<Map<DeclarationId, LinkedDeclaration>>,
 ) -> k::Term<Map<DeclarationId, LinkedDeclaration>>;
 
@@ -175,6 +211,38 @@ k::equations! {
 k::equations! {
     for IndexAbiMethod;
     index_nominal_abi_method: (ResourceMethod::Method(name, parameters, result, body), owner, abi, table) =>
-        map::update(table, DeclId::UtxoAbiMethod(owner, abi, name),
-            LinkedEntry::Member(owner, name, parameters, RuntimeResult(result), LowerTypedBody(body, result)));
+        LinkAbiMember(owner, abi, name,
+            LinkedEntry::Member(owner, Key::Qualified(abi, name), parameters, RuntimeResult(result), LowerTypedBody(body, result)), table);
+}
+
+// Older host requests carry only Owner::name. Preserve this alias only
+// when it identifies one implementation. Public members are indexed last.
+#[k::function(partial)]
+fn LinkAbiMember(
+    owner: k::Term<DeclarationId>,
+    abi: k::Term<DeclarationId>,
+    name: k::Term<string::String>,
+    member: k::Term<LinkedDeclaration>,
+    table: k::Term<Map<DeclarationId, LinkedDeclaration>>,
+) -> k::Term<Map<DeclarationId, LinkedDeclaration>>;
+
+k::equations! {
+    for LinkAbiMember;
+    qualified_and_short: (owner @ DeclId::Declared(module, DeclKind::Utxo(), resource), abi, name, member, table) =>
+        map::update(LinkShortName(DeclId::Declared(module, DeclKind::Method(),
+            string::concat(resource, string::concat("::", name))), member, table),
+            DeclId::UtxoAbiMethod(owner, abi, name), member);
+}
+
+#[k::function(partial)]
+fn LinkShortName(
+    alias: k::Term<DeclarationId>,
+    member: k::Term<LinkedDeclaration>,
+    table: k::Term<Map<DeclarationId, LinkedDeclaration>>,
+) -> k::Term<Map<DeclarationId, LinkedDeclaration>> {
+    if map::in_keys(alias, table) {
+        map::update(table, alias, LinkedEntry::Ambiguous())
+    } else {
+        map::update(table, alias, member)
+    }
 }

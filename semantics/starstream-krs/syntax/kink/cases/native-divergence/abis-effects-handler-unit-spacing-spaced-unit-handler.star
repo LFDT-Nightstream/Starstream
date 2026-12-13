@@ -1,0 +1,1 @@
+script fn check() { try {} with Effects::Reply(_, true, 42, ( ), flag) {} }

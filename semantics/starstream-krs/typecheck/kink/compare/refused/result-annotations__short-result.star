@@ -1,0 +1,1 @@
+fn probe(x: Result<i64>) {}

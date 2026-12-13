@@ -1,0 +1,1 @@
+fn probe() { !raise Scope::ask()(1) }

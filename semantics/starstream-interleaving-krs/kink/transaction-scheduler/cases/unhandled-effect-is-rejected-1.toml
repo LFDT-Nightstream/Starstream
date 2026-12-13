@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "unhandled-effect-is-rejected-1.program.json" }
+
+[provenance]
+found_by = "native-interleaver-execution-original"
+reason = "starstream-interleaving-spec/lib::interleaver::tests::unhandled_effect_is_rejected"

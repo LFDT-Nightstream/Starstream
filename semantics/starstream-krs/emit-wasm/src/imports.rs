@@ -13,19 +13,28 @@ k::sorts! { HostPackages; HostInterfaces; HostFunctions; HostImportFormat; }
 #[k::constructors(sort = HostPackages, result = k::KResult, internal)]
 pub enum Imports {
     #[k::syntax("#hostPackages({order}, {packages})")]
-    Packages { order: List<string::String>, packages: Map<string::String, HostInterfaces> },
+    Packages {
+        order: List<string::String>,
+        packages: Map<string::String, HostInterfaces>,
+    },
 }
 
 #[k::constructors(sort = HostInterfaces, result = k::KResult, internal)]
 pub enum Package {
     #[k::syntax("#hostInterfaces({order}, {interfaces})")]
-    Interfaces { order: List<string::String>, interfaces: Map<string::String, HostFunctions> },
+    Interfaces {
+        order: List<string::String>,
+        interfaces: Map<string::String, HostFunctions>,
+    },
 }
 
 #[k::constructors(sort = HostFunctions, result = k::KResult, internal)]
 pub enum Interface {
     #[k::syntax("#hostFunctions({order}, {functions})")]
-    Functions { order: List<string::String>, functions: Map<string::String, ValueType> },
+    Functions {
+        order: List<string::String>,
+        functions: Map<string::String, ValueType>,
+    },
 }
 
 #[k::constructors(sort = HostImportFormat, result = k::KResult, internal)]
@@ -40,7 +49,8 @@ pub enum Format {
 
 #[k::function(partial, internal)]
 pub fn CollectHostPackages(
-    definitions: k::Term<List<TypedDefinition>>, index: k::Term<Int>,
+    definitions: k::Term<List<TypedDefinition>>,
+    index: k::Term<Int>,
     packages: k::Term<HostPackages>,
 ) -> k::Term<HostPackages>;
 
@@ -55,7 +65,8 @@ k::equations! {
 
 #[k::function(partial)]
 fn CollectHostDeclaration(
-    definition: k::Term<TypedDefinition>, packages: k::Term<HostPackages>,
+    definition: k::Term<TypedDefinition>,
+    packages: k::Term<HostPackages>,
 ) -> k::Term<HostPackages>;
 
 k::equations! {
@@ -67,7 +78,8 @@ k::equations! {
 
 #[k::function(partial)]
 fn CollectHostFunctions(
-    imports: k::Term<List<TypedHostImport>>, index: k::Term<Int>,
+    imports: k::Term<List<TypedHostImport>>,
+    index: k::Term<Int>,
     packages: k::Term<HostPackages>,
 ) -> k::Term<HostPackages>;
 
@@ -82,7 +94,8 @@ k::equations! {
 
 #[k::function(partial)]
 fn AddHostFunction(
-    import: k::Term<TypedHostImport>, packages: k::Term<HostPackages>,
+    import: k::Term<TypedHostImport>,
+    packages: k::Term<HostPackages>,
 ) -> k::Term<HostPackages>;
 
 k::equations! {
@@ -95,8 +108,11 @@ k::equations! {
 
 #[k::function(partial)]
 fn StoreHostFunction(
-    packages: k::Term<HostPackages>, package: k::Term<string::String>,
-    interface: k::Term<string::String>, name: k::Term<string::String>, result: k::Term<ValueType>,
+    packages: k::Term<HostPackages>,
+    package: k::Term<string::String>,
+    interface: k::Term<string::String>,
+    name: k::Term<string::String>,
+    result: k::Term<ValueType>,
 ) -> k::Term<HostPackages>;
 
 k::equations! {
@@ -110,7 +126,9 @@ k::equations! {
 // Preserve first declaration order so both artifacts have a deterministic layout.
 #[k::function(partial)]
 fn RememberName(
-    names: k::Term<List<string::String>>, name: k::Term<string::String>, present: k::Term<Bool>,
+    names: k::Term<List<string::String>>,
+    name: k::Term<string::String>,
+    present: k::Term<Bool>,
 ) -> k::Term<List<string::String>>;
 
 k::equations! {
@@ -121,8 +139,10 @@ k::equations! {
 
 #[k::function(partial)]
 fn ExtendPackage(
-    package: k::Term<HostInterfaces>, interface: k::Term<string::String>,
-    name: k::Term<string::String>, result: k::Term<ValueType>,
+    package: k::Term<HostInterfaces>,
+    interface: k::Term<string::String>,
+    name: k::Term<string::String>,
+    result: k::Term<ValueType>,
 ) -> k::Term<HostInterfaces>;
 
 k::equations! {
@@ -135,7 +155,9 @@ k::equations! {
 
 #[k::function(partial)]
 fn ExtendInterface(
-    interface: k::Term<HostFunctions>, name: k::Term<string::String>, result: k::Term<ValueType>,
+    interface: k::Term<HostFunctions>,
+    name: k::Term<string::String>,
+    result: k::Term<ValueType>,
 ) -> k::Term<HostFunctions>;
 
 k::equations! {
@@ -146,7 +168,8 @@ k::equations! {
 
 #[k::function(partial, internal)]
 pub fn RenderHostImports(
-    packages: k::Term<HostPackages>, format: k::Term<HostImportFormat>,
+    packages: k::Term<HostPackages>,
+    format: k::Term<HostImportFormat>,
 ) -> k::Term<string::String>;
 
 k::equations! {
@@ -156,8 +179,10 @@ k::equations! {
 
 #[k::function(partial)]
 fn RenderPackages(
-    packages: k::Term<Map<string::String, HostInterfaces>>, names: k::Term<List<string::String>>,
-    index: k::Term<Int>, format: k::Term<HostImportFormat>,
+    packages: k::Term<Map<string::String, HostInterfaces>>,
+    names: k::Term<List<string::String>>,
+    index: k::Term<Int>,
+    format: k::Term<HostImportFormat>,
 ) -> k::Term<string::String>;
 
 k::equations! {
@@ -172,7 +197,9 @@ k::equations! {
 
 #[k::function(partial)]
 fn RenderPackage(
-    package: k::Term<HostInterfaces>, name: k::Term<string::String>, format: k::Term<HostImportFormat>,
+    package: k::Term<HostInterfaces>,
+    name: k::Term<string::String>,
+    format: k::Term<HostImportFormat>,
 ) -> k::Term<string::String>;
 
 k::equations! {
@@ -188,8 +215,11 @@ k::equations! {
 
 #[k::function(partial)]
 fn RenderInterfaces(
-    interfaces: k::Term<Map<string::String, HostFunctions>>, names: k::Term<List<string::String>>,
-    index: k::Term<Int>, package: k::Term<string::String>, format: k::Term<HostImportFormat>,
+    interfaces: k::Term<Map<string::String, HostFunctions>>,
+    names: k::Term<List<string::String>>,
+    index: k::Term<Int>,
+    package: k::Term<string::String>,
+    format: k::Term<HostImportFormat>,
 ) -> k::Term<string::String>;
 
 k::equations! {
@@ -204,7 +234,9 @@ k::equations! {
 
 #[k::function(partial)]
 fn RenderInterface(
-    interface: k::Term<HostFunctions>, package: k::Term<string::String>, name: k::Term<string::String>,
+    interface: k::Term<HostFunctions>,
+    package: k::Term<string::String>,
+    name: k::Term<string::String>,
     format: k::Term<HostImportFormat>,
 ) -> k::Term<string::String>;
 
@@ -220,8 +252,11 @@ k::equations! {
 
 #[k::function(partial)]
 fn RenderFunctions(
-    functions: k::Term<Map<string::String, ValueType>>, names: k::Term<List<string::String>>,
-    index: k::Term<Int>, interface: k::Term<string::String>, format: k::Term<HostImportFormat>,
+    functions: k::Term<Map<string::String, ValueType>>,
+    names: k::Term<List<string::String>>,
+    index: k::Term<Int>,
+    interface: k::Term<string::String>,
+    format: k::Term<HostImportFormat>,
 ) -> k::Term<string::String>;
 
 k::equations! {
@@ -236,8 +271,10 @@ k::equations! {
 
 #[k::function(partial)]
 fn RenderHostFunction(
-    format: k::Term<HostImportFormat>, interface: k::Term<string::String>,
-    name: k::Term<string::String>, result: k::Term<ValueType>,
+    format: k::Term<HostImportFormat>,
+    interface: k::Term<string::String>,
+    name: k::Term<string::String>,
+    result: k::Term<ValueType>,
 ) -> k::Term<string::String>;
 
 k::equations! {
@@ -261,14 +298,23 @@ fn unit_host_result(
 
 #[k::equation]
 fn scalar_host_result(
-    result: PrimitiveType, k::term![WitImportResult(result)]: k::Term<string::String>,
+    result: PrimitiveType,
+    k::term![WitImportResult(result)]: k::Term<string::String>,
 ) -> k::Term<string::String> {
     string::concat(" -> ", WitType(result))
 }
 
 #[k::function(partial)]
-fn ImportName(interface: k::Term<string::String>, name: k::Term<string::String>) -> k::Term<string::String> {
-    Join("$host", EncodeName(interface, 0, "_"), "z", EncodeName(name, 0, "_"))
+fn ImportName(
+    interface: k::Term<string::String>,
+    name: k::Term<string::String>,
+) -> k::Term<string::String> {
+    Join(
+        "$host",
+        EncodeName(interface, 0, "_"),
+        "z",
+        EncodeName(name, 0, "_"),
+    )
 }
 
 #[k::function(partial, internal)]

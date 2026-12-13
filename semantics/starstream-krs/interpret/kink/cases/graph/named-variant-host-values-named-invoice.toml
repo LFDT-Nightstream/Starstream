@@ -1,0 +1,4 @@
+[inputs]
+ENTRY = "payment-host.star"
+PGM = { "$data-file" = "../artifacts/named-variant-host-values-named-extra-field-pgm.json" }
+ACTIONS = [{ CallExport = { name = "total_payment", arguments = [{ Variant = { index = 0, fields = [40, 2] } }] } }]

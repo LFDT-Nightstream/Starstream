@@ -1,0 +1,4 @@
+[inputs]
+PGM = { "$data-file" = "../artifacts/token-burn-args-pgm.json" }
+ENTRY = "token-burn-args.star"
+ACTIONS = [{ CallExport = { name = "burn_scalar", arguments = [] } }]

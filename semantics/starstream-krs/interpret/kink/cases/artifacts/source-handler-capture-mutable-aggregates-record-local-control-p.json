@@ -1,0 +1,538 @@
+{
+  "Modules": {
+    "entries": [
+      "record-local-control.star"
+    ],
+    "modules": [
+      {
+        "Module": {
+          "id": "record-local-control.star",
+          "imports": {},
+          "program": {
+            "Definitions": {
+              "definitions": [
+                {
+                  "Event": {
+                    "declaration": {
+                      "AbiEvent": {
+                        "abi": "Observations",
+                        "module": "record-local-control.star",
+                        "name": "Value"
+                      }
+                    },
+                    "parameters": [
+                      {
+                        "Parameter": {
+                          "name": "value",
+                          "slot": 0,
+                          "ty": "I64"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "Effect": {
+                    "effect": {
+                      "Abi": {
+                        "abi": "hooks",
+                        "declaration": {
+                          "AbiEffect": {
+                            "abi": "Hooks",
+                            "module": "record-local-control.star",
+                            "name": "Measure"
+                          }
+                        },
+                        "name": "measure"
+                      }
+                    },
+                    "parameters": [],
+                    "result": "I64"
+                  }
+                },
+                {
+                  "Aggregate": {
+                    "name": "Payload",
+                    "shape": {
+                      "Record": {
+                        "fields": [
+                          {
+                            "Named": {
+                              "name": "left",
+                              "ty": "I64"
+                            }
+                          },
+                          {
+                            "Named": {
+                              "name": "right",
+                              "ty": "I64"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "Abi": {
+                    "methods": [],
+                    "name": "Hooks"
+                  }
+                },
+                {
+                  "Abi": {
+                    "methods": [],
+                    "name": "Observations"
+                  }
+                },
+                {
+                  "Test": {
+                    "body": {
+                      "LetValue": {
+                        "mutable": true,
+                        "name": "payload",
+                        "next": {
+                          "TryWith": {
+                            "handlers": [
+                              {
+                                "Clause": {
+                                  "body": {
+                                    "Tail": {
+                                      "value": {
+                                        "Integer": {
+                                          "ty": "I64",
+                                          "value": 3
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "effect": {
+                                    "Abi": {
+                                      "abi": "hooks",
+                                      "declaration": {
+                                        "AbiEffect": {
+                                          "abi": "Hooks",
+                                          "module": "record-local-control.star",
+                                          "name": "Measure"
+                                        }
+                                      },
+                                      "name": "measure"
+                                    }
+                                  },
+                                  "parameters": [],
+                                  "result": "I64"
+                                }
+                              }
+                            ],
+                            "next": {
+                              "Discard": {
+                                "next": {
+                                  "Discard": {
+                                    "next": {
+                                      "Tail": {
+                                        "value": "Unit"
+                                      }
+                                    },
+                                    "value": {
+                                      "Emit": {
+                                        "arguments": [
+                                          {
+                                            "RecordField": {
+                                              "index": 1,
+                                              "receiver": {
+                                                "ValueLocal": {
+                                                  "slot": 0,
+                                                  "ty": {
+                                                    "Record": {
+                                                      "fields": [
+                                                        {
+                                                          "Named": {
+                                                            "name": "left",
+                                                            "ty": "I64"
+                                                          }
+                                                        },
+                                                        {
+                                                          "Named": {
+                                                            "name": "right",
+                                                            "ty": "I64"
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                }
+                                              },
+                                              "ty": "I64"
+                                            }
+                                          }
+                                        ],
+                                        "event": {
+                                          "AbiEvent": {
+                                            "abi": "Observations",
+                                            "module": "record-local-control.star",
+                                            "name": "Value"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "value": {
+                                  "Emit": {
+                                    "arguments": [
+                                      {
+                                        "RecordField": {
+                                          "index": 0,
+                                          "receiver": {
+                                            "ValueLocal": {
+                                              "slot": 0,
+                                              "ty": {
+                                                "Record": {
+                                                  "fields": [
+                                                    {
+                                                      "Named": {
+                                                        "name": "left",
+                                                        "ty": "I64"
+                                                      }
+                                                    },
+                                                    {
+                                                      "Named": {
+                                                        "name": "right",
+                                                        "ty": "I64"
+                                                      }
+                                                    }
+                                                  ]
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "ty": "I64"
+                                        }
+                                      }
+                                    ],
+                                    "event": {
+                                      "AbiEvent": {
+                                        "abi": "Observations",
+                                        "module": "record-local-control.star",
+                                        "name": "Value"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "subject": {
+                              "Assign": {
+                                "next": {
+                                  "LetValue": {
+                                    "mutable": false,
+                                    "name": "before",
+                                    "next": {
+                                      "Assign": {
+                                        "next": {
+                                          "Discard": {
+                                            "next": {
+                                              "Tail": {
+                                                "value": "Unit"
+                                              }
+                                            },
+                                            "value": {
+                                              "Emit": {
+                                                "arguments": [
+                                                  {
+                                                    "Raise": {
+                                                      "arguments": [],
+                                                      "effect": {
+                                                        "Abi": {
+                                                          "abi": "hooks",
+                                                          "declaration": {
+                                                            "AbiEffect": {
+                                                              "abi": "Hooks",
+                                                              "module": "record-local-control.star",
+                                                              "name": "Measure"
+                                                            }
+                                                          },
+                                                          "name": "measure"
+                                                        }
+                                                      },
+                                                      "result": "I64"
+                                                    }
+                                                  }
+                                                ],
+                                                "event": {
+                                                  "AbiEvent": {
+                                                    "abi": "Observations",
+                                                    "module": "record-local-control.star",
+                                                    "name": "Value"
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        },
+                                        "slot": 0,
+                                        "value": {
+                                          "Record": {
+                                            "fields": [
+                                              {
+                                                "Binary": {
+                                                  "left": {
+                                                    "RecordField": {
+                                                      "index": 0,
+                                                      "receiver": {
+                                                        "ValueLocal": {
+                                                          "slot": 1,
+                                                          "ty": {
+                                                            "Record": {
+                                                              "fields": [
+                                                                {
+                                                                  "Named": {
+                                                                    "name": "left",
+                                                                    "ty": "I64"
+                                                                  }
+                                                                },
+                                                                {
+                                                                  "Named": {
+                                                                    "name": "right",
+                                                                    "ty": "I64"
+                                                                  }
+                                                                }
+                                                              ]
+                                                            }
+                                                          }
+                                                        }
+                                                      },
+                                                      "ty": "I64"
+                                                    }
+                                                  },
+                                                  "op": "Add",
+                                                  "right": {
+                                                    "Integer": {
+                                                      "ty": "I64",
+                                                      "value": 10
+                                                    }
+                                                  },
+                                                  "ty": "I64"
+                                                }
+                                              },
+                                              {
+                                                "Binary": {
+                                                  "left": {
+                                                    "RecordField": {
+                                                      "index": 1,
+                                                      "receiver": {
+                                                        "ValueLocal": {
+                                                          "slot": 1,
+                                                          "ty": {
+                                                            "Record": {
+                                                              "fields": [
+                                                                {
+                                                                  "Named": {
+                                                                    "name": "left",
+                                                                    "ty": "I64"
+                                                                  }
+                                                                },
+                                                                {
+                                                                  "Named": {
+                                                                    "name": "right",
+                                                                    "ty": "I64"
+                                                                  }
+                                                                }
+                                                              ]
+                                                            }
+                                                          }
+                                                        }
+                                                      },
+                                                      "ty": "I64"
+                                                    }
+                                                  },
+                                                  "op": "Add",
+                                                  "right": {
+                                                    "Integer": {
+                                                      "ty": "I64",
+                                                      "value": 100
+                                                    }
+                                                  },
+                                                  "ty": "I64"
+                                                }
+                                              }
+                                            ],
+                                            "ty": {
+                                              "Record": {
+                                                "fields": [
+                                                  {
+                                                    "Named": {
+                                                      "name": "left",
+                                                      "ty": "I64"
+                                                    }
+                                                  },
+                                                  {
+                                                    "Named": {
+                                                      "name": "right",
+                                                      "ty": "I64"
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "slot": 1,
+                                    "ty": {
+                                      "Record": {
+                                        "fields": [
+                                          {
+                                            "Named": {
+                                              "name": "left",
+                                              "ty": "I64"
+                                            }
+                                          },
+                                          {
+                                            "Named": {
+                                              "name": "right",
+                                              "ty": "I64"
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    "value": {
+                                      "ValueLocal": {
+                                        "slot": 0,
+                                        "ty": {
+                                          "Record": {
+                                            "fields": [
+                                              {
+                                                "Named": {
+                                                  "name": "left",
+                                                  "ty": "I64"
+                                                }
+                                              },
+                                              {
+                                                "Named": {
+                                                  "name": "right",
+                                                  "ty": "I64"
+                                                }
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "slot": 0,
+                                "value": {
+                                  "Record": {
+                                    "fields": [
+                                      {
+                                        "Integer": {
+                                          "ty": "I64",
+                                          "value": 3
+                                        }
+                                      },
+                                      {
+                                        "Integer": {
+                                          "ty": "I64",
+                                          "value": 4
+                                        }
+                                      }
+                                    ],
+                                    "ty": {
+                                      "Record": {
+                                        "fields": [
+                                          {
+                                            "Named": {
+                                              "name": "left",
+                                              "ty": "I64"
+                                            }
+                                          },
+                                          {
+                                            "Named": {
+                                              "name": "right",
+                                              "ty": "I64"
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "slot": 0,
+                        "ty": {
+                          "Record": {
+                            "fields": [
+                              {
+                                "Named": {
+                                  "name": "left",
+                                  "ty": "I64"
+                                }
+                              },
+                              {
+                                "Named": {
+                                  "name": "right",
+                                  "ty": "I64"
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "value": {
+                          "Record": {
+                            "fields": [
+                              {
+                                "Integer": {
+                                  "ty": "I64",
+                                  "value": 1
+                                }
+                              },
+                              {
+                                "Integer": {
+                                  "ty": "I64",
+                                  "value": 2
+                                }
+                              }
+                            ],
+                            "ty": {
+                              "Record": {
+                                "fields": [
+                                  {
+                                    "Named": {
+                                      "name": "left",
+                                      "ty": "I64"
+                                    }
+                                  },
+                                  {
+                                    "Named": {
+                                      "name": "right",
+                                      "ty": "I64"
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "description": {
+                      "Named": {
+                        "value": "Mutable aggregate"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  }
+}

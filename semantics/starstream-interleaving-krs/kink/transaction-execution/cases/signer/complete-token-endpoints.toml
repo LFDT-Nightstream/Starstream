@@ -1,0 +1,8 @@
+[inputs]
+PGM = { "$data-file" = "complete-token-endpoints.step.json" }
+CHECKPOINT = { "$data-file" = "complete-token-endpoints.checkpoint.json" }
+SIGNERS = { "$data-file" = "complete-token-endpoints.signers.json" }
+
+[provenance]
+found_by = "Frozen Quint signer assertions"
+reason = "signer_and_token_statement_matches_quint, complete-token-endpoints, step 5"

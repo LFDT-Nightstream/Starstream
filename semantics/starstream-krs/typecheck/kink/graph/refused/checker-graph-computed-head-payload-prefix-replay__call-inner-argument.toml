@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "checker-graph-computed-head-payload-prefix-replay__call-inner-argument.json"
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "rejected"
+reason = "call-argument-type"

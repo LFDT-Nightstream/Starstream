@@ -1,0 +1,8 @@
+[provenance]
+found_by = "starstream-to-wasm/tests/overflow.rs::test_overflow_traps_for_every_width"
+reason = "Pinned 87d5d7ad9a1d u64 assertion mul(18446744073709551615, 2)"
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/overflow-checked-division-u64-truncating-div-maximum-pgm.json" }
+ENTRY = "integer-matrix-u64.star"
+ACTIONS = [{ CallExport = { name = "mul", arguments = [{ "$int" = "18446744073709551615" }, 2] } }]

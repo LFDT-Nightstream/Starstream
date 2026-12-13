@@ -1,0 +1,1 @@
+fn test() { let value = { let scoped = 1 scoped }; value }

@@ -1,0 +1,11 @@
+[provenance]
+found_by = "Cardano context.star and the typed host reply boundary"
+reason = "The embedding answers an i64 slot request with a boolean after correctly answering the height request."
+
+[inputs]
+PGM = { "$data-file" = "../cases/context.typed.json" }
+ACTIONS = [{ CallExport = { name = "context", arguments = [] } }]
+HOST_REPLIES = [
+  { Result = { id = 0, value = 17 } },
+  { Result = { id = 1, value = true } },
+]

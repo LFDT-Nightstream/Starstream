@@ -1,0 +1,1 @@
+enum Only { Value(i64, bool) } fn get(pub data: Only) -> i64 { let pub mut Only::Value(value, _): Only = data; value = 12; let pub copy = value; copy }

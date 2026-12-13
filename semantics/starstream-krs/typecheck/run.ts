@@ -62,9 +62,12 @@ export function encodeGraphInput(graph: unknown) {
 export function checkGraph(graph: unknown, catalog?: unknown) {
   const input = encodeGraphInput(graph);
   const { Modules: { modules } } = input;
+  const entries = new Set(input.Modules.entries.map(entry => entry.$string));
   const binaryExports = modules.flatMap((module) => {
     if (!("Wasm" in module)) return [];
     const { id, bytes } = module.Wasm;
+    // Entry rejection precedes WIT discovery, which only applies to dependencies.
+    if (entries.has(id)) return [];
     return [[stringTerm(id), { $list: wasmExports(Buffer.from(bytes.$hex, "hex")) }] as const];
   });
   let directory: string | undefined;
@@ -77,7 +80,7 @@ export function checkGraph(graph: unknown, catalog?: unknown) {
   };
 
   try {
-    if (!binaryExports.length) {
+    if (!modules.some(module => "Wasm" in module)) {
       const program = stringifyGraphInput(input, writeFragment);
       if (!directory) {
         return runDefinition("starstream-typecheck", "graph", "--input", `PGM=${program}`, ...witInput(catalog));

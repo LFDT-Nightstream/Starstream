@@ -1,0 +1,3 @@
+contract
+
+script fn main() {}

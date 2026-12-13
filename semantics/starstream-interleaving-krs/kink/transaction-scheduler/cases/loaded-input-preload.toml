@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "loaded-input-preload.program.json" }
+
+[provenance]
+found_by = "utxo-boundary-original"
+reason = "starstream-interleaving-spec/lib::interleaver::tests::loaded_input_is_bound_and_its_abi_is_preloaded"

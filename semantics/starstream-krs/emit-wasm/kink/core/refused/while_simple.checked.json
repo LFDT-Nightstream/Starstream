@@ -1,0 +1,97 @@
+{
+  "Modules": {
+    "entries": [
+      "while_simple.star"
+    ],
+    "modules": [
+      {
+        "Module": {
+          "id": "while_simple.star",
+          "imports": {},
+          "program": {
+            "Definitions": {
+              "definitions": [
+                {
+                  "Script": {
+                    "body": {
+                      "Let": {
+                        "mutable": true,
+                        "name": "foo",
+                        "next": {
+                          "While": {
+                            "body": {
+                              "Assign": {
+                                "next": {
+                                  "Tail": {
+                                    "value": "Unit"
+                                  }
+                                },
+                                "slot": 0,
+                                "value": {
+                                  "Binary": {
+                                    "left": {
+                                      "Local": {
+                                        "slot": 0,
+                                        "ty": "I64"
+                                      }
+                                    },
+                                    "op": "Add",
+                                    "right": {
+                                      "Integer": {
+                                        "ty": "I64",
+                                        "value": 1
+                                      }
+                                    },
+                                    "ty": "I64"
+                                  }
+                                }
+                              }
+                            },
+                            "condition": {
+                              "Binary": {
+                                "left": {
+                                  "Local": {
+                                    "slot": 0,
+                                    "ty": "I64"
+                                  }
+                                },
+                                "op": "Less",
+                                "right": {
+                                  "Integer": {
+                                    "ty": "I64",
+                                    "value": 10
+                                  }
+                                },
+                                "ty": "I64"
+                              }
+                            },
+                            "next": {
+                              "Tail": {
+                                "value": "Unit"
+                              }
+                            }
+                          }
+                        },
+                        "slot": 0,
+                        "ty": "I64",
+                        "value": {
+                          "Integer": {
+                            "ty": "I64",
+                            "value": 0
+                          }
+                        }
+                      }
+                    },
+                    "name": "main",
+                    "parameters": [],
+                    "result": "Unit"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  }
+}

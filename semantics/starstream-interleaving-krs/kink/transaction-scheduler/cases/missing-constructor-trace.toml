@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "missing-constructor-trace.program.json" }
+
+[provenance]
+found_by = "utxo-boundary-original"
+reason = "starstream-interleaving-spec/lib::interleaver::tests::rejects_constructors_without_a_process_trace"

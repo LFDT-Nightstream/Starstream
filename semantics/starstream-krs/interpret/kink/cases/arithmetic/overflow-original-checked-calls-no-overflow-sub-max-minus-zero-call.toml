@@ -1,0 +1,18 @@
+[provenance]
+found_by = "starstream-to-wasm/tests/overflow.rs::test_no_overflow_sub_max_minus_zero"
+reason = "Pinned 87d5d7ad9a1d checked call no-overflow-sub-test()"
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/overflow-original-checked-calls-no-overflow-sub-max-minus-zero-c.json" }
+ENTRY = "no-overflow-sub-max-minus-zero.star"
+CHECK_OVERFLOWS = true
+ACTIONS = [{ CallExport = { name = "no_overflow_sub_test", arguments = [] } }]
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome", "guest_outcome"]
+
+[expect.cells]
+outcome = "completed"
+guest_outcome = { Returned = { ty = "I64", value = { "$int" = "9223372036854775807" }, resources = {  } } }

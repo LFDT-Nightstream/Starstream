@@ -1,0 +1,1 @@
+fn get(data: Empty) { let Empty {}: Empty = data; }

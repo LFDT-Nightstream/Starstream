@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "execution-rejects-transaction-boundary-steps-1.program.json" }
+
+[provenance]
+found_by = "native-interleaver-execution-original"
+reason = "starstream-interleaving-spec/lib::interleaver::tests::execution_rejects_transaction_boundary_steps"

@@ -4,24 +4,43 @@ use crate::image::{LinkedDeclaration, LinkedEntry, Storage, StorageFields};
 use crate::lower::LowerTypedBody;
 use k::builtin::{Int, List, Map, list, map, string};
 use starstream_typed_ast::call::{DeclId, DeclKind, DeclarationId, DeclarationKind};
-use starstream_typed_ast::token::{Field, Kind, Member, TokenAction, TokenOperation, TypedTokenField, TypedTokenMember};
+use starstream_typed_ast::token::{
+    Field, Kind, Member, TokenAction, TokenOperation, TypedTokenField, TypedTokenMember,
+};
 use starstream_typed_ast::{CheckedResult, TypedBody, TypedParameter};
 
 #[k::function(partial, internal)]
 pub fn IndexToken(
-    module: k::Term<string::String>, name: k::Term<string::String>, fields: k::Term<List<TypedTokenField>>,
-    members: k::Term<List<TypedTokenMember>>, table: k::Term<Map<DeclarationId, LinkedDeclaration>>,
+    module: k::Term<string::String>,
+    name: k::Term<string::String>,
+    fields: k::Term<List<TypedTokenField>>,
+    members: k::Term<List<TypedTokenMember>>,
+    table: k::Term<Map<DeclarationId, LinkedDeclaration>>,
 ) -> k::Term<Map<DeclarationId, LinkedDeclaration>> {
-    IndexTokenMembers(module, name, members, 0,
-        map::update(table, DeclId::Declared(module, DeclKind::Token(), name),
-            LinkedEntry::Token(LowerTokenFields(fields, 0), LowerCallbacks(members, 0))))
+    IndexTokenMembers(
+        module,
+        name,
+        members,
+        0,
+        map::update(
+            table,
+            DeclId::Declared(module, DeclKind::Token(), name),
+            LinkedEntry::Token(LowerTokenFields(fields, 0), LowerCallbacks(members, 0)),
+        ),
+    )
 }
 
 #[k::function(partial, internal)]
-pub fn LowerTokenFields(fields: k::Term<List<TypedTokenField>>, index: k::Term<Int>) -> k::Term<StorageFields>;
+pub fn LowerTokenFields(
+    fields: k::Term<List<TypedTokenField>>,
+    index: k::Term<Int>,
+) -> k::Term<StorageFields>;
 
 #[k::function(partial, internal)]
-pub fn LowerTokenField(field: k::Term<TypedTokenField>, rest: k::Term<StorageFields>) -> k::Term<StorageFields>;
+pub fn LowerTokenField(
+    field: k::Term<TypedTokenField>,
+    rest: k::Term<StorageFields>,
+) -> k::Term<StorageFields>;
 
 k::equations! {
     for LowerTokenFields;
@@ -38,10 +57,16 @@ k::equations! {
 }
 
 #[k::function(partial, internal)]
-pub fn LowerCallbacks(members: k::Term<List<TypedTokenMember>>, index: k::Term<Int>) -> k::Term<Map<TokenOperation, LinkedDeclaration>>;
+pub fn LowerCallbacks(
+    members: k::Term<List<TypedTokenMember>>,
+    index: k::Term<Int>,
+) -> k::Term<Map<TokenOperation, LinkedDeclaration>>;
 
 #[k::function(partial, internal)]
-pub fn AddCallback(member: k::Term<TypedTokenMember>, rest: k::Term<Map<TokenOperation, LinkedDeclaration>>) -> k::Term<Map<TokenOperation, LinkedDeclaration>>;
+pub fn AddCallback(
+    member: k::Term<TypedTokenMember>,
+    rest: k::Term<Map<TokenOperation, LinkedDeclaration>>,
+) -> k::Term<Map<TokenOperation, LinkedDeclaration>>;
 
 k::equations! {
     for LowerCallbacks;
@@ -63,33 +88,71 @@ k::equations! {
 
 #[k::function(partial, internal)]
 pub fn IndexTokenMembers(
-    module: k::Term<string::String>, token: k::Term<string::String>, members: k::Term<List<TypedTokenMember>>, index: k::Term<Int>,
+    module: k::Term<string::String>,
+    token: k::Term<string::String>,
+    members: k::Term<List<TypedTokenMember>>,
+    index: k::Term<Int>,
     table: k::Term<Map<DeclarationId, LinkedDeclaration>>,
 ) -> k::Term<Map<DeclarationId, LinkedDeclaration>>;
 
 #[k::function(partial, internal)]
 pub fn IndexTokenMember(
-    module: k::Term<string::String>, token: k::Term<string::String>, member: k::Term<TypedTokenMember>,
+    module: k::Term<string::String>,
+    token: k::Term<string::String>,
+    member: k::Term<TypedTokenMember>,
+    table: k::Term<Map<DeclarationId, LinkedDeclaration>>,
+) -> k::Term<Map<DeclarationId, LinkedDeclaration>>;
+
+#[k::function(partial)]
+fn IndexTokenLocalMember(
+    owner: k::Term<DeclarationId>,
+    index: k::Term<Int>,
+    member: k::Term<TypedTokenMember>,
     table: k::Term<Map<DeclarationId, LinkedDeclaration>>,
 ) -> k::Term<Map<DeclarationId, LinkedDeclaration>>;
 
 #[k::function(partial, internal)]
 pub fn IndexTokenEntry(
-    module: k::Term<string::String>, token: k::Term<string::String>, kind: k::Term<DeclarationKind>, member: k::Term<string::String>,
-    parameters: k::Term<List<TypedParameter>>, result: k::Term<CheckedResult>, body: k::Term<TypedBody>,
+    module: k::Term<string::String>,
+    token: k::Term<string::String>,
+    kind: k::Term<DeclarationKind>,
+    member: k::Term<string::String>,
+    parameters: k::Term<List<TypedParameter>>,
+    result: k::Term<CheckedResult>,
+    body: k::Term<TypedBody>,
     table: k::Term<Map<DeclarationId, LinkedDeclaration>>,
 ) -> k::Term<Map<DeclarationId, LinkedDeclaration>> {
-    map::update(table, DeclId::Declared(module, kind, string::concat(token, string::concat("::", member))),
-        LinkedEntry::TokenMember(DeclId::Declared(module, DeclKind::Token(), token), parameters, LowerTypedBody(body, result)))
+    map::update(
+        table,
+        DeclId::Declared(
+            module,
+            kind,
+            string::concat(token, string::concat("::", member)),
+        ),
+        LinkedEntry::TokenMember(
+            DeclId::Declared(module, DeclKind::Token(), token),
+            parameters,
+            LowerTypedBody(body, result),
+        ),
+    )
 }
 
 k::equations! {
     for IndexTokenMembers;
     #[k::requires(index < list::size(members))]
     index_next_token_member: (module, token, members, index, table) =>
-        IndexTokenMembers(module, token, members, index + 1, IndexTokenMember(module, token, list::get(members, index), table));
+        IndexTokenMembers(module, token, members, index + 1,
+            IndexTokenMember(module, token, list::get(members, index),
+                IndexTokenLocalMember(DeclId::Declared(module, DeclKind::Token(), token), index,
+                    list::get(members, index), table)));
     #[k::requires(index == list::size(members))]
     indexed_token_members: (_, _, members, index, table) => table;
+}
+
+k::equations! {
+    for IndexTokenLocalMember;
+    token_local_body: (owner, index, Member::Member(_, _, parameters, result, body), table) =>
+        map::update(table, DeclId::TokenMember(owner, index), LinkedEntry::Code(parameters, LowerTypedBody(body, result)));
 }
 
 k::equations! {

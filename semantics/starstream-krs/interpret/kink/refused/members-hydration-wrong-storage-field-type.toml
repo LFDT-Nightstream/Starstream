@@ -1,0 +1,7 @@
+[inputs]
+ENTRY = "host-members.star"
+PGM = { "$data-file" = "../cases/artifacts/members-constructor-trap-pgm.json" }
+HYDRATED = { "$data-file" = "../cases/artifacts/members-hydration-wrong-storage-field-type-hydrated.json" }
+
+[[inputs.ACTIONS]]
+CallResourceMethod = { handle = 0, arguments = [], target = { Declared = { module = "host-members.star", kind = "Method", name = "Meter::read" } } }

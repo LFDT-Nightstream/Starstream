@@ -21,10 +21,16 @@ pub enum BindingResult {
 
 #[k::constructors(sort = VariantStep, result = k::KResult, internal)]
 pub enum Choice {
-    #[k::syntax("#decideVariantArm({receiver}, {operand}, {body}, {rest}, {binding}, {activation})")]
+    #[k::syntax(
+        "#decideVariantArm({receiver}, {operand}, {body}, {rest}, {binding}, {activation})"
+    )]
     Decide {
-        receiver: Receiver, operand: RuntimeValue, body: Code, rest: List<VariantBranch>,
-        binding: VariantBindingMatch, activation: Activation,
+        receiver: Receiver,
+        operand: RuntimeValue,
+        body: Code,
+        rest: List<VariantBranch>,
+        binding: VariantBindingMatch,
+        activation: Activation,
     },
 }
 
@@ -37,7 +43,9 @@ pub fn BindVariantFields(
 
 #[k::function(partial)]
 fn BindRuntimeNestedVariant(
-    value: k::Term<RuntimeValue>, tag: k::Term<Int>, bindings: k::Term<List<TypedVariantBinding>>,
+    value: k::Term<RuntimeValue>,
+    tag: k::Term<Int>,
+    bindings: k::Term<List<TypedVariantBinding>>,
     candidate: k::Term<VariantBindingMatch>,
 ) -> k::Term<VariantBindingMatch>;
 

@@ -1,0 +1,1 @@
+[{"Snapshot":{"id":0,"point":1,"storage":{"count":9},"resource":{"Declared":{"kind":"Utxo","module":"host-members.star","name":"Meter"}},"arguments":[false],"locals":{}}},{"Snapshot":{"id":2,"point":1,"storage":{"count":9},"resource":{"Declared":{"kind":"Utxo","module":"host-members.star","name":"Meter"}},"arguments":[false],"locals":{}}}]

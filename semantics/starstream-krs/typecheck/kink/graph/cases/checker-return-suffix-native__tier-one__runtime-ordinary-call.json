@@ -1,0 +1,114 @@
+{
+  "Modules": {
+    "entries": [
+      {
+        "$string": "runtime-ordinary-call.star"
+      }
+    ],
+    "modules": [
+      {
+        "Module": {
+          "id": "runtime-ordinary-call.star",
+          "source": {
+            "More": {
+              "head": {
+                "Function": {
+                  "body": {
+                    "$token": {
+                      "sort": "Id",
+                      "text": "value"
+                    }
+                  },
+                  "name": {
+                    "$token": {
+                      "sort": "Id",
+                      "text": "identity"
+                    }
+                  },
+                  "parameters": {
+                    "Last": {
+                      "name": {
+                        "$token": {
+                          "sort": "Id",
+                          "text": "value"
+                        }
+                      },
+                      "ty": "I64"
+                    }
+                  },
+                  "ty": "I64"
+                }
+              },
+              "rest": {
+                "Declaration": {
+                  "members": {
+                    "More": {
+                      "member": {
+                        "Constructor": {
+                          "function": {
+                            "UnitBody": {
+                              "body": {
+                                "BareYield": []
+                              },
+                              "name": {
+                                "$token": {
+                                  "sort": "Id",
+                                  "text": "new"
+                                }
+                              }
+                            }
+                          },
+                          "main": "main"
+                        }
+                      },
+                      "rest": {
+                        "UnitBody": {
+                          "body": {
+                            "LetLast": {
+                              "name": {
+                                "$token": {
+                                  "sort": "Id",
+                                  "text": "value"
+                                }
+                              },
+                              "value": {
+                                "RuntimeCallWithArguments": {
+                                  "arguments": 2,
+                                  "name": {
+                                    "$token": {
+                                      "sort": "Id",
+                                      "text": "identity"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "name": {
+                            "$token": {
+                              "sort": "Id",
+                              "text": "inspect"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "name": {
+                    "$token": {
+                      "sort": "Id",
+                      "text": "Probe"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "imports": {
+            "$map": []
+          }
+        }
+      }
+    ]
+  }
+}

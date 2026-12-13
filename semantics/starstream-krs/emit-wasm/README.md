@@ -13,7 +13,7 @@ bun typecheck/run.ts --entry ../../starstream-to-wasm/tests/inputs/add.star \
 ```
 
 Pass `--wat` on the last command to serialize the typed term as WAT.
-The serializer covers this lowering slice. The [typed unparse request](../docs/krs-typed-artifact-unparse.md) describes the grammar operation needed to share printing with wasm-krs.
+The serializer covers this lowering slice.
 The lowering slice supports a single exported script with i64 parameters and an i64 or Unit result.
 i64 expressions support parameter and local reads, literals, and addition.
 Local declarations and reads support i64, u8, and u16. Wasm uses i32 carriers for the two narrow unsigned types.
@@ -24,16 +24,38 @@ addition. Other definitions, linked dependencies, and unsupported bodies or
 expressions return a refusal. The export name currently uses the lowercase
 ASCII identifier subset that needs no component name normalization.
 
-The `emit` facet retains the earlier text and component path and its corpus.
-The current KRS compiler refuses that facet at its existing quoted external-ID
-string. The typed Core facet has its own runnable KINK comparison.
-Typed component packaging, linkage, ABI naming, and broader guest lowering
-are separate milestones. The [Core execution corpus](kink/typed-core/README.md)
-compares actual return values and traps against the pinned native compiler.
+The `emit` facet retains the earlier text and component path.
+The typed Core facet has its own canonical KINK corpus ([kink/core/FLOW.toml](kink/core/FLOW.toml) · [patterns](kink/core/PATTERNS.toml) · [mutations](kink/core/MUTATIONS.toml) · [lock](kink/core/kink.lock)) covering typed values, conditionals, locals, overflow modes, scoped refusal, and mutations.
+Typed component packaging, linkage, ABI naming, and broader guest lowering are separate Phase 4 milestones.
 
-[Conditional execution cases](kink/typed-conditionals/README.md) exercise typed result and Unit branches.
-[Local execution cases](kink/typed-locals/README.md) exercise the original radix fixture and a parameter offset control.
-The [direct lowering corpus](kink/core-hill-climb/README.md) checks emitted instructions, scoped refusal, and mutations against the emitter configuration.
+## Scalar execution checks
+
+From `semantics/starstream-krs`, with `KRS` pointing at the pinned executable and
+`wasm-tools` or `wat2wasm` on PATH, run the following commands.
+
+```sh
+cargo build -p starstream-krs --features native-oracle --bin starstream-native-oracle
+bun emit-wasm/kink/core/compare-execution.ts
+```
+
+Append case names such as `add-checked add-wrapping` for a focused run.
+The full run checks all successful Core cases and fails if a case lacks vectors.
+Each invocation has an explicit expected i64 result, Unit result, or trap.
+Each case loads the Starstream source, runs the KRS checker and compares its output with the checked graph saved in the KINK corpus.
+The interpreter and Core emitter both consume the freshly checked graph.
+The typed module goes directly to `wasm-krs` and separately through WAT to Bun's WebAssembly engine.
+The native oracle compiles the same Starstream source independently and runs it in Wasmtime.
+
+For example, all four paths must return 42 for `add(-23, 65)`.
+Adding one to the maximum signed i64 must trap with overflow checks enabled and return the minimum signed i64 with checks disabled.
+The native oracle reports `wasm-unreachable`. These fixtures isolate arithmetic as the cause of that trap.
+The wrapping-add control substitutes `i64.and` for `i64.add` and checks that a
+successful call returning the wrong value fails comparison.
+
+This executable check runs separately from KINK's emission patterns and lock.
+The refused loop case remains covered by the emission corpus.
+
+## Script ABI
 
 The `script-abi` facet checks flat export parameter budgets on the selected checked graph.
-Its [comparison corpus](kink/script-abi/README.md) runs the original wide-helper workspace and two boundary controls against the pinned compiler.
+Its canonical corpus ([kink/script-abi/FLOW.toml](kink/script-abi/FLOW.toml) · [patterns](kink/script-abi/PATTERNS.toml) · [mutations](kink/script-abi/MUTATIONS.toml) · [lock](kink/script-abi/kink.lock)) runs the wide-helper workspace and boundary controls.

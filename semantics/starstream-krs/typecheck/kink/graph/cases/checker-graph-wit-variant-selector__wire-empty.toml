@@ -1,0 +1,13 @@
+[inputs.PGM]
+"$data-file" = "checker-graph-wit-variant-selector__wire-empty.json"
+
+[inputs.WIT_BINDINGS]
+"$data-file" = "checker-graph-wit-variant-selector__wire-empty.wit_bindings.json"
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome"]
+
+[expect.cells]
+outcome = "completed"

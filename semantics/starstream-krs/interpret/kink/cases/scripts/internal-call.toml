@@ -1,0 +1,9 @@
+[inputs]
+PGM = { "$data-file" = "../artifacts/script-internal-call.json" }
+ACTIONS = [{ CallScript = { name = "caller", arguments = [] } }]
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome", "observations"]
+cells = { outcome = "completed", observations = ["script:caller:i64:12"] }

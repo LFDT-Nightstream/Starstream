@@ -1,0 +1,1 @@
+fn control() { { let y = 1; y }(2) }

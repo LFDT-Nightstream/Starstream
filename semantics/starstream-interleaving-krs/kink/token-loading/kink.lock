@@ -1,0 +1,313 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-interleaving-krs:token-loading"
+
+[run]
+# The verdicts of kink's `run` command (`krs kink run`, `kink-flow run`): the next run tries
+# each `killer` first, a run without --locked rewrites this section, and `run --locked` checks
+# that it is current.
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
+work_factor = 5
+
+[run.spec]
+outcome = "admitted"
+
+# Each [[run.mutation]] is a mutation of the list, by its id, and its verdict: killed (a
+# program's result differs on the mutant; `killer` names it), survived (every program agreed;
+# `horizon`, those that agreed only up to an observation horizon), equivalent or unkillable (no
+# program can tell the mutant apart), timeout, unknown or error (no verdict), invalid-mutation
+# or not-admitted (no verdict; `reason` says why: at consistency-open the consistency check
+# decided neither way, and at any other reason the mutation's author must fix it).
+# Each row's `projections` gives the mutation's status under each projection `run` lists, with
+# its `killer` where it is killed there (kept while it still kills there), or undecided (`run`
+# does not judge that projection).
+[[run.mutation]]
+id = "accept-malformed-token-storage"
+status = "killed"
+killer = "cases/storage-too-short.toml"
+projections = [
+  { name = "frozen-token-loading", status = "killed", killer = "cases/storage-too-short.toml" },
+]
+
+[[run.mutation]]
+id = "ignore-declared-token-storage"
+status = "killed"
+killer = "cases/storage-mismatch.toml"
+projections = [
+  { name = "frozen-token-loading", status = "killed", killer = "cases/storage-mismatch.toml" },
+]
+
+[[run.mutation]]
+id = "discard-declared-token-owner"
+status = "killed"
+killer = "cases/original-retained-token.toml"
+projections = [
+  { name = "frozen-token-loading", status = "killed", killer = "cases/original-retained-token.toml" },
+]
+
+[[run.mutation]]
+id = "reset-next-token-count"
+status = "killed"
+killer = "cases/second-declared-token-other-holder.toml"
+projections = [
+  { name = "frozen-token-loading", status = "killed", killer = "cases/second-declared-token-other-holder.toml" },
+]
+
+[[run.mutation]]
+id = "load-token-after-begin"
+status = "killed"
+killer = "cases/load-after-finish.toml"
+projections = [
+  { name = "frozen-token-loading", status = "killed", killer = "cases/load-after-finish.toml" },
+]
+
+# Each [[run.projection]] counts the mutations above under one projection: `killed`, those
+# killed under it, and `survivors`, those that survived, timed out or are unknown under it.
+[[run.projection]]
+name = "frozen-token-loading"
+killed = 5
+survivors = 0
+
+[coverage]
+# The verdicts of kink's `coverage` command (`krs kink coverage`, `kink-flow coverage`): the
+# next run tries each flip's `killer` first, a run without --locked rewrites this section, and
+# `coverage --locked` checks that it is current.
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
+krs_annotation = 10
+
+[coverage.spec]
+outcome = "admitted"
+
+[coverage.settings]
+depth = 1
+mcdc = [
+]
+work_factor = 5
+
+# Each family lists its obligations by id: `open`, those no program covers; `waived`, those a
+# waiver of FLOW.toml ([[waiver]] check = "obligation") stands in for, each with the
+# `standing` it rests on (text: its text alone; connected, checked-on-runs or proved: its
+# invariant's checks hold; unchecked: a check did not decide); `undecided`, those the records
+# cannot decide.
+[coverage.rules]
+open = [
+]
+waived = [
+]
+
+[coverage.requirements]
+open = [
+]
+waived = [
+]
+
+[coverage.syntax]
+open = [
+]
+waived = [
+  { id = "syntax:crate::Phase::Finished", standing = "text" },
+  { id = "syntax:crate::Phase::Running", standing = "text" },
+]
+
+# Each [[coverage.flip]] is a condition flip: a mutant kink generates from the definition by
+# negating one condition (`negates`, as the source writes it) or toggling one bit of an encoding
+# (`toggles`) in the `rules` it lists, and runs as `run` runs a mutation. Its status:
+# distinguished (a program's result differs on it; `killer` names it), undistinguished (every
+# comparable program agreed), unreached (no program reaches the condition), waived (a waiver
+# stands in for a program; its `standing`), equivalent (no program can tell it
+# apart), refused (the flipped definition is not admitted; `reason`), unknown (no verdict).
+[coverage.flips]
+run = true
+
+[[coverage.flip]]
+id = "flip--declared--KEqualEq"
+negates = "kequal::eq(expected, storage)"
+rules = [
+  "rule:crate::token_loading::declared",
+]
+status = "distinguished"
+killer = "cases/original-retained-token.toml"
+
+[[coverage.flip]]
+id = "flip--open_input--ValidStorage"
+negates = "ValidStorage(storage)"
+rules = [
+  "rule:crate::token_loading::open_input",
+]
+status = "distinguished"
+killer = "cases/detached-execution-only.toml"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "frozen-quint-token-loading"
+program = "cases/detached-execution-only.toml"
+view = "frozen-token-loading"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "6d4cb3f4950980e80b1879ea1f4ba867268ff6233b16e7dbb49c26c4066733c8"
+
+[[compare.verdict]]
+implementation = "frozen-quint-token-loading"
+program = "cases/load-after-finish.toml"
+view = "frozen-token-loading"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "261409bb44993548dcb3b956310c6dd9cdf4d0b8b8e56560e60257e64bb46247"
+
+[[compare.verdict]]
+implementation = "frozen-quint-token-loading"
+program = "cases/load-while-running.toml"
+view = "frozen-token-loading"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "4322c6cf97cb708f69a3ad265c55c8fef894e7688e60c274af6fab5fee071bee"
+
+[[compare.verdict]]
+implementation = "frozen-quint-token-loading"
+program = "cases/missing-declared-token.toml"
+view = "frozen-token-loading"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "711de1c26f11939bb25cf5a9274c6069503bc9af49a612480b2e0f6251b94cf6"
+
+[[compare.verdict]]
+implementation = "frozen-quint-token-loading"
+program = "cases/original-retained-token.toml"
+view = "frozen-token-loading"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "556c4e700a540b6535bdd494a3b857851a1dafcc2ca76037b537148f16ce8e27"
+
+[[compare.verdict]]
+implementation = "frozen-quint-token-loading"
+program = "cases/second-declared-token-other-holder.toml"
+view = "frozen-token-loading"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "22f717a74f9d5f8e34b4c102bea936996db724196cd54181cf01229abc71dc68"
+
+[[compare.verdict]]
+implementation = "frozen-quint-token-loading"
+program = "cases/storage-mismatch.toml"
+view = "frozen-token-loading"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f3945bb6d129a6e9853833a4d48d47cb35f21e05fe56748fcf45c809f3cd01d3"
+
+[[compare.verdict]]
+implementation = "frozen-quint-token-loading"
+program = "cases/storage-too-short.toml"
+view = "frozen-token-loading"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "6b0076b32dddb6fefd6cd9aecbff5905c8877a02db410da7b9f3a2fec94dbcfb"
+
+[[compare.verdict]]
+implementation = "frozen-quint-token-loading"
+program = "cases/storage-word-overflow.toml"
+view = "frozen-token-loading"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "8ea9c65b686cce852157db269be7e163e63091c107fd5cdeb99b249e789b1c70"
+
+[[compare.verdict]]
+implementation = "frozen-quint-token-loading"
+program = "cases/storage-word-underflow.toml"
+view = "frozen-token-loading"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ec5fe2f5bbbf77d1dc33220ba7aa6b59755979714f4863f0e4bdab20cbd61ba6"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "frozen-quint-token-loading"
+view = "frozen-token-loading"
+required = true
+compared = 10
+agreeing = 10
+
+[query]
+# The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
+# query tries each pattern's `witness` first, a query of the whole pattern list without
+# --locked rewrites this section, and `query --locked` checks that it is current.
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
+
+[query.spec]
+outcome = "admitted"
+
+# Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
+# program's run reaches a state that matches it: hit (`witness` names one such program, kept
+# while it still hits), open (every program's run reaches none: each answered a final no) or
+# undecided (no program hits, and some program's answer is not a final no). Where a pattern
+# names explicit `programs`, `claims` records each claimed program's verdict (holds,
+# does-not-hold or inconclusive), sorted by program id.
+[[query.pattern]]
+id = "original-loader-retains-token-owner-and-interface"
+status = "hit"
+witness = "cases/original-retained-token.toml"
+claims = [
+  { program = "cases/original-retained-token.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "local-token-load-is-detached"
+status = "hit"
+witness = "cases/detached-execution-only.toml"
+claims = [
+  { program = "cases/detached-execution-only.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "second-declared-token-binds-slot-one"
+status = "hit"
+witness = "cases/second-declared-token-other-holder.toml"
+claims = [
+  { program = "cases/second-declared-token-other-holder.toml", verdict = "holds" },
+]

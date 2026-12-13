@@ -1,0 +1,10 @@
+[inputs]
+PGM = { "$data-file" = "../cases/artifacts/current-failure-pgm.json" }
+ACTIONS = [{ CallScript = { name = "height", arguments = [] } }, { CallScript = { name = "height", arguments = [] } }]
+HOST_REPLIES = [{ Result = { id = 0, value = 8192 } }, { Failed = { id = 0, reason = "late failure" } }]
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["outcome", "reason", "observations"]
+cells = { outcome = "refused", reason = "host-reply-id-mismatch", observations = ["script:height:i64:8192"] }

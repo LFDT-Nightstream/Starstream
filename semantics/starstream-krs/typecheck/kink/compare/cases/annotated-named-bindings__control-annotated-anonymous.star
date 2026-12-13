@@ -1,0 +1,1 @@
+fn get(data: (i64, bool)) -> i64 { let (value, _): (i64, bool) = data; value }

@@ -41,6 +41,7 @@ domain = { include = ["checked/workspace"] }
 [[implementation]]
 name = "native-component-interface"
 command = ["../../../target/debug/starstream-native-oracle", "--component-wit"]
+serve = ["../../../target/debug/starstream-native-oracle", "--serve", "native-component-interface", "--component-wit"]
 given = "inputs"
 omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "fixture_arguments", "fixture_bad_export", "loaded_inputs", "guest", "trace", "replay"]
 views = [{ projection = "component-interface", required = true }]
@@ -58,19 +59,21 @@ given = "inputs"
 omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "fixture_arguments", "fixture_bad_export", "wit", "replay"]
 views = [
   { projection = "transaction-handoff", required = true },
-  { projection = "transaction-effects", required = false },
-  { projection = "transaction-instance-trace", required = false },
+  { projection = "transaction-effects" },
+  { projection = "transaction-instance-trace" },
 ]
 
 [[projection]]
 name = "transaction-effects"
 kind = "end"
+relation = "peers"
 compare = ["loaded_inputs", "guest"]
 domain = { include = ["transaction/*"] }
 
 [[projection]]
 name = "transaction-instance-trace"
 kind = "end"
+relation = "peers"
 compare = ["trace"]
 domain = { include = ["transaction/continue-a", "transaction/continue-b"] }
 
@@ -80,8 +83,8 @@ command = ["bun", "./observe-krs-transaction.ts"]
 given = "inputs"
 omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "fixture_arguments", "fixture_bad_export", "wit", "replay"]
 views = [
-  { projection = "transaction-effects", required = false },
-  { projection = "transaction-instance-trace", required = false },
+  { projection = "transaction-effects" },
+  { projection = "transaction-instance-trace" },
 ]
 
 [[check]]

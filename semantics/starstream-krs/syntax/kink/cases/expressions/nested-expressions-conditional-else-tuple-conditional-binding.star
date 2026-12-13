@@ -1,0 +1,1 @@
+fn test(flag: bool) -> i64 { let (x, y) = if (flag) { (1,2) } else { (3,4) }; x }

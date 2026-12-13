@@ -1,0 +1,4 @@
+[inputs]
+ENTRY = "unit-argument.star"
+PGM = { "$data-file" = "../cases/artifacts/unit-host-argument-missing-pgm.json" }
+ACTIONS = [{ CallExport = { name = "unit_argument", arguments = [true] } }]

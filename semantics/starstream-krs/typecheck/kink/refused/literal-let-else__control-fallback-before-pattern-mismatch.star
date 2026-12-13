@@ -1,0 +1,1 @@
+fn check(value: i64) -> i64 { let true = value else {}; 41 }

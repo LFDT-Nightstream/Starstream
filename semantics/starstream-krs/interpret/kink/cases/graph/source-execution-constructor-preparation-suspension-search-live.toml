@@ -1,0 +1,9 @@
+[inputs]
+ENTRY = ""
+PGM = { "$data-file" = "../artifacts/source-execution-constructor-preparation-suspension-search-fresh.json" }
+
+[[inputs.ACTIONS]]
+ConstructResource = { arguments = [], target = { Declared = { module = "", kind = "Constructor", name = "Counter::open" } } }
+
+[[inputs.ACTIONS]]
+CallResourceMethod = { handle = 0, arguments = [], target = { Declared = { module = "", kind = "Method", name = "Counter::read" } } }

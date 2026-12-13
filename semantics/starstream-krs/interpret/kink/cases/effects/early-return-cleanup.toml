@@ -1,0 +1,8 @@
+[provenance]
+found_by = "inputs/effect_early_return.star/test-1"
+reason = "Compare termination and ordered scalar event payloads for ../../starstream-to-wasm/tests/inputs/effect_early_return.star"
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/early-return-cleanup-pgm.json" }
+ENTRY = "effect_early_return.star"
+ACTIONS = [{ RunTest = { module = "effect_early_return.star", index = 0 } }]

@@ -1,0 +1,1 @@
+fn nested() {} /* outer /* inner */ trailing */

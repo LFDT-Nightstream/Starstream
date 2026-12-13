@@ -1,0 +1,14 @@
+[provenance]
+found_by = "cross-contract/generated/run-export.toml"
+reason = "Decoded artifact with only other.star::helper removed"
+
+[inputs]
+ENTRY = "main.star"
+PGM = { "$data-file" = "../artifacts/unlinked-calls-missing-imported-coordinator-pgm.json" }
+ACTIONS = { "$data-file" = "../artifacts/cross-contract-run-export-actions.json" }
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome", "reason", "guest_outcome"]
+cells = { outcome = "trap", reason = "", guest_outcome = { Trapped = { kind = "unlinked-coordinator" } } }

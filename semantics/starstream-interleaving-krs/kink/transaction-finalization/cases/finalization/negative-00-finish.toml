@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "negative-00-finish.json" }
+
+[provenance]
+found_by = "Pinned Quint transaction replay"
+reason = "storage_transaction_rejects_invalid_boundaries_and_statements case 0 (missing coordinator finalization), step 11: finish_transaction"

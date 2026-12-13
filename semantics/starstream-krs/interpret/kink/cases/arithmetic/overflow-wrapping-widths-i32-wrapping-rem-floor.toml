@@ -1,0 +1,15 @@
+[provenance]
+found_by = "starstream-to-wasm/tests/overflow.rs::test_unchecked_arithmetic_wraps_for_every_width"
+reason = "Pinned 87d5d7ad9a1d wrapping i32 assertion rem(-3, 16)"
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/overflow-checked-division-i32-floor-div-exact-pgm.json" }
+ENTRY = "integer-matrix-i32.star"
+CHECK_OVERFLOWS = false
+ACTIONS = [{ CallExport = { name = "rem", arguments = [-3, 16] } }]
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome", "guest_outcome"]
+cells = { outcome = "completed", guest_outcome = { Returned = { ty = "I32", value = 13, resources = {  } } } }

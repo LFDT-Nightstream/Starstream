@@ -26,7 +26,8 @@ k::equations! {
 
 #[k::function(partial)]
 fn AddCoordinatorImport(
-    binding: k::Term<CheckedImport>, imports: k::Term<List<DeclarationId>>,
+    binding: k::Term<CheckedImport>,
+    imports: k::Term<List<DeclarationId>>,
 ) -> k::Term<List<DeclarationId>>;
 
 k::equations! {
@@ -39,7 +40,9 @@ k::equations! {
 
 #[k::function(partial)]
 fn AppendCoordinator(
-    target: k::Term<DeclarationId>, imports: k::Term<List<DeclarationId>>, present: k::Term<Bool>,
+    target: k::Term<DeclarationId>,
+    imports: k::Term<List<DeclarationId>>,
+    present: k::Term<Bool>,
 ) -> k::Term<List<DeclarationId>>;
 
 k::equations! {
@@ -67,7 +70,8 @@ k::equations! {
 
 #[k::function(partial)]
 fn CheckDigest(
-    target: k::Term<DeclarationId>, digests: k::Term<Map<string::String, string::String>>,
+    target: k::Term<DeclarationId>,
+    digests: k::Term<Map<string::String, string::String>>,
     missing: k::Term<List<string::String>>,
 ) -> k::Term<List<string::String>>;
 
@@ -81,7 +85,9 @@ k::equations! {
 
 #[k::function(partial, internal)]
 pub fn FindExport(
-    definitions: k::Term<List<TypedDefinition>>, index: k::Term<Int>, name: k::Term<string::String>,
+    definitions: k::Term<List<TypedDefinition>>,
+    index: k::Term<Int>,
+    name: k::Term<string::String>,
 ) -> k::Term<TypedDefinition>;
 
 k::equations! {
@@ -92,8 +98,10 @@ k::equations! {
 
 #[k::function(partial)]
 fn FindExportAt(
-    candidate: k::Term<TypedDefinition>, definitions: k::Term<List<TypedDefinition>>,
-    index: k::Term<Int>, name: k::Term<string::String>,
+    candidate: k::Term<TypedDefinition>,
+    definitions: k::Term<List<TypedDefinition>>,
+    index: k::Term<Int>,
+    name: k::Term<string::String>,
 ) -> k::Term<TypedDefinition>;
 
 k::equations! {
@@ -107,7 +115,8 @@ k::equations! {
 
 #[k::function(partial, internal)]
 pub fn RenderCoordinatorCore(
-    target: k::Term<DeclarationId>, signature: k::Term<TypedDefinition>,
+    target: k::Term<DeclarationId>,
+    signature: k::Term<TypedDefinition>,
 ) -> k::Term<string::String>;
 
 k::equations! {
@@ -118,7 +127,10 @@ k::equations! {
 }
 
 #[k::function(partial, internal)]
-pub fn RenderCoordinatorWit(signature: k::Term<TypedDefinition>, digest: k::Term<string::String>) -> k::Term<string::String>;
+pub fn RenderCoordinatorWit(
+    signature: k::Term<TypedDefinition>,
+    digest: k::Term<string::String>,
+) -> k::Term<string::String>;
 
 k::equations! {
     for RenderCoordinatorWit;

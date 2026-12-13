@@ -1,0 +1,1 @@
+utxo Probe { main pub fn new() { yield(); } }

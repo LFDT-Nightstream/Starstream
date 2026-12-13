@@ -1,0 +1,5 @@
+[inputs.PGM]
+"$data-file" = "written-block-result__tier-one__joined-typed-structural-named-payload.json"
+
+[inputs.WIT_BINDINGS]
+"$data-file" = "written-block-result__tier-one__joined-typed-structural-named-payload.wit_bindings.json"

@@ -100,7 +100,6 @@ k::rules! {
         imported,
     } => { k: [Control::Invoke(call, network, admin, rest)] };
 
-    #[k::requires(map::in_keys(digest, imported))]
     request_guest: {
         k: [Control::Invoke(call @ Call::Script(digest, _, _), _, _, _)],
         imported, replies: [], result: GenesisDecision::Starting(),

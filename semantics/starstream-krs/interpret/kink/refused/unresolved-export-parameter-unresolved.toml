@@ -1,0 +1,14 @@
+[inputs]
+ENTRY = "tail-returns-on-every-path.star"
+PGM = { "$data-file" = "../cases/artifacts/unresolved-export-parameter-unresolved-pgm.json" }
+ACTIONS = [{ CallExport = { name = "arms", arguments = [0] } }]
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["outcome", "reason", "guest_outcome"]
+
+[expect.cells]
+outcome = "refused"
+reason = "invalid-export-arguments"
+guest_outcome = { Refused = { reason = "invalid-export-arguments" } }

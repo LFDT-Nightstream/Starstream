@@ -1,0 +1,4 @@
+[inputs]
+ENTRY = "integer-matrix-u8.star"
+PGM = { "$data-file" = "../cases/artifacts/overflow-checked-division-u8-truncating-div-maximum-pgm.json" }
+ACTIONS = [{ CallScript = { name = "add", arguments = [256,1] } }]

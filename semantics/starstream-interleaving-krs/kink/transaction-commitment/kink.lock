@@ -9,7 +9,9 @@ definition = "starstream-interleaving-krs:transaction-commitment"
 # The verdicts of kink's `run` command (`krs kink run`, `kink-flow run`): the next run tries
 # each `killer` first, a run without --locked rewrites this section, and `run --locked` checks
 # that it is current.
-profile = "no-z3"
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
 work_factor = 5
 
 [run.spec]
@@ -43,7 +45,7 @@ projections = [
 [[run.mutation]]
 id = "ignored-extra-packed-root"
 status = "killed"
-killer = "cases/reserved-owner-tag.toml"
+killer = "cases/max-packed-utxo-gap.toml"
 projections = [
   { name = "commitment-result", status = "killed", killer = "cases/max-packed-utxo-gap.toml" },
 ]
@@ -96,18 +98,52 @@ projections = [
   { name = "commitment-result", status = "killed", killer = "cases/out-of-range-method-selector.toml" },
 ]
 
+[[run.mutation]]
+id = "skip-entry-resource-validation"
+status = "killed"
+killer = "cases/out-of-range-entry-resource.toml"
+projections = [
+  { name = "commitment-result", status = "killed", killer = "cases/out-of-range-entry-resource.toml" },
+]
+
+[[run.mutation]]
+id = "commit-root-before-storage"
+status = "killed"
+killer = "cases/nonpalindromic-methods.toml"
+projections = [
+  { name = "commitment-result", status = "killed", killer = "cases/nonpalindromic-methods.toml" },
+]
+
+[[run.mutation]]
+id = "ignore-entry-padding-width"
+status = "killed"
+killer = "cases/entry-short.toml"
+projections = [
+  { name = "commitment-result", status = "killed", killer = "cases/entry-short.toml" },
+]
+
+[[run.mutation]]
+id = "permit-reserved-resource"
+status = "killed"
+killer = "cases/entry-invalid-kind.toml"
+projections = [
+  { name = "commitment-result", status = "killed", killer = "cases/entry-invalid-kind.toml" },
+]
+
 # Each [[run.projection]] counts the mutations above under one projection: `killed`, those
 # killed under it, and `survivors`, those that survived, timed out or are unknown under it.
 [[run.projection]]
 name = "commitment-result"
-killed = 9
+killed = 13
 survivors = 0
 
 [coverage]
 # The verdicts of kink's `coverage` command (`krs kink coverage`, `kink-flow coverage`): the
 # next run tries each flip's `killer` first, a run without --locked rewrites this section, and
 # `coverage --locked` checks that it is current.
-profile = "no-z3"
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
 krs_annotation = 10
 
 [coverage.spec]
@@ -163,19 +199,28 @@ status = "distinguished"
 killer = "cases/token-and-consumed-slot.toml"
 
 [[coverage.flip]]
-id = "flip--check_packed_key--IntGreaterEqual"
-negates = "key >= 0"
+id = "flip--check_packed_keys_1--IntLess"
+negates = "key < 0"
 rules = [
-  "rule:crate::transaction_commitment::check_packed_key",
+  "rule:crate::transaction_commitment::check_packed_keys_1",
 ]
 status = "distinguished"
 killer = "cases/empty.toml"
 
 [[coverage.flip]]
-id = "flip--check_packed_key--IntLessEqual"
-negates = "key <= 4_294_967_295"
+id = "flip--check_packed_keys_1--IntGreater"
+negates = "key > 4_294_967_295"
 rules = [
-  "rule:crate::transaction_commitment::check_packed_key",
+  "rule:crate::transaction_commitment::check_packed_keys_1",
+]
+status = "distinguished"
+killer = "cases/empty.toml"
+
+[[coverage.flip]]
+id = "flip--check_root_words--FieldRoot"
+negates = "FieldRoot(root)"
+rules = [
+  "rule:crate::transaction_commitment::check_root_words",
 ]
 status = "distinguished"
 killer = "cases/empty.toml"
@@ -221,34 +266,32 @@ status = "distinguished"
 killer = "cases/token-and-consumed-slot.toml"
 
 [[coverage.flip]]
-id = "flip--find_output_1+3--IntEqual"
-negates = "size == 0"
+id = "flip--find_output_1+find_output_2+find_output_3--IntLessEqual"
+negates = "size <= 0"
 rules = [
   "rule:crate::transaction_commitment::find_output_1",
   "rule:crate::transaction_commitment::find_output_2",
   "rule:crate::transaction_commitment::find_output_3",
-  "rule:crate::transaction_commitment::find_output_4",
 ]
 status = "distinguished"
-killer = "cases/token-and-consumed-slot.toml"
+killer = "cases/noncanonical-token-input.toml"
 
 [[coverage.flip]]
-id = "flip--find_output_2+find_output_3+find_output_4--IntEqual"
+id = "flip--find_output_2+find_output_3--IntEqual"
 negates = "size == 1"
 rules = [
   "rule:crate::transaction_commitment::find_output_2",
   "rule:crate::transaction_commitment::find_output_3",
-  "rule:crate::transaction_commitment::find_output_4",
 ]
 status = "distinguished"
 killer = "cases/token-and-consumed-slot.toml"
 
 [[coverage.flip]]
-id = "flip--find_output_3+find_output_4--OutputIndex"
-negates = "OutputIndex(list::get(outputs, base + size / 2)) > owner"
+id = "flip--find_output_step_1+find_output_step_2--IntGreater"
+negates = "mid_owner > owner"
 rules = [
-  "rule:crate::transaction_commitment::find_output_3",
-  "rule:crate::transaction_commitment::find_output_4",
+  "rule:crate::transaction_commitment::find_output_step_1",
+  "rule:crate::transaction_commitment::find_output_step_2",
 ]
 status = "distinguished"
 killer = "cases/token-and-consumed-slot.toml"
@@ -335,6 +378,64 @@ status = "distinguished"
 killer = "cases/token-and-consumed-slot.toml"
 
 [[coverage.flip]]
+id = "flip--valid_entry_resource_1+4--IntEqual"
+negates = "id == 0"
+rules = [
+  "rule:crate::transaction_commitment::valid_entry_resource_1",
+  "rule:crate::transaction_commitment::valid_entry_resource_2",
+  "rule:crate::transaction_commitment::valid_entry_resource_3",
+  "rule:crate::transaction_commitment::valid_entry_resource_4",
+  "rule:crate::transaction_commitment::valid_entry_resource_5",
+]
+status = "distinguished"
+killer = "cases/empty.toml"
+
+[[coverage.flip]]
+id = "flip--valid_entry_resource_2+3--IntLess"
+negates = "id < 0"
+rules = [
+  "rule:crate::transaction_commitment::valid_entry_resource_2",
+  "rule:crate::transaction_commitment::valid_entry_resource_3",
+  "rule:crate::transaction_commitment::valid_entry_resource_4",
+  "rule:crate::transaction_commitment::valid_entry_resource_5",
+]
+status = "distinguished"
+killer = "cases/token-and-consumed-slot.toml"
+
+[[coverage.flip]]
+id = "flip--valid_entry_resource_2+3--IntGreater"
+negates = "id > 4_294_967_295"
+rules = [
+  "rule:crate::transaction_commitment::valid_entry_resource_2",
+  "rule:crate::transaction_commitment::valid_entry_resource_3",
+  "rule:crate::transaction_commitment::valid_entry_resource_4",
+  "rule:crate::transaction_commitment::valid_entry_resource_5",
+]
+status = "distinguished"
+killer = "cases/token-and-consumed-slot.toml"
+
+[[coverage.flip]]
+id = "flip--valid_entry_resource_3+valid_entry_resource_4+valid_entry_resource_5--IntEqual"
+negates = "id % 4 == 1"
+rules = [
+  "rule:crate::transaction_commitment::valid_entry_resource_3",
+  "rule:crate::transaction_commitment::valid_entry_resource_4",
+  "rule:crate::transaction_commitment::valid_entry_resource_5",
+]
+status = "distinguished"
+killer = "cases/token-and-consumed-slot.toml"
+
+[[coverage.flip]]
+id = "flip--valid_entry_resource_4+valid_entry_resource_5--IntEqual"
+negates = "id % 4 == 2"
+rules = [
+  "rule:crate::transaction_commitment::valid_entry_resource_4",
+  "rule:crate::transaction_commitment::valid_entry_resource_5",
+]
+status = "distinguished"
+killer = "cases/token-and-consumed-slot.toml"
+
+[[coverage.flip]]
 id = "flip--words_below_1+words_below_2--IntEqual"
 negates = "index == list::size(words)"
 rules = [
@@ -350,7 +451,9 @@ killer = "cases/noncanonical-root.toml"
 # Each verdict is a test of one build of an implementation on this corpus's programs, up to
 # the horizon it names: it says nothing of other programs or of a longer run, and it relates
 # no two definitions.
-profile = "no-z3"
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
 
 [compare.spec]
 outcome = "admitted"
@@ -370,142 +473,248 @@ outcome = "admitted"
 # how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
 # its build (its `identity` file); a run that gave no answer keeps its rows.
 [[compare.verdict]]
-implementation = "pinned-commitment"
+implementation = "native-commitment"
 program = "cases/empty.toml"
 view = "native-verifier-refusal"
 required = true
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "not-asked"
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9de0ec87fd36b4df27e5316168ab59022b22aa00e5fa43a40d900680b2a5aaf6"
 
 [[compare.verdict]]
-implementation = "pinned-commitment"
+implementation = "native-commitment"
+program = "cases/entry-invalid-kind.toml"
+view = "native-verifier-refusal"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::transaction_commitment::refused","reason":"TransactionCommitment"}'
+outcome = "rejected"
+request_sha256 = "d12e01b9482b9cc4461df09dc7361d36a459c31811aaa1ac13244027a530e48a"
+
+[[compare.verdict]]
+implementation = "native-commitment"
+program = "cases/entry-negative.toml"
+view = "native-verifier-refusal"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::transaction_commitment::refused","reason":"TransactionCommitment"}'
+outcome = "rejected"
+request_sha256 = "0b61b1e7573e597b26cae18fc7a82745f861448ed875b0c8960fe05838b236fb"
+
+[[compare.verdict]]
+implementation = "native-commitment"
+program = "cases/entry-overflow.toml"
+view = "native-verifier-refusal"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::transaction_commitment::refused","reason":"TransactionCommitment"}'
+outcome = "rejected"
+request_sha256 = "41feb62cc3617c9259056345c3d10b14f1f05ed999bd7e40e5c1ac90114dfec9"
+
+[[compare.verdict]]
+implementation = "native-commitment"
+program = "cases/entry-short.toml"
+view = "native-verifier-refusal"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::transaction_commitment::refused","reason":"TransactionCommitment"}'
+outcome = "rejected"
+request_sha256 = "643eda613c13dc1b856654d7a44618f1ce9916910687b082b1000b2e189ce881"
+
+[[compare.verdict]]
+implementation = "native-commitment"
+program = "cases/entry-token-range.toml"
+view = "native-verifier-refusal"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::transaction_commitment::refused","reason":"TransactionCommitment"}'
+outcome = "rejected"
+request_sha256 = "4f45a4adff5219198c08ff5f748bfede63b9376eef801dfb0a72ce6ce177455f"
+
+[[compare.verdict]]
+implementation = "native-commitment"
+program = "cases/entry-utxo-range.toml"
+view = "native-verifier-refusal"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::transaction_commitment::refused","reason":"TransactionCommitment"}'
+outcome = "rejected"
+request_sha256 = "29541e7cd3c83b3ce28b5a73836945289657fd4c3dfd5b55b7e1189bfba1ee0c"
+
+[[compare.verdict]]
+implementation = "native-commitment"
+program = "cases/invalid-entry-resource-id.toml"
+view = "native-verifier-refusal"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::transaction_commitment::refused","reason":"TransactionCommitment"}'
+outcome = "rejected"
+request_sha256 = "761a664d9e6aa82c155534711aa90c37b33c65131f21e25e003fcec2653bbc2a"
+
+[[compare.verdict]]
+implementation = "native-commitment"
 program = "cases/invalid-token-owner.toml"
 view = "native-verifier-refusal"
 required = true
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "not-asked"
+verdict = "equal"
+refused = '{"end":"crate::transaction_commitment::refused","reason":"TransactionStatement"}'
+outcome = "rejected"
+request_sha256 = "0cfebc8fa05df5cb8daf9c751377eb0742f1c174e495d267905834c49d4428b9"
 
 [[compare.verdict]]
-implementation = "pinned-commitment"
+implementation = "native-commitment"
+program = "cases/max-canonical-root.toml"
+view = "native-verifier-refusal"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "78bcf66c9dc2de23c45a89cee8d9865ade008ffb5134ccfabed390cebc4ba9c4"
+
+[[compare.verdict]]
+implementation = "native-commitment"
 program = "cases/max-packed-utxo-gap.toml"
 view = "native-verifier-refusal"
 required = true
 verdict = "equal"
 refused = '{"end":"crate::transaction_commitment::refused","reason":"TransactionCommitment"}'
 outcome = "rejected"
-request_sha256 = "10797226c8769f75f2860bc2fa755ebd1c0da40862a93913f80419da4757c710"
+request_sha256 = "d6a8744d19c2d7642d46480560f7d8ec46ff4bdaafce8f3b8874581416d4dc90"
 
 [[compare.verdict]]
-implementation = "pinned-commitment"
+implementation = "native-commitment"
 program = "cases/missing-token-output-owner.toml"
 view = "native-verifier-refusal"
 required = true
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "not-asked"
+verdict = "equal"
+refused = '{"end":"crate::transaction_commitment::refused","reason":"TransactionStatement"}'
+outcome = "rejected"
+request_sha256 = "8d9b0891a5e36b863b2b2cd0194db742b091f347d417c89f459269771815ac95"
 
 [[compare.verdict]]
-implementation = "pinned-commitment"
+implementation = "native-commitment"
 program = "cases/negative-packed-root.toml"
 view = "native-verifier-refusal"
 required = true
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "not-asked"
+verdict = "equal"
+refused = '{"end":"crate::transaction_commitment::refused","reason":"TransactionCommitment"}'
+outcome = "rejected"
+request_sha256 = "cecf287c09cadf1098a8de81eaa3a7233057ce2bb1b53f7ff7568926d7c3e685"
 
 [[compare.verdict]]
-implementation = "pinned-commitment"
+implementation = "native-commitment"
 program = "cases/noncanonical-root.toml"
 view = "native-verifier-refusal"
 required = true
 verdict = "equal"
 refused = '{"end":"crate::transaction_commitment::refused","reason":"TransactionCommitment"}'
 outcome = "rejected"
-request_sha256 = "05bb5de5fdd1420e55a70f31c21f352efc3d2faafdb3968da67a25e35dd3281c"
+request_sha256 = "bcf4722ce5896cd36bdfd7f7415ee85ec24772ab8e4807c9c1f7de238e00e1b8"
 
 [[compare.verdict]]
-implementation = "pinned-commitment"
+implementation = "native-commitment"
 program = "cases/noncanonical-token-input.toml"
 view = "native-verifier-refusal"
 required = true
 verdict = "equal"
 refused = '{"end":"crate::transaction_commitment::refused","reason":"TransactionCommitment"}'
 outcome = "rejected"
-request_sha256 = "971e712286100ab6f1fd19fe2a6f22e318d7b52721fceba199aa5ca526804d92"
+request_sha256 = "7dc8211355a7ae81d82b9b4eff57b8818174c9268783b9b6570aca80ab8b9bd8"
 
 [[compare.verdict]]
-implementation = "pinned-commitment"
+implementation = "native-commitment"
 program = "cases/noncanonical-utxo-input.toml"
 view = "native-verifier-refusal"
 required = true
 verdict = "equal"
 refused = '{"end":"crate::transaction_commitment::refused","reason":"TransactionCommitment"}'
 outcome = "rejected"
-request_sha256 = "d9fab72f929e6667726ee2f5e6469abe40b0bb4424d5423ca89df4ef2e861dc4"
+request_sha256 = "648ce4a533fcbad212785b3757b89518a6f00e1bc3176088ebdacdc366cdf0cf"
 
 [[compare.verdict]]
-implementation = "pinned-commitment"
+implementation = "native-commitment"
 program = "cases/noncanonical-utxo-output.toml"
 view = "native-verifier-refusal"
 required = true
 verdict = "equal"
 refused = '{"end":"crate::transaction_commitment::refused","reason":"TransactionCommitment"}'
 outcome = "rejected"
-request_sha256 = "a174d774f42274d9a1f77bd0e1b485317b15dce02ce503d9cd6f0223f0818386"
+request_sha256 = "9ebf4ee176e2329012ff5e7d9a8c8344f80a5d6bf242e98f6966c40350ad1a3b"
 
 [[compare.verdict]]
-implementation = "pinned-commitment"
+implementation = "native-commitment"
+program = "cases/nonpalindromic-methods.toml"
+view = "native-verifier-refusal"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "08c6c6e01350e2ce0efee02ce072c156f8994ebfc50a3467f86ef1e96dbe98b9"
+
+[[compare.verdict]]
+implementation = "native-commitment"
+program = "cases/out-of-range-entry-resource.toml"
+view = "native-verifier-refusal"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::transaction_commitment::refused","reason":"TransactionCommitment"}'
+outcome = "rejected"
+request_sha256 = "f0611dbe2a496d331fb143a08975968050da356b2fd12a306e929643927aa0d2"
+
+[[compare.verdict]]
+implementation = "native-commitment"
 program = "cases/out-of-range-method-selector.toml"
 view = "native-verifier-refusal"
 required = true
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "not-asked"
+verdict = "equal"
+refused = '{"end":"crate::transaction_commitment::refused","reason":"TransactionCommitment"}'
+outcome = "rejected"
+request_sha256 = "7934063901c04427127f7623f77c42c6012a910048bff79f6ebd6c180a3dfac0"
 
 [[compare.verdict]]
-implementation = "pinned-commitment"
+implementation = "native-commitment"
 program = "cases/overflow-packed-root.toml"
 view = "native-verifier-refusal"
 required = true
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "not-asked"
+verdict = "equal"
+refused = '{"end":"crate::transaction_commitment::refused","reason":"TransactionCommitment"}'
+outcome = "rejected"
+request_sha256 = "d1d506a54af0c5c6764690eab41a7666c1e9898d96702fce7d8c0af7658d0636"
 
 [[compare.verdict]]
-implementation = "pinned-commitment"
+implementation = "native-commitment"
 program = "cases/reserved-owner-tag.toml"
 view = "native-verifier-refusal"
 required = true
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "not-asked"
+verdict = "equal"
+refused = '{"end":"crate::transaction_commitment::refused","reason":"TransactionCommitment"}'
+outcome = "rejected"
+request_sha256 = "2472f93712f1fad4442bef6d4ff84c1c586b9cf55681c03d7ac1de961c66b8c1"
 
 [[compare.verdict]]
-implementation = "pinned-commitment"
+implementation = "native-commitment"
 program = "cases/token-and-consumed-slot.toml"
 view = "native-verifier-refusal"
 required = true
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "not-asked"
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b7e4d61b6f153a5d9a41c68b06fe64935b331cfcbcc6178128bb969b57b36264"
 
 # Each [[compare.view]] counts one view of one implementation over the programs above:
 # `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
 # equal (or agree-up-to with every horizon the definition's).
 [[compare.view]]
-implementation = "pinned-commitment"
+implementation = "native-commitment"
 view = "native-verifier-refusal"
 required = true
-compared = 5
-agreeing = 5
+compared = 23
+agreeing = 23
 
 [query]
 # The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
 # query tries each pattern's `witness` first, a query of the whole pattern list without
 # --locked rewrites this section, and `query --locked` checks that it is current.
-profile = "no-z3"
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
 
 [query.spec]
 outcome = "admitted"
@@ -513,38 +722,104 @@ outcome = "admitted"
 # Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
 # program's run reaches a state that matches it: hit (`witness` names one such program, kept
 # while it still hits), open (every program's run reaches none: each answered a final no) or
-# undecided (no program hits, and some program's answer is not a final no).
+# undecided (no program hits, and some program's answer is not a final no). Where a pattern
+# names explicit `programs`, `claims` records each claimed program's verdict (holds,
+# does-not-hold or inconclusive), sorted by program id.
 [[query.pattern]]
 id = "exact-pinned-empty-transaction-blocks"
 status = "hit"
 witness = "cases/empty.toml"
+claims = [
+  { program = "cases/empty.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "reserved-owner-tag-refuses-commitment"
 status = "hit"
-witness = "cases/reserved-owner-tag.toml"
+witness = "cases/max-packed-utxo-gap.toml"
+claims = [
+  { program = "cases/reserved-owner-tag.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "unknown-token-owner-refuses-statement"
 status = "hit"
 witness = "cases/invalid-token-owner.toml"
+claims = [
+  { program = "cases/invalid-token-owner.toml", verdict = "holds" },
+  { program = "cases/missing-token-output-owner.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "noncanonical-field-word-refuses-commitment"
 status = "hit"
-witness = "cases/noncanonical-root.toml"
+witness = "cases/max-packed-utxo-gap.toml"
+claims = [
+  { program = "cases/noncanonical-root.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "packed-key-domain-and-contiguity"
 status = "hit"
 witness = "cases/max-packed-utxo-gap.toml"
+claims = [
+  { program = "cases/max-packed-utxo-gap.toml", verdict = "holds" },
+  { program = "cases/negative-packed-root.toml", verdict = "holds" },
+  { program = "cases/overflow-packed-root.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "native-canonical-input-and-output-words"
 status = "hit"
 witness = "cases/max-packed-utxo-gap.toml"
+claims = [
+  { program = "cases/noncanonical-token-input.toml", verdict = "holds" },
+  { program = "cases/noncanonical-utxo-input.toml", verdict = "holds" },
+  { program = "cases/noncanonical-utxo-output.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "input-method-words-fit-u32"
 status = "hit"
 witness = "cases/max-packed-utxo-gap.toml"
+claims = [
+  { program = "cases/out-of-range-method-selector.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "invalid-entry-resources-refuse-commitment"
+status = "hit"
+witness = "cases/invalid-entry-resource-id.toml"
+claims = [
+  { program = "cases/invalid-entry-resource-id.toml", verdict = "holds" },
+  { program = "cases/out-of-range-entry-resource.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "exact-token-and-consumed-slot"
+status = "hit"
+witness = "cases/token-and-consumed-slot.toml"
+claims = [
+  { program = "cases/token-and-consumed-slot.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "exact-nonpalindromic-methods"
+status = "hit"
+witness = "cases/nonpalindromic-methods.toml"
+claims = [
+  { program = "cases/nonpalindromic-methods.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "isolated-entry-errors"
+status = "hit"
+witness = "cases/entry-invalid-kind.toml"
+claims = [
+  { program = "cases/entry-invalid-kind.toml", verdict = "holds" },
+  { program = "cases/entry-negative.toml", verdict = "holds" },
+  { program = "cases/entry-overflow.toml", verdict = "holds" },
+  { program = "cases/entry-short.toml", verdict = "holds" },
+  { program = "cases/entry-token-range.toml", verdict = "holds" },
+  { program = "cases/entry-utxo-range.toml", verdict = "holds" },
+]

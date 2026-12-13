@@ -1,0 +1,1 @@
+fn get(data: Option<i64>) -> i64 { let Option::Some(x): Option<i64> = data; x }

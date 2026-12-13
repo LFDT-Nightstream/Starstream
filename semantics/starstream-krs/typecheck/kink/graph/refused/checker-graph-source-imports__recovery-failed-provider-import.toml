@@ -1,0 +1,14 @@
+[inputs.PGM]
+"$data-file" = "checker-graph-source-imports__recovery-failed-provider-import.json"
+
+[inputs.WIT_BINDINGS]
+"$data-file" = "checker-graph-source-imports__recovery-failed-provider-import.wit_bindings.json"
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "rejected"
+reason = "duplicate-module-namespace"

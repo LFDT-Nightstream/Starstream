@@ -17,20 +17,35 @@ pub enum TokenAction {
 #[k::constructors(sort = TypedTokenField, result = k::KResult, internal)]
 pub enum Field {
     #[k::syntax("#checkedTokenField({name}, {ty}, {indexed})")]
-    Field { name: string::String, ty: ValueType, indexed: Bool },
+    Field {
+        name: string::String,
+        ty: ValueType,
+        indexed: Bool,
+    },
 }
 
 #[k::constructors(sort = TokenMemberKind, result = k::KResult, internal)]
 pub enum Kind {
-    #[k::syntax("#tokenMintMember")] Mint(),
-    #[k::syntax("#tokenBurnMember")] Burn(),
-    #[k::syntax("#tokenAttachMember")] Attach(),
-    #[k::syntax("#tokenDetachMember")] Detach(),
-    #[k::syntax("#tokenHelperMember")] Helper(),
+    #[k::syntax("#tokenMintMember")]
+    Mint(),
+    #[k::syntax("#tokenBurnMember")]
+    Burn(),
+    #[k::syntax("#tokenAttachMember")]
+    Attach(),
+    #[k::syntax("#tokenDetachMember")]
+    Detach(),
+    #[k::syntax("#tokenHelperMember")]
+    Helper(),
 }
 
 #[k::constructors(sort = TypedTokenMember, result = k::KResult, internal)]
 pub enum Member {
     #[k::syntax("#checkedTokenMember({kind}, {name}, {parameters}, {result}, {body})")]
-    Member { kind: TokenMemberKind, name: string::String, parameters: List<TypedParameter>, result: CheckedResult, body: TypedBody },
+    Member {
+        kind: TokenMemberKind,
+        name: string::String,
+        parameters: List<TypedParameter>,
+        result: CheckedResult,
+        body: TypedBody,
+    },
 }

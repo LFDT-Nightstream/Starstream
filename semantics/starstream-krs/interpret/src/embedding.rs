@@ -1,42 +1,63 @@
 //! Enter checked resource members directly from the embedding.
 
-use crate::configuration::{AvailableHandle, Control, GuestOutcome, Interpret, InterpreterControl, Outcome, Request};
+use crate::configuration::{
+    AvailableHandle, Control, GuestOutcome, Interpret, InterpreterControl, Outcome, Request,
+};
 use crate::image::{
-    AggregateType, HasDeclaration, HasHostMember, LinkedDeclaration, LinkedEntry, LookupDeclaration,
-    Program, RuntimeValue, ValueData, ValueType,
+    AggregateType, HasDeclaration, HasHostMember, LinkedDeclaration, LinkedEntry,
+    LookupDeclaration, Program, RuntimeValue, ValueData, ValueType,
 };
 use crate::runtime::invocation::ValidArguments;
 use crate::runtime::observation::Event;
 use crate::runtime::snapshot::{NextIdentity, ResourceViews, ValidStorage};
 use crate::runtime::token::TokenState;
-use crate::runtime::utxo::{FreshResource, Instance, Lifecycle, MatchesLiveResource, Resource};
+use crate::runtime::utxo::{FreshResource, Instance, Lifecycle, MethodAvailable, Resource};
 use crate::runtime::{Environment, Step, Target};
 use k::builtin::{Bool, Int, List, Map, Set, bool, kequal, list, map, set, string};
-use starstream_typed_ast::structural_type::StructuralType;
 use starstream_typed_ast::call::{DeclId, DeclKind, DeclarationId};
+use starstream_typed_ast::structural_type::StructuralType;
 
 k::sorts! { HostTerminalCheckpoint; HostTerminalReading; }
 
 #[k::constructors(sort = HostTerminalCheckpoint, result = k::KResult)]
 pub enum Terminal {
     #[k::syntax("#terminalCheckpoint({resource}, {storage})")]
-    Checkpoint { resource: DeclarationId, storage: Map<string::String, RuntimeValue> },
+    Checkpoint {
+        resource: DeclarationId,
+        storage: Map<string::String, RuntimeValue>,
+    },
 }
 
 #[k::constructors(sort = HostTerminalReading, result = k::KResult, internal)]
 pub enum TerminalReading {
     #[k::syntax("#observedTerminal({completion}, {handle}, {checkpoint})")]
-    Observed { completion: Int, handle: Int, checkpoint: HostTerminalCheckpoint },
+    Observed {
+        completion: Int,
+        handle: Int,
+        checkpoint: HostTerminalCheckpoint,
+    },
 }
 
 #[k::constructors(sort = InterpreterControl, result = k::KResult)]
 enum ResourceCall {
     #[k::syntax("#constructFromHost({member}, {target}, {arguments})")]
-    Construct { member: LinkedDeclaration, target: DeclarationId, arguments: List<RuntimeValue> },
+    Construct {
+        member: LinkedDeclaration,
+        target: DeclarationId,
+        arguments: List<RuntimeValue>,
+    },
     #[k::syntax("#callFromHost({member}, {target}, {handle}, {arguments})")]
-    Invoke { member: LinkedDeclaration, target: DeclarationId, handle: Int, arguments: List<RuntimeValue> },
+    Invoke {
+        member: LinkedDeclaration,
+        target: DeclarationId,
+        handle: Int,
+        arguments: List<RuntimeValue>,
+    },
     #[k::syntax("#hostConstructionComplete({handle}, {resource})")]
-    Constructed { handle: Int, resource: DeclarationId },
+    Constructed {
+        handle: Int,
+        resource: DeclarationId,
+    },
     #[k::syntax("#hostMethodComplete({handle}, {result})")]
     MethodComplete { handle: Int, result: ValueType },
     #[k::syntax("#saveResourceCall({handle}, {result})")]
@@ -45,23 +66,37 @@ enum ResourceCall {
 
 #[k::function(partial)]
 fn ValidConstructor(
-    member: k::Term<LinkedDeclaration>, arguments: k::Term<List<RuntimeValue>>,
-    instances: k::Term<Map<Int, Instance>>, tokens: k::Term<Map<Int, TokenState>>,
+    member: k::Term<LinkedDeclaration>,
+    arguments: k::Term<List<RuntimeValue>>,
+    instances: k::Term<Map<Int, Instance>>,
+    tokens: k::Term<Map<Int, TokenState>>,
 ) -> k::Term<Bool>;
 
 #[k::function(partial)]
 fn ValidMethod(
-    member: k::Term<LinkedDeclaration>, handle: k::Term<Int>, arguments: k::Term<List<RuntimeValue>>,
-    instances: k::Term<Map<Int, Instance>>, tokens: k::Term<Map<Int, TokenState>>, retained: k::Term<Set<Int>>,
+    member: k::Term<LinkedDeclaration>,
+    handle: k::Term<Int>,
+    arguments: k::Term<List<RuntimeValue>>,
+    instances: k::Term<Map<Int, Instance>>,
+    tokens: k::Term<Map<Int, TokenState>>,
+    retained: k::Term<Set<Int>>,
 ) -> k::Term<Bool>;
 
 #[k::function(partial)]
 fn HostReceiver(
-    id: k::Term<Int>, owner: k::Term<DeclarationId>, instances: k::Term<Map<Int, Instance>>,
+    member: k::Term<LinkedDeclaration>,
+    id: k::Term<Int>,
+    owner: k::Term<DeclarationId>,
+    instances: k::Term<Map<Int, Instance>>,
     retained: k::Term<Set<Int>>,
 ) -> k::Term<Bool> {
     if map::in_keys(id, instances) {
-        HostReceiverState(map::get(instances, id), owner, set::contains(id, retained))
+        HostReceiverState(
+            member,
+            map::get(instances, id),
+            owner,
+            set::contains(id, retained),
+        )
     } else {
         false
     }
@@ -69,31 +104,44 @@ fn HostReceiver(
 
 #[k::function(total)]
 fn HostReceiverState(
-    instance: k::Term<Instance>, owner: k::Term<DeclarationId>, retained: k::Term<Bool>,
+    member: k::Term<LinkedDeclaration>,
+    instance: k::Term<Instance>,
+    owner: k::Term<DeclarationId>,
+    retained: k::Term<Bool>,
 ) -> k::Term<Bool>;
 
 #[k::function(partial)]
 fn ValidTerminalRestore(
-    image: k::Term<Program>, modules: k::Term<Set<string::String>>,
+    image: k::Term<Program>,
+    modules: k::Term<Set<string::String>>,
     checkpoint: k::Term<HostTerminalCheckpoint>,
 ) -> k::Term<Bool>;
 
 #[k::function(partial)]
 fn CanRestoreTerminal(
-    image: k::Term<Program>, modules: k::Term<Set<string::String>>, instances: k::Term<Map<Int, Instance>>,
-    handle: k::Term<Int>, checkpoint: k::Term<HostTerminalCheckpoint>,
+    image: k::Term<Program>,
+    modules: k::Term<Set<string::String>>,
+    instances: k::Term<Map<Int, Instance>>,
+    handle: k::Term<Int>,
+    checkpoint: k::Term<HostTerminalCheckpoint>,
 ) -> k::Term<Bool> {
-    bool::and(AvailableHandle(handle, instances), ValidTerminalRestore(image, modules, checkpoint))
+    bool::and(
+        AvailableHandle(handle, instances),
+        ValidTerminalRestore(image, modules, checkpoint),
+    )
 }
 
 #[k::function(partial)]
 fn ValidTerminalStorage(
-    entry: k::Term<LinkedDeclaration>, storage: k::Term<Map<string::String, RuntimeValue>>,
+    entry: k::Term<LinkedDeclaration>,
+    storage: k::Term<Map<string::String, RuntimeValue>>,
 ) -> k::Term<Bool>;
 
 #[k::function(total)]
 fn ObserveTerminal(
-    instance: k::Term<Instance>, handle: k::Term<Int>, completion: k::Term<Int>,
+    instance: k::Term<Instance>,
+    handle: k::Term<Int>,
+    completion: k::Term<Int>,
     previous: k::Term<List<HostTerminalReading>>,
 ) -> k::Term<List<HostTerminalReading>>;
 
@@ -101,25 +149,23 @@ k::equations! {
     for ValidConstructor;
     checked_constructor_arguments: (LinkedEntry::Member(_, _, parameters, _, _), arguments, instances, tokens) =>
         ValidArguments(parameters, arguments, instances, tokens);
-    #[k::equation(owise)]
-    no_constructor: (_, _, _, _) => false;
 }
 
 k::equations! {
     for ValidMethod;
-    checked_method_arguments: (LinkedEntry::Member(owner, _, parameters, _, _), handle, arguments, instances, tokens, retained) =>
-        bool::and(HostReceiver(handle, owner, instances, retained),
+    checked_method_arguments: (member @ LinkedEntry::Member(owner, _, parameters, _, _), handle, arguments, instances, tokens, retained) =>
+        bool::and(HostReceiver(member, handle, owner, instances, retained),
             ValidArguments(parameters, arguments, instances, tokens));
-    #[k::equation(owise)]
-    no_method: (_, _, _, _, _, _) => false;
 }
 
 k::equations! {
     for HostReceiverState;
-    retained_terminal_type: (Resource::LinkedInstance(resource, _, Lifecycle::Retired()), owner, retained) =>
+    // Terminal inspection is explicitly privileged by retention. Live calls
+    // share the same suspended capability check as guest calls.
+    retained_terminal_type: (_, Resource::LinkedInstance(resource, _, Lifecycle::Retired()), owner, retained) =>
         bool::and(kequal::eq(resource, owner), retained);
     #[k::equation(owise)]
-    active_receiver: (instance, owner, _) => MatchesLiveResource(instance, owner);
+    active_receiver: (member, instance, owner, _) => MethodAvailable(member, owner, instance);
 }
 
 k::equations! {
@@ -133,9 +179,7 @@ k::equations! {
 
 k::equations! {
     for ValidTerminalStorage;
-    resource_storage: (LinkedEntry::Resource(fields, _), storage) => ValidStorage(storage, fields);
-    #[k::equation(owise)]
-    no_resource_storage: (_, _) => false;
+    resource_storage: (LinkedEntry::Resource(fields, _, _), storage) => ValidStorage(storage, fields);
 }
 
 k::equations! {
@@ -186,10 +230,10 @@ k::rules! {
         guest_outcome: Outcome::Refused("invalid-host-constructor"),
     };
     host_constructor_returned: {
-        k: [ResourceCall::Constructed(id, resource), Control::Next()], instances,
+        k: [ResourceCall::Constructed(id, resource), Control::Next()], instances, next_identity,
     } => {
         k: [ResourceCall::SaveResult(id, Outcome::Returned(
-            AggregateType::Resource(resource), ValueData::Handle(id, resource), ResourceViews(instances))),
+            AggregateType::Resource(resource), ValueData::Handle(id, resource), ResourceViews(instances, next_identity))),
             Control::Next()],
     };
 
@@ -230,9 +274,9 @@ k::rules! {
     #[k::requires(id == handle && kequal::eq(StructuralType(ty), StructuralType(declared)))]
     host_method_returned: {
         k: [Step::Returned(Target::Utxo(id), ty, value), ResourceCall::MethodComplete(handle, declared), Control::Next()],
-        instances, instance_events,
+        instances, next_identity, instance_events,
     } => {
-        k: [ResourceCall::SaveResult(handle, Outcome::Returned(declared, value, ResourceViews(instances))), Control::Next()],
+        k: [ResourceCall::SaveResult(handle, Outcome::Returned(declared, value, ResourceViews(instances, next_identity))), Control::Next()],
         instance_events: list::concat(instance_events, list::item(Event::Return(Target::Utxo(id), ty, value))),
     };
     #[k::requires(id == handle && !kequal::eq(StructuralType(ty), StructuralType(declared)))]

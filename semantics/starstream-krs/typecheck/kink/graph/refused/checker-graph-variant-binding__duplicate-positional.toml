@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "checker-graph-variant-binding__duplicate-positional.json"
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "rejected"
+reason = "duplicate-local"

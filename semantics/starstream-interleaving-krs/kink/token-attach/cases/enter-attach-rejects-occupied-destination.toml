@@ -1,0 +1,5 @@
+[inputs]
+PGM = { "$data-file" = "enter-attach-rejects-occupied-destination.json" }
+
+[provenance]
+found_by = "Frozen Quint guard test_enter_attach_rejects_occupied_destination"

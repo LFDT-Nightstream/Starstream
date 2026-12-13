@@ -1,0 +1,15 @@
+[provenance]
+found_by = "starstream-to-wasm/tests/bitwise.rs::test_bitwise_precedence_and_comparison:96"
+reason = "Pinned 583a8b2511f3 checked Core prec(4, 72, 127)"
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/overflow-original-bitwise-test_bitwise_precedence_and_comparison.json" }
+ENTRY = "test_bitwise_precedence_and_comparison.star"
+CHECK_OVERFLOWS = true
+ACTIONS = [{ CallExport = { name = "prec", arguments = [4, 72, 127] } }]
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome", "reason", "guest_outcome"]
+cells = { outcome = "completed", reason = "", guest_outcome = { Returned = { ty = "I64", value = 12, resources = {  } } } }

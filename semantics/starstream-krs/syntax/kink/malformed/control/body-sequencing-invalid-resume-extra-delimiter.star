@@ -1,0 +1,1 @@
+utxo Counter { pub fn advance() { resume;; return; } }

@@ -1,0 +1,14 @@
+[inputs]
+PGM = { "$data-file" = "changed-output-storage.json" }
+
+[expect]
+compare = ["result"]
+halt = "stuck"
+class = "refused"
+
+[expect.cells]
+result = { Rejected = { reason = "statement-output-storage-mismatch" } }
+
+[provenance]
+found_by = "Frozen pre-proof ledger bridge and KRS client handoff"
+reason = "Replace only encoded output storage with the alternate native observation while retaining the original declaration"

@@ -1,0 +1,11 @@
+[provenance]
+found_by = "Cardano context.star and the typed host reply boundary"
+reason = "A later invocation encounters an exhausted response queue on its first host request."
+
+[inputs]
+PGM = { "$data-file" = "../cases/context.typed.json" }
+ACTIONS = [{ CallExport = { name = "height_value", arguments = [] } }, { CallExport = { name = "context", arguments = [] } }]
+HOST_REPLIES = [
+  { Result = { id = 0, value = 17 } },
+  { Failed = { id = 1, reason = "no fixture response for block-height" } },
+]

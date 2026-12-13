@@ -1,0 +1,8 @@
+[provenance]
+found_by = "Scoped source block in update_and_continue"
+reason = "Compare interpret/kink/fixtures/execution/match-statements.star with the native compiler and Wasmtime"
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/source-execution-scoped-block-match-continue-pgm.json" }
+ACTIONS = [{ CallScript = { name = "update_and_continue", arguments = [true] } }]
+HOST_REPLIES = []

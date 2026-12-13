@@ -1,0 +1,1 @@
+fn control() { match (input) { _ => { f }, }() }

@@ -5,35 +5,43 @@ use crate::calls::{BindFunction, CallableRegistration, Callables, SignatureError
 use crate::invoke::{AbiMethodResult, FindBinding};
 use crate::names::IdentifierText;
 use crate::parameters::{
-    CheckParameters, CheckResourceParameters, CheckedParameters, FormalAnnotationsResolved, ParameterCheck, ParameterTypes,
+    CheckResourceParameters, CheckedParameters, FormalAnnotationsResolved, ParameterCheck,
+    ParameterTypes,
 };
 use crate::plan::{Binding, BindingName, BindingPlace, BoundName, Qualified};
 use crate::source_yields::{CollectResourceYields, SourceYield, WrittenYield};
-use crate::types::Expected;
 use crate::token::TokenCallables;
+use crate::types::Expected;
 use k::builtin::{Bool, Int, List, Map, Set, list, map, set, string};
 use starstream_syntax::abi::{
-    AbiDeclaration, AbiImplementation, AbiImplementations, AbiSignatures, Implementation, ImplementationList,
-    Signature, SignatureList, YieldAbiList, YieldAbis,
+    AbiImplementation, AbiImplementations, Implementation, ImplementationList, YieldAbiList,
+    YieldAbis,
 };
-use starstream_syntax::utxo::{Member, Utxo, UtxoMemberList, UtxoMembers};
 use starstream_syntax::token::{Part, Parts, Token, TokenParts};
-use starstream_syntax::{BracedBlock, BracedBlockSyntax, SourceDeclarations, SourceIdentifier, SourceProgram};
-use starstream_typed_ast::call::{Callee, DeclId, DeclKind, DeclarationId};
+use starstream_syntax::utxo::{Member, Utxo, UtxoMemberList, UtxoMembers};
+use starstream_syntax::{BracedBlock, BracedBlockSyntax, SourceIdentifier, SourceProgram};
 use starstream_typed_ast::abi::{AbiMethod, TypedAbiMethod};
+use starstream_typed_ast::call::{Callee, DeclId, DeclKind, DeclarationId};
 use starstream_typed_ast::value_type::AggregateType;
-use starstream_typed_ast::{Definition, TypedDefinition};
 
 k::sorts! { ResourceFunction; }
 
 #[k::constructors(sort = ResourceFunction, result = k::KResult, internal)]
 pub enum MemberFunction {
     #[k::syntax("#sourceResourceFunction({name}, {parameters}, {result}, {body})")]
-    Function { name: SourceIdentifier, parameters: CheckedParameters, result: AnnotationResolution, body: BracedBlock },
+    Function {
+        name: SourceIdentifier,
+        parameters: CheckedParameters,
+        result: AnnotationResolution,
+        body: BracedBlock,
+    },
 }
 
 #[k::function(partial, internal)]
-pub fn ReadResourceFunction(function: k::Term<AbiImplementation>, scope: k::Term<Map<BindingName, Binding>>) -> k::Term<ResourceFunction>;
+pub fn ReadResourceFunction(
+    function: k::Term<AbiImplementation>,
+    scope: k::Term<Map<BindingName, Binding>>,
+) -> k::Term<ResourceFunction>;
 
 #[k::function(total, internal)]
 pub fn HasWrittenResourceResult(function: k::Term<AbiImplementation>) -> k::Term<Bool>;
@@ -77,13 +85,6 @@ k::equations! {
 }
 
 #[k::function(partial, internal)]
-pub fn ModuleEvents(
-    source: k::Term<SourceProgram>,
-    module: k::Term<string::String>,
-    bindings: k::Term<Map<BindingName, Binding>>,
-) -> k::Term<Map<BindingName, Binding>>;
-
-#[k::function(partial, internal)]
 pub fn ResourceMemberId(
     owner: k::Term<DeclarationId>,
     kind: k::Term<starstream_typed_ast::call::DeclarationKind>,
@@ -96,20 +97,12 @@ k::equations! {
         DeclId::Declared(module, kind, string::concat(resource, string::concat("::", IdentifierText(name))));
 }
 
-k::equations! {
-    for ModuleEvents;
-    module_event_declarations: (SourceDeclarations::More(head, rest), module, bindings) =>
-        ModuleEvents(rest, module, ModuleEvents(head, module, bindings));
-    abi_events: (AbiDeclaration::Declare(name, signatures), module, bindings) =>
-        RegisterEvents(signatures, module, IdentifierText(name), bindings);
-    #[k::equation(owise)]
-    non_event_declaration: (_, _, bindings) => bindings;
-}
-
 /// Signatures of public methods are resolved before publishing the UTXO type.
 #[k::function(partial, internal)]
 pub fn ResourcePublicSignatures(
-    declaration: k::Term<SourceProgram>, owner: k::Term<DeclarationId>, scope: k::Term<Map<BindingName, Binding>>,
+    declaration: k::Term<SourceProgram>,
+    owner: k::Term<DeclarationId>,
+    scope: k::Term<Map<BindingName, Binding>>,
 ) -> k::Term<CallableRegistration>;
 
 k::equations! {
@@ -122,7 +115,9 @@ k::equations! {
 
 #[k::function(partial)]
 fn RegisterPublicMembers(
-    members: k::Term<UtxoMembers>, owner: k::Term<DeclarationId>, scope: k::Term<Map<BindingName, Binding>>,
+    members: k::Term<UtxoMembers>,
+    owner: k::Term<DeclarationId>,
+    scope: k::Term<Map<BindingName, Binding>>,
     registration: k::Term<CallableRegistration>,
 ) -> k::Term<CallableRegistration>;
 
@@ -150,8 +145,11 @@ k::equations! {
 
 #[k::function(partial)]
 fn RegisterPublicMethod(
-    name: k::Term<SourceIdentifier>, result: k::Term<AnnotationResolution>, parameters: k::Term<CheckedParameters>,
-    owner: k::Term<DeclarationId>, registration: k::Term<CallableRegistration>,
+    name: k::Term<SourceIdentifier>,
+    result: k::Term<AnnotationResolution>,
+    parameters: k::Term<CheckedParameters>,
+    owner: k::Term<DeclarationId>,
+    registration: k::Term<CallableRegistration>,
 ) -> k::Term<CallableRegistration>;
 
 k::equations! {
@@ -166,26 +164,47 @@ k::equations! {
 }
 
 #[k::function(partial, internal)]
+pub fn RegisterResourceNominal(
+    declaration: k::Term<SourceProgram>,
+    owner: k::Term<DeclarationId>,
+    scope: k::Term<Map<BindingName, Binding>>,
+    nominal: k::Term<Map<BindingName, Binding>>,
+) -> k::Term<Map<BindingName, Binding>>;
+
+k::equations! {
+    for RegisterResourceNominal;
+    nominal_utxo_methods: (Utxo::Declaration(_, members), owner, scope, nominal) =>
+        PublishExposedAbis(AlwaysYieldedAbis(CollectResourceYields(members), scope), owner, scope, nominal);
+    nominal_token_methods: (Token::Token(_, _, parts), owner, scope, nominal) =>
+        TokenCallables(parts, owner, scope, nominal);
+    empty_nominal_utxo: (Utxo::EmptyUtxo(_), _, _, nominal) => nominal;
+}
+
+#[k::function(partial, internal)]
 pub fn RegisterResourceCallables(
-    declaration: k::Term<SourceProgram>, owner: k::Term<DeclarationId>,
+    declaration: k::Term<SourceProgram>,
+    owner: k::Term<DeclarationId>,
     registration: k::Term<CallableRegistration>,
+    nominal: k::Term<Map<BindingName, Binding>>,
 ) -> k::Term<CallableRegistration>;
 
 k::equations! {
     for RegisterResourceCallables;
-    utxo_callables: (Utxo::Declaration(_, members), owner, Callables::Registered(scope, names, issues)) =>
+    utxo_callables: (Utxo::Declaration(_, members), owner, Callables::Registered(scope, names, issues), nominal) =>
         PublishConstructors(CollectConstructors(members, owner, scope, Callables::Registered(map::empty(), [], [])),
-            owner, PublishExposedAbis(AlwaysYieldedAbis(CollectResourceYields(members), scope), owner, scope), names, issues);
-    token_callables: (Token::Token(_, _, parts), owner, Callables::Registered(scope, names, issues)) =>
+            owner, map::update_all(scope, nominal), names, issues);
+    token_callables: (Token::Token(_, _, parts), owner, Callables::Registered(scope, names, issues), nominal) =>
         PublishConstructors(CollectMintConstructors(parts, owner, scope, Callables::Registered(map::empty(), [], [])),
-            owner, TokenCallables(parts, owner, scope), names, issues);
-    empty_utxo: (Utxo::EmptyUtxo(_), owner, Callables::Registered(scope, names, issues)) =>
-        PublishConstructors(Callables::Registered(map::empty(), [], []), owner, scope, names, issues);
+            owner, map::update_all(scope, nominal), names, issues);
+    empty_utxo: (Utxo::EmptyUtxo(_), owner, Callables::Registered(scope, names, issues), nominal) =>
+        PublishConstructors(Callables::Registered(map::empty(), [], []), owner, map::update_all(scope, nominal), names, issues);
 }
 
 #[k::function(partial)]
 fn CollectConstructors(
-    members: k::Term<UtxoMembers>, owner: k::Term<DeclarationId>, scope: k::Term<Map<BindingName, Binding>>,
+    members: k::Term<UtxoMembers>,
+    owner: k::Term<DeclarationId>,
+    scope: k::Term<Map<BindingName, Binding>>,
     registration: k::Term<CallableRegistration>,
 ) -> k::Term<CallableRegistration>;
 
@@ -202,7 +221,9 @@ k::equations! {
 
 #[k::function(partial)]
 fn CollectMintConstructors(
-    parts: k::Term<TokenParts>, owner: k::Term<DeclarationId>, scope: k::Term<Map<BindingName, Binding>>,
+    parts: k::Term<TokenParts>,
+    owner: k::Term<DeclarationId>,
+    scope: k::Term<Map<BindingName, Binding>>,
     registration: k::Term<CallableRegistration>,
 ) -> k::Term<CallableRegistration>;
 
@@ -219,8 +240,11 @@ k::equations! {
 
 #[k::function(total)]
 fn PublishConstructors(
-    constructors: k::Term<CallableRegistration>, owner: k::Term<DeclarationId>,
-    scope: k::Term<Map<BindingName, Binding>>, names: k::Term<List<string::String>>, issues: k::Term<List<SignatureIssue>>,
+    constructors: k::Term<CallableRegistration>,
+    owner: k::Term<DeclarationId>,
+    scope: k::Term<Map<BindingName, Binding>>,
+    names: k::Term<List<string::String>>,
+    issues: k::Term<List<SignatureIssue>>,
 ) -> k::Term<CallableRegistration>;
 
 k::equations! {
@@ -233,16 +257,22 @@ k::equations! {
 
 #[k::function(partial)]
 fn AlwaysYieldedAbis(
-    yields: k::Term<List<SourceYield>>, scope: k::Term<Map<BindingName, Binding>>,
+    yields: k::Term<List<SourceYield>>,
+    scope: k::Term<Map<BindingName, Binding>>,
 ) -> k::Term<List<DeclarationId>>;
 
 #[k::function(partial)]
 fn IntersectLaterYields(
-    yields: k::Term<List<SourceYield>>, abis: k::Term<List<DeclarationId>>, scope: k::Term<Map<BindingName, Binding>>,
+    yields: k::Term<List<SourceYield>>,
+    abis: k::Term<List<DeclarationId>>,
+    scope: k::Term<Map<BindingName, Binding>>,
 ) -> k::Term<List<DeclarationId>>;
 
 #[k::function(partial)]
-fn KeepYieldedAbis(ordered: k::Term<List<DeclarationId>>, yielded: k::Term<Set<DeclarationId>>) -> k::Term<List<DeclarationId>>;
+fn KeepYieldedAbis(
+    ordered: k::Term<List<DeclarationId>>,
+    yielded: k::Term<Set<DeclarationId>>,
+) -> k::Term<List<DeclarationId>>;
 
 k::equations! {
     for AlwaysYieldedAbis;
@@ -267,10 +297,16 @@ k::equations! {
 }
 
 #[k::function(partial)]
-fn ResolveWrittenYield(yielded: k::Term<SourceYield>, scope: k::Term<Map<BindingName, Binding>>) -> k::Term<List<DeclarationId>>;
+fn ResolveWrittenYield(
+    yielded: k::Term<SourceYield>,
+    scope: k::Term<Map<BindingName, Binding>>,
+) -> k::Term<List<DeclarationId>>;
 
 #[k::function(partial)]
-fn ResolveYieldNames(names: k::Term<YieldAbis>, scope: k::Term<Map<BindingName, Binding>>) -> k::Term<List<DeclarationId>>;
+fn ResolveYieldNames(
+    names: k::Term<YieldAbis>,
+    scope: k::Term<Map<BindingName, Binding>>,
+) -> k::Term<List<DeclarationId>>;
 
 #[k::function(total)]
 fn ResolvedAbiIdentity(binding: k::Term<Binding>) -> k::Term<List<DeclarationId>>;
@@ -290,7 +326,8 @@ k::equations! {
 
 #[k::equation]
 fn final_yield_name(
-    name: SourceIdentifier, scope: Map,
+    name: SourceIdentifier,
+    scope: Map,
     k::term![ResolveYieldNames(name, scope)]: k::Term<List>,
 ) -> k::Term<List> {
     ResolvedAbiIdentity(FindBinding(scope, Qualified::Abi(IdentifierText(name))))
@@ -306,30 +343,42 @@ k::equations! {
 
 #[k::function(partial)]
 fn PublishExposedAbis(
-    abis: k::Term<List<DeclarationId>>, owner: k::Term<DeclarationId>, scope: k::Term<Map<BindingName, Binding>>,
+    abis: k::Term<List<DeclarationId>>,
+    owner: k::Term<DeclarationId>,
+    scope: k::Term<Map<BindingName, Binding>>,
+    nominal: k::Term<Map<BindingName, Binding>>,
 ) -> k::Term<Map<BindingName, Binding>>;
 
 #[k::function(partial)]
 fn PublishExposedAbi(
-    binding: k::Term<Binding>, abi: k::Term<DeclarationId>, owner: k::Term<DeclarationId>, scope: k::Term<Map<BindingName, Binding>>,
+    binding: k::Term<Binding>,
+    abi: k::Term<DeclarationId>,
+    owner: k::Term<DeclarationId>,
+    scope: k::Term<Map<BindingName, Binding>>,
 ) -> k::Term<Map<BindingName, Binding>>;
 
 #[k::function(partial)]
 fn PublishExposedMethods(
-    methods: k::Term<List<TypedAbiMethod>>, index: k::Term<Int>, abi: k::Term<DeclarationId>, owner: k::Term<DeclarationId>,
+    methods: k::Term<List<TypedAbiMethod>>,
+    index: k::Term<Int>,
+    abi: k::Term<DeclarationId>,
+    owner: k::Term<DeclarationId>,
     scope: k::Term<Map<BindingName, Binding>>,
 ) -> k::Term<Map<BindingName, Binding>>;
 
 #[k::function(partial)]
 fn PublishExposedMethod(
-    method: k::Term<TypedAbiMethod>, abi: k::Term<DeclarationId>, owner: k::Term<DeclarationId>, scope: k::Term<Map<BindingName, Binding>>,
+    method: k::Term<TypedAbiMethod>,
+    abi: k::Term<DeclarationId>,
+    owner: k::Term<DeclarationId>,
+    scope: k::Term<Map<BindingName, Binding>>,
 ) -> k::Term<Map<BindingName, Binding>>;
 
 k::equations! {
     for PublishExposedAbis;
-    all_exposed_abis: ([], _, scope) => scope;
-    next_exposed_abi: ([abi, rest @ ..], owner, scope) =>
-        PublishExposedAbis(rest, owner, PublishExposedAbi(FindBinding(scope, Qualified::AbiIdentity(abi)), abi, owner, scope));
+    all_exposed_abis: ([], _, _, nominal) => nominal;
+    next_exposed_abi: ([abi, rest @ ..], owner, scope, nominal) =>
+        PublishExposedAbis(rest, owner, scope, PublishExposedAbi(FindBinding(scope, Qualified::AbiIdentity(abi)), abi, owner, nominal));
 }
 
 k::equations! {
@@ -360,13 +409,16 @@ k::equations! {
 
 #[k::function(partial)]
 fn RegisterConstructorSignature(
-    function: k::Term<ResourceFunction>, owner: k::Term<DeclarationId>,
+    function: k::Term<ResourceFunction>,
+    owner: k::Term<DeclarationId>,
     registration: k::Term<CallableRegistration>,
 ) -> k::Term<CallableRegistration>;
 
 #[k::function(total)]
 fn RecordMemberSignatureIssue(
-    name: k::Term<SourceIdentifier>, reason: k::Term<string::String>, registration: k::Term<CallableRegistration>,
+    name: k::Term<SourceIdentifier>,
+    reason: k::Term<string::String>,
+    registration: k::Term<CallableRegistration>,
 ) -> k::Term<CallableRegistration>;
 
 k::equations! {
@@ -377,8 +429,10 @@ k::equations! {
 
 #[k::function(total)]
 fn RegisterMemberAnnotationIssue(
-    name: k::Term<SourceIdentifier>, parameters: k::Term<CheckedParameters>,
-    formals_resolved: k::Term<Bool>, result: k::Term<AnnotationResolution>,
+    name: k::Term<SourceIdentifier>,
+    parameters: k::Term<CheckedParameters>,
+    formals_resolved: k::Term<Bool>,
+    result: k::Term<AnnotationResolution>,
     registration: k::Term<CallableRegistration>,
 ) -> k::Term<CallableRegistration>;
 
@@ -418,8 +472,10 @@ k::equations! {
 /// A public method excludes matches in every callable namespace of this UTXO.
 #[k::function(total, internal)]
 pub fn UniquePublicMethodNames(members: k::Term<UtxoMembers>) -> k::Term<Bool> {
-    set::size(set::difference(set::from_list(PublicMethodNames(members)), NonPublicMemberNames(members))) ==
-        list::size(PublicMethodNames(members))
+    set::size(set::difference(
+        set::from_list(PublicMethodNames(members)),
+        NonPublicMemberNames(members),
+    )) == list::size(PublicMethodNames(members))
 }
 
 #[k::function(total)]
@@ -473,99 +529,4 @@ k::equations! {
     implementation_name_parameterized_value_method: (Implementation::ValueBodyWithParameters(name, _, _, _)) => set::item(IdentifierText(name));
     implementation_name_empty_value_method: (Implementation::EmptyValueBody(name, _)) => set::item(IdentifierText(name));
     implementation_name_empty_parameterized_value_method: (Implementation::EmptyValueBodyWithParameters(name, _, _)) => set::item(IdentifierText(name));
-}
-
-#[k::function(partial, internal)]
-pub fn RegisterEvents(
-    signatures: k::Term<AbiSignatures>,
-    module: k::Term<string::String>,
-    abi: k::Term<string::String>,
-    bindings: k::Term<Map<BindingName, Binding>>,
-) -> k::Term<Map<BindingName, Binding>>;
-
-#[k::function(partial, internal)]
-pub fn BindEvent(
-    name: k::Term<SourceIdentifier>,
-    module: k::Term<string::String>,
-    abi: k::Term<string::String>,
-    parameters: k::Term<CheckedParameters>,
-    bindings: k::Term<Map<BindingName, Binding>>,
-) -> k::Term<Map<BindingName, Binding>>;
-
-k::equations! {
-    for RegisterEvents;
-    remaining_signatures: (SignatureList::More(head, rest), module, abi, bindings) =>
-        RegisterEvents(rest, module, abi, RegisterEvents(head, module, abi, bindings));
-    event_signature: (Signature::Event(name, params), module, abi, bindings) =>
-        BindEvent(name, module, abi, CheckParameters(params, ParameterCheck::Ready([], map::empty())), bindings);
-    parameterless_event_signature: (Signature::EventWithoutParameters(name), module, abi, bindings) =>
-        BindEvent(name, module, abi, ParameterCheck::Ready([], map::empty()), bindings);
-    public_event_signature: (Signature::EventWithPublicParameters(name, params), module, abi, bindings) =>
-        BindEvent(name, module, abi, CheckResourceParameters(params, map::empty(), ParameterCheck::Ready([], map::empty())), bindings);
-    #[k::equation(owise)]
-    non_event_signature: (_, _, _, bindings) => bindings;
-}
-
-k::equations! {
-    for BindEvent;
-    registered: (name, module, abi, ParameterCheck::Ready(params, _), bindings) =>
-        map::update(bindings, Qualified::Event(IdentifierText(name)), BoundName::Bound(BindingPlace::Event(
-            DeclId::AbiEvent(module, abi, IdentifierText(name)), ParameterTypes(params, 0)),
-            Expected::Fixed(AggregateType::Unit()), false));
-    #[k::equation(owise)]
-    unsupported_event: (_, _, _, _, bindings) => bindings;
-}
-
-#[k::function(partial, internal)]
-pub fn EventDefinitions(
-    source: k::Term<SourceProgram>,
-    module: k::Term<string::String>,
-) -> k::Term<List<TypedDefinition>>;
-
-#[k::function(partial, internal)]
-pub fn AbiEventDefinitions(
-    signatures: k::Term<AbiSignatures>,
-    module: k::Term<string::String>,
-    abi: k::Term<string::String>,
-) -> k::Term<List<TypedDefinition>>;
-
-#[k::function(total, internal)]
-pub fn CheckedEventDefinition(
-    declaration: k::Term<DeclarationId>,
-    params: k::Term<CheckedParameters>,
-) -> k::Term<List<TypedDefinition>>;
-
-k::equations! {
-    for EventDefinitions;
-    event_definitions_remaining_declarations: (SourceDeclarations::More(head, rest), module) =>
-        list::concat(EventDefinitions(head, module), EventDefinitions(rest, module));
-    event_definitions_abi_events: (AbiDeclaration::Declare(name, signatures), module) =>
-        AbiEventDefinitions(signatures, module, IdentifierText(name));
-    #[k::equation(owise)]
-    no_events: (_, _) => [];
-}
-
-k::equations! {
-    for AbiEventDefinitions;
-    abi_event_definitions_remaining_signatures: (SignatureList::More(head, rest), module, abi) =>
-        list::concat(AbiEventDefinitions(head, module, abi), AbiEventDefinitions(rest, module, abi));
-    abi_event_definitions_event_signature: (Signature::Event(name, params), module, abi) =>
-        CheckedEventDefinition(DeclId::AbiEvent(module, abi, IdentifierText(name)),
-            CheckParameters(params, ParameterCheck::Ready([], map::empty())));
-    parameterless_event_definition: (Signature::EventWithoutParameters(name), module, abi) =>
-        CheckedEventDefinition(DeclId::AbiEvent(module, abi, IdentifierText(name)),
-            ParameterCheck::Ready([], map::empty()));
-    public_event_definition: (Signature::EventWithPublicParameters(name, params), module, abi) =>
-        CheckedEventDefinition(DeclId::AbiEvent(module, abi, IdentifierText(name)),
-            CheckResourceParameters(params, map::empty(), ParameterCheck::Ready([], map::empty())));
-    #[k::equation(owise)]
-    no_event: (_, _, _) => [];
-}
-
-k::equations! {
-    for CheckedEventDefinition;
-    checked_event: (declaration, ParameterCheck::Ready(parameters, _)) =>
-        list::item(Definition::Event(declaration, parameters));
-    #[k::equation(owise)]
-    invalid_event: (_, _) => [];
 }

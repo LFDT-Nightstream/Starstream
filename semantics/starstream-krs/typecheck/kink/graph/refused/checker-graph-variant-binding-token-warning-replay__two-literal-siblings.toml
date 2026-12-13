@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "checker-graph-variant-binding-token-warning-replay__two-literal-siblings.json"
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "rejected"
+reason = "refutable-let-pattern"

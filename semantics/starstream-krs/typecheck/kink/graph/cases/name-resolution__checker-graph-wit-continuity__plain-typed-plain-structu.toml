@@ -1,0 +1,5 @@
+[inputs.PGM]
+"$data-file" = "name-resolution__checker-graph-wit-continuity__plain-typed-plain-structu.json"
+
+[inputs.WIT_BINDINGS]
+"$data-file" = "name-resolution__checker-graph-wit-continuity__plain-typed-plain-structu.wit_bindings.json"

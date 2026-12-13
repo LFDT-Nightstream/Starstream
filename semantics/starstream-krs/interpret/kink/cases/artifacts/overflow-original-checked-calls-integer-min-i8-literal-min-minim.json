@@ -1,0 +1,1 @@
+{"Modules":{"entries":["integer-min-i8.star"],"modules":[{"Module":{"id":"integer-min-i8.star","imports":{},"program":{"Definitions":{"definitions":[{"Script":{"body":{"Tail":{"value":{"Integer":{"ty":"I8","value":-128}}}},"name":"min","parameters":[],"result":"I8"}}]}}}}]}}

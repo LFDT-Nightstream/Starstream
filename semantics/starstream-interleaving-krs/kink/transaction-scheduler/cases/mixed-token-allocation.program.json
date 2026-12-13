@@ -1,0 +1,246 @@
+{
+  "ScheduleTransaction": {
+    "processes": [
+      {
+        "History": {
+          "events": [
+            {
+              "EnterCall": {
+                "resources": {
+                  "Args": {
+                    "kinds": 9,
+                    "handles": [
+                      1,
+                      2,
+                      0,
+                      0
+                    ]
+                  }
+                },
+                "arguments": [
+                  1,
+                  2,
+                  0,
+                  0
+                ],
+                "method": [
+                  2936338006,
+                  1302874969,
+                  1585143251,
+                  3609291469,
+                  2595236423,
+                  400604150,
+                  3155846341,
+                  3277573948
+                ]
+              }
+            },
+            {
+              "Mint": {
+                "arguments": [
+                  42,
+                  0,
+                  0,
+                  0
+                ],
+                "constructor": [
+                  2834166348,
+                  2037612562,
+                  1926875940,
+                  2312219924,
+                  1481862557,
+                  342802923,
+                  1562473610,
+                  3779217071
+                ]
+              }
+            },
+            {
+              "ReceiveNewResourceHandle": {
+                "resource": 3
+              }
+            },
+            {
+              "Upcast": {
+                "result": 4,
+                "source": 3
+              }
+            },
+            {
+              "Attach": {
+                "destination": 1,
+                "token": 4
+              }
+            },
+            {
+              "ReceiveCallResult": {
+                "result": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "Return": {
+                "result": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "History": {
+          "events": [
+            {
+              "SetStorage": {
+                "entry_handle": 1,
+                "storage": [
+                  7661347648450452428,
+                  9479104386660822144,
+                  16739211278892378047,
+                  14655970882825317523
+                ],
+                "kind": "Utxo"
+              }
+            },
+            {
+              "GetStorage": {
+                "storage": [
+                  7661347648450452428,
+                  9479104386660822144,
+                  16739211278892378047,
+                  14655970882825317523
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "History": {
+          "events": [
+            {
+              "SetStorage": {
+                "entry_handle": 2,
+                "storage": [
+                  1,
+                  0,
+                  0,
+                  0
+                ],
+                "kind": {
+                  "Token": {
+                    "interface": 0
+                  }
+                }
+              }
+            },
+            {
+              "GetTokenStorage": {
+                "interface": 0,
+                "storage": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "History": {
+          "events": [
+            {
+              "EnterMint": {
+                "arguments": [
+                  42,
+                  0,
+                  0,
+                  0
+                ],
+                "constructor": [
+                  2834166348,
+                  2037612562,
+                  1926875940,
+                  2312219924,
+                  1481862557,
+                  342802923,
+                  1562473610,
+                  3779217071
+                ],
+                "interface": 0
+              }
+            },
+            {
+              "Return": {
+                "result": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "EnterAttach": {
+                "destination": 1,
+                "interface": 0
+              }
+            },
+            {
+              "Return": {
+                "result": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "GetTokenStorage": {
+                "interface": 0,
+                "storage": [
+                  42,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "input_methods": [
+      {
+        "Methods": {
+          "selectors": [
+            [
+              899609494,
+              2391272553,
+              392956875,
+              2682565651,
+              223715420,
+              4083426185,
+              2514418821,
+              3739587103
+            ]
+          ]
+        }
+      }
+    ],
+    "input_token_owners": [
+      0
+    ]
+  }
+}

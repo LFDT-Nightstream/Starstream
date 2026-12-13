@@ -1,0 +1,13 @@
+[provenance]
+found_by = "Direct TypedProgram entry and the public CallScript observation"
+reason = "A type-consistent empty tuple value exercises the empty reader on decoded typed artifacts."
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/script-readings-empty-typed-tuple-empty-tuple-pgm.json" }
+ACTIONS = [{ CallScript = { name = "empty_tuple", arguments = [] } }]
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome", "reason", "observations"]
+cells = { outcome = "completed", reason = "", observations = ["script:empty_tuple:tuple:[]"] }

@@ -1,7 +1,0 @@
-[[pattern]]
-id = "qualified-record-keeps-declared-field-order"
-programs = ["cases/qualified-record.toml"]
-pattern = '''
-<outcome> "completed" </outcome>
-<guestOutcome> # guestReturned(i64, 132907, .Map) </guestOutcome>
-'''

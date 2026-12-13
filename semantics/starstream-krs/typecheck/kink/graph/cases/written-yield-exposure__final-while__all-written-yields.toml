@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "written-yield-exposure__final-while__all-written-yields.json"
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "completed"
+reason = ""

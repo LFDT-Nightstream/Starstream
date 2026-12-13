@@ -1,0 +1,7 @@
+[inputs]
+ENTRY = "suspended-argument.star"
+PGM = { "$data-file" = "../artifacts/members-point-search-prepared-argument-pgm.json" }
+HYDRATED = { "$data-file" = "../artifacts/members-point-search-prepared-argument-hydrated.json" }
+
+[[inputs.ACTIONS]]
+CallResourceMethod = { handle = 0, arguments = [], target = { Declared = { module = "suspended-argument.star", kind = "Method", name = "Holder::finish" } } }

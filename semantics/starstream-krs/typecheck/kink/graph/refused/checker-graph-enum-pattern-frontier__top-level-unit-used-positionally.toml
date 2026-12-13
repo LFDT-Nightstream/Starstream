@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "checker-graph-enum-pattern-frontier__top-level-unit-used-positionally.json"
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "rejected"
+reason = "unbound-name"

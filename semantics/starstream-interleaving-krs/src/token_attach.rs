@@ -1,17 +1,26 @@
 //! Token attachment at an established process replay checkpoint.
 
+#[cfg(interleaving_mode = "transaction-execution")]
+use crate::transaction_execution::{ExecutionInstance as ReplayResource, Instance as Resource};
 use crate::{Phase, TransactionPhase};
-use k::builtin::{Bool, Int, KSequence, List, Map, list, map};
+#[cfg(interleaving_mode = "token-attach")]
+use k::builtin::KSequence;
+use k::builtin::{Bool, Int, List, Map, list, map};
 
+#[cfg(interleaving_mode = "token-attach")]
 k::sorts! {
     ReplayResource;
+    AttachmentStep: k::KItem;
+}
+
+k::sorts! {
     ReplayHandle;
     AttachmentPhase;
     AttachmentCheckpoint;
-    AttachmentStep: k::KItem;
     AttachmentResult;
 }
 
+#[cfg(interleaving_mode = "token-attach")]
 #[k::constructors(sort = ReplayResource, result = k::KResult, internal)]
 pub enum Resource {
     #[k::syntax("#attachCoord({id})")]
@@ -42,7 +51,9 @@ pub enum Invocation {
 
 #[k::constructors(sort = AttachmentCheckpoint, result = k::KResult, internal)]
 pub enum State {
-    #[k::syntax("#attachmentCheckpoint({transaction}, {invocation}, {current}, {call_depth}, {instances}, {effect_depth}, {resolver}, {interfaces}, {owners})")]
+    #[k::syntax(
+        "#attachmentCheckpoint({transaction}, {invocation}, {current}, {call_depth}, {instances}, {effect_depth}, {resolver}, {interfaces}, {owners})"
+    )]
     Checkpoint {
         transaction: TransactionPhase,
         invocation: AttachmentPhase,
@@ -56,14 +67,24 @@ pub enum State {
     },
 }
 
+#[cfg(interleaving_mode = "token-attach")]
 #[k::constructors(sort = AttachmentStep, result = k::KResult, internal)]
 pub enum Step {
     #[k::syntax("#replayAttach({checkpoint}, {token}, {destination})")]
-    Attach { checkpoint: AttachmentCheckpoint, token: Int, destination: Int },
+    Attach {
+        checkpoint: AttachmentCheckpoint,
+        token: Int,
+        destination: Int,
+    },
     #[k::syntax("#replayEnterAttach({checkpoint}, {destination}, {interface})")]
-    EnterAttach { checkpoint: AttachmentCheckpoint, destination: Int, interface: Int },
+    EnterAttach {
+        checkpoint: AttachmentCheckpoint,
+        destination: Int,
+        interface: Int,
+    },
 }
 
+#[cfg(interleaving_mode = "token-attach")]
 #[k::constructors(sort = AttachmentResult, result = k::KResult, internal)]
 pub enum Result {
     #[k::syntax("#attachmentPending")]
@@ -74,6 +95,16 @@ pub enum Result {
     Advanced { checkpoint: AttachmentCheckpoint },
 }
 
+#[cfg(not(interleaving_mode = "token-attach"))]
+#[k::constructors(sort = AttachmentResult, result = k::KResult, internal)]
+pub enum Result {
+    #[k::syntax("#attachmentDisabled")]
+    Disabled(),
+    #[k::syntax("#attachmentAdvanced({checkpoint})")]
+    Advanced { checkpoint: AttachmentCheckpoint },
+}
+
+#[cfg(interleaving_mode = "token-attach")]
 #[k::configuration]
 pub struct Attachment {
     #[k::cell]
@@ -82,13 +113,18 @@ pub struct Attachment {
     pub result: AttachmentResult,
 }
 
+#[cfg(interleaving_mode = "token-attach")]
 impl Attachment {
     #[k::init]
     pub fn init(#[k::config_var(name = "PGM", main)] step: AttachmentStep) -> Self {
-        Self { k: k::k![step], result: Result::Pending() }
+        Self {
+            k: k::k![step],
+            result: Result::Pending(),
+        }
     }
 }
 
+#[cfg(interleaving_mode = "token-attach")]
 k::rules! {
     for Attachment;
     attach: { k: [Step::Attach(checkpoint, token, destination)], result: Result::Pending() }
@@ -97,11 +133,19 @@ k::rules! {
         => { k: [], result: EnterAttach(checkpoint, destination, interface) };
 }
 
+#[cfg(interleaving_mode = "token-attach")]
 #[k::end(finished)]
-pub fn attachment_advanced(k::cells! { result: k::configuration::Cell(Result::Advanced(_)), .. }: Attachment) {}
+pub fn attachment_advanced(
+    k::cells! { result: k::configuration::Cell(Result::Advanced(_)), .. }: Attachment,
+) {
+}
 
+#[cfg(interleaving_mode = "token-attach")]
 #[k::end(finished)]
-pub fn attachment_disabled(k::cells! { result: k::configuration::Cell(Result::Disabled()), .. }: Attachment) {}
+pub fn attachment_disabled(
+    k::cells! { result: k::configuration::Cell(Result::Disabled()), .. }: Attachment,
+) {
+}
 
 #[k::function(total)]
 fn CanCall(invocation: k::Term<AttachmentPhase>) -> k::Term<Bool>;
@@ -114,15 +158,18 @@ k::equations! {
     cannot_call: (_) => false;
 }
 
-#[k::function(total)]
-fn Attach(checkpoint: k::Term<AttachmentCheckpoint>, token: k::Term<Int>, destination: k::Term<Int>) -> k::Term<AttachmentResult>;
+// Reads typed maps after checking key presence.
+#[k::function(partial)]
+pub(crate) fn Attach(
+    checkpoint: k::Term<AttachmentCheckpoint>,
+    token: k::Term<Int>,
+    destination: k::Term<Int>,
+) -> k::Term<AttachmentResult>;
 
 k::equations! {
     for Attach;
     #[k::requires(depth > 0 && CanCall(invocation) && map::in_keys(Handle::Key(current, token), resolver)
-        && map::in_keys(Handle::Key(current, destination), resolver)
-        && k::is!(ReplayResource, map::get(resolver, Handle::Key(current, token)))
-        && k::is!(ReplayResource, map::get(resolver, Handle::Key(current, destination))))]
+        && map::in_keys(Handle::Key(current, destination), resolver))]
     resolve_in_caller: (checkpoint @ State::Checkpoint(Phase::Running(), invocation, current @ Resource::Coord(_), depth, _, _, resolver, _, _), token, destination) =>
         AttachResolved(checkpoint, map::get(resolver, Handle::Key(current, token)), map::get(resolver, Handle::Key(current, destination)));
     #[k::equation(owise)]
@@ -130,7 +177,11 @@ k::equations! {
 }
 
 #[k::function(total)]
-fn AttachResolved(checkpoint: k::Term<AttachmentCheckpoint>, token: k::Term<ReplayResource>, owner: k::Term<ReplayResource>) -> k::Term<AttachmentResult>;
+fn AttachResolved(
+    checkpoint: k::Term<AttachmentCheckpoint>,
+    token: k::Term<ReplayResource>,
+    owner: k::Term<ReplayResource>,
+) -> k::Term<AttachmentResult>;
 
 k::equations! {
     for AttachResolved;
@@ -143,14 +194,18 @@ k::equations! {
     wrong_resource_or_owned_token: (_, _, _) => Result::Disabled();
 }
 
-#[k::function(total)]
-fn EnterAttach(checkpoint: k::Term<AttachmentCheckpoint>, destination: k::Term<Int>, interface: k::Term<Int>) -> k::Term<AttachmentResult>;
+#[k::function(partial)]
+pub(crate) fn EnterAttach(
+    checkpoint: k::Term<AttachmentCheckpoint>,
+    destination: k::Term<Int>,
+    interface: k::Term<Int>,
+) -> k::Term<AttachmentResult>;
 
 k::equations! {
     for EnterAttach;
     #[k::requires(depth > 0 && map::in_keys(token_id, interfaces)
-        && k::is!(Int, map::get(interfaces, token_id)) && map::get(interfaces, token_id) == interface
-        && map::in_keys(token_id, owners) && k::is!(Int, map::get(owners, token_id)) && !map::in_keys(Handle::Key(current, destination), resolver))]
+        && map::get(interfaces, token_id) == interface
+        && map::in_keys(token_id, owners) && !map::in_keys(Handle::Key(current, destination), resolver))]
     bind_callback_destination: (State::Checkpoint(Phase::Running(), Invocation::CallEnterPending(), current @ Resource::Token(token_id),
         depth, instances, effect_depth, resolver, interfaces, owners), destination, interface) =>
         Result::Advanced(State::Checkpoint(Phase::Running(), Invocation::Executing(), current, depth, instances,

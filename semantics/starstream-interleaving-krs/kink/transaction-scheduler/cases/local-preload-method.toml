@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "local-preload-method.program.json" }
+
+[provenance]
+found_by = "Frozen native scheduler boundary batch"
+reason = "local-preload-method, derived typed local process history"

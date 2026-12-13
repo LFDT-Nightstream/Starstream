@@ -1,0 +1,150 @@
+# Authored semantic mutations for starstream-wasm-extensions-krs.
+#
+# Each mutation encodes a realistic bug in Component Model extern-name
+# qualifier decoding or `(implements "...")` validation. A kill proves the
+# corpus distinguishes the real spec from the misunderstanding.
+
+[[mutation]]
+id = "dcen-drops-primary-name"
+misunderstanding = "DecodeCompExternName returns empty string instead of the primary extern name when qualifiers are present"
+expect = "kill"
+  [[mutation.edit]]
+  rule = "starstream_wasm--dcen_attr"
+  find = "decodeWasmString ( S:WasmString )"
+  replace = '#token("\"\"","String")::String'
+
+[[mutation]]
+id = "implements-allows-non-instances"
+misunderstanding = "Validation fails to reject `(implements ...)` on non-instance items such as functions"
+expect = "kill"
+  [[mutation.edit]]
+  rule = "starstream_wasm--check_implements_parts_1"
+  find = '#token("\"only instances can have an `implements`\"","String")::String'
+  replace = '#token("\"\"","String")::String'
+
+[[mutation]]
+id = "implements-allows-invalid-primary-name"
+misunderstanding = "Validation allows interface-form or non-kebab primary extern names alongside `(implements ...)`"
+expect = "kill"
+  [[mutation.edit]]
+  rule = "starstream_wasm--check_implements_parts_2"
+  find = '#token("\"extern name is not valid with `implements`\"","String")::String'
+  replace = '#token("\"\"","String")::String'
+
+[[mutation]]
+id = "implements-allows-non-interface-target"
+misunderstanding = "Validation allows non-interface target names inside `(implements ...)`"
+expect = "kill"
+  [[mutation.edit]]
+  rule = "starstream_wasm--check_implements_parts_3"
+  find = '#token("\"implements target must be a valid interface name\"","String")::String'
+  replace = '#token("\"\"","String")::String'
+
+[[mutation]]
+id = "implements-skips-chained-qualifiers"
+misunderstanding = "Validation only checks standalone `(implements ...)` and skips `(implements ...) (external-id ...)` chains"
+expect = "kill"
+  [[mutation.edit]]
+  rule = "starstream_wasm--cia_impl_then"
+  find = "checkImplementsParts ( decodeWasmString ( Primary:WasmString ) , decodeWasmString ( Iface:WasmString ) , IsInst:Bool )"
+  replace = '#token("\"\"","String")::String'
+
+[[mutation]]
+id = "implements-skips-inline-instance-exports"
+misunderstanding = "Validation forgets to inspect inline `(instance $id (export ...))` exports for invalid `(implements ...)`"
+expect = "kill"
+  [[mutation.edit]]
+  rule = "starstream_wasm--fie_inline_inst_named"
+  find = "checkInlineExportsImplements ( Exps:CompInstanceExports )"
+  replace = '#token("\"\"","String")::String'
+
+[[mutation]]
+id = "implements-skips-named-type-decls"
+misunderstanding = "Validation forgets to inspect `(type $t (instance ...))` / `(type $t (component ...))` declarations"
+expect = "kill"
+  [[mutation.edit]]
+  rule = "starstream_wasm--fie_type_named"
+  find = "checkCompTypeImplements ( Ty:CompTypeDef )"
+  replace = '#token("\"\"","String")::String'
+
+[[mutation]]
+id = "kebab-allows-double-dash"
+misunderstanding = "Kebab-name validation permits consecutive hyphens (`--`)"
+expect = "kill"
+  [[mutation.edit]]
+  rule = "starstream_wasm--is_valid_kebab_step_1_1"
+  find = "=> false"
+  replace = "=> true"
+
+[[mutation]]
+id = "kebab-allows-uppercase-start"
+misunderstanding = "Kebab-name validation permits uppercase leading characters or trailing hyphens"
+expect = "kill"
+  [[mutation.edit]]
+  rule = "starstream_wasm--is_valid_kebab_start_2"
+  find = "=> false"
+  replace = "=> true"
+
+[[mutation]]
+id = "interface-allows-missing-colon-or-slash"
+misunderstanding = "Interface-name validation accepts names missing `:` or `/`"
+expect = "kill"
+  [[mutation.edit]]
+  rule = "starstream_wasm--is_valid_interface_at_1"
+  find = "=> false"
+  replace = "=> true"
+
+[[mutation]]
+id = "first-err-drops-first-error"
+misunderstanding = "FirstErr discards the first non-empty error when combining multi-declaration validation results"
+expect = "kill"
+  [[mutation.edit]]
+  rule = "starstream_wasm--first_err_1"
+  find = "=> A:String"
+  replace = '=> #token("\"\"","String")::String'
+
+[[mutation]]
+id = "external-id-rejected"
+misunderstanding = "Validation mistakenly rejects `(external-id ...)` qualifiers"
+expect = "kill"
+  [[mutation.edit]]
+  rule = "starstream_wasm--cia_eid"
+  find = '#token("\"\"","String")::String'
+  replace = '#token("\"external-id rejected\"","String")::String'
+
+[[mutation]]
+id = "implements-unparsed-version"
+misunderstanding = "Any nonempty version suffix is sufficient for an interface name"
+expect = "kill"
+  [[mutation.edit]]
+  rule = "starstream_wasm--is_valid_interface_tail_at_2"
+  find = "versionPart ( S:String , At:Int +Int 1 , Len:Int , 0 , 0 , true , false , 0 )"
+  replace = "(Len:Int >Int (At:Int +Int 1))"
+
+[[mutation]]
+id = "implements-lazy-validation"
+misunderstanding = "A component declaration can skip qualifier validation until instantiation"
+expect = "kill"
+  [[mutation.edit]]
+  rule = "starstream_wasm--fie_nested"
+  find = "nestedImplementsErr ( Fields:ComponentFields )"
+  replace = '#token("\"\"","String")::String'
+
+[[mutation]]
+id = "implements-lowercase-only"
+misunderstanding = "Every word in a kebab name must start with a lowercase letter"
+expect = "kill"
+  [[mutation.edit]]
+  rule = "starstream_wasm--is_valid_kebab_start_1"
+  find = "=> isValidKebabRest ( S:String , Next:Int , End:Int , false , First:Int )"
+  replace = "=> (First:Int >=Int 97) andThenBool isValidKebabRest ( S:String , Next:Int , End:Int , false , First:Int )"
+
+[[mutation]]
+id = "version-number-no-accumulation"
+misunderstanding = "Checking individual decimal digits is sufficient to validate a version field."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_wasm--version_digit_value_1"
+find = "=> ((Value:Int *Int 10) +Int Ch:Int) -Int 48"
+replace = "=> 0"

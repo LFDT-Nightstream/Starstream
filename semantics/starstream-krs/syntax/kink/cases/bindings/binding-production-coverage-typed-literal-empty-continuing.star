@@ -1,0 +1,1 @@
+fn check(value: i64) -> i64 { let 1: i64 = value else {}; 41 }

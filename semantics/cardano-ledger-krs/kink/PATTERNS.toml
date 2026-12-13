@@ -1,0 +1,234 @@
+[[pattern]]
+id = "aliased-block-height-preserves-precision"
+programs = ["cases/read-height.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(i64, 9007199254740993, .Map) </guestOutcome>
+<instanceEvents>
+  ListItem(# guestEnter(Process:Receiver, # declared("", # declCoordinator, "height_value"), .List))
+  ListItem(# guestHostRequested(Process:Receiver,
+    # hostRequest(0, witFunction("starstream", "std", "cardano", "block-height"), .List, i64)))
+  ListItem(# guestHostReplied(Process:Receiver, hostResult(0, 9007199254740993)))
+  ListItem(# guestReturn(Process:Receiver, i64, 9007199254740993))
+</instanceEvents>
+'''
+
+[[pattern]]
+id = "block-height-preserves-i64-minimum"
+programs = ["cases/read-height-minimum.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(i64, -9223372036854775808, .Map) </guestOutcome>
+<instanceEvents>
+  ListItem(# guestEnter(Process:Receiver, # declared("", # declCoordinator, "height_value"), .List))
+  ListItem(# guestHostRequested(Process:Receiver,
+    # hostRequest(0, witFunction("starstream", "std", "cardano", "block-height"), .List, i64)))
+  ListItem(# guestHostReplied(Process:Receiver, hostResult(0, -9223372036854775808)))
+  ListItem(# guestReturn(Process:Receiver, i64, -9223372036854775808))
+</instanceEvents>
+'''
+
+[[pattern]]
+id = "ordered-height-and-slot-preserve-i64-maximum"
+programs = ["cases/read-height-then-slot.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(i64, 9223372036854775807, .Map) </guestOutcome>
+<instanceEvents>
+  ListItem(# guestEnter(Process:Receiver, # declared("", # declCoordinator, "context"), .List))
+  ListItem(# guestHostRequested(Process:Receiver,
+    # hostRequest(0, witFunction("starstream", "std", "cardano", "block-height"), .List, i64)))
+  ListItem(# guestHostReplied(Process:Receiver, hostResult(0, 17)))
+  ListItem(# guestHostRequested(Process:Receiver,
+    # hostRequest(1, witFunction("starstream", "std", "cardano", "current-slot"), .List, i64)))
+  ListItem(# guestHostReplied(Process:Receiver, hostResult(1, 9223372036854775807)))
+  ListItem(# guestReturn(Process:Receiver, i64, 9223372036854775807))
+</instanceEvents>
+'''
+
+[[pattern]]
+id = "ordered-height-and-slot-preserve-i64-minimum"
+programs = ["cases/read-height-then-slot-minimum.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(i64, -9223372036854775808, .Map) </guestOutcome>
+<instanceEvents>
+  ListItem(# guestEnter(Process:Receiver, # declared("", # declCoordinator, "context"), .List))
+  ListItem(# guestHostRequested(Process:Receiver,
+    # hostRequest(0, witFunction("starstream", "std", "cardano", "block-height"), .List, i64)))
+  ListItem(# guestHostReplied(Process:Receiver, hostResult(0, -9007199254740993)))
+  ListItem(# guestHostRequested(Process:Receiver,
+    # hostRequest(1, witFunction("starstream", "std", "cardano", "current-slot"), .List, i64)))
+  ListItem(# guestHostReplied(Process:Receiver, hostResult(1, -9223372036854775808)))
+  ListItem(# guestReturn(Process:Receiver, i64, -9223372036854775808))
+</instanceEvents>
+'''
+
+[[pattern]]
+id = "cardano-replies-stay-ordered-across-invocations"
+programs = ["cases/read-across-invocations.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(i64, 9007199254740995, .Map) </guestOutcome>
+<instanceEvents>
+  ListItem(# guestEnter(First:Receiver, # declared("", # declCoordinator, "height_value"), .List))
+  ListItem(# guestHostRequested(First:Receiver,
+    # hostRequest(0, witFunction("starstream", "std", "cardano", "block-height"), .List, i64)))
+  ListItem(# guestHostReplied(First:Receiver, hostResult(0, 31)))
+  ListItem(# guestReturn(First:Receiver, i64, 31))
+  ListItem(# guestEnter(Second:Receiver, # declared("", # declCoordinator, "context"), .List))
+  ListItem(# guestHostRequested(Second:Receiver,
+    # hostRequest(1, witFunction("starstream", "std", "cardano", "block-height"), .List, i64)))
+  ListItem(# guestHostReplied(Second:Receiver, hostResult(1, -7)))
+  ListItem(# guestHostRequested(Second:Receiver,
+    # hostRequest(2, witFunction("starstream", "std", "cardano", "current-slot"), .List, i64)))
+  ListItem(# guestHostReplied(Second:Receiver, hostResult(2, 47)))
+  ListItem(# guestReturn(Second:Receiver, i64, 47))
+  ListItem(# guestEnter(Third:Receiver, # declared("", # declCoordinator, "height_value"), .List))
+  ListItem(# guestHostRequested(Third:Receiver,
+    # hostRequest(3, witFunction("starstream", "std", "cardano", "block-height"), .List, i64)))
+  ListItem(# guestHostReplied(Third:Receiver, hostResult(3, 9007199254740995)))
+  ListItem(# guestReturn(Third:Receiver, i64, 9007199254740995))
+</instanceEvents>
+'''
+
+[[pattern]]
+id = "retained-retry-consumes-preserved-cardano-reply"
+programs = ["cases/retained-retry-after-admission-refusal.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(i64, 17, .Map) </guestOutcome>
+<invocations> .List </invocations>
+<hostReplies> .List </hostReplies>
+<effectScopes> .List </effectScopes>
+<instanceEvents>
+  ListItem(# guestEnter(Process:Receiver, # declared("", # declCoordinator, "height_value"), .List))
+  ListItem(# guestHostRequested(Process:Receiver,
+    # hostRequest(0, witFunction("starstream", "std", "cardano", "block-height"), .List, i64)))
+  ListItem(# guestHostReplied(Process:Receiver, hostResult(0, 17)))
+  ListItem(# guestReturn(Process:Receiver, i64, 17))
+</instanceEvents>
+'''
+
+[[pattern]]
+id = "fresh-recovery-reads-height-cleanly"
+programs = ["cases/fresh-recovery-read-height.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(i64, 29, .Map) </guestOutcome>
+<effectScopes> .List </effectScopes>
+<instanceEvents>
+  ListItem(# guestEnter(Process:Receiver, # declared("", # declCoordinator, "height_value"), .List))
+  ListItem(# guestHostRequested(Process:Receiver,
+    # hostRequest(0, witFunction("starstream", "std", "cardano", "block-height"), .List, i64)))
+  ListItem(# guestHostReplied(Process:Receiver, hostResult(0, 29)))
+  ListItem(# guestReturn(Process:Receiver, i64, 29))
+</instanceEvents>
+'''
+
+[[pattern]]
+id = "cardano-second-context-call-fails-in-the-same-frame"
+programs = ["refused/current-slot-rejected.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<guestOutcome> # guestTrapped("host-failure") </guestOutcome>
+<instanceEvents>
+  ListItem(# guestEnter(Process:Receiver, # declared("", # declCoordinator, "context"), .List))
+  ListItem(# guestHostRequested(Process:Receiver,
+    # hostRequest(0, witFunction("starstream", "std", "cardano", "block-height"), .List, i64)))
+  ListItem(# guestHostReplied(Process:Receiver, hostResult(0, 17)))
+  ListItem(# guestHostRequested(Process:Receiver,
+    # hostRequest(1, witFunction("starstream", "std", "cardano", "current-slot"), .List, i64)))
+  ListItem(# guestHostReplied(Process:Receiver, hostFailure(1, "no fixture response for current-slot")))
+  ListItem(# guestTrap(Process:Receiver, "host-failure"))
+</instanceEvents>
+'''
+
+[[pattern]]
+id = "wrong-slot-value-traps-after-the-typed-reply"
+programs = ["refused/slot-reply-wrong-type.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<guestOutcome> # guestTrapped("invalid-host-result") </guestOutcome>
+<instanceEvents>
+  ListItem(# guestEnter(Process:Receiver, # declared("", # declCoordinator, "context"), .List))
+  ListItem(# guestHostRequested(Process:Receiver,
+    # hostRequest(0, witFunction("starstream", "std", "cardano", "block-height"), .List, i64)))
+  ListItem(# guestHostReplied(Process:Receiver, hostResult(0, 17)))
+  ListItem(# guestHostRequested(Process:Receiver,
+    # hostRequest(1, witFunction("starstream", "std", "cardano", "current-slot"), .List, i64)))
+  ListItem(# guestHostReplied(Process:Receiver, hostResult(1, true)))
+  ListItem(# guestTrap(Process:Receiver, "invalid-host-result"))
+</instanceEvents>
+'''
+
+[[pattern]]
+id = "later-invocation-keeps-the-next-request-id-on-exhaustion"
+programs = ["refused/later-height-rejected.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<guestOutcome> # guestTrapped("host-failure") </guestOutcome>
+<instanceEvents>
+  ListItem(# guestEnter(First:Receiver, # declared("", # declCoordinator, "height_value"), .List))
+  ListItem(# guestHostRequested(First:Receiver,
+    # hostRequest(0, witFunction("starstream", "std", "cardano", "block-height"), .List, i64)))
+  ListItem(# guestHostReplied(First:Receiver, hostResult(0, 17)))
+  ListItem(# guestReturn(First:Receiver, i64, 17))
+  ListItem(# guestEnter(Second:Receiver, # declared("", # declCoordinator, "context"), .List))
+  ListItem(# guestHostRequested(Second:Receiver,
+    # hostRequest(1, witFunction("starstream", "std", "cardano", "block-height"), .List, i64)))
+  ListItem(# guestHostReplied(Second:Receiver, hostFailure(1, "no fixture response for block-height")))
+  ListItem(# guestTrap(Second:Receiver, "host-failure"))
+</instanceEvents>
+'''
+
+[[pattern]]
+id = "admission-refusal-preserves-followup-and-reply"
+programs = ["refused/admission-refusal-extra-arg.toml"]
+pattern = '''
+<outcome> "refused" </outcome>
+<reason> "invalid-export-arguments" </reason>
+<guestOutcome> # guestRefused("invalid-export-arguments") </guestOutcome>
+<effectScopes> .List </effectScopes>
+<instanceEvents> .List </instanceEvents>
+<invocations> ListItem(callExport("height_value", .List)) </invocations>
+<hostReplies> ListItem(hostResult(0, 17)) </hostReplies>
+'''
+
+[[pattern]]
+id = "host-failure-trap-leaves-followup-and-reply-queued"
+programs = ["refused/trap-retains-followup.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<guestOutcome> # guestTrapped("host-failure") </guestOutcome>
+<effectScopes> .List </effectScopes>
+<invocations> ListItem(callExport("height_value", .List)) </invocations>
+<hostReplies> ListItem(hostResult(2, 29)) </hostReplies>
+<instanceEvents>
+  ListItem(# guestEnter(Process:Receiver, # declared("", # declCoordinator, "context"), .List))
+  ListItem(# guestHostRequested(Process:Receiver,
+    # hostRequest(0, witFunction("starstream", "std", "cardano", "block-height"), .List, i64)))
+  ListItem(# guestHostReplied(Process:Receiver, hostResult(0, 17)))
+  ListItem(# guestHostRequested(Process:Receiver,
+    # hostRequest(1, witFunction("starstream", "std", "cardano", "current-slot"), .List, i64)))
+  ListItem(# guestHostReplied(Process:Receiver, hostFailure(1, "no fixture response for current-slot")))
+  ListItem(# guestTrap(Process:Receiver, "host-failure"))
+</instanceEvents>
+'''
+
+[[pattern]]
+id = "explicit-first-failure-skips-slot"
+programs = ["refused/first-height-denied.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<effectScopes> .List </effectScopes>
+<invocations> ListItem(callExport("height_value", ListItem(0))) </invocations>
+<hostReplies> ListItem(hostResult(1, 33)) </hostReplies>
+<instanceEvents>
+  ListItem(# guestEnter(Process:Receiver, # declared("", # declCoordinator, "context"), .List))
+  ListItem(# guestHostRequested(Process:Receiver,
+    # hostRequest(0, witFunction("starstream", "std", "cardano", "block-height"), .List, i64)))
+  ListItem(# guestHostReplied(Process:Receiver, hostFailure(0, "height unavailable during rollback")))
+  ListItem(# guestTrap(Process:Receiver, "host-failure"))
+</instanceEvents>
+'''

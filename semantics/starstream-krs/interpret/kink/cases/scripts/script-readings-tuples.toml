@@ -1,0 +1,23 @@
+[provenance]
+found_by = "Check the original tuple pattern and the result shape in interpret/kink/fixtures/execution/tuple-script-boundary.star"
+reason = "Guest textual readings for source-execution/generated/product-rotated-tuple.toml, source-execution/generated/product-nested-tuple.toml"
+
+[inputs]
+ENTRY = "tuple-script-boundary.star"
+PGM = { "$data-file" = "../artifacts/script-readings-tuples-pgm.json" }
+
+[[inputs.ACTIONS]]
+CallScript = { name = "rotated", arguments = [{ Tuple = { members = [7, true] } }] }
+
+[[inputs.ACTIONS]]
+CallScript = { name = "nested_tuple", arguments = [{ Tuple = { members = [true, { Tuple = { members = [-4, 33] } }] } }] }
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome", "reason", "observations"]
+
+[expect.cells]
+outcome = "completed"
+reason = ""
+observations = ["script:rotated:tuple:[bool:true,u8:7]", "script:nested_tuple:tuple:[tuple:[u32:33,bool:true],i16:-4]"]

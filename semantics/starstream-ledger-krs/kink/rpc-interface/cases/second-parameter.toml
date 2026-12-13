@@ -1,0 +1,3 @@
+[inputs]
+PGM = "Interfaces"
+INSTANCES = { "$data-file" = "second-parameter.json" }

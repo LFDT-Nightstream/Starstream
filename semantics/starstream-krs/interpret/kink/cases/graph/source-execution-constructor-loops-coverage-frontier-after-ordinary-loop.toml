@@ -1,0 +1,7 @@
+[inputs]
+ENTRY = "yield-after-loop.star"
+PGM = { "$data-file" = "../artifacts/source-execution-constructor-loops-campaign-yield-after-loop-pgm.json" }
+HYDRATED = { "$data-file" = "../artifacts/source-execution-constructor-loops-coverage-frontier-after-ordin.json" }
+
+[[inputs.ACTIONS]]
+CallResourceMethod = { handle = 0, arguments = [], target = { Declared = { module = "yield-after-loop.star", kind = "Method", name = "Counter::read" } } }

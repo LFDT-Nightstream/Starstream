@@ -1,0 +1,1 @@
+fn control() { Box { value: 1 }(2) }

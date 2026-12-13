@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "accepted-2-10.json" }
+
+[provenance]
+found_by = "Pinned Quint transaction prefix replay"
+reason = "storage_transaction_accepts_surviving_and_consumed_outputs case 2 (consumed-handle-7), step 10: skip_consumed"

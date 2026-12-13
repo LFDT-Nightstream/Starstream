@@ -1,0 +1,1 @@
+{"Modules":{"entries":[{"$string":"bare-result-formal.star"}],"modules":[{"Module":{"id":"bare-result-formal.star","source":{"EmptyFunctionWithParameters":{"name":{"$token":{"sort":"Id","text":"probe"}},"parameters":{"Last":{"name":{"$token":{"sort":"Id","text":"x"}},"ty":{"Named":{"name":{"$token":{"sort":"Id","text":"Result"}}}}}}}},"imports":{"$map":[]}}}]}}

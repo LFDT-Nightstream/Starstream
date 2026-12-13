@@ -1,0 +1,8 @@
+[provenance]
+found_by = "Evaluate a scalar match in the checked source interpret/kink/fixtures/execution/scalar-match-boundary.star"
+reason = "Compare interpret/kink/fixtures/execution/scalar-match-boundary.star with the native compiler and Wasmtime"
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/source-execution-scalar-match-bool-false-pgm.json" }
+ACTIONS = [{ CallScript = { name = "choose_flag", arguments = [true] } }]
+HOST_REPLIES = []

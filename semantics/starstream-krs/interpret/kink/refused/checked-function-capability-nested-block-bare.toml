@@ -1,0 +1,15 @@
+[inputs]
+ENTRY = "nested-block-bare.star"
+ACTIONS = []
+PGM = { "$data-file" = "../cases/artifacts/checked-function-capability-nested-block-bare-pgm.json" }
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["outcome", "reason", "guest_outcome", "observations"]
+
+[expect.cells]
+outcome = "refused"
+reason = "unsupported-function-value"
+observations = []
+guest_outcome = { Refused = { reason = "unsupported-function-value" } }

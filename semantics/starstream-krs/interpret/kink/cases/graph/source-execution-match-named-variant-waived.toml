@@ -1,0 +1,8 @@
+[provenance]
+found_by = "Archived KINK execution case semantics/starstream-krs/kink/parameterized/match-named-variant.star#waived"
+reason = "Compare interpret/kink/fixtures/control-flow/match-named-variant.star with the native compiler and Wasmtime"
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/source-execution-match-named-variant-invoice-pgm.json" }
+ACTIONS = [{ CallScript = { name = "total", arguments = [false] } }]
+HOST_REPLIES = []

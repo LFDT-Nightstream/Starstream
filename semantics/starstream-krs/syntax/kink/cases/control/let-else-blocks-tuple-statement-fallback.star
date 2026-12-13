@@ -1,0 +1,1 @@
+fn check(wrapped: (i64, bool)) -> i64 { let (value, ready) = wrapped else { let extra = 1; return extra; }; value }

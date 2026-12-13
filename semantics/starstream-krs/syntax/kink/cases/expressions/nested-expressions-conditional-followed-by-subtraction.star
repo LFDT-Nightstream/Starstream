@@ -1,0 +1,1 @@
+fn test(flag: bool) -> i64 { if (flag) { 1 } else { 2 } - 3 }

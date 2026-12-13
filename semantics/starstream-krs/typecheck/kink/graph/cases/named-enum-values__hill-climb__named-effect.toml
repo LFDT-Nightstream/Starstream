@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "named-enum-values__hill-climb__named-effect.json"
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "completed"
+reason = ""

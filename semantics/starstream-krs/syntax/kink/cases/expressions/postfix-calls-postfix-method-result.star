@@ -1,0 +1,1 @@
+fn control() { obj.method(1)(2,).field.next() }

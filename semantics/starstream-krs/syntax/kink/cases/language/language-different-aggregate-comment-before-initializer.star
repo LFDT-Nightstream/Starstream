@@ -1,0 +1,1 @@
+fn record() { Point { /* leading field comment */ x: 1 } }

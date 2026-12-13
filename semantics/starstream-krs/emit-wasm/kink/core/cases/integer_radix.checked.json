@@ -1,0 +1,142 @@
+{
+  "Modules": {
+    "entries": [
+      "integer_radix.star"
+    ],
+    "modules": [
+      {
+        "Module": {
+          "id": "integer_radix.star",
+          "imports": {},
+          "program": {
+            "Definitions": {
+              "definitions": [
+                {
+                  "Script": {
+                    "body": {
+                      "Let": {
+                        "mutable": false,
+                        "name": "hex",
+                        "next": {
+                          "Let": {
+                            "mutable": false,
+                            "name": "octal",
+                            "next": {
+                              "Let": {
+                                "mutable": false,
+                                "name": "binary",
+                                "next": {
+                                  "Let": {
+                                    "mutable": false,
+                                    "name": "masked",
+                                    "next": {
+                                      "Tail": {
+                                        "value": {
+                                          "Binary": {
+                                            "left": {
+                                              "Local": {
+                                                "slot": 0,
+                                                "ty": "I64"
+                                              }
+                                            },
+                                            "op": "Add",
+                                            "right": {
+                                              "Local": {
+                                                "slot": 3,
+                                                "ty": "I64"
+                                              }
+                                            },
+                                            "ty": "I64"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "slot": 3,
+                                    "ty": "I64",
+                                    "value": {
+                                      "Binary": {
+                                        "left": {
+                                          "Binary": {
+                                            "left": {
+                                              "Binary": {
+                                                "left": {
+                                                  "Integer": {
+                                                    "ty": "I64",
+                                                    "value": 16
+                                                  }
+                                                },
+                                                "op": "Add",
+                                                "right": {
+                                                  "Integer": {
+                                                    "ty": "I64",
+                                                    "value": 1
+                                                  }
+                                                },
+                                                "ty": "I64"
+                                              }
+                                            },
+                                            "op": "Add",
+                                            "right": {
+                                              "Integer": {
+                                                "ty": "I64",
+                                                "value": 7
+                                              }
+                                            },
+                                            "ty": "I64"
+                                          }
+                                        },
+                                        "op": "Add",
+                                        "right": {
+                                          "Integer": {
+                                            "ty": "I64",
+                                            "value": 9
+                                          }
+                                        },
+                                        "ty": "I64"
+                                      }
+                                    }
+                                  }
+                                },
+                                "slot": 2,
+                                "ty": "U16",
+                                "value": {
+                                  "Integer": {
+                                    "ty": "U16",
+                                    "value": 10
+                                  }
+                                }
+                              }
+                            },
+                            "slot": 1,
+                            "ty": "U8",
+                            "value": {
+                              "Integer": {
+                                "ty": "U8",
+                                "value": 15
+                              }
+                            }
+                          }
+                        },
+                        "slot": 0,
+                        "ty": "I64",
+                        "value": {
+                          "Integer": {
+                            "ty": "I64",
+                            "value": 255
+                          }
+                        }
+                      }
+                    },
+                    "name": "main",
+                    "parameters": [],
+                    "result": "I64"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  }
+}

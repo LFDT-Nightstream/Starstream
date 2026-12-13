@@ -1,0 +1,13 @@
+[inputs]
+PGM = { "$data-file" = "invalid-entry-digest.json" }
+
+[expect]
+compare = ["result"]
+halt = "stuck"
+class = "refused"
+
+[expect.cells]
+result = { Rejected = { reason = "invalid-statement-entry" } }
+
+[provenance]
+found_by = "Single-field KRS statement-binding control derived from continue-a"

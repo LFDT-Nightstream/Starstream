@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "sibling-pattern-order__hill-climb__literal-before-shape.json"
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "rejected"
+reason = "pattern-literal-type-mismatch"

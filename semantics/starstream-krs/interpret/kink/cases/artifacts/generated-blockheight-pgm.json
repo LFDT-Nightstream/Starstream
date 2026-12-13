@@ -1,0 +1,113 @@
+{
+  "Definitions": {
+    "definitions": [
+      {
+        "HostImports": {
+          "imports": [
+            {
+              "Import": {
+                "local": "blockHeight",
+                "signature": {
+                  "Runtime": {
+                    "function": {
+                      "Wit": {
+                        "interface": "cardano",
+                        "name": "block-height",
+                        "namespace": "starstream",
+                        "package": "std"
+                      }
+                    },
+                    "parameters": [],
+                    "result": "I64"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "Script": {
+          "body": {
+            "Discard": {
+              "next": {
+                "Tail": {
+                  "value": {
+                    "Call": {
+                      "arguments": [],
+                      "callee": {
+                        "Host": {
+                          "function": {
+                            "Wit": {
+                              "interface": "cardano",
+                              "name": "block-height",
+                              "namespace": "starstream",
+                              "package": "std"
+                            }
+                          }
+                        }
+                      },
+                      "origin": "Unlocated",
+                      "result": "I64"
+                    }
+                  }
+                }
+              },
+              "value": {
+                "Call": {
+                  "arguments": [],
+                  "callee": {
+                    "Host": {
+                      "function": {
+                        "Wit": {
+                          "interface": "cardano",
+                          "name": "block-height",
+                          "namespace": "starstream",
+                          "package": "std"
+                        }
+                      }
+                    }
+                  },
+                  "origin": "Unlocated",
+                  "result": "I64"
+                }
+              }
+            }
+          },
+          "name": "reexport",
+          "parameters": [],
+          "result": "I64"
+        }
+      },
+      {
+        "Script": {
+          "body": {
+            "Call": {
+              "arguments": [],
+              "callee": {
+                "Script": {
+                  "name": "reexport"
+                }
+              },
+              "next": {
+                "Tail": {
+                  "value": {
+                    "Local": {
+                      "slot": 0,
+                      "ty": "I64"
+                    }
+                  }
+                }
+              },
+              "result": "I64",
+              "slot": 0
+            }
+          },
+          "name": "second",
+          "parameters": [],
+          "result": "I64"
+        }
+      }
+    ]
+  }
+}

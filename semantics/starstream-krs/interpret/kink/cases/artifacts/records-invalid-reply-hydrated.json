@@ -1,0 +1,1 @@
+[{"Snapshot":{"id":0,"resource":{"Declared":{"kind":"Utxo","module":"","name":"RecordBox"}},"storage":{"key":{"Record":{"fields":[9007199254740993,{"Record":{"fields":[7,true]}}]}}},"point":1,"arguments":[{"Record":{"fields":[9007199254740993,{"Record":{"fields":[7,true]}}]}}],"locals":{}}}]

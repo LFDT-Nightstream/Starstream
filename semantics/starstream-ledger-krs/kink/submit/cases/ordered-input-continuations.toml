@@ -26,5 +26,5 @@ outcome = "accepted"
 reason = ""
 
 [provenance]
-found_by = "kink/submit/native-admission.rs::ordered_input_lineage_and_duplicate_continuation"
+found_by = "starstream-ledger admission test::ordered_input_lineage_and_duplicate_continuation"
 reason = "Two outputs continue reversed input positions around a new coroutine. The native ledger commits the same nonce that the preceding duplicate continuation was refused with."

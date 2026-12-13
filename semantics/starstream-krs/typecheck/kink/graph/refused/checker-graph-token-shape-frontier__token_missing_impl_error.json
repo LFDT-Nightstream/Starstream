@@ -1,0 +1,1 @@
+{"Modules":{"entries":[{"$string":"token_missing_impl_error.star"}],"modules":[{"Module":{"id":"token_missing_impl_error.star","source":{"Token":{"keyword":"token","name":{"$token":{"sort":"Id","text":"MyToken"}},"parts":{"Mint":{"function":{"EmptyBody":{"name":{"$token":{"sort":"MintKeyword","text":"mint"}}}},"keyword":"mint"}}}},"imports":{"$map":[]}}}]}}

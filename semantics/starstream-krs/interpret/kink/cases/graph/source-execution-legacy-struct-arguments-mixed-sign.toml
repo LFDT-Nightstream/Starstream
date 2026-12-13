@@ -1,0 +1,9 @@
+[provenance]
+found_by = "starstream-to-wasm/tests/inputs/struct_param.star#mixed-sign"
+reason = "Compare the exact original named record fields in checked declaration order."
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/source-execution-record-struct-param-pgm.json" }
+ACTIONS = { "$data-file" = "../artifacts/source-execution-legacy-struct-arguments-mixed-sign-actions.json" }
+HOST_REPLIES = []
+CHECK_OVERFLOWS = true

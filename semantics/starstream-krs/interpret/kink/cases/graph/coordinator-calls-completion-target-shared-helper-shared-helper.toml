@@ -1,0 +1,6 @@
+expect = { halt = "stuck", class = "finished", compare = ["outcome"], cells = { outcome = "completed" } }
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/coordinator-calls-completion-target-shared-helper-shared-helper-.json" }
+ENTRY = "effect_main.star"
+ACTIONS = [{ CallExport = { name = "effect_main", arguments = [] } }]

@@ -1,0 +1,8 @@
+[provenance]
+found_by = "Execute an ordinary script in a checked module containing record and enum declarations"
+reason = "Compare interpret/kink/fixtures/execution/aggregate-declarations.star with the native compiler and Wasmtime"
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/source-execution-aggregate-declarations-pgm.json" }
+ACTIONS = [{ CallScript = { name = "total", arguments = [] } }]
+HOST_REPLIES = []

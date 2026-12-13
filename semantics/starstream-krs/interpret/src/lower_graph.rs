@@ -1,8 +1,8 @@
 //! Link the script exports reachable from a checked contract entry.
 
 use crate::image::{Entries, Entrypoints, HasEntry, Image, Program as GuestImage};
-use crate::lower::{LowerProgram, LowerScripts};
 use crate::link::{IndexDefinitions, IndexModules};
+use crate::lower::{LowerProgram, LowerScripts};
 use crate::prepare::{Preparation, PreparedImage};
 use k::builtin::{Bool, Int, List, Set, list, map, set, string};
 use starstream_typed_ast::call::{DeclId, DeclKind};
@@ -12,11 +12,14 @@ use starstream_typed_ast::{Program, TypedDefinition};
 #[k::function(partial, internal)]
 pub fn LowerStandalone(definitions: k::Term<List<TypedDefinition>>) -> k::Term<PreparedImage> {
     AddEntryImage(
-        Preparation::Ready(Image::Linked(
-            IndexDefinitions("", definitions, 0, 0, map::empty()),
-            map::empty(),
-            Image::Functions(Entries::End(), Entries::End(), Image::End()),
-        ), set::item("")),
+        Preparation::Ready(
+            Image::Linked(
+                IndexDefinitions("", definitions, 0, 0, map::empty()),
+                map::empty(),
+                Image::Functions(Entries::End(), Entries::End(), Image::End()),
+            ),
+            set::item(""),
+        ),
         "",
         LowerProgram(definitions),
     )
@@ -24,7 +27,8 @@ pub fn LowerStandalone(definitions: k::Term<List<TypedDefinition>>) -> k::Term<P
 
 #[k::function(partial, internal)]
 pub fn LowerGraph(
-    modules: k::Term<List<TypedModule>>, contracts: k::Term<List<string::String>>,
+    modules: k::Term<List<TypedModule>>,
+    contracts: k::Term<List<string::String>>,
     entry: k::Term<string::String>,
 ) -> k::Term<PreparedImage> {
     LinkSelectedGraph(modules, entry, ReachableFrom(modules, contracts, entry))
@@ -32,7 +36,8 @@ pub fn LowerGraph(
 
 #[k::function(partial)]
 fn LinkSelectedGraph(
-    modules: k::Term<List<TypedModule>>, entry: k::Term<string::String>,
+    modules: k::Term<List<TypedModule>>,
+    entry: k::Term<string::String>,
     reachable: k::Term<Set<string::String>>,
 ) -> k::Term<PreparedImage> {
     LinkModules(
@@ -40,26 +45,37 @@ fn LinkSelectedGraph(
         0,
         entry,
         reachable,
-        Preparation::Ready(Image::Linked(
-            IndexModules(modules, 0, map::empty()),
-            map::empty(),
-            Image::Functions(Entries::End(), Entries::End(), Image::End()),
-        ), reachable),
+        Preparation::Ready(
+            Image::Linked(
+                IndexModules(modules, 0, map::empty()),
+                map::empty(),
+                Image::Functions(Entries::End(), Entries::End(), Image::End()),
+            ),
+            reachable,
+        ),
         false,
     )
 }
 
 #[k::function(partial, internal)]
 pub fn LinkModules(
-    modules: k::Term<List<TypedModule>>, index: k::Term<Int>, entry: k::Term<string::String>,
-    reachable: k::Term<Set<string::String>>, image: k::Term<PreparedImage>, found_entry: k::Term<Bool>,
+    modules: k::Term<List<TypedModule>>,
+    index: k::Term<Int>,
+    entry: k::Term<string::String>,
+    reachable: k::Term<Set<string::String>>,
+    image: k::Term<PreparedImage>,
+    found_entry: k::Term<Bool>,
 ) -> k::Term<PreparedImage>;
 
 #[k::function(partial, internal)]
 pub fn LinkModule(
-    module: k::Term<TypedModule>, modules: k::Term<List<TypedModule>>, index: k::Term<Int>,
-    entry: k::Term<string::String>, reachable: k::Term<Set<string::String>>,
-    image: k::Term<PreparedImage>, found_entry: k::Term<Bool>,
+    module: k::Term<TypedModule>,
+    modules: k::Term<List<TypedModule>>,
+    index: k::Term<Int>,
+    entry: k::Term<string::String>,
+    reachable: k::Term<Set<string::String>>,
+    image: k::Term<PreparedImage>,
+    found_entry: k::Term<Bool>,
 ) -> k::Term<PreparedImage>;
 
 k::equations! {
@@ -100,12 +116,16 @@ k::equations! {
 
 #[k::function(partial, internal)]
 pub fn AddEntryImage(
-    image: k::Term<PreparedImage>, module: k::Term<string::String>, entry: k::Term<GuestImage>,
+    image: k::Term<PreparedImage>,
+    module: k::Term<string::String>,
+    entry: k::Term<GuestImage>,
 ) -> k::Term<PreparedImage>;
 
 #[k::function(partial, internal)]
 pub fn AddGraphScripts(
-    image: k::Term<PreparedImage>, module: k::Term<string::String>, scripts: k::Term<Entrypoints>,
+    image: k::Term<PreparedImage>,
+    module: k::Term<string::String>,
+    scripts: k::Term<Entrypoints>,
 ) -> k::Term<PreparedImage>;
 
 k::equations! {
@@ -118,7 +138,6 @@ k::equations! {
 
 k::equations! {
     for AddGraphScripts;
-    prior_error: (Preparation::Refused(reason), _, _) => Preparation::Refused(reason);
     no_more_scripts: (image @ Preparation::Ready(_, _), _, Entries::End()) => image;
     #[k::requires(!HasEntry(scripts, name))]
     add_script: (Preparation::Ready(Image::Linked(decls, exports, Image::Functions(scripts, helpers, resources)), owned),

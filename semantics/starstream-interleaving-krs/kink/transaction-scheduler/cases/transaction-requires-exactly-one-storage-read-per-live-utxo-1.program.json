@@ -1,0 +1,130 @@
+{
+  "ScheduleTransaction": {
+    "processes": [
+      {
+        "History": {
+          "events": [
+            {
+              "EnterCall": {
+                "resources": {
+                  "Args": {
+                    "kinds": 0,
+                    "handles": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  }
+                },
+                "arguments": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "method": [
+                  14,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  14
+                ]
+              }
+            },
+            {
+              "NewUtxo": {
+                "arguments": [
+                  1,
+                  0,
+                  0,
+                  0
+                ],
+                "constructor": [
+                  12,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  12
+                ]
+              }
+            },
+            {
+              "ReceiveNewResourceHandle": {
+                "resource": 7
+              }
+            },
+            {
+              "Return": {
+                "result": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "History": {
+          "events": [
+            {
+              "EnterConstructor": {
+                "arguments": [
+                  1,
+                  0,
+                  0,
+                  0
+                ],
+                "constructor": [
+                  12,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  12
+                ]
+              }
+            },
+            {
+              "RegisterMethod": {
+                "method": [
+                  1,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "Return": {
+                "result": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "input_methods": [],
+    "input_token_owners": []
+  }
+}

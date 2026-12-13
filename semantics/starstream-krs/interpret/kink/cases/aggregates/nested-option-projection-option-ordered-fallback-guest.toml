@@ -1,0 +1,4 @@
+[inputs]
+PGM = { "$data-file" = "../artifacts/nested-option-projection-option-ordered-fallback-guest-pgm.json" }
+ENTRY = "option-ordered-fallback-guest.star"
+ACTIONS = [{ RunTest = { module = "option-ordered-fallback-guest.star", index = 0 } }]

@@ -5,20 +5,24 @@ edition = "2024"
 publish = false
 
 [dependencies]
-k = { package = "krs", git = "https://github.com/midnightntwrk/k-rust", rev = "69d19e5b4ad58098c3338947be32229ab6a20e2c" }
+k = { workspace = true }
 
 [package.metadata.krs]
 k-namespace = "STARSTREAM-SYNTAX-TERMS"
 int-literals = "unsigned"
-allow-raw-k = true
 
 [package.metadata.krs.definitions.ast]
+helper-modules = ["radix", "quoted"]
 
 [package.metadata.krs.definitions.parse]
 cfg = ["syntax_mode=parse"]
+helper-modules = ["radix"]
+
+[package.metadata.krs.definitions.isolated-comment]
+cfg = ["syntax_mode=isolated_comment"]
 
 [package.metadata.krs.definitions.snapshot-input]
 cfg = ["syntax_mode=snapshot_input"]
 
 [lints.rust]
-unexpected_cfgs = { level = "warn", check-cfg = ['cfg(syntax_mode, values("parse", "snapshot_input"))'] }
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(syntax_mode, values("parse", "isolated_comment", "snapshot_input", "primitives", "ast_only"))'] }

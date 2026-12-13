@@ -1,0 +1,1 @@
+{"Modules":{"entries":[{"$string":"empty-helper-result.star"}],"modules":[{"Module":{"id":"empty-helper-result.star","source":{"EmptyFunctionWithResult":{"name":{"$token":{"sort":"Id","text":"empty"}},"ty":"I64"}},"imports":{"$map":[]}}}]}}

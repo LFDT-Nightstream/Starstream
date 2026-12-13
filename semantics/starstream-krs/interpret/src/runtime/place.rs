@@ -5,7 +5,13 @@ use crate::image::{CompiledHandler, HandlerCode, RuntimeValue, ValueData};
 use k::builtin::{Bool, Int, List, Map, list, map};
 use starstream_typed_ast::effect::{Capture, CaptureSource};
 
-k::sorts! { Promotion; }
+k::sorts! { Promotion; OwnedPlace; }
+
+#[k::constructors(sort = OwnedPlace, result = k::KResult, internal)]
+pub enum Binding {
+    #[k::syntax("#ownedPlace({slot}, {place})")]
+    Place { slot: Int, place: Int },
+}
 
 #[k::constructors(sort = Promotion, result = k::KResult, internal)]
 pub enum Promoted {
@@ -14,7 +20,7 @@ pub enum Promoted {
         activation: Activation,
         places: Map<Int, RuntimeValue>,
         next: Int,
-        owned: Map<Int, Int>,
+        owned: List<OwnedPlace>,
     },
 }
 
@@ -29,7 +35,10 @@ k::equations! {
 }
 
 #[k::function(partial, internal)]
-pub fn CurrentValue(value: k::Term<RuntimeValue>, places: k::Term<Map<Int, RuntimeValue>>) -> k::Term<RuntimeValue>;
+pub fn CurrentValue(
+    value: k::Term<RuntimeValue>,
+    places: k::Term<Map<Int, RuntimeValue>>,
+) -> k::Term<RuntimeValue>;
 
 k::equations! {
     for CurrentValue;
@@ -40,7 +49,9 @@ k::equations! {
 
 #[k::function(partial, internal)]
 pub fn StorePlace(
-    reference: k::Term<RuntimeValue>, value: k::Term<RuntimeValue>, places: k::Term<Map<Int, RuntimeValue>>,
+    reference: k::Term<RuntimeValue>,
+    value: k::Term<RuntimeValue>,
+    places: k::Term<Map<Int, RuntimeValue>>,
 ) -> k::Term<Map<Int, RuntimeValue>>;
 
 k::equations! {
@@ -50,7 +61,9 @@ k::equations! {
 
 #[k::function(partial, internal)]
 pub fn PromoteHandlers(
-    handlers: k::Term<List<HandlerCode>>, index: k::Term<Int>, state: k::Term<Promotion>,
+    handlers: k::Term<List<HandlerCode>>,
+    index: k::Term<Int>,
+    state: k::Term<Promotion>,
 ) -> k::Term<Promotion>;
 
 k::equations! {
@@ -73,7 +86,10 @@ k::equations! {
 }
 
 #[k::function(partial)]
-fn PromoteCaptures(captures: k::Term<List<CaptureSource>>, state: k::Term<Promotion>) -> k::Term<Promotion>;
+fn PromoteCaptures(
+    captures: k::Term<List<CaptureSource>>,
+    state: k::Term<Promotion>,
+) -> k::Term<Promotion>;
 
 k::equations! {
     for PromoteCaptures;
@@ -94,47 +110,44 @@ k::equations! {
     #[k::requires(!IsPlaceReference(map::get(locals, slot)))]
     allocate_live_place: (slot, Promoted::Scope(Environment::Activation(arguments, locals), places, id, owned)) =>
         Promoted::Scope(Environment::Activation(arguments, map::update(locals, slot, ValueData::PlaceReference(id))),
-            map::update(places, id, map::get(locals, slot)), id + 1, map::update(owned, slot, id));
+            map::update(places, id, map::get(locals, slot)), id + 1, list::concat(owned, list::item(Binding::Place(slot, id))));
 }
 
 #[k::function(partial, internal)]
 pub fn RestoreLocals(
-    activation: k::Term<Activation>, owned: k::Term<Map<Int, Int>>, places: k::Term<Map<Int, RuntimeValue>>,
+    activation: k::Term<Activation>,
+    owned: k::Term<List<OwnedPlace>>,
+    places: k::Term<Map<Int, RuntimeValue>>,
 ) -> k::Term<Activation>;
 
 k::equations! {
     for RestoreLocals;
     restore_values: (Environment::Activation(arguments, locals), owned, places) =>
-        Environment::Activation(arguments, RestoreSlots(map::keys_list(owned), locals, owned, places));
+        Environment::Activation(arguments, RestoreSlots(owned, locals, places));
 }
 
 #[k::function(partial)]
 fn RestoreSlots(
-    slots: k::Term<List<Int>>, locals: k::Term<Map<Int, RuntimeValue>>, owned: k::Term<Map<Int, Int>>,
+    owned: k::Term<List<OwnedPlace>>,
+    locals: k::Term<Map<Int, RuntimeValue>>,
     places: k::Term<Map<Int, RuntimeValue>>,
 ) -> k::Term<Map<Int, RuntimeValue>>;
 
 k::equations! {
     for RestoreSlots;
-    restore_next: ([slot, rest @ ..], locals, owned, places) =>
-        RestoreSlots(rest, map::update(locals, slot, map::get(places, map::get(owned, slot))), owned, places);
-    all_restored: ([], locals, _, _) => locals;
+    restore_next: ([Binding::Place(slot, id), rest @ ..], locals, places) =>
+        RestoreSlots(rest, map::update(locals, slot, map::get(places, id)), places);
+    all_restored: ([], locals, _) => locals;
 }
 
-#[k::function(partial, internal)]
+#[k::function(total, internal)]
 pub fn ReleasePlaces(
-    owned: k::Term<Map<Int, Int>>, places: k::Term<Map<Int, RuntimeValue>>,
-) -> k::Term<Map<Int, RuntimeValue>> {
-    ReleaseSlots(map::keys_list(owned), owned, places)
-}
-
-#[k::function(partial)]
-fn ReleaseSlots(
-    slots: k::Term<List<Int>>, owned: k::Term<Map<Int, Int>>, places: k::Term<Map<Int, RuntimeValue>>,
+    owned: k::Term<List<OwnedPlace>>,
+    places: k::Term<Map<Int, RuntimeValue>>,
 ) -> k::Term<Map<Int, RuntimeValue>>;
 
 k::equations! {
-    for ReleaseSlots;
-    release_next: ([slot, rest @ ..], owned, places) => ReleaseSlots(rest, owned, map::remove(places, map::get(owned, slot)));
-    all_released: ([], _, places) => places;
+    for ReleasePlaces;
+    release_next: ([Binding::Place(_, id), rest @ ..], places) => ReleasePlaces(rest, map::remove(places, id));
+    all_released: ([], places) => places;
 }

@@ -1,0 +1,14 @@
+[provenance]
+found_by = "starstream-runtime/token_mint_burn/call_token_mint"
+reason = "Delete only the resolved MyToken::my_mint member"
+
+[inputs]
+ENTRY = "token_mint_burn.star"
+PGM = { "$data-file" = "../artifacts/guest-call-targets-missing-mint-pgm.json" }
+ACTIONS = [{ CallExport = { name = "call_token_mint", arguments = [] } }]
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome", "reason", "guest_outcome"]
+cells = { outcome = "trap", reason = "", guest_outcome = { Trapped = { kind = "unlinked-token-mint" } } }

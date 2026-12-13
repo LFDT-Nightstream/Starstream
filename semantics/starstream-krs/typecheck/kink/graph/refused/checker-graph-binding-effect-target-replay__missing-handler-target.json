@@ -1,0 +1,1 @@
+{"Modules":{"entries":[{"$string":"missing-handler-target.star"}],"modules":[{"Module":{"id":"missing-handler-target.star","source":{"UnitFunctionWithoutParameters":{"body":{"TryEmpty":{"handlers":{"WithNoParametersEmpty":{"effect":{"$token":{"sort":"Id","text":"Missing"}}}}}},"name":{"$token":{"sort":"Id","text":"check"}}}},"imports":{"$map":[]}}}]}}

@@ -1,7 +1,10 @@
 //! Render values at the script invocation boundary.
 
 use crate::host::{HostTarget, Target as HostTargetName};
-use crate::image::{AggregateType, Integer, IntegerType, Members, RuntimeValue, Type, ValueData, ValueType, ValueTypes};
+use crate::image::{
+    AggregateType, Integer, IntegerType, Members, RuntimeValue, Type, ValueData, ValueType,
+    ValueTypes,
+};
 use k::builtin::{Bool, Int, List, list, string};
 use starstream_typed_ast::host::Function as HostFunctionName;
 
@@ -28,6 +31,35 @@ pub fn ScriptReading(
     value: k::Term<string::String>,
 ) -> k::Term<string::String> {
     ReadingField("script", ReadingField(name, value))
+}
+
+#[k::function(partial, internal)]
+pub fn ReadableResult(ty: k::Term<ValueType>) -> k::Term<Bool>;
+
+#[k::function(partial)]
+fn ReadableMembers(types: k::Term<ValueTypes>) -> k::Term<Bool>;
+
+k::equations! {
+    for ReadableMembers;
+    end: (Members::End()) => true;
+    more: (Members::More(head, tail)) => ReadableResult(head) && ReadableMembers(tail);
+}
+
+k::equations! {
+    for ReadableResult;
+    unit: (AggregateType::Unit()) => true;
+    boolean: (Type::Bool()) => true;
+    tuple: (AggregateType::Tuple(types)) => ReadableMembers(types);
+    #[k::equation(owise)]
+    unsupported: (_) => false;
+}
+
+#[k::equation]
+fn readable_integer(
+    width: IntegerType,
+    k::term![ReadableResult(width)]: k::Term<Bool>,
+) -> k::Term<Bool> {
+    true
 }
 
 #[k::function(partial, internal)]
@@ -91,16 +123,4 @@ k::equations! {
         string::concat(ValueReading(ty, list::get(values, index)),
             string::concat(",", TupleReading(Members::More(next, rest), values, index + 1)));
     empty_tuple_reading: (Members::End(), _, _) => "";
-}
-
-#[k::function(total, internal)]
-pub fn HostCallReading(function: k::Term<HostTarget>) -> k::Term<string::String>;
-
-k::equations! {
-    for HostCallReading;
-    wit_call: (HostFunctionName::Wit(namespace, package, interface, name)) =>
-        ReadingField("host", ReadingField(namespace, ReadingField(
-            string::concat(package, string::concat("/", interface)), name)));
-    component_call: (HostTargetName::ComponentExport(artifact, export)) =>
-        ReadingField("wasm", ReadingField(artifact, export));
 }

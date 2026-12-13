@@ -1,0 +1,1 @@
+struct Item { value: i64 } fn pick(wrapped: Item) -> i64 { let Item { value } = wrapped; value }

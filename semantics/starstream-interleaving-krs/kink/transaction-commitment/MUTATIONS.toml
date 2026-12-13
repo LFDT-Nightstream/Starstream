@@ -87,3 +87,43 @@ expect = "kill"
 rule = "check_method"
 find = "methodSelector ( Method:List )"
 replace = "true"
+
+[[mutation]]
+id = "skip-entry-resource-validation"
+misunderstanding = "Entry resource IDs need not refer to declared transaction inputs."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "entry"
+find = "checkEntryResources ( ResourceIds:List , InputCount:Int , InputTokenCount:Int )"
+replace = "true"
+
+[[mutation]]
+id = "commit-root-before-storage"
+misunderstanding = "The event root precedes token storage in the transcript."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_commitment--token_output_record"
+find = "Storage:List Root:List"
+replace = "Root:List Storage:List"
+
+[[mutation]]
+id = "ignore-entry-padding-width"
+misunderstanding = "An entry may omit its unused resource lanes."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_commitment--check_entry_resources"
+find = "size(ResourceIds:List) ==Int 4"
+replace = "true"
+
+[[mutation]]
+id = "permit-reserved-resource"
+misunderstanding = "Unused packed kinds can stand in for empty lanes."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_commitment--valid_entry_resource_5"
+find = "=> false"
+replace = "=> true"

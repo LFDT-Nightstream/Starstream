@@ -1,10 +1,12 @@
 //! Resolve formal parameters and give each an activation slot.
 
-use crate::annotations::{AnnotationResolution, ResolvedAnnotation, ScopedFormalAnnotation, ScopedKnownTypeReference};
+use crate::annotations::{
+    AnnotationResolution, ResolvedAnnotation, ScopedFormalAnnotation, ScopedKnownTypeReference,
+};
+use crate::host::{TypeOrigin, WitTypeOrigin};
 use crate::names::IdentifierText;
 use crate::plan::{Binding, BindingName, BindingPlace, BoundName, Place};
 use crate::types::{Expected, RecordFieldLayout, TypeRef};
-use crate::validate::SupportsFormalParameter;
 use k::builtin::{Bool, Int, List, Map, list, map, string};
 use starstream_syntax::utxo::{UtxoFormalParameters, UtxoParameters};
 use starstream_syntax::{
@@ -41,14 +43,6 @@ k::equations! {
 }
 
 #[k::function(partial, internal)]
-pub fn CheckParameters(
-    source: k::Term<Parameters>,
-    result: k::Term<CheckedParameters>,
-) -> k::Term<CheckedParameters> {
-    CheckScopedParameters(source, map::empty(), result)
-}
-
-#[k::function(partial, internal)]
 pub fn CheckScopedParameters(
     source: k::Term<Parameters>,
     scope: k::Term<Map<BindingName, Binding>>,
@@ -63,19 +57,30 @@ pub fn AddParameter(
     scope: k::Term<Map<BindingName, Binding>>,
     result: k::Term<CheckedParameters>,
 ) -> k::Term<CheckedParameters> {
-    AddSourceParameter(name, ty, ScopedFormalAnnotation(ty, scope), public, scope, result)
+    AddSourceParameter(
+        name,
+        ty,
+        ScopedFormalAnnotation(ty, scope),
+        public,
+        scope,
+        result,
+    )
 }
 
 #[k::function(partial)]
 fn AddSourceParameter(
-    name: k::Term<SourceIdentifier>, annotation: k::Term<TypeAnnotation>, resolved: k::Term<AnnotationResolution>,
-    public: k::Term<Bool>, scope: k::Term<Map<BindingName, Binding>>, result: k::Term<CheckedParameters>,
+    name: k::Term<SourceIdentifier>,
+    annotation: k::Term<TypeAnnotation>,
+    resolved: k::Term<AnnotationResolution>,
+    public: k::Term<Bool>,
+    scope: k::Term<Map<BindingName, Binding>>,
+    result: k::Term<CheckedParameters>,
 ) -> k::Term<CheckedParameters>;
 
 k::equations! {
     for AddSourceParameter;
     known_source_parameter: (name, annotation, ResolvedAnnotation::Known(layout), public, scope, result) =>
-        AddParameterWithReference(name, layout, ScopedKnownTypeReference(annotation, layout, scope), public, result);
+        AddParameterWithReference(name, layout, ScopedKnownTypeReference(annotation, layout, scope), TypeOrigin::Local(), public, result);
     #[k::equation(owise)]
     existing_resolved_parameter: (name, _, resolved, public, _, result) =>
         AddAnnotatedParameter(name, resolved, public, result);
@@ -103,12 +108,11 @@ k::equations! {
     for AddAnnotatedParameter;
     bound_type: (name, ResolvedAnnotation::Known(ty), public, result) =>
         AddTypedParameter(name, ty, public, result);
-    named_record_formal_parameter: (name, ResolvedAnnotation::NamedRecord(record, fields), public, result) =>
-        AddParameterWithReference(name, AggregateType::Record(RecordFieldLayout(fields)), Expected::NamedRecord(record, fields), public, result);
+    named_record_formal_parameter: (name, ResolvedAnnotation::NamedRecord(record, fields, origin), public, result) =>
+        AddParameterWithReference(name, AggregateType::Record(RecordFieldLayout(fields)), Expected::NamedRecord(record, fields), origin, public, result);
     declared_enum_formal_parameter: (name, ResolvedAnnotation::DeclaredEnum(reference, layout), public, result) =>
-        AddParameterWithReference(name, layout, reference, public, result);
+        AddParameterWithReference(name, layout, reference, TypeOrigin::Local(), public, result);
     missing_type: (_, ResolvedAnnotation::Rejected(reason), _, _) => ParameterCheck::Rejected(reason);
-    unsupported_parameter_annotation: (_, ResolvedAnnotation::Unsupported(), _, _) => ParameterCheck::Unsupported();
 }
 
 #[k::function(partial, internal)]
@@ -118,7 +122,14 @@ pub fn AddTypedParameter(
     public: k::Term<Bool>,
     result: k::Term<CheckedParameters>,
 ) -> k::Term<CheckedParameters> {
-    AddParameterWithReference(name, ty, Expected::Fixed(ty), public, result)
+    AddParameterWithReference(
+        name,
+        ty,
+        Expected::Fixed(ty),
+        TypeOrigin::Local(),
+        public,
+        result,
+    )
 }
 
 #[k::function(partial)]
@@ -126,25 +137,38 @@ fn AddParameterWithReference(
     name: k::Term<SourceIdentifier>,
     ty: k::Term<ValueType>,
     reference: k::Term<TypeRef>,
+    origin: k::Term<WitTypeOrigin>,
     public: k::Term<Bool>,
     result: k::Term<CheckedParameters>,
 ) -> k::Term<CheckedParameters>;
 
 k::equations! {
     for AddParameterWithReference;
-    prior_rejection: (_, _, _, _, ParameterCheck::Rejected(reason)) => ParameterCheck::Rejected(reason);
-    prior_unsupported: (_, _, _, _, ParameterCheck::Unsupported()) => ParameterCheck::Unsupported();
+    prior_rejection: (_, _, _, _, _, ParameterCheck::Rejected(reason)) => ParameterCheck::Rejected(reason);
     #[k::requires(map::in_keys(IdentifierText(name), bindings))]
-    duplicate_parameter: (name, _, _, _, ParameterCheck::Ready(_, bindings)) =>
+    duplicate_parameter: (name, _, _, _, _, ParameterCheck::Ready(_, bindings)) =>
         ParameterCheck::Rejected("duplicate-parameter");
-    #[k::requires(!map::in_keys(IdentifierText(name), bindings) && !SupportsFormalParameter(ty))]
-    unsupported_type: (name, ty, _, _, ParameterCheck::Ready(_, bindings)) => ParameterCheck::Unsupported();
-    #[k::requires(!map::in_keys(IdentifierText(name), bindings) && SupportsFormalParameter(ty))]
-    bound_parameter: (name, ty, reference, public, ParameterCheck::Ready(parameters, bindings)) =>
+    #[k::equation(owise)]
+    bound_parameter: (name, ty, reference, origin, public, ParameterCheck::Ready(parameters, bindings)) =>
         ParameterCheck::Ready(
-            list::concat(parameters, list::item(TypedParameterOf(IdentifierText(name), list::size(parameters), ty))),
+            list::concat(parameters, list::item(AnnotatedParameter(IdentifierText(name), list::size(parameters), ty, origin))),
             map::update(bindings, IdentifierText(name),
                 BoundName::Bound(ParameterPlace(public, list::size(parameters)), reference, false)));
+}
+
+#[k::function(partial)]
+fn AnnotatedParameter(
+    name: k::Term<string::String>,
+    slot: k::Term<Int>,
+    ty: k::Term<ValueType>,
+    origin: k::Term<WitTypeOrigin>,
+) -> k::Term<TypedParameter>;
+
+k::equations! {
+    for AnnotatedParameter;
+    ordinary_formal: (name, slot, ty, TypeOrigin::Local()) => TypedParameterOf(name, slot, ty);
+    wit_record_formal: (name, slot, ty, TypeOrigin::Wit(interface, member)) =>
+        Parameter::WitRecord(name, slot, ty, interface, member);
 }
 
 #[k::function(total, internal)]
@@ -237,5 +261,6 @@ k::equations! {
     for ParameterType;
     scalar_type: (Parameter::Parameter(_, _, ty)) => ty;
     aggregate_type: (Parameter::Value(_, _, ty)) => ty;
+    wit_record_type: (Parameter::WitRecord(_, _, ty, _, _)) => ty;
     resource_type: (Parameter::Resource(_, _, declaration)) => AggregateType::Resource(declaration);
 }

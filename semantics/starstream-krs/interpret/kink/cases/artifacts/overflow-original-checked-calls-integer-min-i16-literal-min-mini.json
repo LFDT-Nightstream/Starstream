@@ -1,0 +1,1 @@
+{"Modules":{"entries":["integer-min-i16.star"],"modules":[{"Module":{"id":"integer-min-i16.star","imports":{},"program":{"Definitions":{"definitions":[{"Script":{"body":{"Tail":{"value":{"Integer":{"ty":"I16","value":-32768}}}},"name":"min","parameters":[],"result":"I16"}}]}}}}]}}

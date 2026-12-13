@@ -1,0 +1,1 @@
+fn route(flag: bool, value: Handle) { if (flag) { start(); } else if value is pkg::Flag { ping(); } }

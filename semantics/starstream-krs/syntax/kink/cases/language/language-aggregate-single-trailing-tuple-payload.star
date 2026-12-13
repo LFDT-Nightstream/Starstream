@@ -1,0 +1,1 @@
+enum Result { Value(i64,), Error }

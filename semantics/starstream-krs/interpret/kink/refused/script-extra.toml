@@ -1,0 +1,3 @@
+[inputs]
+PGM = { "$data-file" = "../cases/artifacts/generated-add-pgm.json" }
+ACTIONS = [{ CallScript = { name = "add", arguments = [7,5,99] } }]

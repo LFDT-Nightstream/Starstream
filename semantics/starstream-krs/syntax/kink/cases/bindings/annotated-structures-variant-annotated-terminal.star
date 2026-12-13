@@ -1,0 +1,1 @@
+fn get(data: Only) { let Only::Value(x): Only = data; }

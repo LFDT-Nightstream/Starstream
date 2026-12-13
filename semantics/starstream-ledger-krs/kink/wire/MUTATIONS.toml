@@ -1,0 +1,79 @@
+[[mutation]]
+id = "decode-ignores-multihash-header"
+misunderstanding = "The multihash length is enough to identify SHA-256."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_ledger--wire--canonical_multihash_1"
+find = "(substrBytes(Payload:Bytes, 0, 2)) ==K sha256Header ( )"
+replace = "true"
+
+[[mutation]]
+id = "index-allows-one-past-u32"
+misunderstanding = "The first integer above the u32 maximum is a valid output index."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_ledger--reference--valid_index"
+find = "Index:Int <=Int 4294967295"
+replace = "Index:Int <=Int 4294967296"
+
+[[mutation]]
+id = "encode-places-header-after-digest"
+misunderstanding = "The encoded digest payload precedes the multihash header."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_ledger--wire--encode_transaction"
+find = "sha256Header ( ) +Bytes Digest:Bytes"
+replace = "Digest:Bytes +Bytes sha256Header ( )"
+
+[[mutation]]
+id = "invalid-index-takes-precedence"
+misunderstanding = "Reference decoding rejects an invalid index before inspecting the digest."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "refuse-multihash"
+find = "Payload:Bytes ) , _:Int"
+replace = "Payload:Bytes ) , Index:Int"
+
+[[mutation.edit]]
+rule = "refuse-multihash"
+find = "requires notBool canonicalMultihash ( Payload:Bytes )"
+replace = "requires validIndex ( Index:Int ) andThenBool (notBool canonicalMultihash ( Payload:Bytes ))"
+
+[[mutation.edit]]
+rule = "refuse-transaction-index"
+find = "requires canonicalMultihash ( Payload:Bytes ) andThenBool (notBool validIndex ( Index:Int ))"
+replace = "requires notBool validIndex ( Index:Int )"
+
+[[mutation]]
+id = "allow-negative-output-index"
+misunderstanding = "Negative integers are accepted as valid output indices."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_ledger--reference--valid_index"
+find = "(Index:Int >=Int 0) andThenBool "
+replace = ""
+
+[[mutation]]
+id = "decode-wrong-multihash-slice"
+misunderstanding = "Decoding a multihash slices the first 32 bytes including the header instead of skipping the 2-byte prefix."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "decode-transaction"
+find = "substrBytes(Payload:Bytes, 2, 34)"
+replace = "substrBytes(Payload:Bytes, 0, 32)"
+
+[[mutation]]
+id = "encode-genesis-as-empty-multihash"
+misunderstanding = "Encoding a genesis output emits an empty multihash instead of null."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_ledger--wire--encode_genesis"
+find = "nullDigest"
+replace = 'multihash ( b"" )'

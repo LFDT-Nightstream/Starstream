@@ -1,0 +1,481 @@
+{
+  "Definitions": {
+    "definitions": [
+      {
+        "Script": {
+          "body": {
+            "Let": {
+              "mutable": false,
+              "name": "initial",
+              "next": {
+                "Let": {
+                  "mutable": true,
+                  "name": "value",
+                  "next": {
+                    "Assign": {
+                      "next": {
+                        "Tail": {
+                          "value": {
+                            "Local": {
+                              "slot": 1,
+                              "ty": "U8"
+                            }
+                          }
+                        }
+                      },
+                      "slot": 1,
+                      "value": {
+                        "Binary": {
+                          "left": {
+                            "Local": {
+                              "slot": 1,
+                              "ty": "U8"
+                            }
+                          },
+                          "op": "Add",
+                          "right": {
+                            "Argument": {
+                              "slot": 0,
+                              "ty": "U8"
+                            }
+                          },
+                          "ty": "U8"
+                        }
+                      }
+                    }
+                  },
+                  "slot": 1,
+                  "ty": "U8",
+                  "value": {
+                    "Local": {
+                      "slot": 0,
+                      "ty": "U8"
+                    }
+                  }
+                }
+              },
+              "slot": 0,
+              "ty": "U8",
+              "value": {
+                "Integer": {
+                  "ty": "U8",
+                  "value": 250
+                }
+              }
+            }
+          },
+          "name": "narrow",
+          "parameters": [
+            {
+              "Parameter": {
+                "name": "input",
+                "slot": 0,
+                "ty": "U8"
+              }
+            }
+          ],
+          "result": "U8"
+        }
+      },
+      {
+        "Script": {
+          "body": {
+            "Let": {
+              "mutable": true,
+              "name": "value",
+              "next": {
+                "If": {
+                  "condition": {
+                    "Argument": {
+                      "slot": 1,
+                      "ty": "Bool"
+                    }
+                  },
+                  "no": {
+                    "Assign": {
+                      "next": {
+                        "Tail": {
+                          "value": {
+                            "Local": {
+                              "slot": 0,
+                              "ty": "I16"
+                            }
+                          }
+                        }
+                      },
+                      "slot": 0,
+                      "value": {
+                        "Binary": {
+                          "left": {
+                            "Local": {
+                              "slot": 0,
+                              "ty": "I16"
+                            }
+                          },
+                          "op": "Add",
+                          "right": {
+                            "Integer": {
+                              "ty": "I16",
+                              "value": 1
+                            }
+                          },
+                          "ty": "I16"
+                        }
+                      }
+                    }
+                  },
+                  "yes": {
+                    "Let": {
+                      "mutable": false,
+                      "name": "value",
+                      "next": {
+                        "Tail": {
+                          "value": {
+                            "Local": {
+                              "slot": 1,
+                              "ty": "I16"
+                            }
+                          }
+                        }
+                      },
+                      "slot": 1,
+                      "ty": "I16",
+                      "value": {
+                        "Integer": {
+                          "ty": "I16",
+                          "value": 10
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "slot": 0,
+              "ty": "I16",
+              "value": {
+                "Argument": {
+                  "slot": 0,
+                  "ty": "I16"
+                }
+              }
+            }
+          },
+          "name": "shadow",
+          "parameters": [
+            {
+              "Parameter": {
+                "name": "input",
+                "slot": 0,
+                "ty": "I16"
+              }
+            },
+            {
+              "Parameter": {
+                "name": "choose",
+                "slot": 1,
+                "ty": "Bool"
+              }
+            }
+          ],
+          "result": "I16"
+        }
+      },
+      {
+        "Script": {
+          "body": {
+            "Let": {
+              "mutable": true,
+              "name": "value",
+              "next": {
+                "Let": {
+                  "mutable": false,
+                  "name": "copy",
+                  "next": {
+                    "Assign": {
+                      "next": {
+                        "Tail": {
+                          "value": {
+                            "Binary": {
+                              "left": {
+                                "Local": {
+                                  "slot": 1,
+                                  "ty": "U16"
+                                }
+                              },
+                              "op": "Equal",
+                              "right": {
+                                "Local": {
+                                  "slot": 0,
+                                  "ty": "U16"
+                                }
+                              },
+                              "ty": "Bool"
+                            }
+                          }
+                        }
+                      },
+                      "slot": 0,
+                      "value": {
+                        "Argument": {
+                          "slot": 0,
+                          "ty": "U16"
+                        }
+                      }
+                    }
+                  },
+                  "slot": 1,
+                  "ty": "U16",
+                  "value": {
+                    "Local": {
+                      "slot": 0,
+                      "ty": "U16"
+                    }
+                  }
+                }
+              },
+              "slot": 0,
+              "ty": "U16",
+              "value": {
+                "Integer": {
+                  "ty": "U16",
+                  "value": 1
+                }
+              }
+            }
+          },
+          "name": "later_assignment",
+          "parameters": [
+            {
+              "Parameter": {
+                "name": "input",
+                "slot": 0,
+                "ty": "U16"
+              }
+            }
+          ],
+          "result": "Bool"
+        }
+      },
+      {
+        "Script": {
+          "body": {
+            "Let": {
+              "mutable": false,
+              "name": "value",
+              "next": {
+                "Tail": {
+                  "value": {
+                    "Binary": {
+                      "left": {
+                        "Local": {
+                          "slot": 0,
+                          "ty": "I64"
+                        }
+                      },
+                      "op": "Equal",
+                      "right": {
+                        "Integer": {
+                          "ty": "I64",
+                          "value": 9223372036854775807
+                        }
+                      },
+                      "ty": "Bool"
+                    }
+                  }
+                }
+              },
+              "slot": 0,
+              "ty": "I64",
+              "value": {
+                "Integer": {
+                  "ty": "I64",
+                  "value": 9223372036854775807
+                }
+              }
+            }
+          },
+          "name": "default_integer",
+          "parameters": [],
+          "result": "Bool"
+        }
+      },
+      {
+        "Script": {
+          "body": {
+            "Tail": {
+              "value": {
+                "Negate": {
+                  "operand": {
+                    "Integer": {
+                      "ty": "I8",
+                      "value": 127
+                    }
+                  },
+                  "ty": "I8"
+                }
+              }
+            }
+          },
+          "name": "grouped_negation",
+          "parameters": [],
+          "result": "I8"
+        }
+      },
+      {
+        "Script": {
+          "body": {
+            "Let": {
+              "mutable": false,
+              "name": "value",
+              "next": {
+                "Tail": {
+                  "value": {
+                    "Local": {
+                      "slot": 0,
+                      "ty": "I8"
+                    }
+                  }
+                }
+              },
+              "slot": 0,
+              "ty": "I8",
+              "value": {
+                "Binary": {
+                  "left": {
+                    "Argument": {
+                      "slot": 0,
+                      "ty": "I8"
+                    }
+                  },
+                  "op": "Add",
+                  "right": {
+                    "Integer": {
+                      "ty": "I8",
+                      "value": 1
+                    }
+                  },
+                  "ty": "I8"
+                }
+              }
+            }
+          },
+          "name": "parameter_shadow",
+          "parameters": [
+            {
+              "Parameter": {
+                "name": "value",
+                "slot": 0,
+                "ty": "I8"
+              }
+            }
+          ],
+          "result": "I8"
+        }
+      },
+      {
+        "Script": {
+          "body": {
+            "Tail": {
+              "value": {
+                "Binary": {
+                  "left": {
+                    "Binary": {
+                      "left": {
+                        "Integer": {
+                          "ty": "U16",
+                          "value": 240
+                        }
+                      },
+                      "op": "Add",
+                      "right": {
+                        "Integer": {
+                          "ty": "U16",
+                          "value": 8
+                        }
+                      },
+                      "ty": "U16"
+                    }
+                  },
+                  "op": "Add",
+                  "right": {
+                    "Integer": {
+                      "ty": "U16",
+                      "value": 3
+                    }
+                  },
+                  "ty": "U16"
+                }
+              }
+            }
+          },
+          "name": "radix_values",
+          "parameters": [],
+          "result": "U16"
+        }
+      },
+      {
+        "Script": {
+          "body": {
+            "Tail": {
+              "value": {
+                "Integer": {
+                  "ty": "I8",
+                  "value": -128
+                }
+              }
+            }
+          },
+          "name": "signed_radix_min",
+          "parameters": [],
+          "result": "I8"
+        }
+      },
+      {
+        "Script": {
+          "body": {
+            "Tail": {
+              "value": {
+                "Negate": {
+                  "operand": {
+                    "Binary": {
+                      "left": {
+                        "Binary": {
+                          "left": {
+                            "Integer": {
+                              "ty": "I8",
+                              "value": 32
+                            }
+                          },
+                          "op": "Add",
+                          "right": {
+                            "Integer": {
+                              "ty": "I8",
+                              "value": 1
+                            }
+                          },
+                          "ty": "I8"
+                        }
+                      },
+                      "op": "Multiply",
+                      "right": {
+                        "Integer": {
+                          "ty": "I8",
+                          "value": 2
+                        }
+                      },
+                      "ty": "I8"
+                    }
+                  },
+                  "ty": "I8"
+                }
+              }
+            }
+          },
+          "name": "nested_group",
+          "parameters": [],
+          "result": "I8"
+        }
+      }
+    ]
+  }
+}

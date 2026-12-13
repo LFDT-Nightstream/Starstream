@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "interleaves-constructor-and-reentered-method-turns-1.program.json" }
+
+[provenance]
+found_by = "native-interleaver-execution-original"
+reason = "starstream-interleaving-spec/lib::interleaver::tests::interleaves_constructor_and_reentered_method_turns"

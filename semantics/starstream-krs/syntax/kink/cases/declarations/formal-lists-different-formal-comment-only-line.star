@@ -1,0 +1,2 @@
+fn documented(// no arguments
+) {}

@@ -97,3 +97,33 @@ expect = "kill"
 rule = "starstream_ledger--reference--invalid_lineage"
 find = '"invalid-previous-input-index"'
 replace = '""'
+
+[[mutation]]
+id = "match-only-client-export"
+misunderstanding = "Matching UTXO export names suffice for hydration and continuation even when the components differ."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_ledger--client--match_snapshot_identity"
+find = "ActualContract:Bytes ==K Contract:Bytes"
+replace = "ActualContract:Bytes ==K ActualContract:Bytes"
+
+[[mutation]]
+id = "forget-fresh-output-handle"
+misunderstanding = "Only continuing outputs need to register their handles for duplicate detection."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "record-new-output"
+find = "Survivors:Set => Survivors:Set |Set SetItem(Handle:Int)"
+replace = "Survivors:Set"
+
+[[mutation]]
+id = "drop-signer-lower-bound"
+misunderstanding = "An integer that fits below the maximum u64 is a valid signer even if it is negative."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_ledger--client--valid_signer_id"
+find = "Signer:Int >=Int 0"
+replace = "Signer:Int >=Int Signer:Int"

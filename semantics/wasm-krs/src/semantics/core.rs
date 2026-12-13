@@ -5,7 +5,7 @@
 //! fragment; `f32`/`f64` instructions trap cleanly with `"floats not supported"`).
 
 use k::Term;
-use k::builtin::{Bool, Bytes, Int, Map, bytes, int, map, string};
+use k::builtin::{Bool, Bytes, Int, Map, bytes, int, kequal, map, string};
 
 use crate::core::Module;
 use crate::semantics::elaborate::{
@@ -13,20 +13,20 @@ use crate::semantics::elaborate::{
     MemStoreKind, MemStoreKindCtor, NormDataCtor, NormDataList, NormDataListCtor, NormElemCtor,
     NormElemList, NormElemListCtor, NormExportCtor, NormExportList, NormExportListCtor,
     NormFuncCtor, NormFuncList, NormFuncListCtor, NormFuncType, NormFuncTypeCtor, NormGlobalCtor,
-    NormGlobalList, NormGlobalListCtor, NormImportCtor, NormImportList, NormImportListCtor,
-    NormInstr, NormInstrCtor, NormInstrListCtor, NormInstrs, NormInstrsCtor, NormMemCtor,
-    NormMemList, NormMemListCtor, NormModule, NormModuleCtor, NormTableCtor, NormTableList,
-    NormTableListCtor, NormValType, NormValTypeCtor, NormValTypeList, NormValTypeListCtor,
-    NormValTypeListLen,
+    NormGlobalList, NormGlobalListCtor, NormImport, NormImportCtor, NormImportList,
+    NormImportListCtor, NormInstr, NormInstrCtor, NormInstrList, NormInstrListCtor, NormInstrs,
+    NormInstrsCtor, NormMemCtor, NormMemList, NormMemListCtor, NormModule, NormModuleCtor,
+    NormTableCtor, NormTableList, NormTableListCtor, NormValType, NormValTypeCtor, NormValTypeList,
+    NormValTypeListCtor, NormValTypeListLen,
 };
 use crate::semantics::{
     AppendResultList, AppendValList, BindLocals, BoolToI32, Chop32, Chop64, DataInst, DataInstCtor,
     DropStackVals, ElemDestCtor, ElemInst, ElemInstCtor, ExecControl, ExecControlCtor,
-    ExecStatusCtor, ExternVal, ExternValCtor, FuncInst, FuncInstCtor, GlobalInst, GlobalInstCtor,
-    IntList, IntListCtor, MemInst, MemInstCtor, ModInst, ModInstCtor, PAGE_SIZE, POW31, POW63,
-    PushValList, RegInst, RegInstCtor, ResultsToValList, Signed32, Signed64, TableInst,
-    TableInstCtor, TakeStackVals, Val, ValCtor, ValList, ValListCtor, ValListGet, ValListLen,
-    ValListToResults, ValStackCtor, WasmMachine,
+    ExecStatusCtor, ExternVal, ExternValCtor, Fits32, Fits64, FuncInst, FuncInstCtor, GlobalInst,
+    GlobalInstCtor, IntList, IntListCtor, MemInst, MemInstCtor, ModInst, ModInstCtor, PAGE_SIZE,
+    POW31, POW63, PushValList, RegInst, RegInstCtor, ResultsToValList, Signed32, Signed64,
+    TableInst, TableInstCtor, TakeStackVals, Val, ValCtor, ValList, ValListCtor, ValListGet,
+    ValListLen, ValListToResults, ValStackCtor, WasmMachine,
 };
 
 // ---------------------------------------------------------------------------
@@ -117,11 +117,10 @@ pub enum CoreInstControl {
 #[k::constructors(sort = ExecControl, result = k::KResult, internal)]
 #[rustfmt::skip]
 pub enum CoreCallControl {
-    #[k::syntax("#checkIndirectCall({val}, {p}, {r}, {is_tail})")]
+    #[k::syntax("#checkIndirectCall({val}, {expected_ty}, {is_tail})")]
     CheckIndirectCall {
         val: Val,
-        p: Int,
-        r: Int,
+        expected_ty: NormFuncType,
         is_tail: Bool,
     },
     #[k::syntax("#enterCoreFunc({func})")]
@@ -160,7 +159,7 @@ k::equations! {
     dvfts_cons: Cons(h, t) => ValListCtor::Cons(DefaultValForType(h), DefaultValsForTypes(t));
 }
 
-#[k::function(total, assumed = "terminates as bit decreases to 0", internal)]
+#[k::function(total, internal)]
 pub fn ClzLoop(v: Term<Int>, bit: Term<Int>, count: Term<Int>) -> Term<Int> {
     if bit < 0 {
         count
@@ -171,9 +170,9 @@ pub fn ClzLoop(v: Term<Int>, bit: Term<Int>, count: Term<Int>) -> Term<Int> {
     }
 }
 
-#[k::function(total, assumed = "terminates as bit increases to width", internal)]
+#[k::function(total, internal)]
 pub fn CtzLoop(v: Term<Int>, bit: Term<Int>, width: Term<Int>, count: Term<Int>) -> Term<Int> {
-    if bit >= width {
+    if bit < 0 || bit >= width {
         count
     } else if int::bit_range(v, bit, 1) != 0 {
         count
@@ -182,16 +181,16 @@ pub fn CtzLoop(v: Term<Int>, bit: Term<Int>, width: Term<Int>, count: Term<Int>)
     }
 }
 
-#[k::function(total, assumed = "terminates as bit increases to width", internal)]
+#[k::function(total, internal)]
 pub fn PopcntLoop(v: Term<Int>, bit: Term<Int>, width: Term<Int>, count: Term<Int>) -> Term<Int> {
-    if bit >= width {
+    if bit < 0 || bit >= width {
         count
     } else {
         PopcntLoop(v, bit + 1, width, count + int::bit_range(v, bit, 1))
     }
 }
 
-#[k::function(total, assumed = "all valid inputs covered", internal)]
+#[k::function(total, internal)]
 pub fn EvalI32UnOp(op: Term<IntUnOp>, v: Term<Int>) -> Term<Int>;
 
 k::equations! {
@@ -204,6 +203,8 @@ k::equations! {
     e32u_popcnt: (Popcnt(), v) => PopcntLoop(v, 0, 32, 0);
     e32u_e8s:    (Extend8S(), v) => Chop32(int::sign_extend_bit_range(v, 0, 8));
     e32u_e16s:   (Extend16S(), v) => Chop32(int::sign_extend_bit_range(v, 0, 16));
+    #[k::equation(owise)]
+    e32u_other:  (_, v) => v;
 }
 
 #[k::function(total, internal)]
@@ -254,11 +255,7 @@ k::equations! {
     t64_no: (_, _, _) => false;
 }
 
-#[k::function(
-    total,
-    assumed = "trap cases handled before calling EvalI32BinOp",
-    internal
-)]
+#[k::function(total, internal)]
 pub fn EvalI32BinOp(op: Term<IntBinOp>, a: Term<Int>, b: Term<Int>) -> Term<Int>;
 
 k::equations! {
@@ -278,13 +275,13 @@ k::equations! {
     e32_add:  (Add(), a, b) => Chop32(a + b);
     e32_sub:  (Sub(), a, b) => Chop32(a - b);
     e32_mul:  (Mul(), a, b) => Chop32(a * b);
-    #[k::requires(b != 0)]
+    #[k::requires(Signed32(b) != 0)]
     e32_divs: (DivS(), a, b) => Chop32(int::div(Signed32(a), Signed32(b)));
     #[k::requires(b != 0)]
     e32_divu: (DivU(), a, b) => int::div(a, b);
-    #[k::requires(b != 0 && Signed32(a) == -POW31 && Signed32(b) == -1)]
+    #[k::requires(Signed32(b) != 0 && Signed32(a) == -POW31 && Signed32(b) == -1)]
     e32_rems_min: (RemS(), a, b) => 0;
-    #[k::requires(b != 0 && !(Signed32(a) == -POW31 && Signed32(b) == -1))]
+    #[k::requires(Signed32(b) != 0 && !(Signed32(a) == -POW31 && Signed32(b) == -1))]
     e32_rems: (RemS(), a, b) => Chop32(int::rem(Signed32(a), Signed32(b)));
     #[k::requires(b != 0)]
     e32_remu: (RemU(), a, b) => int::rem(a, b);
@@ -296,11 +293,13 @@ k::equations! {
     e32_shru: (ShrU(), a, b) => int::shift_right(a, int::rem_euclid(b, 32));
     e32_rotl: (Rotl(), a, b) => Rotl32(a, int::rem_euclid(b, 32));
     e32_rotr: (Rotr(), a, b) => Rotr32(a, int::rem_euclid(b, 32));
+    #[k::equation(owise)]
+    e32_div_zero: (_, _, _) => 0;
 }
 
-#[k::function(total, assumed = "shift amount k is in 0..32", internal)]
+#[k::function(total, internal)]
 pub fn Rotl32(a: Term<Int>, k: Term<Int>) -> Term<Int> {
-    if k == 0 {
+    if k <= 0 || k >= 32 {
         a
     } else {
         Chop32(int::bit_or(
@@ -310,9 +309,9 @@ pub fn Rotl32(a: Term<Int>, k: Term<Int>) -> Term<Int> {
     }
 }
 
-#[k::function(total, assumed = "shift amount k is in 0..32", internal)]
+#[k::function(total, internal)]
 pub fn Rotr32(a: Term<Int>, k: Term<Int>) -> Term<Int> {
-    if k == 0 {
+    if k <= 0 || k >= 32 {
         a
     } else {
         Chop32(int::bit_or(
@@ -322,11 +321,7 @@ pub fn Rotr32(a: Term<Int>, k: Term<Int>) -> Term<Int> {
     }
 }
 
-#[k::function(
-    total,
-    assumed = "trap cases handled before calling EvalI64BinOp",
-    internal
-)]
+#[k::function(total, internal)]
 pub fn EvalI64BinOp(op: Term<IntBinOp>, a: Term<Int>, b: Term<Int>) -> Term<Val>;
 
 k::equations! {
@@ -348,13 +343,13 @@ k::equations! {
     e64_add:  (Add(), a, b) => ValI64(Chop64(a + b));
     e64_sub:  (Sub(), a, b) => ValI64(Chop64(a - b));
     e64_mul:  (Mul(), a, b) => ValI64(Chop64(a * b));
-    #[k::requires(b != 0)]
+    #[k::requires(Signed64(b) != 0)]
     e64_divs: (DivS(), a, b) => ValI64(Chop64(int::div(Signed64(a), Signed64(b))));
     #[k::requires(b != 0)]
     e64_divu: (DivU(), a, b) => ValI64(int::div(a, b));
-    #[k::requires(b != 0 && Signed64(a) == -POW63 && Signed64(b) == -1)]
+    #[k::requires(Signed64(b) != 0 && Signed64(a) == -POW63 && Signed64(b) == -1)]
     e64_rems_min: (RemS(), a, b) => ValI64(0);
-    #[k::requires(b != 0 && !(Signed64(a) == -POW63 && Signed64(b) == -1))]
+    #[k::requires(Signed64(b) != 0 && !(Signed64(a) == -POW63 && Signed64(b) == -1))]
     e64_rems: (RemS(), a, b) => ValI64(Chop64(int::rem(Signed64(a), Signed64(b))));
     #[k::requires(b != 0)]
     e64_remu: (RemU(), a, b) => ValI64(int::rem(a, b));
@@ -366,11 +361,13 @@ k::equations! {
     e64_shru: (ShrU(), a, b) => ValI64(int::shift_right(a, int::rem_euclid(b, 64)));
     e64_rotl: (Rotl(), a, b) => ValI64(Rotl64(a, int::rem_euclid(b, 64)));
     e64_rotr: (Rotr(), a, b) => ValI64(Rotr64(a, int::rem_euclid(b, 64)));
+    #[k::equation(owise)]
+    e64_div_zero: (_, _, _) => ValI64(0);
 }
 
-#[k::function(total, assumed = "shift amount k is in 0..64", internal)]
+#[k::function(total, internal)]
 pub fn Rotl64(a: Term<Int>, k: Term<Int>) -> Term<Int> {
-    if k == 0 {
+    if k <= 0 || k >= 64 {
         a
     } else {
         Chop64(int::bit_or(
@@ -380,9 +377,9 @@ pub fn Rotl64(a: Term<Int>, k: Term<Int>) -> Term<Int> {
     }
 }
 
-#[k::function(total, assumed = "shift amount k is in 0..64", internal)]
+#[k::function(total, internal)]
 pub fn Rotr64(a: Term<Int>, k: Term<Int>) -> Term<Int> {
-    if k == 0 {
+    if k <= 0 || k >= 64 {
         a
     } else {
         Chop64(int::bit_or(
@@ -437,7 +434,7 @@ k::equations! {
     sw_f: _ => 0;
 }
 
-#[k::function(total, assumed = "all valid inputs covered", internal)]
+#[k::function(total, internal)]
 pub fn DecodeLoadedBytes(kind: Term<MemLoadKind>, slice: Term<Bytes>) -> Term<Val>;
 
 k::equations! {
@@ -457,13 +454,11 @@ k::equations! {
     dlb_i64_16u: (I64_16U(), s) => ValI64(bytes::to_int(s, bytes::little_endian(), bytes::unsigned()));
     dlb_i64_32s: (I64_32S(), s) => ValI64(Chop64(bytes::to_int(s, bytes::little_endian(), bytes::signed())));
     dlb_i64_32u: (I64_32U(), s) => ValI64(bytes::to_int(s, bytes::little_endian(), bytes::unsigned()));
+    #[k::equation(owise)]
+    dlb_other: (_, _) => ValI32(0);
 }
 
-#[k::function(
-    total,
-    assumed = "width is positive and Chop produces non-negative integer",
-    internal
-)]
+#[k::function(total, internal)]
 pub fn EncodeStoredBytes(kind: Term<MemStoreKind>, v: Term<Val>) -> Term<Bytes>;
 
 k::equations! {
@@ -478,13 +473,15 @@ k::equations! {
     esb_i64_8:  (I64_8(), ValI64(x)) => bytes::from_int(1, int::rem_euclid(x, 256), bytes::little_endian());
     esb_i64_16: (I64_16(), ValI64(x)) => bytes::from_int(2, int::rem_euclid(x, 65536), bytes::little_endian());
     esb_i64_32: (I64_32(), ValI64(x)) => bytes::from_int(4, Chop32(x), bytes::little_endian());
+    #[k::equation(owise)]
+    esb_other:  (_, _) => bytes::empty();
 }
 
 // ---------------------------------------------------------------------------
 // Table helpers (fill, init, copy) & br_table lookup
 // ---------------------------------------------------------------------------
 
-#[k::function(total, assumed = "terminates as n decreases to 0", internal)]
+#[k::function(total, internal)]
 pub fn FillTableElems(
     elems: Term<Map<Int, Val>>,
     idx: Term<Int>,
@@ -498,7 +495,7 @@ pub fn FillTableElems(
     }
 }
 
-#[k::function(total, assumed = "terminates as n decreases to 0", internal)]
+#[k::function(total, internal)]
 pub fn InitTableFromValList(
     elems: Term<Map<Int, Val>>,
     dst: Term<Int>,
@@ -520,22 +517,23 @@ pub fn InitTableFromValList(
 }
 
 #[k::function(total, internal)]
-pub fn TableElemAt(elems: Term<Map<Int, Val>>, idx: Term<Int>) -> Term<Val>;
+pub fn TableElemAt(elems: Term<Map<Int, Val>>, idx: Term<Int>, null_val: Term<Val>) -> Term<Val>;
 
 k::equations! {
     for TableElemAt;
 
     #[k::requires(map::in_keys(idx, elems) && k::is!(Val, map::get(elems, idx)))]
-    tea_hit: (elems, idx) => map::get(elems, idx);
+    tea_hit: (elems, idx, _) => map::get(elems, idx);
 
     #[k::equation(owise)]
-    tea_null: (_, _) => ValCtor::ValFuncRef(-1);
+    tea_null: (_, _, null_val) => null_val;
 }
 
-#[k::function(total, assumed = "terminates as n decreases to 0", internal)]
+#[k::function(total, internal)]
 pub fn CopyTableElemsFwd(
     dst_elems: Term<Map<Int, Val>>,
     src_elems: Term<Map<Int, Val>>,
+    src_null: Term<Val>,
     d: Term<Int>,
     s: Term<Int>,
     n: Term<Int>,
@@ -544,31 +542,11 @@ pub fn CopyTableElemsFwd(
         dst_elems
     } else {
         CopyTableElemsFwd(
-            map::update(dst_elems, d, TableElemAt(src_elems, s)),
+            map::update(dst_elems, d, TableElemAt(src_elems, s, src_null)),
             src_elems,
+            src_null,
             d + 1,
             s + 1,
-            n - 1,
-        )
-    }
-}
-
-#[k::function(total, assumed = "terminates as n decreases to 0", internal)]
-pub fn CopyTableElemsBwd(
-    dst_elems: Term<Map<Int, Val>>,
-    src_elems: Term<Map<Int, Val>>,
-    d: Term<Int>,
-    s: Term<Int>,
-    n: Term<Int>,
-) -> Term<Map<Int, Val>> {
-    if n <= 0 {
-        dst_elems
-    } else {
-        CopyTableElemsBwd(
-            map::update(dst_elems, d + n - 1, TableElemAt(src_elems, s + n - 1)),
-            src_elems,
-            d,
-            s,
             n - 1,
         )
     }
@@ -578,15 +556,12 @@ pub fn CopyTableElemsBwd(
 pub fn CopyTableElems(
     dst_elems: Term<Map<Int, Val>>,
     src_elems: Term<Map<Int, Val>>,
+    src_null: Term<Val>,
     d: Term<Int>,
     s: Term<Int>,
     n: Term<Int>,
 ) -> Term<Map<Int, Val>> {
-    if d <= s {
-        CopyTableElemsFwd(dst_elems, src_elems, d, s, n)
-    } else {
-        CopyTableElemsBwd(dst_elems, src_elems, d, s, n)
-    }
+    CopyTableElemsFwd(dst_elems, src_elems, src_null, d, s, n)
 }
 
 #[k::function(total, internal)]
@@ -676,25 +651,30 @@ k::equations! {
 }
 
 #[k::function(total, internal)]
-pub fn ModTypeParamCount(m: Term<ModInst>, idx: Term<Int>) -> Term<Int>;
+pub fn ModFuncType(m: Term<ModInst>, idx: Term<Int>) -> Term<NormFuncType>;
 
 k::equations! {
-    for ModTypeParamCount;
+    for ModFuncType;
     #[k::requires(map::in_keys(idx, tys) && k::is!(NormFuncType, map::get(tys, idx)))]
-    mtpc_hit: (ModInstCtor::ModInst(tys, _, _, _, _, _, _, _), idx) => FuncTypeParamCount(map::get(tys, idx));
+    mft_hit: (ModInstCtor::ModInst(tys, _, _, _, _, _, _, _), idx) => map::get(tys, idx);
     #[k::equation(owise)]
-    mtpc_miss: (_, _) => 0;
+    mft_miss: (_, _) => NormFuncTypeCtor::FuncType(NormValTypeListCtor::Nil(), NormValTypeListCtor::Nil());
 }
 
 #[k::function(total, internal)]
-pub fn ModTypeResultCount(m: Term<ModInst>, idx: Term<Int>) -> Term<Int>;
+pub fn FuncTypeParams(ft: Term<NormFuncType>) -> Term<NormValTypeList>;
 
 k::equations! {
-    for ModTypeResultCount;
-    #[k::requires(map::in_keys(idx, tys) && k::is!(NormFuncType, map::get(tys, idx)))]
-    mtrc_hit: (ModInstCtor::ModInst(tys, _, _, _, _, _, _, _), idx) => FuncTypeResultCount(map::get(tys, idx));
-    #[k::equation(owise)]
-    mtrc_miss: (_, _) => 0;
+    for FuncTypeParams;
+    ftps: NormFuncTypeCtor::FuncType(ps, _) => ps;
+}
+
+#[k::function(total, internal)]
+pub fn FuncTypeResults(ft: Term<NormFuncType>) -> Term<NormValTypeList>;
+
+k::equations! {
+    for FuncTypeResults;
+    ftrs: NormFuncTypeCtor::FuncType(_, rs) => rs;
 }
 
 #[k::function(total, internal)]
@@ -713,6 +693,244 @@ k::equations! {
     ftrc: NormFuncTypeCtor::FuncType(_, rs) => NormValTypeListLen(rs);
 }
 
+// Preserve the spelling's mathematical value until the entire normalized
+// module has been checked. An invalid constant in dead code is still invalid.
+#[k::function(total, internal)]
+pub fn ModuleConstantsFit(
+    funcs: Term<NormFuncList>,
+    globals: Term<NormGlobalList>,
+    elems: Term<NormElemList>,
+    data: Term<NormDataList>,
+) -> Term<Bool> {
+    FunctionConstantsFit(funcs)
+        && GlobalConstantsFit(globals)
+        && ElementConstantsFit(elems)
+        && DataConstantsFit(data)
+}
+
+#[k::function(total, internal)]
+pub fn InstructionConstantFits(instruction: Term<NormInstr>) -> Term<Bool>;
+
+k::equations! {
+    for InstructionConstantFits;
+    use NormInstrCtor::*;
+    const32: NI32Const(v) => Fits32(v);
+    const64: NI64Const(v) => Fits64(v);
+    block_constants: NBlock(_, _, body) => ConstantsFit(body);
+    loop_constants: NLoop(_, _, body) => ConstantsFit(body);
+    if_constants: NIf(_, _, a, b) => ConstantsFit(a) && ConstantsFit(b);
+    #[k::equation(owise)]
+    other_instruction: _ => true;
+}
+
+#[k::function(total, internal)]
+pub fn ConstantsFit(items: Term<NormInstrs>) -> Term<Bool>;
+
+k::equations! {
+    for ConstantsFit;
+    use NormInstrsCtor::*;
+    norminstrs_end: Nil() => true;
+    norminstrs_next: Cons(instruction, rest) => InstructionConstantFits(instruction) && ConstantsFit(rest);
+
+}
+
+#[k::function(total, internal)]
+pub fn FunctionConstantsFit(items: Term<NormFuncList>) -> Term<Bool>;
+
+k::equations! {
+    for FunctionConstantsFit;
+    use NormFuncListCtor::*;
+    normfunclist_end: Nil() => true;
+    normfunclist_next: Cons(NormFuncCtor::Func(_, _, body), rest) => ConstantsFit(body) && FunctionConstantsFit(rest);
+
+}
+
+#[k::function(total, internal)]
+pub fn GlobalConstantsFit(items: Term<NormGlobalList>) -> Term<Bool>;
+
+k::equations! {
+    for GlobalConstantsFit;
+    use NormGlobalListCtor::*;
+    normgloballist_end: Nil() => true;
+    normgloballist_next: Cons(NormGlobalCtor::Global(_, _, body), rest) => ConstantsFit(body) && GlobalConstantsFit(rest);
+
+}
+
+#[k::function(total, internal)]
+pub fn ElementBodiesFit(items: Term<NormInstrList>) -> Term<Bool>;
+
+k::equations! {
+    for ElementBodiesFit;
+    use NormInstrListCtor::*;
+    norminstrlist_end: Nil() => true;
+    norminstrlist_next: Cons(body, rest) => ConstantsFit(body) && ElementBodiesFit(rest);
+
+}
+
+#[k::function(total, internal)]
+pub fn ElementConstantsFit(items: Term<NormElemList>) -> Term<Bool>;
+
+k::equations! {
+    for ElementConstantsFit;
+    use NormElemListCtor::*;
+    normelemlist_end: Nil() => true;
+    normelemlist_next: Cons(NormElemCtor::Active(_, offset, items), rest) => ConstantsFit(offset) && ElementBodiesFit(items) && ElementConstantsFit(rest);
+    passive_elements: Cons(NormElemCtor::Passive(items), rest) => ElementBodiesFit(items) && ElementConstantsFit(rest);
+    declarative_elements: Cons(NormElemCtor::Declarative(), rest) => ElementConstantsFit(rest);
+}
+
+#[k::function(total, internal)]
+pub fn DataConstantsFit(items: Term<NormDataList>) -> Term<Bool>;
+
+k::equations! {
+    for DataConstantsFit;
+    use NormDataListCtor::*;
+    normdatalist_end: Nil() => true;
+    normdatalist_next: Cons(NormDataCtor::Active(_, offset, _), rest) => ConstantsFit(offset) && DataConstantsFit(rest);
+    passive_data: Cons(NormDataCtor::Passive(_), rest) => DataConstantsFit(rest);
+}
+
+#[k::function(total, internal)]
+pub fn FunctionTypesExist(
+    funcs: Term<NormFuncList>,
+    types: Term<Map<Int, NormFuncType>>,
+) -> Term<Bool>;
+
+k::equations! {
+    for FunctionTypesExist;
+    functions_checked: (NormFuncListCtor::Nil(), _) => true;
+    check_function_type: (NormFuncListCtor::Cons(NormFuncCtor::Func(idx, _, _), rest), types) =>
+        map::in_keys(idx, types) && FunctionTypesExist(rest, types);
+}
+
+// Strict linking checks the external kind before projecting a store address.
+// Limits use the current size and the declared maximum (-1 is unbounded).
+#[k::function(total, internal)]
+pub fn ImportLimitsMatch(
+    size: Term<Int>,
+    max: Term<Int>,
+    lo: Term<Int>,
+    hi: Term<Int>,
+) -> Term<Bool> {
+    size >= lo && (hi < 0 || (max >= 0 && max <= hi))
+}
+
+#[k::function(total, internal)]
+pub fn ImportValueMatches(ty: Term<NormValType>, value: Term<Val>) -> Term<Bool>;
+
+k::equations! {
+    for ImportValueMatches;
+    use NormValTypeCtor::*;
+    use ValCtor::*;
+    import_i32: (NI32(), ValI32(_)) => true;
+    import_i64: (NI64(), ValI64(_)) => true;
+    import_funcref: (NFuncRef(), ValFuncRef(_)) => true;
+    import_externref: (NExternRef(), ValExternRef(_)) => true;
+    #[k::equation(owise)]
+    incompatible_value: (_, _) => false;
+}
+
+#[k::function(total, internal)]
+pub fn ImportMatches(
+    import: Term<NormImport>,
+    external: Term<ExternVal>,
+    types: Term<Map<Int, NormFuncType>>,
+    funcs: Term<Map<Int, FuncInst>>,
+    tables: Term<Map<Int, TableInst>>,
+    mems: Term<Map<Int, MemInst>>,
+    globals: Term<Map<Int, GlobalInst>>,
+) -> Term<Bool>;
+
+k::equations! {
+    for ImportMatches;
+    use NormImportCtor::*;
+    use ExternValCtor::*;
+    #[k::requires(map::in_keys(idx, types) && k::is!(NormFuncType, map::get(types, idx))
+        && map::in_keys(addr, fs) && k::is!(FuncInst, map::get(fs, addr)))]
+    import_func: (Func(_, _, idx), ExtFunc(addr), types, fs, _, _, _) =>
+        kequal::eq(map::get(types, idx), FuncInstType(map::get(fs, addr)));
+    #[k::requires(map::in_keys(addr, ts) && k::is!(TableInst, map::get(ts, addr)))]
+    import_table: (Table(_, _, lo, hi, ty), ExtTable(addr), _, _, ts, _, _) =>
+        TableImportMatches(map::get(ts, addr), lo, hi, ty);
+    #[k::requires(map::in_keys(addr, ms) && k::is!(MemInst, map::get(ms, addr)))]
+    import_memory: (Mem(_, _, lo, hi), ExtMem(addr), _, _, _, ms, _) =>
+        MemoryImportMatches(map::get(ms, addr), lo, hi);
+    #[k::requires(map::in_keys(addr, gs) && k::is!(GlobalInst, map::get(gs, addr)))]
+    import_global: (Global(_, _, mutable, ty), ExtGlobal(addr), _, _, _, _, gs) =>
+        GlobalImportMatches(map::get(gs, addr), mutable, ty);
+    #[k::equation(owise)]
+    incompatible_kind: (_, _, _, _, _, _, _) => false;
+}
+
+#[k::function(total, internal)]
+pub fn TableImportMatches(
+    table: Term<TableInst>,
+    lo: Term<Int>,
+    hi: Term<Int>,
+    ty: Term<NormValType>,
+) -> Term<Bool>;
+
+k::equations! {
+    for TableImportMatches;
+    table_limits: (TableInstCtor::TableInst(max, size, null, _), lo, hi, ty) =>
+        ImportLimitsMatch(size, max, lo, hi) && ImportValueMatches(ty, null);
+}
+
+#[k::function(total, internal)]
+pub fn MemoryImportMatches(memory: Term<MemInst>, lo: Term<Int>, hi: Term<Int>) -> Term<Bool>;
+
+k::equations! {
+    for MemoryImportMatches;
+    memory_limits: (MemInstCtor::MemInst(max, size, _), lo, hi) =>
+        ImportLimitsMatch(size, max, lo, hi);
+}
+
+#[k::function(total, internal)]
+pub fn GlobalImportMatches(
+    global: Term<GlobalInst>,
+    mutable: Term<Bool>,
+    ty: Term<NormValType>,
+) -> Term<Bool>;
+
+k::equations! {
+    for GlobalImportMatches;
+    global_type: (GlobalInstCtor::GlobalInst(actual, value), mutable, ty) =>
+        kequal::eq(actual, mutable) && ImportValueMatches(ty, value);
+}
+
+#[k::function(total, internal)]
+pub fn CoreImportsMatch(
+    imports: Term<NormImportList>,
+    bindings: Term<Map<string::String, Int>>,
+    use_named: Term<Bool>,
+    named: Term<Map<string::String, RegInst>>,
+    mods: Term<Map<Int, ModInst>>,
+    types: Term<Map<Int, NormFuncType>>,
+    funcs: Term<Map<Int, FuncInst>>,
+    tables: Term<Map<Int, TableInst>>,
+    mems: Term<Map<Int, MemInst>>,
+    globals: Term<Map<Int, GlobalInst>>,
+) -> Term<Bool>;
+
+k::equations! {
+    for CoreImportsMatch;
+    use NormImportCtor::*;
+    use NormImportListCtor::*;
+    no_imports: (Nil(), _, _, _, _, _, _, _, _, _) => true;
+    check_func: (Cons(item @ Func(module, name, _), rest), bindings, use_named, named, mods, types, fs, ts, ms, gs) =>
+        ImportMatches(item, LookupModExport(LookupImportModId(module, bindings, use_named, named), name, mods), types, fs, ts, ms, gs) &&
+        CoreImportsMatch(rest, bindings, use_named, named, mods, types, fs, ts, ms, gs);
+    check_table: (Cons(item @ Table(module, name, _, _, _), rest), bindings, use_named, named, mods, types, fs, ts, ms, gs) =>
+        ImportMatches(item, LookupModExport(LookupImportModId(module, bindings, use_named, named), name, mods), types, fs, ts, ms, gs) &&
+        CoreImportsMatch(rest, bindings, use_named, named, mods, types, fs, ts, ms, gs);
+    check_mem: (Cons(item @ Mem(module, name, _, _), rest), bindings, use_named, named, mods, types, fs, ts, ms, gs) =>
+        ImportMatches(item, LookupModExport(LookupImportModId(module, bindings, use_named, named), name, mods), types, fs, ts, ms, gs) &&
+        CoreImportsMatch(rest, bindings, use_named, named, mods, types, fs, ts, ms, gs);
+    check_global: (Cons(item @ Global(module, name, _, _), rest), bindings, use_named, named, mods, types, fs, ts, ms, gs) =>
+        ImportMatches(item, LookupModExport(LookupImportModId(module, bindings, use_named, named), name, mods), types, fs, ts, ms, gs) &&
+        CoreImportsMatch(rest, bindings, use_named, named, mods, types, fs, ts, ms, gs);
+}
+
 #[k::function(total, internal)]
 pub fn LookupImportModId(
     mod_name: Term<string::String>,
@@ -724,22 +942,23 @@ pub fn LookupImportModId(
 k::equations! {
     for LookupImportModId;
 
-    #[k::requires(map::in_keys(m, imp) && k::is!(Int, map::get(imp, m)))]
-    lim_explicit: (m, imp, _, _) => map::get(imp, m);
+    lim_explicit: (m, map![m -> addr, ..], _, _) => addr;
 
-    #[k::requires(!map::in_keys(m, imp) && use_named && map::in_keys(m, named) && k::is!(RegInst, map::get(named, m)))]
-    lim_named: (m, imp, use_named, named) => RegInstToCoreAddr(map::get(named, m));
+    #[k::requires(!map::in_keys(m, imp))]
+    lim_named: (m, imp, true, map![m -> registered, ..]) => RegInstToCoreAddr(registered);
 
     #[k::equation(owise)]
     lim_none: (_, _, _, _) => -1;
 }
 
-#[k::function(total, assumed = "all valid inputs covered", internal)]
+#[k::function(total, internal)]
 pub fn RegInstToCoreAddr(r: Term<RegInst>) -> Term<Int>;
 
 k::equations! {
     for RegInstToCoreAddr;
     ritca_core: RegInstCtor::RegCore(addr) => addr;
+    #[k::equation(owise)]
+    ritca_other: _ => -1;
 }
 
 #[k::function(total, internal)]
@@ -884,10 +1103,39 @@ k::rules! {
         status: Running(),
     } where m: Module;
 
-    // Allocate a new `ModInst` slot and sequence instantiation passes.
+    #[k::requires(!ModuleConstantsFit(fns, glbs, elms, dats))]
+    invalid_module_literal: {
+        k: [InstCoreMod(NormModuleCtor::Module(_, _, _, fns, _, _, glbs, _, _, elms, dats), _, _, _), ..],
+        status: Running(),
+    } => {
+        k: [..], status: Trapped("integer literal out of range"),
+    };
+
+    #[k::requires(ModuleConstantsFit(fns, glbs, elms, dats) && !FunctionTypesExist(fns, types))]
+    missing_function_type: {
+        k: [InstCoreMod(NormModuleCtor::Module(_, types, _, fns, _, _, glbs, _, _, elms, dats), _, _, _), ..],
+        status: Running(),
+    } => {
+        k: [..], status: Trapped("unknown function type"),
+    };
+
+    // Refuse before allocating any module slots or executing a start function.
+    #[k::requires(ModuleConstantsFit(fns, glbs, elms, dats) && FunctionTypesExist(fns, types) && !(stubs || CoreImportsMatch(imps, imp_map, use_named, named, ms, types, fs, ts, memories, gs)))]
+    incompatible_import: {
+        k: [InstCoreMod(NormModuleCtor::Module(_, types, imps, fns, _, _, glbs, _, _, elms, dats), imp_map, use_named, _), ..],
+        allow_stubs: stubs, namedinsts: named, mods: ms,
+        funcs: fs, tables: ts, mems: memories, globals: gs, status: Running(),
+    } => {
+        k: [Trap("missing or incompatible core import"), ..],
+    };
+
+    // Allocate a new ModInst slot and sequence instantiation passes.
+    #[k::requires(ModuleConstantsFit(fns, glbs, elms, dats) && FunctionTypesExist(fns, types) && (stubs || CoreImportsMatch(imps, imp_map, use_named, named, ms, types, fs, ts, memories, gs)))]
     inst_core_mod_start: {
         k: [InstCoreMod(NormModuleCtor::Module(name, types, imps, fns, tbls, mems, glbs, exps, start, elms, dats), imp_map, use_named, save_active), ..],
         curmod: saved_mod,
+        allow_stubs: stubs, namedinsts: named,
+        funcs: fs, tables: ts, mems: memories, globals: gs,
         mods: ms,
         nextaddr: addr,
         status: Running(),
@@ -970,7 +1218,7 @@ k::rules! {
     )]
     #[k::rule(owise)]
     inst_import_func_stub: {
-        k: [InstImports(mid, NormImportListCtor::Cons(NormImportCtor::Func(mname, ename, _), rest), imap, use_named, ifn, itb, imm, igl), ..],
+        k: [InstImports(mid, NormImportListCtor::Cons(NormImportCtor::Func(mname, ename, ty_idx), rest), imap, use_named, ifn, itb, imm, igl), ..],
         funcs: fs,
         mods: ms,
         namedinsts: named,
@@ -978,7 +1226,7 @@ k::rules! {
         status: Running(),
     } => {
         k: [InstImports(mid, rest, imap, use_named, ifn + 1, itb, imm, igl), ..],
-        funcs: map::update(fs, addr, FuncInstCtor::UnresolvedFunc(mname, ename)),
+        funcs: map::update(fs, addr, FuncInstCtor::UnresolvedFunc(mname, ename, ModFuncType(map::get(ms, mid), ty_idx))),
         mods: map::update(ms, mid, ModInstAddFunc(map::get(ms, mid), ifn, addr)),
         namedinsts: named,
         nextaddr: addr + 1,
@@ -992,7 +1240,7 @@ k::rules! {
         && ExternValAddr(LookupModExport(LookupImportModId(mname, imap, use_named, named), ename, ms)) >= 0
     )]
     inst_import_table_resolved: {
-        k: [InstImports(mid, NormImportListCtor::Cons(NormImportCtor::Table(mname, ename, _, _), rest), imap, use_named, ifn, itb, imm, igl), ..],
+        k: [InstImports(mid, NormImportListCtor::Cons(NormImportCtor::Table(mname, ename, _, _, _), rest), imap, use_named, ifn, itb, imm, igl), ..],
         mods: ms,
         namedinsts: named,
         status: Running(),
@@ -1019,7 +1267,7 @@ k::rules! {
     )]
     #[k::rule(owise)]
     inst_import_table_stub: {
-        k: [InstImports(mid, NormImportListCtor::Cons(NormImportCtor::Table(mname, ename, lo, hi), rest), imap, use_named, ifn, itb, imm, igl), ..],
+        k: [InstImports(mid, NormImportListCtor::Cons(NormImportCtor::Table(mname, ename, lo, hi, rt), rest), imap, use_named, ifn, itb, imm, igl), ..],
         tables: ts,
         mods: ms,
         namedinsts: named,
@@ -1027,7 +1275,7 @@ k::rules! {
         status: Running(),
     } => {
         k: [InstImports(mid, rest, imap, use_named, ifn, itb + 1, imm, igl), ..],
-        tables: map::update(ts, addr, TableInstCtor::TableInst(hi, lo, map::empty())),
+        tables: map::update(ts, addr, TableInstCtor::TableInst(hi, lo, DefaultValForType(rt), map::empty())),
         mods: map::update(ms, mid, ModInstAddTable(map::get(ms, mid), itb, addr)),
         namedinsts: named,
         nextaddr: addr + 1,
@@ -1155,8 +1403,7 @@ k::rules! {
             addr,
             FuncInstCtor::WasmFunc(
                 mid,
-                ModTypeParamCount(map::get(ms, mid), ty_idx),
-                ModTypeResultCount(map::get(ms, mid), ty_idx),
+                ModFuncType(map::get(ms, mid), ty_idx),
                 DefaultValsForTypes(local_tys),
                 body,
             ),
@@ -1177,14 +1424,14 @@ k::rules! {
 
     #[k::requires(idx >= 0 && map::in_keys(mid, ms) && k::is!(ModInst, map::get(ms, mid)))]
     inst_tables_step: {
-        k: [InstTables(mid, NormTableListCtor::Cons(NormTableCtor::Table(lo, hi), rest), idx), ..],
+        k: [InstTables(mid, NormTableListCtor::Cons(NormTableCtor::Table(lo, hi, rt), rest), idx), ..],
         tables: ts,
         mods: ms,
         nextaddr: addr,
         status: Running(),
     } => {
         k: [InstTables(mid, rest, idx + 1), ..],
-        tables: map::update(ts, addr, TableInstCtor::TableInst(hi, lo, map::empty())),
+        tables: map::update(ts, addr, TableInstCtor::TableInst(hi, lo, DefaultValForType(rt), map::empty())),
         mods: map::update(ms, mid, ModInstAddTable(map::get(ms, mid), idx, addr)),
         nextaddr: addr + 1,
         status: Running(),
@@ -1531,13 +1778,13 @@ k::rules! {
         k: [InstFinish(mid, name, start, save_active, saved_mod), ..],
         curmod: _,
         activeinst: prev_active,
-        namedinsts: named,
+        script_ids: named,
         status: Running(),
     } => {
         k: [..],
         curmod: saved_mod,
         activeinst: MaybeSetActiveCore(save_active, mid, prev_active),
-        namedinsts: MaybeBindNamedCore(save_active, name, mid, named),
+        script_ids: MaybeBindNamedCore(save_active, name, mid, named),
         status: Running(),
     };
 
@@ -1547,14 +1794,14 @@ k::rules! {
         curmod: _,
         mods: ms,
         activeinst: prev_active,
-        namedinsts: named,
+        script_ids: named,
         status: Running(),
     } => {
         k: [CallCoreAddr(ModFuncAddr(map::get(ms, mid), start)), ..],
         curmod: saved_mod,
         mods: ms,
         activeinst: MaybeSetActiveCore(save_active, mid, prev_active),
-        namedinsts: MaybeBindNamedCore(save_active, name, mid, named),
+        script_ids: MaybeBindNamedCore(save_active, name, mid, named),
         status: Running(),
     };
 }
@@ -1680,7 +1927,7 @@ pub fn TableFitsRange(t: Term<TableInst>, off: Term<Int>, len: Term<Int>) -> Ter
 
 k::equations! {
     for TableFitsRange;
-    tfr: (TableInstCtor::TableInst(_, size, _), off, len) => off >= 0 && len >= 0 && off + len <= size;
+    tfr: (TableInstCtor::TableInst(_, size, _, _), off, len) => off >= 0 && len >= 0 && off + len <= size;
 }
 
 #[k::function(total, internal)]
@@ -1688,7 +1935,7 @@ pub fn TableSizeVal(t: Term<TableInst>) -> Term<Int>;
 
 k::equations! {
     for TableSizeVal;
-    tsv: TableInstCtor::TableInst(_, size, _) => size;
+    tsv: TableInstCtor::TableInst(_, size, _, _) => size;
 }
 
 #[k::function(total, internal)]
@@ -1696,7 +1943,7 @@ pub fn TableGetVal(t: Term<TableInst>, idx: Term<Int>) -> Term<Val>;
 
 k::equations! {
     for TableGetVal;
-    tgv: (TableInstCtor::TableInst(_, _, elems), idx) => TableElemAt(elems, idx);
+    tgv: (TableInstCtor::TableInst(_, _, null_val, elems), idx) => TableElemAt(elems, idx, null_val);
 }
 
 #[k::function(total, internal)]
@@ -1704,8 +1951,8 @@ pub fn TableSetVal(t: Term<TableInst>, idx: Term<Int>, v: Term<Val>) -> Term<Tab
 
 k::equations! {
     for TableSetVal;
-    tsvv: (TableInstCtor::TableInst(max, size, elems), idx, v) =>
-        TableInstCtor::TableInst(max, size, map::update(elems, idx, v));
+    tsvv: (TableInstCtor::TableInst(max, size, null_val, elems), idx, v) =>
+        TableInstCtor::TableInst(max, size, null_val, map::update(elems, idx, v));
 }
 
 #[k::function(total, internal)]
@@ -1713,8 +1960,8 @@ pub fn TableCanGrow(t: Term<TableInst>, delta: Term<Int>) -> Term<Bool>;
 
 k::equations! {
     for TableCanGrow;
-    tcg: (TableInstCtor::TableInst(max, size, _), delta) =>
-        delta >= 0 && (max < 0 || size + delta <= max);
+    tcg: (TableInstCtor::TableInst(max, size, _, _), delta) =>
+        delta >= 0 && size + delta < 4294967296 && (max < 0 || size + delta <= max);
 }
 
 #[k::function(total, internal)]
@@ -1722,8 +1969,8 @@ pub fn TableGrowBy(t: Term<TableInst>, delta: Term<Int>, init: Term<Val>) -> Ter
 
 k::equations! {
     for TableGrowBy;
-    tgb: (TableInstCtor::TableInst(max, size, elems), delta, init) =>
-        TableInstCtor::TableInst(max, size + delta, FillTableElems(elems, size, delta, init));
+    tgb: (TableInstCtor::TableInst(max, size, null_val, elems), delta, init) =>
+        TableInstCtor::TableInst(max, size + delta, null_val, FillTableElems(elems, size, delta, init));
 }
 
 #[k::function(total, internal)]
@@ -1736,8 +1983,8 @@ pub fn TableFillRange(
 
 k::equations! {
     for TableFillRange;
-    tflr: (TableInstCtor::TableInst(max, size, elems), d, n, v) =>
-        TableInstCtor::TableInst(max, size, FillTableElems(elems, d, n, v));
+    tflr: (TableInstCtor::TableInst(max, size, null_val, elems), d, n, v) =>
+        TableInstCtor::TableInst(max, size, null_val, FillTableElems(elems, d, n, v));
 }
 
 #[k::function(total, internal)]
@@ -1751,8 +1998,8 @@ pub fn TableWriteValList(
 
 k::equations! {
     for TableWriteValList;
-    twvl: (TableInstCtor::TableInst(max, size, elems), d, s, n, vals) =>
-        TableInstCtor::TableInst(max, size, InitTableFromValList(elems, d, s, n, vals));
+    twvl: (TableInstCtor::TableInst(max, size, null_val, elems), d, s, n, vals) =>
+        TableInstCtor::TableInst(max, size, null_val, InitTableFromValList(elems, d, s, n, vals));
 }
 
 #[k::function(total, internal)]
@@ -1766,8 +2013,8 @@ pub fn TableCopyFrom(
 
 k::equations! {
     for TableCopyFrom;
-    tcf: (TableInstCtor::TableInst(dmax, dsize, delems), TableInstCtor::TableInst(_, _, selems), d, s, n) =>
-        TableInstCtor::TableInst(dmax, dsize, CopyTableElems(delems, selems, d, s, n));
+    tcf: (TableInstCtor::TableInst(dmax, dsize, dnull, delems), TableInstCtor::TableInst(_, _, snull, selems), d, s, n) =>
+        TableInstCtor::TableInst(dmax, dsize, dnull, CopyTableElems(delems, selems, snull, d, s, n));
 }
 
 #[k::function(total, internal)]
@@ -1787,31 +2034,41 @@ k::equations! {
 }
 
 #[k::function(total, internal)]
+pub fn FuncInstType(f: Term<FuncInst>) -> Term<NormFuncType>;
+
+k::equations! {
+    for FuncInstType;
+    fit_w:  FuncInstCtor::WasmFunc(_, ft, _, _) => ft;
+    fit_u:  FuncInstCtor::UnresolvedFunc(_, _, ft) => ft;
+    fit_cl: FuncInstCtor::CanonLowerFunc(_, _, _, ft) => ft;
+    fit_rn: FuncInstCtor::CanonResourceNew(_, _) =>
+        NormFuncTypeCtor::FuncType(
+            NormValTypeListCtor::Cons(NormValTypeCtor::NI32(), NormValTypeListCtor::Nil()),
+            NormValTypeListCtor::Cons(NormValTypeCtor::NI32(), NormValTypeListCtor::Nil()),
+        );
+    fit_rd: FuncInstCtor::CanonResourceDrop(_, _) =>
+        NormFuncTypeCtor::FuncType(
+            NormValTypeListCtor::Cons(NormValTypeCtor::NI32(), NormValTypeListCtor::Nil()),
+            NormValTypeListCtor::Nil(),
+        );
+    fit_rr: FuncInstCtor::CanonResourceRep(_, _) =>
+        NormFuncTypeCtor::FuncType(
+            NormValTypeListCtor::Cons(NormValTypeCtor::NI32(), NormValTypeListCtor::Nil()),
+            NormValTypeListCtor::Cons(NormValTypeCtor::NI32(), NormValTypeListCtor::Nil()),
+        );
+}
+
+#[k::function(total, internal)]
 pub fn FuncParamCount(f: Term<FuncInst>) -> Term<Int>;
 
 k::equations! {
     for FuncParamCount;
-    fpc_w: FuncInstCtor::WasmFunc(_, p, _, _, _) => p;
-    fpc_cl: FuncInstCtor::CanonLowerFunc(_, _, _, p, _) => p;
+    fpc_w: FuncInstCtor::WasmFunc(_, ft, _, _) => FuncTypeParamCount(ft);
+    fpc_u: FuncInstCtor::UnresolvedFunc(_, _, ft) => FuncTypeParamCount(ft);
+    fpc_cl: FuncInstCtor::CanonLowerFunc(_, _, _, ft) => FuncTypeParamCount(ft);
     fpc_rn: FuncInstCtor::CanonResourceNew(_, _) => 1;
     fpc_rd: FuncInstCtor::CanonResourceDrop(_, _) => 1;
     fpc_rr: FuncInstCtor::CanonResourceRep(_, _) => 1;
-    #[k::equation(owise)]
-    fpc_o: _ => 0;
-}
-
-#[k::function(total, internal)]
-pub fn FuncResultCount(f: Term<FuncInst>) -> Term<Int>;
-
-k::equations! {
-    for FuncResultCount;
-    frc_w: FuncInstCtor::WasmFunc(_, _, r, _, _) => r;
-    frc_cl: FuncInstCtor::CanonLowerFunc(_, _, _, _, r) => r;
-    frc_rn: FuncInstCtor::CanonResourceNew(_, _) => 1;
-    frc_rd: FuncInstCtor::CanonResourceDrop(_, _) => 0;
-    frc_rr: FuncInstCtor::CanonResourceRep(_, _) => 1;
-    #[k::equation(owise)]
-    frc_o: _ => 0;
 }
 
 // ---------------------------------------------------------------------------
@@ -1842,7 +2099,7 @@ k::rules! {
     } => {
         k: [
             CallCoreAddr(ExternValAddr(LookupModExport(mid, name, ms))),
-            CollectCoreResults(FuncResultCount(map::get(fs, ExternValAddr(LookupModExport(mid, name, ms)))), saved_stack),
+            CollectCoreResults(FuncTypeResultCount(FuncInstType(map::get(fs, ExternValAddr(LookupModExport(mid, name, ms))))), saved_stack),
             ..
         ],
         valstack: PushValList(ResultsToValList(args), ValStackCtor::Empty()),
@@ -1858,9 +2115,10 @@ k::rules! {
         mods: ms,
         status: Running(),
     } => {
-        k: [Trap("unknown export"), ..],
+        // A failed script lookup never invokes guest code. It cannot satisfy assert_trap.
+        k: [..],
         mods: ms,
-        status: Running(),
+        status: Trapped("unknown export"),
     };
 
     collect_core_results: {
@@ -2130,7 +2388,7 @@ k::rules! {
         status: Running(),
     };
 
-    // Indirect call: `call_indirect tbl p r`
+    // Indirect call: `call_indirect tbl ty`
     #[k::requires(
         map::in_keys(mid, ms) && k::is!(ModInst, map::get(ms, mid))
         && map::in_keys(ModTableAddr(map::get(ms, mid), tbl), ts)
@@ -2138,14 +2396,14 @@ k::rules! {
         && TableFitsRange(map::get(ts, ModTableAddr(map::get(ms, mid), tbl)), elem_idx, 1)
     )]
     exec_call_indirect_lookup: {
-        k: [ExecInstr(NCallIndirect(tbl, p, r)), ..],
+        k: [ExecInstr(NCallIndirect(tbl, expected_ty)), ..],
         valstack: [ValI32(elem_idx), rest @ ..],
         curmod: mid,
         tables: ts,
         mods: ms,
         status: Running(),
     } => {
-        k: [CheckIndirectCall(TableGetVal(map::get(ts, ModTableAddr(map::get(ms, mid), tbl)), elem_idx), p, r, false), ..],
+        k: [CheckIndirectCall(TableGetVal(map::get(ts, ModTableAddr(map::get(ms, mid), tbl)), elem_idx), expected_ty, false), ..],
         valstack: rest,
         curmod: mid,
         tables: ts,
@@ -2155,7 +2413,7 @@ k::rules! {
 
     #[k::rule(owise)]
     exec_call_indirect_oob: {
-        k: [ExecInstr(NCallIndirect(_tbl, _, _)), ..],
+        k: [ExecInstr(NCallIndirect(_tbl, _)), ..],
         valstack: [ValI32(_elem_idx), _rest @ ..],
         curmod: mid,
         tables: ts,
@@ -2205,14 +2463,14 @@ k::rules! {
         && TableFitsRange(map::get(ts, ModTableAddr(map::get(ms, mid), tbl)), elem_idx, 1)
     )]
     exec_return_call_indirect_lookup: {
-        k: [ExecInstr(NReturnCallIndirect(tbl, p, r)), ..],
+        k: [ExecInstr(NReturnCallIndirect(tbl, expected_ty)), ..],
         valstack: [ValI32(elem_idx), rest @ ..],
         curmod: mid,
         tables: ts,
         mods: ms,
         status: Running(),
     } => {
-        k: [CheckIndirectCall(TableGetVal(map::get(ts, ModTableAddr(map::get(ms, mid), tbl)), elem_idx), p, r, true), ..],
+        k: [CheckIndirectCall(TableGetVal(map::get(ts, ModTableAddr(map::get(ms, mid), tbl)), elem_idx), expected_ty, true), ..],
         valstack: rest,
         curmod: mid,
         tables: ts,
@@ -2222,7 +2480,7 @@ k::rules! {
 
     #[k::rule(owise)]
     exec_return_call_indirect_oob: {
-        k: [ExecInstr(NReturnCallIndirect(_tbl, _, _)), ..],
+        k: [ExecInstr(NReturnCallIndirect(_tbl, _)), ..],
         valstack: [ValI32(_elem_idx), _rest @ ..],
         curmod: mid,
         tables: ts,
@@ -2288,7 +2546,7 @@ k::rules! {
     };
 
     enter_wasm_func: {
-        k: [EnterCoreFunc(FuncInstCtor::WasmFunc(fmod, p, r, ldefs, body)), ..],
+        k: [EnterCoreFunc(FuncInstCtor::WasmFunc(fmod, ft, ldefs, body)), ..],
         valstack: s,
         locals: saved_locals,
         curmod: saved_mod,
@@ -2296,17 +2554,17 @@ k::rules! {
     } => {
         k: [
             ExecInstrs(body),
-            Frame(r, saved_locals, saved_mod, DropStackVals(p, s)),
+            Frame(FuncTypeResultCount(ft), saved_locals, saved_mod, DropStackVals(FuncTypeParamCount(ft), s)),
             ..
         ],
         valstack: ValStackCtor::Empty(),
-        locals: BindLocals(0, AppendValList(TakeStackVals(p, s, ValListCtor::Nil()), ldefs), map::empty()),
+        locals: BindLocals(0, AppendValList(TakeStackVals(FuncTypeParamCount(ft), s, ValListCtor::Nil()), ldefs), map::empty()),
         curmod: fmod,
         status: Running(),
     };
 
     enter_tail_wasm_func: {
-        k: [EnterTailWasmFunc(FuncInstCtor::WasmFunc(fmod, _, _, ldefs, body), args), ..],
+        k: [EnterTailWasmFunc(FuncInstCtor::WasmFunc(fmod, _, ldefs, body), args), ..],
         locals: _,
         curmod: _,
         status: Running(),
@@ -2318,7 +2576,7 @@ k::rules! {
     };
 
     enter_unresolved_func: {
-        k: [EnterCoreFunc(FuncInstCtor::UnresolvedFunc(_, _)), ..],
+        k: [EnterCoreFunc(FuncInstCtor::UnresolvedFunc(_, _, _)), ..],
         status: Running(),
     } => {
         k: [Trap("unresolved import"), ..],
@@ -2326,7 +2584,7 @@ k::rules! {
     };
 
     enter_tail_unresolved_func: {
-        k: [EnterTailWasmFunc(FuncInstCtor::UnresolvedFunc(_, _), _), ..],
+        k: [EnterTailWasmFunc(FuncInstCtor::UnresolvedFunc(_, _, _), _), ..],
         status: Running(),
     } => {
         k: [Trap("unresolved import"), ..],
@@ -3141,7 +3399,7 @@ k::rules! {
         status: Running(),
     } => {
         k: [..],
-        valstack: [ValI32(v), ..s],
+        valstack: [ValI32(Chop32(v)), ..s],
         status: Running(),
     };
 
@@ -3151,7 +3409,7 @@ k::rules! {
         status: Running(),
     } => {
         k: [..],
-        valstack: [ValI64(v), ..s],
+        valstack: [ValI64(Chop64(v)), ..s],
         status: Running(),
     };
 
@@ -3264,22 +3522,22 @@ k::rules! {
     // Uninitialized / null funcref in `call_indirect`
     #[k::requires(faddr < 0)]
     check_indirect_null: {
-        k: [CheckIndirectCall(ValCtor::ValFuncRef(faddr), _, _, _), ..],
+        k: [CheckIndirectCall(ValCtor::ValFuncRef(faddr), _, _), ..],
         status: Running(),
     } => {
         k: [Trap("uninitialized element"), ..],
         status: Running(),
     };
 
-    // Valid non-tail `call_indirect` (arity check)
+    // Valid non-tail `call_indirect` (full param & result value-type check)
     #[k::requires(
         faddr >= 0 && !is_tail
         && map::in_keys(faddr, fs) && k::is!(FuncInst, map::get(fs, faddr))
-        && FuncParamCount(map::get(fs, faddr)) == p
-        && FuncResultCount(map::get(fs, faddr)) == r
+        && FuncTypeParams(FuncInstType(map::get(fs, faddr))).eq::<K>(FuncTypeParams(expected_ty))
+        && FuncTypeResults(FuncInstType(map::get(fs, faddr))).eq::<K>(FuncTypeResults(expected_ty))
     )]
     check_indirect_ok: {
-        k: [CheckIndirectCall(ValCtor::ValFuncRef(faddr), p, r, is_tail), ..],
+        k: [CheckIndirectCall(ValCtor::ValFuncRef(faddr), expected_ty, is_tail), ..],
         funcs: fs,
         status: Running(),
     } => {
@@ -3288,35 +3546,30 @@ k::rules! {
         status: Running(),
     };
 
-    // Valid tail `return_call_indirect` (arity check)
+    // Valid tail `return_call_indirect` (full param & result value-type check)
     #[k::requires(
         faddr >= 0 && is_tail
         && map::in_keys(faddr, fs) && k::is!(FuncInst, map::get(fs, faddr))
-        && FuncParamCount(map::get(fs, faddr)) == p
-        && FuncResultCount(map::get(fs, faddr)) == r
+        && FuncTypeParams(FuncInstType(map::get(fs, faddr))).eq::<K>(FuncTypeParams(expected_ty))
+        && FuncTypeResults(FuncInstType(map::get(fs, faddr))).eq::<K>(FuncTypeResults(expected_ty))
     )]
     check_indirect_tail_ok: {
-        k: [CheckIndirectCall(ValCtor::ValFuncRef(faddr), p, r, is_tail), ..],
+        k: [CheckIndirectCall(ValCtor::ValFuncRef(faddr), expected_ty, is_tail), ..],
         valstack: s,
         funcs: fs,
         status: Running(),
     } => {
-        k: [TailCall(faddr, TakeStackVals(p, s, ValListCtor::Nil())), ..],
+        k: [TailCall(faddr, TakeStackVals(FuncTypeParamCount(expected_ty), s, ValListCtor::Nil())), ..],
         valstack: ValStackCtor::Empty(),
         funcs: fs,
         status: Running(),
     };
 
     // Type mismatch in `call_indirect` / `return_call_indirect`
-    #[k::requires(
-        faddr >= 0
-        && !(map::in_keys(faddr, fs) && k::is!(FuncInst, map::get(fs, faddr))
-             && FuncParamCount(map::get(fs, faddr)) == p
-             && FuncResultCount(map::get(fs, faddr)) == r)
-    )]
+    #[k::requires(faddr >= 0)]
     #[k::rule(owise)]
     check_indirect_type_mismatch: {
-        k: [CheckIndirectCall(ValCtor::ValFuncRef(faddr), p, r, _), ..],
+        k: [CheckIndirectCall(ValCtor::ValFuncRef(faddr), _, _), ..],
         funcs: fs,
         status: Running(),
     } => {

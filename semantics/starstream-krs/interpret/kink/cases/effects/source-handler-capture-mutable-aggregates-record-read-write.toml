@@ -1,0 +1,4 @@
+[inputs]
+PGM = { "$data-file" = "../artifacts/source-handler-capture-mutable-aggregates-record-read-write-pgm.json" }
+ENTRY = "record-read-write.star"
+ACTIONS = [{ RunTest = { module = "record-read-write.star", index = 0 } }]

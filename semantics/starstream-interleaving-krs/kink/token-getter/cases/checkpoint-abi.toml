@@ -1,0 +1,6 @@
+[inputs.PGM]
+"$data-file" = "checkpoint-abi.json"
+
+[provenance]
+found_by = "isolated semantic control"
+reason = "Isolate getter abi"

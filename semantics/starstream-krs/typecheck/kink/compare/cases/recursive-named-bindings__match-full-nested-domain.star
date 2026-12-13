@@ -1,0 +1,1 @@
+enum Inner { Value(i64), Skip } enum Outer { Pack(Inner) } fn get(data: Outer) -> i64 { match data { Outer::Pack(Inner::Value(value)) => { value }, Outer::Pack(Inner::Skip) => { 8 } } }

@@ -1,0 +1,1 @@
+script fn identity(script: i64, contract: i64, event: i64, effect: i64, storage: i64, impl: i64) -> i64 { script + contract + event + effect + storage + impl }

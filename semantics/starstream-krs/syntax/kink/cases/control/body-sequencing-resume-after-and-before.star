@@ -1,0 +1,1 @@
+utxo Counter { pub fn advance() { let before = 1; resume; after = before; } }

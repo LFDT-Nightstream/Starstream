@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "declined-handler-continues-from-the-selected-scope-parent-1.program.json" }
+
+[provenance]
+found_by = "native-interleaver-execution-original"
+reason = "starstream-interleaving-spec/lib::interleaver::tests::declined_handler_continues_from_the_selected_scope_parent"

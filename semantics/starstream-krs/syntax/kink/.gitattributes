@@ -1,0 +1,10 @@
+# Preserve intentional CR / CRLF line endings in lexical and comment boundary cases.
+cases/lexing/quoted-line-endings-outside-path-crlf.star -text
+cases/lexing/quoted-line-endings-outside-test-crlf.star -text
+cases/lexing/quoted-line-endings-raw-path-cr.star -text
+cases/lexing/quoted-line-endings-raw-path-crlf.star -text
+cases/lexing/quoted-line-endings-raw-path-selected-crlf.star -text
+cases/lexing/quoted-line-endings-raw-test-cr.star -text
+cases/lexing/quoted-line-endings-raw-test-crlf.star -text
+malformed/imports/module-graph-upstream-wasm-require-hash-preimage-entry-fixture-0.star -text
+malformed/lexing/quoted-line-endings-invalid-path-unclosed-crlf.star -text

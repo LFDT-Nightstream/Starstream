@@ -1,0 +1,1 @@
+{"Modules":{"entries":["integer-min-i64.star"],"modules":[{"Module":{"id":"integer-min-i64.star","imports":{},"program":{"Definitions":{"definitions":[{"Script":{"body":{"Tail":{"value":{"Integer":{"ty":"I64","value":-9223372036854775808}}}},"name":"min","parameters":[],"result":"I64"}}]}}}}]}}

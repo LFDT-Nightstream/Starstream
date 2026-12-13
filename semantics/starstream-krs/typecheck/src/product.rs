@@ -2,17 +2,17 @@
 
 use crate::annotations::{AnnotationResolution, ResolvedAnnotation};
 use crate::names::IdentifierText;
-use crate::plan::{LocalPlace, RequirePublic, ValueScope, ValueScopeFor,
-    Binding, BindingName, BindingPlace, BodyDestination, BoundName, Child, Collect, Lexical,
-    Pending, Place, Plan, PlanBody, PlanCoercibleValue, PlanValue, Scope,
+use crate::plan::{
+    BindingPlace, BodyDestination, BoundName, Child, Collect, Lexical, LocalPlace, Pending, Place,
+    Plan, PlanBody, PlanCoercibleValue, PlanValue, RequirePublic, Scope, ValueScope, ValueScopeFor,
 };
 use crate::types::{Equate, Expected, RefMembers, Solution, TypeRef, TypeRefs};
 use crate::variants::{PlannedVariantBinding, VariantPayloadSteps};
-use k::builtin::{Bool, Int, List, Map, map, set, string};
+use k::builtin::{Bool, Int, List, map, set, string};
 use starstream_syntax::{
-    BindingElements, BindingItems, BindingPattern, Body, BracedBlock, RadixInteger, SourceExpr, SourceIdentifier,
-    TupleBinding, TupleBindingMode, TupleBindingModifier, TupleElements, TupleExpr, TupleItems, TupleModifier,
-    TuplePattern, TuplePatternSyntax, TupleSyntax, UnitExpr,
+    BindingElements, BindingItems, BindingPattern, Body, BracedBlock, RadixInteger, SourceExpr,
+    SourceIdentifier, TupleBinding, TupleBindingMode, TupleBindingModifier, TupleElements,
+    TupleExpr, TupleItems, TupleModifier, TuplePattern, TuplePatternSyntax, TupleSyntax, UnitExpr,
 };
 use starstream_typed_ast::value_type::AggregateType;
 
@@ -125,7 +125,10 @@ pub enum BindingState {
     #[k::syntax("#patternError({reason})")]
     Error { reason: string::String },
     #[k::syntax("#patternErrorAfterChecks({reason}, {steps})")]
-    ErrorAfterChecks { reason: string::String, steps: PatternSteps },
+    ErrorAfterChecks {
+        reason: string::String,
+        steps: PatternSteps,
+    },
     #[k::syntax("#unsupportedBindingPattern")]
     Unsupported(),
 }
@@ -140,24 +143,52 @@ pub enum BindingStep {
         previous: PatternSteps,
     },
     #[k::syntax("#patternLexicalSlot({slot}, {ty}, {previous})")]
-    LexicalSlot { slot: Int, ty: TypeRef, previous: PatternSteps },
+    LexicalSlot {
+        slot: Int,
+        ty: TypeRef,
+        previous: PatternSteps,
+    },
     #[k::syntax("#patternConstraint({subject}, {pattern}, {previous})")]
     Check {
         subject: TypeRef,
         pattern: TypeRef,
         previous: PatternSteps,
     },
+    #[k::syntax("#patternVariantConstraint({subject}, {pattern}, {reason}, {previous})")]
+    CheckVariant {
+        subject: TypeRef,
+        pattern: TypeRef,
+        reason: string::String,
+        previous: PatternSteps,
+    },
     #[k::syntax("#patternBooleanTest({place}, {ty}, {value}, {previous})")]
-    TestBoolean { place: Place, ty: TypeRef, value: Bool, previous: PatternSteps },
+    TestBoolean {
+        place: Place,
+        ty: TypeRef,
+        value: Bool,
+        previous: PatternSteps,
+    },
     #[k::syntax("#patternIntegerTest({place}, {ty}, {literal}, {previous})")]
-    TestInteger { place: Place, ty: TypeRef, literal: Plan, previous: PatternSteps },
+    TestInteger {
+        place: Place,
+        ty: TypeRef,
+        literal: Plan,
+        previous: PatternSteps,
+    },
     #[k::syntax("#patternVariantTest({place}, {ty}, {tag}, {count}, {fields}, {previous})")]
     TestVariant {
-        place: Place, ty: TypeRef, tag: Int, count: Int,
-        fields: List<PlannedVariantBinding>, previous: PatternSteps,
+        place: Place,
+        ty: TypeRef,
+        tag: Int,
+        count: Int,
+        fields: List<PlannedVariantBinding>,
+        previous: PatternSteps,
     },
     #[k::syntax("#patternLiteralConstraint({literal}, {previous})")]
-    CheckLiteral { literal: Plan, previous: PatternSteps },
+    CheckLiteral {
+        literal: Plan,
+        previous: PatternSteps,
+    },
     #[k::syntax("#noBindingSteps")]
     End(),
 }
@@ -179,13 +210,27 @@ pub enum PatternContext {
 #[k::constructors(sort = ProductTests, result = k::KResult, internal)]
 pub enum ProductTest {
     #[k::syntax("#testProductBoolean({place}, {ty}, {value}, {next})")]
-    Boolean { place: Place, ty: TypeRef, value: Bool, next: ProductTests },
+    Boolean {
+        place: Place,
+        ty: TypeRef,
+        value: Bool,
+        next: ProductTests,
+    },
     #[k::syntax("#testProductInteger({place}, {ty}, {literal}, {next})")]
-    Integer { place: Place, ty: TypeRef, literal: Plan, next: ProductTests },
+    Integer {
+        place: Place,
+        ty: TypeRef,
+        literal: Plan,
+        next: ProductTests,
+    },
     #[k::syntax("#testProductVariant({place}, {ty}, {tag}, {count}, {fields}, {next})")]
     Variant {
-        place: Place, ty: TypeRef, tag: Int, count: Int,
-        fields: List<PlannedVariantBinding>, next: ProductTests,
+        place: Place,
+        ty: TypeRef,
+        tag: Int,
+        count: Int,
+        fields: List<PlannedVariantBinding>,
+        next: ProductTests,
     },
     #[k::syntax("#noProductTests")]
     End(),
@@ -195,7 +240,10 @@ pub enum ProductTest {
 pub fn PatternMutable(context: k::Term<ProductPatternContext>) -> k::Term<Bool>;
 
 #[k::function(partial, internal)]
-pub fn ExtractProductTests(steps: k::Term<PatternSteps>, tests: k::Term<ProductTests>) -> k::Term<ProductTests>;
+pub fn ExtractProductTests(
+    steps: k::Term<PatternSteps>,
+    tests: k::Term<ProductTests>,
+) -> k::Term<ProductTests>;
 
 k::equations! {
     for PatternMutable;
@@ -217,6 +265,7 @@ k::equations! {
     skip_binding_copy: (BindingStep::Copy(_, _, _, previous), tests) => ExtractProductTests(previous, tests);
     skip_lexical_field_slot: (BindingStep::LexicalSlot(_, _, previous), tests) => ExtractProductTests(previous, tests);
     skip_shape_check: (BindingStep::Check(_, _, previous), tests) => ExtractProductTests(previous, tests);
+    skip_variant_shape_check: (BindingStep::CheckVariant(_, _, _, previous), tests) => ExtractProductTests(previous, tests);
     skip_literal_check: (BindingStep::CheckLiteral(_, previous), tests) => ExtractProductTests(previous, tests);
     all_product_tests: (BindingStep::End(), tests) => tests;
 }
@@ -247,11 +296,21 @@ pub fn PlanProductBinding(
 
 #[k::function(partial, internal)]
 pub fn PrepareProductBinding(
-    pattern: k::Term<TuplePattern>, ty: k::Term<TypeRef>, context: k::Term<ProductPatternContext>,
-    scope: k::Term<Scope>, slot: k::Term<Int>, id: k::Term<Int>,
+    pattern: k::Term<TuplePattern>,
+    ty: k::Term<TypeRef>,
+    context: k::Term<ProductPatternContext>,
+    scope: k::Term<Scope>,
+    slot: k::Term<Int>,
+    id: k::Term<Int>,
 ) -> k::Term<PatternState> {
-    BindProduct(pattern, ty, BindingPlace::Local(slot), context,
-        BindingState::Ready(scope, BindingStep::End()), id)
+    BindProduct(
+        pattern,
+        ty,
+        BindingPlace::Local(slot),
+        context,
+        BindingState::Ready(scope, BindingStep::End()),
+        id,
+    )
 }
 
 #[k::function(partial, internal)]
@@ -288,7 +347,9 @@ k::equations! {
 }
 
 #[k::function(total, internal)]
-pub fn ModifiedTupleBindingMode(modifier: k::Term<TupleBindingModifier>) -> k::Term<TupleBindingMode>;
+pub fn ModifiedTupleBindingMode(
+    modifier: k::Term<TupleBindingModifier>,
+) -> k::Term<TupleBindingMode>;
 
 k::equations! {
     for ModifiedTupleBindingMode;
@@ -305,9 +366,15 @@ pub fn TupleLetElseContext(mode: k::Term<TupleBindingMode>) -> k::Term<ProductPa
 
 #[k::function(partial, internal)]
 pub fn PlanAnnotatedProductLetElse(
-    mode: k::Term<TupleBindingMode>, pattern: k::Term<starstream_syntax::pattern::DestructuringPattern>,
-    annotation: k::Term<AnnotationResolution>, value: k::Term<SourceExpr>, fallback: k::Term<BracedBlock>,
-    next: k::Term<Body>, destination: k::Term<BodyDestination>, scope: k::Term<Scope>, id: k::Term<Int>,
+    mode: k::Term<TupleBindingMode>,
+    pattern: k::Term<starstream_syntax::pattern::DestructuringPattern>,
+    annotation: k::Term<AnnotationResolution>,
+    value: k::Term<SourceExpr>,
+    fallback: k::Term<BracedBlock>,
+    next: k::Term<Body>,
+    destination: k::Term<BodyDestination>,
+    scope: k::Term<Scope>,
+    id: k::Term<Int>,
 ) -> k::Term<Plan>;
 
 k::equations! {
@@ -318,18 +385,24 @@ k::equations! {
             PlanAnnotatedElseInitializer(pattern, Expected::Fixed(ty), value, ValueScopeFor(visible, destination), Child(id, 1)),
             fallback, next, destination, scope, id);
     invalid_product_else_type: (_, _, ResolvedAnnotation::Rejected(reason), _, _, _, _, _, _) => Pending::Error(reason);
-    unsupported_product_else_type: (_, _, ResolvedAnnotation::Unsupported(), _, _, _, _, _, _) => Pending::Unsupported();
 }
 
 #[k::function(partial)]
 fn PlanAnnotatedElseInitializer(
-    pattern: k::Term<starstream_syntax::pattern::DestructuringPattern>, ty: k::Term<TypeRef>,
-    value: k::Term<SourceExpr>, scope: k::Term<ValueScope>, id: k::Term<Int>,
+    pattern: k::Term<starstream_syntax::pattern::DestructuringPattern>,
+    ty: k::Term<TypeRef>,
+    value: k::Term<SourceExpr>,
+    scope: k::Term<ValueScope>,
+    id: k::Term<Int>,
 ) -> k::Term<Plan>;
 
 #[k::equation]
 fn annotated_tuple_initializer(
-    pattern: TuplePattern, ty: TypeRef, value: SourceExpr, scope: ValueScope, id: Int,
+    pattern: TuplePattern,
+    ty: TypeRef,
+    value: SourceExpr,
+    scope: ValueScope,
+    id: Int,
     k::term![PlanAnnotatedElseInitializer(pattern, ty, value, scope, id)]: k::Term<Plan>,
 ) -> k::Term<Plan> {
     PlanValue(value, ty, scope, id)
@@ -346,7 +419,8 @@ k::equations! {
 pub fn PlanAnnotatedStructuredBinding(
     mode: k::Term<TupleBindingMode>,
     pattern: k::Term<starstream_syntax::pattern::DestructuringPattern>,
-    annotation: k::Term<AnnotationResolution>, written: k::Term<starstream_syntax::TypeAnnotation>,
+    annotation: k::Term<AnnotationResolution>,
+    written: k::Term<starstream_syntax::TypeAnnotation>,
     value: k::Term<SourceExpr>,
     next: k::Term<Body>,
     destination: k::Term<BodyDestination>,
@@ -358,7 +432,7 @@ k::equations! {
     for PlanAnnotatedStructuredBinding;
     annotated_enum_pattern: (mode, pattern, ResolvedAnnotation::DeclaredEnum(reference, _), _, value, next, destination, scope, id) =>
         crate::control::PlanAnnotatedPattern(pattern, reference, TupleBindingContext(mode), value, next, destination, scope, id);
-    annotated_named_record_pattern: (mode, pattern, ResolvedAnnotation::NamedRecord(name, fields), _, value, next, destination, scope, id) =>
+    annotated_named_record_pattern: (mode, pattern, ResolvedAnnotation::NamedRecord(name, fields, _), _, value, next, destination, scope, id) =>
         crate::control::PlanAnnotatedPattern(pattern, Expected::NamedRecord(name, fields),
             TupleBindingContext(mode), value, next, destination, scope, id);
     annotated_pattern: (mode, pattern, ResolvedAnnotation::Known(ty), written, value, next, destination,
@@ -366,7 +440,6 @@ k::equations! {
         crate::control::PlanAnnotatedPattern(pattern, crate::annotations::ScopedKnownTypeReference(written, ty, visible),
             TupleBindingContext(mode), value, next, destination, scope, id);
     invalid_product_type: (_, _, ResolvedAnnotation::Rejected(reason), _, _, _, _, _, _) => Pending::Error(reason);
-    unsupported_product_type: (_, _, ResolvedAnnotation::Unsupported(), _, _, _, _, _, _) => Pending::Unsupported();
 }
 
 k::equations! {
@@ -388,6 +461,8 @@ k::equations! {
         ApplyBindingSteps(previous, Pending::LexicalScope(slot, ty, body));
     validate_binding: (BindingStep::Check(actual, expected, previous), body) =>
         ApplyBindingSteps(previous, Pending::CheckBindingType(actual, expected, body));
+    validate_variant_binding: (BindingStep::CheckVariant(actual, expected, reason, previous), body) =>
+        ApplyBindingSteps(previous, Pending::CheckVariantPatternType(actual, expected, reason, body));
     type_boolean_test: (BindingStep::TestBoolean(_, ty, _, previous), body) =>
         ApplyBindingSteps(previous, Pending::CheckBindingType(ty, Expected::Fixed(starstream_syntax::Type::Bool()), body));
     type_integer_test: (BindingStep::TestInteger(_, _, literal, previous), body) =>
@@ -523,44 +598,105 @@ fn bind_unit_pattern(
 
 #[k::equation]
 fn test_boolean_pattern(
-    value: Bool, place: Place, scope: Scope, previous: PatternSteps, id: Int,
-    k::term![BindChild(value, place, PatternContext::Match(), BindingState::Ready(scope, previous), id)]: k::Term<PatternState>,
+    value: Bool,
+    place: Place,
+    scope: Scope,
+    previous: PatternSteps,
+    id: Int,
+    k::term![BindChild(
+        value,
+        place,
+        PatternContext::Match(),
+        BindingState::Ready(scope, previous),
+        id
+    )]: k::Term<PatternState>,
 ) -> k::Term<PatternState> {
-    BindingState::Ready(scope, BindingStep::TestBoolean(place, Expected::Inferred(id), value, previous))
+    BindingState::Ready(
+        scope,
+        BindingStep::TestBoolean(place, Expected::Inferred(id), value, previous),
+    )
 }
 
 #[k::equation]
 fn test_boolean_let_else_pattern(
-    value: Bool, place: Place, scope: Scope, previous: PatternSteps, id: Int,
-    k::term![BindChild(value, place, PatternContext::LetElse(_, _), BindingState::Ready(scope, previous), id)]: k::Term<PatternState>,
+    value: Bool,
+    place: Place,
+    scope: Scope,
+    previous: PatternSteps,
+    id: Int,
+    k::term![BindChild(
+        value,
+        place,
+        PatternContext::LetElse(_, _),
+        BindingState::Ready(scope, previous),
+        id
+    )]: k::Term<PatternState>,
 ) -> k::Term<PatternState> {
-    BindingState::Ready(scope, BindingStep::TestBoolean(place, Expected::Inferred(id), value, previous))
+    BindingState::Ready(
+        scope,
+        BindingStep::TestBoolean(place, Expected::Inferred(id), value, previous),
+    )
 }
 
 #[k::equation]
-#[k::requires(value >= 0)]
 fn test_integer_let_else_pattern(
-    value: Int, place: Place, scope: Scope, previous: PatternSteps, id: Int,
-    k::term![BindChild(value, place, PatternContext::LetElse(_, _), BindingState::Ready(scope, previous), id)]: k::Term<PatternState>,
+    value: Int,
+    place: Place,
+    scope: Scope,
+    previous: PatternSteps,
+    id: Int,
+    k::term![BindChild(
+        value,
+        place,
+        PatternContext::LetElse(_, _),
+        BindingState::Ready(scope, previous),
+        id
+    )]: k::Term<PatternState>,
 ) -> k::Term<PatternState> {
     let ty = Expected::Inferred(id);
-    BindingState::Ready(scope, BindingStep::TestInteger(place, ty, Pending::Number(value, ty), previous))
+    BindingState::Ready(
+        scope,
+        BindingStep::TestInteger(place, ty, Pending::Number(value, ty), previous),
+    )
 }
 
 #[k::equation]
 fn test_radix_let_else_pattern(
-    value: RadixInteger, place: Place, scope: Scope, previous: PatternSteps, id: Int,
-    k::term![BindChild(value, place, PatternContext::LetElse(_, _), BindingState::Ready(scope, previous), id)]: k::Term<PatternState>,
+    value: RadixInteger,
+    place: Place,
+    scope: Scope,
+    previous: PatternSteps,
+    id: Int,
+    k::term![BindChild(
+        value,
+        place,
+        PatternContext::LetElse(_, _),
+        BindingState::Ready(scope, previous),
+        id
+    )]: k::Term<PatternState>,
 ) -> k::Term<PatternState> {
     let ty = Expected::Inferred(id);
-    BindingState::Ready(scope,
-        BindingStep::TestInteger(place, ty, crate::control::PlanPatternLiteral(value, ty), previous))
+    BindingState::Ready(
+        scope,
+        BindingStep::TestInteger(
+            place,
+            ty,
+            crate::control::PlanPatternLiteral(value, ty),
+            previous,
+        ),
+    )
 }
 
 #[k::equation]
 fn reject_boolean_in_irrefutable_tuple(
     value: Bool,
-    k::term![BindChild(value, _, PatternContext::Let(_, _), BindingState::Ready(_, _), _)]: k::Term<PatternState>,
+    k::term![BindChild(
+        value,
+        _,
+        PatternContext::Let(_, _),
+        BindingState::Ready(_, _),
+        _
+    )]: k::Term<PatternState>,
 ) -> k::Term<PatternState> {
     BindingState::Error("refutable-let-pattern")
 }
@@ -568,7 +704,13 @@ fn reject_boolean_in_irrefutable_tuple(
 #[k::equation]
 fn reject_integer_in_irrefutable_tuple(
     value: Int,
-    k::term![BindChild(value, _, PatternContext::Let(_, _), BindingState::Ready(_, _), _)]: k::Term<PatternState>,
+    k::term![BindChild(
+        value,
+        _,
+        PatternContext::Let(_, _),
+        BindingState::Ready(_, _),
+        _
+    )]: k::Term<PatternState>,
 ) -> k::Term<PatternState> {
     BindingState::Error("refutable-let-pattern")
 }
@@ -576,7 +718,13 @@ fn reject_integer_in_irrefutable_tuple(
 #[k::equation]
 fn reject_radix_integer_in_irrefutable_tuple(
     value: RadixInteger,
-    k::term![BindChild(value, _, PatternContext::Let(_, _), BindingState::Ready(_, _), _)]: k::Term<PatternState>,
+    k::term![BindChild(
+        value,
+        _,
+        PatternContext::Let(_, _),
+        BindingState::Ready(_, _),
+        _
+    )]: k::Term<PatternState>,
 ) -> k::Term<PatternState> {
     BindingState::Error("refutable-let-pattern")
 }

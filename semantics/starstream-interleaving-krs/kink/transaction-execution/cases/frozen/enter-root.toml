@@ -1,0 +1,7 @@
+[inputs]
+PGM = { "$data-file" = "enter-root.step.json" }
+CHECKPOINT = { "$data-file" = "enter-root.checkpoint.json" }
+
+[provenance]
+found_by = "Locked frozen execution checkpoint comparison"
+reason = "Exact projected checkpoint and action for enter-root."

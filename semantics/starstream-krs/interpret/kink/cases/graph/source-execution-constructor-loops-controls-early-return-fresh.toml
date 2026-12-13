@@ -1,0 +1,10 @@
+[inputs]
+ENTRY = "early-return.star"
+PGM = { "$data-file" = "../artifacts/source-execution-constructor-loops-controls-early-return-fresh-p.json" }
+HYDRATED = { "$data-file" = "../artifacts/source-execution-constructor-loops-controls-early-return-fresh-h.json" }
+
+[[inputs.ACTIONS]]
+CallResourceMethod = { handle = 0, arguments = [], target = { Declared = { module = "early-return.star", kind = "Method", name = "Counter::read" } } }
+
+[[inputs.ACTIONS]]
+CallResourceMethod = { handle = 0, arguments = [], target = { Declared = { module = "early-return.star", kind = "Method", name = "Counter::step" } } }

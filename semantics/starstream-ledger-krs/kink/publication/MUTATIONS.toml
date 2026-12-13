@@ -70,3 +70,88 @@ expect = "kill"
 rule = "install-component"
 find = "<blocks> Blocks:List => Blocks:List ListItem(publishComponentAction ( Digest:Bytes )) </blocks>"
 replace = "<blocks> Blocks:List </blocks>"
+
+[[mutation]]
+id = "leave-malformed-publication-result-pending"
+misunderstanding = "A malformed publication input can consume its request and leave the result pending."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "malformed-publication-input"
+find = "<result> _:PublicationResult => # publicationInvalidInput </result>"
+replace = "<result> _:PublicationResult </result>"
+
+[[mutation]]
+id = "leave-publication-result-pending"
+misunderstanding = "An incomplete policy handoff can consume its request and leave the result pending."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "pending-policy-input"
+find = "<result> _:PublicationResult => # publicationInvalidInput </result>"
+replace = "<result> _:PublicationResult </result>"
+
+[[mutation]]
+id = "discard-asynchronous-publication-diagnostic"
+misunderstanding = "An asynchronous method can be classified as a malformed publication request without its policy diagnostic."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "reject-asynchronous"
+find = "# publicationRpcRejected ( # rpcAsynchronous ( Instance:String , Method:String ) )"
+replace = "# publicationInvalidInput"
+
+[[mutation]]
+id = "discard-unsupported-result-publication-diagnostic"
+misunderstanding = "An unsupported result can be classified as a malformed publication request without its policy diagnostic."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "reject-unsupported-result"
+find = "# publicationRpcRejected ( # rpcUnsupportedResult ( Instance:String , Method:String ) )"
+replace = "# publicationInvalidInput"
+
+[[mutation]]
+id = "allow-asynchronous-refusal-on-malformed-input"
+misunderstanding = "An asynchronous method determines the publication refusal even if the digest is malformed."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "reject-asynchronous"
+find = "requires publicationInput ( Digest:Bytes , Requested:Int , Fee:Int )"
+replace = ""
+
+[[mutation.edit]]
+rule = "malformed-publication-input"
+find = "_:Bytes , _:InterfaceResult"
+replace = "_:Bytes , ( ( ( # rpcInterfacePending #Or # rpcInterfaceDerived ( _:List ) ) #Or # rpcUnsupportedParameter ( _:String , _:String , _:String ) ) #Or # rpcUnsupportedResult ( _:String , _:String ) )"
+
+[[mutation]]
+id = "allow-unsupported-parameter-refusal-on-malformed-input"
+misunderstanding = "An unsupported parameter determines the publication refusal even if the nonce is malformed."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "reject-unsupported-parameter"
+find = "requires publicationInput ( Digest:Bytes , Requested:Int , Fee:Int )"
+replace = ""
+
+[[mutation.edit]]
+rule = "malformed-publication-input"
+find = "_:Bytes , _:InterfaceResult"
+replace = "_:Bytes , ( ( ( # rpcInterfacePending #Or # rpcInterfaceDerived ( _:List ) ) #Or # rpcAsynchronous ( _:String , _:String ) ) #Or # rpcUnsupportedResult ( _:String , _:String ) )"
+
+[[mutation]]
+id = "allow-unsupported-result-refusal-on-malformed-input"
+misunderstanding = "An unsupported result determines the publication refusal even if the fee is malformed."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "reject-unsupported-result"
+find = "requires publicationInput ( Digest:Bytes , Requested:Int , Fee:Int )"
+replace = ""
+
+[[mutation.edit]]
+rule = "malformed-publication-input"
+find = "_:Bytes , _:InterfaceResult"
+replace = "_:Bytes , ( ( ( # rpcInterfacePending #Or # rpcInterfaceDerived ( _:List ) ) #Or # rpcAsynchronous ( _:String , _:String ) ) #Or # rpcUnsupportedParameter ( _:String , _:String , _:String ) )"

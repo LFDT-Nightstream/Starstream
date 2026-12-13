@@ -1,0 +1,222 @@
+[[pattern]]
+id = "cycle-installs-component-with-no-rpc-exports"
+programs = ["cases/publish_package_cycle.toml"]
+pattern = '''
+<result> # publicationStored(Digest:Bytes) </result>
+<contracts> Digest |-> # publishedComponent(_:Bytes, .List) </contracts>
+<publisher> Publisher:Bytes </publisher>
+<accounts> Publisher |-> ledgerAccount(2, 1048300) </accounts>
+<blocks> ListItem(fundAccountAction(Publisher, 1, 1048576)) ListItem(publishComponentAction(Digest)) </blocks>
+'''
+
+[[pattern]]
+id = "publishes-ordered-interface-with-its-component"
+programs = ["cases/rpc_get_utxo_wit.toml"]
+pattern = '''
+<result> # publicationStored(Digest:Bytes) </result>
+<contracts> Digest |-> # publishedComponent(_:Bytes,
+  ListItem(# rpcUtxoInterface("counter",
+    ListItem(# rpcFreestanding("get", .List, Result:OptionalType))
+    ListItem(# rpcFreestanding("set", Parameters:List, noRpcValue)))))
+</contracts>
+<publisher> Publisher:Bytes </publisher>
+<accounts> Publisher |-> ledgerAccount(2, 1042584) </accounts>
+<blocks> ListItem(fundAccountAction(Publisher, 1, 1048576)) ListItem(publishComponentAction(Digest)) </blocks>
+'''
+
+[[pattern]]
+id = "unsupported-parameter-stops-before-account-and-block-writes"
+programs = ["cases/publish_unsupported_utxo_method.toml"]
+pattern = '''
+<result> # publicationRpcRejected(# rpcUnsupportedParameter("counter", "link", "other")) </result>
+<contracts> .Map </contracts>
+<publisher> Publisher:Bytes </publisher>
+<accounts> Publisher |-> ledgerAccount(0, 1048576) </accounts>
+<blocks> ListItem(fundAccountAction(Publisher, 1, 1048576)) </blocks>
+'''
+
+[[pattern]]
+id = "fee-refusal-keeps-the-already-advanced-nonce"
+programs = ["cases/fee-after-nonce.toml"]
+pattern = '''
+<result> # publicationInsufficientBalance(276, 1) </result>
+<contracts> .Map </contracts>
+<publisher> Publisher:Bytes </publisher>
+<accounts> Publisher |-> ledgerAccount(2, 1) </accounts>
+<blocks> ListItem(fundAccountAction(Publisher, 1, 1)) </blocks>
+'''
+
+[[pattern]]
+id = "stale-nonce-precedes-insufficient-balance"
+programs = ["cases/nonce-before-fee.toml"]
+pattern = '''
+<result> # publicationNonceTooLow(0, 0) </result>
+<contracts> .Map </contracts>
+<publisher> Publisher:Bytes </publisher>
+<accounts> Publisher |-> ledgerAccount(0, 1) </accounts>
+<blocks> ListItem(fundAccountAction(Publisher, 1, 1)) </blocks>
+'''
+
+[[pattern]]
+id = "stored-digest-precedes-stale-nonce"
+programs = ["cases/duplicate-before-nonce.toml"]
+pattern = '''
+<result> # publicationDuplicate(Digest:Bytes) </result>
+<contracts> Digest |-> # publishedComponent(_:Bytes, .List) </contracts>
+<publisher> Publisher:Bytes </publisher>
+<accounts> Publisher |-> ledgerAccount(2, 1048300) </accounts>
+<blocks> ListItem(fundAccountAction(Publisher, 1, 1048576)) ListItem(publishComponentAction(Digest)) </blocks>
+'''
+
+[[pattern]]
+id = "malformed-input-refuses-without-publication-writes"
+programs = ["cases/short-digest.toml", "cases/negative-nonce.toml", "cases/overflowing-nonce.toml", "cases/negative-fee.toml", "cases/overflowing-fee.toml"]
+pattern = '''
+<k> .K </k>
+<result> # publicationInvalidInput </result>
+<contracts> .Map </contracts>
+<publisher> Publisher:Bytes </publisher>
+<accounts> Publisher |-> ledgerAccount(0, 1048576) </accounts>
+<blocks> ListItem(fundAccountAction(Publisher, 1, 1048576)) </blocks>
+'''
+
+[[pattern]]
+id = "pending-policy-refuses-without-publication-writes"
+programs = ["cases/pending-policy.toml"]
+pattern = '''
+<k> .K </k>
+<result> # publicationInvalidInput </result>
+<contracts> .Map </contracts>
+<publisher> Publisher:Bytes </publisher>
+<accounts> Publisher |-> ledgerAccount(0, 1048576) </accounts>
+<blocks> ListItem(fundAccountAction(Publisher, 1, 1048576)) </blocks>
+'''
+
+[[pattern]]
+id = "async-policy-rejects-before-publication-state-changes"
+programs = ["cases/async-tick.toml"]
+pattern = '''
+<result> # publicationRpcRejected(# rpcAsynchronous("counter", "tick")) </result>
+<contracts> .Map </contracts>
+<publisher> Publisher:Bytes </publisher>
+<accounts> Publisher |-> ledgerAccount(0, 1048576) </accounts>
+<blocks> ListItem(fundAccountAction(Publisher, 1, 1048576)) </blocks>
+'''
+
+[[pattern]]
+id = "result-policy-rejects-before-publication-state-changes"
+programs = ["cases/result.toml"]
+pattern = '''
+<result> # publicationRpcRejected(# rpcUnsupportedResult("counter", "measure")) </result>
+<contracts> .Map </contracts>
+<publisher> Publisher:Bytes </publisher>
+<accounts> Publisher |-> ledgerAccount(0, 1048576) </accounts>
+<blocks> ListItem(fundAccountAction(Publisher, 1, 1048576)) </blocks>
+'''
+
+[[pattern]]
+id = "supported-result-installs-the-ordered-derived-interface"
+programs = ["cases/supported.toml"]
+pattern = '''
+<result> # publicationStored(Digest:Bytes) </result>
+<contracts> Digest |-> # publishedComponent(_:Bytes,
+  ListItem(# rpcUtxoInterface("counter",
+    ListItem(# rpcFreestanding("get", .List, _:OptionalType))
+    ListItem(# rpcFreestanding("measure", _:List, _:OptionalType)))))
+</contracts>
+<publisher> Publisher:Bytes </publisher>
+<accounts> Publisher |-> ledgerAccount(2, 1047567) </accounts>
+<blocks> ListItem(fundAccountAction(Publisher, 1, 1048576)) ListItem(publishComponentAction(Digest)) </blocks>
+'''
+
+[[pattern]]
+id = "pending-with-short-digest-preserves-state"
+programs = ["cases/pending-with-short-digest.toml"]
+pattern = '''
+<k> .K </k>
+<result> # publicationInvalidInput </result>
+<contracts> .Map </contracts>
+<publisher> Publisher:Bytes </publisher>
+<accounts> Publisher |-> ledgerAccount(0, 1048576) </accounts>
+<blocks> ListItem(fundAccountAction(Publisher, 1, 1048576)) </blocks>
+'''
+
+[[pattern]]
+id = "async-with-short-digest-preserves-state"
+programs = ["cases/async-with-short-digest.toml"]
+pattern = '''
+<k> .K </k>
+<result> # publicationInvalidInput </result>
+<contracts> .Map </contracts>
+<publisher> Publisher:Bytes </publisher>
+<accounts> Publisher |-> ledgerAccount(0, 1048576) </accounts>
+<blocks> ListItem(fundAccountAction(Publisher, 1, 1048576)) </blocks>
+'''
+
+[[pattern]]
+id = "parameter-with-negative-nonce-preserves-state"
+programs = ["cases/parameter-with-negative-nonce.toml"]
+pattern = '''
+<k> .K </k>
+<result> # publicationInvalidInput </result>
+<contracts> .Map </contracts>
+<publisher> Publisher:Bytes </publisher>
+<accounts> Publisher |-> ledgerAccount(0, 1048576) </accounts>
+<blocks> ListItem(fundAccountAction(Publisher, 1, 1048576)) </blocks>
+'''
+
+[[pattern]]
+id = "result-with-negative-fee-preserves-state"
+programs = ["cases/result-with-negative-fee.toml"]
+pattern = '''
+<k> .K </k>
+<result> # publicationInvalidInput </result>
+<contracts> .Map </contracts>
+<publisher> Publisher:Bytes </publisher>
+<accounts> Publisher |-> ledgerAccount(0, 1048576) </accounts>
+<blocks> ListItem(fundAccountAction(Publisher, 1, 1048576)) </blocks>
+'''
+
+[[pattern]]
+id = "score-publication-fee-failure-advances-the-account-nonce"
+programs = ["cases/fee-refusal.toml"]
+pattern = '''
+<result> # publicationInsufficientBalance(10021, 9021) </result>
+<contracts> .Map </contracts>
+<publisher> Publisher:Bytes </publisher>
+<accounts> Publisher |-> ledgerAccount(1, 9021) </accounts>
+<blocks> ListItem(fundAccountAction(Publisher, 1, 9021)) </blocks>
+'''
+
+[[pattern]]
+id = "the-exact-score-retry-refuses-the-consumed-account-nonce"
+programs = ["cases/same-nonce-retry.toml"]
+pattern = '''
+<result> # publicationNonceTooLow(1, 1) </result>
+<contracts> .Map </contracts>
+<publisher> Publisher:Bytes </publisher>
+<accounts> Publisher |-> ledgerAccount(1, 9021) </accounts>
+<blocks> ListItem(fundAccountAction(Publisher, 1, 9021)) </blocks>
+'''
+
+[[pattern]]
+id = "the-topped-up-score-account-publishes-at-the-exact-fee"
+programs = ["cases/exact-fee-publish.toml"]
+pattern = '''
+<result> # publicationStored(Digest:Bytes) </result>
+<contracts> Digest |-> # publishedComponent(_:Bytes, ListItem(# rpcUtxoInterface("score-progress", _:List))) </contracts>
+<publisher> Publisher:Bytes </publisher>
+<accounts> Publisher |-> ledgerAccount(2, 0) </accounts>
+<blocks> ListItem(fundAccountAction(Publisher, 1, 9021)) ListItem(fundAccountAction(Publisher, 2, 1000)) ListItem(publishComponentAction(Digest)) </blocks>
+'''
+
+[[pattern]]
+id = "unfunded-score-publication-preserves-account-and-component-absence"
+programs = ["cases/unfunded-score.toml"]
+pattern = '''
+<result> # publicationAccountNotFound(Publisher:Bytes) </result>
+<publisher> Publisher </publisher>
+<accounts> .Map </accounts>
+<contracts> .Map </contracts>
+<blocks> .List </blocks>
+'''

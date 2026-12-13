@@ -1,0 +1,3 @@
+fn check() {
+    raise Missing();
+}

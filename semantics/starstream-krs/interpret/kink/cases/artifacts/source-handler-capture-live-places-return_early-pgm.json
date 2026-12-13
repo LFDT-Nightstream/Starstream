@@ -1,0 +1,302 @@
+{
+  "Modules": {
+    "entries": [
+      "capture-cleanup.star"
+    ],
+    "modules": [
+      {
+        "Module": {
+          "id": "capture-cleanup.star",
+          "imports": {},
+          "program": {
+            "Definitions": {
+              "definitions": [
+                {
+                  "Effect": {
+                    "effect": {
+                      "Abi": {
+                        "abi": "effects",
+                        "declaration": {
+                          "AbiEffect": {
+                            "abi": "Effects",
+                            "module": "capture-cleanup.star",
+                            "name": "A"
+                          }
+                        },
+                        "name": "a"
+                      }
+                    },
+                    "parameters": [],
+                    "result": "Unit"
+                  }
+                },
+                {
+                  "Abi": {
+                    "methods": [],
+                    "name": "Effects"
+                  }
+                },
+                {
+                  "Script": {
+                    "body": {
+                      "Let": {
+                        "mutable": true,
+                        "name": "count",
+                        "next": {
+                          "TryWith": {
+                            "handlers": [
+                              {
+                                "CapturingClause": {
+                                  "body": {
+                                    "AssignCapture": {
+                                      "next": {
+                                        "Tail": {
+                                          "value": "Unit"
+                                        }
+                                      },
+                                      "slot": 0,
+                                      "value": {
+                                        "Binary": {
+                                          "left": {
+                                            "CaptureRead": {
+                                              "slot": 0,
+                                              "ty": "I64"
+                                            }
+                                          },
+                                          "op": "Add",
+                                          "right": {
+                                            "Integer": {
+                                              "ty": "I64",
+                                              "value": 1
+                                            }
+                                          },
+                                          "ty": "I64"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "captures": [
+                                    {
+                                      "LocalPlace": {
+                                        "slot": 0,
+                                        "ty": "I64"
+                                      }
+                                    }
+                                  ],
+                                  "effect": {
+                                    "Abi": {
+                                      "abi": "effects",
+                                      "declaration": {
+                                        "AbiEffect": {
+                                          "abi": "Effects",
+                                          "module": "capture-cleanup.star",
+                                          "name": "A"
+                                        }
+                                      },
+                                      "name": "a"
+                                    }
+                                  },
+                                  "parameters": [],
+                                  "result": "Unit"
+                                }
+                              }
+                            ],
+                            "next": {
+                              "Tail": {
+                                "value": {
+                                  "Integer": {
+                                    "ty": "I64",
+                                    "value": 0
+                                  }
+                                }
+                              }
+                            },
+                            "subject": {
+                              "Discard": {
+                                "next": {
+                                  "Discard": {
+                                    "next": {
+                                      "Return": {
+                                        "value": {
+                                          "Local": {
+                                            "slot": 0,
+                                            "ty": "I64"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "value": {
+                                      "Raise": {
+                                        "arguments": [],
+                                        "effect": {
+                                          "Abi": {
+                                            "abi": "effects",
+                                            "declaration": {
+                                              "AbiEffect": {
+                                                "abi": "Effects",
+                                                "module": "capture-cleanup.star",
+                                                "name": "A"
+                                              }
+                                            },
+                                            "name": "a"
+                                          }
+                                        },
+                                        "result": "Unit"
+                                      }
+                                    }
+                                  }
+                                },
+                                "value": {
+                                  "Raise": {
+                                    "arguments": [],
+                                    "effect": {
+                                      "Abi": {
+                                        "abi": "effects",
+                                        "declaration": {
+                                          "AbiEffect": {
+                                            "abi": "Effects",
+                                            "module": "capture-cleanup.star",
+                                            "name": "A"
+                                          }
+                                        },
+                                        "name": "a"
+                                      }
+                                    },
+                                    "result": "Unit"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "slot": 0,
+                        "ty": "I64",
+                        "value": {
+                          "Integer": {
+                            "ty": "I64",
+                            "value": 0
+                          }
+                        }
+                      }
+                    },
+                    "name": "return_early",
+                    "parameters": [],
+                    "result": "I64"
+                  }
+                },
+                {
+                  "Script": {
+                    "body": {
+                      "Let": {
+                        "mutable": true,
+                        "name": "count",
+                        "next": {
+                          "TryWith": {
+                            "handlers": [
+                              {
+                                "CapturingClause": {
+                                  "body": {
+                                    "AssignCapture": {
+                                      "next": {
+                                        "Discard": {
+                                          "next": {
+                                            "Tail": {
+                                              "value": "Unit"
+                                            }
+                                          },
+                                          "value": "Error"
+                                        }
+                                      },
+                                      "slot": 0,
+                                      "value": {
+                                        "Integer": {
+                                          "ty": "I64",
+                                          "value": 5
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "captures": [
+                                    {
+                                      "LocalPlace": {
+                                        "slot": 0,
+                                        "ty": "I64"
+                                      }
+                                    }
+                                  ],
+                                  "effect": {
+                                    "Abi": {
+                                      "abi": "effects",
+                                      "declaration": {
+                                        "AbiEffect": {
+                                          "abi": "Effects",
+                                          "module": "capture-cleanup.star",
+                                          "name": "A"
+                                        }
+                                      },
+                                      "name": "a"
+                                    }
+                                  },
+                                  "parameters": [],
+                                  "result": "Unit"
+                                }
+                              }
+                            ],
+                            "next": {
+                              "Tail": {
+                                "value": "Unit"
+                              }
+                            },
+                            "subject": {
+                              "Discard": {
+                                "next": {
+                                  "Tail": {
+                                    "value": "Unit"
+                                  }
+                                },
+                                "value": {
+                                  "Raise": {
+                                    "arguments": [],
+                                    "effect": {
+                                      "Abi": {
+                                        "abi": "effects",
+                                        "declaration": {
+                                          "AbiEffect": {
+                                            "abi": "Effects",
+                                            "module": "capture-cleanup.star",
+                                            "name": "A"
+                                          }
+                                        },
+                                        "name": "a"
+                                      }
+                                    },
+                                    "result": "Unit"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "slot": 0,
+                        "ty": "I64",
+                        "value": {
+                          "Integer": {
+                            "ty": "I64",
+                            "value": 0
+                          }
+                        }
+                      }
+                    },
+                    "name": "trap_in_handler",
+                    "parameters": [],
+                    "result": "Unit"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  }
+}

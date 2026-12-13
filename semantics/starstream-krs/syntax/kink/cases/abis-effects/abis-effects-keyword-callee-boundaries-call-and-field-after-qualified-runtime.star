@@ -1,0 +1,1 @@
+fn probe() { runtime Scope::clock(1)(2).value }

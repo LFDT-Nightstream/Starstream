@@ -1,0 +1,13 @@
+[inputs]
+PGM = { "$data-file" = "continuation-after-loaded-inputs.json" }
+
+[expect]
+compare = ["result"]
+halt = "stuck"
+class = "refused"
+
+[expect.cells]
+result = { Rejected = { reason = "statement-output-lineage-mismatch" } }
+
+[provenance]
+found_by = "Set the prior input and declared output ID to the first slot beyond both loaded inputs"

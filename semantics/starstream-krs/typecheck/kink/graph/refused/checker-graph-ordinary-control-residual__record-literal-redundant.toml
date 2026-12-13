@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "checker-graph-ordinary-control-residual__record-literal-redundant.json"
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "rejected"
+reason = "unreachable-pattern"

@@ -1,0 +1,1 @@
+fn f() { let _name = 1; }

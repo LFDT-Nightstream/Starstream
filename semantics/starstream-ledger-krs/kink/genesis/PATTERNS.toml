@@ -12,3 +12,42 @@ pattern = '''
 <staged> .List </staged>
 <result> # genesisImportAbsent(_:Bytes) </result>
 '''
+
+[[pattern]]
+id = "invalid-contract-digest-rejects-genesis"
+programs = ["cases/invalid-digest.toml"]
+pattern = '''
+<staged> .List </staged>
+<result> # genesisRejected("invalid-contract-digest") </result>
+'''
+
+[[pattern]]
+id = "imported-script-without-reply-requests-guest"
+programs = ["cases/request-guest.toml"]
+pattern = '''
+<result> # genesisCallRequested(genesisScript(_:Bytes, "init", ListItem("1")), _:Bytes) </result>
+'''
+
+[[pattern]]
+id = "multi-script-replies-publish-ordered-genesis-outputs"
+programs = ["cases/append-script-outputs.toml"]
+pattern = '''
+<staged> .List </staged>
+<result> # genesisReady("dev", _:Bytes, ListItem(_:OutputSnapshot) ListItem(_:OutputSnapshot)) </result>
+'''
+
+[[pattern]]
+id = "guest-failure-aborts-genesis-with-reason"
+programs = ["cases/guest-failure.toml"]
+pattern = '''
+<staged> .List </staged>
+<result> # genesisRejected("guest-trapped") </result>
+'''
+
+[[pattern]]
+id = "mismatched-reply-rejects-genesis"
+programs = ["cases/mismatched-guest-reply.toml"]
+pattern = '''
+<staged> .List </staged>
+<result> # genesisRejected("genesis-reply-mismatch") </result>
+'''

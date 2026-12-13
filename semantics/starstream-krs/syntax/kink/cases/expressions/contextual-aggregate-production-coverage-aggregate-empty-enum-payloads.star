@@ -1,0 +1,1 @@
+enum Shape { Unit, EmptyTuple(), EmptyRecord {}, }

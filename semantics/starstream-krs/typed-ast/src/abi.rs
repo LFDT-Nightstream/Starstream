@@ -10,5 +10,9 @@ k::sorts! {
 #[k::constructors(sort = TypedAbiMethod, result = k::KResult, internal)]
 pub enum AbiMethod {
     #[k::syntax("#typedAbiMethod({name}, {parameters}, {result})")]
-    Method { name: string::String, parameters: List<TypedParameter>, result: CheckedResult },
+    Method {
+        name: string::String,
+        parameters: List<TypedParameter>,
+        result: CheckedResult,
+    },
 }

@@ -1,0 +1,8 @@
+[provenance]
+found_by = "Archived KINK execution case semantics/starstream-krs/kink/cases/while-scope.star"
+reason = "Compare interpret/kink/fixtures/execution/while-scope.star with the native compiler and Wasmtime"
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/source-execution-while-scope-pgm.json" }
+ACTIONS = [{ CallScript = { name = "example", arguments = [] } }]
+HOST_REPLIES = []

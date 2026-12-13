@@ -1,0 +1,1 @@
+utxo Probe { impl Access { pub fn read() -> i64 { 1 } } }

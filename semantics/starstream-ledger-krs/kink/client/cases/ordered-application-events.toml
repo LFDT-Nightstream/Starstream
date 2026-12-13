@@ -22,5 +22,5 @@ events = [
 required_signers = []
 
 [provenance]
-found_by = "kink/submit/native-admission.rs::ordered_application_events_are_published_atomically"
+found_by = "starstream-ledger admission test::ordered_application_events_are_published_atomically"
 reason = "The guest emits three events in execution order, including a repeated event with the same parameter bytes."

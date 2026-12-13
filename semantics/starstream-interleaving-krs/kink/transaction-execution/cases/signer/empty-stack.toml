@@ -1,0 +1,8 @@
+[inputs]
+PGM = { "$data-file" = "empty-stack.step.json" }
+CHECKPOINT = { "$data-file" = "empty-stack.checkpoint.json" }
+SIGNERS = { "$data-file" = "empty-stack.signers.json" }
+
+[provenance]
+found_by = "Frozen Quint signer assertions"
+reason = "Isolated frozen Quint signer assertion: empty-stack"

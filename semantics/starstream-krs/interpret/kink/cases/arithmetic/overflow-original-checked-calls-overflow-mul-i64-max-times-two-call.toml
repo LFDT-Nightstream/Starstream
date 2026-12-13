@@ -1,0 +1,15 @@
+[provenance]
+found_by = "starstream-to-wasm/tests/overflow.rs::test_overflow_mul_i64_max_times_two"
+reason = "Pinned 87d5d7ad9a1d checked call overflow-mul-test()"
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/overflow-original-checked-calls-overflow-mul-i64-max-times-two-c.json" }
+ENTRY = "overflow-mul-i64-max-times-two.star"
+CHECK_OVERFLOWS = true
+ACTIONS = [{ CallExport = { name = "overflow_mul_test", arguments = [] } }]
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome", "guest_outcome"]
+cells = { outcome = "trap", guest_outcome = { Trapped = { kind = "integer-trap" } } }

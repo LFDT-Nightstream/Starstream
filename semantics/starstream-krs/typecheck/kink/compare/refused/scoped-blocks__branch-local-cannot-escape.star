@@ -1,0 +1,1 @@
+fn example(flag: bool) -> i64 { let value = if (flag) { let hidden: i64 = 1; hidden } else { 0 }; hidden }

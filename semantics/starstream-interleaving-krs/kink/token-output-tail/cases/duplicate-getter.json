@@ -1,0 +1,29 @@
+{
+  "Scan": {
+    "process": 3,
+    "remaining": [
+      {
+        "GetTokenStorage": {
+          "interface": 0,
+          "storage": [
+            1,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      {
+        "GetTokenStorage": {
+          "interface": 0,
+          "storage": [
+            1,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    ]
+  }
+}

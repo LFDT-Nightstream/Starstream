@@ -1,0 +1,9 @@
+[inputs]
+ENTRY = "host-members.star"
+PGM = { "$data-file" = "../artifacts/members-constructor-trap-pgm.json" }
+
+[[inputs.ACTIONS]]
+ConstructResource = { arguments = [false], target = { Declared = { module = "host-members.star", kind = "Constructor", name = "Meter::new" } } }
+
+[[inputs.ACTIONS]]
+CallResourceMethod = { handle = 0, arguments = [], target = { Declared = { module = "host-members.star", kind = "Method", name = "Meter::read" } } }

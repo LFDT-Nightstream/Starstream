@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "checker-graph-source-imports__enum-duplicate-type-and-value.json"
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "rejected"
+reason = "type-already-defined"

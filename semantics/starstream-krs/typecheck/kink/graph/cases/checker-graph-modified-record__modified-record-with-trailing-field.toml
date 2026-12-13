@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "checker-graph-modified-record__modified-record-with-trailing-field.json"
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "completed"
+reason = ""

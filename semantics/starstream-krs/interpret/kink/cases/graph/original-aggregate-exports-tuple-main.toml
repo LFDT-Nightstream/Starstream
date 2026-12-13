@@ -1,0 +1,8 @@
+[provenance]
+found_by = "starstream-to-wasm/tests/inputs/tuple.star"
+reason = "Replay the exact original coordination export with no arguments"
+
+[inputs]
+ENTRY = "tuple.star"
+PGM = { "$data-file" = "../artifacts/original-aggregate-exports-tuple-main-pgm.json" }
+ACTIONS = [{ CallExport = { name = "run_tuples", arguments = [] } }]

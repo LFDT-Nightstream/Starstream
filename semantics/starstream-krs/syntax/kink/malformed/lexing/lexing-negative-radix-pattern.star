@@ -1,0 +1,1 @@
+script fn patterns(value: i64) { match value { -0x2 => {}, } }

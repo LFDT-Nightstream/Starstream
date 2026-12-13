@@ -1,0 +1,346 @@
+[[mutation]]
+id = "omit-abi-preload"
+misunderstanding = "Publishing the input method list is sufficient; no preload event needs to precede entry."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "emit-preload"
+find = "Merged:List ListItem(# schedulerPreloadMethod ( Method:List ))"
+replace = "Merged:List"
+
+[[mutation]]
+id = "bind-loaded-handle-to-input-process"
+misunderstanding = "The loaded handle belongs to the UTXO process that supplied the input setter."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "load-input-utxo"
+find = "# schedulerBindInputHandle ( 0 , Handle:Int , Process:Int ,"
+replace = "# schedulerBindInputHandle ( Process:Int , Handle:Int , Process:Int ,"
+
+[[mutation]]
+id = "missing-storage-load-reports-missing-entry"
+misunderstanding = "An invalid loaded UTXO setter is classified as an invalid root entry."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "invalid-input-load"
+find = "# schedulerMissingStorageLoad ( Process:Int )"
+replace = "# schedulerMissingEntry"
+
+[[mutation]]
+id = "lose-constructor-local-offset"
+misunderstanding = "A missing constructor always occurred at the caller's initial local offset."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "no-constructor-trace"
+find = "# schedulerMissingConstructorTrace ( Current:Int , Index:Int )"
+replace = "# schedulerMissingConstructorTrace ( Current:Int , 0 )"
+
+[[mutation]]
+id = "ignore-duplicate-upcast-binding"
+misunderstanding = "An upcast can resume without registering its alias or checking for an existing alias handle."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "upcast-target"
+find = "# schedulerBindResource ( Current:Int , Handle:Int , Target:Int , # schedulerRead )"
+replace = "# schedulerRead"
+
+[[mutation]]
+id = "skip-clearing-methods-on-yield"
+misunderstanding = "Yield leaves the previous ABI methods registered on the same process."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "reset-registrations-on-yield"
+find = "Registrations:Map [ Current:Int <- undef ]"
+replace = "Registrations:Map"
+
+[[mutation]]
+id = "reverse-new-method-registration-order"
+misunderstanding = "A method registration is pushed to the front of the ABI list."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "register-method"
+find = "{Registrations:Map [ Current:Int ] orDefault .List}:>List ListItem(Method:List)"
+replace = "ListItem(Method:List) {Registrations:Map [ Current:Int ] orDefault .List}:>List"
+
+[[mutation]]
+id = "omit-consumed-slot-marker"
+misunderstanding = "Consumed UTXO slots can be omitted entirely from the published trace."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "skip-consumed-utxo"
+find = "Merged:List ListItem(# schedulerSkipConsumed)"
+replace = "Merged:List"
+
+[[mutation]]
+id = "compact-published-utxo-indices"
+misunderstanding = "A surviving UTXO is numbered by the count of preceding surviving UTXOs."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "store-output-utxo"
+find = "# schedulerStatementOutput ( Slot:Int , Storage:List ,"
+replace = "# schedulerStatementOutput ( size(Outputs:List) , Storage:List ,"
+
+[[mutation]]
+id = "drop-registered-method-from-finalization"
+misunderstanding = "The output statement carries the ABI, so finalization does not need an ABI read event."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "emit-abi-read"
+find = "Merged:List ListItem(# schedulerReadAbi ( Method:List ))"
+replace = "Merged:List"
+
+[[mutation]]
+id = "return-token-getter-before-loaded-owner-validation"
+misunderstanding = "A loaded token reports missing storage before determining whether its declared owner is a loaded UTXO."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "invalid-token-owner"
+find = "# schedulerTokenInput ( _:Int , _:Int , Owner:Int , _:Int )"
+replace = "# schedulerTokenInput ( _:Int , Process:Int , Owner:Int , _:Int )"
+
+[[mutation.edit]]
+rule = "invalid-token-owner"
+find = "# schedulerRejected ( # schedulerInputTokenOwners )"
+replace = "# schedulerRejected ( # schedulerMissingStorageRead ( Process:Int , 0 ) )"
+
+[[mutation]]
+id = "treat-bound-token-as-unbound-method-handle"
+misunderstanding = "Using a bound token as a UTXO method receiver has the same failure as an unbound local handle."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "method-requires-utxo"
+find = "# schedulerTokenMethodTarget ( Current:Int , Resource:Int )"
+replace = "# schedulerUnknownResource ( Current:Int , Resource:Int )"
+
+[[mutation]]
+id = "record-token-owner-process-instead-of-utxo-slot"
+misunderstanding = "The token's output owner is the process index of the destination UTXO."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "attach-destination"
+find = "Destinations:Map [ Token:Int <- Slot:Int ]"
+replace = "Destinations:Map [ Token:Int <- Destination:Int ]"
+
+[[mutation]]
+id = "default-unattached-token-to-first-utxo"
+misunderstanding = "A minted token without an attachment falls back to UTXO slot zero."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "read-token-tail"
+find = "orDefault InitialOwner:Int"
+replace = "orDefault 0"
+
+[[mutation]]
+id = "normalize-bad-token-tail-to-one-event"
+misunderstanding = "Every malformed token getter tail is reported as one remaining event."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "missing-token-storage-read"
+find = "# schedulerMissingStorageRead ( Process:Int , size(Remaining:List) )"
+replace = "# schedulerMissingStorageRead ( Process:Int , 1 )"
+
+[[mutation]]
+id = "append-signers-without-set-order-or-deduplication"
+misunderstanding = "The signed statement repeats signer assertions in execution order."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "local-signer"
+find = "insertSigner ( Key:Int , Signers:List )"
+replace = "Signers:List ListItem(Key:Int)"
+
+# Coordinator and effect mutations from the original scheduler campaign.
+[[mutation]]
+id = "treat-missing-callee-as-exhausted"
+misunderstanding = "A call without an assigned process has the same failure as reading past the end of an existing process."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "missing-callee"
+find = "# schedulerMissingCoordinatorTrace ( Current:Int , Index:Int )"
+replace = "# schedulerUnexpectedEndOfTrace ( Current:Int )"
+
+[[mutation]]
+id = "exhaustion-restarts-entry-validation"
+misunderstanding = "Reading past a local cursor is treated as a failure to begin the transaction."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--coordinator_scheduler--past_cursor"
+find = "# schedulerLocalEnd"
+replace = "# schedulerInvalidEntry"
+
+[[mutation]]
+id = "skip-root-tail-check"
+misunderstanding = "Only called coordinators need their local histories fully consumed."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "check-input-count"
+find = "# schedulerCheckTails ( 0 , ExecutionSize:Int )"
+replace = "# schedulerCheckTails ( 1 , ExecutionSize:Int )"
+
+[[mutation]]
+id = "ignore-unassigned-process"
+misunderstanding = "The trailing trace inventory may be left unused."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "unassigned-process"
+find = "# schedulerUnassignedProcessTrace ( NextProcess:Int )"
+replace = "# schedulerUnconsumedSteps ( NextProcess:Int , 0 , 0 )"
+
+[[mutation]]
+id = "omit-coordinator-finalizers"
+misunderstanding = "Once all process tails were checked, the merged transaction only needs its final finish event."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "finalize-coordinator"
+find = "Merged:List ListItem(# schedulerFinalizeCoordinator)"
+replace = "Merged:List"
+
+[[mutation]]
+id = "omit-scope-skip"
+misunderstanding = "A scope that declines an effect lookup silently exits the search."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "skip-scope"
+find = "Merged:List ListItem(# schedulerSkipEffectHandler)"
+replace = "Merged:List"
+
+[[mutation]]
+id = "keep-consuming-the-raiser-when-handler-is-selected"
+misunderstanding = "Selecting an effect handler changes the effect scope and preserves the current source process."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "select-handler"
+find = "_:Int => Owner:Int"
+replace = "Current:Int => Current:Int"
+
+[[mutation]]
+id = "keep-consuming-the-handler-after-acceptance"
+misunderstanding = "The accepting handler's process continues to supply events until another explicit call."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "accept-handler"
+find = "_:Int => Raiser:Int"
+replace = "Current:Int => Current:Int"
+
+[[mutation]]
+id = "resume-at-handler-owner"
+misunderstanding = "A pending effect can resume from any source process."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "resume-raiser"
+find = "Current:Int ==Int Raiser:Int"
+replace = "true"
+
+[[mutation]]
+id = "return-without-restoring-source-process"
+misunderstanding = "Popping a caller frame preserves the callee's source cursor."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "return-to-caller"
+find = "_:Int => Caller:Int"
+replace = "Current:Int => Current:Int"
+
+# Execution-only and transaction entry boundaries from the newly registered native selectors.
+[[mutation]]
+id = "run-resource-output-finalization-in-execution-mode"
+misunderstanding = "Execution-only dispatch follows the transaction finalization path after the last local return."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "execution-load"
+find = "<executionOnly> _:Bool => true </executionOnly>"
+replace = "<executionOnly> _:Bool => false </executionOnly>"
+
+[[mutation]]
+id = "append-transaction-finish-to-execution-result"
+misunderstanding = "Even execution-only histories end with FinishTransaction."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "execution-complete"
+find = "# schedulerExecutionAccepted ( Merged:List )"
+replace = "# schedulerExecutionAccepted ( Merged:List ListItem(# schedulerFinishTransaction) )"
+
+[[mutation]]
+id = "omit-synthesized-entry-call"
+misunderstanding = "The first local EnterCall can stand in for the scheduler's BeginExecution event."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "entry-lanes-done"
+find = "Merged:List ListItem(# schedulerBeginExecution ( Ids:List , Method:List , Arguments:List ))"
+replace = "Merged:List"
+
+[[mutation]]
+id = "ignore-pending-constructor-before-allocation"
+misunderstanding = "Starting another constructor can immediately try to allocate a process, even while a previous allocation awaits its receipt."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--coordinator_scheduler--constructor_already_pending"
+find = "gateConstructor ( _:Bool , _:Int , # schedulerCaller ( Target:Int , _:CoordinatorCallers ) , # schedulerNoPendingEffect ) => # schedulerPendingConstructor ( Target:Int )"
+replace = "gateConstructor ( Mint:Bool , Index:Int , # schedulerCaller ( Target:Int , _:CoordinatorCallers ) , # schedulerNoPendingEffect ) => # schedulerAllocate ( Mint:Bool , Index:Int )"
+
+[[mutation]]
+id = "invent-pending-root-allocation-for-unmatched-receipt"
+misunderstanding = "Receiving a handle with no pending allocation can treat the root as the default allocated process."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "read-pending-constructor"
+find = "orDefault # schedulerNoCaller"
+replace = "orDefault # schedulerCaller ( 0 , # schedulerNoCaller )"
+
+[[mutation]]
+id = "accept-variable-lane-count"
+misunderstanding = "The kind bits alone determine how many handles to consume."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--coordinator_scheduler--wire_arguments"
+find = "(size(Handles:List) ==Int 4)"
+replace = "true"
+
+[[mutation]]
+id = "ignore-high-resource-kinds"
+misunderstanding = "High bits can be discarded after processing four lanes."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--coordinator_scheduler--wire_arguments"
+find = "(Kinds:Int <=Int 255)"
+replace = "true"
+
+[[mutation]]
+id = "allow-unbounded-resource-handle"
+misunderstanding = "An unused handle may exceed the wire width."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--coordinator_scheduler--handles_next"
+find = "(Handle:Int <=Int 4294967295)"
+replace = "true"

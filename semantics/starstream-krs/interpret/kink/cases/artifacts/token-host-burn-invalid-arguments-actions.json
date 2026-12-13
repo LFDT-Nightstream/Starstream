@@ -1,0 +1,1 @@
+[{"BurnToken":{"id":12,"target":{"Declared":{"kind":"TokenBurn","module":"token_mint_burn.star","name":"MyToken::my_burn"}},"arguments":[1]}}]

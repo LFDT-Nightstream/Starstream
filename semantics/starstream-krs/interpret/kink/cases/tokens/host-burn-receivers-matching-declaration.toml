@@ -1,0 +1,7 @@
+[inputs]
+ENTRY = "token-burn-receivers.star"
+PGM = { "$data-file" = "../artifacts/host-burn-receivers-imported-token-pgm.json" }
+TOKEN_INPUTS = { "$data-file" = "../artifacts/host-burn-receivers-matching-declaration-token_inputs.json" }
+
+[[inputs.ACTIONS]]
+BurnToken = { id = 12, target = { Declared = { module = "token-burn-receivers.star", kind = "TokenBurn", name = "Payment::close" } }, arguments = [] }

@@ -1,0 +1,6 @@
+[inputs]
+ENTRY = ""
+PGM = { Definitions = { definitions = [{ Script = { name = "run", parameters = [], result = "I64", body = { Tail = { value = { Call = { callee = { Method = { declaration = { Declared = { module = "", kind = "Method", name = "Ghost::ping" } } } }, arguments = [], result = "I64", origin = "Unlocated" } } } } } }] } }
+
+[[inputs.ACTIONS]]
+CallExport = { name = "run", arguments = [] }

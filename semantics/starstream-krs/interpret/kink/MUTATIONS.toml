@@ -1,0 +1,1456 @@
+# Canonical merged authored mutations for starstream-interpret:run.
+
+[[mutation]]
+id = "accept-first-abi-implementation"
+misunderstanding = "The first implementation of a same-named ABI can supply methods for the selected ABI from another module."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--lower_utxo--exact_implemented_abi"
+find = "Abi:DeclarationId ==K Selected:DeclarationId"
+replace = "true"
+
+[[mutation]]
+id = "omit-invalid-record-field-trap"
+misunderstanding = "An invalid record-field projection can stop without an explicit trap."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "invalid-record-read"
+delete = true
+
+[[mutation]]
+id = "omit-unmatched-variant-trap"
+misunderstanding = "A match with no usable arm can stop without an explicit trap."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "no-variant-arm"
+delete = true
+
+[[mutation]]
+id = "erase-enum-result-shape"
+misunderstanding = "A function returning a tagged value can use the unit result type in the guest outcome."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--lower--enum_result"
+find = "# enumShape ( Representation:EnumRepresentation , Variants:List )"
+replace = "unitType"
+
+[[mutation]]
+id = "erase-nonzero-variant-index"
+misunderstanding = "The payload alone identifies a returned enum case."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "construct-variant"
+find = "variantValue ( Index:Int , Fields:List )"
+replace = "variantValue ( 0 , Fields:List )"
+
+[[mutation]]
+id = "omit-effect-argument-mismatch-trap"
+misunderstanding = "A selected handler can stop without an explicit trap when its arguments disagree with the effect request."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "invalid-effect-arguments"
+delete = true
+
+[[mutation]]
+id = "omit-effect-result-mismatch-trap"
+misunderstanding = "A handler result whose type disagrees with the suspended raiser can stop without an explicit trap."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "invalid-effect-result"
+delete = true
+
+[[mutation]]
+id = "effect-search-stops-after-first-scope"
+misunderstanding = "Only the innermost scope can provide an effect handler."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "keep-searching"
+find = "# searchEffect ( Call:EffectCall , Parents:List )"
+replace = "# searchEffect ( Call:EffectCall , .List )"
+
+[[mutation]]
+id = "effect-result-replaced-by-unit"
+misunderstanding = "A resuming handler always delivers unit to the raiser."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "resume-effect-raiser"
+find = "# evaluate ( Raiser:Receiver , # value ( Value:RuntimeValue )"
+replace = "# evaluate ( Raiser:Receiver , # value ( unitValue )"
+
+[[mutation]]
+id = "effect-scope-remains-after-normal-exit"
+misunderstanding = "A completed try body keeps its handler scope visible to following code."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "finish-try-subject"
+find = "Parents:List => Parents:List </effectScopes>"
+replace = "Parents:List </effectScopes>"
+
+[[mutation]]
+id = "unhandled-effect-uses-generic-trap"
+misunderstanding = "The runtime reports a generic trap when no handler matches an effect."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "effect-is-unhandled"
+find = "\"unhandled-effect\""
+replace = "\"trap\""
+
+[[mutation]]
+id = "accept-trailing-tuple-members"
+misunderstanding = "Tuple validation needs to check only the declared prefix."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--value--all_tuple_members"
+find = "=> Index:Int ==Int size(Values:List)"
+replace = "=> true"
+
+[[mutation]]
+id = "accept-nonempty-unit-variant-payload"
+misunderstanding = "A variant with a unit payload can ignore supplied fields."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--value--unit_payload"
+find = "=> size(Values:List) ==Int 0"
+replace = "=> true"
+
+[[mutation]]
+id = "omit-recursive-tuple-member-initialization"
+misunderstanding = "Zero storage for a tuple can omit the values of its members."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--value--zero_tuple_member"
+find = "=> ListItem(zeroValue ( Ty:ValueType )) zeroTupleMembers ( Rest:ValueTypes )"
+replace = "=> .List"
+
+[[mutation]]
+id = "ambiguous-entry-reports-unknown"
+misunderstanding = "Multiple runnable entries are equivalent to an unknown entry."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--prepare--multiple_entries"
+find = "\"ambiguous-module-entry\""
+replace = "\"unknown-module-entry\""
+
+[[mutation]]
+id = "unknown-entry-reports-ambiguity"
+misunderstanding = "A name outside the exported entries is an ambiguous default."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--prepare--entry_not_exported"
+find = "\"unknown-module-entry\""
+replace = "\"ambiguous-module-entry\""
+
+[[mutation]]
+id = "missing-entry-reports-ambiguity"
+misunderstanding = "An empty entry set and multiple entries produce the same refusal."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--prepare--no_entry"
+find = "\"missing-module-entry\""
+replace = "\"ambiguous-module-entry\""
+
+[[mutation]]
+id = "named-standalone-reports-unknown"
+misunderstanding = "Naming an entry on a standalone program looks up an export."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--prepare--named_entry_needs_graph"
+find = "\"entry-requires-module-graph\""
+replace = "\"unknown-module-entry\""
+
+[[mutation]]
+id = "omit-missing-export-refusal"
+misunderstanding = "An absent export requires no explicit refusal."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "refuse-missing-export"
+delete = true
+
+[[mutation]]
+id = "omit-missing-test-refusal"
+misunderstanding = "An absent embedded test requires no explicit refusal."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "refuse-missing-test"
+delete = true
+
+[[mutation]]
+id = "omit-invalid-export-argument-refusal"
+misunderstanding = "Bad export arguments require no explicit refusal."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "refuse-invalid-invocation"
+delete = true
+
+[[mutation]]
+id = "skip-a-duplicate-coordinator"
+misunderstanding = "The linker can skip a duplicate coordinator and proceed with the first export."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--lower_graph--duplicate_export"
+find = "# readyGuest ( # linkedImage ( _:Map , _:Map , functions ( Scripts:Entrypoints , _:Entrypoints , _:Program ) ) , _:Set ) , _:String , entry ( Name:String , _:Code , _:Entrypoints ) ) => # refusedGuest ( \"duplicate-script-export\" )"
+replace = "# readyGuest ( # linkedImage ( Decls:Map , Exports:Map , functions ( Scripts:Entrypoints , Helpers:Entrypoints , Resources:Program ) ) , Owned:Set ) , Module:String , entry ( Name:String , _:Code , Rest:Entrypoints ) ) => addGraphScripts ( # readyGuest ( # linkedImage ( Decls:Map , Exports:Map , functions ( Scripts:Entrypoints , Helpers:Entrypoints , Resources:Program ) ) , Owned:Set ) , Module:String , Rest:Entrypoints )"
+
+[[mutation]]
+id = "rewrite-every-link-error-as-a-missing-module"
+misunderstanding = "Graph traversal can erase the original linker refusal and report a missing module."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--lower_graph--link_error"
+find = "=> # refusedGuest ( Reason:String )"
+replace = "=> # refusedGuest ( \"missing-module-entry\" )"
+
+[[mutation]]
+id = "classify-an-absent-declared-module-as-an-unknown-selector"
+misunderstanding = "A root listed by the graph but lacking a module body is equivalent to an unlisted entry selector."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--lower_graph--missing_entry"
+find = "\"missing-module-entry\""
+replace = "\"unknown-module-entry\""
+
+[[mutation]]
+id = "accept-a-named-variant-with-the-wrong-field-count"
+misunderstanding = "A named payload can ignore extra fields or fill in missing fields."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--value--wrong_named_arity"
+find = "=> false"
+replace = "=> true"
+
+[[mutation]]
+id = "refuse-a-well-formed-named-variant"
+misunderstanding = "The host boundary accepts positional and unit case values but always rejects named fields."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--value--named_payload"
+find = "=> recordMatchesType ( Fields:List , Values:List , 0 )"
+replace = "=> false"
+
+[[mutation]]
+id = "nested-tag-match-refuses-its-payload"
+misunderstanding = "Matching the inner tag still leaves the outer row unselected."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--runtime--variant--nested_tag_matches"
+find = "=> bindVariantFields ( Bindings:List , Fields:List , Candidate:VariantBindingMatch )"
+replace = "=> # variantBindingsMiss"
+
+[[mutation]]
+id = "compiled-variant-arms-reverse-source-order"
+misunderstanding = "The order of variant arms does not matter when the outer tag is known."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--lower--next_arm"
+find = "=> ListItem(# variantBranch ( Index:Int , Bindings:List , lowerAt ( Body:TypedBody , Result:ValueType , Exit:BlockExit , loweringChild ( Site:Int , 1 ) , Context:LowerContext ) )) lowerVariantArms ( Rest:List , Result:ValueType , Exit:BlockExit , loweringChild ( Site:Int , 2 ) , afterBody ( Context:LowerContext , Body:TypedBody ) )"
+replace = "=> lowerVariantArms ( Rest:List , Result:ValueType , Exit:BlockExit , loweringChild ( Site:Int , 2 ) , afterBody ( Context:LowerContext , Body:TypedBody ) ) ListItem(# variantBranch ( Index:Int , Bindings:List , lowerAt ( Body:TypedBody , Result:ValueType , Exit:BlockExit , loweringChild ( Site:Int , 1 ) , Context:LowerContext ) ))"
+
+[[mutation]]
+id = "default-arm-does-not-reserve-source-yield-point"
+misunderstanding = "The compiler can omit yields inside a default variant arm when assigning later source points."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--lower--current_default"
+find = "bodyYields ( Body:TypedBody ) +Int armYields ( Rest:List )"
+replace = "armYields ( Rest:List )"
+
+[[mutation]]
+id = "accept-any-live-token-for-a-nominal-formal"
+misunderstanding = "A nominal host token argument requires only a live token handle."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--runtime--invocation--concrete_token"
+find = "knownDeclaredToken ( Tokens:Map , Id:Int , Declaration:DeclarationId )"
+replace = "knownLiveToken ( Tokens:Map , Id:Int )"
+
+[[mutation]]
+id = "use-the-expected-utxo-declaration-when-checking-the-supplied-handle"
+misunderstanding = "The expected declaration can replace the supplied UTXO handle's declaration when validating the argument."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--runtime--invocation--linked_resource"
+find = "(Expected:DeclarationId ==K Declared:DeclarationId) andBool knownLiveResource ( Instances:Map , Id:Int , Declared:DeclarationId )"
+replace = "knownLiveResource ( Instances:Map , Id:Int , Expected:DeclarationId )"
+
+[[mutation]]
+id = "accept-a-value-with-the-wrong-argument-shape"
+misunderstanding = "An argument whose runtime constructor does not match the parameter can pass the invocation check."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--runtime--invocation--mismatched_argument"
+find = "=> false"
+replace = "=> true"
+
+[[mutation]]
+id = "accept-the-wrong-scalar-type"
+misunderstanding = "Primitive parameters can accept every runtime value."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--runtime--invocation--scalar"
+find = "valueMatchesType ( Ty:PrimitiveType , Argument:RuntimeValue )"
+replace = "true"
+
+[[mutation]]
+id = "allow-non-live-counter-at-export-entry"
+misunderstanding = "A present resource handle can be passed to a checked export after the resource retires."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--runtime--utxo--no_live_resource"
+find = "=> false"
+replace = "=> true"
+
+[[mutation]]
+id = "reject-the-unit-value-for-a-unit-formal"
+misunderstanding = "An explicit unit value cannot satisfy the formal in the typed guest protocol."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--value--matching_unit"
+find = "=> true"
+replace = "=> false"
+
+[[mutation]]
+id = "missing-helper-confused-with-missing-export"
+misunderstanding = "An unlinked helper is reported as a missing public export."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "missing-local-helper"
+find = "\"unlinked-helper\""
+replace = "\"unknown-export\""
+
+[[mutation]]
+id = "missing-coordinator-confused-with-local-helper"
+misunderstanding = "An unlinked coordinator is reported as an ordinary local helper."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "missing-imported-coordinator"
+find = "\"unlinked-coordinator\""
+replace = "\"unlinked-helper\""
+
+[[mutation]]
+id = "constructor-trap-keeps-host-frame"
+misunderstanding = "A trapping direct constructor can leave its host completion frame on the stack."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "discard-trapping-construction"
+delete = true
+
+[[mutation]]
+id = "method-trap-keeps-host-frame"
+misunderstanding = "A trapping direct method can leave its host completion frame on the stack."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "discard-trapping-method"
+delete = true
+
+[[mutation]]
+id = "missing-constructor-has-no-refusal"
+misunderstanding = "A request for a missing constructor needs no explicit refusal."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "unknown-host-constructor"
+delete = true
+
+[[mutation]]
+id = "missing-method-has-no-refusal"
+misunderstanding = "A request for a missing method needs no explicit refusal."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "unknown-host-method"
+delete = true
+
+[[mutation]]
+id = "invalid-constructor-argument-has-no-refusal"
+misunderstanding = "A constructor invocation with invalid arguments needs no explicit refusal."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "invalid-host-constructor"
+delete = true
+
+[[mutation]]
+id = "invalid-method-invocation-has-no-refusal"
+misunderstanding = "A method invocation with an invalid receiver or arguments needs no explicit refusal."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "invalid-host-method"
+delete = true
+
+[[mutation]]
+id = "move-the-allocation-cursor-back-on-a-lower-handle"
+misunderstanding = "Restoring a lower handle may set the allocation cursor to that handle plus one."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--runtime--snapshot--next_identity_1"
+find = "=> Current:Int"
+replace = "=> Loaded:Int +Int 1"
+
+[[mutation]]
+id = "drop-invalid-snapshot-handle-refusal"
+misunderstanding = "A hydration request can omit the refusal for an occupied or negative handle."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "refuse-duplicate-snapshot-handle"
+delete = true
+
+[[mutation]]
+id = "drop-snapshot-validation-refusal"
+misunderstanding = "An invalid hydration request can halt without reporting its validation error."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "refuse-hydration"
+delete = true
+
+[[mutation]]
+id = "accept-missing-storage-field"
+misunderstanding = "A field absent from the snapshot passes storage validation."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--runtime--snapshot--missing_field"
+find = "=> false"
+replace = "=> true"
+
+[[mutation]]
+id = "report-unknown-point-as-invalid-storage"
+misunderstanding = "An absent constructor suspension point is classified as malformed storage."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--runtime--snapshot--missing_yield"
+find = "\"unknown-suspension-point\""
+replace = "\"invalid-resource-storage\""
+
+[[mutation]]
+id = "report-unknown-resource-as-unknown-point"
+misunderstanding = "A missing linked resource is classified as a missing constructor suspension point."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--runtime--snapshot--unknown_resource"
+find = "\"unknown-resource-export\""
+replace = "\"unknown-suspension-point\""
+
+[[mutation]]
+id = "default-arm-cannot-contain-the-restored-point"
+misunderstanding = "A valid suspension point can be found only in explicit match cases."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--runtime--snapshot--search_default_variant"
+find = "=> mergePoints ( searchPoint ( Body:Code , Point:Int ) , searchVariantPoints ( Rest:List , Point:Int ) )"
+replace = "=> searchVariantPoints ( Rest:List , Point:Int )"
+
+[[mutation]]
+id = "stop-point-search-before-prepared-local"
+misunderstanding = "An already evaluated local assignment terminates suspension-point search."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--runtime--snapshot--require_local_assignment"
+find = "=> requireSlots ( searchPoint ( Body:Code , Selected:Int ) , ListItem(# savedSlot ( Slot:Int , Ty:ValueType )) )"
+replace = "=> # pointMissing"
+
+[[mutation]]
+id = "stop-point-search-before-completed-try"
+misunderstanding = "A completed try scope terminates suspension-point search."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--runtime--snapshot--try_after_scope"
+find = "=> searchPoint ( Next:Code , Point:Int )"
+replace = "=> # pointMissing"
+
+[[mutation]]
+id = "forget-inconsistent-decoded-method-result"
+misunderstanding = "A mismatched runtime method result requires no explicit host refusal."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "inconsistent-method-result"
+delete = true
+
+[[mutation]]
+id = "retired-counter-has-no-explicit-resume-trap"
+misunderstanding = "Attempting to resume a retired handle needs no guest trap."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "refuse-resume-without-suspension"
+delete = true
+
+[[mutation]]
+id = "host-request-id-reused"
+misunderstanding = "The next host request can reuse the previous request ID."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "request-host"
+find = "Id:Int +Int 1"
+replace = "Id:Int"
+
+[[mutation]]
+id = "failed-host-reply-id-shifted"
+misunderstanding = "A failure reply identifies the request after the one it names."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--host--failure_id"
+find = "=> Id:Int"
+replace = "=> Id:Int +Int 1"
+
+[[mutation]]
+id = "compiled-artifact-and-export-swapped"
+misunderstanding = "The artifact identity can be used as the exported function name."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "resolve-component-request"
+find = "componentExport ( Artifact:String , Export:String )"
+replace = "componentExport ( Export:String , Artifact:String )"
+
+[[mutation]]
+id = "compiled-u64-reply-checked-as-i64"
+misunderstanding = "An imported Wasm i64 always returns a signed Starstream integer."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "resolve-component-request"
+find = "Values:List , Result:ValueType , Destination:Destination"
+replace = "Values:List , i64 , Destination:Destination"
+
+[[mutation]]
+id = "ignore-script-fallback-during-call"
+misunderstanding = "A missing helper-list name returns a default zero instead of running the named script."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--image--callable_script"
+find = "=> entry ( Scripts:Entrypoints , Name:String )"
+replace = "=> returnValue ( i64 , constant ( 0 ) )"
+
+[[mutation]]
+id = "ignore-names-after-first-script"
+misunderstanding = "A first nonmatching entry may complete with unit instead of searching the remaining scripts."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--image--other_entry"
+find = "=> entry ( Rest:Entrypoints , Name:String )"
+replace = "=> returnValue ( i64 , constant ( 0 ) )"
+
+[[mutation]]
+id = "ordinary-while-intercepts-return"
+misunderstanding = "An ordinary while frame needs no rule to propagate the body's return."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "return-from-while"
+delete = true
+
+[[mutation]]
+id = "prepared-while-intercepts-return"
+misunderstanding = "A loop that evaluates a prepared condition needs no rule to propagate the body's return."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "return-from-prepared-while"
+delete = true
+
+[[mutation]]
+id = "ordinary-while-intercepts-trap"
+misunderstanding = "An ordinary while frame need not unwind after its body traps."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "unwind-while"
+delete = true
+
+[[mutation]]
+id = "prepared-while-intercepts-trap"
+misunderstanding = "A loop that evaluates a prepared condition need not unwind after its body traps."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "unwind-prepared-while"
+delete = true
+
+[[mutation]]
+id = "retirement-omits-instance-event"
+misunderstanding = "Reporting retirement in the terminal resource view is enough to preserve the execution trace."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "retire-instance"
+find = "InstanceEvents:List ListItem(# guestRetire ( Id:Int ))"
+replace = "InstanceEvents:List"
+
+[[mutation]]
+id = "checkpoint-reports-retired-resource-as-live"
+misunderstanding = "A consumed resource can use a live resource view instead of a retired resource view."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--runtime--snapshot--retired_view"
+find = "=> # retiredResource ( Resource:DeclarationId )"
+replace = "=> # liveResource ( Resource:DeclarationId , 0 , .Map , noMethods , .List , .Map )"
+
+[[mutation]]
+id = "checked-overflow-wraps"
+misunderstanding = "Checked arithmetic may return the narrowed value when the exact result exceeds the width."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "checked_overflow"
+find = "=> # integerTrap"
+replace = "=> integerResult ( Value:Int , Width:IntegerType , false )"
+
+[[mutation]]
+id = "unchecked-skips-narrowing"
+misunderstanding = "Unchecked arithmetic can return its unbounded calculation directly."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "wrapping_result"
+find = "# value ( minimum ( Width:IntegerType ) +Int ((Value:Int -Int minimum ( Width:IntegerType )) modInt modulus ( Width:IntegerType )) )"
+replace = "# value ( Value:Int )"
+
+[[mutation]]
+id = "negative-divisor-uses-euclidean-quotient"
+misunderstanding = "Euclidean integer division always yields the required floor quotient."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "floor_quotient_1_1"
+find = "(Lhs:Int divInt Rhs:Int) -Int 1"
+replace = "Lhs:Int divInt Rhs:Int"
+
+[[mutation]]
+id = "negative-divisor-uses-euclidean-remainder"
+misunderstanding = "Euclidean remainder has the required sign even when the divisor is negative."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--integer--remainder"
+find = "Lhs:Int -Int (floorQuotient ( Lhs:Int , Rhs:Int ) *Int Rhs:Int)"
+replace = "Lhs:Int modInt Rhs:Int"
+
+[[mutation]]
+id = "native-minimum-quotient-wraps"
+misunderstanding = "The widest negative dividend divided by minus one returns its minimum value."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "native_division_overflow"
+find = "=> # integerTrap"
+replace = "=> # value ( Lhs:Int )"
+
+[[mutation]]
+id = "multiplication-adds-operands"
+misunderstanding = "Multiplication combines its operands using addition."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "multiplication"
+find = "Lhs:Int *Int Rhs:Int"
+replace = "Lhs:Int +Int Rhs:Int"
+
+[[mutation]]
+id = "discard-skips-operand"
+misunderstanding = "An unused expression can be discarded without evaluating it."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "evaluate-discarded-value"
+find = "# resolveOperand ( Receiver:Receiver , Operand:Operand , # discardThen ( Next:Code ) , Activation:Activation )"
+replace = "# execute ( Receiver:Receiver , Next:Code , Activation:Activation )"
+
+[[mutation]]
+id = "zero-divisor-returns-zero"
+misunderstanding = "Division by zero returns zero and execution continues."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "division_by_zero"
+find = "=> # integerTrap"
+replace = "=> # value ( 0 )"
+
+[[mutation]]
+id = "bit-and-uses-or"
+misunderstanding = "Bitwise and sets each bit that is present in either operand."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--integer--bit_and"
+find = "Lhs:Int &Int Rhs:Int"
+replace = "Lhs:Int |Int Rhs:Int"
+
+[[mutation]]
+id = "bit-xor-uses-or"
+misunderstanding = "Exclusive or retains bits that both operands have set."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--integer--bit_xor"
+find = "Lhs:Int xorInt Rhs:Int"
+replace = "Lhs:Int |Int Rhs:Int"
+
+[[mutation]]
+id = "bit-or-uses-and"
+misunderstanding = "Bitwise or requires a bit to be set in both operands."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--integer--bit_or"
+find = "Lhs:Int |Int Rhs:Int"
+replace = "Lhs:Int &Int Rhs:Int"
+
+[[mutation]]
+id = "checked-left-shift-admits-count-equal-to-width"
+misunderstanding = "A checked left shift traps only when the shift count exceeds the width."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--integer--checked_shift_left"
+find = "Rhs:Int <Int bitWidth"
+replace = "Rhs:Int <=Int bitWidth"
+
+[[mutation.edit]]
+rule = "starstream_interpret--integer--checked_shift_left_oob"
+find = "Rhs:Int >=Int bitWidth"
+replace = "Rhs:Int >Int bitWidth"
+
+[[mutation]]
+id = "checked-right-shift-admits-count-equal-to-width"
+misunderstanding = "A checked right shift traps only when the shift count exceeds the width."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--integer--checked_shift_right"
+find = "Rhs:Int <Int bitWidth"
+replace = "Rhs:Int <=Int bitWidth"
+
+[[mutation.edit]]
+rule = "starstream_interpret--integer--checked_shift_right_oob"
+find = "Rhs:Int >=Int bitWidth"
+replace = "Rhs:Int >Int bitWidth"
+
+[[mutation]]
+id = "checked-left-shift-traps-on-result-overflow"
+misunderstanding = "Checked shifts apply integer overflow checks to the shifted value."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--integer--checked_shift_left"
+find = "integerResult ( Lhs:Int <<Int Rhs:Int , Width:IntegerType , false )"
+replace = "integerResult ( Lhs:Int <<Int Rhs:Int , Width:IntegerType , true )"
+
+[[mutation]]
+id = "checked-signed-right-shift-zero-fills"
+misunderstanding = "Signed and unsigned right shifts both fill the vacated bits with zero."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--integer--checked_shift_right"
+find = "Lhs:Int >>Int Rhs:Int"
+replace = "(Lhs:Int modInt modulus ( Width:IntegerType )) >>Int Rhs:Int"
+
+[[mutation]]
+id = "wrapping-left-shift-masks-with-carrier-width"
+misunderstanding = "Subword shift counts wrap at the Core i32 carrier width."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--integer--wrapping_shift_left"
+find = "Rhs:Int modInt bitWidth ( Width:IntegerType )"
+replace = "Rhs:Int modInt maxInt(bitWidth ( Width:IntegerType ), 32)"
+
+[[mutation]]
+id = "wrapping-right-shift-masks-with-carrier-width"
+misunderstanding = "Subword right shift counts wrap at the Core i32 carrier width."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--integer--wrapping_shift_right"
+find = "Rhs:Int modInt bitWidth ( Width:IntegerType )"
+replace = "Rhs:Int modInt maxInt(bitWidth ( Width:IntegerType ), 32)"
+
+[[mutation]]
+id = "constructor-branches-reversed"
+misunderstanding = "A conditional reaches its alternate body when its condition holds."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--lower--conditional"
+find = "lowerConditional ( Condition:TypedExpression , Yes:TypedBody , No:TypedBody , Result:ValueType"
+replace = "lowerConditional ( Condition:TypedExpression , No:TypedBody , Yes:TypedBody , Result:ValueType"
+
+[[mutation]]
+id = "yield-ignores-explicit-abi"
+misunderstanding = "A yield always exposes only the public methods of its resource."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--lower--yield_point"
+find = "yieldMethods ( Parts:List , 0 , Abis:List )"
+replace = "yieldMethods ( Parts:List , 0 , .List )"
+
+[[mutation]]
+id = "resume-reuses-suspension-point"
+misunderstanding = "All yields within one constructor share the same checkpoint number."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--lower--yield_point"
+find = "Point:Int +Int 1"
+replace = "Point:Int"
+
+[[mutation]]
+id = "yield-omits-public-methods"
+misunderstanding = "Only methods from an explicit ABI are visible at yield."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--lower_utxo--advertise_public_method"
+find = "method ( Name:String , Next:Capabilities )"
+replace = "Next:Capabilities"
+
+[[mutation]]
+id = "yield-reverses-public-method-order"
+misunderstanding = "A yield may present public methods in reverse declaration order."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--lower_utxo--next_public_part"
+find = "{Parts:List [ Index:Int ]}:>TypedUtxoPart"
+replace = "{Parts:List [ (size(Parts:List) -Int 1) -Int Index:Int ]}:>TypedUtxoPart"
+
+[[mutation]]
+id = "false-displays-as-true"
+misunderstanding = "Both Boolean values render as true."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--reading--no"
+find = "\"false\""
+replace = "\"true\""
+
+[[mutation]]
+id = "tuple-reading-omits-separators"
+misunderstanding = "Tuple members can be concatenated without delimiters."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--reading--next_tuple_reading"
+find = "\",\""
+replace = "\"\""
+
+[[mutation]]
+id = "drop-ordinary-loop-frame-on-suspension"
+misunderstanding = "The constructor continuation can suspend without capturing an enclosing ordinary loop frame."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "suspend-in-while"
+delete = true
+
+[[mutation]]
+id = "drop-prepared-loop-frame-on-suspension"
+misunderstanding = "A prepared loop can suspend without preserving the test code and its temporary slot."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "suspend-in-prepared-while"
+delete = true
+
+[[mutation]]
+id = "skip-ordinary-loop-frame-restoration"
+misunderstanding = "The restored suffix can execute without reinstalling its ordinary loop frame."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "restore-while-frame"
+delete = true
+
+[[mutation]]
+id = "skip-prepared-loop-frame-restoration"
+misunderstanding = "The restored prepared guard can complete without reinstalling its loop frame."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "restore-prepared-while-frame"
+delete = true
+
+[[mutation]]
+id = "retire-before-removing-ordinary-loop-frame"
+misunderstanding = "Constructor return can retire before removing an active ordinary loop frame."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "retire-through-while"
+delete = true
+
+[[mutation]]
+id = "stop-suspension-search-at-script-call"
+misunderstanding = "Restoring a saved suspension only needs to search the constructor body up to a script call."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--runtime--snapshot--skip_script_call"
+delete = true
+
+[[mutation]]
+id = "keep-construction-frame-after-a-trap"
+misunderstanding = "A constructor trapped in a source-level call can leave its collection frame on the execution stack."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "unwind-failed-constructor"
+delete = true
+
+[[mutation]]
+id = "integer-less-accepts-equal-values"
+misunderstanding = "Equal integer operands satisfy <."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--integer--less_than"
+find = "Lhs:Int <Int Rhs:Int"
+replace = "Lhs:Int <=Int Rhs:Int"
+
+[[mutation]]
+id = "integer-greater-accepts-equal-values"
+misunderstanding = "Equal integer operands satisfy >."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--integer--greater_than"
+find = "Lhs:Int >Int Rhs:Int"
+replace = "Lhs:Int >=Int Rhs:Int"
+
+[[mutation]]
+id = "integer-less-compares-in-reverse"
+misunderstanding = "The left operand must be larger for < to return true."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--integer--less_than"
+find = "Lhs:Int <Int Rhs:Int"
+replace = "Lhs:Int >Int Rhs:Int"
+
+[[mutation]]
+id = "integer-less-equal-rejects-equal-values"
+misunderstanding = "Integer <= requires a strictly smaller left operand."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--integer--less_than_or_equal"
+find = "Lhs:Int <=Int Rhs:Int"
+replace = "Lhs:Int <Int Rhs:Int"
+
+[[mutation]]
+id = "integer-greater-compares-in-reverse"
+misunderstanding = "The left operand must be smaller for > to return true."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--integer--greater_than"
+find = "Lhs:Int >Int Rhs:Int"
+replace = "Lhs:Int <Int Rhs:Int"
+
+[[mutation]]
+id = "integer-greater-equal-rejects-equal-values"
+misunderstanding = "Integer >= requires a strictly larger left operand."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--integer--greater_than_or_equal"
+find = "Lhs:Int >=Int Rhs:Int"
+replace = "Lhs:Int >Int Rhs:Int"
+
+[[mutation]]
+id = "boolean-less-is-reversed"
+misunderstanding = "Boolean < orders true before false."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--runtime--expression--less_than"
+find = "(notBool Lhs:Bool) andThenBool Rhs:Bool"
+replace = "Lhs:Bool andThenBool (notBool Rhs:Bool)"
+
+[[mutation]]
+id = "boolean-less-equal-is-strict"
+misunderstanding = "Boolean <= is false when both operands have the same value."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--runtime--expression--less_than_or_equal"
+find = "(notBool Lhs:Bool) orElseBool Rhs:Bool"
+replace = "(notBool Lhs:Bool) andThenBool Rhs:Bool"
+
+[[mutation]]
+id = "boolean-greater-is-reversed"
+misunderstanding = "Boolean > orders false after true."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--runtime--expression--greater_than"
+find = "Lhs:Bool andThenBool (notBool Rhs:Bool)"
+replace = "(notBool Lhs:Bool) andThenBool Rhs:Bool"
+
+[[mutation]]
+id = "boolean-greater-equal-is-strict"
+misunderstanding = "Boolean >= is false when both operands have the same value."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--runtime--expression--greater_than_or_equal"
+find = "Lhs:Bool orElseBool (notBool Rhs:Bool)"
+replace = "Lhs:Bool andThenBool (notBool Rhs:Bool)"
+
+[[mutation]]
+id = "handler-captures-read-raising-activation"
+misunderstanding = "The raising activation supplies a handler's captured values."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "call-effect-handler"
+find = "Activation:Activation ) , Owner:Receiver , # selectedEffectHandler"
+replace = "# activation ( RaiserArguments:List , RaiserLocals:Map ) ) , Owner:Receiver , # selectedEffectHandler"
+
+[[mutation.edit]]
+rule = "call-effect-handler"
+find = "Activation:Activation ) , Owner:Receiver , Saved:List )"
+replace = "# activation ( RaiserArguments:List , RaiserLocals:Map ) ) , Owner:Receiver , Saved:List )"
+
+[[mutation.edit]]
+rule = "call-effect-handler"
+find = "# activation ( Args:List Captures:List , .Map )"
+replace = "# activation ( Args:List RaiserArguments:List , .Map )"
+
+[[mutation]]
+id = "inherited-capture-reads-parent-formal-slot"
+misunderstanding = "A nested handler reads the parent handler's first effect parameter in place of its inherited capture slot."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--runtime--effect--forwarded_capture"
+find = "{Arguments:List [ Slot:Int ]}:>RuntimeValue"
+replace = "{Arguments:List [ 0 ]}:>RuntimeValue"
+
+[[mutation]]
+id = "constructor-return-falls-through-try"
+misunderstanding = "A protected constructor return starts the code after the handler in a fresh activation."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "retire-through-try"
+find = "_:Code , Owned:List ) => # retiringConstructor ( Id:Int )"
+replace = "Next:Code , Owned:List ) => # execute ( # utxo ( Id:Int ) , Next:Code , # activation ( .List , .Map ) )"
+
+[[mutation]]
+id = "protected-retirement-omits-scope-close"
+misunderstanding = "Early retirement can silently close the innermost effect scope."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "retire-through-try"
+find = "=> InstanceEvents:List ListItem(# guestCloseEffectScope ( # utxo ( Id:Int ) ))"
+replace = "=> InstanceEvents:List"
+
+[[mutation]]
+id = "protected-retirement-leaves-handler-installed"
+misunderstanding = "A retiring constructor can leave its handler installed for the caller."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "retire-through-try"
+find = "=> Parents:List"
+replace = "=> ListItem(# activeEffectScope ( # utxo ( Id:Int ) , .List )) Parents:List"
+
+[[mutation]]
+id = "run-handler-on-the-raiser"
+misunderstanding = "A handler can use the receiver of the operation that raised the effect as its execution receiver."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "call-effect-handler"
+find = "# execute ( Owner:Receiver , Body:Code , # activation ( Args:List Captures:List , .Map ) )"
+replace = "# execute ( Raiser:Receiver , Body:Code , # activation ( Args:List Captures:List , .Map ) )"
+
+[[mutation.edit]]
+rule = "call-effect-handler"
+find = "Activation:Activation ) , Owner:Receiver , Saved:List )"
+replace = "Activation:Activation ) , Raiser:Receiver , Saved:List )"
+
+[[mutation]]
+id = "captured-write-leaves-owner-value-unchanged"
+misunderstanding = "Writing through a capture never updates the shared lexical place."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--runtime--place--update_live_place"
+find = "Places:Map [ Id:Int <- Value:RuntimeValue ]"
+replace = "Places:Map"
+
+[[mutation]]
+id = "retain-burning-state-after-body-trap"
+misunderstanding = "Unwinding a burn can retain the in-progress token and its private storage."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "unwind-failed-burn"
+find = "<tokens> Tokens:Map => Tokens:Map [ Id:Int <- # burnedTokenState ( Index:Int , Token:DeclarationId ) ] </tokens>"
+replace = "<tokens> Tokens:Map </tokens>"
+
+[[mutation]]
+id = "ignore-writes-while-burning"
+misunderstanding = "A burn can preserve the old storage for subsequent reads inside its own body."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--runtime--token--body--write_burning_token_field"
+find = "=> # burningTokenState ( Index:Int , Declaration:DeclarationId , Storage:Map [ Field:String <- Value:RuntimeValue ] )"
+replace = "=> # burningTokenState ( Index:Int , Declaration:DeclarationId , Storage:Map )"
+
+[[mutation]]
+id = "keep-transfer-frame-after-a-callback-trap"
+misunderstanding = "A trapped token callback can keep the transfer completion frame on the execution stack."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "unwind-failed-token-callback"
+delete = true
+
+[[mutation]]
+id = "reuse-occupied-handle-for-mint"
+misunderstanding = "The next token index can be used as the handle even when a loaded token already uses it."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--runtime--token--body--occupied_token_handle"
+find = "=> freshTokenHandle ( Tokens:Map , Candidate:Int +Int 1 )"
+replace = "=> Candidate:Int"
+
+[[mutation]]
+id = "accept-missing-generic-token"
+misunderstanding = "The host argument is accepted as a token whenever its value is a token handle."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--runtime--invocation--generic_token"
+find = "=> knownLiveToken ( Tokens:Map , Id:Int )"
+replace = "=> true"
+
+[[mutation]]
+id = "accept-unrelated-generic-utxo"
+misunderstanding = "The host argument is accepted as a UTXO whenever its value is a resource handle."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--runtime--invocation--generic_utxo"
+find = "=> knownLiveResource ( Instances:Map , Id:Int , Declared:DeclarationId )"
+replace = "=> true"
+
+[[mutation]]
+id = "omit-incompatible-host-burn-receiver-trap"
+misunderstanding = "An existing token with an incompatible declared burn receiver can stop without an explicit trap."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "invalid-host-token-burn-receiver"
+delete = true
+
+[[mutation]]
+id = "omit-unavailable-host-burn-trap"
+misunderstanding = "A missing token or unavailable burn target can stop without an explicit trap."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "unavailable-host-token-burn"
+delete = true
+
+[[mutation]]
+id = "accept-storage-compatible-burn-receiver"
+misunderstanding = "A declared token can use a burn target from another declaration without checking nominal identity."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--runtime--token--body--declared_burn_receiver"
+find = "Token:DeclarationId ==K Declaration:DeclarationId"
+replace = "true"
+
+[[mutation]]
+id = "accept-mint-as-burn-target"
+misunderstanding = "Every linked token export is eligible for the host burn request."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--runtime--token--body--other_export"
+find = "=> false"
+replace = "=> true"
+
+[[mutation]]
+id = "allow-utxo-transfer-actor"
+misunderstanding = "A running UTXO method can authorize an attachment when it has both resource handles."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--runtime--token--resource_actor"
+find = "transferActor ( # utxo ( _:Int ) ) => false"
+replace = "transferActor ( # utxo ( _:Int ) ) => true"
+
+[[mutation]]
+id = "allow-token-transfer-actor"
+misunderstanding = "A running token callback can authorize a second attachment when it has both resource handles."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--runtime--token--token_actor"
+find = "transferActor ( # token ( _:Int ) ) => false"
+replace = "transferActor ( # token ( _:Int ) ) => true"
+
+[[mutation]]
+id = "allow-declared-reattach"
+misunderstanding = "A declared token already attached to the holder can rerun its attach callback."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--runtime--token--already_attached_declared"
+find = "checkTransfer ( _:Receiver , # tokenAttach , _:Int , _:Int , _:DeclarationId , # declaredTokenState ( _:Int , _:DeclarationId , _:Map , attachedTo ( _:Int ) ) ) => # invalidTokenTransfer ( \"token-already-attached\" )"
+replace = "checkTransfer ( _:Receiver , # tokenAttach , Id:Int , Utxo:Int , Resource:DeclarationId , # declaredTokenState ( Index:Int , Declaration:DeclarationId , _:Map , attachedTo ( _:Int ) ) ) => # invokeTokenCallback ( Id:Int , Index:Int , Declaration:DeclarationId , # tokenAttach , Utxo:Int , Resource:DeclarationId , attachedTo ( Utxo:Int ) )"
+
+[[mutation]]
+id = "commit-detach-without-callback"
+misunderstanding = "An imported token may detach even when the embedding cannot run its detach callback."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--runtime--token--unknown_detach_callback"
+find = "checkTransfer ( _:Receiver , # tokenDetach , _:Int , Utxo:Int , _:DeclarationId , # guestToken ( _:Int , _:Int , _:RuntimeValue , attachedTo ( Utxo:Int ) , tokenCallbacks ( _:TokenCallback , unmodeledTokenCallback ) ) ) => # invalidTokenTransfer ( \"token-detach-callback-unavailable\" )"
+replace = "checkTransfer ( Caller:Receiver , # tokenDetach , Id:Int , Utxo:Int , _:DeclarationId , # guestToken ( Index:Int , Interface:Int , Storage:RuntimeValue , attachedTo ( Utxo:Int ) , tokenCallbacks ( Attach:TokenCallback , unmodeledTokenCallback ) ) ) => # commitTokenTransfer ( Id:Int , # guestToken ( Index:Int , Interface:Int , Storage:RuntimeValue , detachedToken , tokenCallbacks ( Attach:TokenCallback , unmodeledTokenCallback ) ) , # guestTokenDetached ( Caller:Receiver , Id:Int , Index:Int , Utxo:Int ) )"
+
+[[mutation]]
+id = "reject-named-script-transfer"
+misunderstanding = "The guest treats a named script as an ineligible transfer actor even after admitting its host invocation."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--runtime--token--script_actor"
+find = "=> true"
+replace = "=> false"
+
+[[mutation]]
+id = "omit-transfer-holder-liveness"
+misunderstanding = "A retained UTXO identity suffices for transfer even after retirement."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--runtime--token--from_known_handles"
+find = "knownLiveResource ( Instances:Map , Utxo:Int , Resource:DeclarationId )"
+replace = "true"
+
+[[mutation]]
+id = "omit-transfer-token-liveness"
+misunderstanding = "A token identity suffices for transfer after its burn."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--runtime--token--from_known_handles"
+find = "knownLiveToken ( Tokens:Map , Id:Int )"
+replace = "true"
+
+[[mutation]]
+id = "terminal-receiver-is-never-callable"
+misunderstanding = "A terminal resource cannot be read through an exported host getter."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "retained_terminal_type"
+find = "(Resource:DeclarationId ==K Owner:DeclarationId) andBool Retained:Bool"
+replace = "false"
+
+[[mutation]]
+id = "terminal-reading-is-discarded"
+misunderstanding = "A completed getter can omit the storage required for a fresh replay."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "record_terminal_storage"
+find = "Previous:List ListItem(# observedTerminal ( Completion:Int , Handle:Int , # terminalCheckpoint ( Resource:DeclarationId , Storage:Map ) ))"
+replace = "Previous:List"
+
+[[mutation]]
+id = "terminal-restore-ignores-storage-type"
+misunderstanding = "A terminal resource can be restored with any value under its declared field name."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "resource_storage"
+find = "validStorage ( Storage:Map , Fields:StorageFields )"
+replace = "true"
+
+[[mutation]]
+id = "refuse-wit-record-formal"
+misunderstanding = "A provider-aware WIT record formal cannot accept a structurally matching runtime record argument."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--runtime--invocation--wit_record"
+find = "=> valueMatchesType ( Ty:ValueType , Argument:RuntimeValue )"
+replace = "=> false"
+
+[[mutation]]
+id = "effect-scope-survives-trap-unwinding"
+misunderstanding = "A trap can unwind past a try body without removing its active effect scope."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "trap-through-try"
+find = "Parents:List => Parents:List </effectScopes>"
+replace = "Parents:List </effectScopes>"
+
+[[mutation]]
+id = "effect-matching-requires-same-declaration"
+misunderstanding = "Dynamic effect matching compares full declaration identity rather than structural (ABI, member) names across components."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--runtime--effect--abi_structural_key"
+delete = true
+
+[[mutation]]
+id = "suspension-forgets-handlers"
+misunderstanding = "Closing lexical scopes on yield allows the new caller to handle all resumed effects."
+expect = "kill"
+[[mutation.edit]]
+rule = "suspend-through-try"
+find = "# tryInstruction ( Suffix:Code , Handlers:List , Next:Code )"
+replace = "# tryInstruction ( Suffix:Code , .List , Next:Code )"
+
+[[mutation]]
+id = "hydration-forgets-handlers"
+misunderstanding = "A reconstructed suspension only needs the instruction suffix and the continuation after the try."
+expect = "kill"
+[[mutation.edit]]
+rule = "starstream_interpret--runtime--snapshot--restore_try_point"
+find = "# tryInstruction ( Suffix:Code , Handlers:List , Next:Code )"
+replace = "# tryInstruction ( Suffix:Code , .List , Next:Code )"
+
+[[mutation]]
+id = "accept-untyped-activation-slot"
+misunderstanding = "A saved slot only needs to exist, regardless of the value it carries."
+expect = "kill"
+[[mutation.edit]]
+rule = "starstream_interpret--runtime--snapshot--typed_slot"
+find = "valueMatchesType ( Ty:ValueType , {Locals:Map [ Slot:Int ]}:>RuntimeValue )"
+replace = "true"
+
+[[mutation]]
+id = "host-only-checks-live-resource-type"
+misunderstanding = "An implemented method on a live resource is always callable from the host."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "active_receiver"
+find = "methodAvailable ( Member:LinkedDeclaration , Owner:DeclarationId , Instance:Instance )"
+replace = "matchesLiveResource ( Instance:Instance , Owner:DeclarationId )"
+
+[[mutation]]
+id = "probe-uses-only-method-order"
+misunderstanding = "An unadvertised ABI can be borrowed when its ordered method names match an advertised ABI."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--runtime--utxo--probe_implementation"
+find = "Candidate:DeclarationId ==K Abi:DeclarationId"
+replace = "true"
+
+[[mutation]]
+id = "authorization-uses-only-method-name"
+misunderstanding = "An advertised read method allows a call to every implementation of read on this resource."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--image--qualified_membership"
+find = "Candidate:DeclarationId ==K Abi:DeclarationId"
+replace = "true"
+
+[[mutation]]
+id = "skip-nested-activation-handles"
+misunderstanding = "An extra local is portable if its outermost value is a tuple."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--runtime--snapshot--tuple"
+find = "=> portableLocals ( Values:List )"
+replace = "=> true"
+
+[[mutation]]
+id = "script-skips-argument-validation"
+misunderstanding = "A script reading can execute the body with the supplied argument list verbatim."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "invoke-script"
+find = "requires validInvocation ( # linkedCode ( Parameters:List , Body:Code ) , Arguments:List , Instances:Map , Tokens:Map )"
+replace = "requires true"
+
+[[mutation.edit]]
+rule = "refuse-invalid-script"
+find = "requires notBool validInvocation ( Entry:LinkedDeclaration , Arguments:List , Instances:Map , Tokens:Map )"
+replace = "requires false"
+
+[[mutation]]
+id = "protected-body-is-handler-clause"
+misunderstanding = "Suspension in a protected body needs a pending raiser just like suspension in a running clause."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--capability--try_body"
+find = "bodyContains ( Subject:TypedBody , Query:FeatureQuery )"
+replace = "bodyContains ( Subject:TypedBody , enterClause ( Query:FeatureQuery ) )"

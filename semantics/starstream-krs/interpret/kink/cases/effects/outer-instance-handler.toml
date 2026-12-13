@@ -1,0 +1,8 @@
+[provenance]
+found_by = "inputs/effect_outer_handler.star/test-1"
+reason = "Compare termination and ordered scalar event payloads for ../../starstream-to-wasm/tests/inputs/effect_outer_handler.star"
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/direct-coordinators-outer-handler-pgm.json" }
+ENTRY = "effect_outer_handler.star"
+ACTIONS = [{ RunTest = { module = "effect_outer_handler.star", index = 0 } }]

@@ -1,0 +1,8 @@
+[provenance]
+found_by = "starstream-to-wasm/tests/multifile.rs::helper_script_is_exported"
+reason = "Invoke exports of the selected checked workspace entry."
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/exports-helper-called-from-entry-pgm.json" }
+ENTRY = "main.star"
+ACTIONS = [{ CallExport = { name = "helper_script", arguments = [] } }]

@@ -26,7 +26,10 @@ pub enum UtxoFormalParameters {
         ty: TypeAnnotation,
     },
     #[k::syntax("pub {name}: {ty},")]
-    PublicTrailingParameter { name: SourceIdentifier, ty: TypeAnnotation },
+    PublicTrailingParameter {
+        name: SourceIdentifier,
+        ty: TypeAnnotation,
+    },
     #[k::syntax("pub {name}: {ty}, {rest}")]
     PublicMore {
         name: SourceIdentifier,
@@ -97,7 +100,10 @@ pub enum Member {
         function: AbiImplementation,
     },
     #[k::syntax("pub fn {name}() {body}")]
-    UnitMethod { name: SourceIdentifier, body: BracedBlock },
+    UnitMethod {
+        name: SourceIdentifier,
+        body: BracedBlock,
+    },
     #[k::syntax("pub fn {name}({parameters}) {body}")]
     UnitMethodWithParameters {
         name: SourceIdentifier,

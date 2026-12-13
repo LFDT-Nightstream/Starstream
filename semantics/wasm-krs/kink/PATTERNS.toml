@@ -1,0 +1,304 @@
+# Structural end-state and result invariants for wasm-krs.
+
+[[pattern]]
+id = "exec-core-completes-done-with-clean-stacks"
+programs = [
+  "exec/01_core_arithmetic.wast",
+  "exec/02_core_control.wast",
+  "exec/03_core_memory_tables.wast",
+  "exec/04_core_linking.wast",
+]
+pattern = "<status> # done </status> <valstack> . ValStack </valstack> <lenders> . LendStack </lenders>"
+
+[[pattern]]
+id = "exec-component-completes-done-with-empty-lenders"
+programs = [
+  "exec/05_component_compound_types.wast",
+  "exec/06_component_strings_lists_spilling.wast",
+  "exec/07_component_resources_linking.wast",
+  "exec/24_component_nested_borrow_lend_regression.wast",
+  "exec/25_tier1_coverage_edge_cases.wast",
+]
+pattern = "<status> # done </status> <valstack> . ValStack </valstack> <lenders> . LendStack </lenders>"
+
+[[pattern]]
+id = "refused-scripts-end-trapped"
+programs = [
+  "refused/01_uncaught_trap.wast",
+  "refused/02_assert_return_mismatch.wast",
+  "refused/03_assert_trap_did_not_trap.wast",
+  "refused/07_unresolved_import_call.wast",
+  "refused/15_component_missing_memory.wast",
+  "refused/16_call_indirect_unresolved_import.wast",
+  "refused/17_core_import_from_registered_component.wast",
+]
+pattern = "<status> # trapped(_:String) </status>"
+
+[[pattern]]
+id = "no-script-halts-in-running-state"
+expect = "no"
+pattern = "<k> .K </k> <status> # running </status>"
+
+[[pattern]]
+id = "core-arithmetic-returns-i32-and-i64"
+programs = ["exec/01_core_arithmetic.wast"]
+pattern = '''
+<status> # done </status>
+<results>
+  # rcons(# coreRes(# i32(38)),
+  # rcons(# coreRes(# i32(4294967293)),
+  # rcons(# coreRes(# i32(4294967294)),
+  # rcons(# coreRes(# i32(0)),
+  # rcons(# coreRes(# i32(32)),
+  # rcons(# coreRes(# i32(305419896)),
+  # rcons(# coreRes(# i32(0)),
+  # rcons(# coreRes(# i64(18446744073709551614)),
+    _:ResultList))))))))
+</results>'''
+
+[[pattern]]
+id = "core-default-refs-return-null-funcref-and-externref"
+programs = ["exec/14_core_upstream_edge_cases.wast"]
+pattern = '''
+<status> # done </status>
+<results>
+  # rcons(_:ResultItem,
+  # rcons(_:ResultItem,
+  # rcons(_:ResultItem,
+  # rcons(_:ResultItem,
+  # rcons(_:ResultItem,
+  # rcons(_:ResultItem,
+  # rcons(# coreRes(# funcref(-1)),
+  # rcons(# coreRes(# externref(-1)),
+    _:ResultList))))))))
+</results>'''
+
+[[pattern]]
+id = "core-funcref-result-returned"
+programs = ["exec/18_core_unwind_and_shorthands.wast"]
+pattern = '''
+<status> # done </status>
+<results>
+  # rcons(_:ResultItem,
+  # rcons(_:ResultItem,
+  # rcons(_:ResultItem,
+  # rcons(_:ResultItem,
+  # rcons(_:ResultItem,
+  # rcons(_:ResultItem,
+  # rcons(_:ResultItem,
+  # rcons(_:ResultItem,
+  # rcons(# coreRes(# funcref(_:Int)),
+  # rcons(# coreRes(# i32(1020)), . ResultList))))))))))
+</results>'''
+
+[[pattern]]
+id = "component-string-roundtrip"
+programs = ["exec/06_component_strings_lists_spilling.wast"]
+pattern = '''
+<status> # done </status>
+<results>
+  # rcons(# compRes(# cvString(_:Bytes)),
+  # rcons(# compRes(# cvU32(1)),
+  # rcons(# compRes(# cvU32(41)),
+  # rcons(# compRes(# cvU32(153)), . ResultList))))
+</results>'''
+
+[[pattern]]
+id = "component-record-roundtrip"
+programs = ["exec/13_component_outer_aliases.wast"]
+pattern = '''
+<status> # done </status>
+<results>
+  # rcons(# compRes(# cvRecord(
+    # cfcons(# cfield("a", # cvU32(15)),
+    # cfcons(# cfield("b", # cvU32(7)), . CompFieldValList)))),
+  # rcons(# compRes(# cvU32(15)), . ResultList))
+</results>'''
+
+[[pattern]]
+id = "component-flags-roundtrip"
+programs = ["exec/05_component_compound_types.wast"]
+pattern = '''
+<status> # done </status>
+<results>
+  # rcons(# compRes(# cvChar(65)),
+  # rcons(# compRes(# cvEnum("blue")),
+  # rcons(# compRes(# cvEnum("red")),
+  # rcons(# compRes(# cvFlags(# scons("read", # scons("exec", . StrList)))),
+    _:ResultList))))
+</results>'''
+
+[[pattern]]
+id = "component-result-ok-and-err"
+programs = ["exec/05_component_compound_types.wast"]
+pattern = '''
+<status> # done </status>
+<results>
+  # rcons(_:ResultItem,
+  # rcons(_:ResultItem,
+  # rcons(_:ResultItem,
+  # rcons(_:ResultItem,
+  # rcons(_:ResultItem,
+  # rcons(_:ResultItem,
+  # rcons(_:ResultItem,
+  # rcons(# compRes(# cvResultOk(# cvSome(# cvS32(-5)))),
+  # rcons(# compRes(# cvResultErr(# cvSome(# cvU8(7)))),
+    _:ResultList)))))))))
+</results>'''
+
+[[pattern]]
+id = "component-option-none-and-some"
+programs = ["exec/05_component_compound_types.wast"]
+pattern = '''
+<status> # done </status>
+<results>
+  # rcons(_:ResultItem,
+  # rcons(_:ResultItem,
+  # rcons(_:ResultItem,
+  # rcons(_:ResultItem,
+  # rcons(_:ResultItem,
+  # rcons(_:ResultItem,
+  # rcons(_:ResultItem,
+  # rcons(_:ResultItem,
+  # rcons(_:ResultItem,
+  # rcons(# compRes(# cvOptionNone),
+  # rcons(# compRes(# cvOptionSome(# cvU32(42))),
+    _:ResultList)))))))))))
+</results>'''
+
+[[pattern]]
+id = "component-variant-roundtrip"
+programs = ["exec/10_component_abi_all_types.wast"]
+pattern = '''
+<status> # done </status>
+<results>
+  # rcons(_:ResultItem,
+  # rcons(_:ResultItem,
+  # rcons(_:ResultItem,
+  # rcons(_:ResultItem,
+  # rcons(_:ResultItem,
+  # rcons(_:ResultItem,
+  # rcons(_:ResultItem,
+  # rcons(_:ResultItem,
+  # rcons(_:ResultItem,
+  # rcons(_:ResultItem,
+  # rcons(_:ResultItem,
+  # rcons(_:ResultItem,
+  # rcons(_:ResultItem,
+  # rcons(# compRes(# cvVariant("right", # cvNone)),
+    _:ResultList))))))))))))))
+</results>'''
+
+[[pattern]]
+id = "component-wide-enum-and-registered-linking"
+programs = ["exec/25_tier1_coverage_edge_cases.wast"]
+pattern = '''
+<status> # done </status>
+<lenders> . LendStack </lenders>
+<results>
+  # rcons(# compRes(# cvEnum("e256")),
+  # rcons(# compRes(# cvTuple(
+    # cvcons(# cvEnum("e256"),
+    # cvcons(# cvU32(7), . CompValList)))),
+  # rcons(# compRes(# cvU32(42)), . ResultList)))
+</results>'''
+
+[[pattern]]
+id = "link-fails-before-unused-or-invoked-import"
+programs = [
+  "refused/link-missing.wast",
+  "refused/link-kind.wast",
+  "refused/link-signature.wast",
+  "refused/link-memory-min.wast",
+  "refused/link-memory-max.wast",
+  "refused/link-table-limits.wast",
+  "refused/link-table-element.wast",
+  "refused/link-global-type.wast",
+  "refused/link-global-mutability.wast",
+  "refused/07_unresolved_import_call.wast",
+  "refused/08_unresolved_import_tail_call.wast",
+  "refused/16_call_indirect_unresolved_import.wast",
+]
+pattern = '<status> # trapped("missing or incompatible core import") </status>'
+
+[[pattern]]
+id = "component-import-needs-provider"
+programs = ["refused/link-component.wast"]
+pattern = '<status> # trapped("missing component import") </status>'
+
+[[pattern]]
+id = "bounded-provider-can-meet-wider-import-limits"
+programs = ["exec/link-subtyping.wast"]
+pattern = "<status> # done </status>"
+
+[[pattern]]
+id = "registration-preserves-script-identity"
+programs = ["exec/link-script-namespace.wast"]
+pattern = "<status> # done </status>"
+
+[[pattern]]
+id = "identifier-alone-is-not-registration"
+programs = ["refused/link-unregistered-id.wast"]
+pattern = '<status> # trapped("missing or incompatible core import") </status>'
+
+[[pattern]]
+id = "reject-out-of-range-before-wrapping"
+programs = [
+  "refused/literal-i32-high.wast",
+  "refused/literal-i32-high-hex.wast",
+  "refused/literal-i32-low.wast",
+  "refused/literal-i32-low-hex.wast",
+  "refused/literal-i64-high.wast",
+  "refused/literal-i64-high-hex.wast",
+  "refused/literal-i64-low.wast",
+  "refused/literal-i64-low-hex.wast",
+  "refused/literal-argument.wast",
+  "refused/literal-expected.wast",
+  "refused/literal-initializer.wast",
+]
+pattern = '<status> # trapped("integer literal out of range") </status>'
+
+[[pattern]]
+id = "literal-boundaries-are-representable"
+programs = ["exec/literal-boundaries.wast"]
+pattern = "<status> # done </status>"
+
+[[pattern]]
+id = "reuse-freed-slots-with-new-representations"
+programs = ["exec/resource-handle-reuse.wast"]
+pattern = "<status> # done </status> <lenders> . LendStack </lenders>"
+
+[[pattern]]
+id = "body-type-indices-preserve-later-return-values"
+programs = ["exec/body-type-indices.wast"]
+pattern = '''
+<status> # done </status>
+<results>
+  # rcons(# coreRes(# i32(42)),
+  # rcons(# coreRes(# i32(42)),
+  # rcons(# coreRes(# i32(43)),
+  # rcons(# coreRes(# i64(77)),
+  # rcons(# coreRes(# i32(8)),
+  # rcons(# coreRes(# i64(9)),
+    .ResultList))))))
+</results>
+'''
+
+[[pattern]]
+id = "missing-function-type-is-not-an-empty-signature"
+programs = ["refused/unknown-function-type.wast"]
+pattern = '<status> # trapped("unknown function type") </status>'
+
+[[pattern]]
+id = "spilled-argument-checks-inactive-option-payload"
+programs = ["exec/indirect-option-read.wast"]
+pattern = """
+<status> # done </status>
+<results> # rcons(# compRes(# cvU32(42)), . ResultList) </results>
+<lenders> . LendStack </lenders>
+"""
+
+[[pattern]]
+id = "lowered-result-checks-inactive-option-payload"
+programs = ["exec/indirect-option-write.wast"]
+pattern = "<status> # done </status> <results> . ResultList </results> <lenders> . LendStack </lenders>"

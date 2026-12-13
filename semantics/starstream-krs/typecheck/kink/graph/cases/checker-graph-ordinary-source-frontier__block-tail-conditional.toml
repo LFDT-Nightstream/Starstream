@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "checker-graph-ordinary-source-frontier__block-tail-conditional.json"
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "completed"
+reason = ""

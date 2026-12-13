@@ -1,0 +1,1 @@
+{"Modules":{"entries":[{"$string":"empty-block-value.star"}],"modules":[{"Module":{"id":"empty-block-value.star","source":{"FunctionWithoutParameters":{"body":{"LetTyped":{"name":{"$token":{"sort":"Id","text":"ignored"}},"next":12,"ty":"Unit","value":{"EmptyBlock":[]}}},"name":{"$token":{"sort":"Id","text":"example"}},"ty":"I64"}},"imports":{"$map":[]}}}]}}

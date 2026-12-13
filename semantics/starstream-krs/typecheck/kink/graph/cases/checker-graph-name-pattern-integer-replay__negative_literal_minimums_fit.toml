@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "checker-graph-name-pattern-integer-replay__negative_literal_minimums_fit.json"
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "completed"
+reason = ""

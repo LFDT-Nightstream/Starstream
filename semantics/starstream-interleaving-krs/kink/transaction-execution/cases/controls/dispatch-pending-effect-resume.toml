@@ -1,0 +1,7 @@
+[inputs]
+PGM = { "$data-file" = "dispatch-pending-effect-resume.step.json" }
+CHECKPOINT = { "$data-file" = "dispatch-pending-effect-resume.checkpoint.json" }
+
+[provenance]
+found_by = "Isolated typed model control"
+reason = "Exercise the dispatch-pending-effect-resume refusal while preserving the neighboring checkpoint."

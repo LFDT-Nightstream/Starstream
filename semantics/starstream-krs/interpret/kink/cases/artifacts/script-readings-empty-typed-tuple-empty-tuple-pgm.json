@@ -1,0 +1,20 @@
+{
+  "Definitions": {
+    "definitions": [
+      {
+        "Script": {
+          "name": "empty_tuple",
+          "parameters": [],
+          "result": { "Tuple": { "members": "End" } },
+          "body": {
+            "Tail": {
+              "value": {
+                "Tuple": { "members": [], "ty": { "Tuple": { "members": "End" } } }
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

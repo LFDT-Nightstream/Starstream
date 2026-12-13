@@ -1,0 +1,8 @@
+[provenance]
+found_by = "private-resume-call.star#invoke"
+reason = "Compare the event emitted by the public caller after its private helper resumes the constructor."
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/graph-private-utxo-methods-resume-returns-to-lexical-caller-pgm.json" }
+ENTRY = "private-resume-call.star"
+ACTIONS = [{ CallExport = { name = "invoke", arguments = [] } }]

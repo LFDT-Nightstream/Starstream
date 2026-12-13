@@ -8,15 +8,20 @@ use k::Term;
 use k::builtin::{Bool, Bytes, Int, Map, bytes, int, map, string};
 
 use crate::semantics::core::{CoreCallControl, MemFitsRange, MemReadSlice, MemWriteSlice};
+use crate::semantics::elaborate::{
+    AppendNormValTypes, NormFuncType, NormFuncTypeCtor, NormValType, NormValTypeCtor,
+    NormValTypeList, NormValTypeListCtor,
+};
 use crate::semantics::{
     AppendValList, CanonOptRec, CanonOptRecCtor, Chop32, Chop64, CompFieldValCtor,
     CompFieldValList, CompFieldValListCtor, CompFuncInst, CompFuncInstCtor, CompInst, CompInstCtor,
     CompTypeList, CompTypeListCtor, CompTypeRec, CompTypeRecCtor, CompVal, CompValCtor,
     CompValList, CompValListCtor, DropStackVals, ExecControl, ExecControlCtor, ExecStatusCtor,
-    FuncInstCtor, HandleEntry, HandleEntryCtor, MemInst, NamedCompTypeCtor, NamedCompTypeList,
-    NamedCompTypeListCtor, NamedOptCompTypeCtor, NamedOptCompTypeList, NamedOptCompTypeListCtor,
-    OptCompTypeRec, OptCompTypeRecCtor, OptCompValCtor, PushValList, ResInfo, ResInfoCtor,
-    Signed32, Signed64, StrList, StrListCtor, TakeStackVals, ValCtor, ValList, ValListCtor,
+    FuncInstCtor, HandleEntry, HandleEntryCtor, HandlePool, IntList, IntListCtor, LendStack,
+    LendStackCtor, MemInst, NamedCompTypeCtor, NamedCompTypeList, NamedCompTypeListCtor,
+    NamedOptCompTypeCtor, NamedOptCompTypeList, NamedOptCompTypeListCtor, OptCompTypeRec,
+    OptCompTypeRecCtor, OptCompValCtor, Pool, PushValList, ResInfo, ResInfoCtor, Signed32,
+    Signed64, StrList, StrListCtor, TakeStackVals, TrapStopCtor, ValCtor, ValList, ValListCtor,
     ValStack, ValStackCtor, WasmMachine,
 };
 
@@ -66,7 +71,7 @@ pub enum HandleAllocResCtor {
 #[k::constructors(sort = HandleLiftRes, result = k::KResult, internal)]
 #[rustfmt::skip]
 pub enum HandleLiftResCtor {
-    #[k::syntax("#hliftOk({inst}, {rep})")] Ok { inst: CompInst, rep: Int },
+    #[k::syntax("#hliftOk({inst}, {rep}, {handle})")] Ok { inst: CompInst, rep: Int, handle: Int },
     #[k::syntax("#hliftErr({msg})")] Err { msg: string::String },
 }
 
@@ -74,7 +79,7 @@ pub enum HandleLiftResCtor {
 // Layout & Flattening Functions (definitions.py)
 // ---------------------------------------------------------------------------
 
-#[k::function(total, assumed = "alignment is always >= 1", internal)]
+#[k::function(total, internal)]
 pub fn AlignTo(ptr: Term<Int>, alignment: Term<Int>) -> Term<Int> {
     if alignment <= 1 {
         ptr
@@ -157,7 +162,7 @@ pub fn FlagsAlign(num_flags: Term<Int>) -> Term<Int> {
     }
 }
 
-#[k::function(total, assumed = "only value types passed to CompTypeAlign", internal)]
+#[k::function(total, internal)]
 pub fn CompTypeAlign(ty: Term<CompTypeRec>) -> Term<Int>;
 
 k::equations! {
@@ -189,6 +194,8 @@ k::equations! {
     cta_opt:    CTOption(inner) => int::max(1, CompTypeAlign(inner));
     cta_res:    CTResult(ok, err) => int::max(1, int::max(OptCompTypeAlign(ok), OptCompTypeAlign(err)));
     cta_flags:  CTFlags(names) => FlagsAlign(StrListLen(names));
+    #[k::equation(owise)]
+    cta_other:  _ => 1;
 }
 
 #[k::function(total, internal)]
@@ -274,7 +281,7 @@ k::equations! {
         CompTypeListSize(rest, AlignTo(off, CompTypeAlign(t)) + CompTypeSize(t));
 }
 
-#[k::function(total, assumed = "all valid inputs covered", internal)]
+#[k::function(total, internal)]
 pub fn CompTypeSize(ty: Term<CompTypeRec>) -> Term<Int>;
 
 k::equations! {
@@ -317,6 +324,8 @@ k::equations! {
             CompTypeAlign(CTResult(ok, err)),
         );
     cts_flags:  CTFlags(names) => FlagsByteSize(StrListLen(names));
+    #[k::equation(owise)]
+    cts_other:  _ => 0;
 }
 
 // -- Flattening --
@@ -372,7 +381,7 @@ k::equations! {
     jftl_cons:  (Cons(ha, ta), Cons(hb, tb)) => Cons(JoinFlatType(ha, hb), JoinFlatTypeLists(ta, tb));
 }
 
-#[k::function(total, assumed = "all valid inputs covered", internal)]
+#[k::function(total, internal)]
 pub fn FlattenCompType(ty: Term<CompTypeRec>) -> Term<FlatTypeList>;
 
 k::equations! {
@@ -402,6 +411,8 @@ k::equations! {
     fct_opt:    CTOption(inner) => Cons(FlatI32(), FlattenCompType(inner));
     fct_res:    CTResult(ok, err) => Cons(FlatI32(), JoinFlatTypeLists(FlattenOptCompType(ok), FlattenOptCompType(err)));
     fct_var:    CTVariant(cases) => Cons(FlatI32(), FlattenVariantPayloads(cases));
+    #[k::equation(owise)]
+    fct_other:  _ => Nil();
 }
 
 #[k::function(total, internal)]
@@ -477,6 +488,7 @@ pub fn IsValidUtf8At(bs: Term<Bytes>, idx: Term<Int>, len: Term<Int>) -> Term<Bo
 #[k::function(
     total,
     assumed = "bytes::get bounds guarded by idx + k <= len",
+    underspecified = "requires 0 <= idx <= len <= bytes::length(bs)",
     internal
 )]
 pub fn IsValidUtf8Byte(
@@ -701,7 +713,7 @@ k::equations! {
     vcta_oob: (_, _) => OptCompTypeRecCtor::None();
 }
 
-#[k::function(total, assumed = "bit index >= 0", internal)]
+#[k::function(total, internal)]
 pub fn PackFlagsBits(
     all_names: Term<StrList>,
     set_names: Term<StrList>,
@@ -716,13 +728,13 @@ k::equations! {
     pfb_nil: (Nil(), _, _, acc) => acc;
     #[k::requires(StrListContains(set_names, h))]
     pfb_set: (Cons(h, t), set_names, bit_idx, acc) =>
-        PackFlagsBits(t, set_names, bit_idx + 1, int::bit_or(acc, int::shift_left(1, bit_idx)));
+        PackFlagsBits(t, set_names, bit_idx + 1, int::bit_or(acc, int::shift_left(1, int::max(bit_idx, 0))));
     #[k::requires(!StrListContains(set_names, h))]
     pfb_clear: (Cons(h, t), set_names, bit_idx, acc) =>
         PackFlagsBits(t, set_names, bit_idx + 1, acc);
 }
 
-#[k::function(total, assumed = "bit index >= 0", internal)]
+#[k::function(total, internal)]
 pub fn UnpackFlagsBits(
     all_names: Term<StrList>,
     bits: Term<Int>,
@@ -734,13 +746,15 @@ k::equations! {
     use StrListCtor::*;
 
     ufb_nil: (Nil(), _, _) => Nil();
-    #[k::requires(int::bit_and(int::shift_right(bits, bit_idx), 1) != 0)]
+    #[k::requires(bit_idx >= 0 && int::bit_and(int::shift_right(bits, bit_idx), 1) != 0)]
     ufb_set: (Cons(h, t), bits, bit_idx) => Cons(h, UnpackFlagsBits(t, bits, bit_idx + 1));
-    #[k::requires(int::bit_and(int::shift_right(bits, bit_idx), 1) == 0)]
+    #[k::requires(bit_idx >= 0 && int::bit_and(int::shift_right(bits, bit_idx), 1) == 0)]
     ufb_clear: (Cons(_, t), bits, bit_idx) => UnpackFlagsBits(t, bits, bit_idx + 1);
+    #[k::equation(owise)]
+    ufb_other: (_, _, _) => Nil();
 }
 
-#[k::function(total, assumed = "n >= 0", internal)]
+#[k::function(total, internal)]
 pub fn SplitFlagsWords(bits: Term<Int>, n_words: Term<Int>) -> Term<ValList> {
     if n_words <= 0 {
         ValListCtor::Nil()
@@ -752,7 +766,7 @@ pub fn SplitFlagsWords(bits: Term<Int>, n_words: Term<Int>) -> Term<ValList> {
     }
 }
 
-#[k::function(total, assumed = "shift >= 0", internal)]
+#[k::function(total, internal)]
 pub fn JoinFlagsWords(
     vals: Term<ValList>,
     n_words: Term<Int>,
@@ -766,9 +780,11 @@ k::equations! {
 
     #[k::requires(n_words <= 0)]
     jfw_done: (_, n_words, _, acc) => acc;
-    #[k::requires(n_words > 0)]
+    #[k::requires(n_words > 0 && shift >= 0)]
     jfw_step: (Cons(ValCtor::ValI32(w), rest), n_words, shift, acc) =>
         JoinFlagsWords(rest, n_words - 1, shift + 32, int::bit_or(acc, int::shift_left(Chop32(w), shift)));
+    #[k::equation(owise)]
+    jfw_other: (_, _, _, acc) => acc;
 }
 
 #[k::function(total, internal)]
@@ -832,6 +848,7 @@ k::equations! {
     use ValCtor::*;
 
     clif_done:     (_, Nil()) => ValListCtor::Nil();
+    clif_nil:      (ValListCtor::Nil(), Cons(_, _)) => ValListCtor::Nil();
     clif_64_to_32: (ValListCtor::Cons(ValI64(x), vt), Cons(FlatI32(), tt)) =>
         ValListCtor::Cons(ValI32(Chop32(x)), CoerceLiftFlat(vt, tt));
     #[k::equation(owise)]
@@ -906,17 +923,28 @@ pub fn AllocHandle(
 
 k::equations! {
     for AllocHandle;
-    ah: (CompInstCtor::CompInst(ex, hs, nh, me, ml), rep, is_own, res_id) =>
-        HandleAllocResCtor::Alloc(
-            CompInstCtor::CompInst(
-                ex,
-                map::update(hs, nh, HandleEntryCtor::HandleEntry(rep, is_own, 0, res_id)),
-                nh + 1,
-                me,
-                ml,
-            ),
-            nh,
-        );
+    fresh_handle: (CompInstCtor::CompInst(ex, hs, Pool::Slots(n, IntListCtor::Nil(), b), me, ml), rep, own, rid) =>
+        HandleAllocResCtor::Alloc(CompInstCtor::CompInst(ex,
+            map::update(hs, n, HandleEntryCtor::HandleEntry(rep, own, 0, rid)),
+            Pool::Slots(n + 1, IntListCtor::Nil(), b + BorrowDelta(own)), me, ml), n);
+    reuse_handle: (CompInstCtor::CompInst(ex, hs, Pool::Slots(n, IntListCtor::Cons(h, rest), b), me, ml), rep, own, rid) =>
+        HandleAllocResCtor::Alloc(CompInstCtor::CompInst(ex,
+            map::update(hs, h, HandleEntryCtor::HandleEntry(rep, own, 0, rid)),
+            Pool::Slots(n, rest, b + BorrowDelta(own)), me, ml), h);
+}
+
+#[k::function(total, internal)]
+pub fn BorrowDelta(own: Term<Bool>) -> Term<Int> {
+    if own { 0 } else { 1 }
+}
+
+#[k::function(total, internal)]
+pub fn ReleaseSlot(pool: Term<HandlePool>, h: Term<Int>, own: Term<Bool>) -> Term<HandlePool>;
+
+k::equations! {
+    for ReleaseSlot;
+    free_handle: (Pool::Slots(n, free, b), h, own) =>
+        Pool::Slots(n, IntListCtor::Cons(h, free), b - BorrowDelta(own));
 }
 
 #[k::function(total, internal)]
@@ -935,7 +963,7 @@ k::equations! {
     haidx: HandleAllocResCtor::Alloc(_, h) => h;
 }
 
-#[k::function(total, assumed = "map::get guarded by map::in_keys", internal)]
+#[k::function(total, internal)]
 pub fn LiftOwnHandle(
     ci: Term<CompInst>,
     h: Term<Int>,
@@ -948,28 +976,31 @@ k::equations! {
         LiftOwnHandleLookup(ex, hs, nh, me, ml, h, expected_res);
 }
 
-#[k::function(total, assumed = "map::get guarded by map::in_keys", internal)]
+#[k::function(total, internal)]
 pub fn LiftOwnHandleLookup(
     ex: Term<Map<string::String, crate::semantics::CompExternVal>>,
     hs: Term<Map<Int, HandleEntry>>,
-    nh: Term<Int>,
+    nh: Term<HandlePool>,
     me: Term<Bool>,
     ml: Term<Bool>,
     h: Term<Int>,
     expected_res: Term<Int>,
-) -> Term<HandleLiftRes> {
-    if map::in_keys(h, hs) {
-        LiftOwnHandleEntry(ex, hs, nh, me, ml, h, map::get(hs, h), expected_res)
-    } else {
-        HandleLiftResCtor::Err("unknown resource handle")
-    }
+) -> Term<HandleLiftRes>;
+
+k::equations! {
+    for LiftOwnHandleLookup;
+    #[k::requires(map::in_keys(h, hs) && k::is!(HandleEntry, map::get(hs, h)))]
+    lohl_hit: (ex, hs, nh, me, ml, h, expected_res) =>
+        LiftOwnHandleEntry(ex, hs, nh, me, ml, h, map::get(hs, h), expected_res);
+    #[k::equation(owise)]
+    lohl_miss: (_, _, _, _, _, _, _) => HandleLiftResCtor::Err("unknown resource handle");
 }
 
 #[k::function(total, internal)]
 pub fn LiftOwnHandleEntry(
     ex: Term<Map<string::String, crate::semantics::CompExternVal>>,
     hs: Term<Map<Int, HandleEntry>>,
-    nh: Term<Int>,
+    nh: Term<HandlePool>,
     me: Term<Bool>,
     ml: Term<Bool>,
     h: Term<Int>,
@@ -987,7 +1018,7 @@ k::equations! {
 pub fn LiftOwnHandleCheck(
     ex: Term<Map<string::String, crate::semantics::CompExternVal>>,
     hs: Term<Map<Int, HandleEntry>>,
-    nh: Term<Int>,
+    nh: Term<HandlePool>,
     me: Term<Bool>,
     ml: Term<Bool>,
     h: Term<Int>,
@@ -1005,13 +1036,14 @@ pub fn LiftOwnHandleCheck(
         HandleLiftResCtor::Err("cannot lift own while handle is lent")
     } else {
         HandleLiftResCtor::Ok(
-            CompInstCtor::CompInst(ex, map::remove(hs, h), nh, me, ml),
+            CompInstCtor::CompInst(ex, map::remove(hs, h), ReleaseSlot(nh, h, true), me, ml),
             rep,
+            h,
         )
     }
 }
 
-#[k::function(total, assumed = "map::get guarded by map::in_keys", internal)]
+#[k::function(total, internal)]
 pub fn LiftBorrowHandle(
     ci: Term<CompInst>,
     h: Term<Int>,
@@ -1024,28 +1056,31 @@ k::equations! {
         LiftBorrowHandleLookup(ex, hs, nh, me, ml, h, expected_res);
 }
 
-#[k::function(total, assumed = "map::get guarded by map::in_keys", internal)]
+#[k::function(total, internal)]
 pub fn LiftBorrowHandleLookup(
     ex: Term<Map<string::String, crate::semantics::CompExternVal>>,
     hs: Term<Map<Int, HandleEntry>>,
-    nh: Term<Int>,
+    nh: Term<HandlePool>,
     me: Term<Bool>,
     ml: Term<Bool>,
     h: Term<Int>,
     expected_res: Term<Int>,
-) -> Term<HandleLiftRes> {
-    if map::in_keys(h, hs) {
-        LiftBorrowHandleEntry(ex, hs, nh, me, ml, h, map::get(hs, h), expected_res)
-    } else {
-        HandleLiftResCtor::Err("unknown resource handle")
-    }
+) -> Term<HandleLiftRes>;
+
+k::equations! {
+    for LiftBorrowHandleLookup;
+    #[k::requires(map::in_keys(h, hs) && k::is!(HandleEntry, map::get(hs, h)))]
+    lbhl_hit: (ex, hs, nh, me, ml, h, expected_res) =>
+        LiftBorrowHandleEntry(ex, hs, nh, me, ml, h, map::get(hs, h), expected_res);
+    #[k::equation(owise)]
+    lbhl_miss: (_, _, _, _, _, _, _) => HandleLiftResCtor::Err("unknown resource handle");
 }
 
 #[k::function(total, internal)]
 pub fn LiftBorrowHandleEntry(
     ex: Term<Map<string::String, crate::semantics::CompExternVal>>,
     hs: Term<Map<Int, HandleEntry>>,
-    nh: Term<Int>,
+    nh: Term<HandlePool>,
     me: Term<Bool>,
     ml: Term<Bool>,
     h: Term<Int>,
@@ -1063,7 +1098,7 @@ k::equations! {
 pub fn LiftBorrowHandleCheck(
     ex: Term<Map<string::String, crate::semantics::CompExternVal>>,
     hs: Term<Map<Int, HandleEntry>>,
-    nh: Term<Int>,
+    nh: Term<HandlePool>,
     me: Term<Bool>,
     ml: Term<Bool>,
     h: Term<Int>,
@@ -1089,6 +1124,7 @@ pub fn LiftBorrowHandleCheck(
                 ml,
             ),
             rep,
+            h,
         )
     }
 }
@@ -1125,68 +1161,86 @@ k::equations! {
     herid: HandleEntryCtor::HandleEntry(_, _, _, rid) => rid;
 }
 
-#[k::function(total, assumed = "terminates as h increases to nh", internal)]
-pub fn HasBorrowedHandlesLoop(
-    hs: Term<Map<Int, HandleEntry>>,
-    h: Term<Int>,
-    nh: Term<Int>,
-) -> Term<Bool> {
-    if h >= nh {
-        false
-    } else if map::in_keys(h, hs) {
-        if !HandleEntryIsOwn(map::get(hs, h)) {
-            true
-        } else {
-            HasBorrowedHandlesLoop(hs, h + 1, nh)
-        }
-    } else {
-        HasBorrowedHandlesLoop(hs, h + 1, nh)
-    }
-}
-
 #[k::function(total, internal)]
 pub fn CompInstHasBorrowedHandles(ci: Term<CompInst>) -> Term<Bool>;
 
 k::equations! {
     for CompInstHasBorrowedHandles;
-    cihbh: CompInstCtor::CompInst(_, hs, nh, _, _) => HasBorrowedHandlesLoop(hs, 1, nh);
+    cihbh: CompInstCtor::CompInst(_, _, Pool::Slots(_, _, borrowed), _, _) => borrowed > 0;
 }
 
-#[k::function(total, assumed = "terminates as h increases to nh", internal)]
-pub fn ClearLendsLoop(
+#[k::function(total, internal)]
+pub fn DecLendCount(lc: Term<Int>) -> Term<Int> {
+    if lc > 0 { lc - 1 } else { 0 }
+}
+
+#[k::function(total, internal)]
+pub fn DecHandleLend(e: Term<HandleEntry>) -> Term<HandleEntry>;
+
+k::equations! {
+    for DecHandleLend;
+    dhl: HandleEntryCtor::HandleEntry(rep, is_own, lc, rid) =>
+        HandleEntryCtor::HandleEntry(rep, is_own, DecLendCount(lc), rid);
+}
+
+#[k::function(total, internal)]
+pub fn ReleaseLendsList(
     hs: Term<Map<Int, HandleEntry>>,
-    h: Term<Int>,
-    nh: Term<Int>,
-) -> Term<Map<Int, HandleEntry>> {
-    if h >= nh {
-        hs
-    } else if map::in_keys(h, hs) {
-        ClearLendsLoop(
-            map::update(hs, h, ResetHandleLend(map::get(hs, h))),
-            h + 1,
-            nh,
-        )
+    lenders: Term<IntList>,
+) -> Term<Map<Int, HandleEntry>>;
+
+k::equations! {
+    for ReleaseLendsList;
+    use IntListCtor::*;
+
+    rll_nil: (hs, Nil()) => hs;
+
+    #[k::requires(map::in_keys(h, hs) && k::is!(HandleEntry, map::get(hs, h)))]
+    rll_cons_hit: (hs, Cons(h, rest)) =>
+        ReleaseLendsList(map::update(hs, h, DecHandleLend(map::get(hs, h))), rest);
+
+    #[k::equation(owise)]
+    rll_cons_miss: (hs, Cons(_, rest)) => ReleaseLendsList(hs, rest);
+}
+
+#[k::function(total, internal)]
+pub fn CompInstReleaseLends(ci: Term<CompInst>, lenders: Term<IntList>) -> Term<CompInst>;
+
+k::equations! {
+    for CompInstReleaseLends;
+    cirl: (CompInstCtor::CompInst(ex, hs, nh, me, ml), lenders) =>
+        CompInstCtor::CompInst(ex, ReleaseLendsList(hs, lenders), nh, me, ml);
+}
+
+#[k::function(total, internal)]
+pub fn ReleaseLendsInMap(
+    cis: Term<Map<Int, CompInst>>,
+    cid: Term<Int>,
+    lenders: Term<IntList>,
+) -> Term<Map<Int, CompInst>> {
+    if map::in_keys(cid, cis) {
+        if k::is!(CompInst, map::get(cis, cid)) {
+            map::update(cis, cid, CompInstReleaseLends(map::get(cis, cid), lenders))
+        } else {
+            cis
+        }
     } else {
-        ClearLendsLoop(hs, h + 1, nh)
+        cis
     }
 }
 
 #[k::function(total, internal)]
-pub fn ResetHandleLend(e: Term<HandleEntry>) -> Term<HandleEntry>;
+pub fn LendStackAddHandle(ls: Term<LendStack>, cid: Term<Int>, h: Term<Int>) -> Term<LendStack>;
 
 k::equations! {
-    for ResetHandleLend;
-    rhl: HandleEntryCtor::HandleEntry(rep, is_own, _, rid) =>
-        HandleEntryCtor::HandleEntry(rep, is_own, 0, rid);
-}
+    for LendStackAddHandle;
+    use LendStackCtor::*;
 
-#[k::function(total, internal)]
-pub fn CompInstClearLends(ci: Term<CompInst>) -> Term<CompInst>;
+    #[k::requires(ccid == cid)]
+    lsah_hit: (Push(ccid, hs, tail), cid, h) => Push(ccid, IntListCtor::Cons(h, hs), tail);
 
-k::equations! {
-    for CompInstClearLends;
-    cicl: CompInstCtor::CompInst(ex, hs, nh, me, ml) =>
-        CompInstCtor::CompInst(ex, ClearLendsLoop(hs, 1, nh), nh, me, ml);
+    #[k::equation(owise)]
+    lsah_other: (ls, _, _) => ls;
 }
 
 #[k::function(total, internal)]
@@ -1194,8 +1248,11 @@ pub fn CompInstRemoveHandle(ci: Term<CompInst>, h: Term<Int>) -> Term<CompInst>;
 
 k::equations! {
     for CompInstRemoveHandle;
+    #[k::requires(map::in_keys(h, hs) && k::is!(HandleEntry, map::get(hs, h)))]
     cirh: (CompInstCtor::CompInst(ex, hs, nh, me, ml), h) =>
-        CompInstCtor::CompInst(ex, map::remove(hs, h), nh, me, ml);
+        CompInstCtor::CompInst(ex, map::remove(hs, h), ReleaseSlot(nh, h, HandleEntryIsOwn(map::get(hs, h))), me, ml);
+    #[k::equation(owise)]
+    no_slot_to_release: (ci, _) => ci;
 }
 
 #[k::function(total, internal)]
@@ -1206,16 +1263,15 @@ k::equations! {
     cihh: (CompInstCtor::CompInst(_, hs, _, _, _), h) => map::in_keys(h, hs);
 }
 
-#[k::function(
-    total,
-    assumed = "CompInstHasHandle checked before CompInstGetHandle",
-    internal
-)]
+#[k::function(total, internal)]
 pub fn CompInstGetHandle(ci: Term<CompInst>, h: Term<Int>) -> Term<HandleEntry>;
 
 k::equations! {
     for CompInstGetHandle;
+    #[k::requires(map::in_keys(h, hs) && k::is!(HandleEntry, map::get(hs, h)))]
     cigh: (CompInstCtor::CompInst(_, hs, _, _, _), h) => map::get(hs, h);
+    #[k::equation(owise)]
+    cigh_miss: (_, _) => HandleEntryCtor::HandleEntry(0, false, 0, -1);
 }
 
 #[k::function(total, internal)]
@@ -1293,16 +1349,18 @@ pub fn WriteMemU32(m: Term<MemInst>, ptr: Term<Int>, v: Term<Int>) -> Term<MemIn
 
 // -- Short-circuit-safe total guard predicates (avoid strict `&&` on partial map/mem ops) --
 
-#[k::function(total, assumed = "map::get guarded by map::in_keys", internal)]
-pub fn SafeCompMayLeave(cis: Term<Map<Int, CompInst>>, cid: Term<Int>) -> Term<Bool> {
-    if map::in_keys(cid, cis) {
-        CompInstMayLeave(map::get(cis, cid))
-    } else {
-        false
-    }
+#[k::function(total, internal)]
+pub fn SafeCompMayLeave(cis: Term<Map<Int, CompInst>>, cid: Term<Int>) -> Term<Bool>;
+
+k::equations! {
+    for SafeCompMayLeave;
+    #[k::requires(map::in_keys(cid, cis) && k::is!(CompInst, map::get(cis, cid)))]
+    scml_hit: (cis, cid) => CompInstMayLeave(map::get(cis, cid));
+    #[k::equation(owise)]
+    scml_miss: (_, _) => false;
 }
 
-#[k::function(total, assumed = "map::get guarded by map::in_keys", internal)]
+#[k::function(total, internal)]
 pub fn SafeCanRepHandle(
     cis: Term<Map<Int, CompInst>>,
     cid: Term<Int>,
@@ -1310,8 +1368,12 @@ pub fn SafeCanRepHandle(
     res_id: Term<Int>,
 ) -> Term<Bool> {
     if map::in_keys(cid, cis) {
-        if CompInstHasHandle(map::get(cis, cid), h) {
-            HandleEntryResId(CompInstGetHandle(map::get(cis, cid), h)) == res_id
+        if k::is!(CompInst, map::get(cis, cid)) {
+            if CompInstHasHandle(map::get(cis, cid), h) {
+                HandleEntryResId(CompInstGetHandle(map::get(cis, cid), h)) == res_id
+            } else {
+                false
+            }
         } else {
             false
         }
@@ -1320,7 +1382,7 @@ pub fn SafeCanRepHandle(
     }
 }
 
-#[k::function(total, assumed = "map::get guarded by map::in_keys", internal)]
+#[k::function(total, internal)]
 pub fn SafeCanDropHandle(
     cis: Term<Map<Int, CompInst>>,
     cid: Term<Int>,
@@ -1328,10 +1390,14 @@ pub fn SafeCanDropHandle(
     res_id: Term<Int>,
 ) -> Term<Bool> {
     if map::in_keys(cid, cis) {
-        if CompInstMayLeave(map::get(cis, cid)) {
-            if CompInstHasHandle(map::get(cis, cid), h) {
-                HandleEntryResId(CompInstGetHandle(map::get(cis, cid), h)) == res_id
-                    && HandleEntryLendCount(CompInstGetHandle(map::get(cis, cid), h)) == 0
+        if k::is!(CompInst, map::get(cis, cid)) {
+            if CompInstMayLeave(map::get(cis, cid)) {
+                if CompInstHasHandle(map::get(cis, cid), h) {
+                    HandleEntryResId(CompInstGetHandle(map::get(cis, cid), h)) == res_id
+                        && HandleEntryLendCount(CompInstGetHandle(map::get(cis, cid), h)) == 0
+                } else {
+                    false
+                }
             } else {
                 false
             }
@@ -1343,106 +1409,128 @@ pub fn SafeCanDropHandle(
     }
 }
 
-#[k::function(total, assumed = "map::get guarded by map::in_keys", internal)]
+#[k::function(total, internal)]
 pub fn SafeDropNeedsDtor(
     cis: Term<Map<Int, CompInst>>,
     dtors: Term<Map<Int, ResInfo>>,
     cid: Term<Int>,
     h: Term<Int>,
     res_id: Term<Int>,
-) -> Term<Bool> {
-    if SafeCanDropHandle(cis, cid, h, res_id) {
-        if HandleEntryIsOwn(CompInstGetHandle(map::get(cis, cid), h)) {
-            if map::in_keys(res_id, dtors) {
-                ResInfoDtor(map::get(dtors, res_id)) >= 0
-            } else {
-                false
-            }
-        } else {
-            false
-        }
-    } else {
-        false
-    }
+) -> Term<Bool>;
+
+k::equations! {
+    for SafeDropNeedsDtor;
+    #[k::requires(
+        SafeCanDropHandle(cis, cid, h, res_id)
+        && map::in_keys(cid, cis)
+        && k::is!(CompInst, map::get(cis, cid))
+        && HandleEntryIsOwn(CompInstGetHandle(map::get(cis, cid), h))
+        && map::in_keys(res_id, dtors)
+        && k::is!(ResInfo, map::get(dtors, res_id))
+    )]
+    sdnd_hit: (cis, dtors, cid, h, res_id) => ResInfoDtor(map::get(dtors, res_id)) >= 0;
+    #[k::equation(owise)]
+    sdnd_miss: (_, _, _, _, _) => false;
 }
 
-#[k::function(total, assumed = "map::get guarded by map::in_keys", internal)]
+#[k::function(total, internal)]
 pub fn SafeIsResOwner(
     dtors: Term<Map<Int, ResInfo>>,
     res_id: Term<Int>,
     cid: Term<Int>,
-) -> Term<Bool> {
-    if map::in_keys(res_id, dtors) {
-        ResInfoOwner(map::get(dtors, res_id)) == cid
-    } else {
-        false
-    }
+) -> Term<Bool>;
+
+k::equations! {
+    for SafeIsResOwner;
+    #[k::requires(map::in_keys(res_id, dtors) && k::is!(ResInfo, map::get(dtors, res_id)))]
+    siro_hit: (dtors, res_id, cid) => ResInfoOwner(map::get(dtors, res_id)) == cid;
+    #[k::equation(owise)]
+    siro_miss: (_, _, _) => false;
 }
 
-#[k::function(total, assumed = "map::get guarded by map::in_keys", internal)]
+#[k::function(total, internal)]
 pub fn SafeMemFits(
     mems: Term<Map<Int, MemInst>>,
     mem_addr: Term<Int>,
     ptr: Term<Int>,
     len: Term<Int>,
-) -> Term<Bool> {
-    if map::in_keys(mem_addr, mems) {
-        MemFitsRange(map::get(mems, mem_addr), ptr, len)
-    } else {
-        false
-    }
+) -> Term<Bool>;
+
+k::equations! {
+    for SafeMemFits;
+    #[k::requires(map::in_keys(mem_addr, mems) && k::is!(MemInst, map::get(mems, mem_addr)))]
+    smf_hit: (mems, mem_addr, ptr, len) => MemFitsRange(map::get(mems, mem_addr), ptr, len);
+    #[k::equation(owise)]
+    smf_miss: (_, _, _, _) => false;
 }
 
-#[k::function(total, assumed = "map::get guarded by map::in_keys", internal)]
+#[k::function(total, internal)]
 pub fn SafeMemValidChar(
     mems: Term<Map<Int, MemInst>>,
     mem_addr: Term<Int>,
     ptr: Term<Int>,
-) -> Term<Bool> {
-    if SafeMemFits(mems, mem_addr, ptr, 4) {
-        IsValidChar(DecodeLEU(MemReadSlice(map::get(mems, mem_addr), ptr, 4)))
-    } else {
-        false
-    }
+) -> Term<Bool>;
+
+k::equations! {
+    for SafeMemValidChar;
+    #[k::requires(
+        map::in_keys(mem_addr, mems)
+        && k::is!(MemInst, map::get(mems, mem_addr))
+        && MemFitsRange(map::get(mems, mem_addr), ptr, 4)
+    )]
+    smvc_hit: (mems, mem_addr, ptr) =>
+        IsValidChar(DecodeLEU(MemReadSlice(map::get(mems, mem_addr), ptr, 4)));
+    #[k::equation(owise)]
+    smvc_miss: (_, _, _) => false;
 }
 
-#[k::function(total, assumed = "map::get guarded by map::in_keys", internal)]
+#[k::function(total, internal)]
 pub fn SafeMemValidFlatStr(
     mems: Term<Map<Int, MemInst>>,
     mem_addr: Term<Int>,
     ptr: Term<Int>,
     len: Term<Int>,
-) -> Term<Bool> {
-    if len < MAX_STRING_BYTE_LENGTH {
-        if SafeMemFits(mems, mem_addr, ptr, len) {
-            IsValidUtf8(MemReadSlice(map::get(mems, mem_addr), ptr, len))
-        } else {
-            false
-        }
-    } else {
-        false
-    }
+) -> Term<Bool>;
+
+k::equations! {
+    for SafeMemValidFlatStr;
+    #[k::requires(
+        len < MAX_STRING_BYTE_LENGTH
+        && map::in_keys(mem_addr, mems)
+        && k::is!(MemInst, map::get(mems, mem_addr))
+        && MemFitsRange(map::get(mems, mem_addr), ptr, len)
+    )]
+    smvfs_hit: (mems, mem_addr, ptr, len) =>
+        IsValidUtf8(MemReadSlice(map::get(mems, mem_addr), ptr, len));
+    #[k::equation(owise)]
+    smvfs_miss: (_, _, _, _) => false;
 }
 
-#[k::function(total, assumed = "map::get guarded by map::in_keys", internal)]
+#[k::function(total, internal)]
 pub fn SafeMemValidStrAt(
     mems: Term<Map<Int, MemInst>>,
     mem_addr: Term<Int>,
     ptr: Term<Int>,
-) -> Term<Bool> {
-    if SafeMemFits(mems, mem_addr, ptr, 8) {
-        SafeMemValidFlatStr(
-            mems,
-            mem_addr,
-            ReadMemU32(map::get(mems, mem_addr), ptr),
-            ReadMemU32(map::get(mems, mem_addr), ptr + 4),
-        )
-    } else {
-        false
-    }
+) -> Term<Bool>;
+
+k::equations! {
+    for SafeMemValidStrAt;
+    #[k::requires(
+        map::in_keys(mem_addr, mems)
+        && k::is!(MemInst, map::get(mems, mem_addr))
+        && MemFitsRange(map::get(mems, mem_addr), ptr, 8)
+    )]
+    smvsa_hit: (mems, mem_addr, ptr) => SafeMemValidFlatStr(
+        mems,
+        mem_addr,
+        ReadMemU32(map::get(mems, mem_addr), ptr),
+        ReadMemU32(map::get(mems, mem_addr), ptr + 4),
+    );
+    #[k::equation(owise)]
+    smvsa_miss: (_, _, _) => false;
 }
 
-#[k::function(total, assumed = "map::get guarded by map::in_keys", internal)]
+#[k::function(total, underspecified = "CompTypeAlign(ety) is always >= 1", internal)]
 pub fn SafeMemValidListAt(
     mems: Term<Map<Int, MemInst>>,
     mem_addr: Term<Int>,
@@ -1450,63 +1538,22 @@ pub fn SafeMemValidListAt(
     ety: Term<CompTypeRec>,
 ) -> Term<Bool> {
     if SafeMemFits(mems, mem_addr, ptr, 8) {
-        if int::rem_euclid(
-            ReadMemU32(map::get(mems, mem_addr), ptr),
-            CompTypeAlign(ety),
-        ) == 0
-        {
-            SafeMemFits(
-                mems,
-                mem_addr,
-                ReadMemU32(map::get(mems, mem_addr), ptr),
-                ReadMemU32(map::get(mems, mem_addr), ptr + 4) * CompTypeSize(ety),
-            )
-        } else {
-            false
-        }
-    } else {
-        false
-    }
-}
-
-#[k::function(total, assumed = "map::get guarded by map::in_keys", internal)]
-pub fn SafeMemReadLt(
-    mems: Term<Map<Int, MemInst>>,
-    mem_addr: Term<Int>,
-    ptr: Term<Int>,
-    width: Term<Int>,
-    bound: Term<Int>,
-) -> Term<Bool> {
-    if SafeMemFits(mems, mem_addr, ptr, width) {
-        DecodeLEU(MemReadSlice(map::get(mems, mem_addr), ptr, width)) < bound
-    } else {
-        false
-    }
-}
-
-#[k::function(total, assumed = "map::get guarded by map::in_keys", internal)]
-pub fn SafeMemReadByte(
-    mems: Term<Map<Int, MemInst>>,
-    mem_addr: Term<Int>,
-    ptr: Term<Int>,
-) -> Term<Int> {
-    if SafeMemFits(mems, mem_addr, ptr, 1) {
-        DecodeLEU(MemReadSlice(map::get(mems, mem_addr), ptr, 1))
-    } else {
-        -1
-    }
-}
-
-#[k::function(total, assumed = "map::get guarded by map::in_keys", internal)]
-pub fn SafeCompFuncCanEnter(
-    cfs: Term<Map<Int, CompFuncInst>>,
-    cis: Term<Map<Int, CompInst>>,
-    faddr: Term<Int>,
-) -> Term<Bool> {
-    if map::in_keys(faddr, cfs) {
-        if CompFuncIsValid(map::get(cfs, faddr)) {
-            if map::in_keys(CompFuncCompId(map::get(cfs, faddr)), cis) {
-                CompInstMayEnter(map::get(cis, CompFuncCompId(map::get(cfs, faddr))))
+        if map::in_keys(mem_addr, mems) {
+            if k::is!(MemInst, map::get(mems, mem_addr)) {
+                if int::rem_euclid(
+                    ReadMemU32(map::get(mems, mem_addr), ptr),
+                    CompTypeAlign(ety),
+                ) == 0
+                {
+                    SafeMemFits(
+                        mems,
+                        mem_addr,
+                        ReadMemU32(map::get(mems, mem_addr), ptr),
+                        ReadMemU32(map::get(mems, mem_addr), ptr + 4) * CompTypeSize(ety),
+                    )
+                } else {
+                    false
+                }
             } else {
                 false
             }
@@ -1518,74 +1565,169 @@ pub fn SafeCompFuncCanEnter(
     }
 }
 
-#[k::function(total, assumed = "map::get guarded by map::in_keys", internal)]
+#[k::function(total, internal)]
+pub fn SafeMemReadLt(
+    mems: Term<Map<Int, MemInst>>,
+    mem_addr: Term<Int>,
+    ptr: Term<Int>,
+    width: Term<Int>,
+    bound: Term<Int>,
+) -> Term<Bool>;
+
+k::equations! {
+    for SafeMemReadLt;
+    #[k::requires(
+        map::in_keys(mem_addr, mems)
+        && k::is!(MemInst, map::get(mems, mem_addr))
+        && MemFitsRange(map::get(mems, mem_addr), ptr, width)
+    )]
+    smrl_hit: (mems, mem_addr, ptr, width, bound) =>
+        DecodeLEU(MemReadSlice(map::get(mems, mem_addr), ptr, width)) < bound;
+    #[k::equation(owise)]
+    smrl_miss: (_, _, _, _, _) => false;
+}
+
+#[k::function(total, internal)]
+pub fn SafeMemReadByte(
+    mems: Term<Map<Int, MemInst>>,
+    mem_addr: Term<Int>,
+    ptr: Term<Int>,
+) -> Term<Int>;
+
+k::equations! {
+    for SafeMemReadByte;
+    #[k::requires(
+        map::in_keys(mem_addr, mems)
+        && k::is!(MemInst, map::get(mems, mem_addr))
+        && MemFitsRange(map::get(mems, mem_addr), ptr, 1)
+    )]
+    smrb_hit: (mems, mem_addr, ptr) => DecodeLEU(MemReadSlice(map::get(mems, mem_addr), ptr, 1));
+    #[k::equation(owise)]
+    smrb_miss: (_, _, _) => -1;
+}
+
+#[k::function(total, internal)]
+pub fn SafeCompFuncCanEnter(
+    cfs: Term<Map<Int, CompFuncInst>>,
+    cis: Term<Map<Int, CompInst>>,
+    faddr: Term<Int>,
+) -> Term<Bool>;
+
+k::equations! {
+    for SafeCompFuncCanEnter;
+    #[k::requires(
+        map::in_keys(faddr, cfs)
+        && k::is!(CompFuncInst, map::get(cfs, faddr))
+        && CompFuncIsValid(map::get(cfs, faddr))
+        && map::in_keys(CompFuncCompId(map::get(cfs, faddr)), cis)
+        && k::is!(CompInst, map::get(cis, CompFuncCompId(map::get(cfs, faddr))))
+    )]
+    scfce_hit: (cfs, cis, faddr) => CompInstMayEnter(map::get(cis, CompFuncCompId(map::get(cfs, faddr))));
+    #[k::equation(owise)]
+    scfce_miss: (_, _, _) => false;
+}
+
+#[k::function(total, internal)]
 pub fn SafeCanonLowerReady(
     cis: Term<Map<Int, CompInst>>,
     cfs: Term<Map<Int, CompFuncInst>>,
     caller_cid: Term<Int>,
     tfaddr: Term<Int>,
-) -> Term<Bool> {
-    if SafeCompMayLeave(cis, caller_cid) {
-        if map::in_keys(tfaddr, cfs) {
-            CompFuncIsValid(map::get(cfs, tfaddr))
+) -> Term<Bool>;
+
+k::equations! {
+    for SafeCanonLowerReady;
+    #[k::requires(
+        SafeCompMayLeave(cis, caller_cid)
+        && map::in_keys(tfaddr, cfs)
+        && k::is!(CompFuncInst, map::get(cfs, tfaddr))
+    )]
+    sclr_hit: (cis, cfs, caller_cid, tfaddr) => CompFuncIsValid(map::get(cfs, tfaddr));
+    #[k::equation(owise)]
+    sclr_miss: (_, _, _, _) => false;
+}
+
+#[k::function(total, internal)]
+pub fn FlatTypeToNormValType(ft: Term<FlatType>) -> Term<NormValType>;
+
+k::equations! {
+    for FlatTypeToNormValType;
+    ftnv_i32: FlatTypeCtor::FlatI32() => NormValTypeCtor::NI32();
+    ftnv_i64: FlatTypeCtor::FlatI64() => NormValTypeCtor::NI64();
+}
+
+#[k::function(total, internal)]
+pub fn FlatTypesToNormValTypes(fs: Term<FlatTypeList>) -> Term<NormValTypeList>;
+
+k::equations! {
+    for FlatTypesToNormValTypes;
+    use FlatTypeListCtor::*;
+    ftsnv_nil: Nil() => NormValTypeListCtor::Nil();
+    ftsnv_cons: Cons(h, t) =>
+        NormValTypeListCtor::Cons(FlatTypeToNormValType(h), FlatTypesToNormValTypes(t));
+}
+
+#[k::function(total, internal)]
+pub fn CanonLowerCoreBaseParams(fps: Term<FlatTypeList>) -> Term<NormValTypeList> {
+    if FlatTypeListLen(fps) <= MAX_FLAT_PARAMS {
+        FlatTypesToNormValTypes(fps)
+    } else {
+        NormValTypeListCtor::Cons(NormValTypeCtor::NI32(), NormValTypeListCtor::Nil())
+    }
+}
+
+#[k::function(total, internal)]
+pub fn CanonLowerCoreParamTypesOf(
+    fps: Term<FlatTypeList>,
+    frs: Term<FlatTypeList>,
+) -> Term<NormValTypeList> {
+    if FlatTypeListLen(frs) > MAX_FLAT_RESULTS {
+        AppendNormValTypes(
+            CanonLowerCoreBaseParams(fps),
+            NormValTypeListCtor::Cons(NormValTypeCtor::NI32(), NormValTypeListCtor::Nil()),
+        )
+    } else {
+        CanonLowerCoreBaseParams(fps)
+    }
+}
+
+#[k::function(total, internal)]
+pub fn CanonLowerCoreResultTypesOf(frs: Term<FlatTypeList>) -> Term<NormValTypeList> {
+    if FlatTypeListLen(frs) <= MAX_FLAT_RESULTS {
+        FlatTypesToNormValTypes(frs)
+    } else {
+        NormValTypeListCtor::Nil()
+    }
+}
+
+#[k::function(total, internal)]
+pub fn CanonLowerCoreFuncTypeOf(cf: Term<CompFuncInst>) -> Term<NormFuncType> {
+    if CompFuncIsValid(cf) {
+        NormFuncTypeCtor::FuncType(
+            CanonLowerCoreParamTypesOf(
+                FlattenCompTypeList(CompFuncParamTypes(cf)),
+                FlattenCompTypeList(CompFuncResultTypes(cf)),
+            ),
+            CanonLowerCoreResultTypesOf(FlattenCompTypeList(CompFuncResultTypes(cf))),
+        )
+    } else {
+        NormFuncTypeCtor::FuncType(NormValTypeListCtor::Nil(), NormValTypeListCtor::Nil())
+    }
+}
+
+#[k::function(total, internal)]
+pub fn SafeCanonLowerCoreFuncType(
+    cfs: Term<Map<Int, CompFuncInst>>,
+    faddr: Term<Int>,
+) -> Term<NormFuncType> {
+    if map::in_keys(faddr, cfs) {
+        if k::is!(CompFuncInst, map::get(cfs, faddr)) {
+            CanonLowerCoreFuncTypeOf(map::get(cfs, faddr))
         } else {
-            false
+            NormFuncTypeCtor::FuncType(NormValTypeListCtor::Nil(), NormValTypeListCtor::Nil())
         }
     } else {
-        false
-    }
-}
-
-#[k::function(total, internal)]
-pub fn LowerParamWords(fp: Term<Int>) -> Term<Int> {
-    if fp <= MAX_FLAT_PARAMS { fp } else { 1 }
-}
-
-#[k::function(total, internal)]
-pub fn LowerRetptrExtra(fr: Term<Int>) -> Term<Int> {
-    if fr > MAX_FLAT_RESULTS { 1 } else { 0 }
-}
-
-#[k::function(total, internal)]
-pub fn CanonLowerCoreParamsOf(cf: Term<CompFuncInst>) -> Term<Int> {
-    if CompFuncIsValid(cf) {
-        LowerParamWords(FlatTypeListLen(FlattenCompTypeList(CompFuncParamTypes(cf))))
-            + LowerRetptrExtra(FlatTypeListLen(FlattenCompTypeList(CompFuncResultTypes(
-                cf,
-            ))))
-    } else {
-        0
-    }
-}
-
-#[k::function(total, internal)]
-pub fn CanonLowerCoreResultsOf(cf: Term<CompFuncInst>) -> Term<Int> {
-    if CompFuncIsValid(cf) {
-        if FlatTypeListLen(FlattenCompTypeList(CompFuncResultTypes(cf))) <= MAX_FLAT_RESULTS {
-            FlatTypeListLen(FlattenCompTypeList(CompFuncResultTypes(cf)))
-        } else {
-            0
-        }
-    } else {
-        0
-    }
-}
-
-#[k::function(total, assumed = "map::get guarded by map::in_keys", internal)]
-pub fn SafeCanonLowerCoreParams(cfs: Term<Map<Int, CompFuncInst>>, faddr: Term<Int>) -> Term<Int> {
-    if map::in_keys(faddr, cfs) {
-        CanonLowerCoreParamsOf(map::get(cfs, faddr))
-    } else {
-        0
-    }
-}
-
-#[k::function(total, assumed = "map::get guarded by map::in_keys", internal)]
-pub fn SafeCanonLowerCoreResults(cfs: Term<Map<Int, CompFuncInst>>, faddr: Term<Int>) -> Term<Int> {
-    if map::in_keys(faddr, cfs) {
-        CanonLowerCoreResultsOf(map::get(cfs, faddr))
-    } else {
-        0
+        NormFuncTypeCtor::FuncType(NormValTypeListCtor::Nil(), NormValTypeListCtor::Nil())
     }
 }
 
@@ -2010,11 +2152,11 @@ k::rules! {
 
     // Tail-call forwarding for canonical core functions
     enter_tail_canon_lower: {
-        k: [EnterTailWasmFunc(FuncInstCtor::CanonLowerFunc(cid, tf, opts, p, r), args), ..],
+        k: [EnterTailWasmFunc(FuncInstCtor::CanonLowerFunc(cid, tf, opts, ft), args), ..],
         valstack: s,
         status: Running(),
     } => {
-        k: [EnterCoreFunc(FuncInstCtor::CanonLowerFunc(cid, tf, opts, p, r)), ..],
+        k: [EnterCoreFunc(FuncInstCtor::CanonLowerFunc(cid, tf, opts, ft)), ..],
         valstack: PushValList(args, s),
         status: Running(),
     };
@@ -2378,12 +2520,16 @@ k::rules! {
         status: Running(),
     };
 
-    // Tuple
+    // The entire tuple must fit, including padding and inactive variant payloads.
+    // Check before the first store to avoid a partial write on bounds failure.
+    #[k::requires(SafeMemFits(mems, OptsMemAddr(opts), ptr, CompTypeSize(CTTuple(etys))))]
     cabi_store_tuple: {
         k: [CabiStore(cid, opts, ptr, CTTuple(etys), CVTuple(evals)), ..],
+        mems: mems,
         status: Running(),
     } => {
         k: [CabiStoreTuple(cid, opts, ptr, etys, evals), ..],
+        mems: mems,
         status: Running(),
     };
 
@@ -2928,12 +3074,15 @@ k::rules! {
         status: Running(),
     };
 
-    // Tuple
+    // Indirect arguments and results reserve the full canonical tuple.
+    #[k::requires(SafeMemFits(mems, OptsMemAddr(opts), ptr, CompTypeSize(CTTuple(etys))))]
     cabi_load_tuple: {
         k: [CabiLoad(cid, opts, ptr, CTTuple(etys)), ..],
+        mems: mems,
         status: Running(),
     } => {
         k: [CabiLoadTupleElems(cid, opts, ptr, etys, CompValListCtor::Nil()), ..],
+        mems: mems,
         status: Running(),
     };
 
@@ -3988,7 +4137,7 @@ k::rules! {
         status: Running(),
     } => {
         k: [
-            CabiStoreTuple(cid, opts, ptr, ptys, args),
+            CabiStore(cid, opts, ptr, CTTuple(ptys), CVTuple(args)),
             CabiLiftStoreParamsDone(cid, cfn, rtys, opts, ptr),
             ..
         ],
@@ -4155,10 +4304,11 @@ k::rules! {
 
     #[k::requires(SafeCanonLowerReady(cis, cfs, caller_cid, tfaddr))]
     canon_lower_enter: {
-        k: [EnterCoreFunc(FuncInstCtor::CanonLowerFunc(caller_cid, tfaddr, opts, _, _)), ..],
+        k: [EnterCoreFunc(FuncInstCtor::CanonLowerFunc(caller_cid, tfaddr, opts, _)), ..],
         valstack: s,
         compinsts: cis,
         compfuncs: cfs,
+        lenders: ls,
         status: Running(),
     } => {
         k: [
@@ -4170,17 +4320,19 @@ k::rules! {
                 CompFuncResultTypes(map::get(cfs, tfaddr)),
                 s,
             ),
+            TrapStopCtor::LendScope(caller_cid),
             ..
         ],
         valstack: s,
         compinsts: map::update(cis, caller_cid, CompInstSetMayLeave(map::get(cis, caller_cid), false)),
         compfuncs: cfs,
+        lenders: LendStackCtor::Push(caller_cid, IntListCtor::Nil(), ls),
         status: Running(),
     };
 
     #[k::rule(owise)]
     canon_lower_enter_trap: {
-        k: [EnterCoreFunc(FuncInstCtor::CanonLowerFunc(_, _, _, _, _)), ..],
+        k: [EnterCoreFunc(FuncInstCtor::CanonLowerFunc(_, _, _, _)), ..],
         status: Running(),
     } => {
         k: [Trap("cannot leave component instance"), ..],
@@ -4320,14 +4472,15 @@ k::rules! {
         status: Running(),
     };
 
-    // Target returned: release caller's lent borrow counts, then lower results (flat)
+    // Target returned: release this call's lent borrow counts, then lower results (flat)
     #[k::requires(
         map::in_keys(ccid, cis) && k::is!(CompInst, map::get(cis, ccid))
         && retptr < 0
     )]
     cabi_lower_after_target_flat: {
-        k: [CompReturn(res_vals), CabiLowerAfterTarget(ccid, opts, rtys, retptr, saved_stack), ..],
+        k: [CompReturn(res_vals), CabiLowerAfterTarget(ccid, opts, rtys, retptr, saved_stack), TrapStopCtor::LendScope(_), ..],
         compinsts: cis,
+        lenders: LendStackCtor::Push(_, lent_handles, rest_lenders),
         status: Running(),
     } => {
         k: [
@@ -4338,31 +4491,57 @@ k::rules! {
         compinsts: map::update(
             cis,
             ccid,
-            CompInstSetMayLeave(CompInstClearLends(map::get(cis, ccid)), false),
+            CompInstSetMayLeave(CompInstReleaseLends(map::get(cis, ccid), lent_handles), false),
         ),
+        lenders: rest_lenders,
         status: Running(),
     };
 
-    // Target returned: release caller's lent borrow counts, then lower results into `retptr`
+    // Target returned: release this call's lent borrow counts, then lower results into `retptr`
     #[k::requires(
         map::in_keys(ccid, cis) && k::is!(CompInst, map::get(cis, ccid))
         && retptr >= 0
     )]
     cabi_lower_after_target_indirect: {
-        k: [CompReturn(res_vals), CabiLowerAfterTarget(ccid, opts, rtys, retptr, saved_stack), ..],
+        k: [CompReturn(res_vals), CabiLowerAfterTarget(ccid, opts, rtys, retptr, saved_stack), TrapStopCtor::LendScope(_), ..],
         compinsts: cis,
+        lenders: LendStackCtor::Push(_, lent_handles, rest_lenders),
         status: Running(),
     } => {
         k: [
-            CabiStoreTuple(ccid, opts, retptr, rtys, res_vals),
+            CabiStore(ccid, opts, retptr, CTTuple(rtys), CVTuple(res_vals)),
             CabiLowerStoreResultsDone(ccid, saved_stack),
             ..
         ],
         compinsts: map::update(
             cis,
             ccid,
-            CompInstSetMayLeave(CompInstClearLends(map::get(cis, ccid)), false),
+            CompInstSetMayLeave(CompInstReleaseLends(map::get(cis, ccid), lent_handles), false),
         ),
+        lenders: rest_lenders,
+        status: Running(),
+    };
+
+    // Trap unwinding past a `canon lower` lend scope: release this call's lent handles and pop frame.
+    trap_unwind_lend_scope: {
+        k: [Trap(msg), TrapStopCtor::LendScope(ccid), ..],
+        compinsts: cis,
+        lenders: LendStackCtor::Push(_, lent_handles, rest_lenders),
+        status: Running(),
+    } => {
+        k: [Trap(msg), ..],
+        compinsts: ReleaseLendsInMap(cis, ccid, lent_handles),
+        lenders: rest_lenders,
+        status: Running(),
+    };
+
+    trap_unwind_lend_scope_empty: {
+        k: [Trap(msg), TrapStopCtor::LendScope(_), ..],
+        lenders: LendStackCtor::Empty(),
+        status: Running(),
+    } => {
+        k: [Trap(msg), ..],
+        lenders: LendStackCtor::Empty(),
         status: Running(),
     };
 
@@ -4469,45 +4648,55 @@ k::equations! {
     cfiv_other: _ => false;
 }
 
-#[k::function(total, assumed = "all valid inputs covered", internal)]
+#[k::function(total, internal)]
 pub fn CompFuncCompId(cf: Term<CompFuncInst>) -> Term<Int>;
 
 k::equations! {
     for CompFuncCompId;
     cfcid: CompFuncInstCtor::CanonLiftFunc(cid, _, _, _) => cid;
+    #[k::equation(owise)]
+    cfcid_other: _ => -1;
 }
 
-#[k::function(total, assumed = "all valid inputs covered", internal)]
+#[k::function(total, internal)]
 pub fn CompFuncCoreAddr(cf: Term<CompFuncInst>) -> Term<Int>;
 
 k::equations! {
     for CompFuncCoreAddr;
     cfca: CompFuncInstCtor::CanonLiftFunc(_, _, core_addr, _) => core_addr;
+    #[k::equation(owise)]
+    cfca_other: _ => -1;
 }
 
-#[k::function(total, assumed = "all valid inputs covered", internal)]
+#[k::function(total, internal)]
 pub fn CompFuncOpts(cf: Term<CompFuncInst>) -> Term<CanonOptRec>;
 
 k::equations! {
     for CompFuncOpts;
     cfo: CompFuncInstCtor::CanonLiftFunc(_, _, _, opts) => opts;
+    #[k::equation(owise)]
+    cfo_other: _ => CanonOptRecCtor::Opts(-1, -1, -1);
 }
 
-#[k::function(total, assumed = "all valid inputs covered", internal)]
+#[k::function(total, internal)]
 pub fn CompFuncParamTypes(cf: Term<CompFuncInst>) -> Term<CompTypeList>;
 
 k::equations! {
     for CompFuncParamTypes;
     cfpt: CompFuncInstCtor::CanonLiftFunc(_, CompTypeRecCtor::CTFunc(params, _), _, _) =>
         NamedCompTypesToList(params);
+    #[k::equation(owise)]
+    cfpt_other: _ => CompTypeListCtor::Nil();
 }
 
-#[k::function(total, assumed = "all valid inputs covered", internal)]
+#[k::function(total, internal)]
 pub fn CompFuncResultTypes(cf: Term<CompFuncInst>) -> Term<CompTypeList>;
 
 k::equations! {
     for CompFuncResultTypes;
     cfrt: CompFuncInstCtor::CanonLiftFunc(_, CompTypeRecCtor::CTFunc(_, results), _, _) => results;
+    #[k::equation(owise)]
+    cfrt_other: _ => CompTypeListCtor::Nil();
 }
 
 k::rules! {
@@ -4647,7 +4836,7 @@ k::rules! {
     };
 
     cabi_finish_handle_lift_own_ok: {
-        k: [CabiFinishHandleLift(cid, true, HandleLiftResCtor::Ok(new_inst, rep)), ..],
+        k: [CabiFinishHandleLift(cid, true, HandleLiftResCtor::Ok(new_inst, rep, _)), ..],
         compinsts: cis,
         status: Running(),
     } => {
@@ -4657,12 +4846,14 @@ k::rules! {
     };
 
     cabi_finish_handle_lift_borrow_ok: {
-        k: [CabiFinishHandleLift(cid, false, HandleLiftResCtor::Ok(new_inst, rep)), ..],
+        k: [CabiFinishHandleLift(cid, false, HandleLiftResCtor::Ok(new_inst, rep, h)), ..],
         compinsts: cis,
+        lenders: ls,
         status: Running(),
     } => {
         k: [CabiVal(CVBorrow(rep)), ..],
         compinsts: map::update(cis, cid, new_inst),
+        lenders: LendStackAddHandle(ls, cid, h),
         status: Running(),
     };
 

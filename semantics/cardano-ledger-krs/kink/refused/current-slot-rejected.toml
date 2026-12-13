@@ -1,0 +1,11 @@
+[provenance]
+found_by = "Cardano context.star and the typed host reply boundary"
+reason = "The ordered context fixture supplies the block height and rejects the subsequent slot read."
+
+[inputs]
+PGM = { "$data-file" = "../cases/context.typed.json" }
+ACTIONS = [{ CallExport = { name = "context", arguments = [] } }]
+HOST_REPLIES = [
+  { Result = { id = 0, value = 17 } },
+  { Failed = { id = 1, reason = "no fixture response for current-slot" } },
+]

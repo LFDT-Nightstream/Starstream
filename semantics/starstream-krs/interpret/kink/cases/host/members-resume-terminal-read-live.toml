@@ -1,0 +1,9 @@
+[inputs]
+ENTRY = "resume-terminal.star"
+PGM = { "$data-file" = "../artifacts/members-resume-terminal-close-live-pgm.json" }
+
+[[inputs.ACTIONS]]
+ConstructResource = { arguments = [], target = { Declared = { module = "resume-terminal.star", kind = "Constructor", name = "Counter::new" } } }
+
+[[inputs.ACTIONS]]
+CallResourceMethod = { handle = 0, arguments = [], target = { Declared = { module = "resume-terminal.star", kind = "Method", name = "Counter::read" } } }

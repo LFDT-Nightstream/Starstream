@@ -1,0 +1,10 @@
+[provenance]
+found_by = "starstream-to-wasm/wit/cardano.wit"
+reason = "Check aliased block-height call and exact signed 64-bit precision above JS safe integer range."
+
+[inputs]
+PGM = { "$data-file" = "context.typed.json" }
+ACTIONS = [{ CallExport = { name = "height_value", arguments = [] } }]
+HOST_REPLIES = [
+  { Result = { id = 0, value = 9007199254740993 } },
+]

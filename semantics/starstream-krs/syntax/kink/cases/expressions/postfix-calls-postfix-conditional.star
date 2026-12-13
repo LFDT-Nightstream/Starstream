@@ -1,0 +1,1 @@
+fn control() { if (x) { f } else { g }(3) }

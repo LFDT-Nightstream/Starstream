@@ -1,0 +1,28 @@
+[
+  {
+    "Snapshot": {
+      "contract": { "$hex": "5fe9ff133b05c7dce71cb4cf1478975265d9559e3eebd4a7642648e89aefef5f" },
+      "instance": "mixed-globals",
+      "methods": { "$set": [] },
+      "storage": { "$hex": "" },
+      "modules": [
+        {
+          "Snapshot": {
+            "memories": [1],
+            "globals": [
+              { "I32": { "value": -12 } },
+              { "I64": { "value": 42 } },
+              { "F32": { "bits": { "$int": "3239158448" } } },
+              { "F64": { "bits": { "$int": "13875910707902000077" } } },
+              { "V128": { "bits": { "$hex": "00112233445566778899aabbccddeeff" } } }
+            ],
+            "data": [
+              { "Segment": { "memory": 0, "offset": 8, "bytes": { "$hex": "736e617073686f74" } } }
+            ]
+          }
+        }
+      ],
+      "input": "New"
+    }
+  }
+]

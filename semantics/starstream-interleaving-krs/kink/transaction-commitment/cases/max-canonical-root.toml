@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "max-canonical-root.json" }
+
+[provenance]
+found_by = "Verifier transcript field boundary"
+reason = "The largest canonical transcript root must survive numeric JSON transport and fold without rounding."

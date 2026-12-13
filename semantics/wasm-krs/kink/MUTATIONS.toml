@@ -1,19 +1,327 @@
-# Grammar mutation sets for verifying full concrete syntax coverage of wasm-krs.
+# Semantic mutation suite for wasm-krs operational semantics.
 #
-# - `productions` (`delete-production`): deletes each syntax production in
-#   WASM-SYNTAX one by one. A kill (`mutant-rejects`) proves the positive
-#   corpus exercises that production; a survivor reveals an untested production.
-# - `tokens` (`narrow-regex`): narrows each lexical / token / layout regex
-#   branch in WASM-SYNTAX one by one. A kill (`mutant-rejects`) proves every
-#   lexical form (integers, floats, strings, identifiers, comments, whitespace)
-#   is exercised by the positive corpus.
+# Each mutation encodes a realistic misunderstanding of Core WebAssembly,
+# the WebAssembly Component Model, or the Canonical ABI. A kill proves the
+# execution corpus distinguishes the real spec from the misunderstanding.
+
+# ---------------------------------------------------------------------------
+# 1. Core WebAssembly Arithmetic & Bitwise
+# ---------------------------------------------------------------------------
 
 [[mutation]]
-id = "productions"
-grammar = { forms = ["delete-production"] }
-note = "Delete a single WASM-SYNTAX production to verify positive corpus coverage"
+id = "i32-add-as-sub"
+misunderstanding = "i32.add evaluates as subtraction instead of addition"
+  [[mutation.edit]]
+  rule = "wasm--semantics--core--e32_add"
+  find = "A:Int +Int B:Int"
+  replace = "A:Int -Int B:Int"
 
 [[mutation]]
-id = "tokens"
-grammar = { forms = ["narrow-regex"] }
-note = "Narrow a single WASM-SYNTAX lexical/token regex to verify lexical coverage"
+id = "i32-sub-swapped-operands"
+misunderstanding = "i32.sub pops its operands in the wrong order (B - A instead of A - B)"
+  [[mutation.edit]]
+  rule = "wasm--semantics--core--e32_sub"
+  find = "A:Int -Int B:Int"
+  replace = "B:Int -Int A:Int"
+
+[[mutation]]
+id = "i32-divs-as-unsigned"
+misunderstanding = "i32.div_s performs unsigned division instead of signed division"
+  [[mutation.edit]]
+  rule = "wasm--semantics--core--e32_divs"
+  find = "signed32 ( A:Int ) /Int signed32 ( B:Int )"
+  replace = "A:Int /Int B:Int"
+
+[[mutation]]
+id = "i32-shrs-as-logical"
+misunderstanding = "i32.shr_s performs logical zero-extending shift right instead of arithmetic sign-extending shift"
+  [[mutation.edit]]
+  rule = "wasm--semantics--core--e32_shrs"
+  find = "signed32 ( A:Int ) >>Int"
+  replace = "A:Int >>Int"
+
+[[mutation]]
+id = "i32-lts-as-unsigned"
+misunderstanding = "i32.lt_s performs unsigned comparison instead of signed comparison"
+  [[mutation.edit]]
+  rule = "wasm--semantics--core--e32_lts"
+  find = "signed32 ( A:Int ) <Int signed32 ( B:Int )"
+  replace = "A:Int <Int B:Int"
+
+[[mutation]]
+id = "i32-rotl-as-rotr"
+misunderstanding = "i32.rotl rotates right instead of left"
+  [[mutation.edit]]
+  rule = "wasm--semantics--core--e32_rotl"
+  find = "rotl32"
+  replace = "rotr32"
+
+[[mutation]]
+id = "i64-extend-i32-s-as-unsigned"
+misunderstanding = "i64.extend_i32_s zero-extends instead of sign-extending the 32-bit operand"
+  [[mutation.edit]]
+  rule = "WASM.exec-i64-extend-i32-s"
+  find = "signed32 ( V:Int )"
+  replace = "V:Int"
+
+# ---------------------------------------------------------------------------
+# 2. Core WebAssembly Control Flow, Tables, Indirect & Tail Calls
+# ---------------------------------------------------------------------------
+
+[[mutation]]
+id = "select-true-picks-second"
+misunderstanding = "select with a non-zero condition picks the second operand instead of the first"
+  [[mutation.edit]]
+  rule = "WASM.exec-select-true"
+  find = "_:Val : V1:Val : Rest:ValStack => V1:Val"
+  replace = "V2:Val : _:Val : Rest:ValStack => V2:Val"
+
+[[mutation]]
+id = "br-if-inverted"
+misunderstanding = "br_if branches when condition is zero instead of non-zero"
+  [[mutation.edit]]
+  rule = "WASM.exec-br-if-not-taken"
+  find = "<valstack> # i32 ( 0 ) : Rest:ValStack => Rest:ValStack </valstack>\n    <status> # running </status>"
+  replace = "<valstack> # i32 ( Cond:Int ) : Rest:ValStack => Rest:ValStack </valstack>\n    <status> # running </status>\n    requires Cond:Int =/=Int 0"
+  [[mutation.edit]]
+  rule = "WASM.exec-br-if-taken"
+  find = "Cond:Int =/=Int 0"
+  replace = "Cond:Int ==Int 0"
+
+[[mutation]]
+id = "table-copy-fwd-off-by-one"
+misunderstanding = "table.copy forward loop writes to destination index D + 1 instead of D (off-by-one)"
+  [[mutation.edit]]
+  rule = "wasm--semantics--core--copy_table_elems_fwd_2"
+  find = "DstElems:Map [ D:Int <-"
+  replace = "DstElems:Map [ D:Int +Int 1 <-"
+
+[[mutation]]
+id = "table-null-always-funcref"
+misunderstanding = "table instantiation initializes every table's default null reference to funcref instead of the table's element reference type (breaking uninitialized externref tables)"
+  [[mutation.edit]]
+  rule = "WASM.inst-tables-step"
+  find = "defaultValForType ( Rt:NormValType )"
+  replace = "# funcref ( -1 )"
+
+[[mutation]]
+id = "call-indirect-skips-param-check"
+misunderstanding = "call_indirect fails to check parameter types against expected signature"
+  [[mutation.edit]]
+  rule = "WASM.check-indirect-ok"
+  find = "(funcTypeParams ( funcInstType ( {Fs:Map [ Faddr:Int ]}:>FuncInst ) ) ==K funcTypeParams ( ExpectedTy:NormFuncType ))"
+  replace = "true"
+
+[[mutation]]
+id = "call-indirect-skips-result-check"
+misunderstanding = "call_indirect fails to check result types against expected signature"
+  [[mutation.edit]]
+  rule = "WASM.check-indirect-ok"
+  find = "(funcTypeResults ( funcInstType ( {Fs:Map [ Faddr:Int ]}:>FuncInst ) ) ==K funcTypeResults ( ExpectedTy:NormFuncType ))"
+  replace = "true"
+
+[[mutation]]
+id = "canon-lower-param-count-zero"
+misunderstanding = "FuncParamCount ignores CanonLowerFunc and returns 0 (breaks return_call / call_indirect to lowered imports)"
+  [[mutation.edit]]
+  rule = "wasm--semantics--core--fpc_cl"
+  find = "=> funcTypeParamCount ( Ft:NormFuncType )"
+  replace = "=> 0"
+
+[[mutation]]
+id = "canon-lower-func-type-empty"
+misunderstanding = "FuncInstType ignores CanonLowerFunc's signature and returns () -> () (breaks call_indirect to lowered imports)"
+  [[mutation.edit]]
+  rule = "wasm--semantics--core--fit_cl"
+  find = "=> Ft:NormFuncType"
+  replace = "=> # nFuncTy ( . NormValTypeList , . NormValTypeList )"
+
+# ---------------------------------------------------------------------------
+# 3. Component Model & Canonical ABI
+# ---------------------------------------------------------------------------
+
+[[mutation]]
+id = "cabi-skip-may-enter-lock"
+misunderstanding = "canon lift forgets to set may_enter = false on entry, allowing illegal reentrancy"
+  [[mutation.edit]]
+  rule = "WASM.call-comp-func-flat-params"
+  find = "compInstSetMayEnter ( compInstSetMayLeave ( {Cis:Map [ compFuncCompId ( {Cfs:Map [ Faddr:Int ]}:>CompFuncInst ) ]}:>CompInst , false ) , false )"
+  replace = "compInstSetMayEnter ( compInstSetMayLeave ( {Cis:Map [ compFuncCompId ( {Cfs:Map [ Faddr:Int ]}:>CompFuncInst ) ]}:>CompInst , false ) , true )"
+
+[[mutation]]
+id = "cabi-skip-may-leave-lock"
+misunderstanding = "canon lift forgets to set may_leave = false during realloc/lifting"
+  [[mutation.edit]]
+  rule = "WASM.call-comp-func-flat-params"
+  find = "compInstSetMayLeave ( {Cis:Map [ compFuncCompId ( {Cfs:Map [ Faddr:Int ]}:>CompFuncInst ) ]}:>CompInst , false )"
+  replace = "compInstSetMayLeave ( {Cis:Map [ compFuncCompId ( {Cfs:Map [ Faddr:Int ]}:>CompFuncInst ) ]}:>CompInst , true )"
+
+[[mutation]]
+id = "cabi-skip-realloc-align-check"
+misunderstanding = "cabi_realloc result is accepted without verifying alignment"
+  [[mutation.edit]]
+  rule = "WASM.cabi-alloc-done-ok"
+  find = "((Ptr:Int modInt Align:Int) ==Int 0)"
+  replace = "true"
+
+[[mutation]]
+id = "cabi-skip-borrow-leak-check"
+misunderstanding = "canon lift finish forgets to trap when borrowed handles remain undropped"
+  [[mutation.edit]]
+  rule = "WASM.cabi-lift-finish-ok"
+  find = "(notBool compInstHasBorrowedHandles ( {Cis:Map [ Cid:Int ]}:>CompInst ))"
+  replace = "true"
+
+[[mutation]]
+id = "cabi-skip-post-return"
+misunderstanding = "canon lift skips invoking the configured post-return hook"
+  [[mutation.edit]]
+  rule = "WASM.cabi-lift-post-return-call"
+  delete = true
+  [[mutation.edit]]
+  rule = "WASM.cabi-lift-post-return-skip"
+  find = "optsPostReturnAddr ( Opts:CanonOptRec ) <Int 0"
+  replace = "true"
+
+[[mutation]]
+id = "cabi-char-allows-surrogates"
+misunderstanding = "Canonical ABI char validation accepts UTF-16 surrogate codepoints (0xD800..0xDFFF)"
+  [[mutation.edit]]
+  rule = "wasm--semantics--canon_abi--is_valid_char"
+  find = "(notBool ((Cp:Int >=Int 55296) andThenBool (Cp:Int <=Int 57343)))"
+  replace = "true"
+
+[[mutation]]
+id = "cabi-utf8-allows-surrogates"
+misunderstanding = "UTF-8 validation accepts encoded UTF-16 surrogates (0xED 0xA0..0xBF)"
+  [[mutation.edit]]
+  rule = "wasm--semantics--canon_abi--is_valid_utf83_3_2"
+  find = "=> false"
+  replace = "=> true"
+
+[[mutation]]
+id = "cabi-utf8-allows-overlong-3byte"
+misunderstanding = "UTF-8 validation accepts overlong 3-byte sequences (0xE0 0x80..0x9F)"
+  [[mutation.edit]]
+  rule = "wasm--semantics--canon_abi--is_valid_utf83_2_2"
+  find = "=> false"
+  replace = "=> true"
+
+[[mutation]]
+id = "cabi-own-lift-keeps-handle"
+misunderstanding = "lifting an own handle fails to remove it from the caller's handle table (allowing double-move)"
+  [[mutation.edit]]
+  rule = "wasm--semantics--canon_abi--lift_own_handle_check_4"
+  find = "Hs:Map [ H:Int <- undef ]"
+  replace = "Hs:Map"
+
+[[mutation]]
+id = "cabi-borrow-does-not-increment-lend"
+misunderstanding = "lifting a borrow handle fails to increment lend_count (allowing own move or drop while lent)"
+  [[mutation.edit]]
+  rule = "wasm--semantics--canon_abi--lift_borrow_handle_check_2"
+  find = "Lc:Int +Int 1"
+  replace = "Lc:Int"
+
+[[mutation]]
+id = "cabi-borrow-owner-allocates-handle-instead-of-rep"
+misunderstanding = "lowering a borrow into the resource's owning component allocates a foreign handle instead of passing raw rep"
+  [[mutation.edit]]
+  rule = "WASM.cabi-lf-borrow-owner"
+  delete = true
+
+[[mutation]]
+id = "cabi-lower-skips-lend-release"
+misunderstanding = "canon lower return skips releasing per-call lent handles (leaving borrowed handles permanently undroppable)"
+  [[mutation.edit]]
+  rule = "WASM.cabi-lower-after-target-flat"
+  find = "compInstReleaseLends ( {Cis:Map [ Ccid:Int ]}:>CompInst , LentHandles:IntList )"
+  replace = "{Cis:Map [ Ccid:Int ]}:>CompInst"
+
+[[mutation]]
+id = "cabi-lower-overwrites-lend-stack"
+misunderstanding = "canon lower entry overwrites the lender stack instead of pushing a nested frame (dropping outer call lend frames)"
+  [[mutation.edit]]
+  rule = "WASM.canon-lower-enter"
+  find = "# lendFrame ( CallerCid:Int , . IntList , Ls:LendStack )"
+  replace = "# lendFrame ( CallerCid:Int , . IntList , . LendStack )"
+
+[[mutation]]
+id = "link-erases-function-type"
+misunderstanding = "An exported function with the right name satisfies any function import."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "wasm--semantics--core--import_func"
+find = "=> {Types:Map [ Idx:Int ]}:>NormFuncType ==K funcInstType ( {Fs:Map [ Addr:Int ]}:>FuncInst )"
+replace = "=> true"
+
+[[mutation]]
+id = "link-ignores-maximum"
+misunderstanding = "A memory or table provider need only meet the minimum."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "wasm--semantics--core--import_limits_match"
+find = "=> (Size:Int >=Int Lo:Int) andThenBool ((Hi:Int <Int 0) orElseBool ((Max:Int >=Int 0) andThenBool (Max:Int <=Int Hi:Int)))"
+replace = "=> Size:Int >=Int Lo:Int"
+
+[[mutation]]
+id = "link-ignores-global-mutability"
+misunderstanding = "A mutable global can satisfy an immutable import of the same value type."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "wasm--semantics--core--global_type"
+find = "(Actual:Bool ==K Mutable:Bool) andThenBool importValueMatches ( Ty:NormValType , Value:Val )"
+replace = "importValueMatches ( Ty:NormValType , Value:Val )"
+
+[[mutation]]
+id = "allow-wrapped-i32-constant"
+misunderstanding = "An i32 constant can be reduced modulo the word size before validation."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "wasm--semantics--core--const32"
+find = "=> fits32 ( V:Int )"
+replace = "=> true"
+
+[[mutation]]
+id = "never-recycle-resource-handles"
+misunderstanding = "A new handle always receives a fresh slot, even after a drop."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "wasm--semantics--canon_abi--free_handle"
+find = "# icons ( H:Int , Free:IntList )"
+replace = "Free:IntList"
+
+[[mutation]]
+id = "skip-body-indirect-signature"
+misunderstanding = "Only function declarations introduce type indices."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "wasm--semantics--elaborate--indirect_types"
+find = "=> envEnsureTypeUse ( Tu:TypeUse , Env:ModEnv )"
+replace = "=> Env:ModEnv"
+
+[[mutation]]
+id = "load-only-active-tuple-fields"
+misunderstanding = "An indirect argument list only has to fit the fields read for the active option case."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "WASM.cabi-load-tuple"
+find = "compTypeSize ( # ctTuple ( Etys:CompTypeList ) )"
+replace = "1"
+
+[[mutation]]
+id = "store-only-active-tuple-fields"
+misunderstanding = "A lowered result only needs space for the fields actually written."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "WASM.cabi-store-tuple"
+find = "compTypeSize ( # ctTuple ( Etys:CompTypeList ) )"
+replace = "1"

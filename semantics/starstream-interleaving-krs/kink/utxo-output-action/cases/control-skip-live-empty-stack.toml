@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "control-skip-live-empty-stack.json" }
+
+[provenance]
+found_by = "Pinned Quint isolated refusal"
+reason = "skip-live-empty-stack"

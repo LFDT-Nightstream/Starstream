@@ -1,0 +1,8 @@
+[provenance]
+found_by = "utxo_upcast_to_root_utxo.star#early"
+reason = "Observe the exact original checked program returning an erased UTXO handle."
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/graph-utxo-erasure-early-return-pgm.json" }
+ENTRY = "utxo_upcast_to_root_utxo.star"
+ACTIONS = [{ CallExport = { name = "early", arguments = [true] } }]

@@ -1,0 +1,1 @@
+script fn check() { emit package::Events::Log(1, false, (2, true), input, helper(3),); }

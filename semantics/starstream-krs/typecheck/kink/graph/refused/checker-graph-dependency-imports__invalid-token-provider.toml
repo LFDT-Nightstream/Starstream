@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "checker-graph-dependency-imports__invalid-token-provider.json"
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "rejected"
+reason = "token-missing-mint"

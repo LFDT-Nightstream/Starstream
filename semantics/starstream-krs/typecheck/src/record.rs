@@ -1,14 +1,24 @@
 //! Check named record construction and order the checked fields for lowering.
 
-use crate::annotations::IsTypeDeclarationPlace;
 use crate::control::{ArmPlan, PlannedArm};
 use crate::invoke::{FindBinding, NamespaceMember};
 use crate::names::IdentifierText;
-use crate::plan::{ValueBindings, ValueScope, Binding, BindingName, BindingPlace, BoundName, Child, Pending, Place, Plan, PlanValue, Qualified};
-use crate::product::{ApplyBindingSteps, BindingState, BindingStep, ExtractProductTests, PatternContext, PatternMutable, PatternPublic, PatternState, PlanBoundBody, ProductTest, ProductTests};
+use crate::plan::{
+    Binding, BindingName, BindingPlace, BoundName, Child, Pending, Place, Plan, PlanValue,
+    Qualified, ValueBindings, ValueScope,
+};
+use crate::product::{
+    ApplyBindingSteps, BindingState, BindingStep, ExtractProductTests, PatternContext,
+    PatternMutable, PatternPublic, PatternState, PlanBoundBody, ProductTest, ProductTests,
+};
 use crate::product_coverage::{Coverage, ProductCoverage, Region, SubtractProductTests};
-use crate::variants::{BoundFields, FieldPatternChecks, FieldSlot, PlannedVariantBinding, VariantBindings};
-use crate::types::{Equate, Expected, RecordFieldLayout, Solution, Solved, SourceRecordFieldName, SourceRecordFieldType, TypeRef, Types, Walk};
+use crate::types::{
+    Equate, Expected, RecordFieldLayout, Solution, Solved, SourceRecordField,
+    SourceRecordFieldName, SourceRecordFieldType, TypeRef, Types, Walk,
+};
+use crate::variants::{
+    BoundFields, FieldPatternChecks, FieldSlot, PlannedVariantBinding, VariantBindings,
+};
 use k::builtin::{Bool, Int, List, Map, list, map, set, string};
 use starstream_syntax::aggregate::{FieldInitializer, Initializer, InitializerList, Initializers};
 use starstream_syntax::{Scope, ScopedName, SourceExpr, SourceIdentifier};
@@ -25,22 +35,41 @@ pub enum SelectedField {
     Invalid { reason: string::String },
 }
 
-#[k::function(partial, internal)]
-pub fn SelectRecordField(owner: k::Term<TypeRef>, name: k::Term<string::String>) -> k::Term<RecordSelection>;
+#[k::function(total, internal)]
+pub fn SelectRecordField(
+    owner: k::Term<TypeRef>,
+    name: k::Term<string::String>,
+) -> k::Term<RecordSelection>;
 
-#[k::function(partial, internal)]
+#[k::function(total, internal)]
 pub fn FindRecordField(
-    fields: k::Term<List>, name: k::Term<string::String>, index: k::Term<Int>,
+    fields: k::Term<List<SourceRecordField>>,
+    name: k::Term<string::String>,
+    index: k::Term<Int>,
+) -> k::Term<RecordSelection>;
+
+#[k::function(total)]
+fn SelectNamedField(
+    matches: k::Term<Bool>,
+    field: k::Term<SourceRecordField>,
+    rest: k::Term<List<SourceRecordField>>,
+    name: k::Term<string::String>,
+    index: k::Term<Int>,
 ) -> k::Term<RecordSelection>;
 
 #[k::function(partial, internal)]
 pub fn CheckRecordField(
-    owner: k::Term<TypeRef>, name: k::Term<string::String>, expected: k::Term<TypeRef>, solution: k::Term<Solution>,
+    owner: k::Term<TypeRef>,
+    name: k::Term<string::String>,
+    expected: k::Term<TypeRef>,
+    solution: k::Term<Solution>,
 ) -> k::Term<Solution>;
 
 #[k::function(partial, internal)]
 pub fn ConstrainRecordField(
-    field: k::Term<RecordSelection>, expected: k::Term<TypeRef>, solution: k::Term<Solution>,
+    field: k::Term<RecordSelection>,
+    expected: k::Term<TypeRef>,
+    solution: k::Term<Solution>,
 ) -> k::Term<Solution>;
 
 k::equations! {
@@ -53,11 +82,15 @@ k::equations! {
 
 k::equations! {
     for FindRecordField;
-    #[k::requires(string::eq(SourceRecordFieldName(field), name))]
-    selected_record_field: ([field, ..], name, index) => SelectedField::Found(index, SourceRecordFieldType(field));
-    #[k::requires(string::ne(SourceRecordFieldName(field), name))]
-    next_record_field: ([field, rest @ ..], name, index) => FindRecordField(rest, name, index + 1);
+    match_record_field_name: ([field, rest @ ..], name, index) =>
+        SelectNamedField(string::eq(SourceRecordFieldName(field), name), field, rest, name, index);
     no_record_field: ([], _, _) => SelectedField::Invalid("field-access-unknown-field");
+}
+
+k::equations! {
+    for SelectNamedField;
+    selected_record_field: (true, field, _, _, index) => SelectedField::Found(index, SourceRecordFieldType(field));
+    next_record_field: (false, _, rest, name, index) => FindRecordField(rest, name, index + 1);
 }
 
 k::equations! {
@@ -77,84 +110,217 @@ k::equations! {
 #[k::constructors(sort = RecordInitializers, result = k::KResult, internal)]
 pub enum InitializerState {
     #[k::syntax("#recordInitializers({values})")]
-    Ready { values: Map<string::String, SourceExpr> },
+    Ready {
+        values: Map<string::String, SourceExpr>,
+    },
     #[k::syntax("#recordInitializerError({reason})")]
     Error { reason: string::String },
 }
 
 #[k::function(partial, internal)]
 pub fn PlanRecord(
-    name: k::Term<ScopedName>, source: k::Term<Initializers>, expected: k::Term<TypeRef>,
-    scope: k::Term<ValueScope>, id: k::Term<Int>,
+    name: k::Term<ScopedName>,
+    source: k::Term<Initializers>,
+    expected: k::Term<TypeRef>,
+    scope: k::Term<ValueScope>,
+    id: k::Term<Int>,
 ) -> k::Term<Plan>;
 
 #[k::function(partial, internal)]
-pub fn PlanEmptyRecord(name: k::Term<ScopedName>, expected: k::Term<TypeRef>, scope: k::Term<Map<BindingName, Binding>>) -> k::Term<Plan>;
+pub fn PlanEmptyRecord(
+    name: k::Term<ScopedName>,
+    expected: k::Term<TypeRef>,
+    scope: k::Term<Map<BindingName, Binding>>,
+) -> k::Term<Plan>;
 
 #[k::equation]
 fn named_record_literal(
-    name: SourceIdentifier, source: Initializers, expected: TypeRef, scope: ValueScope, id: Int,
+    name: SourceIdentifier,
+    source: Initializers,
+    expected: TypeRef,
+    scope: ValueScope,
+    id: Int,
     k::term![PlanRecord(name, source, expected, scope, id)]: k::Term<Plan>,
 ) -> k::Term<Plan> {
-    PlanRecordOf(FindBinding(ValueBindings(scope), Qualified::Type(IdentifierText(name))), source, expected, scope, id)
+    PlanRecordOf(
+        FindBinding(ValueBindings(scope), Qualified::Type(IdentifierText(name))),
+        source,
+        expected,
+        scope,
+        id,
+    )
 }
 
 #[k::equation]
 fn named_empty_record(
-    name: SourceIdentifier, expected: TypeRef, scope: Map,
+    name: SourceIdentifier,
+    expected: TypeRef,
+    scope: Map,
     k::term![PlanEmptyRecord(name, expected, scope)]: k::Term<Plan>,
 ) -> k::Term<Plan> {
-    PlanEmptyRecordOf(FindBinding(scope, Qualified::Type(IdentifierText(name))), expected)
+    PlanEmptyRecordOf(
+        FindBinding(scope, Qualified::Type(IdentifierText(name))),
+        expected,
+    )
 }
 
 #[k::equation]
-#[k::requires(map::in_keys(Qualified::Namespace(IdentifierText(namespace)), ValueBindings(scope)))]
+#[k::requires(crate::invoke::HasBinding(
+    ValueBindings(scope),
+    Qualified::Namespace(IdentifierText(namespace))
+))]
 fn namespace_record_literal(
-    namespace: SourceIdentifier, name: SourceIdentifier, source: Initializers, expected: TypeRef, scope: ValueScope, id: Int,
-    k::term![PlanRecord(Scope::Qualified(namespace, name), source, expected, scope, id)]: k::Term<Plan>,
+    namespace: SourceIdentifier,
+    name: SourceIdentifier,
+    source: Initializers,
+    expected: TypeRef,
+    scope: ValueScope,
+    id: Int,
+    k::term![PlanRecord(
+        Scope::Qualified(namespace, name),
+        source,
+        expected,
+        scope,
+        id
+    )]: k::Term<Plan>,
 ) -> k::Term<Plan> {
-    PlanRecordOf(NamespaceMember(map::get(ValueBindings(scope), Qualified::Namespace(IdentifierText(namespace))),
-        Qualified::Type(IdentifierText(name))), source, expected, scope, id)
+    PlanRecordOf(
+        NamespaceMember(
+            FindBinding(
+                ValueBindings(scope),
+                Qualified::Namespace(IdentifierText(namespace)),
+            ),
+            Qualified::Type(IdentifierText(name)),
+        ),
+        source,
+        expected,
+        scope,
+        id,
+    )
 }
 
 #[k::equation]
-#[k::requires(map::in_keys(Qualified::Namespace(IdentifierText(namespace)), scope))]
-fn namespace_empty_record(
-    namespace: SourceIdentifier, name: SourceIdentifier, expected: TypeRef, scope: Map,
-    k::term![PlanEmptyRecord(Scope::Qualified(namespace, name), expected, scope)]: k::Term<Plan>,
+fn nested_named_variant(
+    owner: SourceIdentifier,
+    rest: starstream_syntax::QualifiedName,
+    source: Initializers,
+    expected: TypeRef,
+    scope: ValueScope,
+    id: Int,
+    k::term![PlanRecord(
+        Scope::Qualified(owner, rest),
+        source,
+        expected,
+        scope,
+        id
+    )]: k::Term<Plan>,
 ) -> k::Term<Plan> {
-    PlanEmptyRecordOf(NamespaceMember(map::get(scope, Qualified::Namespace(IdentifierText(namespace))),
-        Qualified::Type(IdentifierText(name))), expected)
+    crate::variants::PlanNamedVariant(
+        crate::variants::SelectVariant(Scope::Qualified(owner, rest), ValueBindings(scope)),
+        source,
+        expected,
+        scope,
+        id,
+    )
+}
+
+#[k::equation]
+#[k::requires(crate::invoke::HasBinding(scope, Qualified::Namespace(IdentifierText(namespace))))]
+fn namespace_empty_record(
+    namespace: SourceIdentifier,
+    name: SourceIdentifier,
+    expected: TypeRef,
+    scope: Map,
+    k::term![PlanEmptyRecord(
+        Scope::Qualified(namespace, name),
+        expected,
+        scope
+    )]: k::Term<Plan>,
+) -> k::Term<Plan> {
+    PlanEmptyRecordOf(
+        NamespaceMember(
+            FindBinding(scope, Qualified::Namespace(IdentifierText(namespace))),
+            Qualified::Type(IdentifierText(name)),
+        ),
+        expected,
+    )
+}
+
+#[k::equation]
+#[k::requires(!crate::invoke::HasBinding(scope, Qualified::Namespace(IdentifierText(owner))))]
+#[k::requires(crate::qualified::OwnsNamespace(IdentifierText(owner), scope))]
+fn local_empty_named_variant(
+    owner: SourceIdentifier,
+    name: SourceIdentifier,
+    expected: TypeRef,
+    scope: Map,
+    k::term![PlanEmptyRecord(
+        Scope::Qualified(owner, name),
+        expected,
+        scope
+    )]: k::Term<Plan>,
+) -> k::Term<Plan> {
+    crate::variants::PlanEmptyNamedVariant(
+        crate::variants::SelectVariant(Scope::Qualified(owner, name), scope),
+        expected,
+    )
+}
+
+#[k::equation]
+#[k::requires(!crate::invoke::HasBinding(scope, Qualified::Namespace(IdentifierText(owner))))]
+#[k::requires(!crate::qualified::OwnsNamespace(IdentifierText(owner), scope))]
+fn unknown_empty_record_namespace(
+    owner: SourceIdentifier,
+    name: SourceIdentifier,
+    expected: TypeRef,
+    scope: Map,
+    k::term![PlanEmptyRecord(
+        Scope::Qualified(owner, name),
+        expected,
+        scope
+    )]: k::Term<Plan>,
+) -> k::Term<Plan> {
+    Pending::UnknownNamespace(IdentifierText(owner))
+}
+
+#[k::equation]
+fn nested_empty_named_variant(
+    owner: SourceIdentifier,
+    rest: starstream_syntax::QualifiedName,
+    expected: TypeRef,
+    scope: Map,
+    k::term![PlanEmptyRecord(
+        Scope::Qualified(owner, rest),
+        expected,
+        scope
+    )]: k::Term<Plan>,
+) -> k::Term<Plan> {
+    crate::variants::PlanEmptyNamedVariant(
+        crate::variants::SelectVariant(Scope::Qualified(owner, rest), scope),
+        expected,
+    )
 }
 
 k::equations! {
     for PlanRecord;
-    #[k::requires(!map::in_keys(Qualified::Namespace(IdentifierText(owner)), ValueBindings(scope)))]
+    #[k::requires(!crate::invoke::HasBinding(ValueBindings(scope), Qualified::Namespace(IdentifierText(owner))))]
     named_variant: (Scope::Qualified(owner, member), source, expected, scope, id) =>
         crate::variants::PlanNamedVariant(
             crate::variants::SelectVariant(Scope::Qualified(owner, member), ValueBindings(scope)), source, expected, scope, id);
-    #[k::equation(owise)]
-    qualified_record: (_, _, _, _, _) => Pending::Unsupported();
-}
-
-k::equations! {
-    for PlanEmptyRecord;
-    #[k::equation(owise)]
-    qualified_empty_record: (_, _, _) => Pending::Unsupported();
 }
 
 #[k::function(partial, internal)]
 pub fn PlanRecordOf(
-    binding: k::Term<Binding>, source: k::Term<Initializers>, expected: k::Term<TypeRef>,
-    scope: k::Term<ValueScope>, id: k::Term<Int>,
+    binding: k::Term<Binding>,
+    source: k::Term<Initializers>,
+    expected: k::Term<TypeRef>,
+    scope: k::Term<ValueScope>,
+    id: k::Term<Int>,
 ) -> k::Term<Plan>;
 
 k::equations! {
     for PlanRecordOf;
-    #[k::requires(IsTypeDeclarationPlace(place))]
-    record_literal: (BoundName::Bound(place, Expected::Fixed(AggregateType::Record(fields)), _), source, expected, scope, id) =>
-        PlanRecordInitializer(fields, source, Expected::Fixed(AggregateType::Record(fields)), expected, scope, id);
-    named_record_literal_type: (BoundName::Bound(BindingPlace::RecordDeclaration(_), actual @ Expected::NamedRecord(_, fields), _),
+    named_record_literal_type: (BoundName::Bound(BindingPlace::RecordDeclaration(_, _), actual @ Expected::NamedRecord(_, fields), _),
             source, expected, scope, id) =>
         PlanRecordInitializer(RecordFieldLayout(fields), source, actual, expected, scope, id);
     #[k::equation(owise)]
@@ -166,35 +332,49 @@ pub fn PlanEmptyRecordOf(binding: k::Term<Binding>, expected: k::Term<TypeRef>) 
 
 #[k::function(partial)]
 fn PlanRecordInitializer(
-    fields: k::Term<List<RecordField>>, source: k::Term<Initializers>, actual: k::Term<TypeRef>,
-    expected: k::Term<TypeRef>, scope: k::Term<ValueScope>, id: k::Term<Int>,
+    fields: k::Term<List<RecordField>>,
+    source: k::Term<Initializers>,
+    actual: k::Term<TypeRef>,
+    expected: k::Term<TypeRef>,
+    scope: k::Term<ValueScope>,
+    id: k::Term<Int>,
 ) -> k::Term<Plan> {
-    ConstructRecordWithType(fields, ReadInitializers(source, FieldTypes(fields, 0), InitializerState::Ready(map::empty())),
-        actual, expected, scope, id)
+    ConstructRecordWithType(
+        fields,
+        ReadInitializers(
+            source,
+            FieldTypes(fields, 0),
+            InitializerState::Ready(map::empty()),
+        ),
+        actual,
+        expected,
+        scope,
+        id,
+    )
 }
 
 k::equations! {
     for PlanEmptyRecordOf;
-    #[k::requires(IsTypeDeclarationPlace(place))]
-    empty_literal: (BoundName::Bound(place, Expected::Fixed(AggregateType::Record([])), _), expected) =>
-        Pending::Record([], Expected::Fixed(AggregateType::Record([])), expected);
-    empty_named_record_literal: (BoundName::Bound(BindingPlace::RecordDeclaration(_), actual @ Expected::NamedRecord(_, []), _), expected) =>
+    empty_named_record_literal: (BoundName::Bound(BindingPlace::RecordDeclaration(_, _), actual @ Expected::NamedRecord(_, []), _), expected) =>
         Pending::Record([], actual, expected);
     #[k::requires(list::size(fields) > 0)]
-    missing_named_record_fields: (BoundName::Bound(BindingPlace::RecordDeclaration(_), Expected::NamedRecord(_, fields), _), _) =>
-        Pending::Error("missing-record-field");
-    #[k::requires(list::size(fields) > 0 && IsTypeDeclarationPlace(place))]
-    missing_fields: (BoundName::Bound(place, Expected::Fixed(AggregateType::Record(fields)), _), _) =>
+    missing_named_record_fields: (BoundName::Bound(BindingPlace::RecordDeclaration(_, _), Expected::NamedRecord(_, fields), _), _) =>
         Pending::Error("missing-record-field");
     #[k::equation(owise)]
     unknown_empty_record: (_, _) => Pending::Error("unknown-record-constructor");
 }
 
 #[k::function(partial, internal)]
-pub fn FieldTypes(fields: k::Term<List<RecordField>>, index: k::Term<Int>) -> k::Term<Map<string::String, ValueType>>;
+pub fn FieldTypes(
+    fields: k::Term<List<RecordField>>,
+    index: k::Term<Int>,
+) -> k::Term<Map<string::String, ValueType>>;
 
 #[k::function(total, internal)]
-pub fn AddFieldType(field: k::Term<RecordField>, types: k::Term<Map<string::String, ValueType>>) -> k::Term<Map<string::String, ValueType>>;
+pub fn AddFieldType(
+    field: k::Term<RecordField>,
+    types: k::Term<Map<string::String, ValueType>>,
+) -> k::Term<Map<string::String, ValueType>>;
 
 k::equations! {
     for FieldTypes;
@@ -210,10 +390,18 @@ k::equations! {
 }
 
 #[k::function(partial, internal)]
-pub fn ReadInitializers(source: k::Term<Initializers>, fields: k::Term<Map<string::String, ValueType>>, state: k::Term<RecordInitializers>) -> k::Term<RecordInitializers>;
+pub fn ReadInitializers(
+    source: k::Term<Initializers>,
+    fields: k::Term<Map<string::String, ValueType>>,
+    state: k::Term<RecordInitializers>,
+) -> k::Term<RecordInitializers>;
 
 #[k::function(total, internal)]
-pub fn AddInitializer(source: k::Term<Initializer>, fields: k::Term<Map<string::String, ValueType>>, state: k::Term<RecordInitializers>) -> k::Term<RecordInitializers>;
+pub fn AddInitializer(
+    source: k::Term<Initializer>,
+    fields: k::Term<Map<string::String, ValueType>>,
+    state: k::Term<RecordInitializers>,
+) -> k::Term<RecordInitializers>;
 
 k::equations! {
     for ReadInitializers;
@@ -224,7 +412,9 @@ k::equations! {
 
 #[k::equation]
 fn last_initializer(
-    field: Initializer, fields: Map, state: RecordInitializers,
+    field: Initializer,
+    fields: Map,
+    state: RecordInitializers,
     k::term![ReadInitializers(field, fields, state)]: k::Term<RecordInitializers>,
 ) -> k::Term<RecordInitializers> {
     AddInitializer(field, fields, state)
@@ -246,16 +436,30 @@ k::equations! {
 
 #[k::function(partial, internal)]
 pub fn ConstructRecord(
-    fields: k::Term<List<RecordField>>, state: k::Term<RecordInitializers>, expected: k::Term<TypeRef>,
-    scope: k::Term<ValueScope>, id: k::Term<Int>,
+    fields: k::Term<List<RecordField>>,
+    state: k::Term<RecordInitializers>,
+    expected: k::Term<TypeRef>,
+    scope: k::Term<ValueScope>,
+    id: k::Term<Int>,
 ) -> k::Term<Plan> {
-    ConstructRecordWithType(fields, state, Expected::Fixed(AggregateType::Record(fields)), expected, scope, id)
+    ConstructRecordWithType(
+        fields,
+        state,
+        Expected::Fixed(AggregateType::Record(fields)),
+        expected,
+        scope,
+        id,
+    )
 }
 
 #[k::function(partial)]
 fn ConstructRecordWithType(
-    fields: k::Term<List<RecordField>>, state: k::Term<RecordInitializers>, actual: k::Term<TypeRef>,
-    expected: k::Term<TypeRef>, scope: k::Term<ValueScope>, id: k::Term<Int>,
+    fields: k::Term<List<RecordField>>,
+    state: k::Term<RecordInitializers>,
+    actual: k::Term<TypeRef>,
+    expected: k::Term<TypeRef>,
+    scope: k::Term<ValueScope>,
+    id: k::Term<Int>,
 ) -> k::Term<Plan>;
 
 k::equations! {
@@ -265,29 +469,33 @@ k::equations! {
     missing_initializers: (fields, InitializerState::Ready(values), _, _, _, _) => Pending::Error("missing-record-field");
     #[k::requires(map::size(values) == list::size(fields))]
     complete_literal: (fields, InitializerState::Ready(values), actual, expected, scope, id) =>
-        Pending::Record(PlanRecordFields(fields, 0, values, scope, id), actual, expected);
+        Pending::Record(PlanRecordFields(fields, values, scope, id), actual, expected);
 }
 
 #[k::function(partial, internal)]
 pub fn PlanRecordFields(
-    fields: k::Term<List<RecordField>>, index: k::Term<Int>, values: k::Term<Map<string::String, SourceExpr>>,
-    scope: k::Term<ValueScope>, id: k::Term<Int>,
+    fields: k::Term<List<RecordField>>,
+    values: k::Term<Map<string::String, SourceExpr>>,
+    scope: k::Term<ValueScope>,
+    id: k::Term<Int>,
 ) -> k::Term<List<Plan>>;
 
 #[k::function(partial, internal)]
 pub fn PlanRecordField(
-    field: k::Term<RecordField>, values: k::Term<Map<string::String, SourceExpr>>,
-    scope: k::Term<ValueScope>, id: k::Term<Int>,
+    field: k::Term<RecordField>,
+    values: k::Term<Map<string::String, SourceExpr>>,
+    scope: k::Term<ValueScope>,
+    id: k::Term<Int>,
 ) -> k::Term<Plan>;
 
 k::equations! {
     for PlanRecordFields;
-    #[k::requires(index < list::size(fields))]
-    next_field: (fields, index, values, scope, id) => list::concat(
-        list::item(PlanRecordField(list::get(fields, index), values, scope, Child(id, index + 1))),
-        PlanRecordFields(fields, index + 1, values, scope, id));
-    #[k::requires(index == list::size(fields))]
-    all_fields: (fields, index, _, _, _) => [];
+    // Child uses radix four. Give the tail its own subtree so a fifth field
+    // cannot share an inference variable with the following statement.
+    next_field: ([field, rest @ ..], values, scope, id) => list::concat(
+        list::item(PlanRecordField(field, values, scope, Child(id, 1))),
+        PlanRecordFields(rest, values, scope, Child(id, 2)));
+    all_fields: ([], _, _, _) => [];
 }
 
 k::equations! {
@@ -298,13 +506,15 @@ k::equations! {
 
 #[k::function(partial, internal)]
 pub fn RecordPatternType(
-    name: k::Term<ScopedName>, visible: k::Term<Map<BindingName, Binding>>,
+    name: k::Term<ScopedName>,
+    visible: k::Term<Map<BindingName, Binding>>,
 ) -> k::Term<crate::annotations::AnnotationResolution> {
     crate::annotations::ScopedAnnotation(RecordPatternAnnotation(name), visible)
 }
 
 #[k::function(partial)]
-fn RecordPatternAnnotation(name: k::Term<ScopedName>) -> k::Term<starstream_syntax::TypeAnnotation>;
+fn RecordPatternAnnotation(name: k::Term<ScopedName>)
+-> k::Term<starstream_syntax::TypeAnnotation>;
 
 #[k::equation]
 fn local_record_pattern_annotation(
@@ -324,19 +534,25 @@ fn qualified_record_pattern_annotation(
 
 #[k::function(partial, internal)]
 pub fn RecordPatternReference(
-    name: k::Term<ScopedName>, visible: k::Term<Map<BindingName, Binding>>, layout: k::Term<ValueType>,
+    name: k::Term<ScopedName>,
+    visible: k::Term<Map<BindingName, Binding>>,
+    layout: k::Term<ValueType>,
 ) -> k::Term<TypeRef> {
-    RecordPatternReferenceOf(crate::annotations::ScopedValueAnnotation(RecordPatternAnnotation(name), visible), layout)
+    RecordPatternReferenceOf(
+        crate::annotations::ScopedValueAnnotation(RecordPatternAnnotation(name), visible),
+        layout,
+    )
 }
 
 #[k::function(partial)]
 fn RecordPatternReferenceOf(
-    annotation: k::Term<crate::annotations::AnnotationResolution>, layout: k::Term<ValueType>,
+    annotation: k::Term<crate::annotations::AnnotationResolution>,
+    layout: k::Term<ValueType>,
 ) -> k::Term<TypeRef>;
 
 k::equations! {
     for RecordPatternReferenceOf;
-    declared_record_pattern: (crate::annotations::ResolvedAnnotation::NamedRecord(name, fields), _) =>
+    declared_record_pattern: (crate::annotations::ResolvedAnnotation::NamedRecord(name, fields, _), _) =>
         Expected::NamedRecord(name, fields);
     #[k::equation(owise)]
     structural_record_pattern: (_, layout) => Expected::Fixed(layout);
@@ -344,11 +560,16 @@ k::equations! {
 
 #[k::function(partial, internal)]
 pub fn PlanRecordBinding(
-    shape: k::Term<crate::annotations::AnnotationResolution>, written: k::Term<string::String>,
-    pattern: k::Term<starstream_syntax::pattern::StructuredBindingPattern>, ty: k::Term<TypeRef>,
-    context: k::Term<crate::product::ProductPatternContext>, value: k::Term<Plan>,
-    next: k::Term<starstream_syntax::Body>, destination: k::Term<crate::plan::BodyDestination>,
-    scope: k::Term<crate::plan::Scope>, id: k::Term<Int>,
+    shape: k::Term<crate::annotations::AnnotationResolution>,
+    written: k::Term<string::String>,
+    pattern: k::Term<starstream_syntax::pattern::StructuredBindingPattern>,
+    ty: k::Term<TypeRef>,
+    context: k::Term<crate::product::ProductPatternContext>,
+    value: k::Term<Plan>,
+    next: k::Term<starstream_syntax::Body>,
+    destination: k::Term<crate::plan::BodyDestination>,
+    scope: k::Term<crate::plan::Scope>,
+    id: k::Term<Int>,
 ) -> k::Term<Plan>;
 
 k::equations! {
@@ -356,8 +577,6 @@ k::equations! {
     bind_record_pattern: (crate::annotations::ResolvedAnnotation::Known(AggregateType::Record(fields)),
             written, pattern, ty, context, value, next, destination, scope, id) =>
         Pending::Initialize(id, value, PlanRecordBindingBody(fields, written, pattern, ty, context, next, destination, scope, id));
-    unsupported_record_pattern: (crate::annotations::ResolvedAnnotation::Unsupported(), _, _, _, _, value, _, _, _, _) =>
-        Pending::CheckRemainder(value, Pending::Unsupported());
     #[k::equation(owise)]
     unknown_record_pattern: (_, _, _, _, _, value, _, _, _, _) =>
         Pending::CheckRemainder(value, Pending::Error("unknown-record-constructor"));
@@ -365,25 +584,45 @@ k::equations! {
 
 #[k::function(partial, internal)]
 pub fn PlanRecordBindingBody(
-    fields: k::Term<List<RecordField>>, written: k::Term<string::String>,
+    fields: k::Term<List<RecordField>>,
+    written: k::Term<string::String>,
     pattern: k::Term<starstream_syntax::pattern::StructuredBindingPattern>,
-    ty: k::Term<TypeRef>, context: k::Term<crate::product::ProductPatternContext>,
-    next: k::Term<starstream_syntax::Body>, destination: k::Term<crate::plan::BodyDestination>,
-    scope: k::Term<crate::plan::Scope>, id: k::Term<Int>,
+    ty: k::Term<TypeRef>,
+    context: k::Term<crate::product::ProductPatternContext>,
+    next: k::Term<starstream_syntax::Body>,
+    destination: k::Term<crate::plan::BodyDestination>,
+    scope: k::Term<crate::plan::Scope>,
+    id: k::Term<Int>,
 ) -> k::Term<Plan> {
     let record = Expected::Fixed(AggregateType::Record(fields));
     let binding = PatternContext::RecordBinding(PatternMutable(context), PatternPublic(context));
     let bound = PrepareRecordBinding(fields, pattern, scope, binding, id);
     let state = RecordBindingState(bound, record, id, true);
-    let success = RecordBindingContinuation(state, ty, written, RecordCaseBindings(bound), next, destination, Child(id, 3));
-    Pending::CheckBindingType(ty, record, PlanIrrefutableRecordBody(RecordPatternTests(state), state, success))
+    let success = RecordBindingContinuation(
+        state,
+        ty,
+        written,
+        RecordCaseBindings(bound),
+        next,
+        destination,
+        Child(id, 3),
+    );
+    Pending::CheckBindingType(
+        ty,
+        record,
+        PlanIrrefutableRecordBody(RecordPatternTests(state), state, success),
+    )
 }
 
 #[k::function(partial)]
 fn RecordBindingContinuation(
-    state: k::Term<PatternState>, subject: k::Term<TypeRef>, written: k::Term<string::String>,
-    fields: k::Term<List<PlannedVariantBinding>>, next: k::Term<starstream_syntax::Body>,
-    destination: k::Term<crate::plan::BodyDestination>, id: k::Term<Int>,
+    state: k::Term<PatternState>,
+    subject: k::Term<TypeRef>,
+    written: k::Term<string::String>,
+    fields: k::Term<List<PlannedVariantBinding>>,
+    next: k::Term<starstream_syntax::Body>,
+    destination: k::Term<crate::plan::BodyDestination>,
+    id: k::Term<Int>,
 ) -> k::Term<Plan>;
 
 k::equations! {
@@ -397,7 +636,9 @@ k::equations! {
 
 #[k::function(partial)]
 fn PlanIrrefutableRecordBody(
-    tests: k::Term<ProductTests>, state: k::Term<PatternState>, success: k::Term<Plan>,
+    tests: k::Term<ProductTests>,
+    state: k::Term<PatternState>,
+    success: k::Term<Plan>,
 ) -> k::Term<Plan>;
 
 k::equations! {
@@ -410,8 +651,10 @@ k::equations! {
 
 #[k::function(partial)]
 fn PlanTestedRecordBinding(
-    coverage: k::Term<ProductCoverage>, tests: k::Term<ProductTests>,
-    steps: k::Term<crate::product::PatternSteps>, success: k::Term<Plan>,
+    coverage: k::Term<ProductCoverage>,
+    tests: k::Term<ProductTests>,
+    steps: k::Term<crate::product::PatternSteps>,
+    success: k::Term<Plan>,
 ) -> k::Term<Plan>;
 
 k::equations! {
@@ -425,17 +668,37 @@ k::equations! {
 
 #[k::function(partial, internal)]
 pub fn PlanNamedRecordArm(
-    fields: k::Term<List<RecordField>>, name: k::Term<ScopedName>,
+    fields: k::Term<List<RecordField>>,
+    name: k::Term<ScopedName>,
     pattern: k::Term<starstream_syntax::pattern::StructuredBindingPattern>,
-    body: k::Term<starstream_syntax::Body>, slot: k::Term<Int>, subject: k::Term<TypeRef>,
-    result: k::Term<crate::plan::BodyDestination>, scope: k::Term<crate::plan::Scope>, id: k::Term<Int>,
+    body: k::Term<starstream_syntax::Body>,
+    slot: k::Term<Int>,
+    subject: k::Term<TypeRef>,
+    result: k::Term<crate::plan::BodyDestination>,
+    scope: k::Term<crate::plan::Scope>,
+    id: k::Term<Int>,
     rest: k::Term<ArmPlan>,
 ) -> k::Term<ArmPlan> {
     let expected = Expected::Fixed(AggregateType::Record(fields));
-    let fields = PrepareRecordBinding(fields, pattern, scope, PatternContext::LetElse(false, false), id);
+    let fields = PrepareRecordBinding(
+        fields,
+        pattern,
+        scope,
+        PatternContext::LetElse(false, false),
+        id,
+    );
     let checked = RecordBindingState(fields, expected, slot, false);
-    FinishNamedRecordArm(checked, RecordCaseBindings(fields), subject, expected,
-        WrittenRecordName(name), body, result, Child(id, 3), rest)
+    FinishNamedRecordArm(
+        checked,
+        RecordCaseBindings(fields),
+        subject,
+        expected,
+        WrittenRecordName(name),
+        body,
+        result,
+        Child(id, 3),
+        rest,
+    )
 }
 
 #[k::function(partial, internal)]
@@ -466,9 +729,15 @@ k::equations! {
 
 #[k::function(partial)]
 fn FinishNamedRecordArm(
-    binding: k::Term<PatternState>, fields: k::Term<List<PlannedVariantBinding>>, subject: k::Term<TypeRef>, expected: k::Term<TypeRef>,
-    written: k::Term<string::String>, body: k::Term<starstream_syntax::Body>, result: k::Term<crate::plan::BodyDestination>,
-    id: k::Term<Int>, rest: k::Term<ArmPlan>,
+    binding: k::Term<PatternState>,
+    fields: k::Term<List<PlannedVariantBinding>>,
+    subject: k::Term<TypeRef>,
+    expected: k::Term<TypeRef>,
+    written: k::Term<string::String>,
+    body: k::Term<starstream_syntax::Body>,
+    result: k::Term<crate::plan::BodyDestination>,
+    id: k::Term<Int>,
+    rest: k::Term<ArmPlan>,
 ) -> k::Term<ArmPlan>;
 
 k::equations! {
@@ -483,26 +752,52 @@ k::equations! {
 
 #[k::function(partial)]
 fn PrepareRecordBinding(
-    fields: k::Term<List<RecordField>>, pattern: k::Term<starstream_syntax::pattern::StructuredBindingPattern>,
-    scope: k::Term<crate::plan::Scope>, context: k::Term<crate::product::ProductPatternContext>,
+    fields: k::Term<List<RecordField>>,
+    pattern: k::Term<starstream_syntax::pattern::StructuredBindingPattern>,
+    scope: k::Term<crate::plan::Scope>,
+    context: k::Term<crate::product::ProductPatternContext>,
     id: k::Term<Int>,
 ) -> k::Term<crate::variants::VariantBindings> {
-    crate::variants::BindRecordPattern(pattern,
-        crate::variants::BoundFields::Ready(crate::variants::VariantFieldSlots(fields, 0, Child(id, 2)),
-            set::empty(), [], scope, context))
+    crate::variants::BindRecordPattern(
+        pattern,
+        crate::variants::BoundFields::Ready(
+            crate::variants::VariantFieldSlots(fields, 0, Child(id, 2)),
+            set::empty(),
+            [],
+            scope,
+            context,
+        ),
+    )
 }
 
 #[k::function(partial, internal)]
 pub fn PlanRecordElseBody(
-    fields: k::Term<List<RecordField>>, pattern: k::Term<starstream_syntax::pattern::StructuredBindingPattern>,
-    ty: k::Term<TypeRef>, context: k::Term<crate::product::ProductPatternContext>,
-    next: k::Term<starstream_syntax::Body>, destination: k::Term<crate::plan::BodyDestination>,
-    scope: k::Term<crate::plan::Scope>, id: k::Term<Int>, fallback: k::Term<Plan>,
+    fields: k::Term<List<RecordField>>,
+    pattern: k::Term<starstream_syntax::pattern::StructuredBindingPattern>,
+    ty: k::Term<TypeRef>,
+    context: k::Term<crate::product::ProductPatternContext>,
+    next: k::Term<starstream_syntax::Body>,
+    destination: k::Term<crate::plan::BodyDestination>,
+    scope: k::Term<crate::plan::Scope>,
+    id: k::Term<Int>,
+    fallback: k::Term<Plan>,
 ) -> k::Term<Plan> {
     let record = Expected::Fixed(AggregateType::Record(fields));
-    let state = RecordBindingState(PrepareRecordBinding(fields, pattern, scope, context, id), record, id, true);
-    crate::control::PlanProductElseTests(RecordPatternTests(state),
-        Pending::CheckBindingType(ty, record, PlanBoundBody(state, next, destination, Child(id, 3))), fallback)
+    let state = RecordBindingState(
+        PrepareRecordBinding(fields, pattern, scope, context, id),
+        record,
+        id,
+        true,
+    );
+    crate::control::PlanProductElseTests(
+        RecordPatternTests(state),
+        Pending::CheckBindingType(
+            ty,
+            record,
+            PlanBoundBody(state, next, destination, Child(id, 3)),
+        ),
+        fallback,
+    )
 }
 
 #[k::function(partial)]
@@ -517,7 +812,10 @@ k::equations! {
 
 #[k::function(partial)]
 fn RecordBindingState(
-    bound: k::Term<VariantBindings>, record: k::Term<TypeRef>, slot: k::Term<Int>, projected_variants: k::Term<Bool>,
+    bound: k::Term<VariantBindings>,
+    record: k::Term<TypeRef>,
+    slot: k::Term<Int>,
+    projected_variants: k::Term<Bool>,
 ) -> k::Term<PatternState>;
 
 k::equations! {
@@ -535,8 +833,11 @@ k::equations! {
 
 #[k::function(partial, internal)]
 pub fn ProductFieldSteps(
-    bindings: k::Term<List<PlannedVariantBinding>>, owner: k::Term<TypeRef>,
-    place: k::Term<Place>, state: k::Term<PatternState>, projected_variants: k::Term<Bool>,
+    bindings: k::Term<List<PlannedVariantBinding>>,
+    owner: k::Term<TypeRef>,
+    place: k::Term<Place>,
+    state: k::Term<PatternState>,
+    projected_variants: k::Term<Bool>,
 ) -> k::Term<PatternState>;
 
 k::equations! {
@@ -559,17 +860,21 @@ k::equations! {
     nested_record_steps: ([FieldSlot::RecordProduct(index, ty, _, children), rest @ ..], owner, place, state, variants) =>
         ProductFieldSteps(rest, owner, place,
             ProductFieldSteps(children, ty, ProductFieldPlace(owner, place, index), state, variants), variants);
-    test_variant_field: ([FieldSlot::Nested(index, ty, tag, count, fields), rest @ ..], owner, place, BindingState::Ready(scope, steps), true) =>
+    test_variant_field: ([FieldSlot::Nested(index, ty, tag, count, fields, _), rest @ ..], owner, place, BindingState::Ready(scope, steps), true) =>
         ProductFieldSteps(rest, owner, place, BindingState::Ready(scope,
             BindingStep::TestVariant(ProductFieldPlace(owner, place, index), ty, tag, count, fields, steps)), true);
-    unsupported_variant_field: ([FieldSlot::Nested(_, _, _, _, _), ..], _, _, _, false) => BindingState::Unsupported();
+    unsupported_variant_field: ([FieldSlot::Nested(_, _, _, _, _, _), ..], _, _, _, false) => BindingState::Unsupported();
     all_field_steps: ([], _, _, state, _) => state;
     #[k::equation(owise)]
     prior_failure: (_, _, _, state, _) => state;
 }
 
 #[k::function(partial)]
-fn ProductFieldPlace(owner: k::Term<TypeRef>, place: k::Term<Place>, index: k::Term<Int>) -> k::Term<Place>;
+fn ProductFieldPlace(
+    owner: k::Term<TypeRef>,
+    place: k::Term<Place>,
+    index: k::Term<Int>,
+) -> k::Term<Place>;
 
 k::equations! {
     for ProductFieldPlace;

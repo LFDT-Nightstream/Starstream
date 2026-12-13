@@ -1,0 +1,1 @@
+import { alias as if } from starstream:std;

@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "storage-mismatch.json" }
+
+[provenance]
+found_by = "Frozen Quint token-loading replay"
+reason = "Isolated frozen Quint action storage-mismatch"

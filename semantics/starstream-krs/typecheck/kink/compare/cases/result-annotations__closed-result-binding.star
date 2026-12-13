@@ -1,0 +1,1 @@
+fn probe(x: Result<i64, bool>) { let y: Result<i64, bool> = x; y; }

@@ -1,0 +1,8 @@
+[provenance]
+found_by = "typecheck/kink/name-resolution/transitive-namespace-aliases/same-alias-own-scope"
+reason = "Run the real checked bridge that carries a resolved lexical import."
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/transitive-namespace-helper-run-pgm.json" }
+ENTRY = "main.star"
+ACTIONS = [{ CallExport = { name = "run", arguments = [] } }]

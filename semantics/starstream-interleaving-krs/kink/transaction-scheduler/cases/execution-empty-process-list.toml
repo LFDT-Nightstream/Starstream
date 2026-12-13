@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "execution-empty-process-list.program.json" }
+
+[provenance]
+found_by = "Frozen native scheduler boundary batch"
+reason = "execution-empty-process-list, derived typed local process history"

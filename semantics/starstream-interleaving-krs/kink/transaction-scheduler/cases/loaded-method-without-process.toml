@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "loaded-method-without-process.program.json" }
+
+[provenance]
+found_by = "Frozen native scheduler boundary batch"
+reason = "loaded-method-without-process, derived typed local process history"

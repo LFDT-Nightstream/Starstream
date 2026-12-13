@@ -1,0 +1,8 @@
+[provenance]
+found_by = "inputs/utxo_public.star/test-3"
+reason = "Execute starstream-to-wasm/tests/inputs/utxo_public.star#Storage updates and public resume across three yields by its checked module and declaration ordinal."
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/public-utxo-chained-call-pgm.json" }
+ENTRY = "utxo_public.star"
+ACTIONS = [{ RunTest = { module = "utxo_public.star", index = 2 } }]

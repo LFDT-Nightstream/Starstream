@@ -1,0 +1,1 @@
+script fn malformed(x: i64, pub) {}

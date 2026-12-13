@@ -1,0 +1,8 @@
+[provenance]
+found_by = "Compare the existing ordering fixture with the pinned native comparison rules"
+reason = "Compare interpret/kink/fixtures/execution/integer-comparisons.star with the native compiler and Wasmtime"
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/source-execution-ordering-current-ordering-integer-comparisons-p.json" }
+ACTIONS = [{ CallScript = { name = "example", arguments = [] } }]
+HOST_REPLIES = []

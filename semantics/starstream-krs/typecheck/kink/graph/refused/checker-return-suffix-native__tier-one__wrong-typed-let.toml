@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "checker-return-suffix-native__tier-one__wrong-typed-let.json"
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "rejected"
+reason = "assignment-mismatch"

@@ -19,8 +19,9 @@ k::sorts! {
 
 #[k::constructors(sort = StatementRequest, result = k::KResult)]
 pub enum Request {
-    #[k::syntax("bindStatement({transaction}, {statement}, {loaded}, {stored})")]
+    #[k::syntax("bindStatement({entry_resources}, {transaction}, {statement}, {loaded}, {stored})")]
     Bind {
+        entry_resources: List<Int>,
         transaction: PublishedTransaction,
         statement: DeclaredStatement,
         loaded: List<InputWitness>,
@@ -30,8 +31,11 @@ pub enum Request {
 
 #[k::constructors(sort = DeclaredStatement, result = k::KResult)]
 pub enum Statement {
-    #[k::syntax("declaredStatement({script}, {arguments}, {inputs}, {outputs}, {signers})")]
+    #[k::syntax(
+        "declaredStatement({resource_ids}, {script}, {arguments}, {inputs}, {outputs}, {signers})"
+    )]
     Declared {
+        resource_ids: List<Int>,
         script: Bytes,
         arguments: Bytes,
         inputs: List<DeclaredInput>,
@@ -138,6 +142,7 @@ impl StatementBinding {
 
 #[k::function(total)]
 fn HeaderError(
+    observed: k::Term<List<Int>>,
     transaction: k::Term<PublishedTransaction>,
     statement: k::Term<DeclaredStatement>,
     loaded: k::Term<List<InputWitness>>,
@@ -146,11 +151,31 @@ fn HeaderError(
 
 k::equations! {
     for HeaderError;
-    validate_shape: (Published::Contents(references, snapshots, _, _, expected_signers),
-        Statement::Declared(script, arguments, inputs, outputs, signers), loaded, stored) =>
-        CheckHeader(ValidDigest(script) && ValidDigest(arguments), kequal::eq(expected_signers, signers),
+    validate_shape: (observed, Published::Contents(references, snapshots, _, _, expected_signers),
+        Statement::Declared(ids, script, arguments, inputs, outputs, signers), loaded, stored) =>
+        CheckHeader(ValidDigest(script) && ValidDigest(arguments)
+                && kequal::eq(observed, ids) && ValidResources(ids, list::size(references)),
+            kequal::eq(expected_signers, signers),
             list::size(references) == list::size(inputs) && list::size(references) == list::size(loaded),
             list::size(snapshots) == list::size(outputs) && list::size(snapshots) == list::size(stored));
+}
+
+// The ledger declaration currently has UTXO inputs only. Public IDs are
+// packed u32 words (input index << 2 | tag). A zero lane carries no resource.
+#[k::function(total)]
+fn ValidResources(ids: k::Term<List<Int>>, count: k::Term<Int>) -> k::Term<Bool>;
+
+k::equations! {
+    for ValidResources;
+    four_lanes: ([a, b, c, d], count) =>
+        ValidLane(a, count) && ValidLane(b, count) && ValidLane(c, count) && ValidLane(d, count);
+    #[k::equation(owise)]
+    other_width: (_, _) => false;
+}
+
+#[k::function(total)]
+fn ValidLane(id: k::Term<Int>, count: k::Term<Int>) -> k::Term<Bool> {
+    id == 0 || (ValidIndex(id) && id % 4 == 1 && id / 4 < count)
 }
 
 #[k::function(total)]
@@ -231,11 +256,11 @@ fn OriginalIdentity(
 k::equations! {
     for MatchesLineage;
     newly_created: (id, Origin::New(), _, _, loaded) => id >= list::size(loaded);
-    #[k::requires(id == index && index >= 0 && index < list::size(loaded))]
+    #[k::requires(id == index && index < list::size(loaded))]
     continued: (id, Origin::Continued(index), contract, instance, loaded) =>
         OriginalIdentity(list::get(loaded, index), contract, instance);
-    #[k::requires(id != index || index < 0 || index >= list::size(loaded))]
-    wrong_previous_input: (id, Origin::Continued(index), _, _, loaded) => false;
+    #[k::equation(owise)]
+    wrong_previous_input: (_, Origin::Continued(_), _, _, _) => false;
 }
 
 k::equations! {
@@ -284,18 +309,18 @@ fn CheckOutput(
 
 k::rules! {
     for StatementBinding;
-    #[k::requires(string::eq(HeaderError(transaction, statement, loaded, stored), ""))]
+    #[k::requires(string::eq(HeaderError(observed, transaction, statement, loaded, stored), ""))]
     bind_decoded_statement: {
-        k: [Request::Bind(transaction @ Published::Contents(references, snapshots, _, _, _),
-            statement @ Statement::Declared(_, _, inputs, outputs, _), loaded, stored)],
+        k: [Request::Bind(observed, transaction @ Published::Contents(references, snapshots, _, _, _),
+            statement @ Statement::Declared(_, _, _, inputs, outputs, _), loaded, stored)],
     } => {
         k: [Step::Inputs(references, loaded, inputs), Step::Outputs(snapshots, stored, outputs, loaded, -1),
             Step::Finish(transaction, statement)],
     };
-    #[k::requires(string::ne(HeaderError(transaction, statement, loaded, stored), ""))]
+    #[k::requires(string::ne(HeaderError(observed, transaction, statement, loaded, stored), ""))]
     refuse_header: {
-        k: [Request::Bind(transaction, statement, loaded, stored)], result: _,
-    } => { k: [], result: Binding::Rejected(HeaderError(transaction, statement, loaded, stored)) };
+        k: [Request::Bind(observed, transaction, statement, loaded, stored)], result: _,
+    } => { k: [], result: Binding::Rejected(HeaderError(observed, transaction, statement, loaded, stored)) };
 
     #[k::requires(InputMatches(reference, loaded, declared))]
     verify_input: {

@@ -1,0 +1,628 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-interleaving-krs:utxo-output-action"
+
+[run]
+# The verdicts of kink's `run` command (`krs kink run`, `kink-flow run`): the next run tries
+# each `killer` first, a run without --locked rewrites this section, and `run --locked` checks
+# that it is current.
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
+work_factor = 5
+
+[run.spec]
+outcome = "admitted"
+
+# Each [[run.mutation]] is a mutation of the list, by its id, and its verdict: killed (a
+# program's result differs on the mutant; `killer` names it), survived (every program agreed;
+# `horizon`, those that agreed only up to an observation horizon), equivalent or unkillable (no
+# program can tell the mutant apart), timeout, unknown or error (no verdict), invalid-mutation
+# or not-admitted (no verdict; `reason` says why: at consistency-open the consistency check
+# decided neither way, and at any other reason the mutation's author must fix it).
+# Each row's `projections` gives the mutation's status under each projection `run` lists, with
+# its `killer` where it is killed there (kept while it still kills there), or undecided (`run`
+# does not judge that projection).
+[[run.mutation]]
+id = "ignore-declared-utxo-output-slot"
+status = "killed"
+killer = "cases/refused-42-9.toml"
+projections = [
+  { name = "output-action-result", status = "killed", killer = "cases/refused-42-9.toml" },
+]
+
+[[run.mutation]]
+id = "ignore-declared-utxo-storage"
+status = "killed"
+killer = "cases/refused-41-9.toml"
+projections = [
+  { name = "output-action-result", status = "killed", killer = "cases/refused-41-9.toml" },
+]
+
+[[run.mutation]]
+id = "ignore-utxo-method-count"
+status = "killed"
+killer = "cases/refused-11-9.toml"
+projections = [
+  { name = "output-action-result", status = "killed", killer = "cases/refused-11-9.toml" },
+]
+
+[[run.mutation]]
+id = "ignore-registered-utxo-method"
+status = "killed"
+killer = "cases/refused-12-14.toml"
+projections = [
+  { name = "output-action-result", status = "killed", killer = "cases/refused-12-14.toml" },
+]
+
+[[run.mutation]]
+id = "ignore-declared-utxo-method"
+status = "killed"
+killer = "cases/refused-10-10.toml"
+projections = [
+  { name = "output-action-result", status = "killed", killer = "cases/refused-10-10.toml" },
+]
+
+[[run.mutation]]
+id = "allow-skipping-live-utxo-output"
+status = "killed"
+killer = "cases/control-skip-live-empty-stack.toml"
+projections = [
+  { name = "output-action-result", status = "killed", killer = "cases/control-skip-live-empty-stack.toml" },
+]
+
+[[run.mutation]]
+id = "read-abi-without-pending-methods"
+status = "killed"
+killer = "cases/control-read-with-zero-budget.toml"
+projections = [
+  { name = "output-action-result", status = "killed", killer = "cases/control-read-with-zero-budget.toml" },
+]
+
+[[run.mutation]]
+id = "publish-methodless-live-slot"
+status = "killed"
+killer = "cases/injected-methodless-live.toml"
+projections = [
+  { name = "output-action-result", status = "killed", killer = "cases/injected-methodless-live.toml" },
+]
+
+# Each [[run.projection]] counts the mutations above under one projection: `killed`, those
+# killed under it, and `survivors`, those that survived, timed out or are unknown under it.
+[[run.projection]]
+name = "output-action-result"
+killed = 8
+survivors = 0
+
+[coverage]
+# The verdicts of kink's `coverage` command (`krs kink coverage`, `kink-flow coverage`): the
+# next run tries each flip's `killer` first, a run without --locked rewrites this section, and
+# `coverage --locked` checks that it is current.
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
+krs_annotation = 10
+
+[coverage.spec]
+outcome = "admitted"
+
+[coverage.settings]
+depth = 1
+mcdc = [
+]
+work_factor = 5
+
+# Each family lists its obligations by id: `open`, those no program covers; `waived`, those a
+# waiver of FLOW.toml ([[waiver]] check = "obligation") stands in for, each with the
+# `standing` it rests on (text: its text alone; connected, checked-on-runs or proved: its
+# invariant's checks hold; unchecked: a check did not decide); `undecided`, those the records
+# cannot decide.
+[coverage.rules]
+open = [
+]
+waived = [
+]
+
+[coverage.requirements]
+open = [
+]
+waived = [
+]
+
+[coverage.syntax]
+open = [
+]
+waived = [
+  { id = "syntax:crate::utxo_output_action::Abi::Absent", standing = "text" },
+  { id = "syntax:crate::utxo_output_action::Declared::Absent", standing = "text" },
+  { id = "syntax:crate::Phase::Finished", standing = "text" },
+  { id = "syntax:crate::Phase::Loading", standing = "text" },
+  { id = "syntax:crate::utxo_output_action::Utxo::Unavailable", standing = "text" },
+]
+
+# Each [[coverage.flip]] is a condition flip: a mutant kink generates from the definition by
+# negating one condition (`negates`, as the source writes it) or toggling one bit of an encoding
+# (`toggles`) in the `rules` it lists, and runs as `run` runs a mutation. Its status:
+# distinguished (a program's result differs on it; `killer` names it), undistinguished (every
+# comparable program agreed), unreached (no program reaches the condition), waived (a waiver
+# stands in for a program; its `standing`), equivalent (no program can tell it
+# apart), refused (the flipped definition is not admitted; `reason`), unknown (no verdict).
+[coverage.flips]
+run = true
+
+[[coverage.flip]]
+id = "flip--get_storage--IntGreater"
+negates = "count > 0"
+rules = [
+  "rule:crate::utxo_output_action::get_storage",
+]
+status = "distinguished"
+killer = "cases/accepted-0-9.toml"
+
+[[coverage.flip]]
+id = "flip--get_storage--IntLess"
+negates = "cursor < next_utxo"
+rules = [
+  "rule:crate::utxo_output_action::get_storage",
+]
+status = "distinguished"
+killer = "cases/accepted-0-9.toml"
+
+[[coverage.flip]]
+id = "flip--get_storage--IntEqual"
+negates = "declared_slot == cursor"
+rules = [
+  "rule:crate::utxo_output_action::get_storage",
+]
+status = "distinguished"
+killer = "cases/accepted-0-9.toml"
+
+[[coverage.flip]]
+id = "flip--get_storage--ValidStorage"
+negates = "ValidStorage(storage)"
+rules = [
+  "rule:crate::utxo_output_action::get_storage",
+]
+status = "distinguished"
+killer = "cases/accepted-0-9.toml"
+
+[[coverage.flip]]
+id = "flip--get_storage--KEqualEq"
+negates = "kequal::eq(storage, declared_storage)"
+rules = [
+  "rule:crate::utxo_output_action::get_storage",
+]
+status = "distinguished"
+killer = "cases/accepted-0-9.toml"
+
+[[coverage.flip]]
+id = "flip--get_storage--IntEqual-2"
+negates = "list::size(methods) == count"
+rules = [
+  "rule:crate::utxo_output_action::get_storage",
+]
+status = "distinguished"
+killer = "cases/accepted-0-9.toml"
+
+[[coverage.flip]]
+id = "flip--read_abi--IntGreater"
+negates = "remaining > 0"
+rules = [
+  "rule:crate::utxo_output_action::read_abi",
+]
+status = "distinguished"
+killer = "cases/accepted-0-10.toml"
+
+[[coverage.flip]]
+id = "flip--read_abi--KEqualEq"
+negates = "kequal::eq(registered, method)"
+rules = [
+  "rule:crate::utxo_output_action::read_abi",
+]
+status = "distinguished"
+killer = "cases/accepted-0-10.toml"
+
+[[coverage.flip]]
+id = "flip--read_abi--KEqualEq-2"
+negates = "kequal::eq(declared, method)"
+rules = [
+  "rule:crate::utxo_output_action::read_abi",
+]
+status = "distinguished"
+killer = "cases/accepted-0-10.toml"
+
+[[coverage.flip]]
+id = "flip--skip_consumed--IntLess"
+negates = "cursor < next_utxo"
+rules = [
+  "rule:crate::utxo_output_action::skip_consumed",
+]
+status = "distinguished"
+killer = "cases/accepted-2-10.toml"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "frozen-quint-utxo-output-action"
+program = "cases/accepted-0-10.toml"
+view = "frozen-utxo-output-action"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b8906c99955b2ce4964bdfed20ff8fa633b6c477c1dfa82d0c53c9ddea3cf8c0"
+
+[[compare.verdict]]
+implementation = "frozen-quint-utxo-output-action"
+program = "cases/accepted-0-9.toml"
+view = "frozen-utxo-output-action"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "48d91384db12b6b6f3a9e2855ac6d0e2acab6235c162cc9a6c371d7442b0f4b3"
+
+[[compare.verdict]]
+implementation = "frozen-quint-utxo-output-action"
+program = "cases/accepted-2-10.toml"
+view = "frozen-utxo-output-action"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f2eb8ab352625cec5646b246e609386a5eb5ec15928ace0798879738e45e837c"
+
+[[compare.verdict]]
+implementation = "frozen-quint-utxo-output-action"
+program = "cases/accepted-3-10.toml"
+view = "frozen-utxo-output-action"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f37d8ccdbcb44bee938e092fd0309bf15f78b3e2c569a71ecaf20f0a0a70e393"
+
+[[compare.verdict]]
+implementation = "frozen-quint-utxo-output-action"
+program = "cases/accepted-3-11.toml"
+view = "frozen-utxo-output-action"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "86c69b33279af206ddc4b9a5590420a0efc762277e4ae3b6eb78cde03af6722f"
+
+[[compare.verdict]]
+implementation = "frozen-quint-utxo-output-action"
+program = "cases/accepted-3-12.toml"
+view = "frozen-utxo-output-action"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9c30044923e8731fe0b7533ec9e8f37b6b2d8a693cdb0ce8ddb0284fef49f681"
+
+[[compare.verdict]]
+implementation = "frozen-quint-utxo-output-action"
+program = "cases/accepted-3-13.toml"
+view = "frozen-utxo-output-action"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "10e0984aedc03dab5e351f2512bdc0741dc0b5f4a3e9c989315be529ba1cfd97"
+
+[[compare.verdict]]
+implementation = "frozen-quint-utxo-output-action"
+program = "cases/accepted-6-13.toml"
+view = "frozen-utxo-output-action"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "8f681e63b8f6d25f8058c462ec9d0f111883efa1cef0f4f392960f3c8be794e7"
+
+[[compare.verdict]]
+implementation = "frozen-quint-utxo-output-action"
+program = "cases/accepted-6-14.toml"
+view = "frozen-utxo-output-action"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "98f267c1e9ec90a1c78acdbc61bc3d41341eb14c1caba0c8387ee1c2944f0643"
+
+[[compare.verdict]]
+implementation = "frozen-quint-utxo-output-action"
+program = "cases/accepted-6-15.toml"
+view = "frozen-utxo-output-action"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ffdb95f3afc5e134aeedc5b93432438b95dc6fc4c4fe71d0145bb4440a6f773e"
+
+[[compare.verdict]]
+implementation = "frozen-quint-utxo-output-action"
+program = "cases/accepted-6-16.toml"
+view = "frozen-utxo-output-action"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9b9e8df0473e55021520606184d32d485641a4ce9734458b638db81e43ab0cf6"
+
+[[compare.verdict]]
+implementation = "frozen-quint-utxo-output-action"
+program = "cases/control-get-during-loading.toml"
+view = "frozen-utxo-output-action"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "cceb5784759857959b011f194df5c403ac5c56dd6137659699c65d0c7ce2cd49"
+
+[[compare.verdict]]
+implementation = "frozen-quint-utxo-output-action"
+program = "cases/control-get-outside-allocation.toml"
+view = "frozen-utxo-output-action"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a532ebab9c4fd6e3f0fe355f4840eb1fdc90a294b2a68ec9e34d796b29f6bbc7"
+
+[[compare.verdict]]
+implementation = "frozen-quint-utxo-output-action"
+program = "cases/control-get-short-storage.toml"
+view = "frozen-utxo-output-action"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b469a08df43374324af83b1e9f7f50ed3f18c4fb3013b7bfdb06d02ba8e95219"
+
+[[compare.verdict]]
+implementation = "frozen-quint-utxo-output-action"
+program = "cases/control-read-with-zero-budget.toml"
+view = "frozen-utxo-output-action"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a917e1fadceec764d067c71647e6d91b7504af9172259b263491fffd71f0ecd2"
+
+[[compare.verdict]]
+implementation = "frozen-quint-utxo-output-action"
+program = "cases/control-skip-live-empty-stack.toml"
+view = "frozen-utxo-output-action"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "86f1d47ee2c32dfbbbb72af35f42c59d289a0717a92f1b14bfc50abbaec93e6e"
+
+[[compare.verdict]]
+implementation = "frozen-quint-utxo-output-action"
+program = "cases/control-skip-outside-allocation.toml"
+view = "frozen-utxo-output-action"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f1599c0fb33667f888fd5139c9a5c649fe145a7c79caf82e81b889cbcf8694d2"
+
+[[compare.verdict]]
+implementation = "frozen-quint-utxo-output-action"
+program = "cases/injected-methodless-live.toml"
+view = "frozen-utxo-output-action"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-utxo-output-action"
+program = "cases/refused-10-10.toml"
+view = "frozen-utxo-output-action"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "4af32651ddd22725cab16397c466ffd702b02a39290646e7871d77cc776a56de"
+
+[[compare.verdict]]
+implementation = "frozen-quint-utxo-output-action"
+program = "cases/refused-11-9.toml"
+view = "frozen-utxo-output-action"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "47d1e1714c5c7b02191c4b27d27925a06297faea1aa25b478a95aa4b90751a22"
+
+[[compare.verdict]]
+implementation = "frozen-quint-utxo-output-action"
+program = "cases/refused-12-14.toml"
+view = "frozen-utxo-output-action"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f008e335e3ac604af4fef4260935ae1c3c5ac96d97343b1d6c1d9e01a674c6e0"
+
+[[compare.verdict]]
+implementation = "frozen-quint-utxo-output-action"
+program = "cases/refused-13-14.toml"
+view = "frozen-utxo-output-action"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f008e335e3ac604af4fef4260935ae1c3c5ac96d97343b1d6c1d9e01a674c6e0"
+
+[[compare.verdict]]
+implementation = "frozen-quint-utxo-output-action"
+program = "cases/refused-17-5.toml"
+view = "frozen-utxo-output-action"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "908dd2ca274deb408e969afa7ebfc2cb2562f39bf2bbad9b2175860d82674062"
+
+[[compare.verdict]]
+implementation = "frozen-quint-utxo-output-action"
+program = "cases/refused-18-8.toml"
+view = "frozen-utxo-output-action"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3f2b92036f4628bd292940cdbb613c9084771071709f58ec6a497a8c4c287029"
+
+[[compare.verdict]]
+implementation = "frozen-quint-utxo-output-action"
+program = "cases/refused-20-5.toml"
+view = "frozen-utxo-output-action"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3f2b92036f4628bd292940cdbb613c9084771071709f58ec6a497a8c4c287029"
+
+[[compare.verdict]]
+implementation = "frozen-quint-utxo-output-action"
+program = "cases/refused-41-9.toml"
+view = "frozen-utxo-output-action"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5576054ba235dbdaa011d7828341cdd3d0393d4a9f2523d986be2b9d34c26196"
+
+[[compare.verdict]]
+implementation = "frozen-quint-utxo-output-action"
+program = "cases/refused-42-9.toml"
+view = "frozen-utxo-output-action"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "09a031c5fb0c39e901bca8a78c7fadf83ee1fa8de72fe4104856c5eeb03876bb"
+
+[[compare.verdict]]
+implementation = "frozen-quint-utxo-output-action"
+program = "cases/refused-43-9.toml"
+view = "frozen-utxo-output-action"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "4ee6d94531e9c2de4fcc35dc64fcb9d1ad6fa569340442fc580eb67fbe8b6fa1"
+
+[[compare.verdict]]
+implementation = "frozen-quint-utxo-output-action"
+program = "cases/refused-45-13.toml"
+view = "frozen-utxo-output-action"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c2a4eba42db31ceac6f5bc19f3c91143c441809eb19603f536e21ea6faac3f86"
+
+[[compare.verdict]]
+implementation = "frozen-quint-utxo-output-action"
+program = "cases/refused-47-9.toml"
+view = "frozen-utxo-output-action"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "020f655ff62094ac151a11914da0c99e1c71ec607d2f5fa90747d5b8396caf42"
+
+[[compare.verdict]]
+implementation = "frozen-quint-utxo-output-action"
+program = "cases/refused-8-11.toml"
+view = "frozen-utxo-output-action"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "62d265ff7c5aa8ec97c66046b666e12c2676c0e83cff4df20a4e3745b59e50c3"
+
+[[compare.verdict]]
+implementation = "frozen-quint-utxo-output-action"
+program = "cases/refused-9-9.toml"
+view = "frozen-utxo-output-action"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2bd2fb1c13682bd5982397af253a434e39782e53fb6e6ac87fd6250b18d220a9"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "frozen-quint-utxo-output-action"
+view = "frozen-utxo-output-action"
+required = true
+compared = 31
+agreeing = 31
+
+[query]
+# The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
+# query tries each pattern's `witness` first, a query of the whole pattern list without
+# --locked rewrites this section, and `query --locked` checks that it is current.
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
+
+[query.spec]
+outcome = "admitted"
+
+# Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
+# program's run reaches a state that matches it: hit (`witness` names one such program, kept
+# while it still hits), open (every program's run reaches none: each answered a final no) or
+# undecided (no program hits, and some program's answer is not a final no). Where a pattern
+# names explicit `programs`, `claims` records each claimed program's verdict (holds,
+# does-not-hold or inconclusive), sorted by program id.
+[[query.pattern]]
+id = "storage-getter-sets-output-and-abi-cursors"
+status = "hit"
+witness = "cases/accepted-0-9.toml"
+claims = [
+  { program = "cases/accepted-0-9.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "abi-read-advances-only-the-abi-cursor"
+status = "hit"
+witness = "cases/accepted-0-10.toml"
+claims = [
+  { program = "cases/accepted-0-10.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "consumed-slot-is-skipped-without-publishing-storage"
+status = "hit"
+witness = "cases/accepted-2-10.toml"
+claims = [
+  { program = "cases/accepted-2-10.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "abi-order-must-match-registration-and-statement"
+status = "hit"
+witness = "cases/control-get-during-loading.toml"
+claims = [
+  { program = "cases/refused-10-10.toml", verdict = "holds" },
+  { program = "cases/refused-12-14.toml", verdict = "holds" },
+  { program = "cases/refused-13-14.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "no-live-outputs-without-methods"
+status = "hit"
+witness = "cases/injected-methodless-live.toml"
+claims = [
+  { program = "cases/injected-methodless-live.toml", verdict = "holds" },
+]

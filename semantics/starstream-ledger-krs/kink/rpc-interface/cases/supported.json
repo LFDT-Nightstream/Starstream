@@ -1,0 +1,112 @@
+[
+  {
+    "Instance": {
+      "name": "counter",
+      "methods": [
+        {
+          "Method": {
+            "name": "get",
+            "mode": "Sync",
+            "receiver": {
+              "Handle": {
+                "access": "Borrow",
+                "resource": {
+                  "Instance": {
+                    "instance": "counter",
+                    "name": "utxo"
+                  }
+                }
+              }
+            },
+            "parameters": [],
+            "result": {
+              "Present": {
+                "ty": "Boolean"
+              }
+            }
+          }
+        },
+        {
+          "Method": {
+            "name": "measure",
+            "mode": "Sync",
+            "receiver": {
+              "Handle": {
+                "access": "Borrow",
+                "resource": {
+                  "Instance": {
+                    "instance": "counter",
+                    "name": "utxo"
+                  }
+                }
+              }
+            },
+            "parameters": [
+              {
+                "Parameter": {
+                  "name": "valid",
+                  "ty": {
+                    "Unsigned": {
+                      "width": 8
+                    }
+                  }
+                }
+              },
+              {
+                "Parameter": {
+                  "name": "first",
+                  "ty": {
+                    "Option": {
+                      "element": {
+                        "Tuple": {
+                          "members": [
+                            "Boolean",
+                            {
+                              "Signed": {
+                                "width": 32
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "Parameter": {
+                  "name": "second",
+                  "ty": {
+                    "Option": {
+                      "element": {
+                        "Signed": {
+                          "width": 64
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ],
+            "result": {
+              "Present": {
+                "ty": {
+                  "Tuple": {
+                    "members": [
+                      "Boolean",
+                      {
+                        "Signed": {
+                          "width": 32
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

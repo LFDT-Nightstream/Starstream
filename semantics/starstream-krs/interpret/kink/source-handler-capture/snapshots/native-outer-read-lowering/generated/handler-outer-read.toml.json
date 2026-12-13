@@ -1,4 +1,0 @@
-{
-  "answer": "rejected",
-  "message": "[CompileError { message: \"unknown name value\", span: 174..179, module: None }]"
-}

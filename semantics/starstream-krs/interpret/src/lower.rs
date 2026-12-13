@@ -1,20 +1,20 @@
 //! Lower checked bodies to guest code, including local result continuations.
 
 use crate::image::{
-    AggregateType, Code, CompiledHandler, CompiledVariant, Entries, Entrypoints, Expression,
-    HandlerCode, Image, Instruction, Program, ValueType, VariantBranch,
+    AggregateType, Code, CompiledHandler, CompiledVariant, Entries, Entrypoints, HandlerCode,
+    Image, Instruction, Program, ValueType, VariantBranch,
 };
 use crate::integer::{IntegerOperator, Operator};
 use crate::lower_utxo::{LowerResources, YieldMethods};
 use crate::lower_value::{
-    Child, EmitPreparation, OperandPlan, OperandsYield, PlanValue, PlanValues,
-    Preparation, PreparationYields, Prepare, Temporary, Use, UseValue, Value, ValuePlan,
-    ValueYields, Values,
+    Child, EmitPreparation, OperandPlan, OperandsYield, PlanValue, PlanValues, Preparation,
+    PreparationYields, Prepare, SavedType, Temporary, Use, UseValue, Value, ValuePlan, ValueYields,
+    Values,
 };
 use k::builtin::{Int, List, list};
 use starstream_syntax::PrimitiveType;
 use starstream_typed_ast::aggregate::{Arm, TypedVariantArm};
-use starstream_typed_ast::call::{Callee, CallTarget};
+use starstream_typed_ast::call::{CallTarget, Callee};
 use starstream_typed_ast::effect::{Handler, TypedHandler};
 use starstream_typed_ast::utxo::TypedUtxoPart;
 use starstream_typed_ast::{
@@ -46,7 +46,13 @@ pub fn LowerScript(
 
 #[k::function(partial, internal)]
 pub fn LowerTypedBody(body: k::Term<TypedBody>, result: k::Term<CheckedResult>) -> k::Term<Code> {
-    LowerAt(body, RuntimeResult(result), Exit::Return(), 1, Context::Function())
+    LowerAt(
+        body,
+        RuntimeResult(result),
+        Exit::Return(),
+        1,
+        Context::Function(),
+    )
 }
 
 k::equations! {
@@ -92,13 +98,19 @@ pub enum Context {
     #[k::syntax("#lowerFunction")]
     Function(),
     #[k::syntax("#lowerConstructorAt({parts}, {point})")]
-    Constructor { parts: List<TypedUtxoPart>, point: Int },
+    Constructor {
+        parts: List<TypedUtxoPart>,
+        point: Int,
+    },
 }
 
 #[k::function(partial, internal)]
 pub fn LowerAt(
-    body: k::Term<TypedBody>, result: k::Term<ValueType>, exit: k::Term<BlockExit>,
-    site: k::Term<Int>, context: k::Term<LowerContext>,
+    body: k::Term<TypedBody>,
+    result: k::Term<ValueType>,
+    exit: k::Term<BlockExit>,
+    site: k::Term<Int>,
+    context: k::Term<LowerContext>,
 ) -> k::Term<Code>;
 
 #[k::function(partial, internal)]
@@ -116,6 +128,7 @@ k::equations! {
 
     concrete_utxo_result: (ResultType::Resource(declaration)) => AggregateType::Resource(declaration);
     erased_utxo_result: (ResultType::AnyUtxo()) => AggregateType::AnyUtxo();
+    concrete_token_result: (ResultType::ConcreteToken(declaration)) => AggregateType::ConcreteToken(declaration);
     nominal_abi_result: (ResultType::Abi(declaration)) => AggregateType::Abi(declaration);
 }
 
@@ -140,7 +153,7 @@ k::equations! {
         LowerAt(Body::Assign(slot, value, next), result, exit, site, context);
     assign_local: (Body::Assign(slot, value, next), result, exit, site, context) =>
         UseValue(PlanValue(value, Child(site, 1)),
-            Use::Local(slot, LowerAt(next, result, exit, Child(site, 2), AfterExpression(context, value))), result, context);
+            Use::Local(slot, SavedType(value), LowerAt(next, result, exit, Child(site, 2), AfterExpression(context, value))), result, context);
     assign_captured_place: (Body::AssignCapture(slot, value, next), result, exit, site, context) =>
         UseValue(PlanValue(value, Child(site, 1)),
             Use::Capture(slot, LowerAt(next, result, exit, Child(site, 2), context)), result, context);
@@ -158,7 +171,7 @@ k::equations! {
     continue_after_tail: (Body::Tail(value), result, Exit::Continue(next), site, context) =>
         UseValue(PlanValue(value, Child(site, 1)), Use::Ignore(next), result, context);
     result_after_tail: (Body::Tail(value), result, Exit::Store(slot, next), site, context) =>
-        UseValue(PlanValue(value, Child(site, 1)), Use::Local(slot, next), result, context);
+        UseValue(PlanValue(value, Child(site, 1)), Use::Local(slot, SavedType(value), next), result, context);
     explicit_return: (Body::Return(value), result, _, site, context) => LowerReturn(value, result, site, context);
     unreachable_suffix: (Body::UnreachableSuffix(terminal, _), result, exit, site, context) =>
         LowerAt(terminal, result, exit, site, context);
@@ -173,20 +186,29 @@ k::equations! {
         UseValue(PlanValue(subject, Child(site, 1)),
             Use::Match(LowerVariantArms(arms, result, exit, Child(site, 2), AfterExpression(context, subject))),
             result, context);
-    while_statement: (Body::While(condition, body, next), result, exit, site, Context::Function()) =>
+    while_statement: (Body::While(condition, body, next), result, exit, site, context) =>
         LowerWhile(PlanValue(condition, Child(site, 1)), Temporary(site),
-            LowerAt(body, result, Exit::Continue(Instruction::RepeatWhile()), Child(site, 2), Context::Function()),
-            LowerAt(next, result, exit, Child(site, 3), Context::Function()), result);
-    try_statement: (Body::TryWith(subject, handlers, next), result, exit, site, Context::Function()) =>
+            LowerAt(body, result, Exit::Continue(Instruction::RepeatWhile()), Child(site, 2),
+                AfterExpression(context, condition)),
+            LowerAt(next, result, exit, Child(site, 3), AfterBody(AfterExpression(context, condition), body)),
+            result, context);
+    // A protected constructor may suspend. Its outer continuation starts
+    // after every suspension point in the protected body.
+    try_statement: (Body::TryWith(subject, handlers, next), result, exit, site, context) =>
         Instruction::Try(
-            LowerAt(subject, result, Exit::Continue(Instruction::FinishTry()), Child(site, 1), Context::Function()),
-            LowerHandlers(handlers, 0), LowerAt(next, result, exit, Child(site, 2), Context::Function()));
+            LowerAt(subject, result, Exit::Continue(Instruction::FinishTry()), Child(site, 1), context),
+            LowerHandlers(handlers, 0), LowerAt(next, result, exit, Child(site, 2), AfterBody(context, subject)));
 }
 
 #[k::function(partial)]
 fn LowerStatementCall(
-    callee: k::Term<CallTarget>, plan: k::Term<OperandPlan>, expected: k::Term<CheckedResult>,
-    slot: k::Term<Int>, next: k::Term<Code>, result: k::Term<ValueType>, context: k::Term<LowerContext>,
+    callee: k::Term<CallTarget>,
+    plan: k::Term<OperandPlan>,
+    expected: k::Term<CheckedResult>,
+    slot: k::Term<Int>,
+    next: k::Term<Code>,
+    result: k::Term<ValueType>,
+    context: k::Term<LowerContext>,
 ) -> k::Term<Code>;
 
 k::equations! {
@@ -199,18 +221,38 @@ k::equations! {
 
 #[k::function(partial)]
 fn LowerConditional(
-    condition: k::Term<TypedExpression>, yes: k::Term<TypedBody>, no: k::Term<TypedBody>,
-    result: k::Term<ValueType>, exit: k::Term<BlockExit>, site: k::Term<Int>, context: k::Term<LowerContext>,
+    condition: k::Term<TypedExpression>,
+    yes: k::Term<TypedBody>,
+    no: k::Term<TypedBody>,
+    result: k::Term<ValueType>,
+    exit: k::Term<BlockExit>,
+    site: k::Term<Int>,
+    context: k::Term<LowerContext>,
 ) -> k::Term<Code> {
     let branch_context = AfterExpression(context, condition);
-    UseValue(PlanValue(condition, Child(site, 1)),
-        Use::Branch(LowerAt(yes, result, exit, Child(site, 2), branch_context),
-            LowerAt(no, result, exit, Child(site, 3), AfterBody(branch_context, yes))), result, context)
+    UseValue(
+        PlanValue(condition, Child(site, 1)),
+        Use::Branch(
+            LowerAt(yes, result, exit, Child(site, 2), branch_context),
+            LowerAt(
+                no,
+                result,
+                exit,
+                Child(site, 3),
+                AfterBody(branch_context, yes),
+            ),
+        ),
+        result,
+        context,
+    )
 }
 
 #[k::function(partial)]
 fn LowerReturn(
-    value: k::Term<TypedExpression>, result: k::Term<ValueType>, site: k::Term<Int>, context: k::Term<LowerContext>,
+    value: k::Term<TypedExpression>,
+    result: k::Term<ValueType>,
+    site: k::Term<Int>,
+    context: k::Term<LowerContext>,
 ) -> k::Term<Code>;
 
 k::equations! {
@@ -225,22 +267,30 @@ k::equations! {
 
 #[k::function(partial)]
 fn LowerWhile(
-    condition: k::Term<ValuePlan>, slot: k::Term<Int>, body: k::Term<Code>, next: k::Term<Code>, result: k::Term<ValueType>,
+    condition: k::Term<ValuePlan>,
+    slot: k::Term<Int>,
+    body: k::Term<Code>,
+    next: k::Term<Code>,
+    result: k::Term<ValueType>,
+    context: k::Term<LowerContext>,
 ) -> k::Term<Code>;
 
 k::equations! {
     for LowerWhile;
-    ordinary_test: (Value::Plan(condition, Prepare::Ready()), _, body, next, _) => Instruction::While(condition, body, next);
+    ordinary_test: (Value::Plan(condition, Prepare::Ready()), _, body, next, _, _) => Instruction::While(condition, body, next);
     #[k::equation(owise)]
-    prepared_test: (condition, slot, body, next, result) =>
+    prepared_test: (condition, slot, body, next, result, context) =>
         Instruction::WhilePrepared(
-            UseValue(condition, Use::Local(slot, Instruction::CheckPreparedWhile()), result, Context::Function()), slot, body, next);
+            UseValue(condition, Use::Local(slot, starstream_syntax::Type::Bool(), Instruction::CheckPreparedWhile()), result, context), slot, body, next);
 }
 
 #[k::function(partial)]
 fn LowerVariantArms(
-    arms: k::Term<List<TypedVariantArm>>, result: k::Term<ValueType>, exit: k::Term<BlockExit>,
-    site: k::Term<Int>, context: k::Term<LowerContext>,
+    arms: k::Term<List<TypedVariantArm>>,
+    result: k::Term<ValueType>,
+    exit: k::Term<BlockExit>,
+    site: k::Term<Int>,
+    context: k::Term<LowerContext>,
 ) -> k::Term<List<VariantBranch>>;
 
 k::equations! {
@@ -256,13 +306,22 @@ k::equations! {
 }
 
 #[k::function(partial, internal)]
-pub fn AfterPrelude(context: k::Term<LowerContext>, preparation: k::Term<Preparation>) -> k::Term<LowerContext>;
+pub fn AfterPrelude(
+    context: k::Term<LowerContext>,
+    preparation: k::Term<Preparation>,
+) -> k::Term<LowerContext>;
 
 #[k::function(partial)]
-fn AfterExpression(context: k::Term<LowerContext>, expression: k::Term<TypedExpression>) -> k::Term<LowerContext>;
+fn AfterExpression(
+    context: k::Term<LowerContext>,
+    expression: k::Term<TypedExpression>,
+) -> k::Term<LowerContext>;
 
 #[k::function(partial)]
-fn AfterArguments(context: k::Term<LowerContext>, arguments: k::Term<List<TypedExpression>>) -> k::Term<LowerContext>;
+fn AfterArguments(
+    context: k::Term<LowerContext>,
+    arguments: k::Term<List<TypedExpression>>,
+) -> k::Term<LowerContext>;
 
 #[k::function(partial)]
 fn AfterBody(context: k::Term<LowerContext>, body: k::Term<TypedBody>) -> k::Term<LowerContext>;
@@ -320,6 +379,7 @@ k::equations! {
     in_value_binding: (Body::LetValue(_, _, _, _, value, next)) => ExpressionYields(value) + BodyYields(next);
     in_resource_binding: (Body::LetResource(_, _, _, value, next)) => ExpressionYields(value) + BodyYields(next);
     in_assignment: (Body::Assign(_, value, next)) => ExpressionYields(value) + BodyYields(next);
+    in_capture_assignment: (Body::AssignCapture(_, value, next)) => ExpressionYields(value) + BodyYields(next);
     in_discard: (Body::Discard(value, next)) => ExpressionYields(value) + BodyYields(next);
     in_tail: (Body::Tail(value)) => ExpressionYields(value);
     in_return: (Body::Return(value)) => ExpressionYields(value);
@@ -328,6 +388,8 @@ k::equations! {
     in_followed_branch: (Body::IfThen(condition, yes, no, next)) =>
         ExpressionYields(condition) + BodyYields(yes) + BodyYields(no) + BodyYields(next);
     in_match: (Body::MatchVariants(subject, arms)) => ExpressionYields(subject) + ArmYields(arms);
+    in_while: (Body::While(condition, body, next)) => ExpressionYields(condition) + BodyYields(body) + BodyYields(next);
+    in_try: (Body::TryWith(subject, _, next)) => BodyYields(subject) + BodyYields(next);
     in_resume: (Body::Resume()) => 0;
 }
 
@@ -339,7 +401,10 @@ k::equations! {
 }
 
 #[k::function(partial, internal)]
-pub fn LowerHandlers(handlers: k::Term<List<TypedHandler>>, index: k::Term<Int>) -> k::Term<List<HandlerCode>>;
+pub fn LowerHandlers(
+    handlers: k::Term<List<TypedHandler>>,
+    index: k::Term<Int>,
+) -> k::Term<List<HandlerCode>>;
 
 #[k::function(partial, internal)]
 pub fn LowerHandler(handler: k::Term<TypedHandler>) -> k::Term<HandlerCode>;

@@ -1,0 +1,10 @@
+[inputs.PGM]
+"$data-file" = "checker-graph-enum-pattern-frontier__named-useful-fallback.json"
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome"]
+
+[expect.cells]
+outcome = "completed"

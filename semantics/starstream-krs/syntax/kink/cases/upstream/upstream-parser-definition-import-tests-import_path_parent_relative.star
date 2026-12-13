@@ -1,0 +1,1 @@
+import { foo } from "../shared/util.star";

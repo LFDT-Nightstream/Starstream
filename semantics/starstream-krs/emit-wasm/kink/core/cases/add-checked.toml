@@ -1,0 +1,15 @@
+[provenance]
+found_by = "starstream-to-wasm/tests/inputs/add.star"
+reason = "Generated from the upstream source through the Starstream checked graph handoff."
+
+[inputs]
+PGM = { "$data-file" = "add.checked.json" }
+ENTRY = "add.star"
+CHECK_OVERFLOWS = true
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["k"]
+[expect.cells]
+k = { "$seq" = [] }

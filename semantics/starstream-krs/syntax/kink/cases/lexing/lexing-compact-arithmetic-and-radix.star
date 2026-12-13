@@ -1,0 +1,1 @@
+script fn arithmetic() -> i64 { 7-0x2*3+-0o3+--0b10- -0 }

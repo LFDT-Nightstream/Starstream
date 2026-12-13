@@ -1,0 +1,8 @@
+[provenance]
+found_by = "Module-wide visibility in the original forward-call diagnostic fixture"
+reason = "Compare typecheck/diagnostics-kink/cases/codegen/forward-function-call.star with the native compiler and Wasmtime"
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/source-execution-forward-function-call-pgm.json" }
+ACTIONS = [{ CallScript = { name = "run", arguments = [] } }]
+HOST_REPLIES = []

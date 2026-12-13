@@ -1,0 +1,10 @@
+[inputs.PGM]
+"$data-file" = "checker-graph-ordinary-source-frontier__missing-unit-namespace.json"
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["outcome"]
+
+[expect.cells]
+outcome = "rejected"

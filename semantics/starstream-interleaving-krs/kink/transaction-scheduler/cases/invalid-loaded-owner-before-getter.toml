@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "invalid-loaded-owner-before-getter.program.json" }
+
+[provenance]
+found_by = "token-boundary-control"
+reason = "Separately captured scheduler control"

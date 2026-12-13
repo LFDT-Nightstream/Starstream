@@ -1,0 +1,1 @@
+fn documented(/* name */ x: i64) {}

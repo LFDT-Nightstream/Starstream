@@ -1,0 +1,12 @@
+[inputs]
+PGM = { Start = { network = "dev", admin = { "$hex" = "de7f5ec1c84e76a930b476df44f310c585274a17af4371a23fc9cf3ce9b618f7" }, scripts = [{ Script = { contract = { "$hex" = "deadbeef" }, script = "example", arguments = [] } }] } }
+
+[expect]
+compare = []
+halt = "stuck"
+class = "refused"
+reason = "invalid-contract-digest"
+
+[provenance]
+found_by = "coverage-audit"
+reason = "Genesis rejects a script whose contract digest is not 32 bytes before checking imported components."

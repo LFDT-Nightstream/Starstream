@@ -1,0 +1,13 @@
+[inputs]
+PGM = { "$data-file" = "reordered-input-methods.json" }
+
+[expect]
+compare = ["result"]
+halt = "stuck"
+class = "refused"
+
+[expect.cells]
+result = { Rejected = { reason = "statement-input-mismatch" } }
+
+[provenance]
+found_by = "Reverse the two methods in the first original declared input, preserving the method set"

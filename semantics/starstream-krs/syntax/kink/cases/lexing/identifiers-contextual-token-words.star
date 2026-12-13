@@ -1,0 +1,1 @@
+fn names(utxo: i64, test: i64, main: i64, indexed: i64, mint: i64, burn: i64, token: i64) -> i64 { utxo + test + main + indexed + mint + burn + token }

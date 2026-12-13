@@ -1,72 +1,79 @@
 [[pattern]]
 id = "addition-resolves-the-two-parameter-slots"
-programs = ["starstream-to-wasm/tests/inputs/add.star"]
-pattern = '''
+programs = ["cases/starstream-to-wasm-tests-inputs-add.star"]
+pattern = """
+<outcome> "completed" </outcome>
 <typedProgram>
   # typedProgram(ListItem(# typedScript("add",
     ListItem(# typedParameter("x", 0, i64)) ListItem(# typedParameter("y", 1, i64)),
     i64, # typedTail(# typedBinary(# typedAdd, i64, # typedArgument(0, i64), # typedArgument(1, i64))))))
 </typedProgram>
-'''
+"""
 
 [[pattern]]
 id = "conditional-keeps-both-branches-and-else-if"
-programs = ["starstream-to-wasm/tests/inputs/if_expression.star"]
-pattern = '''
+programs = ["cases/starstream-to-wasm-tests-inputs-if_expression.star"]
+pattern = """
+<outcome> "completed" </outcome>
 <typedProgram>
   # typedProgram(ListItem(# typedScript("main", .List, i64,
     # typedIf(# typedBoolean(false), # typedTail(# typedInteger(1, i64)),
       # typedIf(# typedBoolean(true), # typedTail(# typedInteger(2, i64)), # typedTail(# typedInteger(3, i64)))))))
 </typedProgram>
-'''
+"""
 
 [[pattern]]
 id = "overflowing-addition-retains-the-operation-and-exact-literals"
-programs = ["semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-i64-max-plus-one.star"]
-pattern = '''
+programs = ["cases/semantics-starstream-krs-kink-parameterized-upstream-i64-overflow-i64-ma.star"]
+pattern = """
+<outcome> "completed" </outcome>
 <typedProgram>
   # typedProgram(ListItem(# typedScript("overflow_test", .List, i64,
     # typedTail(# typedBinary(# typedAdd, i64, # typedInteger(9223372036854775807, i64), # typedInteger(1, i64))))))
 </typedProgram>
-'''
+"""
 
 [[pattern]]
 id = "unsigned-addition-retains-its-64-bit-width"
-programs = ["semantics/starstream-krs/kink/parameterized/integer-matrix-u64.star"]
-pattern = '''
+programs = ["cases/semantics-starstream-krs-kink-parameterized-integer-matrix-u64.star"]
+pattern = """
+<outcome> "completed" </outcome>
 <typedProgram>
   # typedProgram(ListItem(# typedScript("add",
     ListItem(# typedParameter("x", 0, u64)) ListItem(# typedParameter("y", 1, u64)),
     u64, # typedTail(# typedBinary(# typedAdd, u64, # typedArgument(0, u64), # typedArgument(1, u64)))))
   _:List)
 </typedProgram>
-'''
+"""
 
 [[pattern]]
 id = "signed-negation-retains-its-operand-and-width"
-programs = ["semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star"]
-pattern = '''
+programs = ["cases/semantics-starstream-krs-kink-parameterized-integer-matrix-i64.star"]
+pattern = """
+<outcome> "completed" </outcome>
 <typedProgram>
   # typedProgram(Other:List
     ListItem(# typedScript("neg", ListItem(# typedParameter("x", 0, i64)),
       i64, # typedTail(# typedNegate(i64, # typedArgument(0, i64))))))
 </typedProgram>
-'''
+"""
 
 [[pattern]]
 id = "signed-literal-retains-the-exact-minimum"
-programs = ["semantics/starstream-krs/kink/parameterized/integer-min-i64.star"]
-pattern = '''
+programs = ["cases/semantics-starstream-krs-kink-parameterized-integer-min-i64.star"]
+pattern = """
+<outcome> "completed" </outcome>
 <typedProgram>
   # typedProgram(ListItem(# typedScript("min", .List, i64,
     # typedTail(# typedInteger(-9223372036854775808, i64)))))
 </typedProgram>
-'''
+"""
 
 [[pattern]]
 id = "local-inference-and-assignment-resolve-to-the-same-slot"
-programs = ["semantics/starstream-krs/kink/programs/scalar-locals.star"]
-pattern = '''
+programs = ["cases/semantics-starstream-krs-kink-programs-scalar-locals.star"]
+pattern = """
+<outcome> "completed" </outcome>
 <typedProgram>
   # typedProgram(ListItem(# typedScript("narrow",
     ListItem(# typedParameter("input", 0, u8)), u8,
@@ -76,12 +83,13 @@ pattern = '''
           # typedTail(# checkedLocal(1, u8)))))))
     _:List)
 </typedProgram>
-'''
+"""
 
 [[pattern]]
 id = "discarded-arithmetic-is-preserved-in-the-checked-body"
-programs = ["semantics/starstream-krs/kink/parameterized/integer-discarded.star"]
-pattern = '''
+programs = ["cases/semantics-starstream-krs-kink-parameterized-integer-discarded.star"]
+pattern = """
+<outcome> "completed" </outcome>
 <typedProgram>
   # typedProgram(ListItem(# typedScript("add",
     ListItem(# typedParameter("x", 0, i64)) ListItem(# typedParameter("y", 1, i64)), i64,
@@ -89,27 +97,3070 @@ pattern = '''
       # typedTail(# typedInteger(0, i64)))))
     _:List)
 </typedProgram>
-'''
+"""
 
 [[pattern]]
 id = "unit-branch-discards-the-expression-and-returns-unit"
-programs = ["starstream-to-wasm/tests/inputs/if_elseif_else.star"]
-pattern = '''
+programs = ["cases/starstream-to-wasm-tests-inputs-if_elseif_else.star"]
+pattern = """
+<outcome> "completed" </outcome>
 <typedProgram>
   # typedProgram(ListItem(# typedScript("main", .List, # checkedUnitType,
     # typedIf(# typedBoolean(false), # checkedDiscard(# typedInteger(1, i64), # typedTail(# checkedUnit)),
       # typedIf(# typedBoolean(true), # checkedDiscard(# typedInteger(2, i64), # typedTail(# checkedUnit)),
         # checkedDiscard(# typedInteger(3, i64), # typedTail(# checkedUnit)))))))
 </typedProgram>
-'''
+"""
 
 [[pattern]]
 id = "return-ends-the-executable-body"
-programs = ["native-defect-return-unreachable-tail"]
-pattern = '''
+programs = ["cases/native-defect-return-unreachable-tail.star"]
+pattern = """
+<outcome> "completed" </outcome>
 <typedProgram>
   # typedProgram(ListItem(# typedScript("skip_remainder",
     ListItem(# typedParameter("x", 0, i64)), i64,
-    # typedReturn(# typedBinary(# typedAdd, i64, # typedArgument(0, i64), # typedInteger(1, i64))))))
+    # typedUnreachableSuffix(
+      # typedReturn(# typedBinary(# typedAdd, i64, # typedArgument(0, i64), # typedInteger(1, i64))),
+      _:TypedBody))))
 </typedProgram>
-'''
+"""
+
+[[pattern]]
+id = "conditional-rejects-incompatible-branches-before-assignment"
+programs = ["refused/control-joins__if_branch_mismatch_with_integer_literal_error.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "branch-type-mismatch" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "match-rejects-incompatible-arms-before-return"
+programs = ["refused/control-joins__match_arms_record_shape_mismatch_error.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "match-arm-type-mismatch" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "matching-structural-results-produce-a-checked-program"
+programs = ["cases/record-matches__if_else_structural_records_unify.star","cases/record-matches__match_arms_structural_records_unify.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+"""
+
+[[pattern]]
+id = "tail-returns-and-unsigned-branch-values-check"
+programs = ["cases/control-join-mutations__tail_returns_on_every_path.star","cases/record-matches__match_int_literal_takes_scrutinee_type.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+"""
+
+[[pattern]]
+id = "discarded-private-element-still-needs-disclosure"
+programs = ["refused/tuple-bindings__private-unused-product-element.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "public-binding-requires-disclosure" </reason>
+<warnings> .List </warnings>
+"""
+
+[[pattern]]
+id = "both-public-slots-warn"
+programs = ["cases/tuple-bindings__public-product.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<reason> "" </reason>
+<warnings> ListItem(# utxoWarnings("Counter", ListItem(# constructorWarnings("new", ListItem(# unnecessaryDisclosure(_:Int)) ListItem(# unnecessaryDisclosure(_:Int)))))) </warnings>
+"""
+
+[[pattern]]
+id = "none-keeps-inactive-payload-open"
+programs = ["cases/upstream__typecheck-tests-option_none_constructor.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(ListItem(# typedHelper("test", .List, # checkedUnitType,
+    # typedLetValue("x", 0, # enumShape(# optionRepresentation, ListItem(# enumVariant("None", # unitVariantPayload)) ListItem(# enumVariant("Some", # tupleVariantPayload(memberType(# checkedTypeVariable(Open:Int), noMemberTypes))))), false,
+      # typedVariant(0, .List, # enumShape(# optionRepresentation, ListItem(# enumVariant("None", # unitVariantPayload)) ListItem(# enumVariant("Some", # tupleVariantPayload(memberType(# checkedTypeVariable(Open:Int), noMemberTypes)))))), _:TypedBody))))
+</typedProgram>
+"""
+
+[[pattern]]
+id = "ok-keeps-err-payload-open"
+programs = ["cases/upstream__typecheck-tests-result_ok_constructor.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(ListItem(# typedHelper("test", .List, # checkedUnitType,
+    # typedLetValue("x", 0, # enumShape(# resultRepresentation, ListItem(# enumVariant("Ok", # tupleVariantPayload(memberType(i64, noMemberTypes)))) ListItem(# enumVariant("Err", # tupleVariantPayload(memberType(# checkedTypeVariable(Open:Int), noMemberTypes))))), false,
+      # typedVariant(0, ListItem(# typedInteger(42, i64)), # enumShape(# resultRepresentation, ListItem(# enumVariant("Ok", # tupleVariantPayload(memberType(i64, noMemberTypes)))) ListItem(# enumVariant("Err", # tupleVariantPayload(memberType(# checkedTypeVariable(Open:Int), noMemberTypes)))))), _:TypedBody))))
+</typedProgram>
+"""
+
+[[pattern]]
+id = "err-keeps-ok-payload-open"
+programs = ["cases/upstream__typecheck-tests-result_err_constructor.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(ListItem(# typedHelper("test", .List, # checkedUnitType,
+    # typedLetValue("x", 0, # enumShape(# resultRepresentation, ListItem(# enumVariant("Ok", # tupleVariantPayload(memberType(# checkedTypeVariable(Open:Int), noMemberTypes)))) ListItem(# enumVariant("Err", # tupleVariantPayload(memberType(bool, noMemberTypes))))), false,
+      # typedVariant(1, ListItem(# typedBoolean(false)), # enumShape(# resultRepresentation, ListItem(# enumVariant("Ok", # tupleVariantPayload(memberType(# checkedTypeVariable(Open:Int), noMemberTypes)))) ListItem(# enumVariant("Err", # tupleVariantPayload(memberType(bool, noMemberTypes)))))), _:TypedBody))))
+</typedProgram>
+"""
+
+[[pattern]]
+id = "absent-namespace-in-call-value-or-pattern"
+programs = ["refused/type__E0017.star","refused/upstream__typecheck-tests-unknown_namespace_lowercase_error.star","refused/upstream__typecheck-tests-unknown_struct_pattern_error.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "unknown-namespace" </reason>
+"""
+
+[[pattern]]
+id = "absent-variant-in-known-enum"
+programs = ["refused/checker-graph-constructor-shape-frontier__unknown-bare-variant.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "unbound-name" </reason>
+"""
+
+[[pattern]]
+id = "unit-callback-and-valued-helper-are-published"
+programs = ["cases/callback-result-order__unit-callback-and-valued-helper.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(ListItem(# typedToken("Coin", .List,
+    ListItem(# checkedTokenMember(# tokenMintMember, "mint", .List, _:CheckedResult, _:TypedBody))
+    ListItem(# checkedTokenMember(# tokenHelperMember, "count", .List, i64, _:TypedBody))
+    ListItem(# checkedTokenMember(# tokenAttachMember, "attach", _:List, # checkedUnitType, _:TypedBody))
+    ListItem(# checkedTokenMember(# tokenDetachMember, "detach", _:List, # checkedUnitType, _:TypedBody)))))
+</typedProgram>
+"""
+
+[[pattern]]
+id = "valid-formal-reaches-callback-result-check"
+programs = ["refused/callback-result-order__wrong-callback-result.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "return-mismatch" </reason>
+"""
+
+[[pattern]]
+id = "callback-arity-error-precedes-result"
+programs = ["refused/callback-result-order__formal-arity-before-result.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "call-argument-count" </reason>
+"""
+
+[[pattern]]
+id = "callback-formal-type-error-precedes-result"
+programs = ["refused/callback-result-order__formal-type-before-result.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "call-argument-type" </reason>
+"""
+
+[[pattern]]
+id = "empty-storage-keeps-complete-token"
+programs = ["cases/coverage-witnesses__empty-storage-complete-callbacks.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(ListItem(# typedToken("Counter", .List,
+    ListItem(# checkedTokenMember(# tokenMintMember, "mint", .List, _:CheckedResult, _:TypedBody))
+    ListItem(# checkedTokenMember(# tokenAttachMember, "attach", _:List, _:CheckedResult, _:TypedBody))
+    ListItem(# checkedTokenMember(# tokenDetachMember, "detach", _:List, _:CheckedResult, _:TypedBody)))))
+</typedProgram>
+"""
+
+[[pattern]]
+id = "partial-callback-set-refuses-token"
+programs = ["refused/coverage-witnesses__missing-detach.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "abi-method-not-found" </reason>
+"""
+
+[[pattern]]
+id = "reject-wrong-arity-with-arity-diagnostic"
+programs = ["refused/coverage-witnesses__invalid-attach-arity.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "call-argument-count" </reason>
+"""
+
+[[pattern]]
+id = "later-body-error-precedes-earlier-signature-error"
+programs = ["refused/coverage-witnesses__later-callback-body-before-arity.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "unbound-name" </reason>
+"""
+
+[[pattern]]
+id = "clean-callback-bodies-expose-first-signature-error"
+programs = ["refused/coverage-witnesses__detach-arity-before-attach-type.star","refused/coverage-witnesses__warning-before-conformance.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "call-argument-count" </reason>
+"""
+
+[[pattern]]
+id = "reordered-callbacks-expose-type-error-first"
+programs = ["refused/coverage-witnesses__attach-type-before-detach-arity.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "call-argument-type" </reason>
+"""
+
+[[pattern]]
+id = "checked-token-prefix-reaches-publication"
+programs = ["refused/coverage-witnesses__checked-token-before-callback-body-rejection.star","refused/coverage-witnesses__checked-token-before-callback-conformance-rejection.star"]
+pattern = """
+<outcome> "running" </outcome>
+<typedProgram> # typedProgram(ListItem(# typedToken("PriorToken", .List, _:List))) </typedProgram>
+"""
+
+[[pattern]]
+id = "callback-conformance-rejection-clears-checked-prefix"
+programs = ["refused/coverage-witnesses__checked-token-before-callback-conformance-rejection.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "abi-method-not-found" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "callback-body-rejection-clears-checked-prefix"
+programs = ["refused/coverage-witnesses__checked-token-before-callback-body-rejection.star"]
+pattern = """
+<k> .K </k>
+<outcome> "rejected" </outcome>
+<reason> "unbound-name" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "join-explicit-conditional-arms-before-continuing"
+programs = ["refused/incomplete-conditional-join__incompatible-values.star","refused/source-order__incompatible-pair-before-third-arm.star","refused/source-order__let-initializer-incompatible-values.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "branch-type-mismatch" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "an-incomplete-compatible-chain-must-yield-unit"
+programs = ["refused/incomplete-conditional-join__same-values-missing-else.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "value-in-if-without-else" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "an-earlier-compatible-pair-exposes-the-third-arm"
+programs = ["refused/source-order__third-arm-intrinsic-control.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unbound-name" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "incomplete-chain-has-a-missing-return"
+programs = ["refused/return-path-order__hill-climb__incomplete-chain.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "missing-return" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "explicit-return-type-precedes-tail-check"
+programs = ["refused/return-path-order__incomplete-chain-explicit-return-mismatch.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "return-mismatch" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "bare-qualified-value-missing-namespace"
+programs = ["refused/diagnostics__nested-qualified-values__control-nested-value-missing-enum-.star","refused/diagnostics__nested-qualified-values__control-nested-value-missing-outer.star","refused/type__E0017.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "unknown-namespace" </reason>
+"""
+
+[[pattern]]
+id = "trap-receiver-rejects-field-selection-before-arguments"
+programs = ["refused/postfix-receivers__trap-receiver.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "field-access-requires-record" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "intrinsic-receiver-error-precedes-member-selection"
+programs = ["refused/postfix-receivers__intrinsic-receiver-error.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unbound-name" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "standalone-storage-write-contains-the-disclosed-typed-script-call"
+programs = ["cases/constructor-script-call__script-call-before-yield.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(_:List
+    ListItem(# typedUtxo("Counter", _:List,
+      ListItem(# typedConstructor("open", .List,
+        # typedIfThen(_:TypedExpression,
+          # typedStorageWrite("count", # typedDisclose(
+            # typedCallExpr(# callScriptTarget("seed"), .List, i64, # sourceUnlocated)), _:TypedBody),
+          _:TypedBody, # typedYield(.List, _:TypedBody))))
+      _:List))
+    _:List)
+</typedProgram>
+"""
+
+[[pattern]]
+id = "script-handler-requires-effect"
+programs = ["refused/callable-refusals__handler.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "with-requires-effect" </reason>
+"""
+
+[[pattern]]
+id = "script-raise-is-not-required"
+programs = ["refused/callable-refusals__raise.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "raise-not-required" </reason>
+"""
+
+[[pattern]]
+id = "script-emit-is-not-required"
+programs = ["refused/callable-refusals__emit.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "emit-not-required" </reason>
+"""
+
+[[pattern]]
+id = "bare-script-value-refusal"
+programs = ["refused/callable-refusals__bare.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "return-mismatch" </reason>
+"""
+
+[[pattern]]
+id = "script-runtime-is-not-required"
+programs = ["refused/callable-refusals__runtime.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "runtime-not-required" </reason>
+"""
+
+[[pattern]]
+id = "bare-script-body-rejected-as-return-mismatch"
+programs = ["toml-cases/constructor-script-call__bare-callable-admission__bare.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "return-mismatch" </reason>
+"""
+
+[[pattern]]
+id = "called-script-publishes-scalar-helper"
+programs = ["toml-cases/constructor-script-call__bare-callable-admission__called.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(_:List ListItem(# typedHelper("f", _:List, i64, _:TypedBody)) _:List) </typedProgram>
+"""
+
+[[pattern]]
+id = "script-handler-requires-effect-1"
+programs = ["refused/callable-keyword-refusals__handler.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "with-requires-effect" </reason>
+"""
+
+[[pattern]]
+id = "script-raise-is-not-required-1"
+programs = ["refused/callable-keyword-refusals__raise.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "raise-not-required" </reason>
+"""
+
+[[pattern]]
+id = "script-emit-is-not-required-1"
+programs = ["refused/callable-keyword-refusals__emit.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "emit-not-required" </reason>
+"""
+
+[[pattern]]
+id = "tuple-fallback-mode-publishes-a-bindable-body"
+programs = ["cases/tuple-let-else-modes__annotated.star","cases/tuple-let-else-modes__annotatedMutable.star","cases/tuple-let-else-modes__annotatedPublic.star","cases/tuple-let-else-modes__annotatedPublicMutable.star","cases/tuple-let-else-modes__annotatedRefutable.star","cases/tuple-let-else-modes__annotatedTerminal.star","cases/tuple-let-else-modes__mutableTerminal.star","cases/tuple-let-else-modes__privateMutable.star","cases/tuple-let-else-modes__public.star","cases/tuple-let-else-modes__publicMutable.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+"""
+
+[[pattern]]
+id = "public-tuple-initializer-must-be-public"
+programs = ["refused/tuple-let-else-modes__annotatedPublicPrivate.star","refused/tuple-let-else-modes__publicBeforeFallback.star","refused/tuple-let-else-modes__publicPrivate.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "public-binding-requires-disclosure" </reason>
+"""
+
+[[pattern]]
+id = "closed-helper-result-publishes"
+programs = ["cases/constructors__ordinary-tuple-helper-result-alias.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+"""
+
+[[pattern]]
+id = "wrong-annotation-rejects-member"
+programs = ["refused/constructors__ordinary-tuple-wrong-alias-annotation.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "type-mismatch" </reason>
+"""
+
+[[pattern]]
+id = "variant-let-else-publishes-checked-body"
+programs = ["cases/variant-let-else-forms__control-bare-option-none.star","cases/variant-let-else-forms__control-bare-unit.star","cases/variant-let-else-forms__control-empty-record.star","cases/variant-let-else-forms__control-nested-positional.star","cases/variant-let-else-forms__control-record-fallback-sees-outer-binding.star","cases/variant-let-else-forms__control-record-fields.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+"""
+
+[[pattern]]
+id = "unbound-name"
+programs = ["refused/variant-let-else-forms__control-bare-record-constructor.star","refused/variant-let-else-forms__control-unbound-name-in-fallback.star","refused/variant-let-else-forms__control-unit-spelled-as-empty-call.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unbound-name" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "duplicate-local"
+programs = ["refused/variant-let-else-forms__control-duplicate-local-in-success-continuation.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "duplicate-local" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "unknown-record-field"
+programs = ["refused/variant-let-else-forms__control-unknown-record-pattern-field.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unknown-record-field" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "let-else-fallthrough"
+programs = ["refused/variant-let-else-forms__control-record-fallback-fallthrough.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "let-else-fallthrough" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "enum-scrutinee-mismatch"
+programs = ["refused/variant-let-else-forms__control-bare-option-some.star","refused/variant-let-else-forms__control-bare-result-ok.star","refused/variant-let-else-forms__control-bare-tuple-constructor.star","refused/variant-let-else-forms__control-unit-against-wrong-subject.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "enum-scrutinee-mismatch" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "helper-result-preserves-declared-record"
+programs = ["cases/prelude-helper-result__nullary-prelude-helper.star","cases/prelude-helper-result__result-option-helper-record.star"]
+pattern = """
+<outcome> "completed" </outcome>
+"""
+
+[[pattern]]
+id = "wrong-argument-rejects-the-call"
+programs = ["refused/prelude-helper-result__wrong-prelude-helper-argument.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "call-argument-type" </reason>
+"""
+
+[[pattern]]
+id = "foreign-record-leaves-a-residual-row"
+programs = ["refused/prelude-helper-result__foreign-structural-record-result-arm.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "non-exhaustive-match" </reason>
+"""
+
+[[pattern]]
+id = "other-written-name-does-not-cover-declared-record"
+programs = ["refused/hill-climb__alternate-name-only.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "non-exhaustive-match" </reason>
+"""
+
+[[pattern]]
+id = "canonical-boolean-partition-publishes"
+programs = ["cases/match-named-record__record-guest.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+"""
+
+[[pattern]]
+id = "bad-subject-precedes-unknown-field"
+programs = ["refused/match-named-record__record-wrong-subject-before-field.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "type-mismatch" </reason>
+"""
+
+[[pattern]]
+id = "earlier-field-type-precedes-unknown-field"
+programs = ["refused/match-named-record__field-type-before-unknown.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "pattern-literal-type-mismatch" </reason>
+"""
+
+[[pattern]]
+id = "earlier-unknown-field-precedes-field-type"
+programs = ["refused/match-named-record__unknown-before-field-type.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unknown-record-field" </reason>
+"""
+
+[[pattern]]
+id = "exhausted-canonical-coverage-rejects-next-row"
+programs = ["refused/match-named-record__record-redundant.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unreachable-pattern" </reason>
+"""
+
+[[pattern]]
+id = "named-useful-fallback"
+programs = ["cases/match-enum-scalar-payload__named-useful-fallback.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+"""
+
+[[pattern]]
+id = "named-missing-boolean"
+programs = ["refused/match-enum-scalar-payload__named-missing-boolean.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "non-exhaustive-match" </reason>
+"""
+
+[[pattern]]
+id = "positional-equal-integer-spelling"
+programs = ["refused/match-enum-scalar-payload__positional-equal-integer-spelling.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unreachable-pattern" </reason>
+"""
+
+[[pattern]]
+id = "open-integer-domain-precedes-range"
+programs = ["refused/match-enum-scalar-payload__positional-integer-missing.star","refused/match-enum-scalar-payload__positional-integer-range-after-coverage.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "non-exhaustive-match" </reason>
+"""
+
+[[pattern]]
+id = "covered-integer-domain-checks-range"
+programs = ["refused/match-enum-scalar-payload__named-integer-range-before-covered.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "literal-out-of-range" </reason>
+"""
+
+[[pattern]]
+id = "positional-literal-type-before-redundancy"
+programs = ["refused/match-enum-scalar-payload__positional-literal-type-before-redundancy.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "pattern-literal-type-mismatch" </reason>
+"""
+
+[[pattern]]
+id = "structural-option-field"
+programs = ["cases/match-prelude-tuple-payload__structural-option-field.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+"""
+
+[[pattern]]
+id = "nested-result-guest"
+programs = ["cases/match-prelude-tuple-payload__nested-result-guest.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+"""
+
+[[pattern]]
+id = "reordered-option-view"
+programs = ["refused/match-prelude-tuple-payload__reordered-option-view.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "enum-scrutinee-mismatch" </reason>
+"""
+
+[[pattern]]
+id = "scalar-field-wrong-arity"
+programs = ["refused/match-prelude-tuple-payload__scalar-field-wrong-arity.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "enum-payload-mismatch" </reason>
+"""
+
+[[pattern]]
+id = "missing-option-tag"
+programs = ["refused/match-prelude-tuple-payload__missing-option-tag.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "non-exhaustive-match" </reason>
+"""
+
+[[pattern]]
+id = "invalid-subject-precedes-payload-binding"
+programs = ["refused/named-enum-tuple-payload__positional-order-control.star","refused/variant-binding__positional-payload-order__compound-before-same-body-con.star","refused/variant-binding__positional-payload-order__compound.star","refused/variant-binding__positional-payload-order__option-payload-name-already-b.star","refused/variant-binding__positional-payload-order__result-payload-name-already-b.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "enum-scrutinee-mismatch" </reason>
+"""
+
+[[pattern]]
+id = "valid-subject-checks-payload-binding"
+programs = ["refused/variant-binding__positional-payload-order__valid-subject-duplicate-names.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "duplicate-local" </reason>
+"""
+
+[[pattern]]
+id = "fallback-precedes-positional-pattern"
+programs = ["refused/variant-binding__positional-payload-order__positional-else-fallback-firs.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "let-else-fallthrough" </reason>
+"""
+
+[[pattern]]
+id = "nested-option-probe-allows-shared-fallback"
+programs = ["cases/nested-option__named-let-else.star","cases/nested-option__positional-let-else.star"]
+pattern = """
+<outcome> "completed" </outcome>
+"""
+
+[[pattern]]
+id = "plain-binding-rejects-a-partial-probe"
+programs = ["refused/nested-option__named-plain-refutable.star","refused/nested-option__positional-plain-refutable.star","refused/nested-option__refutability-before-tail-error.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "refutable-let-pattern" </reason>
+"""
+
+[[pattern]]
+id = "plain-binding-admits-total-nested-probe"
+programs = ["cases/nested-option__plain-single-nested-variant.star"]
+pattern = """
+<outcome> "completed" </outcome>
+"""
+
+[[pattern]]
+id = "fallback-error-precedes-the-payload-error"
+programs = ["refused/nested-option__fallback-before-payload-error.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "unbound-name" </reason>
+"""
+
+[[pattern]]
+id = "payload-literal-error-precedes-coverage"
+programs = ["refused/nested-option__bad-payload-before-missing-field.star","refused/nested-option__bad-payload-before-refutability.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "pattern-literal-type-mismatch" </reason>
+"""
+
+[[pattern]]
+id = "project-record-fields-for-both-binding-modes"
+programs = ["cases/enum-payload-record-bindings__named-record-payload-let-else.star","cases/enum-payload-record-bindings__positional-record-payload-plain-let.star"]
+pattern = """
+<outcome> "completed" </outcome>
+"""
+
+[[pattern]]
+id = "ascription-selects-the-declared-enum-payload"
+programs = ["cases/enum-payload-record-bindings__alias-selects-ascribed-origin.star","cases/enum-payload-record-bindings__annotated-selects-ascribed-origin.star"]
+pattern = """
+<outcome> "completed" </outcome>
+"""
+
+[[pattern]]
+id = "plain-let-rejects-a-remaining-case"
+programs = ["refused/enum-payload-record-bindings__annotated-refutes-initializer-origin.star","refused/enum-payload-record-bindings__constructor-refutes-written-owner.star","refused/enum-payload-record-bindings__plain-refutability-before-next-error.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "refutable-let-pattern" </reason>
+"""
+
+[[pattern]]
+id = "constructor-result-preserves-the-payload-declaration"
+programs = ["cases/enum-payload-record-bindings__constructor-preserves-produced-owner.star"]
+pattern = """
+<outcome> "completed" </outcome>
+"""
+
+[[pattern]]
+id = "bad-field-literal-precedes-refutability"
+programs = ["refused/enum-payload-record-bindings__plain-bad-literal-before-refutability.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "pattern-literal-type-mismatch" </reason>
+"""
+
+[[pattern]]
+id = "fallback-body-failure-precedes-missing-field"
+programs = ["refused/enum-payload-record-bindings__critical-fallback-before-missing-field.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "unbound-name" </reason>
+"""
+
+[[pattern]]
+id = "closed-tuple-constructor-binds-through-a-fallback"
+programs = ["cases/fixed-tuple-constructors__annotated-option-some-let-else.star","cases/fixed-tuple-constructors__deep-fixed-tuple-option-let-else.star","cases/fixed-tuple-constructors__nominal-single-tag-plain-let.star"]
+pattern = """
+<outcome> "completed" </outcome>
+"""
+
+[[pattern]]
+id = "plain-let-still-rejects-a-partial-nested-tag"
+programs = ["refused/fixed-tuple-constructors__annotated-option-some-plain-let.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "refutable-let-pattern" </reason>
+"""
+
+[[pattern]]
+id = "fallback-fallthrough-precedes-payload-arity"
+programs = ["refused/fixed-tuple-constructors__option-bad-fallback-before-arity.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "let-else-fallthrough" </reason>
+"""
+
+[[pattern]]
+id = "fallback-scope-excludes-success-binders"
+programs = ["refused/fixed-tuple-constructors__fallback-cannot-see-nested-binder.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "unbound-name" </reason>
+"""
+
+[[pattern]]
+id = "retain-discarded-match-before-continuation"
+programs = ["cases/match-statements.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(Prefix:List ListItem(
+    # typedScript("return_from_arm", Args:List, Result:CheckedResult,
+      # checkedDiscard(# typedBlockValue(Arms:TypedBody, Ty:ValueType), Next:TypedBody))))
+</typedProgram>
+"""
+
+[[pattern]]
+id = "rejection-discards-the-checked-artifact"
+programs = ["refused/scoped-blocks__match-arm-local-cannot-escape.star","refused/scoped-blocks__value-local-cannot-escape.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unbound-name" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "unit-formal-publishes-its-argument-slot"
+programs = ["cases/unit-argument__identity.star","cases/unit-argument__public-identity.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(ListItem(# typedHelper("keep", _:List, # checkedUnitType,
+    # typedTail(# typedValueArgument(0, unitType)))))
+</typedProgram>
+"""
+
+[[pattern]]
+id = "unit-formal-rejects-incompatible-result"
+programs = ["refused/unit-argument__wrong-result.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "return-mismatch" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "complete-declared-tuple-member"
+programs = ["cases/match-prelude-nominal-payload__option-declared-tuple-member.star","cases/match-prelude-nominal-payload__option-result-complete.star","cases/match-prelude-nominal-payload__result-error-option-complete.star","cases/match-prelude-nominal-payload__result-option-helper-subject.star","cases/match-prelude-nominal-payload__structural-nominal-complete.star"]
+pattern = """
+<outcome> "completed" </outcome>
+"""
+
+[[pattern]]
+id = "missing-declared-tag-leaves-a-residual-row"
+programs = ["refused/match-prelude-nominal-payload__structural-nominal-missing.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "non-exhaustive-match" </reason>
+"""
+
+[[pattern]]
+id = "different-declared-member-rejects"
+programs = ["refused/match-prelude-nominal-payload__nominal-wrong-order.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "enum-scrutinee-mismatch" </reason>
+"""
+
+[[pattern]]
+id = "arithmetic-operand-yield-keeps-concrete-abi-method"
+programs = ["cases/arithmetic-yield-exposure__arithmetic-block-yield-exposes.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(_:List ListItem(# typedHelper("check", .List, # checkedUnitType,
+    # checkedDiscard(# typedMethodCallExpr(_:TypedExpression,
+      # callMethodTarget(# utxoAbiMethodDeclaration(
+        # declared("", # declUtxo, "Holder"), # declared("", # declAbi, "Step"), "step")),
+      .List, unitType, _:SourceOrigin), _:TypedBody))) _:List)
+</typedProgram>
+"""
+
+[[pattern]]
+id = "arithmetic-operand-bare-yield-removes-method"
+programs = ["refused/arithmetic-yield-exposure__arithmetic-block-bare-yield-omits.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "abi-method-not-found" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "boolean-operands-refused"
+programs = ["refused/test_bitwise_rejects_bool_and_mixed_widths-1.star","refused/test_bitwise_rejects_bool_and_mixed_widths-2.star","refused/test_bitwise_rejects_bool_and_mixed_widths-3.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "binary-operand-mismatch" </reason>
+"""
+
+[[pattern]]
+id = "mixed-shift-widths-refused"
+programs = ["refused/test_bitwise_rejects_bool_and_mixed_widths-4.star","refused/test_bitwise_rejects_bool_and_mixed_widths-5.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "binary-operand-mismatch" </reason>
+"""
+
+[[pattern]]
+id = "each-operand-needs-integer-evidence"
+programs = ["refused/hill-climb__unconstrained-bitwise.star","refused/hill-climb__unconstrained-left.star","refused/hill-climb__unconstrained-right.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "binary-operand-mismatch" </reason>
+"""
+
+[[pattern]]
+id = "result-context-selects-the-literal-width"
+programs = ["cases/hill-climb__literal-context.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(ListItem(# typedHelper("sum", _:List, _:CheckedResult,
+    # typedTail(# typedBinary(# typedAdd, i8, # typedInteger(1, i8), # typedInteger(2, i8))))) _:List)
+</typedProgram>
+"""
+
+[[pattern]]
+id = "operand-resolution-precedes-integer-check"
+programs = ["refused/hill-climb__binding-before-operand.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "unbound-name" </reason>
+"""
+
+[[pattern]]
+id = "typed-mixed-bitwise-precedence"
+programs = ["cases/test_bitwise_precedence_and_comparison.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(ListItem(# typedScript("prec", _:List, i64,
+    # typedTail(# typedBinary(# typedBitOr, i64, # typedArgument(0, i64),
+      # typedBinary(# typedBitXor, i64, # typedArgument(1, i64),
+        # typedBinary(# typedBitAnd, i64, # typedArgument(2, i64),
+          # typedBinary(# typedShiftLeft, i64,
+            # typedBinary(# typedAdd, i64, # typedInteger(15, i64), # typedInteger(1, i64)),
+            # typedInteger(2, i64))))))))
+    _:List)
+</typedProgram>
+"""
+
+[[pattern]]
+id = "typed-signed-shifts"
+programs = ["cases/test_i64_shifts_checked_and_wrapping.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(ListItem(# typedScript("shl", _:List, i64,
+    # typedTail(# typedBinary(# typedShiftLeft, i64, # typedArgument(0, i64), # typedArgument(1, i64)))))
+  ListItem(# typedScript("shr", _:List, i64,
+    # typedTail(# typedBinary(# typedShiftRight, i64, # typedArgument(0, i64), # typedArgument(1, i64))))))
+</typedProgram>
+"""
+
+[[pattern]]
+id = "typed-unsigned-shifts"
+programs = ["cases/test_u64_logical_right_shift_and_bounds.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(ListItem(# typedScript("shl", _:List, u64,
+    # typedTail(# typedBinary(# typedShiftLeft, u64, # typedArgument(0, u64), # typedArgument(1, u64)))))
+  ListItem(# typedScript("shr", _:List, u64,
+    # typedTail(# typedBinary(# typedShiftRight, u64, # typedArgument(0, u64), # typedArgument(1, u64)))))
+  _:List)
+</typedProgram>
+"""
+
+[[pattern]]
+id = "typed-discarded-shift"
+programs = ["cases/test_discarded_checked_shift_still_traps.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(ListItem(# typedScript("discard_oob", _:List, i64,
+    # checkedDiscard(# typedBinary(# typedShiftLeft, i64, # typedArgument(0, i64), # typedArgument(1, i64)),
+      # typedTail(# typedInteger(0, i64))))))
+</typedProgram>
+"""
+
+[[pattern]]
+id = "name-fallback-publishes-a-checked-body"
+programs = ["cases/checker-graph-plan-source-triage__wildcard-twice.star","cases/scalar-let-else__private-inferred-continuing.star","cases/scalar-let-else__public-mutable-annotated-continuing.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+"""
+
+[[pattern]]
+id = "scalar-fallback-must-exit"
+programs = ["refused/scalar-let-else__fallbackMustExit.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "let-else-fallthrough" </reason>
+"""
+
+[[pattern]]
+id = "annotated-wildcard-still-checks-initializer"
+programs = ["refused/scalar-let-else__wildcardAnnotationMismatch.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "assignment-mismatch" </reason>
+"""
+
+# `known-boundaries__integer-all-byte-values.star` (256-arm u8 match, 693,656 polls = 31x the
+# next largest core program) lives in `compare/refused/` (`scope = "compare"`) so it stays
+# cross-checked against the native compiler without inflating core `P_max` by 31x.
+
+[[pattern]]
+id = "named-boolean-cartesian-coverage"
+programs = ["cases/match-enum-tuple-payload__named-correlation-complete.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+"""
+
+[[pattern]]
+id = "integer-coverage-precedes-range"
+programs = ["refused/match-enum-tuple-payload__integer-out-of-range-missing.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "non-exhaustive-match" </reason>
+"""
+
+[[pattern]]
+id = "overlap-with-new-values-still-publishes"
+programs = ["cases/match-enum-tuple-payload__positional-partial-overlap.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+"""
+
+[[pattern]]
+id = "missing-boolean-pairs"
+programs = ["refused/match-enum-tuple-payload__named-correlation.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "non-exhaustive-match" </reason>
+"""
+
+[[pattern]]
+id = "equal-integer-spellings-are-redundant"
+programs = ["refused/match-enum-tuple-payload__integer-equal-spelling.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unreachable-pattern" </reason>
+"""
+
+[[pattern]]
+id = "covered-match-still-checks-literal-range"
+programs = ["refused/match-enum-tuple-payload__integer-out-of-range-covered.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "literal-out-of-range" </reason>
+"""
+
+[[pattern]]
+id = "annotated-yield-publishes-its-concrete-abi-method-to-the-caller"
+programs = ["cases/source-yield-expressions__ignored-let-yield.star","cases/source-yield-expressions__parenthesized-yield.star","cases/source-yield-expressions__statement-yield.star","cases/source-yield-expressions__tail-yield.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(_:List
+    ListItem(# typedUtxo("Holder", _:List, _:List)) _:List
+    ListItem(# typedHelper("check", .List, # checkedUnitType, _:TypedBody)) _:List)
+</typedProgram>
+"""
+
+[[pattern]]
+id = "bare-tail-yield-admits-constructor"
+programs = ["cases/source-yield-expressions__tail-bare-yield.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(_:List ListItem(# typedUtxo("Holder", _:List, _:List)) _:List) </typedProgram>
+"""
+
+[[pattern]]
+id = "tail-yield-remains-constructor-only"
+programs = ["refused/source-yield-expressions__nonconstructor-tail-yield.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "yield-outside-constructor" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "decimal-and-radix-patterns-lower-to-the-same-integer-test"
+programs = ["cases/integer-tuple-let-else__integer-tuple-let-else.star","cases/integer-tuple-let-else__integer-tuple-radix.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(ListItem(# typedScript("select", _:List, i64,
+    # checkedAssign(_:Int, _:TypedExpression,
+      # typedIf(# typedBinary(# typedEqual, bool,
+        # typedTupleElement(_:TypedExpression, 0, i64), # typedInteger(7, i64)),
+        _:TypedBody, _:TypedBody)))))
+</typedProgram>
+"""
+
+[[pattern]]
+id = "literal-inherits-the-narrow-field-type"
+programs = ["cases/integer-tuple-let-else__integer-tuple-narrow-width.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(ListItem(# typedScript("select", _:List, i64,
+    # checkedLet("small", _:Int, u8, false, _:TypedExpression,
+      # checkedAssign(_:Int, _:TypedExpression,
+        # typedIf(# typedBinary(# typedEqual, bool,
+          # typedTupleElement(_:TypedExpression, 0, u8), # typedInteger(7, u8)),
+          _:TypedBody, _:TypedBody))))))
+</typedProgram>
+"""
+
+[[pattern]]
+id = "both-tests-in-the-nested-product-are-required"
+programs = ["cases/integer-tuple-let-else__tuple-independent-integer-boolean.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(ListItem(# typedScript("select", _:List, i64,
+    # checkedAssign(_:Int, _:TypedExpression,
+      # typedIf(# typedIfExpr(
+        # typedBinary(# typedEqual, bool,
+          # typedTupleElement(# typedTupleElement(_:TypedExpression, 0, _:ValueType), 0, i64),
+          # typedInteger(7, i64)),
+        # typedBinary(# typedEqual, bool,
+          # typedTupleElement(# typedTupleElement(_:TypedExpression, 0, _:ValueType), 1, bool),
+          # typedBoolean(true)),
+        # typedBoolean(false), bool), _:TypedBody, _:TypedBody)))))
+</typedProgram>
+"""
+
+[[pattern]]
+id = "an-integer-pattern-requires-an-integer-field"
+programs = ["refused/integer-tuple-let-else__integer-tuple-wrong-type.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "pattern-literal-type-mismatch" </reason>
+"""
+
+[[pattern]]
+id = "out-of-range-tuple-pattern-is-rejected"
+programs = ["refused/integer-tuple-let-else__integer-tuple-out-of-range.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "literal-out-of-range" </reason>
+"""
+
+[[pattern]]
+id = "fallback-is-checked-before-the-tuple-pattern"
+programs = ["refused/integer-tuple-let-else__integer-tuple-fallback-first.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "let-else-fallthrough" </reason>
+"""
+
+[[pattern]]
+id = "plain-let-requires-an-irrefutable-product"
+programs = ["refused/integer-tuple-let-else__integer-tuple-plain-refutable.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "refutable-let-pattern" </reason>
+"""
+
+[[pattern]]
+id = "continued-condition-is-a-checked-statement"
+programs = ["cases/conditional-statements__bothArmsHaveValue.star","cases/conditional-statements__returnAfterBinding.star","cases/conditional-statements__returnAfterScalarFallback.star","cases/conditional-statements__returnWithoutSemicolon.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(ListItem(# typedHelper("f", _:List, _:CheckedResult,
+    # typedIfThen(_:TypedExpression, _:TypedBody, _:TypedBody, _:TypedBody))) _:List)
+</typedProgram>
+"""
+
+[[pattern]]
+id = "one-arm-conditional-requires-unit"
+programs = ["refused/conditional-statements__noElseValue.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "value-in-if-without-else" </reason>
+"""
+
+[[pattern]]
+id = "return-still-uses-function-result-type"
+programs = ["refused/conditional-statements__incorrectReturnType.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "return-mismatch" </reason>
+"""
+
+[[pattern]]
+id = "terminal-scalar-branch-requires-fallback"
+programs = ["refused/terminal-abi-else__scalar-tail-terminal-abi.star","refused/terminal-abi-else__scalar-value-terminal-abi.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "value-in-if-without-else" </reason> <typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "explicit-branch-returns-leave-uncovered-path"
+programs = ["refused/terminal-abi-else__scalar-tail-return-terminal-abi.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "missing-return" </reason> <typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "narrowed-abi-view-stays-in-its-branch"
+programs = ["refused/terminal-abi-else__branch-local-abi-view.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "field-access-requires-record" </reason> <typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "ordinary-nested-record-binds"
+programs = ["cases/enum-payload-record-bindings__ordinary-canonical-nested.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+"""
+
+[[pattern]]
+id = "foreign-record-binding-is-refutable"
+programs = ["refused/enum-payload-record-bindings__ordinary-foreign-record-without-annotation.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "refutable-let-pattern" </reason>
+"""
+
+[[pattern]]
+id = "ordinary-record-subject-fails-first"
+programs = ["refused/ordinary-record-bindings__subject-mismatch.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "type-mismatch" </reason>
+"""
+
+[[pattern]]
+id = "published-subject-retains-checked-unreachable-raise"
+programs = ["cases/inputs-effect_early_return.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(_:List
+    ListItem(# typedTest(_:TestDescription,
+      # typedTryWith(# typedUnreachableSuffix(# typedReturn(# checkedUnit),
+        # checkedDiscard(# typedRaiseExpr(# effectOfAbi(_:DeclarationId, "foo", "hello"), .List, _:ValueType), _:TypedBody)),
+        ListItem(# typedHandlerClause(# effectOfAbi(_:DeclarationId, "foo", "hello"), .List, _:ValueType, _:TypedBody)),
+        _:TypedBody)
+    ))
+    _:List)
+</typedProgram>
+"""
+
+[[pattern]]
+id = "same-reachable-effect-is-published"
+programs = ["cases/effect-return-suffix__reachable-raise.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(_:List
+    ListItem(# typedTest(_:TestDescription,
+      # typedTryWith(# checkedDiscard(# typedRaiseExpr(# effectOfAbi(_:DeclarationId, "foo", "hello"), .List, _:ValueType), _:TypedBody),
+        ListItem(# typedHandlerClause(# effectOfAbi(_:DeclarationId, "foo", "hello"), .List, _:ValueType, _:TypedBody)),
+        _:TypedBody)
+    ))
+    _:List)
+</typedProgram>
+"""
+
+[[pattern]]
+id = "unreachable-argument-still-checked-for-width"
+programs = ["refused/effect-return-suffix__unreachable-argument-out-of-range.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "literal-out-of-range" </reason>
+"""
+
+[[pattern]]
+id = "repeated-wildcards-discard-both-initializers"
+programs = ["cases/ordinary-wildcard-bindings__repeatWildcard.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(ListItem(# typedHelper("f", _:List, _:CheckedResult,
+    # checkedDiscard(_:TypedExpression, # checkedDiscard(_:TypedExpression, _:TypedBody)))) _:List)
+</typedProgram>
+"""
+
+[[pattern]]
+id = "wildcard-read-and-assignment-have-no-target"
+programs = ["refused/ordinary-wildcard-bindings__wildcardCannotAssign.star","refused/ordinary-wildcard-bindings__wildcardDoesNotBind.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unbound-name" </reason>
+"""
+
+[[pattern]]
+id = "wildcard-annotation-and-disclosure-still-apply"
+programs = ["refused/ordinary-wildcard-bindings__annotatedInitializerMismatch.star","refused/ordinary-wildcard-bindings__annotationBeforeDisclosure.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "assignment-mismatch" </reason>
+"""
+
+[[pattern]]
+id = "closed-result-pattern-publishes-checked-helper"
+programs = ["refused/same-family__closed-result-complete.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(_:List ListItem(# typedHelper("choose",
+    ListItem(# typedValueParameter("input", 0, _:ValueType)),
+    i64, _:TypedBody)) _:List)
+</typedProgram>
+"""
+
+[[pattern]]
+id = "closed-option-pattern-publishes-checked-helper"
+programs = ["refused/same-family__option-option-complete.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(ListItem(# typedHelper("choose",
+    ListItem(# typedValueParameter("input", 0, _:ValueType)),
+    i64, _:TypedBody)) _:List)
+</typedProgram>
+"""
+
+[[pattern]]
+id = "complete-closed-prelude-rows-typecheck"
+programs = ["cases/match-prelude-closed-payload__result-option-grouped.star","cases/match-prelude-nominal-payload__result-option-complete.star"]
+pattern = """
+<outcome> "completed" </outcome>
+"""
+
+[[pattern]]
+id = "missing-inner-tag-leaves-a-residual-row"
+programs = ["refused/match-prelude-closed-payload__result-option-missing.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "non-exhaustive-match" </reason>
+"""
+
+[[pattern]]
+id = "repeated-inner-tag-row-is-unreachable"
+programs = ["refused/match-prelude-closed-payload__result-option-redundant.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "unreachable-pattern" </reason>
+"""
+
+[[pattern]]
+id = "closed-tuple-arity-is-checked"
+programs = ["refused/match-prelude-closed-payload__result-option-short-tuple.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "tuple-pattern-shape" </reason>
+"""
+
+[[pattern]]
+id = "wrong-outer-type-precedes-inner-pattern"
+programs = ["refused/match-prelude-closed-payload__result-option-wrong-outer-precedence.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "enum-scrutinee-mismatch" </reason>
+"""
+
+[[pattern]]
+id = "complete-boolean-publishes-declared-enum-parameter"
+programs = ["cases/projected-declared-prelude-column__complete-declared-boolean.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(_:List ListItem(# typedHelper("select",
+    ListItem(# typedValueParameter("input", _:Int, # enumShape(# resultRepresentation,
+      ListItem(# enumVariant("Ok", # tupleVariantPayload(memberType(
+        # enumShape(# variantRepresentation,
+          ListItem(# enumVariant("None", # unitVariantPayload))
+          ListItem(# enumVariant("Some", # tupleVariantPayload(memberType(bool, noMemberTypes))))),
+        noMemberTypes)))) _:List))),
+    _:CheckedResult, _:TypedBody)) _:List)
+</typedProgram>
+"""
+
+[[pattern]]
+id = "complete-tuple-publishes-declared-enum-parameter"
+programs = ["cases/projected-declared-prelude-column__complete-declared-tuple.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(_:List ListItem(# typedHelper("select",
+    ListItem(# typedValueParameter("input", _:Int, # enumShape(# resultRepresentation,
+      ListItem(# enumVariant("Ok", # tupleVariantPayload(memberType(
+        # enumShape(# variantRepresentation,
+          ListItem(# enumVariant("None", # unitVariantPayload))
+          ListItem(# enumVariant("Some", # tupleVariantPayload(memberType(
+            tupleType(memberType(bool, memberType(bool, noMemberTypes))), noMemberTypes))))),
+        noMemberTypes)))) _:List))),
+    _:CheckedResult, _:TypedBody)) _:List)
+</typedProgram>
+"""
+
+[[pattern]]
+id = "missing-declared-tuple-alternative-rejects"
+programs = ["refused/projected-declared-prelude-column__missing-declared-tuple-alternative.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "non-exhaustive-match" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "loop-prefix-retains-checked-match-tail"
+programs = ["cases/loop-tail__loop-before-match-subject-tail.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(_:List ListItem(# typedHelper("select", _:List, i64, _:TypedBody)) _:List) </typedProgram>
+"""
+
+[[pattern]]
+id = "loop-prefix-retains-outer-exhaustiveness"
+programs = ["refused/loop-tail__loop-tail-missing-off.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "non-exhaustive-match" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "loop-prefix-still-checks-its-condition"
+programs = ["refused/loop-tail__loop-tail-invalid-condition.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "condition-not-bool" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "conditional-tail-match-publishes-helper"
+programs = ["cases/conditional-tail__block-tail-conditional.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(_:List ListItem(# typedHelper("select", _:List, _:CheckedResult, _:TypedBody)) _:List) </typedProgram>
+"""
+
+[[pattern]]
+id = "conditional-tail-still-checks-both-branches"
+programs = ["refused/conditional-tail__block-tail-conditional-branch-mismatch.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "branch-type-mismatch" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "match-tail-publishes-helper"
+programs = ["cases/match-tail__block-match-tail.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(_:List ListItem(# typedHelper("select", _:List, _:CheckedResult, _:TypedBody)) _:List) </typedProgram>
+"""
+
+[[pattern]]
+id = "match-tail-checks-inner-exhaustiveness"
+programs = ["refused/match-tail__block-match-tail-missing-inner-alternative.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "non-exhaustive-match" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "final-record-origin-publishes-the-helper"
+programs = ["cases/structural-origins__forward-final-origin.star","cases/structural-origins__reverse-final-origin.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(_:List ListItem(# typedHelper("select", _:List, _:CheckedResult, _:TypedBody)) _:List) </typedProgram>
+"""
+
+[[pattern]]
+id = "first-record-origin-does-not-make-the-match-exhaustive"
+programs = ["refused/structural-origins__forward-first-origin.star","refused/structural-origins__reverse-first-origin.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "non-exhaustive-match" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "complete-nominal-block-match-publishes-helper"
+programs = ["cases/block-match-subject-layout__block-complete.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(_:List ListItem(# typedHelper("select", _:List, _:CheckedResult, _:TypedBody)) _:List) </typedProgram>
+"""
+
+[[pattern]]
+id = "missing-block-match-alternative-rejects"
+programs = ["refused/block-match-subject-layout__block-missing-off.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "non-exhaustive-match" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "redundant-block-match-alternative-rejects"
+programs = ["refused/block-match-subject-layout__block-redundant-on.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unreachable-pattern" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "complete-scalar-block-match-publishes-helper"
+programs = ["cases/block-match-subject-layout__block-scalar-tuple-control.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(_:List ListItem(# typedHelper("select", _:List, _:CheckedResult, _:TypedBody)) _:List) </typedProgram>
+"""
+
+[[pattern]]
+id = "complete-nominal-tuple-publishes-helper"
+programs = ["cases/nested-prelude-tuple-fields__complete.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(_:List ListItem(# typedHelper("select", _:List, _:CheckedResult, _:TypedBody)) _:List) </typedProgram>
+"""
+
+[[pattern]]
+id = "missing-nominal-tuple-alternative-rejects"
+programs = ["refused/nested-prelude-tuple-fields__missing-off.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "non-exhaustive-match" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "repeated-nominal-tuple-alternative-rejects"
+programs = ["refused/nested-prelude-tuple-fields__redundant-on.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unreachable-pattern" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "complete-scalar-tuple-publishes-helper"
+programs = ["cases/nested-prelude-tuple-fields__scalar-tuple-control.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(_:List ListItem(# typedHelper("select", _:List, _:CheckedResult, _:TypedBody)) _:List) </typedProgram>
+"""
+
+[[pattern]]
+id = "nested-prelude-publishes-the-checked-helper"
+programs = ["cases/match-prelude-closed-payload__annotated-option-with-record.star","cases/match-prelude-closed-payload__annotated-result-with-record.star","cases/match-prelude-closed-payload__direct-option-with-record.star","cases/match-prelude-closed-payload__direct-result-with-record.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(_:List ListItem(# typedHelper("partition", _:List, _:CheckedResult, _:TypedBody)) _:List) </typedProgram>
+"""
+
+[[pattern]]
+id = "nested-prelude-rejects-the-wrong-carrier"
+programs = ["refused/match-prelude-closed-payload__wrong-option-with-record.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "enum-scrutinee-mismatch" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "nested-prelude-checks-constructor-arity"
+programs = ["refused/match-prelude-closed-payload__nested-result-wrong-arity.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "enum-payload-mismatch" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "nested-prelude-checks-literal-types"
+programs = ["refused/match-prelude-closed-payload__nested-result-wrong-literal.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "pattern-literal-type-mismatch" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "nested-let-else-publishes-the-checked-helper"
+programs = ["cases/match-prelude-closed-payload__annotated-result-option.star","cases/match-prelude-closed-payload__option-result.star","cases/match-prelude-closed-payload__result-option.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(_:List ListItem(# typedHelper("select", _:List, _:CheckedResult, _:TypedBody)) _:List) </typedProgram>
+"""
+
+[[pattern]]
+id = "nested-let-else-rejects-the-wrong-literal"
+programs = ["refused/match-prelude-closed-payload__nested-wrong-payload-type.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "pattern-literal-type-mismatch" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "nested-let-else-fallback-has-outer-scope"
+programs = ["refused/match-prelude-closed-payload__fallback-cannot-see-binder.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unbound-name" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "nested-let-else-fallback-diverges"
+programs = ["refused/match-prelude-closed-payload__fallback-must-diverge.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "let-else-fallthrough" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "plain-nested-let-requires-irrefutability"
+programs = ["refused/match-prelude-closed-payload__refutable-direct-nested-let.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "refutable-let-pattern" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "solved-match-publishes-its-checked-helper"
+programs = ["cases/match-prelude-closed-payload__closed-conditional-record-tuple-match.star","cases/match-prelude-closed-payload__direct-boolean-with-record.star","cases/match-prelude-closed-payload__direct-integer-with-record.star","cases/match-prelude-closed-payload__direct-unit-with-record.star","cases/match-prelude-closed-payload__explicit-ground-result-layout.star","cases/match-prelude-closed-payload__inferred-conditional-local.star","cases/match-prelude-closed-payload__inferred-conditional-match.star","cases/match-prelude-closed-payload__inferred-constructor-match.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(_:List ListItem(# typedHelper("partition", _:List, _:CheckedResult, _:TypedBody)) _:List)
+</typedProgram>
+"""
+
+[[pattern]]
+id = "conditional-operand-mismatch-precedes-arm-checking"
+programs = ["refused/match-prelude-closed-payload__conditional-mismatched-operand.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "branch-type-mismatch" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "scalar-pattern-mismatch-refuses-publication"
+programs = ["refused/match-prelude-closed-payload__closed-wrong-scalar-with-record.star","refused/match-prelude-closed-payload__wrong-unit-with-record.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "pattern-literal-type-mismatch" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "unit-arm-covers-its-entire-payload"
+programs = ["refused/match-prelude-closed-payload__redundant-unit-fallback.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unreachable-pattern" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "direct-nominal-arms-publish-the-checked-helper"
+programs = ["cases/match-prelude-closed-payload__annotated-nominal-with-record.star","cases/match-prelude-closed-payload__direct-nominal-with-record.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(_:List ListItem(# typedHelper("partition", _:List, _:CheckedResult, _:TypedBody)) _:List)
+</typedProgram>
+"""
+
+[[pattern]]
+id = "nested-constructor-requires-its-own-payload-type"
+programs = ["refused/match-prelude-closed-payload__wrong-nominal-with-record.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "enum-scrutinee-mismatch" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "closed-source-layout-survives-alias-and-branch-join"
+programs = ["cases/match-prelude-closed-payload__aliased-prelude-layout.star","cases/match-prelude-closed-payload__structural-conditional-layouts.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(_:List ListItem(# typedHelper("inspect", _:List, _:CheckedResult, _:TypedBody)) _:List)
+</typedProgram>
+"""
+
+[[pattern]]
+id = "qualified-nominal-tuple-binding-publishes-helper"
+programs = ["cases/nested-prelude-tuple-let-else__qualified-nominal-tag.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(_:List ListItem(# typedHelper("select", _:List, _:CheckedResult, _:TypedBody)) _:List) </typedProgram>
+"""
+
+[[pattern]]
+id = "unknown-nested-tuple-tag-is-unbound"
+programs = ["refused/nested-prelude-tuple-let-else__unknown-tag.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unbound-name" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "reversed-tag-order-mismatches-the-tuple-member"
+programs = ["refused/nested-prelude-tuple-let-else__reversed-foreign-tag.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "enum-scrutinee-mismatch" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "fallback-uses-scope-before-tuple-binding"
+programs = ["refused/nested-prelude-tuple-let-else__fallback-cannot-see-take.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unbound-name" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "wrong-field-type"
+programs = ["refused/boolean-record-let-else__wrong-field-type.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "pattern-literal-type-mismatch" </reason>
+"""
+
+[[pattern]]
+id = "fallback-first"
+programs = ["refused/boolean-record-let-else__fallback-first.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "let-else-fallthrough" </reason>
+"""
+
+[[pattern]]
+id = "no-else"
+programs = ["refused/boolean-record-let-else__no-else.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "refutable-let-pattern" </reason>
+"""
+
+[[pattern]]
+id = "both-boolean-record-projections-and-fallback"
+programs = ["cases/two-fields.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(_:List ListItem(# typedHelper("choose", _:List, i64,
+    # checkedAssign(_:Int, _:TypedExpression,
+      # typedIf(# typedIfExpr(
+        # typedBinary(# typedEqual, bool, # typedRecordField(_:TypedExpression, 2, bool), # typedBoolean(false)),
+        # typedBinary(# typedEqual, bool, # typedRecordField(_:TypedExpression, 1, bool), # typedBoolean(true)),
+        # typedBoolean(false), bool),
+        # checkedAssign(_:Int, # typedRecordField(_:TypedExpression, 0, i64), _:TypedBody),
+        # typedReturn(# typedInteger(-25, i64)))))) _:List)
+</typedProgram>
+"""
+
+[[pattern]]
+id = "single-tag-named-product-binds"
+programs = ["cases/irrefutable-enum-tuple-payload__named-let-single-irrefutable.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+"""
+
+[[pattern]]
+id = "single-tag-positional-product-with-unit-binds"
+programs = ["cases/irrefutable-enum-tuple-payload__positional-let-single-unit-test.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+"""
+
+[[pattern]]
+id = "binding-must-cover-other-variant-tags"
+programs = ["refused/irrefutable-enum-tuple-payload__named-let-multiple-tags.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "refutable-let-pattern" </reason>
+"""
+
+[[pattern]]
+id = "refutability-precedes-range"
+programs = ["refused/irrefutable-enum-tuple-payload__named-let-range-vs-refutable.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "refutable-let-pattern" </reason>
+"""
+
+[[pattern]]
+id = "literal-type-precedes-refutability-and-range"
+programs = ["refused/irrefutable-enum-tuple-payload__positional-let-range-vs-wrong-type.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "pattern-literal-type-mismatch" </reason>
+"""
+
+[[pattern]]
+id = "named-enum-subject-mismatch-precedes-shape"
+programs = ["refused/irrefutable-enum-tuple-payload__named-let-subject-before-shape.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "type-mismatch" </reason>
+"""
+
+[[pattern]]
+id = "positional-enum-subject-mismatch-precedes-shape"
+programs = ["refused/irrefutable-enum-tuple-payload__positional-let-subject-before-shape.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "enum-scrutinee-mismatch" </reason>
+"""
+
+[[pattern]]
+id = "payload-shape-precedes-refutability"
+programs = ["refused/irrefutable-enum-tuple-payload__positional-let-shape-before-refutability.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "tuple-pattern-shape" </reason>
+"""
+
+[[pattern]]
+id = "named-enum-subject-mismatch-precedes-missing-field"
+programs = ["refused/irrefutable-enum-tuple-payload__named-let-subject-before-missing-field.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "type-mismatch" </reason>
+"""
+
+[[pattern]]
+id = "outer-positional-arity-precedes-subject-mismatch"
+programs = ["refused/irrefutable-enum-tuple-payload__positional-let-subject-before-arity.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "enum-payload-mismatch" </reason>
+"""
+
+[[pattern]]
+id = "inferred-prelude-tuple-pattern-requires-fallback"
+programs = ["refused/irrefutable-enum-tuple-payload__prelude-known-option.star","refused/irrefutable-enum-tuple-payload__prelude-known-result.star","refused/irrefutable-enum-tuple-payload__prelude-literal-none.star","refused/irrefutable-enum-tuple-payload__prelude-wildcard-none.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "refutable-let-pattern" </reason>
+"""
+
+[[pattern]]
+id = "inferred-prelude-tuple-shape-precedes-refutability"
+programs = ["refused/irrefutable-enum-tuple-payload__prelude-wrong-shape.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "tuple-pattern-shape" </reason>
+"""
+
+[[pattern]]
+id = "inferred-prelude-literal-type-precedes-refutability"
+programs = ["refused/irrefutable-enum-tuple-payload__prelude-wrong-literal.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "pattern-literal-type-mismatch" </reason>
+"""
+
+[[pattern]]
+id = "resume-exits-the-fallback"
+programs = ["cases/resume-let-else__resume-fallback.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(_:List ListItem(# typedUtxo("Holder", _:List, _:List)) _:List) </typedProgram>
+"""
+
+[[pattern]]
+id = "fallthrough-rejects-the-binding"
+programs = ["refused/resume-let-else__fallthrough.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "let-else-fallthrough" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "unit-binding-publishes-a-checked-body"
+programs = ["cases/checker-graph-plan-literal-record-frontier__annotated-terminal-unit.star","cases/literal-binding-modes__terminalModifiedUnit.star","cases/literal-binding-modes__unit-public-mutable-annotated-ordinary.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+"""
+
+[[pattern]]
+id = "ordinary-integer-and-boolean-bindings-are-refutable"
+programs = ["refused/literal-binding-modes__boolean-public-inferred-ordinary.star","refused/literal-binding-modes__integer-mutable-annotated-ordinary.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "refutable-let-pattern" </reason>
+"""
+
+[[pattern]]
+id = "literal-publicity-is-checked-before-fallback"
+programs = ["refused/literal-binding-modes__disclosureBeforeFallback.star","refused/literal-binding-modes__ordinaryPublicPrivateLiteral.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "public-binding-requires-disclosure" </reason>
+"""
+
+[[pattern]]
+id = "both-literal-binding-forms-classify-pattern-type-mismatch"
+programs = ["refused/literal-binding-modes__fallbackWrongLiteral.star","refused/literal-binding-modes__ordinaryWrongLiteral.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "pattern-literal-type-mismatch" </reason>
+"""
+
+[[pattern]]
+id = "match-receiver-publishes-concrete-nullary-method"
+programs = ["cases/match-method-receiver__match-receiver-nullary.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(_:List ListItem(# typedHelper("choose", _:List, i64,
+    # typedTail(# typedMethodCallExpr(_:TypedExpression,
+      # callMethodTarget(# declared("", # declMethod, "Meter::read")), .List, i64, _:SourceOrigin)))) _:List)
+</typedProgram>
+"""
+
+[[pattern]]
+id = "match-receiver-publishes-concrete-positional-method"
+programs = ["cases/match-method-receiver__match-receiver-positional.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(_:List ListItem(# typedHelper("choose", _:List, i64,
+    # typedTail(# typedMethodCallExpr(_:TypedExpression,
+      # callMethodTarget(# declared("", # declMethod, "Meter::measure")),
+      ListItem(# typedInteger(7, i64)) ListItem(# typedBoolean(true)), i64, _:SourceOrigin)))) _:List)
+</typedProgram>
+"""
+
+[[pattern]]
+id = "incomplete-boolean-match-precedes-call-head-classification"
+programs = ["refused/boolean-match-heads__match-partial-trap-head.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "non-exhaustive-match" </reason>
+"""
+
+[[pattern]]
+id = "grouping-keeps-the-local-call-target"
+programs = ["cases/postfix-calls__named.star","cases/postfix-calls__nested-named.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(Helpers:List ListItem(# typedScript("run", .List, _:CheckedResult,
+    # typedTail(# typedCallExpr(# callLocalTarget(_:DeclarationId), _:List, _:ValueType, _:SourceOrigin)))))
+</typedProgram>
+"""
+
+[[pattern]]
+id = "non-callable-callee-precedes-arguments-and-width-checks"
+programs = ["refused/postfix-calls__callee-width.star","refused/postfix-calls__scalar-before-argument.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "not-callable" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "callee-argument-rejection-precedes-outer-call"
+programs = ["refused/postfix-calls__call-inner-argument.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "call-argument-type" </reason>
+"""
+
+[[pattern]]
+id = "callee-resolution-precedes-outer-call"
+programs = ["refused/postfix-calls__block-callee-inner-unbound.star","refused/postfix-calls__call-inner-unbound.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unbound-name" </reason>
+"""
+
+[[pattern]]
+id = "callee-arity-rejection-precedes-outer-call"
+programs = ["refused/postfix-calls__call-inner-arity.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "call-argument-count" </reason>
+"""
+
+[[pattern]]
+id = "trap-callee-refuses-before-argument-checking"
+programs = ["refused/postfix-calls__block-trap-callee-before-argument.star","refused/postfix-calls__block-trap-callee-before-width.star","refused/postfix-calls__conditional-trap-callee.star","refused/postfix-calls__grouped-trap-callee-before-argument.star","refused/postfix-calls__inference-only-callee.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "not-callable" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "known-deferred-nullary-method-publishes-helper"
+programs = ["cases/deferred-method-boundary__nullary-known.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(_:List ListItem(# typedHelper("choose", .List, i64, _:TypedBody)) _:List)
+</typedProgram>
+"""
+
+[[pattern]]
+id = "missing-concrete-member-wins"
+programs = ["refused/deferred-method-boundary__missing-method-before-argument.star","refused/deferred-method-boundary__nullary-missing.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "abi-method-not-found" </reason>
+"""
+
+[[pattern]]
+id = "deferred-method-arity-wins-over-argument-name"
+programs = ["refused/deferred-method-boundary__arity-before-argument.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "call-argument-count" </reason>
+"""
+
+[[pattern]]
+id = "matching-method-arity-reaches-argument-name"
+programs = ["refused/deferred-method-boundary__valid-arity-reaches-argument.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "unbound-name" </reason>
+"""
+
+[[pattern]]
+id = "both-logical-operands-must-be-boolean"
+programs = ["refused/logical-operands__integer-on-left-of-or.star","refused/logical-operands__integer-on-right-of-and.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "binary-operand-mismatch" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "right-operand-lookup-precedes-boolean-restriction"
+programs = ["refused/logical-operands__intrinsic-right-error-before-left-type-and.star","refused/logical-operands__intrinsic-right-error-before-left-type-or.star","refused/logical-operands__shortcircuit-right-name-still-checked.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unbound-name" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "checked-branches-preserve-short-circuit"
+programs = ["cases/logical-operands__boolean-operands.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(ListItem(# typedHelper("check",
+    ListItem(# typedParameter("left", 0, bool)) ListItem(# typedParameter("right", 1, bool)),
+    bool,
+    # typedTail(# typedIfExpr(
+      # typedIfExpr(# typedArgument(0, bool), # typedArgument(1, bool), # typedBoolean(false), bool),
+      # typedBoolean(true),
+      # typedIfExpr(# typedArgument(1, bool), # typedBoolean(false), # typedBoolean(true), bool),
+      bool)))))
+</typedProgram>
+"""
+
+[[pattern]]
+id = "three-bases-produce-the-resolved-values-and-widths"
+programs = ["cases/inputs-integer_radix.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(ListItem(# typedScript("main", _:List, i64,
+    # checkedLet("hex", _:Int, i64, false, # typedInteger(255, i64),
+      # checkedLet("octal", _:Int, u8, false, # typedInteger(15, u8),
+        # checkedLet("binary", _:Int, u16, false, # typedInteger(10, u16), _:TypedBody))))))
+</typedProgram>
+"""
+
+[[pattern]]
+id = "lowercase-hex-digit-in-an-exhaustive-match"
+programs = ["cases/match-enum-tuple-payload__integer-cover-tail.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(
+    ListItem(# typedAggregate("Choice", _:ValueType))
+    ListItem(# typedHelper("choose", _:List, i64,
+      # checkedAssign(_:Int, _:TypedExpression,
+        # typedIf(
+          # typedBlockValue(
+            # typedMatchVariants(_:TypedExpression,
+              ListItem(# typedVariantCase(0, _:List,
+                # typedTail(# typedBinary(# typedEqual, bool,
+                  # typedTupleElement(_:TypedExpression, 0, u8), # typedInteger(42, u8)))))
+              ListItem(# typedVariantDefault(_:TypedBody))),
+            bool),
+          _:TypedBody, _:TypedBody)))))
+</typedProgram>
+"""
+
+[[pattern]]
+id = "publish-both-declarations-and-accept-the-later-implementation"
+programs = ["cases/duplicate-method-signatures__last-declared-implementation.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(
+    _:List
+    ListItem(# typedAbi("Read",
+      ListItem(# typedAbiMethod("read", .List, i64))
+      ListItem(# typedAbiMethod("read", .List, bool))))
+    ListItem(# typedUtxo("Holder", _:List, _:List))
+    _:List)
+</typedProgram>
+"""
+
+[[pattern]]
+id = "narrowed-call-checks-against-earlier-signature"
+programs = ["cases/duplicate-method-signatures__first-declared-narrowed-call.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(_:List ListItem(# typedHelper("narrow", _:List, i64, _:TypedBody)) _:List) </typedProgram>
+"""
+
+[[pattern]]
+id = "concrete-call-checks-against-earlier-signature"
+programs = ["cases/duplicate-method-signatures__first-declared-concrete-call.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(_:List ListItem(# typedHelper("concrete", _:List, i64, _:TypedBody)) _:List) </typedProgram>
+"""
+
+[[pattern]]
+id = "nested-boolean-test-reads-the-first-inner-field"
+programs = ["cases/boolean-tuple-let-else__tuple-nested-boolean.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(ListItem(# typedScript("select", _:List, i64,
+    # checkedAssign(_:Int, _:TypedExpression,
+      # typedIf(# typedBinary(# typedEqual, bool,
+        # typedTupleElement(# typedTupleElement(_:TypedExpression, 0, _:ValueType), 0, bool),
+        # typedBoolean(true)), _:TypedBody, _:TypedBody)))))
+</typedProgram>
+"""
+
+[[pattern]]
+id = "fallback-cannot-see-success-bindings"
+programs = ["refused/boolean-tuple-let-else__tuple-fallback-cannot-see-payload.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unbound-name" </reason>
+"""
+
+[[pattern]]
+id = "tuple-arity-precedes-a-later-duplicate-binding"
+programs = ["refused/boolean-tuple-let-else__tuple-arity-before-duplicate.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "tuple-pattern-shape" </reason>
+"""
+
+[[pattern]]
+id = "literal-type-precedes-a-later-duplicate-binding"
+programs = ["refused/boolean-tuple-let-else__tuple-member-type-before-duplicate.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "pattern-literal-type-mismatch" </reason>
+"""
+
+[[pattern]]
+id = "initializer-precedes-the-fallthrough-diagnostic"
+programs = ["refused/boolean-tuple-let-else__tuple-initializer-before-fallback.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unbound-name" </reason>
+"""
+
+[[pattern]]
+id = "residual-product-non-exhaustiveness"
+programs = ["refused/finite-product-patterns__control-known-prefix-leaves-suffix.star","refused/upstream__typecheck-tests-match_tuple_of_bools_non_exhaustive.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "non-exhaustive-match" </reason>
+"""
+
+[[pattern]]
+id = "ordered-product-arm-redundancy"
+programs = ["refused/checker-graph-match-unit-binder-frontier__unit-then-wildcard.star","refused/finite-product-patterns__control-unreachable-after-union.star","refused/finite-product-patterns__control-unreachable-product-arm.star","refused/finite-product-patterns__control-wildcard-after-full-coverage.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "unreachable-pattern" </reason>
+"""
+
+[[pattern]]
+id = "product-literal-constrains-member-type"
+programs = ["refused/finite-product-patterns__control-type-before-coverage.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "pattern-literal-type-mismatch" </reason>
+"""
+
+[[pattern]]
+id = "product-pattern-must-have-subject-arity"
+programs = ["refused/finite-product-patterns__control-arity-before-coverage.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "tuple-pattern-shape" </reason>
+"""
+
+[[pattern]]
+id = "irrefutable-fallback-publishes-a-checked-binding"
+programs = ["cases/irrefutable-let-else__record-fallback.star","cases/irrefutable-let-else__tuple-fallback.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+"""
+
+[[pattern]]
+id = "irrefutable-fallback-still-must-diverge"
+programs = ["refused/irrefutable-let-else__empty-record-fallback.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "let-else-fallthrough" </reason>
+"""
+
+[[pattern]]
+id = "irrefutable-fallback-checked-before-pattern-binding"
+programs = ["refused/irrefutable-let-else__bad-fallback-and-pattern.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "return-mismatch" </reason>
+"""
+
+[[pattern]]
+id = "fixed-tuple-partition-and-wildcard-are-exhaustive"
+programs = ["catalog-cases/name-resolution__nested-record-wit-catalog__fixed-tuple.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(_:List
+    ListItem(# typedHelper("partition_fixed", _:List, _:CheckedResult, _:TypedBody))
+    ListItem(# typedHelper("wildcard_fixed", _:List, _:CheckedResult, _:TypedBody))
+    _:List)
+</typedProgram>
+"""
+
+[[pattern]]
+id = "structural-record-field-has-no-source-declaration-origin"
+programs = ["catalog-cases/name-resolution__nested-record-wit-catalog__encoded-outer-option-missing.star","catalog-cases/name-resolution__nested-record-wit-catalog__fixed-outer-option-missing-r.star","catalog-cases/name-resolution__nested-record-wit-catalog__fixed-outer-result-missing-r.star","catalog-cases/name-resolution__nested-record-wit-catalog__missing-record-origin.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unsupported-nested-record-match-provenance" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "fixed-option-tags-complete-the-result-row"
+programs = ["catalog-cases/name-resolution__nested-record-wit-catalog__fixed-option-in-result.star"]
+pattern = """
+<outcome> "completed" </outcome>
+"""
+
+[[pattern]]
+id = "missing-fixed-option-tag-leaves-a-residual-row"
+programs = ["catalog-cases/name-resolution__nested-record-wit-catalog__fixed-option-in-result-missi.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "non-exhaustive-match" </reason>
+"""
+
+[[pattern]]
+id = "structural-prelude-tags-complete-the-matrix"
+programs = ["catalog-cases/name-resolution__nested-record-wit-catalog__fixed-option-shaped-variant.star","catalog-cases/name-resolution__nested-record-wit-catalog__fixed-result-shaped-variant.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(_:List ListItem(# typedHelper("partition", _:List, _:CheckedResult, _:TypedBody)) _:List)
+</typedProgram>
+"""
+
+[[pattern]]
+id = "missing-structural-prelude-tag-leaves-a-residual-row"
+programs = ["catalog-cases/name-resolution__nested-record-wit-catalog__fixed-option-shaped-variant-.star","catalog-cases/name-resolution__nested-record-wit-catalog__fixed-result-shaped-variant-.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "non-exhaustive-match" </reason>
+"""
+
+[[pattern]]
+id = "fixed-variant-plain-let-rejects-a-residual-tag"
+programs = ["catalog-cases/nested-record-wit-catalog__fixed-variant-binding__refutable-fixed-varian.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "refutable-let-pattern" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "fixed-variant-plain-let-publishes-an-irrefutable-helper"
+programs = ["catalog-cases/nested-record-wit-catalog__fixed-variant-binding__irrefutable-fixed-vari.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(_:List ListItem(# typedHelper("inspect", _:List, _:CheckedResult, _:TypedBody)) _:List)
+</typedProgram>
+"""
+
+[[pattern]]
+id = "complete-fixed-prelude-column-publishes-helper"
+programs = ["catalog-cases/nested-record-wit-catalog__fixed-prelude-matrix-column__fixed-prelude-ma.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(_:List ListItem(# typedHelper("partition", _:List, _:CheckedResult, _:TypedBody)) _:List)
+</typedProgram>
+"""
+
+[[pattern]]
+id = "missing-fixed-prelude-boolean-alternative"
+programs = ["catalog-cases/nested-record-wit-catalog__fixed-prelude-matrix-column__fixed--62f33227.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "non-exhaustive-match" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "ordinary-bindings-use-the-structural-record-layout"
+programs = ["catalog-cases/nested-record-wit-catalog__plain-bindings__plain-nested-structural-recor.star","catalog-cases/nested-record-wit-catalog__plain-bindings__plain-structural-record.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(_:List ListItem(# typedHelper("bind", _:List, _:CheckedResult, _:TypedBody)) _:List)
+</typedProgram>
+"""
+
+[[pattern]]
+id = "plain-prelude-binding-requires-record-origin"
+programs = ["catalog-cases/nested-record-wit-catalog__plain-bindings__plain-fixed-outer-option-miss.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unsupported-nested-record-match-provenance" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "complete-structural-variant-columns-publish-a-checked-helper"
+programs = ["cases/match-prelude-closed-payload__source-custom-variant-in-result.star","catalog-cases/nested-record-wit-catalog__custom-variant-columns__fixed-custom-variant-.star","catalog-cases/nested-record-wit-catalog__custom-variant-columns__structural-named-payl.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(_:List ListItem(# typedHelper("partition", _:List, _:CheckedResult, _:TypedBody)) _:List)
+</typedProgram>
+"""
+
+[[pattern]]
+id = "missing-structural-enum-tag-leaves-a-residual-row"
+programs = ["catalog-cases/nested-record-wit-catalog__custom-variant-columns__fixed-custo-9c1aa342.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "non-exhaustive-match" </reason>
+"""
+
+[[pattern]]
+id = "missing-named-payload-value-leaves-a-residual-row"
+programs = ["catalog-cases/nested-record-wit-catalog__custom-variant-columns__structural--acbf684e.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "non-exhaustive-match" </reason>
+"""
+
+[[pattern]]
+id = "complete-root-enum-columns-publish-a-checked-helper"
+programs = ["cases/match-prelude-closed-payload__source-custom-enum-root.star","catalog-cases/nested-record-wit-catalog__custom-variant-columns__fixed-custom-enum-roo.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(_:List ListItem(# typedHelper("inspect", _:List, _:CheckedResult, _:TypedBody)) _:List)
+</typedProgram>
+"""
+
+[[pattern]]
+id = "missing-root-enum-member-leaves-a-residual-row"
+programs = ["catalog-cases/nested-record-wit-catalog__custom-variant-columns__fixed-custo-df911c2c.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "non-exhaustive-match" </reason>
+"""
+
+[[pattern]]
+id = "mixed-canonical-coverage"
+programs = ["cases/mixed__result-mixed-projected-tuple-and-record.star"]
+pattern = """
+<outcome> "completed" </outcome>
+"""
+
+[[pattern]]
+id = "deep-canonical-coverage"
+programs = ["cases/deep__option-payload-record.star"]
+pattern = """
+<outcome> "completed" </outcome>
+"""
+
+[[pattern]]
+id = "mixed-tuple-remainder-is-useful"
+programs = ["refused/mixed__result-mixed-projected-tuple-and-record-missing.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "non-exhaustive-match" </reason>
+"""
+
+[[pattern]]
+id = "deep-foreign-record-preserves-a-remainder"
+programs = ["refused/deep__option-payload-foreign-record.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "non-exhaustive-match" </reason>
+"""
+
+[[pattern]]
+id = "mixed-duplicate-tuple-is-redundant"
+programs = ["refused/mixed__result-mixed-projected-tuple-and-record-duplicate.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "unreachable-pattern" </reason>
+"""
+
+[[pattern]]
+id = "deep-record-after-option-wildcard-is-redundant"
+programs = ["refused/producer-hill-climb__deep-shadowed-some.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "unreachable-pattern" </reason>
+"""
+
+[[pattern]]
+id = "complete-canonical-record-coverage"
+programs = ["cases/binding__option-record-binding-else-annotated.star","cases/outer-prelude-record-match__option-outer-record.star","cases/outer-prelude-record-match__result-outer-record.star"]
+pattern = """
+<outcome> "completed" </outcome>
+"""
+
+[[pattern]]
+id = "missing-canonical-record-coverage"
+programs = ["refused/outer-prelude-record-match__option-outer-record-foreign.star","refused/outer-prelude-record-match__option-outer-record-none-missing.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "non-exhaustive-match" </reason>
+"""
+
+[[pattern]]
+id = "plain-annotation-retains-the-refutable-payload"
+programs = ["refused/binding__option-record-binding-annotated.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "refutable-let-pattern" </reason>
+"""
+
+[[pattern]]
+id = "original-wit-record-name-or-fallback-completes"
+programs = ["catalog-cases/wit-record-origins__hill-climb__explicit-fallback.star","catalog-cases/wit-record-origins__hill-climb__original-imported-name.star"]
+pattern = """
+<outcome> "completed" </outcome>
+"""
+
+[[pattern]]
+id = "an-import-alias-does-not-cover-the-record"
+programs = ["catalog-cases/wit-record-origins__hill-climb__written-alias.star","catalog-cases/wit-record-origins__hill-climb__written-nested-alias.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "refutable-let-pattern" </reason>
+"""
+
+[[pattern]]
+id = "canonical-record-column-covers-domain"
+programs = ["cases/nested-record-field-match__record-matches.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+"""
+
+[[pattern]]
+id = "foreign-constructor-is-useful-after-local-wildcard"
+programs = ["cases/nested-record-field-match__correlated-wildcard-before-foreign.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+"""
+
+[[pattern]]
+id = "foreign-constructors-do-not-specialize-as-canonical"
+programs = ["refused/nested-record-field-match__record-alternate.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "non-exhaustive-match" </reason>
+"""
+
+[[pattern]]
+id = "mixed-written-heads-leave-partition-uncovered"
+programs = ["refused/nested-record-field-match__correlated-canonical-then-foreign-same-name-c.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "non-exhaustive-match" </reason>
+"""
+
+[[pattern]]
+id = "local-wildcard-makes-canonical-row-redundant"
+programs = ["refused/nested-record-field-match__correlated-wildcard-before-canonical.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unreachable-pattern" </reason>
+"""
+
+[[pattern]]
+id = "equal-integers-make-later-literal-redundant"
+programs = ["refused/nested-record-field-match__duplicate-nested-integer.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unreachable-pattern" </reason>
+"""
+
+[[pattern]]
+id = "default-covers-foreign-tuple-member"
+programs = ["cases/nested-record-tuple-field-match__only-tuple-foreign-default.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+"""
+
+[[pattern]]
+id = "named-record-and-boolean-tuple-siblings-publish"
+programs = ["cases/nested-record-field-match__mixed-record-and-tuple.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+"""
+
+[[pattern]]
+id = "wildcard-tuple-sibling-publishes"
+programs = ["cases/hill-climb__tuple-without-explicit-head.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+"""
+
+[[pattern]]
+id = "unit-sibling-preserves-exhaustiveness"
+programs = ["cases/ordinary-record-unit-fields__ordinary-unit-match.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+"""
+
+[[pattern]]
+id = "non-unit-field-rejects-unit-pattern"
+programs = ["refused/ordinary-record-unit-fields__unit-match-wrong-type.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "pattern-literal-type-mismatch" </reason>
+"""
+
+[[pattern]]
+id = "literal-field-match-publishes-helper"
+programs = ["cases/literal-receiver__literal-field-complete.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(_:List ListItem(# typedHelper("select", _:List, _:CheckedResult, _:TypedBody)) _:List) </typedProgram>
+"""
+
+[[pattern]]
+id = "literal-field-match-requires-off"
+programs = ["refused/literal-receiver__literal-field-missing-off.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "non-exhaustive-match" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "literal-field-lookup-precedes-exhaustiveness"
+programs = ["refused/literal-receiver__literal-missing-field.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "field-access-unknown-field" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "field-subject-coverage-publishes-helper"
+programs = ["cases/row-representability__chained-field-subject-complete.star","cases/row-representability__field-subject-complete.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(_:List ListItem(# typedHelper("select", _:List, _:CheckedResult, _:TypedBody)) _:List) </typedProgram>
+"""
+
+[[pattern]]
+id = "field-subject-requires-the-missing-alternative"
+programs = ["refused/row-representability__field-subject-missing-off.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "non-exhaustive-match" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "missing-field-diagnostic-precedes-exhaustiveness"
+programs = ["refused/row-representability__missing-field-before-coverage.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "field-access-unknown-field" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "different-option-carriers-publish-checked-helper"
+programs = ["refused/native-defects__different-option-carriers.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(_:List ListItem(# typedHelper("choose",
+    ListItem(# typedValueParameter("a", 0, _:ValueType))
+    ListItem(# typedValueParameter("b", 1, _:ValueType)),
+    i64, _:TypedBody)) _:List)
+</typedProgram>
+"""
+
+[[pattern]]
+id = "nested-option-source-enum-publishes-checked-helper"
+programs = ["refused/native-defects__nested-option-source-enum.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(_:List ListItem(# typedHelper("choose",
+    ListItem(# typedValueParameter("input", 0, _:ValueType)),
+    i64, _:TypedBody)) _:List)
+</typedProgram>
+"""
+
+[[pattern]]
+id = "projected-option-tests-have-a-covered-row"
+programs = ["cases/nested-option__enum-record-second-arm-unsupported.star","cases/nested-option__option-complete.star"]
+pattern = """
+<outcome> "completed" </outcome>
+"""
+
+[[pattern]]
+id = "missing-none-leaves-the-projected-record-uncovered"
+programs = ["refused/nested-option__option-missing-none.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "non-exhaustive-match" </reason>
+"""
+
+[[pattern]]
+id = "covered-some-row-is-redundant"
+programs = ["refused/nested-option__option-duplicate-some.star","refused/nested-option__option-shadowed-by-wildcard.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "unreachable-pattern" </reason>
+"""
+
+[[pattern]]
+id = "wrong-some-literal-fails-before-coverage"
+programs = ["refused/nested-option__option-wrong-literal.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "pattern-literal-type-mismatch" </reason>
+"""
+
+[[pattern]]
+id = "tuple-in-record-completes-with-default"
+programs = ["cases/record-tuple__record-declared-tuple.star"]
+pattern = """
+<outcome> "completed" </outcome>
+"""
+
+[[pattern]]
+id = "child-tag-and-boolean-leave-a-residual-row"
+programs = ["refused/record-tuple__record-declared-tuple-missing.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "non-exhaustive-match" </reason>
+"""
+
+[[pattern]]
+id = "repeated-tuple-child-row-is-unreachable"
+programs = ["refused/record-tuple__record-declared-tuple-redundant.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "unreachable-pattern" </reason>
+"""
+
+[[pattern]]
+id = "wrong-nested-tag-arity-precedes-coverage"
+programs = ["refused/record-tuple__record-declared-tuple-wrong-arity.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "enum-payload-mismatch" </reason>
+"""
+
+[[pattern]]
+id = "all-correlated-sibling-combinations-cover-the-tag"
+programs = ["cases/enum-payload-record-origin__correlation-complete.star"]
+pattern = """
+<outcome> "completed" </outcome>
+"""
+
+[[pattern]]
+id = "diagonal-sibling-combinations-leave-a-gap"
+programs = ["refused/enum-payload-record-origin__correlation-partial.star","refused/enum-payload-record-origin__nested-enum-diagonal.star","refused/enum-payload-record-origin__tuple-sibling-diagonal.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "non-exhaustive-match" </reason>
+"""
+
+[[pattern]]
+id = "foreign-record-constructor-may-follow-a-default"
+programs = ["cases/enum-payload-record-origin__foreign-after-default.star"]
+pattern = """
+<outcome> "completed" </outcome>
+"""
+
+[[pattern]]
+id = "known-fields-and-units-still-detect-redundancy"
+programs = ["refused/enum-payload-record-origin__canonical-after-default.star","refused/enum-payload-record-origin__named-reordered-redundant.star","refused/enum-payload-record-origin__positional-unit-redundant.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "unreachable-pattern" </reason>
+"""
+
+[[pattern]]
+id = "structural-tag-match-uses-the-actual-nested-record-origin"
+programs = ["cases/enum-payload-record-origin__nested-owner-actual.star"]
+pattern = """
+<outcome> "completed" </outcome>
+"""
+
+[[pattern]]
+id = "the-written-enum-owner-cannot-supply-the-nested-record-origin"
+programs = ["refused/enum-payload-record-origin__nested-owner-written.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "non-exhaustive-match" </reason>
+"""
+
+[[pattern]]
+id = "closed-prelude-tags-keep-their-sibling-record-columns"
+programs = ["refused/enum-payload-record-origin__option-diagonal.star","refused/enum-payload-record-origin__result-diagonal.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "non-exhaustive-match" </reason>
+"""
+
+[[pattern]]
+id = "direct-and-projected-integer-columns-admit-with-default"
+programs = ["cases/enum-payload-record-origin__direct-integer.star","cases/enum-payload-record-origin__projected-integer.star"]
+pattern = """
+<outcome> "completed" </outcome>
+"""
+
+[[pattern]]
+id = "projected-record-preserves-record-and-tuple-child-layouts"
+programs = ["cases/enum-payload-record-origin__enum-record-child-layouts.star"]
+pattern = """
+<outcome> "completed" </outcome>
+"""
+
+[[pattern]]
+id = "nested-option-retains-the-custom-enum-domain"
+programs = ["cases/enum-payload-record-origin__custom-tag-under-enum-prelude.star","cases/enum-payload-record-origin__nested-option-tag-complete.star"]
+pattern = """
+<outcome> "completed" </outcome>
+"""
+
+[[pattern]]
+id = "nested-option-requires-the-other-custom-tag"
+programs = ["refused/enum-payload-record-origin__nested-option-tag-incomplete.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "non-exhaustive-match" </reason>
+"""
+
+[[pattern]]
+id = "nested-option-rejects-a-redundant-custom-tag"
+programs = ["refused/enum-payload-record-origin__nested-option-tag-redundant.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "unreachable-pattern" </reason>
+"""
+
+[[pattern]]
+id = "closed-tuple-constructors-typecheck"
+programs = ["cases/projected-tuple__projected-tuple-option.star","cases/projected-tuple__projected-tuple-record-alone.star"]
+pattern = """
+<outcome> "completed" </outcome>
+"""
+
+[[pattern]]
+id = "partial-tuple-row-does-not-cover-all-fields"
+programs = ["refused/projected-tuple__projected-tuple-option-incomplete.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "non-exhaustive-match" </reason>
+"""
+
+[[pattern]]
+id = "repeated-tuple-row-is-unreachable"
+programs = ["refused/projected-tuple__projected-tuple-option-redundant.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "unreachable-pattern" </reason>
+"""
+
+[[pattern]]
+id = "earlier-literal-check-wins"
+programs = ["refused/projected-tuple__projected-tuple-literal-before-record-field.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "pattern-literal-type-mismatch" </reason>
+"""
+
+[[pattern]]
+id = "earlier-record-field-check-wins"
+programs = ["refused/projected-tuple__projected-tuple-record-field-before-literal.star"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "unknown-record-field" </reason>
+"""
+
+[[pattern]]
+id = "scalar-pattern-arm-reads-scrutinee-binding"
+programs = ["refused/pattern-lookup__module-helper-match-name.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(
+    ListItem(# typedHelper("chosen", .List, i64, _:TypedBody))
+    ListItem(# typedHelper("project", ListItem(# typedParameter("input", 0, i64)), i64,
+      # checkedAssign(Binding:Int, # typedArgument(0, i64),
+        # typedTail(# checkedLocal(Binding:Int, i64)))))
+  )
+</typedProgram>
+"""
+
+[[pattern]]
+id = "tuple-pattern-arm-reads-first-component-binding"
+programs = ["refused/pattern-lookup__module-helper-tuple-pattern.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(
+    ListItem(# typedHelper("chosen", .List, i64, _:TypedBody))
+    ListItem(# typedHelper("project", ListItem(# typedValueParameter("input", 0, Tuple:ValueType)), i64,
+      # checkedAssign(Subject:Int, # typedValueArgument(0, Tuple:ValueType),
+        # checkedAssign(Binding:Int, # typedTupleElement(# typedValueLocal(Subject:Int, Tuple:ValueType), 0, i64),
+          # typedTail(# checkedLocal(Binding:Int, i64))))))
+  )
+</typedProgram>
+"""
+
+[[pattern]]
+id = "scalar-pattern-arm-reads-binding-shadowing-outer-formal"
+programs = ["refused/pattern-lookup__module-helper-outer-local.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(
+    ListItem(# typedHelper("chosen", .List, i64, _:TypedBody))
+    ListItem(# typedHelper("project",
+      ListItem(# typedParameter("input", 0, i64)) ListItem(# typedParameter("chosen", 1, i64)), i64,
+      # checkedAssign(Binding:Int, # typedArgument(0, i64),
+        # typedTail(# checkedLocal(Binding:Int, i64)))))
+  )
+</typedProgram>
+"""
+
+[[pattern]]
+id = "let-continuation-reads-binding-shadowing-helper"
+programs = ["refused/pattern-lookup__module-helper-let-binding.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(
+    ListItem(# typedHelper("chosen", .List, i64, _:TypedBody))
+    ListItem(# typedHelper("project", ListItem(# typedParameter("input", 0, i64)), i64,
+      # checkedLet("chosen", Binding:Int, i64, false, # typedArgument(0, i64),
+        # typedTail(# checkedLocal(Binding:Int, i64)))))
+  )
+</typedProgram>
+"""
+
+[[pattern]]
+id = "literal-let-else-publishes-a-checked-program"
+programs = ["cases/literal-let-else__control-literal-terminal.star","cases/literal-let-else__control-typed-literal-terminal.star","cases/original-literal-branches.star","cases/original-narrow-patterns.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+"""
+
+[[pattern]]
+id = "let-else-fallback-must-diverge"
+programs = ["refused/literal-let-else__control-fallback-before-pattern-mismatch.star","refused/literal-let-else__control-fallback-continues.star","refused/literal-let-else__control-terminal-empty-fallback.star","refused/literal-let-else__control-typed-continuing-empty-fallback.star","refused/literal-let-else__control-variant-continuing-empty-fallback.star","refused/literal-let-else__control-variant-terminal-empty-fallback.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "let-else-fallthrough" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "literal-pattern-must-fit-scrutinee-width"
+programs = ["refused/literal-let-else__control-pattern-exceeds-width.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "literal-out-of-range" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "named-scalar-subject"
+programs = ["refused/match-variant-subject__named-scalar-subject.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "type-mismatch" </reason>
+"""
+
+[[pattern]]
+id = "nested-positional-arity-and-subject"
+programs = ["refused/match-variant-subject__nested-positional-arity-and-subject.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "enum-payload-mismatch" </reason>
+"""
+
+[[pattern]]
+id = "named-unknown-field"
+programs = ["refused/match-variant-subject__named-unknown-field.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unknown-record-field" </reason>
+"""
+
+[[pattern]]
+id = "nested-unknown-named"
+programs = ["refused/match-variant-subject__nested-unknown-named.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unknown-record-constructor" </reason>
+"""
+
+[[pattern]]
+id = "top-level-known-named-used-positionally"
+programs = ["refused/match-variant-subject__top-level-known-named-used-positionally.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unbound-name" </reason>
+"""
+
+[[pattern]]
+id = "top-level-known-positional-used-bare"
+programs = ["refused/match-variant-subject__top-level-known-positional-used-bare.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "enum-scrutinee-mismatch" </reason>
+"""
+
+[[pattern]]
+id = "correct-named-subject"
+programs = ["cases/match-variant-subject__correct-named-subject.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+"""
+
+[[pattern]]
+id = "bare-prelude-functions-resolve-before-rejection"
+programs = ["refused/match-variant-subject__top-level-option-some-used-bare.star","refused/match-variant-subject__top-level-result-err-used-bare.star","refused/match-variant-subject__top-level-result-ok-used-bare.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "enum-scrutinee-mismatch" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "unknown-prelude-name-fails-lookup"
+programs = ["refused/match-variant-subject__top-level-result-unknown-used-bare.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unbound-name" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "well-formed-prelude-arms-publish"
+programs = ["cases/match-variant-subject__top-level-option-payload-and-unit-patterns.star","cases/match-variant-subject__top-level-result-payload-patterns.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+"""
+
+[[pattern]]
+id = "unit-field-type-checks-before-later-unknown-field"
+programs = ["refused/match-enum-unit-payload__named-wrong-field-type.star","refused/match-enum-unit-payload__unit-prefix-before-unknown-field.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "pattern-literal-type-mismatch" </reason>
+"""
+
+[[pattern]]
+id = "unit-covers-its-one-value"
+programs = ["cases/match-enum-unit-payload__named-sole-unit-tag.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+"""
+
+[[pattern]]
+id = "unit-match-still-requires-other-tags"
+programs = ["refused/match-enum-unit-payload__positional-missing-other-tag.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "non-exhaustive-match" </reason>
+"""
+
+[[pattern]]
+id = "wildcard-after-equivalent-unit-arm-is-redundant"
+programs = ["refused/match-enum-unit-payload__positional-unit-first.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unreachable-pattern" </reason>
+"""
+
+[[pattern]]
+id = "all-written-yields-publish-the-concrete-abi-method"
+programs = ["cases/written-yield-exposure__all-written-loop-yields-expose.star","cases/written-yield-exposure__all-written-match-arms-expose.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(_:List ListItem(# typedHelper("check", .List, # checkedUnitType,
+    # checkedDiscard(# typedMethodCallExpr(_:TypedExpression,
+      # callMethodTarget(# utxoAbiMethodDeclaration(
+        # declared("", # declUtxo, "Holder"), # declared("", # declAbi, "Step"), "step")),
+      .List, unitType, _:SourceOrigin), _:TypedBody))) _:List)
+</typedProgram>
+"""
+
+[[pattern]]
+id = "one-written-bare-yield-removes-the-method"
+programs = ["refused/written-yield-exposure__false-loop-body-yield-omits.star","refused/written-yield-exposure__last-written-match-arm-omits.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "abi-method-not-found" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "all-outer-tags-still-require-inner-coverage"
+programs = ["refused/nested-variant-patterns__cartesian_missing.star","refused/nested-variant-patterns__missing.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "non-exhaustive-match" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "narrow-row-after-broad-row-is-unreachable"
+programs = ["refused/nested-variant-patterns__broad_narrow.star","refused/nested-variant-patterns__duplicate.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unreachable-pattern" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "correlated-payload-rows-cover-a-cartesian-domain"
+programs = ["cases/nested-variant-patterns__cartesian_complete.star"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+"""
+
+[[pattern]]
+id = "track-terminal-allocation-across-bindings"
+programs = ["refused/allocation-alias-before.star","refused/allocation-alias-after.star","refused/allocation-scalar-before.star","refused/allocation-scalar-between.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "consumed-resource-reuse" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "separate-allocations-remain-independent"
+programs = ["cases/allocation-distinct.star"]
+pattern = """
+<outcome> "completed" </outcome>
+"""
+
+[[pattern]]
+id = "callback-warning-survives-later-conformance-error"
+programs = ["refused/coverage-witnesses__warning-before-conformance.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "call-argument-count" </reason>
+<warnings> ListItem(# tokenWarnings("Counter", ListItem(# tokenMemberWarnings(# tokenAttachMember, "attach", ListItem(# unnecessaryDisclosure(5)))))) </warnings>
+"""

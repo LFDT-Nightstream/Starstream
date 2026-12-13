@@ -1,0 +1,6 @@
+provenance = { found_by = "Source graph checked a nested handler's lexical argument binding." }
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/source-handler-capture-nested-formal-nested-formal-control-pgm.json" }
+ENTRY = "nested-formal-control.star"
+ACTIONS = [{ RunTest = { module = "nested-formal-control.star", index = 0 } }]

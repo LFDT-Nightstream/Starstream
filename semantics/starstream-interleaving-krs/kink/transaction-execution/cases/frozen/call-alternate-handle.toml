@@ -1,0 +1,7 @@
+[inputs]
+PGM = { "$data-file" = "call-alternate-handle.step.json" }
+CHECKPOINT = { "$data-file" = "call-alternate-handle.checkpoint.json" }
+
+[provenance]
+found_by = "Locked frozen execution checkpoint comparison"
+reason = "Exact projected checkpoint and action for call-alternate-handle."

@@ -1,0 +1,601 @@
+{
+  "Modules": {
+    "entries": [
+      "tuple-read-write.star"
+    ],
+    "modules": [
+      {
+        "Module": {
+          "id": "tuple-read-write.star",
+          "imports": {},
+          "program": {
+            "Definitions": {
+              "definitions": [
+                {
+                  "Event": {
+                    "declaration": {
+                      "AbiEvent": {
+                        "abi": "Observations",
+                        "module": "tuple-read-write.star",
+                        "name": "Value"
+                      }
+                    },
+                    "parameters": [
+                      {
+                        "Parameter": {
+                          "name": "value",
+                          "slot": 0,
+                          "ty": "I64"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "Effect": {
+                    "effect": {
+                      "Abi": {
+                        "abi": "hooks",
+                        "declaration": {
+                          "AbiEffect": {
+                            "abi": "Hooks",
+                            "module": "tuple-read-write.star",
+                            "name": "Measure"
+                          }
+                        },
+                        "name": "measure"
+                      }
+                    },
+                    "parameters": [],
+                    "result": "I64"
+                  }
+                },
+                {
+                  "Abi": {
+                    "methods": [],
+                    "name": "Hooks"
+                  }
+                },
+                {
+                  "Abi": {
+                    "methods": [],
+                    "name": "Observations"
+                  }
+                },
+                {
+                  "Test": {
+                    "body": {
+                      "LetValue": {
+                        "mutable": true,
+                        "name": "payload",
+                        "next": {
+                          "TryWith": {
+                            "handlers": [
+                              {
+                                "CapturingClause": {
+                                  "body": {
+                                    "LetValue": {
+                                      "mutable": false,
+                                      "name": "before",
+                                      "next": {
+                                        "Assign": {
+                                          "next": {
+                                            "Assign": {
+                                              "next": {
+                                                "Assign": {
+                                                  "next": {
+                                                    "AssignCapture": {
+                                                      "next": {
+                                                        "Tail": {
+                                                          "value": {
+                                                            "Local": {
+                                                              "slot": 2,
+                                                              "ty": "I64"
+                                                            }
+                                                          }
+                                                        }
+                                                      },
+                                                      "slot": 0,
+                                                      "value": {
+                                                        "Tuple": {
+                                                          "members": [
+                                                            {
+                                                              "Binary": {
+                                                                "left": {
+                                                                  "Local": {
+                                                                    "slot": 2,
+                                                                    "ty": "I64"
+                                                                  }
+                                                                },
+                                                                "op": "Add",
+                                                                "right": {
+                                                                  "Integer": {
+                                                                    "ty": "I64",
+                                                                    "value": 10
+                                                                  }
+                                                                },
+                                                                "ty": "I64"
+                                                              }
+                                                            },
+                                                            {
+                                                              "Binary": {
+                                                                "left": {
+                                                                  "Local": {
+                                                                    "slot": 3,
+                                                                    "ty": "I64"
+                                                                  }
+                                                                },
+                                                                "op": "Add",
+                                                                "right": {
+                                                                  "Integer": {
+                                                                    "ty": "I64",
+                                                                    "value": 100
+                                                                  }
+                                                                },
+                                                                "ty": "I64"
+                                                              }
+                                                            }
+                                                          ],
+                                                          "ty": {
+                                                            "Tuple": {
+                                                              "members": {
+                                                                "More": {
+                                                                  "head": "I64",
+                                                                  "rest": {
+                                                                    "More": {
+                                                                      "head": "I64",
+                                                                      "rest": "End"
+                                                                    }
+                                                                  }
+                                                                }
+                                                              }
+                                                            }
+                                                          }
+                                                        }
+                                                      }
+                                                    }
+                                                  },
+                                                  "slot": 3,
+                                                  "value": {
+                                                    "TupleElement": {
+                                                      "index": 1,
+                                                      "tuple": {
+                                                        "ValueLocal": {
+                                                          "slot": 1,
+                                                          "ty": {
+                                                            "Tuple": {
+                                                              "members": {
+                                                                "More": {
+                                                                  "head": "I64",
+                                                                  "rest": {
+                                                                    "More": {
+                                                                      "head": "I64",
+                                                                      "rest": "End"
+                                                                    }
+                                                                  }
+                                                                }
+                                                              }
+                                                            }
+                                                          }
+                                                        }
+                                                      },
+                                                      "ty": "I64"
+                                                    }
+                                                  }
+                                                }
+                                              },
+                                              "slot": 2,
+                                              "value": {
+                                                "TupleElement": {
+                                                  "index": 0,
+                                                  "tuple": {
+                                                    "ValueLocal": {
+                                                      "slot": 1,
+                                                      "ty": {
+                                                        "Tuple": {
+                                                          "members": {
+                                                            "More": {
+                                                              "head": "I64",
+                                                              "rest": {
+                                                                "More": {
+                                                                  "head": "I64",
+                                                                  "rest": "End"
+                                                                }
+                                                              }
+                                                            }
+                                                          }
+                                                        }
+                                                      }
+                                                    }
+                                                  },
+                                                  "ty": "I64"
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "slot": 1,
+                                          "value": {
+                                            "ValueLocal": {
+                                              "slot": 0,
+                                              "ty": {
+                                                "Tuple": {
+                                                  "members": {
+                                                    "More": {
+                                                      "head": "I64",
+                                                      "rest": {
+                                                        "More": {
+                                                          "head": "I64",
+                                                          "rest": "End"
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "slot": 0,
+                                      "ty": {
+                                        "Tuple": {
+                                          "members": {
+                                            "More": {
+                                              "head": "I64",
+                                              "rest": {
+                                                "More": {
+                                                  "head": "I64",
+                                                  "rest": "End"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "value": {
+                                        "CaptureRead": {
+                                          "slot": 0,
+                                          "ty": {
+                                            "Tuple": {
+                                              "members": {
+                                                "More": {
+                                                  "head": "I64",
+                                                  "rest": {
+                                                    "More": {
+                                                      "head": "I64",
+                                                      "rest": "End"
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "captures": [
+                                    {
+                                      "LocalPlace": {
+                                        "slot": 0,
+                                        "ty": {
+                                          "Tuple": {
+                                            "members": {
+                                              "More": {
+                                                "head": "I64",
+                                                "rest": {
+                                                  "More": {
+                                                    "head": "I64",
+                                                    "rest": "End"
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  ],
+                                  "effect": {
+                                    "Abi": {
+                                      "abi": "hooks",
+                                      "declaration": {
+                                        "AbiEffect": {
+                                          "abi": "Hooks",
+                                          "module": "tuple-read-write.star",
+                                          "name": "Measure"
+                                        }
+                                      },
+                                      "name": "measure"
+                                    }
+                                  },
+                                  "parameters": [],
+                                  "result": "I64"
+                                }
+                              }
+                            ],
+                            "next": {
+                              "Assign": {
+                                "next": {
+                                  "Assign": {
+                                    "next": {
+                                      "Assign": {
+                                        "next": {
+                                          "Discard": {
+                                            "next": {
+                                              "Discard": {
+                                                "next": {
+                                                  "Tail": {
+                                                    "value": "Unit"
+                                                  }
+                                                },
+                                                "value": {
+                                                  "Emit": {
+                                                    "arguments": [
+                                                      {
+                                                        "Local": {
+                                                          "slot": 3,
+                                                          "ty": "I64"
+                                                        }
+                                                      }
+                                                    ],
+                                                    "event": {
+                                                      "AbiEvent": {
+                                                        "abi": "Observations",
+                                                        "module": "tuple-read-write.star",
+                                                        "name": "Value"
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            },
+                                            "value": {
+                                              "Emit": {
+                                                "arguments": [
+                                                  {
+                                                    "Local": {
+                                                      "slot": 2,
+                                                      "ty": "I64"
+                                                    }
+                                                  }
+                                                ],
+                                                "event": {
+                                                  "AbiEvent": {
+                                                    "abi": "Observations",
+                                                    "module": "tuple-read-write.star",
+                                                    "name": "Value"
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        },
+                                        "slot": 3,
+                                        "value": {
+                                          "TupleElement": {
+                                            "index": 1,
+                                            "tuple": {
+                                              "ValueLocal": {
+                                                "slot": 1,
+                                                "ty": {
+                                                  "Tuple": {
+                                                    "members": {
+                                                      "More": {
+                                                        "head": "I64",
+                                                        "rest": {
+                                                          "More": {
+                                                            "head": "I64",
+                                                            "rest": "End"
+                                                          }
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            },
+                                            "ty": "I64"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "slot": 2,
+                                    "value": {
+                                      "TupleElement": {
+                                        "index": 0,
+                                        "tuple": {
+                                          "ValueLocal": {
+                                            "slot": 1,
+                                            "ty": {
+                                              "Tuple": {
+                                                "members": {
+                                                  "More": {
+                                                    "head": "I64",
+                                                    "rest": {
+                                                      "More": {
+                                                        "head": "I64",
+                                                        "rest": "End"
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        },
+                                        "ty": "I64"
+                                      }
+                                    }
+                                  }
+                                },
+                                "slot": 1,
+                                "value": {
+                                  "ValueLocal": {
+                                    "slot": 0,
+                                    "ty": {
+                                      "Tuple": {
+                                        "members": {
+                                          "More": {
+                                            "head": "I64",
+                                            "rest": {
+                                              "More": {
+                                                "head": "I64",
+                                                "rest": "End"
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "subject": {
+                              "Assign": {
+                                "next": {
+                                  "Discard": {
+                                    "next": {
+                                      "Tail": {
+                                        "value": "Unit"
+                                      }
+                                    },
+                                    "value": {
+                                      "Emit": {
+                                        "arguments": [
+                                          {
+                                            "Raise": {
+                                              "arguments": [],
+                                              "effect": {
+                                                "Abi": {
+                                                  "abi": "hooks",
+                                                  "declaration": {
+                                                    "AbiEffect": {
+                                                      "abi": "Hooks",
+                                                      "module": "tuple-read-write.star",
+                                                      "name": "Measure"
+                                                    }
+                                                  },
+                                                  "name": "measure"
+                                                }
+                                              },
+                                              "result": "I64"
+                                            }
+                                          }
+                                        ],
+                                        "event": {
+                                          "AbiEvent": {
+                                            "abi": "Observations",
+                                            "module": "tuple-read-write.star",
+                                            "name": "Value"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "slot": 0,
+                                "value": {
+                                  "Tuple": {
+                                    "members": [
+                                      {
+                                        "Integer": {
+                                          "ty": "I64",
+                                          "value": 3
+                                        }
+                                      },
+                                      {
+                                        "Integer": {
+                                          "ty": "I64",
+                                          "value": 4
+                                        }
+                                      }
+                                    ],
+                                    "ty": {
+                                      "Tuple": {
+                                        "members": {
+                                          "More": {
+                                            "head": "I64",
+                                            "rest": {
+                                              "More": {
+                                                "head": "I64",
+                                                "rest": "End"
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "slot": 0,
+                        "ty": {
+                          "Tuple": {
+                            "members": {
+                              "More": {
+                                "head": "I64",
+                                "rest": {
+                                  "More": {
+                                    "head": "I64",
+                                    "rest": "End"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "value": {
+                          "Tuple": {
+                            "members": [
+                              {
+                                "Integer": {
+                                  "ty": "I64",
+                                  "value": 1
+                                }
+                              },
+                              {
+                                "Integer": {
+                                  "ty": "I64",
+                                  "value": 2
+                                }
+                              }
+                            ],
+                            "ty": {
+                              "Tuple": {
+                                "members": {
+                                  "More": {
+                                    "head": "I64",
+                                    "rest": {
+                                      "More": {
+                                        "head": "I64",
+                                        "rest": "End"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "description": {
+                      "Named": {
+                        "value": "Mutable aggregate"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  }
+}

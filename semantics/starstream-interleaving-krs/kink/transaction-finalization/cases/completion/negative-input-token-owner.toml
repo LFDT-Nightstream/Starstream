@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "negative-input-token-owner.json" }
+
+[provenance]
+found_by = "Pinned Quint transaction completion"
+reason = "A negative input owner names no input slot."

@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "checker-graph-prelude-annotations__bare-result-formal.json"
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "rejected"
+reason = "generic-arity"

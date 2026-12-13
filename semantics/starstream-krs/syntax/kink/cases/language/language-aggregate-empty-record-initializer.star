@@ -1,0 +1,1 @@
+fn empty() -> pkg::data::Item { pkg::data::Item {} }

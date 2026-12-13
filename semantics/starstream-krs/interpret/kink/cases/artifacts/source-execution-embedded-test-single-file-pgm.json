@@ -1,0 +1,1 @@
+{"Definitions":{"definitions":[{"Script":{"body":{"Tail":{"value":{"Integer":{"ty":"I64","value":7}}}},"name":"helper","parameters":[],"result":"I64"}},{"Test":{"body":{"Discard":{"next":{"Tail":{"value":"Unit"}},"value":"Error"}},"description":{"Named":{"value":"helper test"}}}}]}}

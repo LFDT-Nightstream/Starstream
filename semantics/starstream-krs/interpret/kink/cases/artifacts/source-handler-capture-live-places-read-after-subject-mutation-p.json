@@ -1,0 +1,212 @@
+{
+  "Modules": {
+    "entries": [
+      "read-after-subject-mutation.star"
+    ],
+    "modules": [
+      {
+        "Module": {
+          "id": "read-after-subject-mutation.star",
+          "imports": {},
+          "program": {
+            "Definitions": {
+              "definitions": [
+                {
+                  "Event": {
+                    "declaration": {
+                      "AbiEvent": {
+                        "abi": "Effects",
+                        "module": "read-after-subject-mutation.star",
+                        "name": "Log"
+                      }
+                    },
+                    "parameters": [
+                      {
+                        "Parameter": {
+                          "name": "value",
+                          "slot": 0,
+                          "ty": "I64"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "Effect": {
+                    "effect": {
+                      "Abi": {
+                        "abi": "effects",
+                        "declaration": {
+                          "AbiEffect": {
+                            "abi": "Effects",
+                            "module": "read-after-subject-mutation.star",
+                            "name": "Ask"
+                          }
+                        },
+                        "name": "ask"
+                      }
+                    },
+                    "parameters": [],
+                    "result": "I64"
+                  }
+                },
+                {
+                  "Abi": {
+                    "methods": [],
+                    "name": "Effects"
+                  }
+                },
+                {
+                  "Test": {
+                    "body": {
+                      "Let": {
+                        "mutable": true,
+                        "name": "count",
+                        "next": {
+                          "TryWith": {
+                            "handlers": [
+                              {
+                                "CapturingClause": {
+                                  "body": {
+                                    "Tail": {
+                                      "value": {
+                                        "CaptureRead": {
+                                          "slot": 0,
+                                          "ty": "I64"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "captures": [
+                                    {
+                                      "LocalPlace": {
+                                        "slot": 0,
+                                        "ty": "I64"
+                                      }
+                                    }
+                                  ],
+                                  "effect": {
+                                    "Abi": {
+                                      "abi": "effects",
+                                      "declaration": {
+                                        "AbiEffect": {
+                                          "abi": "Effects",
+                                          "module": "read-after-subject-mutation.star",
+                                          "name": "Ask"
+                                        }
+                                      },
+                                      "name": "ask"
+                                    }
+                                  },
+                                  "parameters": [],
+                                  "result": "I64"
+                                }
+                              }
+                            ],
+                            "next": {
+                              "Discard": {
+                                "next": {
+                                  "Tail": {
+                                    "value": "Unit"
+                                  }
+                                },
+                                "value": {
+                                  "Emit": {
+                                    "arguments": [
+                                      {
+                                        "Local": {
+                                          "slot": 0,
+                                          "ty": "I64"
+                                        }
+                                      }
+                                    ],
+                                    "event": {
+                                      "AbiEvent": {
+                                        "abi": "Effects",
+                                        "module": "read-after-subject-mutation.star",
+                                        "name": "Log"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "subject": {
+                              "Assign": {
+                                "next": {
+                                  "Discard": {
+                                    "next": {
+                                      "Tail": {
+                                        "value": "Unit"
+                                      }
+                                    },
+                                    "value": {
+                                      "Emit": {
+                                        "arguments": [
+                                          {
+                                            "Raise": {
+                                              "arguments": [],
+                                              "effect": {
+                                                "Abi": {
+                                                  "abi": "effects",
+                                                  "declaration": {
+                                                    "AbiEffect": {
+                                                      "abi": "Effects",
+                                                      "module": "read-after-subject-mutation.star",
+                                                      "name": "Ask"
+                                                    }
+                                                  },
+                                                  "name": "ask"
+                                                }
+                                              },
+                                              "result": "I64"
+                                            }
+                                          }
+                                        ],
+                                        "event": {
+                                          "AbiEvent": {
+                                            "abi": "Effects",
+                                            "module": "read-after-subject-mutation.star",
+                                            "name": "Log"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "slot": 0,
+                                "value": {
+                                  "Integer": {
+                                    "ty": "I64",
+                                    "value": 2
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "slot": 0,
+                        "ty": "I64",
+                        "value": {
+                          "Integer": {
+                            "ty": "I64",
+                            "value": 1
+                          }
+                        }
+                      }
+                    },
+                    "description": {
+                      "Named": {
+                        "value": "Read after subject mutation"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  }
+}

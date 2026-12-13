@@ -1,0 +1,222 @@
+{
+  "ScheduleTransaction": {
+    "processes": [
+      {
+        "History": {
+          "events": [
+            {
+              "EnterCall": {
+                "resources": {
+                  "Args": {
+                    "kinds": 9,
+                    "handles": [
+                      7,
+                      8,
+                      0,
+                      0
+                    ]
+                  }
+                },
+                "arguments": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "method": [
+                  14,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  14
+                ]
+              }
+            },
+            {
+              "CallMethod": {
+                "arguments": [
+                  13,
+                  0,
+                  0,
+                  0
+                ],
+                "method": [
+                  9,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "resource": 7
+              }
+            },
+            {
+              "ReceiveCallResult": {
+                "result": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "AssertSignedBy": {
+                "key": 17
+              }
+            },
+            {
+              "AssertSignedBy": {
+                "key": 3
+              }
+            },
+            {
+              "AssertSignedBy": {
+                "key": 17
+              }
+            },
+            {
+              "Return": {
+                "result": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "History": {
+          "events": [
+            {
+              "SetStorage": {
+                "entry_handle": 7,
+                "storage": [
+                  42,
+                  0,
+                  0,
+                  0
+                ],
+                "kind": "Utxo"
+              }
+            },
+            {
+              "EnterCall": {
+                "resources": {
+                  "Args": {
+                    "kinds": 0,
+                    "handles": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  }
+                },
+                "arguments": [
+                  13,
+                  0,
+                  0,
+                  0
+                ],
+                "method": [
+                  9,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "Return": {
+                "result": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "GetStorage": {
+                "storage": [
+                  55,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "History": {
+          "events": [
+            {
+              "SetStorage": {
+                "entry_handle": 8,
+                "storage": [
+                  42,
+                  0,
+                  0,
+                  0
+                ],
+                "kind": {
+                  "Token": {
+                    "interface": 0
+                  }
+                }
+              }
+            },
+            {
+              "GetTokenStorage": {
+                "interface": 0,
+                "storage": [
+                  42,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "input_methods": [
+      {
+        "Methods": {
+          "selectors": [
+            [
+              9,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        }
+      }
+    ],
+    "input_token_owners": [
+      0
+    ]
+  }
+}

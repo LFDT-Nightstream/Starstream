@@ -1,0 +1,1 @@
+script fn announce() -> () { emit package::Events::Log(0, false, (0, true), helper(0),) }

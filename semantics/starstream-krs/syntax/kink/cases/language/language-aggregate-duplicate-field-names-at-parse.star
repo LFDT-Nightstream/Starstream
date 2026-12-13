@@ -1,0 +1,1 @@
+struct Values { value: i64, value: bool } fn record() { Values { value: 1, value: true } }

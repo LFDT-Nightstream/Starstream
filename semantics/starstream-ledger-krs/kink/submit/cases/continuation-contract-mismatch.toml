@@ -1,0 +1,18 @@
+[inputs]
+PGM = { "Submit" = { "digest" = { "$hex" = "e3498f4fef4396a78b5b227d7cfdebe9142fb9ef1d4cd8e07140b66d6f676418" }, "events" = [], "inputs" = [{ "Genesis" = { "index" = 0 } }], "nonces" = { "$map" = [[{ "$hex" = "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12" }, 1]] }, "outputs" = [{ "Snapshot" = { "contract" = { "$hex" = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" }, "input" = { "Continued" = { "index" = 0 } }, "instance" = "first", "methods" = { "$set" = [] }, "modules" = [], "storage" = { "$hex" = "11" } } }], "required_signers" = [] } }
+ADMIN = { "$hex" = "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12" }
+SIGNERS = [{ "$hex" = "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12" }]
+LIVE = { "$map" = [[{ "Genesis" = { "index" = 0 } }, { "Unspent" = { "coroutine" = { "Genesis" = { "index" = 0 } }, "output" = { "Snapshot" = { "contract" = { "$hex" = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }, "input" = "New", "instance" = "first", "methods" = { "$set" = [] }, "modules" = [], "storage" = { "$hex" = "10" } } } } }], [{ "Genesis" = { "index" = 1 } }, { "Unspent" = { "coroutine" = { "Genesis" = { "index" = 1 } }, "output" = { "Snapshot" = { "contract" = { "$hex" = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }, "input" = "New", "instance" = "second", "methods" = { "$set" = [] }, "modules" = [], "storage" = { "$hex" = "20" } } } } }]] }
+TIPS = { "$map" = [[{ "Genesis" = { "index" = 0 } }, { "Genesis" = { "index" = 0 } }], [{ "Genesis" = { "index" = 1 } }, { "Genesis" = { "index" = 1 } }]] }
+ACCOUNT_NONCES = { "$map" = [] }
+PUBLISHED = { "$map" = [] }
+BLOCKS = []
+
+[expect]
+compare = ["outcome", "reason"]
+halt = "stuck"
+class = "refused"
+
+[expect.cells]
+outcome = "rejected"
+reason = "output-coroutine-mismatch"

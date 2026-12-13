@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "checker-return-suffix-native__tier-one__valid-let.json"
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "completed"
+reason = ""

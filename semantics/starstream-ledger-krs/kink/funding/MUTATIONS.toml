@@ -101,3 +101,23 @@ replace = "(size(Signers:List) >=Int 1)"
 rule = "commit-funding"
 find = "(size(Signers:List) ==Int 1)"
 replace = "(size(Signers:List) >=Int 1)"
+
+[[mutation]]
+id = "classify-invalid-funding-as-unauthorized"
+misunderstanding = "An authenticated administrator with malformed decoded fields can receive the same terminal decision as a non-admin."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "refuse-invalid-funding"
+find = "# fundingInvalidInput"
+replace = "# fundingNotAdmin ( {Signers:List [ 0 ]}:>Bytes )"
+
+[[mutation]]
+id = "credit-admin-instead-of-recipient"
+misunderstanding = "The authenticated admin is also the account that receives the authorized credit."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "commit-funding"
+find = "Accounts:Map [ Account:Bytes <- credit"
+replace = "Accounts:Map [ Admin:Bytes <- credit"

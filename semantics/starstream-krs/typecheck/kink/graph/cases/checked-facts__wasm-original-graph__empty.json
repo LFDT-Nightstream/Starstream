@@ -1,0 +1,1 @@
+{"Modules":{"entries":[{"$string":"empty.star"}],"modules":[{"Module":{"id":"empty.star","source":{"EmptyScript":{"name":{"$token":{"sort":"MainKeyword","text":"main"}}}},"imports":{"$map":[]}}}]}}

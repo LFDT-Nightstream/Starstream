@@ -1,0 +1,1 @@
+script fn magnitudes() -> i64 { -1 + - 1 + -0 + -0xA + -0o7 + -0b1 }

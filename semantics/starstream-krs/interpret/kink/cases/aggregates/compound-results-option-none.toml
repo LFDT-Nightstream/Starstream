@@ -1,0 +1,28 @@
+provenance = { found_by = "Authored export illustrating the compound script results in semantics-review.md" }
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/compound-results-option-none-pgm.json" }
+ENTRY = "option-result-export.star"
+ACTIONS = [{ CallExport = { name = "option_value", arguments = [false] } }]
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome", "reason", "guest_outcome"]
+
+[expect.cells]
+outcome = "completed"
+reason = ""
+
+[expect.cells.guest_outcome.Returned]
+value = { Variant = { index = 0, fields = [] } }
+resources = {  }
+
+[expect.cells.guest_outcome.Returned.ty.Enum]
+representation = "Option"
+
+[[expect.cells.guest_outcome.Returned.ty.Enum.variants]]
+Case = { name = "None", payload = "Unit" }
+
+[[expect.cells.guest_outcome.Returned.ty.Enum.variants]]
+Case = { name = "Some", payload = { Tuple = { members = { More = { head = "I64", rest = "End" } } } } }

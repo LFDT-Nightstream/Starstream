@@ -1,0 +1,81 @@
+[spec]
+krs = { package = "starstream-interleaving-krs", definition = "effect-trace" }
+
+[[program]]
+cases = "cases/*.toml"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[run]
+projections = ["effect-trace-result"]
+
+[[projection]]
+name = "effect-trace-result"
+kind = "end"
+compare = ["result"]
+
+[[projection]]
+name = "frozen-quint-effect-trace"
+kind = "end"
+domain = [
+  "cases/effect-trace.toml",
+  "cases/script-call-effects.toml",
+  "cases/script-call-effect-pop.toml",
+]
+compare = ["result"]
+
+[[implementation]]
+name = "frozen-quint-effect-step"
+command = ["bun", "comparators/observe-quint.ts"]
+given = "inputs"
+omits = ["k"]
+views = [{ projection = "frozen-quint-effect-trace", required = true }]
+
+[[waiver]]
+check = "obligation"
+item = "syntax:crate::effect_trace::Call::ConstructorCall"
+cites = "cases/effect-trace.toml#variant-06-step-05"
+reason = "Original checkpoints supply ConstructorCall frames. Effect actions carry these frames unchanged and inspect or construct EffectCall only."
+
+[[waiver]]
+check = "obligation"
+item = "syntax:crate::effect_trace::Call::ProgramCall"
+cites = "cases/effect-trace.toml#variant-00-step-02"
+reason = "Original checkpoints supply ProgramCall frames. Effect actions carry these frames unchanged and inspect or construct EffectCall only."
+
+[[waiver]]
+check = "obligation"
+item = "syntax:crate::effect_trace::Execution::CallEnterPending"
+cites = "cases/probes.toml#push-with-pending-search"
+reason = "The effect protocol does not construct or positively match CallEnterPending; it belongs to call entry and falls through IsGuest's default pending equation."
+
+[[waiver]]
+check = "obligation"
+item = "syntax:crate::effect_trace::Execution::CallResultPending"
+cites = "cases/probes.toml#push-with-pending-search"
+reason = "The effect protocol does not construct or positively match CallResultPending; it belongs to call result handling and falls through IsGuest's default pending equation."
+
+[[waiver]]
+check = "obligation"
+item = "syntax:crate::effect_trace::Execution::CtorEnterPending"
+cites = "cases/probes.toml#push-with-pending-search"
+reason = "The effect protocol does not construct or positively match CtorEnterPending; it belongs to constructor entry and falls through IsGuest's default pending equation."
+
+[[waiver]]
+check = "obligation"
+item = "syntax:crate::effect_trace::Execution::NewResourceHandlePending"
+cites = "cases/probes.toml#push-with-pending-search"
+reason = "The effect protocol does not construct or positively match NewResourceHandlePending; it belongs to resource handle reception and falls through IsGuest's default pending equation."
+
+[[waiver]]
+check = "obligation"
+item = "syntax:crate::Phase::Finished"
+cites = "cases/probes.toml#push-in-finished-transaction"
+reason = "push-in-finished-transaction is an explicit refusal. Replay positively matches Running only, and Finished takes the inactive fallback."
+
+[[waiver]]
+check = "obligation"
+item = "syntax:crate::Phase::Loading"
+cites = "cases/probes.toml#push-in-loading-transaction"
+reason = "push-in-loading-transaction is an explicit refusal. Replay positively matches Running only, and Loading takes the inactive fallback."

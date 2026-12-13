@@ -4,14 +4,33 @@
     interleaving_mode = "utxo-scan",
     interleaving_mode = "token-attach",
     interleaving_mode = "transaction-commitment",
-    interleaving_mode = "token-output-tail"
+    interleaving_mode = "token-output-tail",
+    interleaving_mode = "transaction-finalization",
+    interleaving_mode = "transaction-loading",
+    interleaving_mode = "effect-trace",
+    interleaving_mode = "utxo-output-action",
+    interleaving_mode = "transaction-execution",
+    interleaving_mode = "token-loading",
+    interleaving_mode = "coordinator-scheduler"
 )))]
-use k::builtin::{Bool, Int, KSequence, List, Map, kequal, list, map};
+use k::builtin::{KSequence, Map, kequal, list, map};
+
+#[cfg(not(any(
+    interleaving_mode = "utxo-scan",
+    interleaving_mode = "token-attach",
+    interleaving_mode = "transaction-commitment",
+    interleaving_mode = "token-output-tail",
+    interleaving_mode = "coordinator-scheduler"
+)))]
+use k::builtin::{Bool, Int, List};
 
 #[cfg(interleaving_mode = "utxo-scan")]
 mod utxo_scan;
 
-#[cfg(interleaving_mode = "token-attach")]
+#[cfg(any(
+    interleaving_mode = "token-attach",
+    interleaving_mode = "transaction-execution"
+))]
 mod token_attach;
 
 #[cfg(interleaving_mode = "transaction-commitment")]
@@ -20,9 +39,31 @@ pub mod transaction_commitment;
 #[cfg(interleaving_mode = "token-output-tail")]
 mod token_output_tail;
 
+#[cfg(interleaving_mode = "transaction-finalization")]
+mod transaction_finalization;
+
+#[cfg(interleaving_mode = "transaction-loading")]
+mod transaction_loading;
+
+#[cfg(interleaving_mode = "effect-trace")]
+mod effect_trace;
+
+#[cfg(interleaving_mode = "utxo-output-action")]
+mod utxo_output_action;
+
+#[cfg(interleaving_mode = "transaction-execution")]
+mod transaction_execution;
+
+#[cfg(interleaving_mode = "coordinator-scheduler")]
+mod coordinator_scheduler;
+
+#[cfg(interleaving_mode = "token-loading")]
+mod token_loading;
+
 #[cfg(not(any(
     interleaving_mode = "transaction-commitment",
-    interleaving_mode = "token-output-tail"
+    interleaving_mode = "token-output-tail",
+    interleaving_mode = "coordinator-scheduler"
 )))]
 k::sorts! {
     TransactionPhase;
@@ -32,7 +73,14 @@ k::sorts! {
     interleaving_mode = "utxo-scan",
     interleaving_mode = "token-attach",
     interleaving_mode = "transaction-commitment",
-    interleaving_mode = "token-output-tail"
+    interleaving_mode = "token-output-tail",
+    interleaving_mode = "transaction-finalization",
+    interleaving_mode = "transaction-loading",
+    interleaving_mode = "effect-trace",
+    interleaving_mode = "utxo-output-action",
+    interleaving_mode = "transaction-execution",
+    interleaving_mode = "token-loading",
+    interleaving_mode = "coordinator-scheduler"
 )))]
 k::sorts! {
     DeclaredTokenOutput;
@@ -43,7 +91,8 @@ k::sorts! {
 
 #[cfg(not(any(
     interleaving_mode = "transaction-commitment",
-    interleaving_mode = "token-output-tail"
+    interleaving_mode = "token-output-tail",
+    interleaving_mode = "coordinator-scheduler"
 )))]
 #[k::constructors(sort = TransactionPhase, result = k::KResult, internal)]
 pub enum Phase {
@@ -59,7 +108,14 @@ pub enum Phase {
     interleaving_mode = "utxo-scan",
     interleaving_mode = "token-attach",
     interleaving_mode = "transaction-commitment",
-    interleaving_mode = "token-output-tail"
+    interleaving_mode = "token-output-tail",
+    interleaving_mode = "transaction-finalization",
+    interleaving_mode = "transaction-loading",
+    interleaving_mode = "effect-trace",
+    interleaving_mode = "utxo-output-action",
+    interleaving_mode = "transaction-execution",
+    interleaving_mode = "token-loading",
+    interleaving_mode = "coordinator-scheduler"
 )))]
 #[k::constructors(sort = DeclaredTokenOutput, result = k::KResult, internal)]
 pub enum Output {
@@ -75,7 +131,14 @@ pub enum Output {
     interleaving_mode = "utxo-scan",
     interleaving_mode = "token-attach",
     interleaving_mode = "transaction-commitment",
-    interleaving_mode = "token-output-tail"
+    interleaving_mode = "token-output-tail",
+    interleaving_mode = "transaction-finalization",
+    interleaving_mode = "transaction-loading",
+    interleaving_mode = "effect-trace",
+    interleaving_mode = "utxo-output-action",
+    interleaving_mode = "transaction-execution",
+    interleaving_mode = "token-loading",
+    interleaving_mode = "coordinator-scheduler"
 )))]
 #[k::constructors(sort = TokenGetterCheckpoint, result = k::KResult, internal)]
 pub enum Checkpoint {
@@ -99,7 +162,14 @@ pub enum Checkpoint {
     interleaving_mode = "utxo-scan",
     interleaving_mode = "token-attach",
     interleaving_mode = "transaction-commitment",
-    interleaving_mode = "token-output-tail"
+    interleaving_mode = "token-output-tail",
+    interleaving_mode = "transaction-finalization",
+    interleaving_mode = "transaction-loading",
+    interleaving_mode = "effect-trace",
+    interleaving_mode = "utxo-output-action",
+    interleaving_mode = "transaction-execution",
+    interleaving_mode = "token-loading",
+    interleaving_mode = "coordinator-scheduler"
 )))]
 #[k::constructors(sort = TokenGetterStep, result = k::KResult, internal)]
 pub enum Step {
@@ -115,7 +185,14 @@ pub enum Step {
     interleaving_mode = "utxo-scan",
     interleaving_mode = "token-attach",
     interleaving_mode = "transaction-commitment",
-    interleaving_mode = "token-output-tail"
+    interleaving_mode = "token-output-tail",
+    interleaving_mode = "transaction-finalization",
+    interleaving_mode = "transaction-loading",
+    interleaving_mode = "effect-trace",
+    interleaving_mode = "utxo-output-action",
+    interleaving_mode = "transaction-execution",
+    interleaving_mode = "token-loading",
+    interleaving_mode = "coordinator-scheduler"
 )))]
 #[k::constructors(sort = TokenGetterResult, result = k::KResult, internal)]
 pub enum Result {
@@ -131,7 +208,14 @@ pub enum Result {
     interleaving_mode = "utxo-scan",
     interleaving_mode = "token-attach",
     interleaving_mode = "transaction-commitment",
-    interleaving_mode = "token-output-tail"
+    interleaving_mode = "token-output-tail",
+    interleaving_mode = "transaction-finalization",
+    interleaving_mode = "transaction-loading",
+    interleaving_mode = "effect-trace",
+    interleaving_mode = "utxo-output-action",
+    interleaving_mode = "transaction-execution",
+    interleaving_mode = "token-loading",
+    interleaving_mode = "coordinator-scheduler"
 )))]
 #[k::configuration]
 pub struct TokenGetter {
@@ -145,7 +229,14 @@ pub struct TokenGetter {
     interleaving_mode = "utxo-scan",
     interleaving_mode = "token-attach",
     interleaving_mode = "transaction-commitment",
-    interleaving_mode = "token-output-tail"
+    interleaving_mode = "token-output-tail",
+    interleaving_mode = "transaction-finalization",
+    interleaving_mode = "transaction-loading",
+    interleaving_mode = "effect-trace",
+    interleaving_mode = "utxo-output-action",
+    interleaving_mode = "transaction-execution",
+    interleaving_mode = "token-loading",
+    interleaving_mode = "coordinator-scheduler"
 )))]
 impl TokenGetter {
     #[k::init]
@@ -161,7 +252,14 @@ impl TokenGetter {
     interleaving_mode = "utxo-scan",
     interleaving_mode = "token-attach",
     interleaving_mode = "transaction-commitment",
-    interleaving_mode = "token-output-tail"
+    interleaving_mode = "token-output-tail",
+    interleaving_mode = "transaction-finalization",
+    interleaving_mode = "transaction-loading",
+    interleaving_mode = "effect-trace",
+    interleaving_mode = "utxo-output-action",
+    interleaving_mode = "transaction-execution",
+    interleaving_mode = "token-loading",
+    interleaving_mode = "coordinator-scheduler"
 )))]
 k::rules! {
     for TokenGetter;
@@ -174,7 +272,14 @@ k::rules! {
     interleaving_mode = "utxo-scan",
     interleaving_mode = "token-attach",
     interleaving_mode = "transaction-commitment",
-    interleaving_mode = "token-output-tail"
+    interleaving_mode = "token-output-tail",
+    interleaving_mode = "transaction-finalization",
+    interleaving_mode = "transaction-loading",
+    interleaving_mode = "effect-trace",
+    interleaving_mode = "utxo-output-action",
+    interleaving_mode = "transaction-execution",
+    interleaving_mode = "token-loading",
+    interleaving_mode = "coordinator-scheduler"
 )))]
 #[k::end(finished)]
 pub fn getter_advanced(
@@ -186,7 +291,14 @@ pub fn getter_advanced(
     interleaving_mode = "utxo-scan",
     interleaving_mode = "token-attach",
     interleaving_mode = "transaction-commitment",
-    interleaving_mode = "token-output-tail"
+    interleaving_mode = "token-output-tail",
+    interleaving_mode = "transaction-finalization",
+    interleaving_mode = "transaction-loading",
+    interleaving_mode = "effect-trace",
+    interleaving_mode = "utxo-output-action",
+    interleaving_mode = "transaction-execution",
+    interleaving_mode = "token-loading",
+    interleaving_mode = "coordinator-scheduler"
 )))]
 #[k::end(finished)]
 pub fn getter_disabled(
@@ -198,7 +310,14 @@ pub fn getter_disabled(
     interleaving_mode = "utxo-scan",
     interleaving_mode = "token-attach",
     interleaving_mode = "transaction-commitment",
-    interleaving_mode = "token-output-tail"
+    interleaving_mode = "token-output-tail",
+    interleaving_mode = "transaction-finalization",
+    interleaving_mode = "transaction-loading",
+    interleaving_mode = "effect-trace",
+    interleaving_mode = "utxo-output-action",
+    interleaving_mode = "transaction-execution",
+    interleaving_mode = "token-loading",
+    interleaving_mode = "coordinator-scheduler"
 )))]
 #[k::function(total)]
 fn ReadToken(
@@ -211,7 +330,14 @@ fn ReadToken(
     interleaving_mode = "utxo-scan",
     interleaving_mode = "token-attach",
     interleaving_mode = "transaction-commitment",
-    interleaving_mode = "token-output-tail"
+    interleaving_mode = "token-output-tail",
+    interleaving_mode = "transaction-finalization",
+    interleaving_mode = "transaction-loading",
+    interleaving_mode = "effect-trace",
+    interleaving_mode = "utxo-output-action",
+    interleaving_mode = "transaction-execution",
+    interleaving_mode = "token-loading",
+    interleaving_mode = "coordinator-scheduler"
 )))]
 k::equations! {
     for ReadToken;
@@ -225,7 +351,14 @@ k::equations! {
     interleaving_mode = "utxo-scan",
     interleaving_mode = "token-attach",
     interleaving_mode = "transaction-commitment",
-    interleaving_mode = "token-output-tail"
+    interleaving_mode = "token-output-tail",
+    interleaving_mode = "transaction-finalization",
+    interleaving_mode = "transaction-loading",
+    interleaving_mode = "effect-trace",
+    interleaving_mode = "utxo-output-action",
+    interleaving_mode = "transaction-execution",
+    interleaving_mode = "token-loading",
+    interleaving_mode = "coordinator-scheduler"
 )))]
 #[k::function(total)]
 fn ReadAt(
@@ -254,7 +387,14 @@ fn ReadAt(
     interleaving_mode = "utxo-scan",
     interleaving_mode = "token-attach",
     interleaving_mode = "transaction-commitment",
-    interleaving_mode = "token-output-tail"
+    interleaving_mode = "token-output-tail",
+    interleaving_mode = "transaction-finalization",
+    interleaving_mode = "transaction-loading",
+    interleaving_mode = "effect-trace",
+    interleaving_mode = "utxo-output-action",
+    interleaving_mode = "transaction-execution",
+    interleaving_mode = "token-loading",
+    interleaving_mode = "coordinator-scheduler"
 )))]
 #[k::function(total)]
 fn MatchOutput(
@@ -269,7 +409,14 @@ fn MatchOutput(
     interleaving_mode = "utxo-scan",
     interleaving_mode = "token-attach",
     interleaving_mode = "transaction-commitment",
-    interleaving_mode = "token-output-tail"
+    interleaving_mode = "token-output-tail",
+    interleaving_mode = "transaction-finalization",
+    interleaving_mode = "transaction-loading",
+    interleaving_mode = "effect-trace",
+    interleaving_mode = "utxo-output-action",
+    interleaving_mode = "transaction-execution",
+    interleaving_mode = "token-loading",
+    interleaving_mode = "coordinator-scheduler"
 )))]
 k::equations! {
     for MatchOutput;
@@ -284,7 +431,14 @@ k::equations! {
     interleaving_mode = "utxo-scan",
     interleaving_mode = "token-attach",
     interleaving_mode = "transaction-commitment",
-    interleaving_mode = "token-output-tail"
+    interleaving_mode = "token-output-tail",
+    interleaving_mode = "transaction-finalization",
+    interleaving_mode = "transaction-loading",
+    interleaving_mode = "effect-trace",
+    interleaving_mode = "utxo-output-action",
+    interleaving_mode = "transaction-execution",
+    interleaving_mode = "token-loading",
+    interleaving_mode = "coordinator-scheduler"
 )))]
 #[k::function(total)]
 fn HasBinding(
@@ -299,16 +453,18 @@ fn HasBinding(
     interleaving_mode = "utxo-scan",
     interleaving_mode = "token-attach",
     interleaving_mode = "transaction-commitment",
-    interleaving_mode = "token-output-tail"
+    interleaving_mode = "token-output-tail",
+    interleaving_mode = "coordinator-scheduler"
 )))]
 #[k::function(total)]
-fn ValidStorage(storage: k::Term<List<Int>>) -> k::Term<Bool>;
+pub(crate) fn ValidStorage(storage: k::Term<List<Int>>) -> k::Term<Bool>;
 
 #[cfg(not(any(
     interleaving_mode = "utxo-scan",
     interleaving_mode = "token-attach",
     interleaving_mode = "transaction-commitment",
-    interleaving_mode = "token-output-tail"
+    interleaving_mode = "token-output-tail",
+    interleaving_mode = "coordinator-scheduler"
 )))]
 k::equations! {
     for ValidStorage;
@@ -321,7 +477,8 @@ k::equations! {
     interleaving_mode = "utxo-scan",
     interleaving_mode = "token-attach",
     interleaving_mode = "transaction-commitment",
-    interleaving_mode = "token-output-tail"
+    interleaving_mode = "token-output-tail",
+    interleaving_mode = "coordinator-scheduler"
 )))]
 #[k::function(total)]
 fn FieldWord(word: k::Term<Int>) -> k::Term<Bool> {

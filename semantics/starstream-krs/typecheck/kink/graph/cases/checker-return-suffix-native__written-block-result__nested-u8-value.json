@@ -1,0 +1,1 @@
+{"Modules":{"entries":[{"$string":"nested-u8-value.star"}],"modules":[{"Module":{"id":"nested-u8-value.star","source":{"FunctionWithoutParameters":{"body":{"ReturnThen":{"rest":{"Block":{"body":{"Block":{"body":255}}}},"value":1}},"name":{"$token":{"sort":"Id","text":"value"}},"ty":"U8"}},"imports":{"$map":[]}}}]}}

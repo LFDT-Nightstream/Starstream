@@ -1,0 +1,8 @@
+[provenance]
+found_by = "semantics/starstream-krs/kink/parameterized/effect-handler-boundaries.star#handler-search"
+reason = "Compare termination and ordered scalar event payloads for interpret/kink/fixtures/effects/effect-handler-boundaries.star"
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/empty-handler-pgm.json" }
+ENTRY = "effect-handler-boundaries.star"
+ACTIONS = [{ RunTest = { module = "effect-handler-boundaries.star", index = 1 } }]

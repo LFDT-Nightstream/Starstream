@@ -1,0 +1,9 @@
+[provenance]
+found_by = "Archived KINK execution case starstream-to-wasm/tests/inputs/if_abi.star#present"
+reason = "Compare the original borrowed UTXO capability probe with native component execution"
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/borrowed-abi-present-pgm.json" }
+ENTRY = "if_abi.star"
+ACTIONS = { "$data-file" = "../artifacts/borrowed-abi-present-actions.json" }
+HYDRATED = { "$data-file" = "../artifacts/borrowed-abi-present-hydrated.json" }

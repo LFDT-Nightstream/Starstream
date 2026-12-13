@@ -1,0 +1,10 @@
+[inputs]
+PGM = { "$data-file" = "../artifacts/generated-runtime-cardano-context-pgm.json" }
+ACTIONS = { "$data-file" = "../artifacts/generated-runtime-cardano-context-actions.json" }
+HOST_REPLIES = { "$data-file" = "../artifacts/generated-runtime-cardano-context-host_replies.json" }
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome", "observations"]
+cells = { outcome = "completed", observations = ["script:context:i64:8192"] }

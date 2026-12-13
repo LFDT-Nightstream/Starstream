@@ -1,0 +1,4 @@
+[inputs]
+PGM = { "$data-file" = "../artifacts/token-runtime-coverage-burn_attached-pgm.json" }
+ENTRY = "burn-handle.star"
+ACTIONS = [{ CallExport = { name = "burn_with_handle", arguments = [] } }]

@@ -1,0 +1,59 @@
+[[mutation]]
+id = "append-drops-previous-staged-outputs"
+misunderstanding = "A later genesis script's outputs overwrite earlier staged outputs instead of appending."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "append-script-outputs"
+find = "Staged:List => Staged:List Outputs:List"
+replace = "Staged:List => Outputs:List"
+
+[[mutation]]
+id = "guest-failure-produces-empty-genesis"
+misunderstanding = "A failing genesis script succeeds with empty outputs."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "stop-on-guest-failure"
+find = "# genesisRejected ( Reason:String )"
+replace = "# genesisReady ( \"dev\" , b\"\" , .List )"
+
+[[mutation]]
+id = "mismatched-reply-reports-invalid-digest"
+misunderstanding = "A mismatched guest reply is misreported as an invalid contract digest."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "mismatched-guest-reply"
+find = '"genesis-reply-mismatch"'
+replace = '"invalid-contract-digest"'
+
+[[mutation]]
+id = "append-prepends-script-outputs"
+misunderstanding = "A later genesis script's outputs prepend before earlier staged outputs instead of appending."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "append-script-outputs"
+find = "Staged:List => Staged:List Outputs:List"
+replace = "Staged:List => Outputs:List Staged:List"
+
+[[mutation]]
+id = "missing-import-reports-invalid-digest"
+misunderstanding = "An unimported contract digest is misreported as a malformed digest."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "missing-import"
+find = "# genesisImportAbsent ( Digest:Bytes )"
+replace = '# genesisRejected ( "invalid-contract-digest" )'
+
+[[mutation]]
+id = "request-guest-omits-component-bytes"
+misunderstanding = "A guest invocation request can pass empty bytes instead of the imported component."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "request-guest"
+find = "{Imported:Map [ Digest:Bytes ]}:>Bytes"
+replace = 'b""'

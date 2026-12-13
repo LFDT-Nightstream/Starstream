@@ -1,0 +1,1 @@
+fn get(data: Point) -> i64 { let Point { left, right }: Point = data; left }

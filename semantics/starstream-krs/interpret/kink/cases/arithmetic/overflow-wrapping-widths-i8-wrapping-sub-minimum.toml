@@ -1,0 +1,15 @@
+[provenance]
+found_by = "starstream-to-wasm/tests/overflow.rs::test_unchecked_arithmetic_wraps_for_every_width"
+reason = "Pinned 87d5d7ad9a1d wrapping i8 assertion sub(-128, 1)"
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/overflow-checked-division-i8-floor-div-exact-pgm.json" }
+ENTRY = "integer-matrix-i8.star"
+CHECK_OVERFLOWS = false
+ACTIONS = [{ CallExport = { name = "sub", arguments = [-128, 1] } }]
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome", "guest_outcome"]
+cells = { outcome = "completed", guest_outcome = { Returned = { ty = "I8", value = 127, resources = {  } } } }

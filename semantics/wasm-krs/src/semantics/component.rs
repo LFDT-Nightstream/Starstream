@@ -6,34 +6,37 @@ use k::builtin::{Bool, Int, Map, map, string};
 
 use crate::component::canonicals::{
     CanonLiftExprSyntax, CanonLowerExprSyntax, CanonOptSyntax, CanonicalFieldSyntax,
+    CompFuncRefSyntax, CoreFuncRefSyntax,
 };
 use crate::component::resources::{
     ResourceCanonicalField, ResourceHandleType, ResourceTypeBound, ResourceTypeDef,
 };
 use crate::component::structure::{
-    CompAliasSyntax, CompAliasTargetSyntax, CompInstanceExportSyntax, CompInstantiateArgSyntax,
-    CompInstantiateExprSyntax, CompItemRefSyntax, CompStartArgSyntax, CompStartResultSyntax,
-    ComponentFieldSyntax, ComponentSyntax, CoreAliasTargetSyntax, CoreInstanceExportSyntax,
-    CoreInstantiateArgSyntax, CoreInstantiateExprSyntax, OuterAliasTargetSyntax,
+    CompAliasSyntax, CompAliasTargetSyntax, CompInlineExportSyntax, CompInstanceExportSyntax,
+    CompInstantiateArgSyntax, CompInstantiateExprSyntax, CompItemRefSyntax, CompStartArgSyntax,
+    CompStartResultSyntax, ComponentFieldSyntax, ComponentSyntax, CoreAliasTargetSyntax,
+    CoreInstanceExportDescSyntax, CoreInstanceExportSyntax, CoreInstantiateArgSyntax,
+    CoreInstantiateExprSyntax, OuterAliasTargetSyntax,
 };
 use crate::component::types::{
     CompDefinedTypeSyntax, CompExternDescSyntax, CompFuncTypeSyntax, CompParamSyntax,
     CompResultSyntax, PrimValTypeSyntax, RecordFieldSyntax, TypeBoundEqSyntax, VariantCaseSyntax,
 };
 use crate::component::{
-    CanonOpt, CanonOpts, CanonOptsSeq, CompAliasTarget, CompExternDesc, CompExternName,
-    CompFuncSig, CompFuncSigSyntax, CompInstanceExport, CompInstanceExports,
-    CompInstanceExportsSeq, CompInstantiateArg, CompInstantiateArgs, CompInstantiateArgsSeq,
-    CompItemRef, CompParam, CompParams, CompParamsSeq, CompResult, CompResults, CompResultsSeq,
-    CompStartArg, CompStartArgs, CompStartArgsSeq, CompStartResult, CompStartResults,
-    CompStartResultsSeq, CompStartTailSyntax, CompTypeDef, CompValType, CompValTypes,
-    CompValTypesSeq, ComponentField, ComponentFields, ComponentFieldsSeq, CoreAliasTarget,
-    CoreInstanceExport, CoreInstanceExports, CoreInstanceExportsSeq, CoreInstantiateArg,
-    CoreInstantiateArgs, CoreInstantiateArgsSeq, OuterAliasTarget, RecordField, RecordFields,
-    RecordFieldsSeq, VariantCase, VariantCases, VariantCasesSeq,
+    CanonLiftExpr, CanonLowerExpr, CanonOpts, CanonOptsSeq, CompAliasTarget, CompExternDesc,
+    CompExternName, CompFuncSig, CompFuncSigSyntax, CompInlineExports, CompInlineExportsSeq,
+    CompInstanceExport, CompInstanceExports, CompInstanceExportsSeq, CompInstantiateArg,
+    CompInstantiateArgs, CompInstantiateArgsSeq, CompItemRef, CompParam, CompParams, CompParamsSeq,
+    CompResult, CompResults, CompResultsSeq, CompStartArg, CompStartArgs, CompStartArgsSeq,
+    CompStartResult, CompStartResults, CompStartResultsSeq, CompStartTailSyntax, CompTypeDef,
+    CompValType, CompValTypes, CompValTypesSeq, ComponentField, ComponentFields,
+    ComponentFieldsSeq, CoreAliasTarget, CoreInstanceExport, CoreInstanceExportDesc,
+    CoreInstanceExports, CoreInstanceExportsSeq, CoreInstantiateArgs, CoreInstantiateArgsSeq,
+    OuterAliasTarget, RecordField, RecordFields, RecordFieldsSeq, VariantCase, VariantCases,
+    VariantCasesSeq,
 };
+use crate::core::CustomAnnotation;
 use crate::core::mvp::{MvpExportDesc, MvpModule};
-use crate::core::{CustomAnnotation, ExportDesc};
 use crate::lexical::{Index, WasmString, WasmStrings, WasmStringsSeq};
 use crate::semantics::canon_abi::{
     CanonAbiControl, OptsMemAddr, OptsPostReturnAddr, OptsReallocAddr,
@@ -45,10 +48,11 @@ use crate::semantics::{
     AppendResultList, CanonOptRec, CanonOptRecCtor, CompExternVal, CompExternValCtor,
     CompFuncInstCtor, CompInst, CompInstCtor, CompTypeList, CompTypeListCtor, CompTypeRec,
     CompTypeRecCtor, CompVal, CompValCtor, CompValList, CompValListCtor, CompValListToResults,
-    ExecControl, ExecControlCtor, ExecStatusCtor, ExternVal, ExternValCtor, FuncInstCtor, ModInst,
-    ModInstCtor, NamedCompTypeCtor, NamedCompTypeList, NamedCompTypeListCtor, NamedOptCompTypeCtor,
-    NamedOptCompTypeList, NamedOptCompTypeListCtor, OptCompTypeRecCtor, RegInst, RegInstCtor,
-    ResInfoCtor, ResultsToCompValList, StrList, StrListCtor, WasmMachine,
+    EmptyPool, ExecControl, ExecControlCtor, ExecStatusCtor, ExternVal, ExternValCtor,
+    FuncInstCtor, ModInst, ModInstCtor, NamedCompTypeCtor, NamedCompTypeList,
+    NamedCompTypeListCtor, NamedOptCompTypeCtor, NamedOptCompTypeList, NamedOptCompTypeListCtor,
+    OptCompTypeRecCtor, RegInst, RegInstCtor, ResInfoCtor, ResultsToCompValList, StrList,
+    StrListCtor, WasmMachine,
 };
 
 // ---------------------------------------------------------------------------
@@ -66,8 +70,6 @@ k::sorts! {
     CompEnv: k::KResult;
     // Captured nested component definition (AST + lexical outer environments).
     CompDefRec: k::KResult;
-    // Result of decoding `CanonOpts` (either valid `CanonOptRec` or error message).
-    CanonOptsRes: k::KResult;
 }
 
 #[k::constructors(sort = CoreCompEnv, result = k::KResult, internal)]
@@ -145,13 +147,6 @@ pub enum CompEnvCtor {
 pub enum CompDefRecCtor {
     #[k::syntax("#compDefEmpty({outers})")] Empty { outers: OuterCompEnvs },
     #[k::syntax("#compDef({fields}, {outers})")] Def { fields: ComponentFields, outers: OuterCompEnvs },
-}
-
-#[k::constructors(sort = CanonOptsRes, result = k::KResult, internal)]
-#[rustfmt::skip]
-pub enum CanonOptsResCtor {
-    #[k::syntax("#canonOptsOk({opts})")] Ok { opts: CanonOptRec },
-    #[k::syntax("#canonOptsErr({msg})")] Err { msg: string::String },
 }
 
 // ---------------------------------------------------------------------------
@@ -517,47 +512,84 @@ k::equations! {
 
 // -- Lookups in `CompEnv` --
 
-#[k::function(
-    total,
-    assumed = "valid component references existing core module",
-    internal
-)]
+#[k::function(total, internal)]
+pub fn IndexNotInMap(idx: Term<Index>, ids: Term<Map<string::String, Int>>) -> Term<Bool>;
+
+#[k::equation]
+fn index_not_in_map_id(
+    id: Term<crate::lexical::WasmId>,
+    ids: Term<Map>,
+    k::term![IndexNotInMap(id, ids)]: Term<Bool>,
+) -> Term<Bool> {
+    !map::in_keys(IdToString(id), ids)
+}
+
+#[k::equation(owise)]
+fn index_not_in_map_other(
+    idx: Term<Index>,
+    ids: Term<Map>,
+    k::term![IndexNotInMap(idx, ids)]: Term<Bool>,
+) -> Term<Bool> {
+    false
+}
+
+#[k::function(total, internal)]
 pub fn EnvGetCoreMod(env: Term<CompEnv>, idx: Term<Index>) -> Term<NormModule>;
 
 k::equations! {
     for EnvGetCoreMod;
-    egcm: (CompEnvCtor::Env(CoreCompEnvCtor::CoreEnv(ms, mids, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _), _, _), idx) =>
-        LookupNormMod(ms, ResolveIndex(idx, mids));
+    #[k::requires(IndexNotInMap(idx, mids))]
+    egcm_outer: (
+        CompEnvCtor::Env(
+            CoreCompEnvCtor::CoreEnv(_, mids, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _),
+            _,
+            OuterCompEnvsCtor::Cons(parent, _),
+        ),
+        idx,
+    ) => EnvGetCoreMod(parent, idx);
+    #[k::equation(owise)]
+    egcm: (
+        CompEnvCtor::Env(
+            CoreCompEnvCtor::CoreEnv(ms, mids, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _),
+            _,
+            _,
+        ),
+        idx,
+    ) => LookupNormMod(ms, ResolveIndex(idx, mids));
 }
 
-#[k::function(total, assumed = "map::get guarded by map::in_keys", internal)]
-pub fn LookupNormMod(ms: Term<Map<Int, NormModule>>, k: Term<Int>) -> Term<NormModule> {
-    if map::in_keys(k, ms) {
-        map::get(ms, k)
-    } else {
-        NormModuleCtor::Module(
-            "",
-            map::empty(),
-            crate::semantics::elaborate::NormImportListCtor::Nil(),
-            crate::semantics::elaborate::NormFuncListCtor::Nil(),
-            crate::semantics::elaborate::NormTableListCtor::Nil(),
-            crate::semantics::elaborate::NormMemListCtor::Nil(),
-            crate::semantics::elaborate::NormGlobalListCtor::Nil(),
-            crate::semantics::elaborate::NormExportListCtor::Nil(),
-            -1,
-            crate::semantics::elaborate::NormElemListCtor::Nil(),
-            crate::semantics::elaborate::NormDataListCtor::Nil(),
-        )
-    }
+#[k::function(total, internal)]
+pub fn LookupNormMod(ms: Term<Map<Int, NormModule>>, k: Term<Int>) -> Term<NormModule>;
+
+k::equations! {
+    for LookupNormMod;
+    #[k::requires(map::in_keys(k, ms) && k::is!(NormModule, map::get(ms, k)))]
+    lnm_hit: (ms, k) => map::get(ms, k);
+    #[k::equation(owise)]
+    lnm_miss: (_, _) => NormModuleCtor::Module(
+        "",
+        map::empty(),
+        crate::semantics::elaborate::NormImportListCtor::Nil(),
+        crate::semantics::elaborate::NormFuncListCtor::Nil(),
+        crate::semantics::elaborate::NormTableListCtor::Nil(),
+        crate::semantics::elaborate::NormMemListCtor::Nil(),
+        crate::semantics::elaborate::NormGlobalListCtor::Nil(),
+        crate::semantics::elaborate::NormExportListCtor::Nil(),
+        -1,
+        crate::semantics::elaborate::NormElemListCtor::Nil(),
+        crate::semantics::elaborate::NormDataListCtor::Nil(),
+    );
 }
 
-#[k::function(total, assumed = "map::get guarded by map::in_keys", internal)]
-pub fn LookupIntOrNeg(m: Term<Map<Int, Int>>, k: Term<Int>) -> Term<Int> {
-    if map::in_keys(k, m) {
-        map::get(m, k)
-    } else {
-        -1
-    }
+#[k::function(total, internal)]
+pub fn LookupIntOrNeg(m: Term<Map<Int, Int>>, k: Term<Int>) -> Term<Int>;
+
+k::equations! {
+    for LookupIntOrNeg;
+    #[k::requires(map::in_keys(k, m) && k::is!(Int, map::get(m, k)))]
+    lion_hit: (m, k) => map::get(m, k);
+    #[k::equation(owise)]
+    lion_miss: (_, _) => -1;
 }
 
 #[k::function(total, internal)]
@@ -605,13 +637,15 @@ k::equations! {
         LookupIntOrNeg(gs, ResolveIndex(idx, gids));
 }
 
-#[k::function(total, assumed = "map::get guarded by map::in_keys", internal)]
-pub fn LookupCompType(tys: Term<Map<Int, CompTypeRec>>, k: Term<Int>) -> Term<CompTypeRec> {
-    if map::in_keys(k, tys) {
-        map::get(tys, k)
-    } else {
-        CompTypeRecCtor::CTOpaque()
-    }
+#[k::function(total, internal)]
+pub fn LookupCompType(tys: Term<Map<Int, CompTypeRec>>, k: Term<Int>) -> Term<CompTypeRec>;
+
+k::equations! {
+    for LookupCompType;
+    #[k::requires(map::in_keys(k, tys) && k::is!(CompTypeRec, map::get(tys, k)))]
+    lct_hit: (tys, k) => map::get(tys, k);
+    #[k::equation(owise)]
+    lct_miss: (_, _) => CompTypeRecCtor::CTOpaque();
 }
 
 #[k::function(total, internal)]
@@ -619,8 +653,24 @@ pub fn EnvGetCompType(env: Term<CompEnv>, idx: Term<Index>) -> Term<CompTypeRec>
 
 k::equations! {
     for EnvGetCompType;
-    egcty: (CompEnvCtor::Env(_, CompScopeEnvCtor::ScopeEnv(tys, tids, _, _, _, _, _, _, _, _, _, _, _, _, _), _), idx) =>
-        LookupCompType(tys, ResolveIndex(idx, tids));
+    #[k::requires(IndexNotInMap(idx, tids))]
+    egcty_outer: (
+        CompEnvCtor::Env(
+            _,
+            CompScopeEnvCtor::ScopeEnv(_, tids, _, _, _, _, _, _, _, _, _, _, _, _, _),
+            OuterCompEnvsCtor::Cons(parent, _),
+        ),
+        idx,
+    ) => EnvGetCompType(parent, idx);
+    #[k::equation(owise)]
+    egcty: (
+        CompEnvCtor::Env(
+            _,
+            CompScopeEnvCtor::ScopeEnv(tys, tids, _, _, _, _, _, _, _, _, _, _, _, _, _),
+            _,
+        ),
+        idx,
+    ) => LookupCompType(tys, ResolveIndex(idx, tids));
 }
 
 #[k::function(total, internal)]
@@ -632,13 +682,15 @@ k::equations! {
         LookupIntOrNeg(fs, ResolveIndex(idx, fids));
 }
 
-#[k::function(total, assumed = "map::get guarded by map::in_keys", internal)]
-pub fn LookupCompVal(vs: Term<Map<Int, CompVal>>, k: Term<Int>) -> Term<CompVal> {
-    if map::in_keys(k, vs) {
-        map::get(vs, k)
-    } else {
-        CompValCtor::CVU32(0)
-    }
+#[k::function(total, internal)]
+pub fn LookupCompVal(vs: Term<Map<Int, CompVal>>, k: Term<Int>) -> Term<CompVal>;
+
+k::equations! {
+    for LookupCompVal;
+    #[k::requires(map::in_keys(k, vs) && k::is!(CompVal, map::get(vs, k)))]
+    lcv_hit: (vs, k) => map::get(vs, k);
+    #[k::equation(owise)]
+    lcv_miss: (_, _) => CompValCtor::CVU32(0);
 }
 
 #[k::function(total, internal)]
@@ -659,13 +711,15 @@ k::equations! {
         LookupIntOrNeg(is, ResolveIndex(idx, iids));
 }
 
-#[k::function(total, assumed = "map::get guarded by map::in_keys", internal)]
-pub fn LookupCompDef(cs: Term<Map<Int, CompDefRec>>, k: Term<Int>) -> Term<CompDefRec> {
-    if map::in_keys(k, cs) {
-        map::get(cs, k)
-    } else {
-        CompDefRecCtor::Empty(OuterCompEnvsCtor::Nil())
-    }
+#[k::function(total, internal)]
+pub fn LookupCompDef(cs: Term<Map<Int, CompDefRec>>, k: Term<Int>) -> Term<CompDefRec>;
+
+k::equations! {
+    for LookupCompDef;
+    #[k::requires(map::in_keys(k, cs) && k::is!(CompDefRec, map::get(cs, k)))]
+    lcd_hit: (cs, k) => map::get(cs, k);
+    #[k::equation(owise)]
+    lcd_miss: (_, _) => CompDefRecCtor::Empty(OuterCompEnvsCtor::Nil());
 }
 
 #[k::function(total, internal)]
@@ -673,8 +727,53 @@ pub fn EnvGetNestedComp(env: Term<CompEnv>, idx: Term<Index>) -> Term<CompDefRec
 
 k::equations! {
     for EnvGetNestedComp;
-    egnc: (CompEnvCtor::Env(_, CompScopeEnvCtor::ScopeEnv(_, _, _, _, _, _, _, _, _, _, _, _, cs, cids, _), _), idx) =>
-        LookupCompDef(cs, ResolveIndex(idx, cids));
+    #[k::requires(IndexNotInMap(idx, cids))]
+    egnc_outer: (
+        CompEnvCtor::Env(
+            _,
+            CompScopeEnvCtor::ScopeEnv(_, _, _, _, _, _, _, _, _, _, _, _, _, cids, _),
+            OuterCompEnvsCtor::Cons(parent, _),
+        ),
+        idx,
+    ) => EnvGetNestedComp(parent, idx);
+    #[k::equation(owise)]
+    egnc: (
+        CompEnvCtor::Env(
+            _,
+            CompScopeEnvCtor::ScopeEnv(_, _, _, _, _, _, _, _, _, _, _, _, cs, cids, _),
+            _,
+        ),
+        idx,
+    ) => LookupCompDef(cs, ResolveIndex(idx, cids));
+}
+
+#[k::function(total, internal)]
+pub fn EnvGetLastCompItem(env: Term<CompEnv>, kind: Term<Int>) -> Term<CompExternVal>;
+
+k::equations! {
+    for EnvGetLastCompItem;
+    eglc_cm: (
+        CompEnvCtor::Env(CoreCompEnvCtor::CoreEnv(ms, _, nm, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _), _, _),
+        0,
+    ) => CompExternValCtor::CExtCoreMod(LookupNormMod(ms, nm - 1));
+    eglc_f: (
+        CompEnvCtor::Env(_, CompScopeEnvCtor::ScopeEnv(_, _, _, fs, _, nf, _, _, _, _, _, _, _, _, _), _),
+        1,
+    ) => CompExternValCtor::CExtFunc(LookupIntOrNeg(fs, nf - 1));
+    eglc_t: (
+        CompEnvCtor::Env(_, CompScopeEnvCtor::ScopeEnv(tys, _, nty, _, _, _, _, _, _, _, _, _, _, _, _), _),
+        3,
+    ) => CompExternValCtor::CExtType(LookupCompType(tys, nty - 1));
+    eglc_i: (
+        CompEnvCtor::Env(_, CompScopeEnvCtor::ScopeEnv(_, _, _, _, _, _, _, _, _, is, _, ni, _, _, _), _),
+        4,
+    ) => CompExternValCtor::CExtInst(LookupIntOrNeg(is, ni - 1));
+    eglc_c: (
+        CompEnvCtor::Env(_, CompScopeEnvCtor::ScopeEnv(_, _, _, _, _, _, _, _, _, _, _, _, cs, _, nc), _),
+        5,
+    ) => CompDefToExternVal(LookupCompDef(cs, nc - 1));
+    #[k::equation(owise)]
+    eglc_o: (_, _) => CompExternValCtor::CExtType(CompTypeRecCtor::CTOpaque());
 }
 
 #[k::function(total, internal)]
@@ -704,28 +803,32 @@ fn octi_other(idx: Term<Index>, k::term![OuterCountToInt(idx)]: Term<Int>) -> Te
     1
 }
 
-#[k::function(total, assumed = "all valid inputs covered", internal)]
+#[k::function(total, internal)]
 pub fn ExtractResourceId(ty: Term<CompTypeRec>) -> Term<Int>;
 
 k::equations! {
     for ExtractResourceId;
     erid_res: CompTypeRecCtor::CTResource(id) => id;
+    #[k::equation(owise)]
+    erid_other: _ => -1;
 }
 
 // ---------------------------------------------------------------------------
 // Extern Name, Type, Options & Argument Decoding
 // ---------------------------------------------------------------------------
 
-#[k::function(total, assumed = "all valid inputs covered", internal)]
+#[k::function(total, internal)]
 pub fn DecodeCompExternName(name: Term<CompExternName>) -> Term<string::String>;
 
 k::equations! {
     for DecodeCompExternName;
     #[k::requires(k::is!(WasmString, s))]
     dcen_str: s => DecodeWasmString(s);
+    #[k::equation(owise)]
+    dcen_other: _ => "";
 }
 
-#[k::function(total, assumed = "all valid inputs covered", internal)]
+#[k::function(total, internal)]
 pub fn DecodeWasmStringsToStrList(ws: Term<WasmStrings>) -> Term<StrList>;
 
 k::equations! {
@@ -734,6 +837,8 @@ k::equations! {
     dwstsl_one: s => StrListCtor::Cons(DecodeWasmString(s), StrListCtor::Nil());
     dwstsl_cons: WasmStringsSeq::Cons(h, t) =>
         StrListCtor::Cons(DecodeWasmString(h), DecodeWasmStringsToStrList(t));
+    #[k::equation(owise)]
+    dwstsl_other: _ => StrListCtor::Nil();
 }
 
 #[k::function(total, internal)]
@@ -782,7 +887,7 @@ k::equations! {
     rcvt_other:  (_, _) => CTOpaque();
 }
 
-#[k::function(total, assumed = "all valid inputs covered", internal)]
+#[k::function(total, internal)]
 pub fn ResolveRecordFields(fs: Term<RecordFields>, env: Term<CompEnv>) -> Term<NamedCompTypeList>;
 
 k::equations! {
@@ -792,6 +897,8 @@ k::equations! {
     #[k::requires(k::is!(RecordField, f))]
     rrf_one: (f, env) =>
         NamedCompTypeListCtor::Cons(ResolveSingleRecordField(f, env), NamedCompTypeListCtor::Nil());
+    #[k::equation(owise)]
+    rrf_other: (_, _) => NamedCompTypeListCtor::Nil();
 }
 
 #[k::function(total, internal)]
@@ -806,7 +913,7 @@ k::equations! {
         NamedCompTypeCtor::Entry(DecodeWasmString(n), ResolveCompValType(vt, env));
 }
 
-#[k::function(total, assumed = "all valid inputs covered", internal)]
+#[k::function(total, internal)]
 pub fn ResolveVariantCases(
     cs: Term<VariantCases>,
     env: Term<CompEnv>,
@@ -819,6 +926,8 @@ k::equations! {
     #[k::requires(k::is!(VariantCase, c))]
     rvc_one: (c, env) =>
         NamedOptCompTypeListCtor::Cons(ResolveSingleVariantCase(c, env), NamedOptCompTypeListCtor::Nil());
+    #[k::equation(owise)]
+    rvc_other: (_, _) => NamedOptCompTypeListCtor::Nil();
 }
 
 #[k::function(total, internal)]
@@ -835,7 +944,7 @@ k::equations! {
         NamedOptCompTypeCtor::Entry(DecodeWasmString(n), OptCompTypeRecCtor::Some(ResolveCompValType(vt, env)));
 }
 
-#[k::function(total, assumed = "all valid inputs covered", internal)]
+#[k::function(total, internal)]
 pub fn ResolveCompValTypes(vts: Term<CompValTypes>, env: Term<CompEnv>) -> Term<CompTypeList>;
 
 k::equations! {
@@ -845,9 +954,11 @@ k::equations! {
     #[k::requires(k::is!(CompValType, vt))]
     rcvts_one: (vt, env) =>
         CompTypeListCtor::Cons(ResolveCompValType(vt, env), CompTypeListCtor::Nil());
+    #[k::equation(owise)]
+    rcvts_other: (_, _) => CompTypeListCtor::Nil();
 }
 
-#[k::function(total, assumed = "all valid inputs covered", internal)]
+#[k::function(total, internal)]
 pub fn ResolveCompParams(ps: Term<CompParams>, env: Term<CompEnv>) -> Term<NamedCompTypeList>;
 
 k::equations! {
@@ -857,6 +968,8 @@ k::equations! {
     #[k::requires(k::is!(CompParam, p))]
     rcp_one: (p, env) =>
         NamedCompTypeListCtor::Cons(ResolveSingleCompParam(p, env), NamedCompTypeListCtor::Nil());
+    #[k::equation(owise)]
+    rcp_other: (_, _) => NamedCompTypeListCtor::Nil();
 }
 
 #[k::function(total, internal)]
@@ -871,7 +984,7 @@ k::equations! {
         NamedCompTypeCtor::Entry(DecodeWasmString(n), ResolveCompValType(vt, env));
 }
 
-#[k::function(total, assumed = "all valid inputs covered", internal)]
+#[k::function(total, internal)]
 pub fn ResolveCompResults(rs: Term<CompResults>, env: Term<CompEnv>) -> Term<CompTypeList>;
 
 k::equations! {
@@ -881,6 +994,8 @@ k::equations! {
     #[k::requires(k::is!(CompResult, r))]
     rcr_one: (r, env) =>
         CompTypeListCtor::Cons(ResolveSingleCompResult(r, env), CompTypeListCtor::Nil());
+    #[k::equation(owise)]
+    rcr_other: (_, _) => CompTypeListCtor::Nil();
 }
 
 #[k::function(total, internal)]
@@ -892,7 +1007,7 @@ k::equations! {
     rscr_n: (CompResultSyntax::ResultNamed(_, vt), env) => ResolveCompValType(vt, env);
 }
 
-#[k::function(total, assumed = "all valid inputs covered", internal)]
+#[k::function(total, internal)]
 pub fn ResolveCompFuncSig(sig: Term<CompFuncSig>, env: Term<CompEnv>) -> Term<CompTypeRec>;
 
 k::equations! {
@@ -903,6 +1018,8 @@ k::equations! {
     rcfs_p: (ps, env) => CompTypeRecCtor::CTFunc(ResolveCompParams(ps, env), CompTypeListCtor::Nil());
     #[k::requires(k::is!(CompResults, rs))]
     rcfs_r: (rs, env) => CompTypeRecCtor::CTFunc(NamedCompTypeListCtor::Nil(), ResolveCompResults(rs, env));
+    #[k::equation(owise)]
+    rcfs_other: (_, _) => CompTypeRecCtor::CTFunc(NamedCompTypeListCtor::Nil(), CompTypeListCtor::Nil());
 }
 
 #[k::function(total, internal)]
@@ -919,143 +1036,218 @@ k::equations! {
     rctd_other: (_, _) => CompTypeRecCtor::CTOpaque();
 }
 
-// -- Canonical Options decoding --
-
-#[k::function(total, internal)]
-pub fn DecodeCanonOpt(
-    opt: Term<CanonOpt>,
-    env: Term<CompEnv>,
-    acc: Term<CanonOptRec>,
-) -> Term<CanonOptsRes>;
-
-k::equations! {
-    for DecodeCanonOpt;
-    use CanonOptSyntax::*;
-    use CanonOptsResCtor::*;
-
-    dco_utf8:   (Utf8(), _, acc) => Ok(acc);
-    dco_utf16:  (Utf16(), _, _) => Err("only UTF-8 string encoding is supported");
-    dco_latin:  (Latin1Utf16(), _, _) => Err("only UTF-8 string encoding is supported");
-    dco_mem:    (Memory(m), env, acc) =>
-        Ok(CanonOptRecCtor::Opts(EnvGetCoreMem(env, m), OptsReallocAddr(acc), OptsPostReturnAddr(acc)));
-    dco_reall:  (Realloc(f), env, acc) =>
-        Ok(CanonOptRecCtor::Opts(OptsMemAddr(acc), EnvGetCoreFunc(env, f), OptsPostReturnAddr(acc)));
-    dco_post:   (PostReturn(f), env, acc) =>
-        Ok(CanonOptRecCtor::Opts(OptsMemAddr(acc), OptsReallocAddr(acc), EnvGetCoreFunc(env, f)));
-}
-
-#[k::function(total, assumed = "all valid inputs covered", internal)]
-pub fn DecodeCanonOpts(
-    opts: Term<CanonOpts>,
-    env: Term<CompEnv>,
-    acc: Term<CanonOptRec>,
-) -> Term<CanonOptsRes>;
-
-k::equations! {
-    for DecodeCanonOpts;
-    dcos_cons: (CanonOptsSeq::Cons(h, t), env, acc) =>
-        DecodeCanonOptsChain(DecodeCanonOpt(h, env, acc), t, env);
-    #[k::requires(k::is!(CanonOpt, o))]
-    dcos_one: (o, env, acc) => DecodeCanonOpt(o, env, acc);
-}
-
-#[k::function(total, internal)]
-pub fn DecodeCanonOptsChain(
-    res: Term<CanonOptsRes>,
-    rest: Term<CanonOpts>,
-    env: Term<CompEnv>,
-) -> Term<CanonOptsRes>;
-
-k::equations! {
-    for DecodeCanonOptsChain;
-    dcoc_ok:  (CanonOptsResCtor::Ok(acc), rest, env) => DecodeCanonOpts(rest, env, acc);
-    dcoc_err: (CanonOptsResCtor::Err(msg), _, _) => CanonOptsResCtor::Err(msg);
-}
-
 // -- Core/Component Instantiation Argument & Inline Export Builders --
 
-#[k::function(total, assumed = "all valid inputs covered", internal)]
-pub fn BuildCoreInstArgMap(
-    args: Term<CoreInstantiateArgs>,
-    env: Term<CompEnv>,
-    acc: Term<Map<string::String, Int>>,
-) -> Term<Map<string::String, Int>>;
+#[k::function(total, internal)]
+pub fn ExtractCoreFuncAddr(v: Term<ExternVal>) -> Term<Int>;
 
 k::equations! {
-    for BuildCoreInstArgMap;
-    bciam_cons: (CoreInstantiateArgsSeq::Cons(h, t), env, acc) =>
-        BuildCoreInstArgMap(t, env, AddSingleCoreInstArg(h, env, acc));
-    #[k::requires(k::is!(CoreInstantiateArg, a))]
-    bciam_one: (a, env, acc) => AddSingleCoreInstArg(a, env, acc);
+    for ExtractCoreFuncAddr;
+    ecfa_core_f: ExternValCtor::ExtFunc(a) => a;
+    #[k::equation(owise)]
+    ecfa_core_o: _ => -1;
 }
 
 #[k::function(total, internal)]
-pub fn AddSingleCoreInstArg(
-    arg: Term<CoreInstantiateArg>,
-    env: Term<CompEnv>,
-    acc: Term<Map<string::String, Int>>,
-) -> Term<Map<string::String, Int>>;
+pub fn ExtractCoreMemAddr(v: Term<ExternVal>) -> Term<Int>;
 
 k::equations! {
-    for AddSingleCoreInstArg;
-    ascia: (CoreInstantiateArgSyntax::WithInstance(n, i), env, acc) =>
-        map::update(acc, DecodeWasmString(n), EnvGetCoreInst(env, i));
+    for ExtractCoreMemAddr;
+    ecma_m: ExternValCtor::ExtMem(a) => a;
+    #[k::equation(owise)]
+    ecma_o: _ => -1;
 }
 
-#[k::function(total, assumed = "all valid inputs covered", internal)]
+#[k::function(total, internal)]
+pub fn EnvAddCoreExportVal(env: Term<CompEnv>, val: Term<ExternVal>) -> Term<CompEnv>;
+
+k::equations! {
+    for EnvAddCoreExportVal;
+    use ExternValCtor::*;
+    eacev_f: (env, ExtFunc(a)) => EnvAddCoreFunc(env, "", a);
+    eacev_t: (env, ExtTable(a)) => EnvAddCoreTable(env, "", a);
+    eacev_m: (env, ExtMem(a)) => EnvAddCoreMem(env, "", a);
+    eacev_g: (env, ExtGlobal(a)) => EnvAddCoreGlobal(env, "", a);
+}
+
+#[k::function(total, internal)]
+pub fn LookupModInstExport(
+    ms: Term<Map<Int, ModInst>>,
+    mid: Term<Int>,
+    ename: Term<string::String>,
+) -> Term<ExternVal>;
+
+k::equations! {
+    for LookupModInstExport;
+    #[k::requires(map::in_keys(mid, ms) && k::is!(ModInst, map::get(ms, mid)))]
+    lmie_hit: (ms, mid, ename) => ModInstGetExport(map::get(ms, mid), ename);
+    #[k::equation(owise)]
+    lmie_miss: (_, _, _) => ExternValCtor::ExtFunc(-1);
+}
+
+#[k::function(total, internal)]
+pub fn LookupCompInstExport(
+    cis: Term<Map<Int, CompInst>>,
+    cid: Term<Int>,
+    ename: Term<string::String>,
+) -> Term<CompExternVal>;
+
+k::equations! {
+    for LookupCompInstExport;
+    #[k::requires(map::in_keys(cid, cis) && k::is!(CompInst, map::get(cis, cid)))]
+    lcie_hit: (cis, cid, ename) => CompInstGetExport(map::get(cis, cid), ename);
+    #[k::equation(owise)]
+    lcie_miss: (_, _, _) => CompExternValCtor::CExtType(CompTypeRecCtor::CTOpaque());
+}
+
+#[k::function(total, internal)]
 pub fn BuildCoreInlineExports(
     exps: Term<CoreInstanceExports>,
     env: Term<CompEnv>,
+    ms: Term<Map<Int, ModInst>>,
     acc: Term<Map<string::String, ExternVal>>,
 ) -> Term<Map<string::String, ExternVal>>;
 
 k::equations! {
     for BuildCoreInlineExports;
-    bcie_cons: (CoreInstanceExportsSeq::Cons(h, t), env, acc) =>
-        BuildCoreInlineExports(t, env, AddSingleCoreInlineExport(h, env, acc));
+    bcie_cons: (CoreInstanceExportsSeq::Cons(h, t), env, ms, acc) =>
+        BuildCoreInlineExports(t, env, ms, AddSingleCoreInlineExport(h, env, ms, acc));
     #[k::requires(k::is!(CoreInstanceExport, e))]
-    bcie_one: (e, env, acc) => AddSingleCoreInlineExport(e, env, acc);
+    bcie_one: (e, env, ms, acc) => AddSingleCoreInlineExport(e, env, ms, acc);
+    #[k::equation(owise)]
+    bcie_other: (_, _, _, acc) => acc;
 }
 
 #[k::function(total, internal)]
 pub fn AddSingleCoreInlineExport(
     exp: Term<CoreInstanceExport>,
     env: Term<CompEnv>,
+    ms: Term<Map<Int, ModInst>>,
     acc: Term<Map<string::String, ExternVal>>,
 ) -> Term<Map<string::String, ExternVal>>;
 
 k::equations! {
     for AddSingleCoreInlineExport;
-    ascie: (CoreInstanceExportSyntax::Export(n, desc), env, acc) =>
-        map::update(acc, DecodeWasmString(n), ResolveCoreExportDesc(desc, env));
+    ascie: (CoreInstanceExportSyntax::Export(n, desc), env, ms, acc) =>
+        map::update(acc, DecodeWasmString(n), ResolveCoreExportDesc(desc, env, ms));
 }
 
 #[k::function(total, internal)]
-pub fn ResolveCoreExportDesc(desc: Term<ExportDesc>, env: Term<CompEnv>) -> Term<ExternVal>;
+pub fn ResolveCoreExportDesc(
+    desc: Term<CoreInstanceExportDesc>,
+    env: Term<CompEnv>,
+    ms: Term<Map<Int, ModInst>>,
+) -> Term<ExternVal>;
 
 k::equations! {
     for ResolveCoreExportDesc;
+    use CoreInstanceExportDescSyntax::*;
     use MvpExportDesc::*;
-    rced_f: (Func(i), env) => ExternValCtor::ExtFunc(EnvGetCoreFunc(env, i));
-    rced_t: (Table(i), env) => ExternValCtor::ExtTable(EnvGetCoreTable(env, i));
-    rced_m: (Memory(i), env) => ExternValCtor::ExtMem(EnvGetCoreMem(env, i));
-    rced_g: (Global(i), env) => ExternValCtor::ExtGlobal(EnvGetCoreGlobal(env, i));
+    rced_f:  (Func(i), env, _) => ExternValCtor::ExtFunc(EnvGetCoreFunc(env, i));
+    rced_t:  (Table(i), env, _) => ExternValCtor::ExtTable(EnvGetCoreTable(env, i));
+    rced_m:  (Memory(i), env, _) => ExternValCtor::ExtMem(EnvGetCoreMem(env, i));
+    rced_g:  (Global(i), env, _) => ExternValCtor::ExtGlobal(EnvGetCoreGlobal(env, i));
+    rced_fa: (FuncAlias(inst, ename), env, ms) =>
+        LookupModInstExport(ms, EnvGetCoreInst(env, inst), DecodeWasmString(ename));
+    rced_ta: (TableAlias(inst, ename), env, ms) =>
+        LookupModInstExport(ms, EnvGetCoreInst(env, inst), DecodeWasmString(ename));
+    rced_ma: (MemoryAlias(inst, ename), env, ms) =>
+        LookupModInstExport(ms, EnvGetCoreInst(env, inst), DecodeWasmString(ename));
+    rced_ga: (GlobalAlias(inst, ename), env, ms) =>
+        LookupModInstExport(ms, EnvGetCoreInst(env, inst), DecodeWasmString(ename));
+    #[k::equation(owise)]
+    rced_o:  (_, _, _) => ExternValCtor::ExtFunc(-1);
 }
 
 #[k::function(total, internal)]
-pub fn ResolveCompItemRef(item: Term<CompItemRef>, env: Term<CompEnv>) -> Term<CompExternVal>;
+pub fn EnvRecordCoreExportAliases(
+    exps: Term<CoreInstanceExports>,
+    env: Term<CompEnv>,
+    ms: Term<Map<Int, ModInst>>,
+) -> Term<CompEnv>;
+
+k::equations! {
+    for EnvRecordCoreExportAliases;
+    ercea_cons: (CoreInstanceExportsSeq::Cons(h, t), env, ms) =>
+        EnvRecordCoreExportAliases(t, EnvRecordSingleCoreExportAlias(h, env, ms), ms);
+    #[k::requires(k::is!(CoreInstanceExport, e))]
+    ercea_one: (e, env, ms) => EnvRecordSingleCoreExportAlias(e, env, ms);
+    #[k::equation(owise)]
+    ercea_o: (_, env, _) => env;
+}
+
+#[k::function(total, internal)]
+pub fn EnvRecordSingleCoreExportAlias(
+    exp: Term<CoreInstanceExport>,
+    env: Term<CompEnv>,
+    ms: Term<Map<Int, ModInst>>,
+) -> Term<CompEnv>;
+
+k::equations! {
+    for EnvRecordSingleCoreExportAlias;
+    use CoreInstanceExportDescSyntax::*;
+    erscea_fa: (CoreInstanceExportSyntax::Export(_, FuncAlias(inst, ename)), env, ms) =>
+        EnvAddCoreExportVal(env, LookupModInstExport(ms, EnvGetCoreInst(env, inst), DecodeWasmString(ename)));
+    erscea_ta: (CoreInstanceExportSyntax::Export(_, TableAlias(inst, ename)), env, ms) =>
+        EnvAddCoreExportVal(env, LookupModInstExport(ms, EnvGetCoreInst(env, inst), DecodeWasmString(ename)));
+    erscea_ma: (CoreInstanceExportSyntax::Export(_, MemoryAlias(inst, ename)), env, ms) =>
+        EnvAddCoreExportVal(env, LookupModInstExport(ms, EnvGetCoreInst(env, inst), DecodeWasmString(ename)));
+    erscea_ga: (CoreInstanceExportSyntax::Export(_, GlobalAlias(inst, ename)), env, ms) =>
+        EnvAddCoreExportVal(env, LookupModInstExport(ms, EnvGetCoreInst(env, inst), DecodeWasmString(ename)));
+    #[k::equation(owise)]
+    erscea_o: (_, env, _) => env;
+}
+
+#[k::function(total, internal)]
+pub fn ResolveCompItemRef(
+    item: Term<CompItemRef>,
+    env: Term<CompEnv>,
+    cis: Term<Map<Int, CompInst>>,
+) -> Term<CompExternVal>;
 
 k::equations! {
     for ResolveCompItemRef;
     use CompExternValCtor::*;
     use CompItemRefSyntax::*;
 
-    rcir_cm: (CoreModule(i), env) => CExtCoreMod(EnvGetCoreMod(env, i));
-    rcir_f:  (Func(i), env) => CExtFunc(EnvGetCompFunc(env, i));
-    rcir_v:  (Value(i), env) => CExtVal(EnvGetCompVal(env, i));
-    rcir_t:  (Type(i), env) => CExtType(EnvGetCompType(env, i));
-    rcir_i:  (Instance(i), env) => CExtInst(EnvGetCompInst(env, i));
-    rcir_c:  (Component(i), env) => CompDefToExternVal(EnvGetNestedComp(env, i));
+    rcir_cm:  (CoreModule(i), env, _) => CExtCoreMod(EnvGetCoreMod(env, i));
+    rcir_f:   (Func(i), env, _) => CExtFunc(EnvGetCompFunc(env, i));
+    rcir_v:   (Value(i), env, _) => CExtVal(EnvGetCompVal(env, i));
+    rcir_t:   (Type(i), env, _) => CExtType(EnvGetCompType(env, i));
+    rcir_i:   (Instance(i), env, _) => CExtInst(EnvGetCompInst(env, i));
+    rcir_c:   (Component(i), env, _) => CompDefToExternVal(EnvGetNestedComp(env, i));
+    rcir_cma: (CoreModuleAlias(inst, ename), env, cis) =>
+        LookupCompInstExport(cis, EnvGetCompInst(env, inst), DecodeWasmString(ename));
+    rcir_fa:  (FuncAlias(inst, ename), env, cis) =>
+        LookupCompInstExport(cis, EnvGetCompInst(env, inst), DecodeWasmString(ename));
+    rcir_va:  (ValueAlias(inst, ename), env, cis) =>
+        LookupCompInstExport(cis, EnvGetCompInst(env, inst), DecodeWasmString(ename));
+    rcir_ta:  (TypeAlias(inst, ename), env, cis) =>
+        LookupCompInstExport(cis, EnvGetCompInst(env, inst), DecodeWasmString(ename));
+    rcir_ia:  (InstanceAlias(inst, ename), env, cis) =>
+        LookupCompInstExport(cis, EnvGetCompInst(env, inst), DecodeWasmString(ename));
+    rcir_ca:  (ComponentAlias(inst, ename), env, cis) =>
+        LookupCompInstExport(cis, EnvGetCompInst(env, inst), DecodeWasmString(ename));
+}
+
+#[k::function(total, internal)]
+pub fn EnvRecordItemRefAlias(
+    item: Term<CompItemRef>,
+    val: Term<CompExternVal>,
+    env: Term<CompEnv>,
+) -> Term<CompEnv>;
+
+k::equations! {
+    for EnvRecordItemRefAlias;
+    use CompItemRefSyntax::*;
+    erira_cm: (CoreModuleAlias(_, _), val, env) => EnvAddExportedItem(env, "", val);
+    erira_f:  (FuncAlias(_, _), val, env) => EnvAddExportedItem(env, "", val);
+    erira_v:  (ValueAlias(_, _), val, env) => EnvAddExportedItem(env, "", val);
+    erira_t:  (TypeAlias(_, _), val, env) => EnvAddExportedItem(env, "", val);
+    erira_i:  (InstanceAlias(_, _), val, env) => EnvAddExportedItem(env, "", val);
+    erira_c:  (ComponentAlias(_, _), val, env) => EnvAddExportedItem(env, "", val);
+    #[k::equation(owise)]
+    erira_o:  (_, _, env) => env;
 }
 
 #[k::function(total, internal)]
@@ -1067,60 +1259,128 @@ k::equations! {
     cdtev_d: CompDefRecCtor::Def(fs, _) => CompExternValCtor::CExtComp(fs);
 }
 
-#[k::function(total, assumed = "all valid inputs covered", internal)]
+#[k::function(total, internal)]
 pub fn BuildCompInstArgMap(
     args: Term<CompInstantiateArgs>,
     env: Term<CompEnv>,
+    cis: Term<Map<Int, CompInst>>,
     acc: Term<Map<string::String, CompExternVal>>,
 ) -> Term<Map<string::String, CompExternVal>>;
 
 k::equations! {
     for BuildCompInstArgMap;
-    bciam_c: (CompInstantiateArgsSeq::Cons(h, t), env, acc) =>
-        BuildCompInstArgMap(t, env, AddSingleCompInstArg(h, env, acc));
+    bciam_c: (CompInstantiateArgsSeq::Cons(h, t), env, cis, acc) =>
+        BuildCompInstArgMap(t, env, cis, AddSingleCompInstArg(h, env, cis, acc));
     #[k::requires(k::is!(CompInstantiateArg, a))]
-    bciam_1: (a, env, acc) => AddSingleCompInstArg(a, env, acc);
+    bciam_1: (a, env, cis, acc) => AddSingleCompInstArg(a, env, cis, acc);
+    #[k::equation(owise)]
+    bciam_o: (_, _, _, acc) => acc;
 }
 
 #[k::function(total, internal)]
 pub fn AddSingleCompInstArg(
     arg: Term<CompInstantiateArg>,
     env: Term<CompEnv>,
+    cis: Term<Map<Int, CompInst>>,
     acc: Term<Map<string::String, CompExternVal>>,
 ) -> Term<Map<string::String, CompExternVal>>;
 
 k::equations! {
     for AddSingleCompInstArg;
-    ascia_c: (CompInstantiateArgSyntax::With(n, item), env, acc) =>
-        map::update(acc, DecodeWasmString(n), ResolveCompItemRef(item, env));
+    ascia_c: (CompInstantiateArgSyntax::With(n, item), env, cis, acc) =>
+        map::update(acc, DecodeWasmString(n), ResolveCompItemRef(item, env, cis));
 }
 
-#[k::function(total, assumed = "all valid inputs covered", internal)]
+#[k::function(total, internal)]
+pub fn EnvRecordCompInstArgAliases(
+    args: Term<CompInstantiateArgs>,
+    env: Term<CompEnv>,
+    cis: Term<Map<Int, CompInst>>,
+) -> Term<CompEnv>;
+
+k::equations! {
+    for EnvRecordCompInstArgAliases;
+    erciaa_c: (CompInstantiateArgsSeq::Cons(h, t), env, cis) =>
+        EnvRecordCompInstArgAliases(t, EnvRecordSingleCompInstArgAlias(h, env, cis), cis);
+    #[k::requires(k::is!(CompInstantiateArg, a))]
+    erciaa_1: (a, env, cis) => EnvRecordSingleCompInstArgAlias(a, env, cis);
+    #[k::equation(owise)]
+    erciaa_o: (_, env, _) => env;
+}
+
+#[k::function(total, internal)]
+pub fn EnvRecordSingleCompInstArgAlias(
+    arg: Term<CompInstantiateArg>,
+    env: Term<CompEnv>,
+    cis: Term<Map<Int, CompInst>>,
+) -> Term<CompEnv>;
+
+k::equations! {
+    for EnvRecordSingleCompInstArgAlias;
+    ersciaa: (CompInstantiateArgSyntax::With(_, item), env, cis) =>
+        EnvRecordItemRefAlias(item, ResolveCompItemRef(item, env, cis), env);
+}
+
+#[k::function(total, internal)]
 pub fn BuildCompInlineExports(
     exps: Term<CompInstanceExports>,
     env: Term<CompEnv>,
+    cis: Term<Map<Int, CompInst>>,
     acc: Term<Map<string::String, CompExternVal>>,
 ) -> Term<Map<string::String, CompExternVal>>;
 
 k::equations! {
     for BuildCompInlineExports;
-    bcie_c: (CompInstanceExportsSeq::Cons(h, t), env, acc) =>
-        BuildCompInlineExports(t, env, AddSingleCompInlineExport(h, env, acc));
+    bcie_c: (CompInstanceExportsSeq::Cons(h, t), env, cis, acc) =>
+        BuildCompInlineExports(t, env, cis, AddSingleCompInlineExport(h, env, cis, acc));
     #[k::requires(k::is!(CompInstanceExport, e))]
-    bcie_1: (e, env, acc) => AddSingleCompInlineExport(e, env, acc);
+    bcie_1: (e, env, cis, acc) => AddSingleCompInlineExport(e, env, cis, acc);
+    #[k::equation(owise)]
+    bcie_o: (_, _, _, acc) => acc;
 }
 
 #[k::function(total, internal)]
 pub fn AddSingleCompInlineExport(
     exp: Term<CompInstanceExport>,
     env: Term<CompEnv>,
+    cis: Term<Map<Int, CompInst>>,
     acc: Term<Map<string::String, CompExternVal>>,
 ) -> Term<Map<string::String, CompExternVal>>;
 
 k::equations! {
     for AddSingleCompInlineExport;
-    ascie_c: (CompInstanceExportSyntax::Export(n, item), env, acc) =>
-        map::update(acc, DecodeCompExternName(n), ResolveCompItemRef(item, env));
+    ascie_c: (CompInstanceExportSyntax::Export(n, item), env, cis, acc) =>
+        map::update(acc, DecodeCompExternName(n), ResolveCompItemRef(item, env, cis));
+}
+
+#[k::function(total, internal)]
+pub fn EnvRecordCompInlineExportAliases(
+    exps: Term<CompInstanceExports>,
+    env: Term<CompEnv>,
+    cis: Term<Map<Int, CompInst>>,
+) -> Term<CompEnv>;
+
+k::equations! {
+    for EnvRecordCompInlineExportAliases;
+    erciea_c: (CompInstanceExportsSeq::Cons(h, t), env, cis) =>
+        EnvRecordCompInlineExportAliases(t, EnvRecordSingleCompInlineExportAlias(h, env, cis), cis);
+    #[k::requires(k::is!(CompInstanceExport, e))]
+    erciea_1: (e, env, cis) => EnvRecordSingleCompInlineExportAlias(e, env, cis);
+    #[k::equation(owise)]
+    erciea_o: (_, env, _) => env;
+}
+
+#[k::function(total, internal)]
+pub fn EnvRecordSingleCompInlineExportAlias(
+    exp: Term<CompInstanceExport>,
+    env: Term<CompEnv>,
+    cis: Term<Map<Int, CompInst>>,
+) -> Term<CompEnv>;
+
+k::equations! {
+    for EnvRecordSingleCompInlineExportAlias;
+    ersciea: (CompInstanceExportSyntax::Export(_, item), env, cis) =>
+        EnvRecordItemRefAlias(item, ResolveCompItemRef(item, env, cis), env);
 }
 
 #[k::function(total, internal)]
@@ -1144,16 +1404,15 @@ k::equations! {
     cihe: (CompInstCtor::CompInst(ex, _, _, _, _), name) => map::in_keys(name, ex);
 }
 
-#[k::function(
-    total,
-    assumed = "CompInstHasExport checked before CompInstGetExport",
-    internal
-)]
+#[k::function(total, internal)]
 pub fn CompInstGetExport(ci: Term<CompInst>, name: Term<string::String>) -> Term<CompExternVal>;
 
 k::equations! {
     for CompInstGetExport;
+    #[k::requires(map::in_keys(name, ex) && k::is!(CompExternVal, map::get(ex, name)))]
     cige: (CompInstCtor::CompInst(ex, _, _, _, _), name) => map::get(ex, name);
+    #[k::equation(owise)]
+    cige_miss: (_, _) => CompExternValCtor::CExtType(CompTypeRecCtor::CTOpaque());
 }
 
 #[k::function(total, internal)]
@@ -1164,16 +1423,15 @@ k::equations! {
     mihe: (ModInstCtor::ModInst(_, _, _, _, _, _, _, ex), name) => map::in_keys(name, ex);
 }
 
-#[k::function(
-    total,
-    assumed = "ModInstHasExport checked before ModInstGetExport",
-    internal
-)]
+#[k::function(total, internal)]
 pub fn ModInstGetExport(mi: Term<ModInst>, name: Term<string::String>) -> Term<ExternVal>;
 
 k::equations! {
     for ModInstGetExport;
+    #[k::requires(map::in_keys(name, ex) && k::is!(ExternVal, map::get(ex, name)))]
     mige: (ModInstCtor::ModInst(_, _, _, _, _, _, _, ex), name) => map::get(ex, name);
+    #[k::equation(owise)]
+    mige_miss: (_, _) => ExternValCtor::ExtFunc(-1);
 }
 
 #[k::function(total, internal)]
@@ -1244,7 +1502,6 @@ k::equations! {
     for EnvAddExportedItem;
     use CompExternValCtor::*;
     eaei_cm: (env, n, CExtCoreMod(m)) => EnvAddCoreMod(env, n, m);
-    eaei_ci: (env, n, CExtCoreInst(a)) => EnvAddCoreInst(env, n, a);
     eaei_f:  (env, n, CExtFunc(a)) => EnvAddCompFunc(env, n, a);
     eaei_v:  (env, n, CExtVal(v)) => EnvAddCompVal(env, n, v);
     eaei_t:  (env, n, CExtType(t)) => EnvAddCompType(env, n, t);
@@ -1317,21 +1574,21 @@ pub fn LookupCompImport(
     }
 }
 
-#[k::function(
-    total,
-    assumed = "LookupCompImport checked before GetCompImport",
-    internal
-)]
+#[k::function(total, internal)]
 pub fn GetCompImport(
     name: Term<string::String>,
     imports: Term<Map<string::String, CompExternVal>>,
     named: Term<Map<string::String, RegInst>>,
-) -> Term<CompExternVal> {
-    if map::in_keys(name, imports) {
-        map::get(imports, name)
-    } else {
-        RegInstToCompExternVal(map::get(named, name))
-    }
+) -> Term<CompExternVal>;
+
+k::equations! {
+    for GetCompImport;
+    #[k::requires(map::in_keys(name, imports) && k::is!(CompExternVal, map::get(imports, name)))]
+    gci_imp: (name, imports, _) => map::get(imports, name);
+    #[k::requires(!map::in_keys(name, imports) && map::in_keys(name, named) && k::is!(RegInst, map::get(named, name)))]
+    gci_named: (name, imports, named) => RegInstToCompExternVal(map::get(named, name));
+    #[k::equation(owise)]
+    gci_miss: (_, _, _) => CompExternValCtor::CExtType(CompTypeRecCtor::CTOpaque());
 }
 
 #[k::function(total, internal)]
@@ -1340,7 +1597,6 @@ pub fn RegInstToCompExternVal(ri: Term<RegInst>) -> Term<CompExternVal>;
 k::equations! {
     for RegInstToCompExternVal;
     ritcev_comp: RegInstCtor::RegComp(cid) => CompExternValCtor::CExtInst(cid);
-    ritcev_core: RegInstCtor::RegCore(mid) => CompExternValCtor::CExtCoreInst(mid);
     #[k::equation(owise)]
     ritcev_none: _ => CompExternValCtor::CExtType(CompTypeRecCtor::CTOpaque());
 }
@@ -1434,25 +1690,41 @@ pub fn HasHashSep(name: Term<string::String>) -> Term<Bool> {
     string::find(name, "#", 0) >= 0
 }
 
-#[k::function(total, assumed = "find >= 0 checked inside if", internal)]
+#[k::function(total, internal)]
+pub fn SafeSubstr(
+    s: Term<string::String>,
+    start: Term<Int>,
+    end: Term<Int>,
+) -> Term<string::String>;
+
+k::equations! {
+    for SafeSubstr;
+    #[k::requires(0 <= start && start <= end && end <= string::length(s))]
+    ss_ok: (s, start, end) => string::substr(s, start, end);
+    #[k::equation(owise)]
+    ss_miss: (_, _, _) => "";
+}
+
+#[k::function(total, internal)]
 pub fn HashPrefix(name: Term<string::String>) -> Term<string::String> {
-    if string::find(name, "#", 0) >= 0 {
-        string::substr(name, 0, string::find(name, "#", 0))
+    SafeSubstr(name, 0, string::find(name, "#", 0))
+}
+
+#[k::function(total, internal)]
+pub fn HashSuffixAt(name: Term<string::String>, idx: Term<Int>) -> Term<string::String> {
+    if idx >= 0 {
+        SafeSubstr(name, idx + 1, string::length(name))
     } else {
         ""
     }
 }
 
-#[k::function(total, assumed = "find >= 0 checked inside if", internal)]
+#[k::function(total, internal)]
 pub fn HashSuffix(name: Term<string::String>) -> Term<string::String> {
-    if string::find(name, "#", 0) >= 0 {
-        string::substr(name, string::find(name, "#", 0) + 1, string::length(name))
-    } else {
-        ""
-    }
+    HashSuffixAt(name, string::find(name, "#", 0))
 }
 
-#[k::function(total, assumed = "map::get guarded by map::in_keys", internal)]
+#[k::function(total, internal)]
 pub fn CompInstLookupFuncAddr(ci: Term<CompInst>, name: Term<string::String>) -> Term<Int>;
 
 k::equations! {
@@ -1460,19 +1732,21 @@ k::equations! {
     cilfa: (CompInstCtor::CompInst(ex, _, _, _, _), name) => LookupCompExternFunc(ex, name);
 }
 
-#[k::function(total, assumed = "map::get guarded by map::in_keys", internal)]
+#[k::function(total, internal)]
 pub fn LookupCompExternFunc(
     ex: Term<Map<string::String, CompExternVal>>,
     name: Term<string::String>,
-) -> Term<Int> {
-    if map::in_keys(name, ex) {
-        ExtractCompFuncAddr(map::get(ex, name))
-    } else {
-        -1
-    }
+) -> Term<Int>;
+
+k::equations! {
+    for LookupCompExternFunc;
+    #[k::requires(map::in_keys(name, ex) && k::is!(CompExternVal, map::get(ex, name)))]
+    lcef_hit: (ex, name) => ExtractCompFuncAddr(map::get(ex, name));
+    #[k::equation(owise)]
+    lcef_miss: (_, _) => -1;
 }
 
-#[k::function(total, assumed = "map::get guarded by map::in_keys", internal)]
+#[k::function(total, internal)]
 pub fn CompInstLookupInstAddr(ci: Term<CompInst>, name: Term<string::String>) -> Term<Int>;
 
 k::equations! {
@@ -1480,33 +1754,39 @@ k::equations! {
     cilia: (CompInstCtor::CompInst(ex, _, _, _, _), name) => LookupCompExternInst(ex, name);
 }
 
-#[k::function(total, assumed = "map::get guarded by map::in_keys", internal)]
+#[k::function(total, internal)]
 pub fn LookupCompExternInst(
     ex: Term<Map<string::String, CompExternVal>>,
     name: Term<string::String>,
-) -> Term<Int> {
-    if map::in_keys(name, ex) {
-        ExtractCompInstAddr(map::get(ex, name))
-    } else {
-        -1
-    }
+) -> Term<Int>;
+
+k::equations! {
+    for LookupCompExternInst;
+    #[k::requires(map::in_keys(name, ex) && k::is!(CompExternVal, map::get(ex, name)))]
+    lcei_hit: (ex, name) => ExtractCompInstAddr(map::get(ex, name));
+    #[k::equation(owise)]
+    lcei_miss: (_, _) => -1;
 }
 
-#[k::function(total, assumed = "map::get guarded by map::in_keys", internal)]
+#[k::function(total, internal)]
 pub fn LookupCompIfaceFuncAddr(
     cis: Term<Map<Int, CompInst>>,
     cid: Term<Int>,
     name: Term<string::String>,
 ) -> Term<Int> {
     if map::in_keys(cid, cis) {
-        if CompInstLookupFuncAddr(map::get(cis, cid), name) >= 0 {
-            CompInstLookupFuncAddr(map::get(cis, cid), name)
-        } else if HasHashSep(name) {
-            LookupSubInstFunc(
-                cis,
-                CompInstLookupInstAddr(map::get(cis, cid), HashPrefix(name)),
-                HashSuffix(name),
-            )
+        if k::is!(CompInst, map::get(cis, cid)) {
+            if CompInstLookupFuncAddr(map::get(cis, cid), name) >= 0 {
+                CompInstLookupFuncAddr(map::get(cis, cid), name)
+            } else if HasHashSep(name) {
+                LookupSubInstFunc(
+                    cis,
+                    CompInstLookupInstAddr(map::get(cis, cid), HashPrefix(name)),
+                    HashSuffix(name),
+                )
+            } else {
+                -1
+            }
         } else {
             -1
         }
@@ -1515,47 +1795,49 @@ pub fn LookupCompIfaceFuncAddr(
     }
 }
 
-#[k::function(total, assumed = "map::get guarded by map::in_keys", internal)]
+#[k::function(total, internal)]
 pub fn LookupSubInstFunc(
     cis: Term<Map<Int, CompInst>>,
     sub_cid: Term<Int>,
     func_name: Term<string::String>,
-) -> Term<Int> {
-    if sub_cid >= 0 {
-        if map::in_keys(sub_cid, cis) {
-            CompInstLookupFuncAddr(map::get(cis, sub_cid), func_name)
-        } else {
-            -1
-        }
-    } else {
-        -1
-    }
+) -> Term<Int>;
+
+k::equations! {
+    for LookupSubInstFunc;
+    #[k::requires(sub_cid >= 0 && map::in_keys(sub_cid, cis) && k::is!(CompInst, map::get(cis, sub_cid)))]
+    lsif_hit: (cis, sub_cid, func_name) => CompInstLookupFuncAddr(map::get(cis, sub_cid), func_name);
+    #[k::equation(owise)]
+    lsif_miss: (_, _, _) => -1;
 }
 
-#[k::function(total, assumed = "map::get guarded by map::in_keys", internal)]
+#[k::function(total, internal)]
 pub fn SafeModHasExport(
     ms: Term<Map<Int, ModInst>>,
     mid: Term<Int>,
     ename: Term<string::String>,
-) -> Term<Bool> {
-    if map::in_keys(mid, ms) {
-        ModInstHasExport(map::get(ms, mid), ename)
-    } else {
-        false
-    }
+) -> Term<Bool>;
+
+k::equations! {
+    for SafeModHasExport;
+    #[k::requires(map::in_keys(mid, ms) && k::is!(ModInst, map::get(ms, mid)))]
+    smhe_hit: (ms, mid, ename) => ModInstHasExport(map::get(ms, mid), ename);
+    #[k::equation(owise)]
+    smhe_miss: (_, _, _) => false;
 }
 
-#[k::function(total, assumed = "map::get guarded by map::in_keys", internal)]
+#[k::function(total, internal)]
 pub fn SafeCompHasExport(
     cis: Term<Map<Int, CompInst>>,
     cid: Term<Int>,
     ename: Term<string::String>,
-) -> Term<Bool> {
-    if map::in_keys(cid, cis) {
-        CompInstHasExport(map::get(cis, cid), ename)
-    } else {
-        false
-    }
+) -> Term<Bool>;
+
+k::equations! {
+    for SafeCompHasExport;
+    #[k::requires(map::in_keys(cid, cis) && k::is!(CompInst, map::get(cis, cid)))]
+    sche_hit: (cis, cid, ename) => CompInstHasExport(map::get(cis, cid), ename);
+    #[k::equation(owise)]
+    sche_miss: (_, _, _) => false;
 }
 
 // ---------------------------------------------------------------------------
@@ -1607,24 +1889,75 @@ pub enum ComponentControl {
         name: string::String,
         save_active: Bool,
     },
+    /// Export the most recently added item of `kind` (`0`=core mod, `1`=func, `3`=type, `4`=inst, `5`=comp)
+    /// for inline `(export "name")+` abbreviations on component definitions.
+    #[k::syntax("#exportLastCompItem({cid}, {exports}, {kind})")]
+    ExportLastCompItem {
+        cid: Int,
+        exports: CompInlineExports,
+        kind: Int,
+    },
+    /// Evaluate `CoreInstantiateArgs` (supporting inline anonymous `(instance (export ...)+)`).
+    #[k::syntax("#evalCoreInstArgs({args}, {env}, {arg_map})")]
+    EvalCoreInstArgs {
+        args: CoreInstantiateArgs,
+        env: CompEnv,
+        arg_map: Map<string::String, Int>,
+    },
+    #[k::syntax("#evalCoreInstArgsNext({rest})")]
+    EvalCoreInstArgsNext { rest: CoreInstantiateArgs },
+    #[k::syntax("#coreInstArgsDone({arg_map}, {env})")]
+    CoreInstArgsDone {
+        arg_map: Map<string::String, Int>,
+        env: CompEnv,
+    },
+    #[k::syntax("#finishCoreInstantiate({name}, {norm_mod})")]
+    FinishCoreInstantiate {
+        name: string::String,
+        norm_mod: NormModule,
+    },
+    /// Dispatch a `canon lift` expression (resolving inline core func / option aliases).
+    #[k::syntax("#execCanonLift({cid}, {name}, {func_ty}, {lift}, {env})")]
+    ExecCanonLift {
+        cid: Int,
+        name: string::String,
+        func_ty: CompTypeRec,
+        lift: CanonLiftExpr,
+        env: CompEnv,
+    },
+    /// Dispatch a `canon lower` expression (resolving inline component func / option aliases).
+    #[k::syntax("#execCanonLower({cid}, {name}, {lower}, {env})")]
+    ExecCanonLower {
+        cid: Int,
+        name: string::String,
+        lower: CanonLowerExpr,
+        env: CompEnv,
+    },
+    /// Evaluate `CanonOpts` sequentially (supporting inline core export aliases).
+    #[k::syntax("#evalCanonOpts({opts}, {acc}, {env})")]
+    EvalCanonOpts {
+        opts: CanonOpts,
+        acc: CanonOptRec,
+        env: CompEnv,
+    },
+    #[k::syntax("#evalCanonOptsNext({rest})")]
+    EvalCanonOptsNext { rest: CanonOpts },
+    #[k::syntax("#canonOptsDone({opts}, {env})")]
+    CanonOptsDone { opts: CanonOptRec, env: CompEnv },
     /// Helper for `canon lift` after decoding `CanonOpts`.
-    #[k::syntax("#finishCanonLift({cid}, {name}, {func_ty}, {core_func}, {opts_res}, {env})")]
-    FinishCanonLift {
+    #[k::syntax("#continueCanonLift({cid}, {name}, {func_ty}, {core_func})")]
+    ContinueCanonLift {
         cid: Int,
         name: string::String,
         func_ty: CompTypeRec,
         core_func: Int,
-        opts_res: CanonOptsRes,
-        env: CompEnv,
     },
     /// Helper for `canon lower` after decoding `CanonOpts`.
-    #[k::syntax("#finishCanonLower({cid}, {name}, {comp_func}, {opts_res}, {env})")]
-    FinishCanonLower {
+    #[k::syntax("#continueCanonLower({cid}, {name}, {comp_func})")]
+    ContinueCanonLower {
         cid: Int,
         name: string::String,
         comp_func: Int,
-        opts_res: CanonOptsRes,
-        env: CompEnv,
     },
     /// Helper for `(start ...)` waiting for `CompReturn(vals)`.
     #[k::syntax("#finishCompStart({res_names}, {env})")]
@@ -1691,14 +2024,14 @@ k::rules! {
         k: [InstComp(CompDefRecCtor::Empty(_), name, _, _, save_active), ..],
         compinsts: cis,
         activeinst: prev_active,
-        namedinsts: named,
+        script_ids: named,
         nextaddr: cid,
         status: Running(),
     } => {
         k: [..],
-        compinsts: map::update(cis, cid, CompInstCtor::CompInst(map::empty(), map::empty(), 1, true, true)),
+        compinsts: map::update(cis, cid, CompInstCtor::CompInst(map::empty(), map::empty(), EmptyPool(), true, true)),
         activeinst: MaybeSetActiveComp(save_active, cid, prev_active),
-        namedinsts: MaybeBindNamedComp(save_active, name, cid, named),
+        script_ids: MaybeBindNamedComp(save_active, name, cid, named),
         nextaddr: cid + 1,
         status: Running(),
     };
@@ -1714,7 +2047,7 @@ k::rules! {
             InstCompFinish(cid, name, save_active),
             ..
         ],
-        compinsts: map::update(cis, cid, CompInstCtor::CompInst(map::empty(), map::empty(), 1, true, true)),
+        compinsts: map::update(cis, cid, CompInstCtor::CompInst(map::empty(), map::empty(), EmptyPool(), true, true)),
         nextaddr: cid + 1,
         status: Running(),
     };
@@ -1751,12 +2084,12 @@ k::rules! {
     inst_comp_finish: {
         k: [CompEnvDone(_), InstCompFinish(cid, name, save_active), ..],
         activeinst: prev_active,
-        namedinsts: named,
+        script_ids: named,
         status: Running(),
     } => {
         k: [..],
         activeinst: MaybeSetActiveComp(save_active, cid, prev_active),
-        namedinsts: MaybeBindNamedComp(save_active, name, cid, named),
+        script_ids: MaybeBindNamedComp(save_active, name, cid, named),
         status: Running(),
     };
 
@@ -1804,6 +2137,54 @@ k::rules! {
         status: Running(),
     } => {
         k: [CompEnvDone(EnvAddCoreMod(env, IdToString(id), ElaborateModule(MvpModule::Text(fields)))), ..],
+        status: Running(),
+    };
+
+    comp_field_core_mod_export_empty: {
+        k: [InstCompField(cid, CoreModuleExportEmpty(exports), env, imps, un), ..],
+        status: Running(),
+    } => {
+        k: [
+            InstCompField(cid, CoreModuleEmpty(), env, imps, un),
+            ExportLastCompItem(cid, exports, 0),
+            ..
+        ],
+        status: Running(),
+    };
+
+    comp_field_core_mod_named_export_empty: {
+        k: [InstCompField(cid, CoreModuleNamedExportEmpty(id, exports), env, imps, un), ..],
+        status: Running(),
+    } => {
+        k: [
+            InstCompField(cid, CoreModuleNamedEmpty(id), env, imps, un),
+            ExportLastCompItem(cid, exports, 0),
+            ..
+        ],
+        status: Running(),
+    };
+
+    comp_field_core_mod_export: {
+        k: [InstCompField(cid, CoreModuleExport(exports, fields), env, imps, un), ..],
+        status: Running(),
+    } => {
+        k: [
+            InstCompField(cid, CoreModule(fields), env, imps, un),
+            ExportLastCompItem(cid, exports, 0),
+            ..
+        ],
+        status: Running(),
+    };
+
+    comp_field_core_mod_named_export: {
+        k: [InstCompField(cid, CoreModuleNamedExport(id, exports, fields), env, imps, un), ..],
+        status: Running(),
+    } => {
+        k: [
+            InstCompField(cid, CoreModuleNamed(id, fields), env, imps, un),
+            ExportLastCompItem(cid, exports, 0),
+            ..
+        ],
         status: Running(),
     };
 
@@ -1873,15 +2254,13 @@ k::rules! {
 
     comp_field_core_inst_with_args: {
         k: [InstCompField(_, CoreInstanceInstantiate(CoreInstantiateExprSyntax::WithArgs(m, args)), env, _, _), ..],
-        nextaddr: mid,
         status: Running(),
     } => {
         k: [
-            InstCoreMod(EnvGetCoreMod(env, m), BuildCoreInstArgMap(args, env, map::empty()), false, false),
-            CompEnvDone(EnvAddCoreInst(env, "", mid)),
+            EvalCoreInstArgs(args, env, map::empty()),
+            FinishCoreInstantiate("", EnvGetCoreMod(env, m)),
             ..
         ],
-        nextaddr: mid,
         status: Running(),
     };
 
@@ -1901,12 +2280,77 @@ k::rules! {
 
     comp_field_core_inst_named_with_args: {
         k: [InstCompField(_, CoreInstanceInstantiateNamed(id, CoreInstantiateExprSyntax::WithArgs(m, args)), env, _, _), ..],
+        status: Running(),
+    } => {
+        k: [
+            EvalCoreInstArgs(args, env, map::empty()),
+            FinishCoreInstantiate(IdToString(id), EnvGetCoreMod(env, m)),
+            ..
+        ],
+        status: Running(),
+    };
+
+    #[k::rule(priority = 45)]
+    eval_core_inst_args_cons: {
+        k: [EvalCoreInstArgs(CoreInstantiateArgsSeq::Cons(h, t), env, arg_map), ..],
+        status: Running(),
+    } => {
+        k: [
+            EvalCoreInstArgs(h, env, arg_map),
+            EvalCoreInstArgsNext(t),
+            ..
+        ],
+        status: Running(),
+    };
+
+    eval_core_inst_args_next: {
+        k: [CoreInstArgsDone(arg_map, env), EvalCoreInstArgsNext(rest), ..],
+        status: Running(),
+    } => {
+        k: [EvalCoreInstArgs(rest, env, arg_map), ..],
+        status: Running(),
+    };
+
+    eval_core_inst_arg_instance: {
+        k: [EvalCoreInstArgs(CoreInstantiateArgSyntax::WithInstance(n, i), env, arg_map), ..],
+        status: Running(),
+    } => {
+        k: [CoreInstArgsDone(map::update(arg_map, DecodeWasmString(n), EnvGetCoreInst(env, i)), env), ..],
+        status: Running(),
+    };
+
+    eval_core_inst_arg_inline_empty: {
+        k: [EvalCoreInstArgs(CoreInstantiateArgSyntax::WithInlineEmpty(n), env, arg_map), ..],
+        mods: ms,
+        nextaddr: mid,
+        status: Running(),
+    } => {
+        k: [CoreInstArgsDone(map::update(arg_map, DecodeWasmString(n), mid), EnvAddCoreInst(env, "", mid)), ..],
+        mods: map::update(ms, mid, ModInstCtor::ModInst(map::empty(), map::empty(), map::empty(), map::empty(), map::empty(), map::empty(), map::empty(), map::empty())),
+        nextaddr: mid + 1,
+        status: Running(),
+    };
+
+    eval_core_inst_arg_inline_exports: {
+        k: [EvalCoreInstArgs(CoreInstantiateArgSyntax::WithInlineExports(n, exps), env, arg_map), ..],
+        mods: ms,
+        nextaddr: mid,
+        status: Running(),
+    } => {
+        k: [CoreInstArgsDone(map::update(arg_map, DecodeWasmString(n), mid), EnvAddCoreInst(EnvRecordCoreExportAliases(exps, env, ms), "", mid)), ..],
+        mods: map::update(ms, mid, ModInstCtor::ModInst(map::empty(), map::empty(), map::empty(), map::empty(), map::empty(), map::empty(), map::empty(), BuildCoreInlineExports(exps, env, ms, map::empty()))),
+        nextaddr: mid + 1,
+        status: Running(),
+    };
+
+    finish_core_instantiate: {
+        k: [CoreInstArgsDone(arg_map, env), FinishCoreInstantiate(name, norm_mod), ..],
         nextaddr: mid,
         status: Running(),
     } => {
         k: [
-            InstCoreMod(EnvGetCoreMod(env, m), BuildCoreInstArgMap(args, env, map::empty()), false, false),
-            CompEnvDone(EnvAddCoreInst(env, IdToString(id), mid)),
+            InstCoreMod(norm_mod, arg_map, false, false),
+            CompEnvDone(EnvAddCoreInst(env, name, mid)),
             ..
         ],
         nextaddr: mid,
@@ -1944,8 +2388,8 @@ k::rules! {
         nextaddr: mid,
         status: Running(),
     } => {
-        k: [CompEnvDone(EnvAddCoreInst(env, "", mid)), ..],
-        mods: map::update(ms, mid, ModInstCtor::ModInst(map::empty(), map::empty(), map::empty(), map::empty(), map::empty(), map::empty(), map::empty(), BuildCoreInlineExports(exps, env, map::empty()))),
+        k: [CompEnvDone(EnvAddCoreInst(EnvRecordCoreExportAliases(exps, env, ms), "", mid)), ..],
+        mods: map::update(ms, mid, ModInstCtor::ModInst(map::empty(), map::empty(), map::empty(), map::empty(), map::empty(), map::empty(), map::empty(), BuildCoreInlineExports(exps, env, ms, map::empty()))),
         nextaddr: mid + 1,
         status: Running(),
     };
@@ -1956,8 +2400,8 @@ k::rules! {
         nextaddr: mid,
         status: Running(),
     } => {
-        k: [CompEnvDone(EnvAddCoreInst(env, IdToString(id), mid)), ..],
-        mods: map::update(ms, mid, ModInstCtor::ModInst(map::empty(), map::empty(), map::empty(), map::empty(), map::empty(), map::empty(), map::empty(), BuildCoreInlineExports(exps, env, map::empty()))),
+        k: [CompEnvDone(EnvAddCoreInst(EnvRecordCoreExportAliases(exps, env, ms), IdToString(id), mid)), ..],
+        mods: map::update(ms, mid, ModInstCtor::ModInst(map::empty(), map::empty(), map::empty(), map::empty(), map::empty(), map::empty(), map::empty(), BuildCoreInlineExports(exps, env, ms, map::empty()))),
         nextaddr: mid + 1,
         status: Running(),
     };
@@ -2011,6 +2455,54 @@ k::rules! {
         status: Running(),
     };
 
+    comp_field_nested_export_empty: {
+        k: [InstCompField(cid, NestedComponentExportEmpty(exports), env, imps, un), ..],
+        status: Running(),
+    } => {
+        k: [
+            InstCompField(cid, NestedComponentEmpty(), env, imps, un),
+            ExportLastCompItem(cid, exports, 5),
+            ..
+        ],
+        status: Running(),
+    };
+
+    comp_field_nested_named_export_empty: {
+        k: [InstCompField(cid, NestedComponentNamedExportEmpty(id, exports), env, imps, un), ..],
+        status: Running(),
+    } => {
+        k: [
+            InstCompField(cid, NestedComponentNamedEmpty(id), env, imps, un),
+            ExportLastCompItem(cid, exports, 5),
+            ..
+        ],
+        status: Running(),
+    };
+
+    comp_field_nested_export: {
+        k: [InstCompField(cid, NestedComponentExport(exports, fs), env, imps, un), ..],
+        status: Running(),
+    } => {
+        k: [
+            InstCompField(cid, NestedComponent(fs), env, imps, un),
+            ExportLastCompItem(cid, exports, 5),
+            ..
+        ],
+        status: Running(),
+    };
+
+    comp_field_nested_named_export: {
+        k: [InstCompField(cid, NestedComponentNamedExport(id, exports, fs), env, imps, un), ..],
+        status: Running(),
+    } => {
+        k: [
+            InstCompField(cid, NestedComponentNamed(id, fs), env, imps, un),
+            ExportLastCompItem(cid, exports, 5),
+            ..
+        ],
+        status: Running(),
+    };
+
     // -- Component Types (including Resource types!) --
     #[k::requires(IsResourceTypeDef(ty))]
     comp_field_type_resource: {
@@ -2056,6 +2548,30 @@ k::rules! {
         status: Running(),
     };
 
+    comp_field_type_export: {
+        k: [InstCompField(cid, TypeExport(exports, ty), env, imps, un), ..],
+        status: Running(),
+    } => {
+        k: [
+            InstCompField(cid, Type(ty), env, imps, un),
+            ExportLastCompItem(cid, exports, 3),
+            ..
+        ],
+        status: Running(),
+    };
+
+    comp_field_type_named_export: {
+        k: [InstCompField(cid, TypeNamedExport(id, exports, ty), env, imps, un), ..],
+        status: Running(),
+    } => {
+        k: [
+            InstCompField(cid, TypeNamed(id, ty), env, imps, un),
+            ExportLastCompItem(cid, exports, 3),
+            ..
+        ],
+        status: Running(),
+    };
+
     // -- Component Instances: Instantiate --
     comp_field_inst_empty_args: {
         k: [InstCompField(_, InstanceInstantiate(CompInstantiateExprSyntax::Empty(c)), env, _, _), ..],
@@ -2073,14 +2589,16 @@ k::rules! {
 
     comp_field_inst_with_args: {
         k: [InstCompField(_, InstanceInstantiate(CompInstantiateExprSyntax::WithArgs(c, args)), env, _, _), ..],
+        compinsts: cis,
         nextaddr: child_cid,
         status: Running(),
     } => {
         k: [
-            InstComp(EnvGetNestedComp(env, c), "", BuildCompInstArgMap(args, env, map::empty()), false, false),
-            CompEnvDone(EnvAddCompInst(env, "", child_cid)),
+            InstComp(EnvGetNestedComp(env, c), "", BuildCompInstArgMap(args, env, cis, map::empty()), false, false),
+            CompEnvDone(EnvAddCompInst(EnvRecordCompInstArgAliases(args, env, cis), "", child_cid)),
             ..
         ],
+        compinsts: cis,
         nextaddr: child_cid,
         status: Running(),
     };
@@ -2101,15 +2619,41 @@ k::rules! {
 
     comp_field_inst_named_with_args: {
         k: [InstCompField(_, InstanceInstantiateNamed(id, CompInstantiateExprSyntax::WithArgs(c, args)), env, _, _), ..],
+        compinsts: cis,
         nextaddr: child_cid,
         status: Running(),
     } => {
         k: [
-            InstComp(EnvGetNestedComp(env, c), "", BuildCompInstArgMap(args, env, map::empty()), false, false),
-            CompEnvDone(EnvAddCompInst(env, IdToString(id), child_cid)),
+            InstComp(EnvGetNestedComp(env, c), "", BuildCompInstArgMap(args, env, cis, map::empty()), false, false),
+            CompEnvDone(EnvAddCompInst(EnvRecordCompInstArgAliases(args, env, cis), IdToString(id), child_cid)),
             ..
         ],
+        compinsts: cis,
         nextaddr: child_cid,
+        status: Running(),
+    };
+
+    comp_field_inst_export: {
+        k: [InstCompField(cid, InstanceInstantiateExport(exports, inst), env, imps, un), ..],
+        status: Running(),
+    } => {
+        k: [
+            InstCompField(cid, InstanceInstantiate(inst), env, imps, un),
+            ExportLastCompItem(cid, exports, 4),
+            ..
+        ],
+        status: Running(),
+    };
+
+    comp_field_inst_named_export: {
+        k: [InstCompField(cid, InstanceInstantiateNamedExport(id, exports, inst), env, imps, un), ..],
+        status: Running(),
+    } => {
+        k: [
+            InstCompField(cid, InstanceInstantiateNamed(id, inst), env, imps, un),
+            ExportLastCompItem(cid, exports, 4),
+            ..
+        ],
         status: Running(),
     };
 
@@ -2121,7 +2665,7 @@ k::rules! {
         status: Running(),
     } => {
         k: [CompEnvDone(EnvAddCompInst(env, "", child_cid)), ..],
-        compinsts: map::update(cis, child_cid, CompInstCtor::CompInst(map::empty(), map::empty(), 1, true, true)),
+        compinsts: map::update(cis, child_cid, CompInstCtor::CompInst(map::empty(), map::empty(), EmptyPool(), true, true)),
         nextaddr: child_cid + 1,
         status: Running(),
     };
@@ -2133,7 +2677,7 @@ k::rules! {
         status: Running(),
     } => {
         k: [CompEnvDone(EnvAddCompInst(env, IdToString(id), child_cid)), ..],
-        compinsts: map::update(cis, child_cid, CompInstCtor::CompInst(map::empty(), map::empty(), 1, true, true)),
+        compinsts: map::update(cis, child_cid, CompInstCtor::CompInst(map::empty(), map::empty(), EmptyPool(), true, true)),
         nextaddr: child_cid + 1,
         status: Running(),
     };
@@ -2144,8 +2688,8 @@ k::rules! {
         nextaddr: child_cid,
         status: Running(),
     } => {
-        k: [CompEnvDone(EnvAddCompInst(env, "", child_cid)), ..],
-        compinsts: map::update(cis, child_cid, CompInstCtor::CompInst(BuildCompInlineExports(exps, env, map::empty()), map::empty(), 1, true, true)),
+        k: [CompEnvDone(EnvAddCompInst(EnvRecordCompInlineExportAliases(exps, env, cis), "", child_cid)), ..],
+        compinsts: map::update(cis, child_cid, CompInstCtor::CompInst(BuildCompInlineExports(exps, env, cis, map::empty()), map::empty(), EmptyPool(), true, true)),
         nextaddr: child_cid + 1,
         status: Running(),
     };
@@ -2156,111 +2700,281 @@ k::rules! {
         nextaddr: child_cid,
         status: Running(),
     } => {
-        k: [CompEnvDone(EnvAddCompInst(env, IdToString(id), child_cid)), ..],
-        compinsts: map::update(cis, child_cid, CompInstCtor::CompInst(BuildCompInlineExports(exps, env, map::empty()), map::empty(), 1, true, true)),
+        k: [CompEnvDone(EnvAddCompInst(EnvRecordCompInlineExportAliases(exps, env, cis), IdToString(id), child_cid)), ..],
+        compinsts: map::update(cis, child_cid, CompInstCtor::CompInst(BuildCompInlineExports(exps, env, cis, map::empty()), map::empty(), EmptyPool(), true, true)),
         nextaddr: child_cid + 1,
         status: Running(),
     };
 
+    comp_field_inst_export_empty: {
+        k: [InstCompField(cid, InstanceExportEmpty(exports), env, imps, un), ..],
+        status: Running(),
+    } => {
+        k: [
+            InstCompField(cid, InstanceEmpty(), env, imps, un),
+            ExportLastCompItem(cid, exports, 4),
+            ..
+        ],
+        status: Running(),
+    };
+
+    comp_field_inst_named_export_empty: {
+        k: [InstCompField(cid, InstanceNamedExportEmpty(id, exports), env, imps, un), ..],
+        status: Running(),
+    } => {
+        k: [
+            InstCompField(cid, InstanceNamedEmpty(id), env, imps, un),
+            ExportLastCompItem(cid, exports, 4),
+            ..
+        ],
+        status: Running(),
+    };
+
+    comp_field_inst_from_exports_export: {
+        k: [InstCompField(cid, InstanceFromExportsExport(exports, items), env, imps, un), ..],
+        status: Running(),
+    } => {
+        k: [
+            InstCompField(cid, InstanceFromExports(items), env, imps, un),
+            ExportLastCompItem(cid, exports, 4),
+            ..
+        ],
+        status: Running(),
+    };
+
+    comp_field_inst_from_exports_named_export: {
+        k: [InstCompField(cid, InstanceFromExportsNamedExport(id, exports, items), env, imps, un), ..],
+        status: Running(),
+    } => {
+        k: [
+            InstCompField(cid, InstanceFromExportsNamed(id, items), env, imps, un),
+            ExportLastCompItem(cid, exports, 4),
+            ..
+        ],
+        status: Running(),
+    };
+
+    // -- Inline `(export "name")+` post-processing on component definitions --
+    #[k::rule(priority = 45)]
+    #[k::requires(map::in_keys(cid, cis) && k::is!(CompInst, map::get(cis, cid)))]
+    export_last_comp_item_cons: {
+        k: [CompEnvDone(env), ExportLastCompItem(cid, CompInlineExportsSeq::Cons(CompInlineExportSyntax::Export(name), rest), kind), ..],
+        compinsts: cis,
+        status: Running(),
+    } => {
+        k: [
+            CompEnvDone(EnvAddExportedItem(env, "", EnvGetLastCompItem(env, kind))),
+            ExportLastCompItem(cid, rest, kind),
+            ..
+        ],
+        compinsts: map::update(cis, cid, CompInstAddExport(map::get(cis, cid), DecodeCompExternName(name), EnvGetLastCompItem(env, kind))),
+        status: Running(),
+    };
+
+    #[k::requires(map::in_keys(cid, cis) && k::is!(CompInst, map::get(cis, cid)))]
+    export_last_comp_item_one: {
+        k: [CompEnvDone(env), ExportLastCompItem(cid, CompInlineExportSyntax::Export(name), kind), ..],
+        compinsts: cis,
+        status: Running(),
+    } => {
+        k: [CompEnvDone(EnvAddExportedItem(env, "", EnvGetLastCompItem(env, kind))), ..],
+        compinsts: map::update(cis, cid, CompInstAddExport(map::get(cis, cid), DecodeCompExternName(name), EnvGetLastCompItem(env, kind))),
+        status: Running(),
+    };
+
     // -- Canonical Lift --
-    comp_field_lift_type_plain: {
-        k: [InstCompField(cid, LiftType(ty, CanonLiftExprSyntax::Plain(cf)), env, _, _), ..],
+    comp_field_lift_type: {
+        k: [InstCompField(cid, LiftType(ty, lift), env, _, _), ..],
         status: Running(),
     } => {
-        k: [FinishCanonLift(cid, "", EnvGetCompType(env, ty), EnvGetCoreFunc(env, cf), CanonOptsResCtor::Ok(CanonOptRecCtor::Opts(-1, -1, -1)), env), ..],
+        k: [ExecCanonLift(cid, "", EnvGetCompType(env, ty), lift, env), ..],
         status: Running(),
     };
 
-    comp_field_lift_type_opts: {
-        k: [InstCompField(cid, LiftType(ty, CanonLiftExprSyntax::WithOpts(cf, opts)), env, _, _), ..],
+    comp_field_lift_type_named: {
+        k: [InstCompField(cid, LiftTypeNamed(id, ty, lift), env, _, _), ..],
         status: Running(),
     } => {
-        k: [FinishCanonLift(cid, "", EnvGetCompType(env, ty), EnvGetCoreFunc(env, cf), DecodeCanonOpts(opts, env, CanonOptRecCtor::Opts(-1, -1, -1)), env), ..],
+        k: [ExecCanonLift(cid, IdToString(id), EnvGetCompType(env, ty), lift, env), ..],
         status: Running(),
     };
 
-    comp_field_lift_type_named_plain: {
-        k: [InstCompField(cid, LiftTypeNamed(id, ty, CanonLiftExprSyntax::Plain(cf)), env, _, _), ..],
+    comp_field_lift_inline_empty: {
+        k: [InstCompField(cid, LiftInlineEmpty(lift), env, _, _), ..],
         status: Running(),
     } => {
-        k: [FinishCanonLift(cid, IdToString(id), EnvGetCompType(env, ty), EnvGetCoreFunc(env, cf), CanonOptsResCtor::Ok(CanonOptRecCtor::Opts(-1, -1, -1)), env), ..],
+        k: [ExecCanonLift(cid, "", CompTypeRecCtor::CTFunc(NamedCompTypeListCtor::Nil(), CompTypeListCtor::Nil()), lift, env), ..],
         status: Running(),
     };
 
-    comp_field_lift_type_named_opts: {
-        k: [InstCompField(cid, LiftTypeNamed(id, ty, CanonLiftExprSyntax::WithOpts(cf, opts)), env, _, _), ..],
+    comp_field_lift_inline_named_empty: {
+        k: [InstCompField(cid, LiftInlineNamedEmpty(id, lift), env, _, _), ..],
         status: Running(),
     } => {
-        k: [FinishCanonLift(cid, IdToString(id), EnvGetCompType(env, ty), EnvGetCoreFunc(env, cf), DecodeCanonOpts(opts, env, CanonOptRecCtor::Opts(-1, -1, -1)), env), ..],
+        k: [ExecCanonLift(cid, IdToString(id), CompTypeRecCtor::CTFunc(NamedCompTypeListCtor::Nil(), CompTypeListCtor::Nil()), lift, env), ..],
         status: Running(),
     };
 
-    comp_field_lift_inline_empty_plain: {
-        k: [InstCompField(cid, LiftInlineEmpty(CanonLiftExprSyntax::Plain(cf)), env, _, _), ..],
+    comp_field_lift_inline: {
+        k: [InstCompField(cid, LiftInline(sig, lift), env, _, _), ..],
         status: Running(),
     } => {
-        k: [FinishCanonLift(cid, "", CompTypeRecCtor::CTFunc(NamedCompTypeListCtor::Nil(), CompTypeListCtor::Nil()), EnvGetCoreFunc(env, cf), CanonOptsResCtor::Ok(CanonOptRecCtor::Opts(-1, -1, -1)), env), ..],
+        k: [ExecCanonLift(cid, "", ResolveCompFuncSig(sig, env), lift, env), ..],
         status: Running(),
     };
 
-    comp_field_lift_inline_empty_opts: {
-        k: [InstCompField(cid, LiftInlineEmpty(CanonLiftExprSyntax::WithOpts(cf, opts)), env, _, _), ..],
+    comp_field_lift_inline_named: {
+        k: [InstCompField(cid, LiftInlineNamed(id, sig, lift), env, _, _), ..],
         status: Running(),
     } => {
-        k: [FinishCanonLift(cid, "", CompTypeRecCtor::CTFunc(NamedCompTypeListCtor::Nil(), CompTypeListCtor::Nil()), EnvGetCoreFunc(env, cf), DecodeCanonOpts(opts, env, CanonOptRecCtor::Opts(-1, -1, -1)), env), ..],
+        k: [ExecCanonLift(cid, IdToString(id), ResolveCompFuncSig(sig, env), lift, env), ..],
         status: Running(),
     };
 
-    comp_field_lift_inline_named_empty_plain: {
-        k: [InstCompField(cid, LiftInlineNamedEmpty(id, CanonLiftExprSyntax::Plain(cf)), env, _, _), ..],
+    comp_field_lift_type_export: {
+        k: [InstCompField(cid, LiftTypeExport(exports, ty, lift), env, imps, un), ..],
         status: Running(),
     } => {
-        k: [FinishCanonLift(cid, IdToString(id), CompTypeRecCtor::CTFunc(NamedCompTypeListCtor::Nil(), CompTypeListCtor::Nil()), EnvGetCoreFunc(env, cf), CanonOptsResCtor::Ok(CanonOptRecCtor::Opts(-1, -1, -1)), env), ..],
+        k: [
+            InstCompField(cid, LiftType(ty, lift), env, imps, un),
+            ExportLastCompItem(cid, exports, 1),
+            ..
+        ],
         status: Running(),
     };
 
-    comp_field_lift_inline_named_empty_opts: {
-        k: [InstCompField(cid, LiftInlineNamedEmpty(id, CanonLiftExprSyntax::WithOpts(cf, opts)), env, _, _), ..],
+    comp_field_lift_type_named_export: {
+        k: [InstCompField(cid, LiftTypeNamedExport(id, exports, ty, lift), env, imps, un), ..],
         status: Running(),
     } => {
-        k: [FinishCanonLift(cid, IdToString(id), CompTypeRecCtor::CTFunc(NamedCompTypeListCtor::Nil(), CompTypeListCtor::Nil()), EnvGetCoreFunc(env, cf), DecodeCanonOpts(opts, env, CanonOptRecCtor::Opts(-1, -1, -1)), env), ..],
+        k: [
+            InstCompField(cid, LiftTypeNamed(id, ty, lift), env, imps, un),
+            ExportLastCompItem(cid, exports, 1),
+            ..
+        ],
         status: Running(),
     };
 
-    comp_field_lift_inline_plain: {
-        k: [InstCompField(cid, LiftInline(sig, CanonLiftExprSyntax::Plain(cf)), env, _, _), ..],
+    comp_field_lift_inline_empty_export: {
+        k: [InstCompField(cid, LiftInlineEmptyExport(exports, lift), env, imps, un), ..],
         status: Running(),
     } => {
-        k: [FinishCanonLift(cid, "", ResolveCompFuncSig(sig, env), EnvGetCoreFunc(env, cf), CanonOptsResCtor::Ok(CanonOptRecCtor::Opts(-1, -1, -1)), env), ..],
+        k: [
+            InstCompField(cid, LiftInlineEmpty(lift), env, imps, un),
+            ExportLastCompItem(cid, exports, 1),
+            ..
+        ],
         status: Running(),
     };
 
-    comp_field_lift_inline_opts: {
-        k: [InstCompField(cid, LiftInline(sig, CanonLiftExprSyntax::WithOpts(cf, opts)), env, _, _), ..],
+    comp_field_lift_inline_named_empty_export: {
+        k: [InstCompField(cid, LiftInlineNamedEmptyExport(id, exports, lift), env, imps, un), ..],
         status: Running(),
     } => {
-        k: [FinishCanonLift(cid, "", ResolveCompFuncSig(sig, env), EnvGetCoreFunc(env, cf), DecodeCanonOpts(opts, env, CanonOptRecCtor::Opts(-1, -1, -1)), env), ..],
+        k: [
+            InstCompField(cid, LiftInlineNamedEmpty(id, lift), env, imps, un),
+            ExportLastCompItem(cid, exports, 1),
+            ..
+        ],
         status: Running(),
     };
 
-    comp_field_lift_inline_named_plain: {
-        k: [InstCompField(cid, LiftInlineNamed(id, sig, CanonLiftExprSyntax::Plain(cf)), env, _, _), ..],
+    comp_field_lift_inline_export: {
+        k: [InstCompField(cid, LiftInlineExport(exports, sig, lift), env, imps, un), ..],
         status: Running(),
     } => {
-        k: [FinishCanonLift(cid, IdToString(id), ResolveCompFuncSig(sig, env), EnvGetCoreFunc(env, cf), CanonOptsResCtor::Ok(CanonOptRecCtor::Opts(-1, -1, -1)), env), ..],
+        k: [
+            InstCompField(cid, LiftInline(sig, lift), env, imps, un),
+            ExportLastCompItem(cid, exports, 1),
+            ..
+        ],
         status: Running(),
     };
 
-    comp_field_lift_inline_named_opts: {
-        k: [InstCompField(cid, LiftInlineNamed(id, sig, CanonLiftExprSyntax::WithOpts(cf, opts)), env, _, _), ..],
+    comp_field_lift_inline_named_export: {
+        k: [InstCompField(cid, LiftInlineNamedExport(id, exports, sig, lift), env, imps, un), ..],
         status: Running(),
     } => {
-        k: [FinishCanonLift(cid, IdToString(id), ResolveCompFuncSig(sig, env), EnvGetCoreFunc(env, cf), DecodeCanonOpts(opts, env, CanonOptRecCtor::Opts(-1, -1, -1)), env), ..],
+        k: [
+            InstCompField(cid, LiftInlineNamed(id, sig, lift), env, imps, un),
+            ExportLastCompItem(cid, exports, 1),
+            ..
+        ],
         status: Running(),
     };
 
-    finish_canon_lift_ok: {
-        k: [FinishCanonLift(cid, name, fty, cf, CanonOptsResCtor::Ok(opts), env), ..],
+    exec_canon_lift_plain_idx: {
+        k: [ExecCanonLift(cid, name, fty, CanonLiftExprSyntax::Plain(CoreFuncRefSyntax::Index(cf)), env), ..],
+        status: Running(),
+    } => {
+        k: [
+            CanonOptsDone(CanonOptRecCtor::Opts(-1, -1, -1), env),
+            ContinueCanonLift(cid, name, fty, EnvGetCoreFunc(env, cf)),
+            ..
+        ],
+        status: Running(),
+    };
+
+    exec_canon_lift_opts_idx: {
+        k: [ExecCanonLift(cid, name, fty, CanonLiftExprSyntax::WithOpts(CoreFuncRefSyntax::Index(cf), opts), env), ..],
+        status: Running(),
+    } => {
+        k: [
+            EvalCanonOpts(opts, CanonOptRecCtor::Opts(-1, -1, -1), env),
+            ContinueCanonLift(cid, name, fty, EnvGetCoreFunc(env, cf)),
+            ..
+        ],
+        status: Running(),
+    };
+
+    #[k::requires(SafeModHasExport(ms, EnvGetCoreInst(env, inst), DecodeWasmString(ename)))]
+    exec_canon_lift_plain_alias: {
+        k: [ExecCanonLift(cid, name, fty, CanonLiftExprSyntax::Plain(CoreFuncRefSyntax::Export(inst, ename)), env), ..],
+        mods: ms,
+        status: Running(),
+    } => {
+        k: [
+            CanonOptsDone(
+                CanonOptRecCtor::Opts(-1, -1, -1),
+                EnvAddCoreFunc(env, "", ExtractCoreFuncAddr(LookupModInstExport(ms, EnvGetCoreInst(env, inst), DecodeWasmString(ename)))),
+            ),
+            ContinueCanonLift(cid, name, fty, ExtractCoreFuncAddr(LookupModInstExport(ms, EnvGetCoreInst(env, inst), DecodeWasmString(ename)))),
+            ..
+        ],
+        mods: ms,
+        status: Running(),
+    };
+
+    #[k::requires(SafeModHasExport(ms, EnvGetCoreInst(env, inst), DecodeWasmString(ename)))]
+    exec_canon_lift_opts_alias: {
+        k: [ExecCanonLift(cid, name, fty, CanonLiftExprSyntax::WithOpts(CoreFuncRefSyntax::Export(inst, ename), opts), env), ..],
+        mods: ms,
+        status: Running(),
+    } => {
+        k: [
+            EvalCanonOpts(
+                opts,
+                CanonOptRecCtor::Opts(-1, -1, -1),
+                EnvAddCoreFunc(env, "", ExtractCoreFuncAddr(LookupModInstExport(ms, EnvGetCoreInst(env, inst), DecodeWasmString(ename)))),
+            ),
+            ContinueCanonLift(cid, name, fty, ExtractCoreFuncAddr(LookupModInstExport(ms, EnvGetCoreInst(env, inst), DecodeWasmString(ename)))),
+            ..
+        ],
+        mods: ms,
+        status: Running(),
+    };
+
+    #[k::rule(owise)]
+    exec_canon_lift_alias_missing: {
+        k: [ExecCanonLift(_, _, _, _, _), ..],
+        status: Running(),
+    } => {
+        k: [Trap("core export alias not found"), ..],
+        status: Running(),
+    };
+
+    continue_canon_lift: {
+        k: [CanonOptsDone(opts, env), ContinueCanonLift(cid, name, fty, cf), ..],
         compfuncs: cfs,
         nextaddr: addr,
         status: Running(),
@@ -2271,49 +2985,120 @@ k::rules! {
         status: Running(),
     };
 
-    finish_canon_lift_err: {
-        k: [FinishCanonLift(_, _, _, _, CanonOptsResCtor::Err(msg), _), ..],
-        status: Running(),
-    } => {
-        k: [Trap(msg), ..],
-        status: Running(),
-    };
-
     // -- Canonical Lower --
-    comp_field_lower_plain: {
-        k: [InstCompField(cid, Lower(CanonLowerExprSyntax::Plain(f)), env, _, _), ..],
+    comp_field_lower: {
+        k: [InstCompField(cid, Lower(lower), env, _, _), ..],
         status: Running(),
     } => {
-        k: [FinishCanonLower(cid, "", EnvGetCompFunc(env, f), CanonOptsResCtor::Ok(CanonOptRecCtor::Opts(-1, -1, -1)), env), ..],
+        k: [ExecCanonLower(cid, "", lower, env), ..],
         status: Running(),
     };
 
-    comp_field_lower_opts: {
-        k: [InstCompField(cid, Lower(CanonLowerExprSyntax::WithOpts(f, opts)), env, _, _), ..],
+    comp_field_lower_named: {
+        k: [InstCompField(cid, LowerNamed(id, lower), env, _, _), ..],
         status: Running(),
     } => {
-        k: [FinishCanonLower(cid, "", EnvGetCompFunc(env, f), DecodeCanonOpts(opts, env, CanonOptRecCtor::Opts(-1, -1, -1)), env), ..],
+        k: [ExecCanonLower(cid, IdToString(id), lower, env), ..],
         status: Running(),
     };
 
-    comp_field_lower_named_plain: {
-        k: [InstCompField(cid, LowerNamed(id, CanonLowerExprSyntax::Plain(f)), env, _, _), ..],
+    exec_canon_lower_plain_idx: {
+        k: [ExecCanonLower(cid, name, CanonLowerExprSyntax::Plain(CompFuncRefSyntax::Index(f)), env), ..],
         status: Running(),
     } => {
-        k: [FinishCanonLower(cid, IdToString(id), EnvGetCompFunc(env, f), CanonOptsResCtor::Ok(CanonOptRecCtor::Opts(-1, -1, -1)), env), ..],
+        k: [
+            CanonOptsDone(CanonOptRecCtor::Opts(-1, -1, -1), env),
+            ContinueCanonLower(cid, name, EnvGetCompFunc(env, f)),
+            ..
+        ],
         status: Running(),
     };
 
-    comp_field_lower_named_opts: {
-        k: [InstCompField(cid, LowerNamed(id, CanonLowerExprSyntax::WithOpts(f, opts)), env, _, _), ..],
+    exec_canon_lower_opts_idx: {
+        k: [ExecCanonLower(cid, name, CanonLowerExprSyntax::WithOpts(CompFuncRefSyntax::Index(f), opts), env), ..],
         status: Running(),
     } => {
-        k: [FinishCanonLower(cid, IdToString(id), EnvGetCompFunc(env, f), DecodeCanonOpts(opts, env, CanonOptRecCtor::Opts(-1, -1, -1)), env), ..],
+        k: [
+            EvalCanonOpts(opts, CanonOptRecCtor::Opts(-1, -1, -1), env),
+            ContinueCanonLower(cid, name, EnvGetCompFunc(env, f)),
+            ..
+        ],
         status: Running(),
     };
 
-    finish_canon_lower_ok: {
-        k: [FinishCanonLower(cid, name, cf, CanonOptsResCtor::Ok(opts), env), ..],
+    #[k::requires(SafeCompHasExport(cis, EnvGetCompInst(env, inst), DecodeWasmString(ename)))]
+    exec_canon_lower_plain_alias: {
+        k: [ExecCanonLower(cid, name, CanonLowerExprSyntax::Plain(CompFuncRefSyntax::Export(inst, ename)), env), ..],
+        compinsts: cis,
+        status: Running(),
+    } => {
+        k: [
+            CanonOptsDone(
+                CanonOptRecCtor::Opts(-1, -1, -1),
+                EnvAddCompFunc(env, "", ExtractCompFuncAddr(LookupCompInstExport(cis, EnvGetCompInst(env, inst), DecodeWasmString(ename)))),
+            ),
+            ContinueCanonLower(cid, name, ExtractCompFuncAddr(LookupCompInstExport(cis, EnvGetCompInst(env, inst), DecodeWasmString(ename)))),
+            ..
+        ],
+        compinsts: cis,
+        status: Running(),
+    };
+
+    #[k::requires(SafeCompHasExport(cis, EnvGetCompInst(env, inst), DecodeWasmString(ename)))]
+    exec_canon_lower_opts_alias: {
+        k: [ExecCanonLower(cid, name, CanonLowerExprSyntax::WithOpts(CompFuncRefSyntax::Export(inst, ename), opts), env), ..],
+        compinsts: cis,
+        status: Running(),
+    } => {
+        k: [
+            EvalCanonOpts(
+                opts,
+                CanonOptRecCtor::Opts(-1, -1, -1),
+                EnvAddCompFunc(env, "", ExtractCompFuncAddr(LookupCompInstExport(cis, EnvGetCompInst(env, inst), DecodeWasmString(ename)))),
+            ),
+            ContinueCanonLower(cid, name, ExtractCompFuncAddr(LookupCompInstExport(cis, EnvGetCompInst(env, inst), DecodeWasmString(ename)))),
+            ..
+        ],
+        compinsts: cis,
+        status: Running(),
+    };
+
+    #[k::rule(owise)]
+    exec_canon_lower_plain_alias_stub: {
+        k: [ExecCanonLower(cid, name, CanonLowerExprSyntax::Plain(CompFuncRefSyntax::Export(_, ename)), env), ..],
+        compfuncs: cfs,
+        nextaddr: addr,
+        status: Running(),
+    } => {
+        k: [
+            CanonOptsDone(CanonOptRecCtor::Opts(-1, -1, -1), EnvAddCompFunc(env, "", addr)),
+            ContinueCanonLower(cid, name, addr),
+            ..
+        ],
+        compfuncs: map::update(cfs, addr, CompFuncInstCtor::UnresolvedCompFunc(DecodeWasmString(ename))),
+        nextaddr: addr + 1,
+        status: Running(),
+    };
+
+    #[k::rule(owise)]
+    exec_canon_lower_opts_alias_stub: {
+        k: [ExecCanonLower(cid, name, CanonLowerExprSyntax::WithOpts(CompFuncRefSyntax::Export(_, ename), opts), env), ..],
+        compfuncs: cfs,
+        nextaddr: addr,
+        status: Running(),
+    } => {
+        k: [
+            EvalCanonOpts(opts, CanonOptRecCtor::Opts(-1, -1, -1), EnvAddCompFunc(env, "", addr)),
+            ContinueCanonLower(cid, name, addr),
+            ..
+        ],
+        compfuncs: map::update(cfs, addr, CompFuncInstCtor::UnresolvedCompFunc(DecodeWasmString(ename))),
+        nextaddr: addr + 1,
+        status: Running(),
+    };
+
+    continue_canon_lower: {
+        k: [CanonOptsDone(opts, env), ContinueCanonLower(cid, name, cf), ..],
         funcs: fs,
         compfuncs: cfs,
         nextaddr: addr,
@@ -2327,8 +3112,7 @@ k::rules! {
                 cid,
                 cf,
                 opts,
-                crate::semantics::canon_abi::SafeCanonLowerCoreParams(cfs, cf),
-                crate::semantics::canon_abi::SafeCanonLowerCoreResults(cfs, cf),
+                crate::semantics::canon_abi::SafeCanonLowerCoreFuncType(cfs, cf),
             ),
         ),
         compfuncs: cfs,
@@ -2336,11 +3120,145 @@ k::rules! {
         status: Running(),
     };
 
-    finish_canon_lower_err: {
-        k: [FinishCanonLower(_, _, _, CanonOptsResCtor::Err(msg), _), ..],
+    // -- Canonical ABI Options Evaluation --
+    #[k::rule(priority = 45)]
+    eval_canon_opts_cons: {
+        k: [EvalCanonOpts(CanonOptsSeq::Cons(h, t), acc, env), ..],
         status: Running(),
     } => {
-        k: [Trap(msg), ..],
+        k: [
+            EvalCanonOpts(h, acc, env),
+            EvalCanonOptsNext(t),
+            ..
+        ],
+        status: Running(),
+    };
+
+    eval_canon_opts_next: {
+        k: [CanonOptsDone(acc, env), EvalCanonOptsNext(rest), ..],
+        status: Running(),
+    } => {
+        k: [EvalCanonOpts(rest, acc, env), ..],
+        status: Running(),
+    };
+
+    eval_canon_opt_utf8: {
+        k: [EvalCanonOpts(CanonOptSyntax::Utf8(), acc, env), ..],
+        status: Running(),
+    } => {
+        k: [CanonOptsDone(acc, env), ..],
+        status: Running(),
+    };
+
+    eval_canon_opt_utf16: {
+        k: [EvalCanonOpts(CanonOptSyntax::Utf16(), _, _), ..],
+        status: Running(),
+    } => {
+        k: [Trap("only UTF-8 string encoding is supported"), ..],
+        status: Running(),
+    };
+
+    eval_canon_opt_latin1: {
+        k: [EvalCanonOpts(CanonOptSyntax::Latin1Utf16(), _, _), ..],
+        status: Running(),
+    } => {
+        k: [Trap("only UTF-8 string encoding is supported"), ..],
+        status: Running(),
+    };
+
+    eval_canon_opt_mem: {
+        k: [EvalCanonOpts(CanonOptSyntax::Memory(m), acc, env), ..],
+        status: Running(),
+    } => {
+        k: [CanonOptsDone(CanonOptRecCtor::Opts(EnvGetCoreMem(env, m), OptsReallocAddr(acc), OptsPostReturnAddr(acc)), env), ..],
+        status: Running(),
+    };
+
+    #[k::requires(SafeModHasExport(ms, EnvGetCoreInst(env, inst), DecodeWasmString(ename)))]
+    eval_canon_opt_mem_alias: {
+        k: [EvalCanonOpts(CanonOptSyntax::MemoryAlias(inst, ename), acc, env), ..],
+        mods: ms,
+        status: Running(),
+    } => {
+        k: [
+            CanonOptsDone(
+                CanonOptRecCtor::Opts(
+                    ExtractCoreMemAddr(LookupModInstExport(ms, EnvGetCoreInst(env, inst), DecodeWasmString(ename))),
+                    OptsReallocAddr(acc),
+                    OptsPostReturnAddr(acc),
+                ),
+                EnvAddCoreMem(env, "", ExtractCoreMemAddr(LookupModInstExport(ms, EnvGetCoreInst(env, inst), DecodeWasmString(ename)))),
+            ),
+            ..
+        ],
+        mods: ms,
+        status: Running(),
+    };
+
+    eval_canon_opt_realloc: {
+        k: [EvalCanonOpts(CanonOptSyntax::Realloc(f), acc, env), ..],
+        status: Running(),
+    } => {
+        k: [CanonOptsDone(CanonOptRecCtor::Opts(OptsMemAddr(acc), EnvGetCoreFunc(env, f), OptsPostReturnAddr(acc)), env), ..],
+        status: Running(),
+    };
+
+    #[k::requires(SafeModHasExport(ms, EnvGetCoreInst(env, inst), DecodeWasmString(ename)))]
+    eval_canon_opt_realloc_alias: {
+        k: [EvalCanonOpts(CanonOptSyntax::ReallocAlias(inst, ename), acc, env), ..],
+        mods: ms,
+        status: Running(),
+    } => {
+        k: [
+            CanonOptsDone(
+                CanonOptRecCtor::Opts(
+                    OptsMemAddr(acc),
+                    ExtractCoreFuncAddr(LookupModInstExport(ms, EnvGetCoreInst(env, inst), DecodeWasmString(ename))),
+                    OptsPostReturnAddr(acc),
+                ),
+                EnvAddCoreFunc(env, "", ExtractCoreFuncAddr(LookupModInstExport(ms, EnvGetCoreInst(env, inst), DecodeWasmString(ename)))),
+            ),
+            ..
+        ],
+        mods: ms,
+        status: Running(),
+    };
+
+    eval_canon_opt_post_return: {
+        k: [EvalCanonOpts(CanonOptSyntax::PostReturn(f), acc, env), ..],
+        status: Running(),
+    } => {
+        k: [CanonOptsDone(CanonOptRecCtor::Opts(OptsMemAddr(acc), OptsReallocAddr(acc), EnvGetCoreFunc(env, f)), env), ..],
+        status: Running(),
+    };
+
+    #[k::requires(SafeModHasExport(ms, EnvGetCoreInst(env, inst), DecodeWasmString(ename)))]
+    eval_canon_opt_post_return_alias: {
+        k: [EvalCanonOpts(CanonOptSyntax::PostReturnAlias(inst, ename), acc, env), ..],
+        mods: ms,
+        status: Running(),
+    } => {
+        k: [
+            CanonOptsDone(
+                CanonOptRecCtor::Opts(
+                    OptsMemAddr(acc),
+                    OptsReallocAddr(acc),
+                    ExtractCoreFuncAddr(LookupModInstExport(ms, EnvGetCoreInst(env, inst), DecodeWasmString(ename))),
+                ),
+                EnvAddCoreFunc(env, "", ExtractCoreFuncAddr(LookupModInstExport(ms, EnvGetCoreInst(env, inst), DecodeWasmString(ename)))),
+            ),
+            ..
+        ],
+        mods: ms,
+        status: Running(),
+    };
+
+    #[k::rule(owise)]
+    eval_canon_opt_alias_missing: {
+        k: [EvalCanonOpts(_, _, _), ..],
+        status: Running(),
+    } => {
+        k: [Trap("core export alias not found"), ..],
         status: Running(),
     };
 
@@ -2501,7 +3419,7 @@ k::rules! {
     } => {
         k: [CompEnvDone(BindStubCompAlias(target, DecodeWasmString(ename), addr, env)), ..],
         compfuncs: map::update(cfs, addr, CompFuncInstCtor::UnresolvedCompFunc(DecodeWasmString(ename))),
-        compinsts: map::update(cis, addr, CompInstCtor::CompInst(map::empty(), map::empty(), 1, true, true)),
+        compinsts: map::update(cis, addr, CompInstCtor::CompInst(map::empty(), map::empty(), EmptyPool(), true, true)),
         nextaddr: addr + 1,
         status: Running(),
     };
@@ -2551,9 +3469,18 @@ k::rules! {
         status: Running(),
     };
 
-    // Unresolved component import: allocate lazy stub so standalone components instantiate cleanly
+    #[k::requires(!LookupCompImport(DecodeCompExternName(name), imports, use_named, named))]
+    missing_component_import: {
+        k: [InstCompField(_, Import(name, _), _, imports, use_named), ..],
+        allow_stubs: false, namedinsts: named, status: Running(),
+    } => {
+        k: [Trap("missing component import"), ..],
+    };
+
+    // Explicit syntax fixtures can instantiate with lazy host stubs.
     #[k::requires(!LookupCompImport(DecodeCompExternName(name), imports, use_named, named) && IsImportSubResource(desc))]
     comp_field_import_stub_resource: {
+        allow_stubs: true,
         k: [InstCompField(_, Import(name, desc), env, imports, use_named), ..],
         compresdtors: dtors,
         namedinsts: named,
@@ -2569,6 +3496,7 @@ k::rules! {
 
     #[k::rule(owise)]
     comp_field_import_stub: {
+        allow_stubs: true,
         k: [InstCompField(_, Import(name, desc), env, _, _), ..],
         compinsts: cis,
         compfuncs: cfs,
@@ -2576,7 +3504,7 @@ k::rules! {
         status: Running(),
     } => {
         k: [CompEnvDone(BindStubImport(desc, DecodeCompExternName(name), addr, env)), ..],
-        compinsts: map::update(cis, addr, CompInstCtor::CompInst(map::empty(), map::empty(), 1, true, true)),
+        compinsts: map::update(cis, addr, CompInstCtor::CompInst(map::empty(), map::empty(), EmptyPool(), true, true)),
         compfuncs: map::update(cfs, addr, CompFuncInstCtor::UnresolvedCompFunc(DecodeCompExternName(name))),
         nextaddr: addr + 1,
         status: Running(),
@@ -2589,8 +3517,8 @@ k::rules! {
         compinsts: cis,
         status: Running(),
     } => {
-        k: [CompEnvDone(EnvAddExportedItem(env, "", ResolveCompItemRef(item, env))), ..],
-        compinsts: map::update(cis, cid, CompInstAddExport(map::get(cis, cid), DecodeCompExternName(name), ResolveCompItemRef(item, env))),
+        k: [CompEnvDone(EnvAddExportedItem(EnvRecordItemRefAlias(item, ResolveCompItemRef(item, env, cis), env), "", ResolveCompItemRef(item, env, cis))), ..],
+        compinsts: map::update(cis, cid, CompInstAddExport(map::get(cis, cid), DecodeCompExternName(name), ResolveCompItemRef(item, env, cis))),
         status: Running(),
     };
 
@@ -2600,8 +3528,8 @@ k::rules! {
         compinsts: cis,
         status: Running(),
     } => {
-        k: [CompEnvDone(EnvAddExportedItem(env, IdToString(id), ResolveCompItemRef(item, env))), ..],
-        compinsts: map::update(cis, cid, CompInstAddExport(map::get(cis, cid), DecodeCompExternName(name), ResolveCompItemRef(item, env))),
+        k: [CompEnvDone(EnvAddExportedItem(EnvRecordItemRefAlias(item, ResolveCompItemRef(item, env, cis), env), IdToString(id), ResolveCompItemRef(item, env, cis))), ..],
+        compinsts: map::update(cis, cid, CompInstAddExport(map::get(cis, cid), DecodeCompExternName(name), ResolveCompItemRef(item, env, cis))),
         status: Running(),
     };
 
@@ -2611,8 +3539,8 @@ k::rules! {
         compinsts: cis,
         status: Running(),
     } => {
-        k: [CompEnvDone(EnvAddExportedItem(env, "", ResolveCompItemRef(item, env))), ..],
-        compinsts: map::update(cis, cid, CompInstAddExport(map::get(cis, cid), DecodeCompExternName(name), ResolveCompItemRef(item, env))),
+        k: [CompEnvDone(EnvAddExportedItem(EnvRecordItemRefAlias(item, ResolveCompItemRef(item, env, cis), env), "", ResolveCompItemRef(item, env, cis))), ..],
+        compinsts: map::update(cis, cid, CompInstAddExport(map::get(cis, cid), DecodeCompExternName(name), ResolveCompItemRef(item, env, cis))),
         status: Running(),
     };
 
@@ -2622,8 +3550,8 @@ k::rules! {
         compinsts: cis,
         status: Running(),
     } => {
-        k: [CompEnvDone(EnvAddExportedItem(env, IdToString(id), ResolveCompItemRef(item, env))), ..],
-        compinsts: map::update(cis, cid, CompInstAddExport(map::get(cis, cid), DecodeCompExternName(name), ResolveCompItemRef(item, env))),
+        k: [CompEnvDone(EnvAddExportedItem(EnvRecordItemRefAlias(item, ResolveCompItemRef(item, env, cis), env), IdToString(id), ResolveCompItemRef(item, env, cis))), ..],
+        compinsts: map::update(cis, cid, CompInstAddExport(map::get(cis, cid), DecodeCompExternName(name), ResolveCompItemRef(item, env, cis))),
         status: Running(),
     };
 
@@ -2710,8 +3638,8 @@ k::rules! {
         k: [InvokeInst(RegInstCtor::RegComp(_), _, _), ..],
         status: Running(),
     } => {
-        k: [Trap("component export not found"), ..],
-        status: Running(),
+        k: [..],
+        status: Trapped("component export not found"),
     };
 
     collect_comp_results: {

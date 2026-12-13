@@ -1,0 +1,7 @@
+[inputs]
+ENTRY = "host-members.star"
+PGM = { "$data-file" = "../artifacts/members-constructor-trap-pgm.json" }
+HYDRATED = { "$data-file" = "../artifacts/members-hydration-order-descending-hydrated.json" }
+
+[[inputs.ACTIONS]]
+ConstructResource = { arguments = [false], target = { Declared = { module = "host-members.star", kind = "Constructor", name = "Meter::new" } } }

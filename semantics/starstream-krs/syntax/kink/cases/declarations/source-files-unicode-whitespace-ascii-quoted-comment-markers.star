@@ -1,0 +1,1 @@
+import {} from "./a // b/* c */.star"; test "a // b/*c*/ d" { 1; }

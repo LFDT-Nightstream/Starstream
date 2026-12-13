@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "../artifacts/attach-existing-pgm.json" }
+ENTRY = "attach-from-source.star"
+ACTIONS = { "$data-file" = "../artifacts/attach-existing-actions.json" }
+HYDRATED = { "$data-file" = "../artifacts/attach-existing-hydrated.json" }
+TOKEN_INPUTS = { "$data-file" = "../artifacts/attach-existing-token_inputs.json" }

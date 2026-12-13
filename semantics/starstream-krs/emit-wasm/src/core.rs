@@ -1,22 +1,26 @@
 //! Selected checked graph to typed Core Wasm.
 
-use k::builtin::{Bool, Int, KSequence, List, kequal, list, map, set, string};
 use k::Term;
+use k::builtin::{Bool, Int, KSequence, List, kequal, list, map, set, string, token};
 use starstream_syntax::{Integer, PrimitiveType};
-use starstream_typed_ast::module_graph::{Graph, Module as CheckedModule, TypedModule, TypedModuleGraph};
+use starstream_typed_ast::module_graph::{
+    Graph, Module as CheckedModule, TypedModule, TypedModuleGraph,
+};
 use starstream_typed_ast::{
     Body, CheckedResult, Definition, Expr, Operation, Parameter, Program, ResultType, TypedBody,
     TypedDefinition, TypedExpression, TypedParameter,
 };
-use wasm_krs::core::{
-    FoldedElse, FoldedThen, FuncBody, FuncSpec, InlineExportSyntax, Instr, Instrs, InstrsSeq,
-    LocalDeclSyntax, Module, ModuleFieldsSeq,
-    ParamDeclSyntax, ParamsResultsSyntax, ResultDeclSyntax, TypeUse, ValType, ValTypes, ValTypesSeq,
+use wasm_krs::core::folded::{
+    FoldedElseSyntax, FoldedIfTailSyntax, FoldedSyntax, FoldedThenSyntax,
 };
-use wasm_krs::core::folded::{FoldedElseSyntax, FoldedIfTailSyntax, FoldedSyntax, FoldedThenSyntax};
 use wasm_krs::core::mvp::{
     BlockEndSyntax, FuncBodySyntax, FuncContentSyntax, FuncInnerSyntax, IfTailSyntax,
     MvpBlockInstr, MvpInstr, MvpModule, MvpModuleField, NumTypeSyntax,
+};
+use wasm_krs::core::{
+    FoldedElse, FoldedThen, FuncBody, FuncSpec, InlineExportSyntax, Instr, Instrs, InstrsSeq,
+    LocalDeclSyntax, Module, ModuleFieldsSeq, ParamDeclSyntax, ParamsResultsSyntax,
+    ResultDeclSyntax, TypeUse, ValType, ValTypes, ValTypesSeq,
 };
 use wasm_krs::lexical::{NatLit, SignedIntLit, WasmString};
 
@@ -30,7 +34,11 @@ k::sorts! {
 #[k::constructors(sort = CoreTask, result = k::KResult, internal)]
 pub enum Task {
     #[k::syntax("#lowerCore({graph}, {entry}, {checked})")]
-    Lower { graph: TypedModuleGraph, entry: string::String, checked: Bool },
+    Lower {
+        graph: TypedModuleGraph,
+        entry: string::String,
+        checked: Bool,
+    },
 }
 
 #[k::constructors(sort = CoreArtifact, result = k::KResult, internal)]
@@ -74,7 +82,10 @@ impl CoreEmission {
         #[k::config_var(name = "ENTRY", default = "")] entry: string::String,
         #[k::config_var(name = "CHECK_OVERFLOWS", default = true)] checked: Bool,
     ) -> Self {
-        Self { k: k::k![Task::Lower(graph, entry, checked)], artifact: Artifact::Pending() }
+        Self {
+            k: k::k![Task::Lower(graph, entry, checked)],
+            artifact: Artifact::Pending(),
+        }
     }
 }
 
@@ -87,7 +98,8 @@ k::rules! {
 #[k::end(finished)]
 pub fn core_emitted(
     k::cells! { artifact: k::configuration::Cell(Artifact::Emitted(_)), .. }: CoreEmission,
-) {}
+) {
+}
 
 #[k::end(refused)]
 pub fn core_refused(
@@ -98,7 +110,11 @@ pub fn core_refused(
 }
 
 #[k::function(partial)]
-fn LowerGraph(graph: Term<TypedModuleGraph>, entry: Term<string::String>, checked: Term<Bool>) -> Term<CoreArtifact>;
+fn LowerGraph(
+    graph: Term<TypedModuleGraph>,
+    entry: Term<string::String>,
+    checked: Term<Bool>,
+) -> Term<CoreArtifact>;
 
 k::equations! {
     for LowerGraph;
@@ -111,7 +127,9 @@ k::equations! {
 
 #[k::function(partial)]
 fn LowerEntry(
-    modules: Term<List<TypedModule>>, entry: Term<string::String>, checked: Term<Bool>,
+    modules: Term<List<TypedModule>>,
+    entry: Term<string::String>,
+    checked: Term<Bool>,
 ) -> Term<CoreArtifact>;
 
 k::equations! {
@@ -137,7 +155,10 @@ k::equations! {
 }
 
 #[k::function(partial)]
-fn LowerDefinitions(definitions: Term<List<TypedDefinition>>, checked: Term<Bool>) -> Term<CoreArtifact>;
+fn LowerDefinitions(
+    definitions: Term<List<TypedDefinition>>,
+    checked: Term<Bool>,
+) -> Term<CoreArtifact>;
 
 k::equations! {
     for LowerDefinitions;
@@ -178,10 +199,14 @@ k::equations! {
 fn IsSimpleExport(name: Term<string::String>, index: Term<Int>) -> Term<Bool>;
 
 #[k::function(total)]
-fn IsLowerLetter(code: Term<Int>) -> Term<Bool> { code >= 97 && code <= 122 }
+fn IsLowerLetter(code: Term<Int>) -> Term<Bool> {
+    code >= 97 && code <= 122
+}
 
 #[k::function(total)]
-fn IsDigit(code: Term<Int>) -> Term<Bool> { code >= 48 && code <= 57 }
+fn IsDigit(code: Term<Int>) -> Term<Bool> {
+    code >= 48 && code <= 57
+}
 
 k::equations! {
     for IsSimpleExport;
@@ -195,7 +220,11 @@ k::equations! {
 }
 
 #[k::function(partial)]
-fn ValidateNameCharacter(name: Term<string::String>, index: Term<Int>, code: Term<Int>) -> Term<Bool>;
+fn ValidateNameCharacter(
+    name: Term<string::String>,
+    index: Term<Int>,
+    code: Term<Int>,
+) -> Term<Bool>;
 
 k::equations! {
     for ValidateNameCharacter;
@@ -241,7 +270,11 @@ k::equations! {
 }
 
 #[k::function(partial)]
-fn AddLocal(layout: Term<CoreLocalLayout>, slot: Term<Int>, ty: Term<PrimitiveType>) -> Term<CoreLocalLayout>;
+fn AddLocal(
+    layout: Term<CoreLocalLayout>,
+    slot: Term<Int>,
+    ty: Term<PrimitiveType>,
+) -> Term<CoreLocalLayout>;
 
 k::equations! {
     for AddLocal;
@@ -253,8 +286,12 @@ k::equations! {
 
 #[k::function(partial)]
 fn LowerScript(
-    name: Term<string::String>, result: Term<CheckedResult>, body: Term<TypedBody>,
-    count: Term<Int>, checked: Term<Bool>, layout: Term<CoreLocalLayout>,
+    name: Term<string::String>,
+    result: Term<CheckedResult>,
+    body: Term<TypedBody>,
+    count: Term<Int>,
+    checked: Term<Bool>,
+    layout: Term<CoreLocalLayout>,
 ) -> Term<CoreArtifact>;
 
 k::equations! {
@@ -303,7 +340,10 @@ k::equations! {
 
 #[k::function(partial)]
 fn LowerBody(
-    body: Term<TypedBody>, result: Term<CheckedResult>, count: Term<Int>, checked: Term<Bool>,
+    body: Term<TypedBody>,
+    result: Term<CheckedResult>,
+    count: Term<Int>,
+    checked: Term<Bool>,
     locals: Term<List<PrimitiveType>>,
 ) -> Term<CoreInstructions>;
 
@@ -319,7 +359,7 @@ k::equations! {
         Instructions::Sequence([MvpInstr::Return()]);
     binding: (Body::Let(_, slot, _, _, value, next), result, count, checked, locals) =>
         LowerValue(value, count, checked, locals,
-            Prepend(MvpInstr::LocalSet(NatToken(string::from_int(count + slot))),
+            Prepend(MvpInstr::LocalSet(token::from_string::<NatLit>(string::from_int(count + slot))),
                 LowerBody(next, result, count, checked, locals)));
     discard_scalar: (Body::Discard(value, next), result, count, checked, locals) =>
         LowerValue(value, count, checked, locals, Prepend(MvpInstr::Drop(), LowerBody(next, result, count, checked, locals)));
@@ -331,19 +371,24 @@ k::equations! {
 }
 
 #[k::function(partial)]
-fn LowerCondition(condition: Term<TypedExpression>, branch: Term<CoreInstructions>) -> Term<CoreInstructions>;
+fn LowerCondition(
+    condition: Term<TypedExpression>,
+    branch: Term<CoreInstructions>,
+) -> Term<CoreInstructions>;
 
 k::equations! {
     for LowerCondition;
-    false_condition: (Expr::Boolean(false), branch) => Prepend(MvpInstr::I32Const(NatToken("0")), branch);
-    true_condition: (Expr::Boolean(true), branch) => Prepend(MvpInstr::I32Const(NatToken("1")), branch);
+    false_condition: (Expr::Boolean(false), branch) => Prepend(MvpInstr::I32Const(token::from_string::<NatLit>("0")), branch);
+    true_condition: (Expr::Boolean(true), branch) => Prepend(MvpInstr::I32Const(token::from_string::<NatLit>("1")), branch);
     #[k::equation(owise)]
     unsupported_condition: (_, _) => Instructions::Unsupported("unsupported-core-condition");
 }
 
 #[k::function(partial)]
 fn Conditional(
-    result: Term<CheckedResult>, yes: Term<CoreInstructions>, no: Term<CoreInstructions>,
+    result: Term<CheckedResult>,
+    yes: Term<CoreInstructions>,
+    no: Term<CoreInstructions>,
 ) -> Term<CoreInstructions>;
 
 k::equations! {
@@ -379,27 +424,30 @@ k::equations! {
 
 #[k::function(partial)]
 fn LowerValue(
-    value: Term<TypedExpression>, count: Term<Int>, checked: Term<Bool>,
-    locals: Term<List<PrimitiveType>>, rest: Term<CoreInstructions>,
+    value: Term<TypedExpression>,
+    count: Term<Int>,
+    checked: Term<Bool>,
+    locals: Term<List<PrimitiveType>>,
+    rest: Term<CoreInstructions>,
 ) -> Term<CoreInstructions>;
 
 k::equations! {
     for LowerValue;
     #[k::requires(slot >= 0 && slot < count)]
     argument: (Expr::Argument(slot, Integer::I64()), count, _, _, rest) =>
-        Prepend(MvpInstr::LocalGet(NatToken(string::from_int(slot))), rest);
+        Prepend(MvpInstr::LocalGet(token::from_string::<NatLit>(string::from_int(slot))), rest);
     #[k::requires(slot >= 0 && slot < list::size(locals))]
     local: (Expr::Local(slot, ty), count, _, locals, rest) =>
         LowerLocalRead(list::get(locals, slot), ty, count + slot, rest);
     #[k::requires(value >= 0)]
     positive_i64: (Expr::Integer(value, Integer::I64()), _, _, _, rest) =>
-        Prepend(MvpInstr::I64Const(NatToken(string::from_int(value))), rest);
+        Prepend(MvpInstr::I64Const(token::from_string::<NatLit>(string::from_int(value))), rest);
     #[k::requires(value < 0)]
     negative_i64: (Expr::Integer(value, Integer::I64()), _, _, _, rest) =>
-        Prepend(MvpInstr::I64Const(SignedToken(string::from_int(value))), rest);
+        Prepend(MvpInstr::I64Const(token::from_string::<SignedIntLit>(string::from_int(value))), rest);
     #[k::requires(value >= 0 && value < NarrowLocalLimit(ty))]
     narrow_integer: (Expr::Integer(value, ty), _, _, _, rest) =>
-        Prepend(MvpInstr::I32Const(NatToken(string::from_int(value))), rest);
+        Prepend(MvpInstr::I32Const(token::from_string::<NatLit>(string::from_int(value))), rest);
     i64_add: (Expr::Binary(Operation::Add(), Integer::I64(), left, right), count, checked, locals, rest) =>
         LowerValue(left, count, checked, locals,
             LowerValue(right, count, checked, locals, Prepend(AddInstruction(checked), rest)));
@@ -424,7 +472,9 @@ k::equations! {
 
 #[k::function(partial)]
 fn LowerLocalRead(
-    declared: Term<PrimitiveType>, expected: Term<PrimitiveType>, index: Term<Int>,
+    declared: Term<PrimitiveType>,
+    expected: Term<PrimitiveType>,
+    index: Term<Int>,
     rest: Term<CoreInstructions>,
 ) -> Term<CoreInstructions>;
 
@@ -432,7 +482,7 @@ k::equations! {
     for LowerLocalRead;
     #[k::requires(kequal::eq(declared, expected))]
     declared_local: (declared, expected, index, rest) =>
-        Prepend(MvpInstr::LocalGet(NatToken(string::from_int(index))), rest);
+        Prepend(MvpInstr::LocalGet(token::from_string::<NatLit>(string::from_int(index))), rest);
     #[k::equation(owise)]
     mismatched_local: (_, _, _, _) => Instructions::Unsupported("unsupported-core-local-type");
 }
@@ -447,22 +497,13 @@ k::equations! {
     propagate_refusal: (_, refusal @ Instructions::Unsupported(_)) => refusal;
 }
 
-#[k::function(total, hook = "STRING.string2token")]
-fn NatToken(text: Term<string::String>) -> Term<NatLit>;
-
-#[k::function(total, hook = "STRING.string2token")]
-fn SignedToken(text: Term<string::String>) -> Term<SignedIntLit>;
-
-#[k::function(total, hook = "STRING.string2token")]
-fn WasmNameToken(text: Term<string::String>) -> Term<WasmString>;
-
 #[k::function(partial)]
 fn AddInstruction(checked: Term<Bool>) -> Term<Instr>;
 
 k::equations! {
     for AddInstruction;
     wrapping_add: (false) => MvpInstr::I64Add();
-    invoke_checked_add: (true) => MvpInstr::Call(NatToken("0"));
+    invoke_checked_add: (true) => MvpInstr::Call(token::from_string::<NatLit>("0"));
 }
 
 #[k::function(partial)]
@@ -471,7 +512,7 @@ fn ShiftLeftInstruction(checked: Term<Bool>) -> Term<Instr>;
 k::equations! {
     for ShiftLeftInstruction;
     wrapping_shl: (false) => MvpInstr::I64Shl();
-    invoke_checked_shl: (true) => MvpInstr::Call(NatToken("2"));
+    invoke_checked_shl: (true) => MvpInstr::Call(token::from_string::<NatLit>("2"));
 }
 
 #[k::function(partial)]
@@ -480,7 +521,7 @@ fn ShiftRightInstruction(checked: Term<Bool>) -> Term<Instr>;
 k::equations! {
     for ShiftRightInstruction;
     wrapping_shr: (false) => MvpInstr::I64ShrS();
-    invoke_checked_shr: (true) => MvpInstr::Call(NatToken("3"));
+    invoke_checked_shr: (true) => MvpInstr::Call(token::from_string::<NatLit>("3"));
 }
 
 #[k::function(partial)]
@@ -516,8 +557,12 @@ k::equations! {
 
 #[k::function(partial)]
 fn Assemble(
-    name: Term<string::String>, result: Term<CheckedResult>, count: Term<Int>,
-    checked: Term<Bool>, has_shifts: Term<Bool>, locals: Term<List<PrimitiveType>>,
+    name: Term<string::String>,
+    result: Term<CheckedResult>,
+    count: Term<Int>,
+    checked: Term<Bool>,
+    has_shifts: Term<Bool>,
+    locals: Term<List<PrimitiveType>>,
     body: Term<CoreInstructions>,
 ) -> Term<CoreArtifact>;
 
@@ -525,13 +570,17 @@ k::equations! {
     for Assemble;
     assemble_script: (name, result, count, checked, has_shifts, locals, Instructions::Sequence(items)) =>
         Artifact::Emitted(CoreModule(checked, has_shifts, MvpModuleField::Func(FuncInnerSyntax::ExportsSpec(
-            InlineExportSyntax::Export(WasmNameToken(string::concat(string::chr(34), string::concat(name, string::chr(34))))),
+            InlineExportSyntax::Export(token::from_string::<WasmString>(string::concat(string::chr(34), string::concat(name, string::chr(34))))),
             FunctionSpec(result, count, FunctionBody(locals, items))))));
     refuse_script: (_, _, _, _, _, _, Instructions::Unsupported(reason)) => Artifact::Refused(reason);
 }
 
 #[k::function(partial)]
-fn FunctionSpec(result: Term<CheckedResult>, count: Term<Int>, body: Term<FuncBody>) -> Term<FuncSpec>;
+fn FunctionSpec(
+    result: Term<CheckedResult>,
+    count: Term<Int>,
+    body: Term<FuncBody>,
+) -> Term<FuncSpec>;
 
 k::equations! {
     for FunctionSpec;
@@ -586,7 +635,9 @@ k::equations! {
 
 #[k::function(partial)]
 fn CoreModule(
-    checked: Term<Bool>, has_shifts: Term<Bool>, script: Term<wasm_krs::core::ModuleField>,
+    checked: Term<Bool>,
+    has_shifts: Term<Bool>,
+    script: Term<wasm_krs::core::ModuleField>,
 ) -> Term<Module>;
 
 k::equations! {
@@ -610,12 +661,15 @@ fn CheckedShl() -> Term<wasm_krs::core::ModuleField> {
     MvpModuleField::Func(FuncContentSyntax::TypedBody(
         Signature(2),
         InstrSequence([
-            MvpInstr::LocalGet(NatToken("1")),
-            MvpInstr::I64Const(NatToken("64")),
+            MvpInstr::LocalGet(token::from_string::<NatLit>("1")),
+            MvpInstr::I64Const(token::from_string::<NatLit>("64")),
             MvpInstr::I64GeU(),
-            MvpBlockInstr::If(IfTailSyntax::Body(MvpInstr::Unreachable(), BlockEndSyntax::End())),
-            MvpInstr::LocalGet(NatToken("0")),
-            MvpInstr::LocalGet(NatToken("1")),
+            MvpBlockInstr::If(IfTailSyntax::Body(
+                MvpInstr::Unreachable(),
+                BlockEndSyntax::End(),
+            )),
+            MvpInstr::LocalGet(token::from_string::<NatLit>("0")),
+            MvpInstr::LocalGet(token::from_string::<NatLit>("1")),
             MvpInstr::I64Shl(),
         ]),
     ))
@@ -627,12 +681,15 @@ fn CheckedShrS() -> Term<wasm_krs::core::ModuleField> {
     MvpModuleField::Func(FuncContentSyntax::TypedBody(
         Signature(2),
         InstrSequence([
-            MvpInstr::LocalGet(NatToken("1")),
-            MvpInstr::I64Const(NatToken("64")),
+            MvpInstr::LocalGet(token::from_string::<NatLit>("1")),
+            MvpInstr::I64Const(token::from_string::<NatLit>("64")),
             MvpInstr::I64GeU(),
-            MvpBlockInstr::If(IfTailSyntax::Body(MvpInstr::Unreachable(), BlockEndSyntax::End())),
-            MvpInstr::LocalGet(NatToken("0")),
-            MvpInstr::LocalGet(NatToken("1")),
+            MvpBlockInstr::If(IfTailSyntax::Body(
+                MvpInstr::Unreachable(),
+                BlockEndSyntax::End(),
+            )),
+            MvpInstr::LocalGet(token::from_string::<NatLit>("0")),
+            MvpInstr::LocalGet(token::from_string::<NatLit>("1")),
             MvpInstr::I64ShrS(),
         ]),
     ))
@@ -647,20 +704,23 @@ fn CheckedAdd() -> Term<wasm_krs::core::ModuleField> {
         FuncBodySyntax::LocalsBody(
             LocalDeclSyntax::Anon(NumTypeSyntax::I64()),
             InstrSequence([
-                MvpInstr::LocalGet(NatToken("0")),
-                MvpInstr::LocalGet(NatToken("1")),
+                MvpInstr::LocalGet(token::from_string::<NatLit>("0")),
+                MvpInstr::LocalGet(token::from_string::<NatLit>("1")),
                 MvpInstr::I64Add(),
-                MvpInstr::LocalTee(NatToken("2")),
-                MvpInstr::LocalGet(NatToken("0")),
-                MvpInstr::LocalGet(NatToken("2")),
+                MvpInstr::LocalTee(token::from_string::<NatLit>("2")),
+                MvpInstr::LocalGet(token::from_string::<NatLit>("0")),
+                MvpInstr::LocalGet(token::from_string::<NatLit>("2")),
                 MvpInstr::I64Xor(),
-                MvpInstr::LocalGet(NatToken("1")),
-                MvpInstr::LocalGet(NatToken("2")),
+                MvpInstr::LocalGet(token::from_string::<NatLit>("1")),
+                MvpInstr::LocalGet(token::from_string::<NatLit>("2")),
                 MvpInstr::I64Xor(),
                 MvpInstr::I64And(),
-                MvpInstr::I64Const(NatToken("0")),
+                MvpInstr::I64Const(token::from_string::<NatLit>("0")),
                 MvpInstr::I64LtS(),
-                MvpBlockInstr::If(IfTailSyntax::Body(MvpInstr::Unreachable(), BlockEndSyntax::End())),
+                MvpBlockInstr::If(IfTailSyntax::Body(
+                    MvpInstr::Unreachable(),
+                    BlockEndSyntax::End(),
+                )),
             ]),
         ),
     ))

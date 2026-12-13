@@ -1,0 +1,1 @@
+fn example(flag: bool) -> i64 { match flag { true => { let hidden: i64 = 1; hidden }, false => { 0 }, } hidden }

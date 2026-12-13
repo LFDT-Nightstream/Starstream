@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "local-skip-consumed.program.json" }
+
+[provenance]
+found_by = "Frozen native scheduler boundary batch"
+reason = "local-skip-consumed, derived typed local process history"

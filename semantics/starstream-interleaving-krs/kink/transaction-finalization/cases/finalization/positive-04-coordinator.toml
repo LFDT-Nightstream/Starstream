@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "positive-04-coordinator.json" }
+
+[provenance]
+found_by = "Pinned Quint transaction replay"
+reason = "storage_transaction_accepts_surviving_and_consumed_outputs case 4 (new-ordered-duplicate-abi), step 20: finalize_coordinator"

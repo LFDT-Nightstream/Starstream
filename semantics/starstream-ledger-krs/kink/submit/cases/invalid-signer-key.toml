@@ -1,0 +1,19 @@
+[inputs]
+SIGNERS = [{ "$hex" = "ab" }]
+
+[inputs.PGM.Submit]
+digest = { "$hex" = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" }
+inputs = []
+outputs = []
+events = []
+nonces = { "$map" = [[{ "$hex" = "ab" }, 1]] }
+required_signers = []
+
+[expect]
+compare = ["outcome", "reason"]
+halt = "stuck"
+class = "refused"
+
+[expect.cells]
+outcome = "rejected"
+reason = "invalid-signer-key"

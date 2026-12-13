@@ -1,0 +1,1 @@
+utxo Probe { impl { fn read() -> i64 { 1 } } }

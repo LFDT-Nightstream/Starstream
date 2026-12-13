@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "checker-graph-public-wildcard-frontier__private-wildcard.json"
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "rejected"
+reason = "public-binding-requires-disclosure"

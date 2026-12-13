@@ -1,0 +1,49 @@
+[[mutation]]
+id = "owner-read-accepts-default"
+misunderstanding = "A missing live ownership entry can take the owner from the declared token output."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--match_output"
+find = "hasBinding ( Owners:Map , Index:Int , DeclaredOwner:Int )"
+replace = "((Owners:Map [ Index:Int ] orDefault DeclaredOwner:Int) ==K DeclaredOwner:Int)"
+
+[[mutation]]
+id = "allow-active-stack"
+misunderstanding = "The output phase can begin before the caller returns."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--ready"
+find = "# running , true , 0 , Cursor:Int"
+replace = "# running , _:Bool , 0 , Cursor:Int"
+
+[[mutation]]
+id = "ignore-pending-abi"
+misunderstanding = "A pending ABI read does not affect token getters."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--ready"
+find = "# running , true , 0 , Cursor:Int"
+replace = "# running , true , _:Int , Cursor:Int"
+
+[[mutation]]
+id = "assume-one-utxo"
+misunderstanding = "Every transaction has exactly one UTXO."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--ready"
+find = "Cursor:Int -Int NextUtxo:Int"
+replace = "Cursor:Int -Int 1"
+
+[[mutation]]
+id = "reset-after-first-token"
+misunderstanding = "Every token getter ends immediately after the first UTXO and first token."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--match_output"
+find = "Cursor:Int +Int 1"
+replace = "2"

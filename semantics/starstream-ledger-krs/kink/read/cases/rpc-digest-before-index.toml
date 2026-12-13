@@ -1,0 +1,8 @@
+[inputs]
+PGM = { GetRpcInterface = { reference = { Transaction = { digest = { "$hex" = "bb" }, index = 4294967296 } } } }
+
+[expect]
+halt = "stuck"
+class = "refused"
+reason = "invalid-transaction-digest"
+compare = []

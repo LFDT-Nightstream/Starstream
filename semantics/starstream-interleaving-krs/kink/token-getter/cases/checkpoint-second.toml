@@ -1,0 +1,6 @@
+[inputs.PGM]
+"$data-file" = "checkpoint-second.json"
+
+[provenance]
+found_by = "isolated semantic control"
+reason = "Isolate getter second"

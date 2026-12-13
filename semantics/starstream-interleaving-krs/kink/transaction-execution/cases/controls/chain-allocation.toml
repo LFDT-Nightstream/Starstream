@@ -1,0 +1,28 @@
+[inputs]
+NEXT_COORDINATOR_ID = 1
+NEXT_UTXO_ID = 0
+NEXT_TOKEN_ID = 0
+CHECKPOINT = { State = { phase = "Loading", invocation = "Executing", current = { Coord = { id = 0 } }, effect_head = [], effect_depth = 0, instances = [], frames = [], resolver = [], enabled = [], live = { "$map" = [] } } }
+
+[inputs.PGM.Replay]
+steps = [
+  { Begin = { resource_ids = [0,0,0,0], script = [1,0,0,0,0,0,0,0], arguments = [0,0,0,0], entry = "Absent", loaded = { Loaded = { next_utxo_id = 0, declared_utxos = 0, last_input_has_abi = true, next_token_id = 0, declared_tokens = 0 } } } },
+  { Enter = { resources = { Args = { kinds = 0, handles = [0,0,0,0] } }, identity = [1,0,0,0,0,0,0,0], arguments = [0,0,0,0] } },
+  { NewUtxo = { constructor = [2,0,0,0,0,0,0,0], arguments = [0,0,0,0] } },
+  { EnterConstructor = { constructor = [2,0,0,0,0,0,0,0], arguments = [0,0,0,0] } },
+  { RegisterMethod = { method = [3,0,0,0,0,0,0,0] } },
+  { RegisterMethod = { method = [3,0,0,0,0,0,0,0] } },
+  { Return = { result = [0,0,0,0] } },
+  { ReceiveResource = { handle = 7 } },
+  { Mint = { constructor = [4,0,0,0,0,0,0,0], arguments = [0,0,0,0] } },
+  { EnterMint = { constructor = [4,0,0,0,0,0,0,0], arguments = [0,0,0,0], interface = 13 } },
+  { Return = { result = [0,0,0,0] } },
+  { ReceiveResource = { handle = 8 } },
+  { Attach = { token = 8, destination = 7 } },
+  { EnterAttach = { destination = 9, interface = 13 } },
+  { Return = { result = [0,0,0,0] } },
+  { ReceiveResult = { result = [0,0,0,0] } },
+  { HasMethod = { resource = 7, method = [3,0,0,0,0,0,0,0], present = true } },
+  { Return = { result = [0,0,0,0] } },
+  "Complete"
+]

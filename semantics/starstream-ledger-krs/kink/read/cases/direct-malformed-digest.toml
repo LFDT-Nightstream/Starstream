@@ -1,0 +1,8 @@
+[inputs]
+PGM = { GetTransaction = { digest = { "$hex" = "bb" } } }
+
+[expect]
+halt = "stuck"
+class = "refused"
+reason = "invalid-transaction-digest"
+compare = []

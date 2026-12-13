@@ -1,0 +1,1 @@
+[{"Snapshot":{"id":0,"arguments":[7,false],"point":1,"resource":{"Declared":{"kind":"Utxo","module":"constructor-host-checkpoint.star","name":"Meter"}},"storage":{},"locals":{"$map":[]}}}]

@@ -1,0 +1,68 @@
+[[pattern]]
+id = "decode-genesis-null-digest"
+programs = ["cases/decode-genesis.toml"]
+pattern = '<result> wireDecoded(referenceGenesis(4294967295)) </result>'
+
+[[pattern]]
+id = "encode-genesis-null-digest"
+programs = ["cases/encode-genesis.toml"]
+pattern = '<result> wireEncoded(nullDigest, 0) </result>'
+
+[[pattern]]
+id = "decode-sha256-transaction-reference"
+programs = ["cases/decode-transaction.toml"]
+pattern = '<result> wireDecoded(referenceTransaction(_:Bytes, 7)) </result>'
+
+[[pattern]]
+id = "encode-sha256-transaction-reference"
+programs = ["cases/encode-transaction.toml"]
+pattern = '<result> wireEncoded(fieldMultihash(_:Bytes), 7) </result>'
+
+[[pattern]]
+id = "reject-noncanonical-transaction-multihash"
+programs = [
+  "cases/wrong-algorithm.toml",
+  "cases/wrong-digest-length.toml",
+  "cases/truncated-digest.toml",
+  "cases/trailing-digest-bytes.toml",
+  "cases/overlong-algorithm-varint.toml",
+  "cases/overlong-length-varint.toml",
+  "cases/truncated-header.toml",
+  "cases/invalid-digest-and-index.toml",
+]
+pattern = '<result> wireRefused("invalid-transaction-multihash") </result>'
+
+[[pattern]]
+id = "reject-reference-index-outside-u32"
+programs = [
+  "cases/decode-index-overflow.toml",
+  "cases/decode-negative-index.toml",
+  "cases/encode-index-overflow.toml",
+  "cases/encode-transaction-index-overflow.toml",
+]
+pattern = '<result> wireRefused("invalid-output-index") </result>'
+
+[[pattern]]
+id = "reject-short-decoded-digest"
+programs = ["cases/encode-short-digest.toml"]
+pattern = '<result> wireRefused("invalid-transaction-digest") </result>'
+
+[[pattern]]
+id = "transaction-decode-preserves-max-index"
+programs = ["cases/decode-transaction-index-max.toml"]
+pattern = '<result> # decodedReference(transactionOutput(_:Bytes, 4294967295)) </result>'
+
+[[pattern]]
+id = "canonical-digest-reaches-overflowing-index"
+programs = ["cases/decode-transaction-index-overflow.toml"]
+pattern = '<result> # referenceConversionRejected("invalid-output-index") </result>'
+
+[[pattern]]
+id = "invalid-digest-takes-precedence-over-invalid-index"
+programs = ["cases/invalid-digest-and-index.toml"]
+pattern = '<result> # referenceConversionRejected("invalid-transaction-multihash") </result>'
+
+[[pattern]]
+id = "transaction-with-overflowing-index-is-never-decoded"
+expect = "no"
+pattern = '<result> # decodedReference(transactionOutput(_:Bytes, 4294967296)) </result>'

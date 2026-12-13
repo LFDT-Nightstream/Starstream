@@ -1,0 +1,8 @@
+[inputs]
+PGM = { "$data-file" = "published-score-prepare.json" }
+TRANSACTIONS = { "$data-file" = "published-score-transactions.json" }
+
+[expect]
+compare = []
+halt = "stuck"
+class = "finished"

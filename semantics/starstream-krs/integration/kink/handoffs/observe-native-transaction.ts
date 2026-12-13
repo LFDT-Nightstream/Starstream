@@ -3,8 +3,8 @@ import { decodeEventAmount } from "./application-event";
 import { parseInterleaverJson } from "./interleave";
 
 type Reference = { transaction: string | null; index: number };
-type Loaded = { reference: Reference; count: number | bigint };
-type Output = { input: number | null; count: number | bigint; methods: (number | bigint)[][] };
+type Loaded = { contract: number[]; reference: Reference; count: number | bigint };
+type Output = { contract: number[]; instance: string; input: number | null; count: number | bigint; methods: (number | bigint)[][] };
 type Application = { abi_name: string; name: string; params: string };
 type InputCount = [index: number, count: number | bigint];
 type Guest = { outcome: "rejected-input"; reason: string } | {
@@ -36,9 +36,18 @@ type NativeCapture = {
   };
 };
 
-export function captureNativeTransaction(request: ArrayBuffer): NativeCapture {
-  const oracle = Bun.env.STARSTREAM_NATIVE_LEDGER_ORACLE ??
+const oracle = Bun.env.STARSTREAM_NATIVE_LEDGER_ORACLE ??
     join(import.meta.dir, "native-ledger-oracle/target/debug/starstream-ledger-handoff-oracle");
+
+export function counterRoot(count: number, initial: number) {
+  const result = Bun.spawnSync([oracle, "--counter-root"], {
+    stdin: Buffer.from(JSON.stringify({ protocol: "kink-implementation/6", inputs: [count, initial] })),
+  });
+  if (result.exitCode !== 0) throw new Error(result.stderr.toString());
+  return parseInterleaverJson(result.stdout.toString());
+}
+
+export function captureNativeTransaction(request: ArrayBuffer): NativeCapture {
   const captured = Bun.spawnSync([oracle], { stdin: Buffer.from(request), stdout: "pipe", stderr: "pipe" });
   if (captured.exitCode !== 0) throw new Error(captured.stderr.toString());
   return parseInterleaverJson(captured.stdout.toString());

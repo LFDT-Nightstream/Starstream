@@ -1,0 +1,4 @@
+[inputs]
+ENTRY = "constructor-handler-resumed-return.star"
+PGM = { "$data-file" = "../artifacts/source-handler-capture-constructor-without-yield-retirement-cove.json" }
+ACTIONS = [{ RunTest = { module = "constructor-handler-resumed-return.star", index = 0 } }]

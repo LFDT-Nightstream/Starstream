@@ -1,0 +1,1 @@
+{"Modules":{"entries":[{"$string":"intrinsic-right-error-before-left-type-and.star"}],"modules":[{"Module":{"id":"intrinsic-right-error-before-left-type-and.star","source":{"FunctionWithoutParameters":{"body":{"And":{"lhs":1,"rhs":{"$token":{"sort":"Id","text":"missing"}}}},"name":{"$token":{"sort":"Id","text":"check"}},"ty":"Bool"}},"imports":{"$map":[]}}}]}}

@@ -1,0 +1,9 @@
+[provenance]
+found_by = "Interpreter host interface"
+reason = "Run the original Starstream source with an embedding-supplied signature and replies."
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/runtime-arguments-resume-with-result-pgm.json" }
+ENTRY = "invoke.star"
+ACTIONS = [{ CallExport = { name = "run", arguments = [] } }]
+HOST_REPLIES = [{ Result = { id = 0, value = 42 } }, { Result = { id = 1, value = 7 } }, { Result = { id = 2, value = 145 } }]

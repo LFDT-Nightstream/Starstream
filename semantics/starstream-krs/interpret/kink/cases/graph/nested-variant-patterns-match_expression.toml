@@ -1,0 +1,8 @@
+[provenance]
+found_by = "starstream-to-wasm/tests/inputs/match_expression.star"
+reason = "Compare native and guest execution for the exact module or its appended embedded test."
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/nested-variant-patterns-match_expression-pgm.json" }
+ENTRY = "match_expression.star"
+ACTIONS = [{ CallExport = { name = "get_bar", arguments = [] } }]

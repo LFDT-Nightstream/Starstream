@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "mixed-token-allocation.program.json" }
+
+[provenance]
+found_by = "frozen-mixed-token-allocation"
+reason = "Preserve the four native process-local histories and compare their complete scheduler result."

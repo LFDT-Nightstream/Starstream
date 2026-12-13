@@ -1,0 +1,7 @@
+[inputs]
+PGM = { "$data-file" = "return-pending-entry.step.json" }
+CHECKPOINT = { "$data-file" = "return-pending-entry.checkpoint.json" }
+
+[provenance]
+found_by = "Isolated typed model control"
+reason = "Apply the return-pending-entry variation to its frozen neighboring checkpoint."

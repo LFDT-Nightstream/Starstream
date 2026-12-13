@@ -1,0 +1,1 @@
+utxo Probe { storage { let mut a: i64; } storage { let mut b: bool; } main fn new() { a = 1; b = true; yield(); } }

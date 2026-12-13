@@ -1,0 +1,1 @@
+import {} from "./dir/* literal */x//part.star";

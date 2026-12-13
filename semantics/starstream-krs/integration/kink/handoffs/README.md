@@ -1,6 +1,6 @@
 # Architecture handoff cases
 
-[The handoff flow](FLOW.toml) uses the same sources as the [source graph cases](../../../syntax/kink/handoffs/graph/FLOW.toml) and the [checked graph cases](../../../typecheck/kink/handoffs/FLOW.toml).
+[The handoff flow](FLOW.toml) uses the same sources as the canonical [syntax corpus](../../../syntax/kink/FLOW.toml) and [checked graph corpus](../../../typecheck/kink/graph/FLOW.toml).
 The native oracles are provisional references for the component interface, guest execution, transaction construction, and replay.
 A disagreement with the native ledger is evidence to investigate, especially while its runtime and tracing interfaces are evolving.
 
@@ -9,8 +9,7 @@ A disagreement with the native ledger is evidence to investigate, especially whi
 The [workspace](fixtures/) has two contract entries and a private helper module.
 The root uses the helper inside an imported call inside an arithmetic expression.
 The imported export executes twice in each successful run.
-The [rejected source](rejected/root.star) passes a Boolean to the same imported export.
-The enclosing expression and the incompatible argument exercise the static interface independently of execution.
+Static rejection checks for incompatible imported arguments live in the [typecheck graph corpus](../../../typecheck/kink/graph/FLOW.toml).
 
 For transaction cases, the input vector is the root's seed followed by the two setup values.
 The native observer invokes the setup script separately for each value in fresh stores.
@@ -69,7 +68,10 @@ The hydration negative reuses the same ordered inputs with the first input's res
 
 `integration/` owns the adapter to [the existing interleaver](../../../../../starstream-interleaving-spec/src/interleaver.rs#L98). Its input is the root trace, loaded resource traces in loading order, then new instance traces in instantiation order, plus input method lists and any input token owner indices. Root-local input handles are explicit on the projected load. The interleaver produces process attribution, synthesized lifecycle steps and the transaction statement. Keep actual artifact-bound identities and committed values for replay tied to a published component.
 
-For the survivor cases, the cross-backend comparison relates instance and handle IDs and compares ordered operation kinds, resolved targets, arguments and results, resource attribution, storage observations and ordered registrations. The replay comparison uses the existing statement fields for entry, inputs, outputs, tokens and signers, together with the interleaved steps and process attribution. Compare capture availability separately from guest completion.
+The survivor trace comparison checks ordered event kinds by instance, coordinator and UTXO allocation, and scalar coordinator arguments and results.
+The logical adapter encodes ordinary arguments separately from the four direct resource lanes.
+The native replay comparison uses the captured statement, steps and process attribution.
+The trace projection does not compare every storage word or registration payload between backends.
 For a replay negative, the integration owner can remove the final `FinalizeCoordinator` from a captured survivor trace while retaining its statement, then exercise the [transaction replay verifier](../../../../../starstream-interleaving-spec/src/quint.rs#L172). This is a trace mutation applied to captured evidence.
 The `native-replay` view re-interleaves the native capture, checks it against the captured statement and process attribution, exercises Quint on the unmodified trace, and repeats replay after removing the finalization step.
 
@@ -95,14 +97,15 @@ The transaction observer reports three distinct results.
 The native snapshots keep concrete observations of the provisional reference.
 The paired projections compare ordered inputs and logical transaction effects, and compare call arguments, results, and trace ordering by instance on the successful cases.
 The KRS replay adapter labels logical values for equality within its run. The native replay uses the actual artifact commitments.
-The required peer checks compare the KRS and native observations directly. KINK also emits report-only comparisons against the typed fixture transport. [Peer-only views request](../../../docs/kink-peer-only-views.md)
-The fixture does not submit a transaction, prove it, or verify its proof.
-Run those comparisons through their existing ledger and interleaving boundaries when those claims are in scope.
+The required peer checks compare the KRS and native observations directly. KINK also emits report-only comparisons against the typed fixture transport.
+The locked handoff corpus stops before submission.
+The [two-counter tests](#two-counter-transaction-through-submission) exercise submission separately.
+Proof generation and verification remain outside both checks.
 
 Build the transaction observer from the Starstream KRS workspace with `cargo build --locked --manifest-path integration/kink/handoffs/native-ledger-oracle/Cargo.toml`.
 The native client resolves the root's coordinator import against a map keyed by the actual emitted callee digest, so the successful transactions exercise the packaged link as well as the WIT snapshot.
 The replay view requires the pinned Quint CLI from the [interleaving specification](../../../../../starstream-interleaving-spec/README.md).
-The typed checked artifact carries unavailable source locations explicitly until KRS exposes [typed parser source origins](../../../docs/krs-typed-source-origins.md).
+The typed checked artifact carries unavailable source locations explicitly until KRS exposes typed parser source origins.
 
 ## Reproduce the composed comparison
 
@@ -113,7 +116,42 @@ cargo build --locked -p starstream-krs --features native-oracle --bin starstream
 cargo build --locked --manifest-path integration/kink/handoffs/native-ledger-oracle/Cargo.toml
 export KRS
 "$KRS" kink compare --corpus integration/kink/handoffs --locked --output text
+bun test integration/kink/handoffs/interleave.test.ts integration/kink/handoffs/effect-events.test.ts
 ```
 
 The locked run records seven agreeing native snapshots and six required peer checks.
 The peer checks cover four transaction outcomes and two survivor trace projections.
+
+## Two-counter transaction through submission
+
+The standalone [counter tests](counter-handoff.test.ts) use the two survivor inputs from FLOW.toml and vary the source identically for both runtimes. One variation keeps both counters, one retires both and creates a new counter, and one requests the same signer twice. They exercise a simple constructor with an initial yield. Mixed fresh and continuing outputs, constructor callbacks and multiple fresh outputs are outside this adapter.
+The hydration control corrupts the second point, checks that no guest body ran, then executes with the original snapshots on the same prepared inputs. This retries the input in a new guest execution.
+They retain the assembled transaction, hydrated input bindings and complete instance history before KINK projection.
+The tests compare the per-process events and scheduler outputs, run Quint, then carry KRS successors from loading through execution, output scanning and finalization.
+A changed call receiver or argument must alter the observed history even when its event names are unchanged.
+
+The capture supplies the artifact-specific script and constructor identities. The native host checks that setup returned snapshots for the compiled component. The adapter compares contract identity within each backend, method sets across backends and input references before replay.
+For this Counter layout the adapter derives each storage root from the guest count and saved constructor argument using the native flat-value primitive. It assumes two present i64 fields and resume tag 2 at guest point 1. A control substitutes a different root with the same count and a different constructor argument. This checks the field association while sharing the commitment primitive. The guest artifact digest and native component digest use different encodings.
+The native event encoder and fold derive process commitments, with coordinator numbering starting at one and UTXO numbering starting at zero.
+The native verifier and KRS encoder share the fold primitive.
+Swapping two UTXO process assignments must change the transaction commitment.
+This tests the transcript and the bindings without generating a Wasm proof.
+
+The ledger statement facet checks entry IDs derived from the guest handles against the public statement.
+It must refuse the same transaction with swapped public IDs.
+The submit facet receives the successfully bound transaction and host-supplied digest and nonce.
+The tests read back the published transaction and compare the output snapshot with the guest result.
+With two survivors, each ledger tip must point to the corresponding output.
+With a fresh counter, declaring it as a continuation must fail binding.
+Two successful signer requests leave two replay steps and one required key.
+Removing that key fails statement binding.
+The ledger refuses nonempty requirements with `input-unauthorized` and preserves the entire state.
+The native ledger observer stops at assembly. Submission and subsequent reads here use the KRS ledger.
+
+After building the observers above, run from the Starstream KRS workspace with the configured KRS and Quint executables.
+
+```sh
+(cd ../.. && cargo build -p starstream-interleaving-oracle)
+bun test ../starstream-interleaving-krs/replay.test.ts ../starstream-interleaving-krs/finalize.test.ts
+bun test integration/kink/handoffs/counter-handoff.test.ts
+```

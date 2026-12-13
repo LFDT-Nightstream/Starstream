@@ -1,0 +1,723 @@
+{
+  "cases/artifacts/burn-write-mint-unwind-burn_writes-pgm.json": {
+    "source": "fixtures/harvested/tokens/burn-write-mint-unwind-token-body.star",
+    "sha256": "6a8b32af9223d322cecef491c5b3d5945d2eb12f3d53c6046a879bca0b17586f",
+    "program": "302cfbdeec20ff189145b8ff3e1897e2436a6d582a35d5511e35a591e9e42516"
+  },
+  "cases/artifacts/callback-trap-detach-underflow-pgm.json": {
+    "source": "fixtures/tokens/token-attachment-underflow.star",
+    "sha256": "f208bb7edbe1622e2b301c493a16c3e3d441bcd6681ae51a9461ce11266dbb4a",
+    "program": "76d93dce5888e6b8e37682837e007e479787070ddcecbb5da48bea0afe57dcf0"
+  },
+  "cases/artifacts/called-event-payload-pgm.json": {
+    "source": "../../../../starstream-to-wasm/tests/inputs/events.star",
+    "sha256": "51b3d9354131a80e23df965677760a82f93443d458f5a419c45d21fc10cfe63c",
+    "program": "a8c05c6f82d695551a968bf1409043e87d2dc1cab28a0e2a2b471c9b30cdc0c7"
+  },
+  "cases/artifacts/direct-coordinators-outer-handler-pgm.json": {
+    "source": "../../../../starstream-to-wasm/tests/inputs/effect_outer_handler.star",
+    "sha256": "a24e244c2fd50f8f80ef6dc4c47805941a2d26c8061c135dee3d243c6bad03c3",
+    "program": "a02b1cbddb36c7a8e87c2feef9219953780907d57b93b3ec8f954225baf5b3ec"
+  },
+  "cases/artifacts/direct-coordinators-raise-params-pgm.json": {
+    "source": "../../../../starstream-to-wasm/tests/inputs/effect_raise_params.star",
+    "sha256": "2b17dd31dfc4f35fc358f1a4d8e32c236534642976614add88dc88953e47edc6",
+    "program": "6c0c7304d501f1eb0228679f428fa44e0cbdf58c6d42f5a3d934603ec0497f57"
+  },
+  "cases/artifacts/direct-coordinators-raise-pgm.json": {
+    "source": "../../../../starstream-to-wasm/tests/inputs/effect_raise.star",
+    "sha256": "380b851d3e50061815d5322501f6c193d9a8bb2b4edcefdbe97d9bcbfa27f55a",
+    "program": "ba5dcc216cddad3fb818353fca7ca3f734d5ecbaa73f5d3b626f668b4720f0f0"
+  },
+  "cases/artifacts/early-return-cleanup-pgm.json": {
+    "source": "../../../../starstream-to-wasm/tests/inputs/effect_early_return.star",
+    "sha256": "077882ecfe0b9706fc35a6b203c2f33cc62789875d36f598b48e0325ec2eca14",
+    "program": "a3ca7d7ecd3e75a934d20f82417c8be3638e2fbdecdaa266396f5dcdc89e661f"
+  },
+  "cases/artifacts/empty-handler-pgm.json": {
+    "source": "fixtures/effects/effect-handler-boundaries.star",
+    "sha256": "7acac242ac41d0c1ab615d614916cb8a85f61e53a1170b50dadfde987b2c6d9e",
+    "program": "739cd5557db5f31acf0780d59ae11314d1a4e2e083386bad9e8974e4b1e56595"
+  },
+  "cases/artifacts/graph-typed-export-arguments-utxo-nominal-match-pgm.json": {
+    "source": "fixtures/harvested/utxo/resource-results-concrete-utxo-result.star",
+    "sha256": "3d4bc90e333c3d61579998315545ace861b33f126c3c0dcc903963a6181fb434",
+    "program": "68f2fccbf52d29ebd8e7545c73c617091012e91f074ba0433445587eba87ee10"
+  },
+  "cases/artifacts/graph-utxo-erasure-wrapper-lifecycle-pgm.json": {
+    "source": "fixtures/harvested/utxo/graph-utxo-erasure-upcast-guest-control.star",
+    "sha256": "89216905c3a3288ee352021a2bc4221b69886f3c65cf0a21e84c4fd5a019e940",
+    "program": "e4dff2d917689f07322f271ec92c8e211bb3c07f1633d6ac4e4e11088c7fa3ce"
+  },
+  "cases/artifacts/guest-call-targets-linked-burn-provider-control-pgm.json": {
+    "source": "../../../../starstream-to-wasm/tests/inputs/token_mint_burn.star",
+    "sha256": "10d6d2e4705077a064c9864e7c6e5ffb8aa157f7d7901033d56eaed9961d75e2",
+    "program": "b509f86ae1697056396e7e172fe25a1da9b3bd7dd24bf0a99c07dd7073324db7",
+    "paired": true
+  },
+  "cases/artifacts/handler-binders-parameter-shadow-pgm.json": {
+    "source": "fixtures/harvested/effects/handler-binders-parameter-shadow.star",
+    "sha256": "72adb76321cbe24133ec75859cfe63d6b02e160a9bc93df702ebc1fca9715101",
+    "program": "99abf823dbe61d2ec064a486362c9a2049ddbbab49120e7d0041668d49340018"
+  },
+  "cases/artifacts/irrefutable-let-else-direct-record-result-irrefutable-exec-pgm.json": {
+    "source": "fixtures/harvested/control/irrefutable-let-else-irrefutable-exec.star",
+    "sha256": "7f4174c5bd2e4aa19ee216a1ebe45ddcd9b0b7664f2b573474067abbd16ca696",
+    "program": "4c4ad9f803eb2f8f1bafe71e46d4fc44dcbee2788a5e3c35ce10a5f6399041f2"
+  },
+  "cases/artifacts/let-patterns-matched-pgm.json": {
+    "source": "fixtures/control-flow/let-else-runs-only-when-pattern-does-not-match.star",
+    "sha256": "8ffc5bc0fc9bc93c0d047fb2bd46884433e752c80add022be90d97db6ecbf3ba",
+    "program": "f315f43762bea958153e6de44d048e479a275df7d4968f4425334b359fa56123"
+  },
+  "cases/artifacts/let-patterns-tuple-sum-pgm.json": {
+    "source": "fixtures/control-flow/destructures-irrefutable-tuple.star",
+    "sha256": "d60f61f57058d6c1bee2cc259d6c0f12f15072f281e3a6f8ffc021ea4fc44fb2",
+    "program": "8720b7697600b3637e4bfae346dec5c29a18b097e1fcbc58b5f45ce51be7a528"
+  },
+  "cases/artifacts/let-patterns-u32-above-i32-max-pgm.json": {
+    "source": "fixtures/control-flow/integer-literal-patterns-match-narrow-integers.star",
+    "sha256": "700e23d3579c242bd4b0f8f689112ed019759f152238394484d1e75fe9c54047",
+    "program": "28f5e1f1342f2b86f6e581d97c8f1630678e8dd2fea1759821c2300c334d6af3"
+  },
+  "cases/artifacts/let-patterns-unit-match-pgm.json": {
+    "source": "fixtures/control-flow/unit-pattern-matches.star",
+    "sha256": "6e25aa39dabc9666fa0f8d577a1146dd176dc1adf62109581729e166d7595a16",
+    "program": "95826b196fd824a29c74c90449dc96471d0eab0bec567b15d9760fc6a78b9583"
+  },
+  "cases/artifacts/loop-exits-ordinary-return-pgm.json": {
+    "source": "fixtures/harvested/control/loop-exits-loop-exits.star",
+    "sha256": "0553e54494eff260999ba6a8be9babf7c3f416c64e4903181f87fa8dae0bb80e",
+    "program": "bbcc7d748bfb061e3f85b9c6f039ec42d7fc6892d74c5df7646d5a23eec3bb61"
+  },
+  "cases/artifacts/match-values-argument-order-0-pgm.json": {
+    "source": "fixtures/harvested/graph/match-values-argument-order.star",
+    "sha256": "e87a0c269f679da3cd39921063b38738fc96c626374b0357c394baee24610c37",
+    "program": "bbdaa412fb754c25b6579ae43f3d7788df8b98e4308454e056ab0666f57ecc14"
+  },
+  "cases/artifacts/match-values-binary-order-0-pgm.json": {
+    "source": "fixtures/harvested/graph/match-values-binary-order.star",
+    "sha256": "56ea9799fb9e165a1b54a9a09fcfe70efa178634c0413ee264dfa0003822d55f",
+    "program": "6c54e65069b72f915dad2bae254de7ddb605bc358668262b9bad40be4a58a6e8"
+  },
+  "cases/artifacts/match-values-suspend-activation-0-pgm.json": {
+    "source": "fixtures/harvested/graph/match-values-suspend-activation.star",
+    "sha256": "743c18fb595d3df4427b30b9d341a6334725289e3b63c615d130d23c78fc01aa",
+    "program": "845daa0c6715a7ca83a63ec1c0edc6940b6c05ca3357e850624cb7b60e1fa3d9"
+  },
+  "cases/artifacts/match-values-while-0-pgm.json": {
+    "source": "fixtures/harvested/graph/match-values-while.star",
+    "sha256": "537c6b9c1379b8f0bedf869b9d7914846194da1f261533e17097df3a63260da5",
+    "program": "a976c62e541a3a39f06d90794884a7935c65777ebdd69537fc9437e0ec9f38f0"
+  },
+  "cases/artifacts/multiple-effect-abis-pgm.json": {
+    "source": "fixtures/effects/multiple-effect-abis.star",
+    "sha256": "32b2042390d9c92e1932590deb9da95cc308da36ddddf745e9fb3059eb865ba0",
+    "program": "0e947289ba3dbe46d059e8563b1bddb60f9e76fb5023fd2ee3bfe4431618cb60"
+  },
+  "cases/artifacts/mutable-enums-option-some-pgm.json": {
+    "source": "fixtures/harvested/aggregates/mutable-enums-option.star",
+    "sha256": "15416b067ccc947f03e44d979ec2e499cf13154b64ea58c2436d50f4fe4fa830",
+    "program": "137b40d51309deba12564cff5ef7ed5199722fa71d05d833ef6a2948ba206783"
+  },
+  "cases/artifacts/mutable-enums-user-enum-cleared-pgm.json": {
+    "source": "fixtures/harvested/aggregates/mutable-enums-user-enum.star",
+    "sha256": "12f2bf9ea1a2e0ab217c752be5bfc8761cc70d8c228a0c304113df915ca410c6",
+    "program": "5d0505372a11e54fed5c57b50706164ab9695f0fdaf5c4e76e0d58d411818a4e"
+  },
+  "cases/artifacts/mutable-tuple-sequencing-continuation-pgm.json": {
+    "source": "fixtures/harvested/graph/mutable-tuple-sequencing-mutable-tuple-sequencing.star",
+    "sha256": "147b8730e00f83135a4dedca5343674bf4ccca87888d55520d752f0319e147c3",
+    "program": "5d296994a1d854c480bdab26fb47f40d168d1ccd57a4cdd90609f2642c5db212"
+  },
+  "cases/artifacts/nested-borrow-left-pgm.json": {
+    "source": "fixtures/harvested/graph/nested-borrow-nested-borrow.star",
+    "sha256": "fc0019a2f7d0c65c58532706064410ecfc61fa27f178447e2f72de288fb52593",
+    "program": "47d5c80b8611d69356bd78aa4dcb8d2bb0132da811f4d34e6a13c60a9bea9487"
+  },
+  "cases/artifacts/nested-handler-scope-pgm.json": {
+    "source": "../../../../starstream-to-wasm/tests/inputs/effect_recursion.star",
+    "sha256": "48a3929ec99d2e07c38dc243d787cfaf51660b3be4597c3f89e3ef4916e9aa1e",
+    "program": "e30f804086485fd8558b8b221457c8cc5c04e601b199260cd35d8010b124beef"
+  },
+  "cases/artifacts/nested-option-projection-agreement-option-final-no-binding-guest.json": {
+    "source": "fixtures/harvested/aggregates/nested-option-projection-option-final-no-binding-guest.star",
+    "sha256": "37070afced270ba7d23a2c674f598aec68e693d19bc4f4333c062dde0952517f",
+    "program": "ff7c1b490b37be4799f73afec0bd05605216feb52d927794e3b1eba462ae1642"
+  },
+  "cases/artifacts/nested-option-projection-agreement-option-final-probe-guest-pgm.json": {
+    "source": "fixtures/harvested/aggregates/nested-option-projection-option-final-probe-guest.star",
+    "sha256": "cfe048e1ee02e3c957f123969197e559a5699d15d4c5db1161732c691a817600",
+    "program": "b29e08cd5d53732eb2f19da9caddd084916b3a375b8ebe0eedbe30f5cea020e8"
+  },
+  "cases/artifacts/nested-option-projection-agreement-option-final-reference-guest-.json": {
+    "source": "fixtures/harvested/aggregates/nested-option-projection-option-final-reference-guest.star",
+    "sha256": "25fab03c8f08e7c1985f742b6fe18b8297832b49aee8ba71d4953a4276a8ce10",
+    "program": "9dfe918e1ac180ea3ee3846dd00733c4389435b6e93002dfbc6c0f68c27aaa79"
+  },
+  "cases/artifacts/nested-option-projection-agreement-option-ordered-no-binding-gue.json": {
+    "source": "fixtures/harvested/aggregates/nested-option-projection-option-ordered-no-binding-guest.star",
+    "sha256": "641b1011c1b477e7978f2ddb92b7583d9ce6685c734948280ad555da5274bce2",
+    "program": "5d99ee7027b3bead4ab9b60ee9ccc854ddbb5175b4273d3b746c93343fc5c699"
+  },
+  "cases/artifacts/nested-option-projection-agreement-option-ordered-reference-fact.json": {
+    "source": "fixtures/harvested/aggregates/nested-option-projection-option-ordered-reference-factored-guest.star",
+    "sha256": "00405c57b395c9879a8947131163fa0f9175b4c597722335760b4cd3e695c34a",
+    "program": "e63151dc46f578e2ad326b4f36c78c252b2bcf18930915834d29cbd1db4cf08c"
+  },
+  "cases/artifacts/nested-option-projection-option-ordered-fallback-guest-pgm.json": {
+    "source": "fixtures/harvested/aggregates/nested-option-projection-option-ordered-fallback-guest.star",
+    "sha256": "26164afe165b217bf6b63524e33ee027173ee6b0ee40c9fbea500cf8885db047",
+    "program": "0b515ade3108dd74266c3c79808ef67d76b7e3cc28e625fee468bad4eb617554"
+  },
+  "cases/artifacts/nested-variant-mutations-execute_nested_original-pgm.json": {
+    "source": "fixtures/harvested/graph/nested-variant-patterns-execute_nested_original.star",
+    "sha256": "7c2960d35c7330f98b9fcccb534ecb44200f0f00645176a5766656283720fd3c",
+    "program": "27f2f3e751fd9763b0716f63beb6b9e94a3456988e34b78a9d85e3cda20e66e8"
+  },
+  "cases/artifacts/nested-variant-patterns-match_expression-pgm.json": {
+    "source": "../../../../starstream-to-wasm/tests/inputs/match_expression.star",
+    "sha256": "1437992f825d79b5a1c793e117ddfa2eeee597028a0eb5b794610b062e92944b",
+    "program": "b09060ef9712f5cae4bc307d187040c54f270361790f77d331fe2d0fa83bebfa"
+  },
+  "cases/artifacts/option-let-else-none-pgm.json": {
+    "source": "../../../../starstream-to-wasm/tests/inputs/let_else.star",
+    "sha256": "0fa6744416792e6d78eadc234260938f017b98f9a340fc3d848257872effbfe1",
+    "program": "f631863364bb0414de00b33bd973b059b3ce7f9744ce75b47c1aacbad25b7cd7"
+  },
+  "cases/artifacts/option-result-none-ok-pgm.json": {
+    "source": "../../../../starstream-to-wasm/tests/inputs/option_result.star",
+    "sha256": "c92f404dddbb19c154b1b84e7c2c4adb8c051a5147748abea4ab0dc4150c5b21",
+    "program": "5d1bb6e7ff794b2de19a079bf933ff98155fccae609bdf1ec274a65b2fa06ce2"
+  },
+  "cases/artifacts/original-aggregate-exports-enum-bar-pgm.json": {
+    "source": "../../../../starstream-to-wasm/tests/inputs/enum.star",
+    "sha256": "f9c677d89807d8ce40ab8d062f1ca29e2398b0db2b9c647715f82dc09bc3dd02",
+    "program": "e854683b9e30fbf47024fa9249c93a07626ee34b1fcd6f1ae30cb086231e65ec"
+  },
+  "cases/artifacts/original-aggregate-exports-tuple-main-pgm.json": {
+    "source": "../../../../starstream-to-wasm/tests/inputs/tuple.star",
+    "sha256": "ee014544ebbee54c09576fa3947c188b8527b603880cbb838488edd2b70f84e6",
+    "program": "fc2a39e7c553b5e496442fbf37598b30cb8591bf708390f04dce64692296119a"
+  },
+  "cases/artifacts/original-control-flow-assert-0-pgm.json": {
+    "source": "../../../../starstream-to-wasm/tests/inputs/error.star",
+    "sha256": "9a4f2072f5471fce57c5b9635b4954c0bedb23d6bbd88a05b6780fdb891675c5",
+    "program": "ff60fdfefc8cbacf45431df1b23e1b052591268ba78cfb1db214b0dcf073039a"
+  },
+  "cases/artifacts/original-control-flow-legacy-empty-main-main-pgm.json": {
+    "source": "../../../../starstream-to-wasm/tests/inputs/empty.star",
+    "sha256": "9ab067487f87d9692d0e9e7889828235bdcf94ba6c915075540d4f810b0a4aaa",
+    "program": "2de54a02cb24d70dcf7d3aa0a41315cfad4b4444e1cc23a657afc8e1053c46b1"
+  },
+  "cases/artifacts/original-control-flow-while-main-pgm.json": {
+    "source": "../../../../starstream-to-wasm/tests/inputs/while_simple.star",
+    "sha256": "1dfa1fcc7929c20ef94057ccf8db198fe450472f05dcd721da7d5f3b4e9142d1",
+    "program": "0cb21b003e1952b7f556de3acbb5dd077db458fcb0009a50732d4b8d3389157f"
+  },
+  "cases/artifacts/overflow-checked-division-i16-floor-div-exact-pgm.json": {
+    "source": "fixtures/arithmetic/integer-matrix-i16.star",
+    "sha256": "4649178a8cc72e082cab7937e06b1ac5038a4fea6c62a5ed0224c873d3f7d325",
+    "program": "dfcc0d4baf125118f1b24f5a6d1f362a1437f4e2c9025fe9a53f6a4ba6fa7cd4"
+  },
+  "cases/artifacts/overflow-checked-division-i32-floor-div-exact-pgm.json": {
+    "source": "fixtures/arithmetic/integer-matrix-i32.star",
+    "sha256": "39360389a942d30a5586c1e4955e0d1e489b0f2beefb6f8cd8fd71f41c9e7fb5",
+    "program": "3c2d0126433b2f23d6f87d2701a8762dc91eb78d0b30b978ef32efb1a29ed9b5"
+  },
+  "cases/artifacts/overflow-checked-division-i64-floor-div-exact-pgm.json": {
+    "source": "fixtures/arithmetic/integer-matrix-i64.star",
+    "sha256": "d344e9ef0c4b1ed473a2ba7c7c23f2528be700509fb2da01118c238238e9d665",
+    "program": "69d2290603c4e248c72348a3e84fddba942a573a1ea40581dc06bc6218049ada"
+  },
+  "cases/artifacts/overflow-checked-division-i8-floor-div-exact-pgm.json": {
+    "source": "fixtures/arithmetic/integer-matrix-i8.star",
+    "sha256": "6a4639cb5577edb7fd40f113bfa01a7bc346708f49a766d3b01921cd13926ed9",
+    "program": "416b72917ae305fcccc54d8d8ec84284d6fcbb8ec69676727f5b298f3e27c921"
+  },
+  "cases/artifacts/overflow-checked-division-u16-truncating-div-maximum-pgm.json": {
+    "source": "fixtures/arithmetic/integer-matrix-u16.star",
+    "sha256": "e1a24b96cddb085ba087e3e3127d1c4ccfb064b43b83d07f3a20d6a711590d1f",
+    "program": "9914e8101357f6fe9299014ee737827a49231612c3ec1967c76eda3f9756f4a1"
+  },
+  "cases/artifacts/overflow-checked-division-u32-truncating-div-maximum-pgm.json": {
+    "source": "fixtures/arithmetic/integer-matrix-u32.star",
+    "sha256": "39de63a73f3058c3a3d30cabfc09664f2c22e30ac69014f42cc8541d16910ac0",
+    "program": "b18da854b92ec1a4a7f2564c04cd15bba6c1636d819e4980d53119e22e13ac12"
+  },
+  "cases/artifacts/overflow-checked-division-u64-truncating-div-maximum-pgm.json": {
+    "source": "fixtures/arithmetic/integer-matrix-u64.star",
+    "sha256": "56b8e5793826c5905020cddfbf361824c807893d8ac6b20e973b762916a15968",
+    "program": "f6fe6481b90e1b8de1368c0f3cc392570e1fb2552226edc3cf9ad8285fbac839"
+  },
+  "cases/artifacts/overflow-checked-division-u8-truncating-div-maximum-pgm.json": {
+    "source": "fixtures/arithmetic/integer-matrix-u8.star",
+    "sha256": "d7641e4f831fce3b70b260e86e0e2b232d315987bdc22964266b46064f7b385b",
+    "program": "63bec5e163b4c569cba5d4b05693ba1384ce9025e247b10d0abbfd6b54cc052c"
+  },
+  "cases/artifacts/overflow-original-bitwise-test_bitwise_precedence_and_comparison.json": {
+    "source": "fixtures/harvested/test_bitwise_precedence_and_comparison.star",
+    "sha256": "7222822fbf1b86197253a96e96b094448d0f65cb69a73ef88f4f2979035f36f9",
+    "program": "10ae4a24921b441b162895a63de82bc7a366b235ee6037359f26c5e2592af8cb"
+  },
+  "cases/artifacts/overflow-original-bitwise-test_discarded_checked_shift_still_tra.json": {
+    "source": "fixtures/harvested/test_discarded_checked_shift_still_traps.star",
+    "sha256": "d566ae33b2cca6d17e9a6eb99ba2ebc3d6401580fb5e605615d7970a7d9a0635",
+    "program": "98fecc08b1e42f14e9d5d0a24b0c668e262e058d2b4581e1dd91d0714e689db2"
+  },
+  "cases/artifacts/overflow-original-bitwise-test_i64_shifts_checked_and_wrapping-1.json": {
+    "source": "fixtures/harvested/test_i64_shifts_checked_and_wrapping.star",
+    "sha256": "a5e12e689c73e12fba17aefb135f9526fa9ce76c9d198a1884dee8634dde6d68",
+    "program": "ea59538755cafe0e6d7cf930369c7c16d3ca0e55f6efdc1dfab58b2e00ac946c"
+  },
+  "cases/artifacts/overflow-original-bitwise-test_sub32_and_32bit_widths_checked_an.json": {
+    "source": "fixtures/harvested/test_sub32_and_32bit_widths_checked_and_wrapping.star",
+    "sha256": "5a544bb98a9a8678cb4b0dd519265cf92f940293506c35757023939d2bbc13e2",
+    "program": "d358d1e787c295db8a2e34e9dfdb7476c9bc292878f7e800f2aee791de9ae498"
+  },
+  "cases/artifacts/overflow-original-bitwise-test_u64_logical_right_shift_and_bound.json": {
+    "source": "fixtures/harvested/test_u64_logical_right_shift_and_bounds.star",
+    "sha256": "2c2267b18dbe46758f1b9012bff312503a8e2462526923aa2f964616a12980a5",
+    "program": "39289fc302503fd38e6246724c16ea3207a215d143e707e2a365c5018213d4e9"
+  },
+  "cases/artifacts/overflow-original-checked-calls-integer-discarded-discarded-add-.json": {
+    "source": "fixtures/arithmetic/integer-discarded.star",
+    "sha256": "86f9e9ad44c86fa2a157d2f831272d2933ad932555182e031c6529621b0674c1",
+    "program": "c9bcd1cbf0ccf821ad27cae2026e86c75971f74e87041ca360f87c6490448cbc"
+  },
+  "cases/artifacts/overflow-original-checked-calls-integer-min-i16-literal-min-mini.json": {
+    "source": "fixtures/arithmetic/integer-min-i16.star",
+    "sha256": "fde037bbcff9ffef2082779e673328657dfecf80a7d058b358f6a71ad011b647",
+    "program": "35507a0ac1c1c6595b93f443d9cdd1cc1006d793749cfa5125af2b65c0fe2503"
+  },
+  "cases/artifacts/overflow-original-checked-calls-integer-min-i32-literal-min-mini.json": {
+    "source": "fixtures/arithmetic/integer-min-i32.star",
+    "sha256": "4131f4921888fc3127e4150807ed2dbe21fc9f5d3901cc1f23210ef4e42136c1",
+    "program": "8a8ccb2e5cc0291aef6fac9e7043b3500db92d7330729b1b2cedcceab5e13def"
+  },
+  "cases/artifacts/overflow-original-checked-calls-integer-min-i64-literal-min-mini.json": {
+    "source": "fixtures/arithmetic/integer-min-i64.star",
+    "sha256": "a2990738f54e86f4e4bf8ad6c2cec1be1ccf1272811f0884137d42fd7594edd6",
+    "program": "0c0df2031f9a763c5cb6b6ddec28c5a928f00e2d7b4f0a65369ecafdc00bd70c"
+  },
+  "cases/artifacts/overflow-original-checked-calls-integer-min-i8-literal-min-minim.json": {
+    "source": "fixtures/arithmetic/integer-min-i8.star",
+    "sha256": "112de5ec6188835c58abd9736bd81cf3791ddc189ba6bfa4771c5018456d458c",
+    "program": "905cd2ab78eb9675f721b8ab12fa7d3b15a5f8363df8d2672d711bb9349f97ed"
+  },
+  "cases/artifacts/overflow-original-checked-calls-no-overflow-boundary-negative-ca.json": {
+    "source": "fixtures/arithmetic/upstream-i64/no-overflow-boundary-negative.star",
+    "sha256": "0ae0a8424ff6ad0a3d45329c437fbad4dd28b5e4d8aa1dd09a9df2dcd5bca6a4",
+    "program": "809d534736c4fb8550f13dc7d7b357e5d5f38157c2b69edd85882a02fcec0ac6"
+  },
+  "cases/artifacts/overflow-original-checked-calls-no-overflow-boundary-positive-ca.json": {
+    "source": "fixtures/arithmetic/upstream-i64/no-overflow-boundary-positive.star",
+    "sha256": "d09826f23725747ef6141eafc0560161d220632822e6d0034d13a9bf0e96a11b",
+    "program": "199fce1cf9272b22f73ce8387c5f5ff8a251674b9cd5e85f02689fe607fb9f80"
+  },
+  "cases/artifacts/overflow-original-checked-calls-no-overflow-max-minus-one-call-p.json": {
+    "source": "fixtures/arithmetic/upstream-i64/no-overflow-max-minus-one.star",
+    "sha256": "c9993cc4f73a39a9cbb2edede0a303a034a4189f92b8cf7d10e7b76d1c0f6fea",
+    "program": "bd612c02a1bad02969b3ab3cd98dc35178f638e6cb6de4752f119eb8df457504"
+  },
+  "cases/artifacts/overflow-original-checked-calls-no-overflow-max-plus-min-call-pg.json": {
+    "source": "fixtures/arithmetic/upstream-i64/no-overflow-max-plus-min.star",
+    "sha256": "3f2df7ef3fa942239c52ebdea0caa92f34b0c9b580905006ec9b1af584c9b3b1",
+    "program": "0bed9baa9d007e34932cc26f94f3f158aa1794c45f6002ecf894cf0875ec6a8b"
+  },
+  "cases/artifacts/overflow-original-checked-calls-no-overflow-max-plus-zero-call-p.json": {
+    "source": "fixtures/arithmetic/upstream-i64/no-overflow-max-plus-zero.star",
+    "sha256": "d3c5cd7567fecd7cfc29a9d7ebc77e9e45033cdcbd0b58e57299fbb9a2f46525",
+    "program": "254f96be49280140d0e3a5fe6e40badbfdfccc6cf84754335a8865ecc512b65a"
+  },
+  "cases/artifacts/overflow-original-checked-calls-no-overflow-min-plus-one-call-pg.json": {
+    "source": "fixtures/arithmetic/upstream-i64/no-overflow-min-plus-one.star",
+    "sha256": "6915c3f3e0b3b472b36d3e02ba84e661e043115b95b444eb3edad2683a3ad276",
+    "program": "35328bd8be93b2d09f1d452cebcc1fda446561b650c61ea52bf0f489e6e9e3df"
+  },
+  "cases/artifacts/overflow-original-checked-calls-no-overflow-min-plus-zero-call-p.json": {
+    "source": "fixtures/arithmetic/upstream-i64/no-overflow-min-plus-zero.star",
+    "sha256": "7ac2cb6e295a9510cace1f6922845b0e789abe2f14792d2d9cc320dd82e5b3f4",
+    "program": "5eae7f2c1e648b667fd707192ac1ef62e0633f965e0b2f815e07abfb01b976c0"
+  },
+  "cases/artifacts/overflow-original-checked-calls-no-overflow-mixed-signs-call-pgm.json": {
+    "source": "fixtures/arithmetic/upstream-i64/no-overflow-mixed-signs.star",
+    "sha256": "25afdc5343f952c110ebbbcaa01e8f41ef29494f50e2492ec5e6538ad01cceed",
+    "program": "e4d2cb2671da669eb92d4e0dff18b38dfe98149c3b6e91e7a56ebc3e679c5994"
+  },
+  "cases/artifacts/overflow-original-checked-calls-no-overflow-mul-boundary-sqrt-ma.json": {
+    "source": "fixtures/arithmetic/upstream-i64/no-overflow-mul-boundary-sqrt-max.star",
+    "sha256": "dade3ac7cb08e4c2bc84ee64bbb73ce80a4ce65650368c38af04dc91e822d15b",
+    "program": "aaa7a3867d3b6e54c1536eb08bd53c02dd73ba7a2187fff1f22e2b6e9c359a32"
+  },
+  "cases/artifacts/overflow-original-checked-calls-no-overflow-mul-max-times-one-ca.json": {
+    "source": "fixtures/arithmetic/upstream-i64/no-overflow-mul-max-times-one.star",
+    "sha256": "611cb60fdeff7284c7e0c51951bc83e17617be286f974b4c7633485c75076e06",
+    "program": "dfba78dfa2bf2049bcf639846d9e3b735c10c380dde9ff186d5700895f7e4f9c"
+  },
+  "cases/artifacts/overflow-original-checked-calls-no-overflow-mul-max-times-zero-c.json": {
+    "source": "fixtures/arithmetic/upstream-i64/no-overflow-mul-max-times-zero.star",
+    "sha256": "744d4a084f63fdcfee413b218eec520b3b76d535b10da95e55908cc4611873ab",
+    "program": "cb9f0195e01f9a6c5e889eee220ebc3dc545aa0dd313ce5c3696434e82a2a633"
+  },
+  "cases/artifacts/overflow-original-checked-calls-no-overflow-mul-min-times-one-ca.json": {
+    "source": "fixtures/arithmetic/upstream-i64/no-overflow-mul-min-times-one.star",
+    "sha256": "a446b7c4a9f09d4ba9296c43e6fb9fcd3744bf1dee51601c0c444ce94f6df297",
+    "program": "128497120ea7dcdc8512df210e114c1e6cacc393a14b70bd73b4630636fd54c7"
+  },
+  "cases/artifacts/overflow-original-checked-calls-no-overflow-mul-min-times-zero-c.json": {
+    "source": "fixtures/arithmetic/upstream-i64/no-overflow-mul-min-times-zero.star",
+    "sha256": "589d7cdf8393e196efb4dad3d14643c813edb948735b69278d52478bd5186fa8",
+    "program": "55d9e1ac47d1a8a3e717600c3356dc0b5f9aff88de377d5a2111dc2138167a00"
+  },
+  "cases/artifacts/overflow-original-checked-calls-no-overflow-mul-negative-one-tim.json": {
+    "source": "fixtures/arithmetic/upstream-i64/no-overflow-mul-negative-one-times-positive.star",
+    "sha256": "e8491ecfd22d90c1c324dadf724aa92ef58725201c13be3fff4d9ead197c431d",
+    "program": "e9acf351903b497d88af6aa8a94364e844bbe7f0e40d61f7d976c8589e09cd7d"
+  },
+  "cases/artifacts/overflow-original-checked-calls-no-overflow-mul-negative-times-n.json": {
+    "source": "fixtures/arithmetic/upstream-i64/no-overflow-mul-negative-times-negative.star",
+    "sha256": "5900a7c4e248e7d12983f27363d2822c28ffa5d0e68d1479b7649aeb51009e5c",
+    "program": "7f0c0d3bec77b6732c2171cd59a6e8aa4a900c6621a2b94d806974dfe19bd5fa"
+  },
+  "cases/artifacts/overflow-original-checked-calls-no-overflow-mul-one-times-max-ca.json": {
+    "source": "fixtures/arithmetic/upstream-i64/no-overflow-mul-one-times-max.star",
+    "sha256": "072ece0a60337f208243596702eb72e76c0c5cf7d6550069ea22d18bd44761f4",
+    "program": "fd6750bc04aec237c6e934057a17f7110961e9abf8c180376146577a11b57435"
+  },
+  "cases/artifacts/overflow-original-checked-calls-no-overflow-mul-small-values-cal.json": {
+    "source": "fixtures/arithmetic/upstream-i64/no-overflow-mul-small-values.star",
+    "sha256": "324a24c8f981ba8992d244c7612adce02481170ef8a8e144426715b0c92fab21",
+    "program": "acdb4227edb46285a9f9276ab78e815a45b3cf2b6360925e54b9794bd3fecd7f"
+  },
+  "cases/artifacts/overflow-original-checked-calls-no-overflow-mul-with-parameters-.json": {
+    "source": "fixtures/arithmetic/upstream-i64/no-overflow-mul-with-parameters.star",
+    "sha256": "6a95b59d150d9c837f7c70b4dbad32a680ebd90fac999b4d1b6b0fabef1a6416",
+    "program": "1905584a526d823644e6b2114db927c779009801ba736d3ee1fa80d6fb164dea"
+  },
+  "cases/artifacts/overflow-original-checked-calls-no-overflow-mul-zero-times-max-c.json": {
+    "source": "fixtures/arithmetic/upstream-i64/no-overflow-mul-zero-times-max.star",
+    "sha256": "8f637e21657d91c0751e56e5f546478a9463df25aae0f38bc2137eae7a4df64f",
+    "program": "1476f750d3fc1a948f26530745da9619c68ee62333a89160b705f04f87c984a5"
+  },
+  "cases/artifacts/overflow-original-checked-calls-no-overflow-small-negative-call-.json": {
+    "source": "fixtures/arithmetic/upstream-i64/no-overflow-small-negative.star",
+    "sha256": "1556d7cde0656c3609be0de198e93fe1756da3e833c87788964f9c3b7e9ecbfb",
+    "program": "d974d91c82ca97eef2397b69dc1afac10d7ef5f74843ff3997f51be785ce66d3"
+  },
+  "cases/artifacts/overflow-original-checked-calls-no-overflow-small-positive-call-.json": {
+    "source": "fixtures/arithmetic/upstream-i64/no-overflow-small-positive.star",
+    "sha256": "e66d26762f8b31fda3810d181c5a59f996a67cf4f2c653645a353a544973a148",
+    "program": "2435eba252e0ff2cc3adeafade566757cd902712a3890ba6f6582e7830c5e9af"
+  },
+  "cases/artifacts/overflow-original-checked-calls-no-overflow-sub-max-minus-max-ca.json": {
+    "source": "fixtures/arithmetic/upstream-i64/no-overflow-sub-max-minus-max.star",
+    "sha256": "a9f5d0933fedc755fd751cc4b3e7aed3b13f0cfb892118c11c74abe86c886cac",
+    "program": "8dfbcca00db4188626d850ba475f4e34e27c5dee465787aea22b62a786b88959"
+  },
+  "cases/artifacts/overflow-original-checked-calls-no-overflow-sub-max-minus-positi.json": {
+    "source": "fixtures/arithmetic/upstream-i64/no-overflow-sub-max-minus-positive.star",
+    "sha256": "1e1475a1f372b6c053e3a2374ac4541ed18d482981cb8c0fb04706f773d42b7b",
+    "program": "d289d0b4c780485914784b573e24de7148128bcabea2ad1e48a881e9b4629021"
+  },
+  "cases/artifacts/overflow-original-checked-calls-no-overflow-sub-max-minus-zero-c.json": {
+    "source": "fixtures/arithmetic/upstream-i64/no-overflow-sub-max-minus-zero.star",
+    "sha256": "12b80247cee7842bb5ff52a2fb478764c2816b494821a9c69a67dab8c36c5f20",
+    "program": "6f0cf55f1a5d301adc3a53285602002e1c1ed83e82d2b5c98af19d734cfb2eff"
+  },
+  "cases/artifacts/overflow-original-checked-calls-no-overflow-sub-min-minus-min-ca.json": {
+    "source": "fixtures/arithmetic/upstream-i64/no-overflow-sub-min-minus-min.star",
+    "sha256": "f1b214b09e083f771e63e78fadd67c619790291449b439d9f760e7bc1d1b150f",
+    "program": "98cf7af08374d5f6df0bb820639404bc96bc9676fd14de0686615616f1c92fcb"
+  },
+  "cases/artifacts/overflow-original-checked-calls-no-overflow-sub-min-minus-negati.json": {
+    "source": "fixtures/arithmetic/upstream-i64/no-overflow-sub-min-minus-negative.star",
+    "sha256": "60cf3bf8b210be35048673e47b43448cc4928c06e18f3c3eb26421fe71d8ae71",
+    "program": "ec741386764f86dd32886cd8ab3764cdc1efe65deb22a7002de953249d527375"
+  },
+  "cases/artifacts/overflow-original-checked-calls-no-overflow-sub-min-minus-zero-c.json": {
+    "source": "fixtures/arithmetic/upstream-i64/no-overflow-sub-min-minus-zero.star",
+    "sha256": "3fe6897bdb57b5f089ac35c5df73400dffae4e3cb25d82a70982a9145ee39d31",
+    "program": "1345dbb757deaeda5c36bbbda895ba0bd3adbfdfb261f5e78d7ed4fd25c669b3"
+  },
+  "cases/artifacts/overflow-original-checked-calls-no-overflow-sub-negative-minus-n.json": {
+    "source": "fixtures/arithmetic/upstream-i64/no-overflow-sub-negative-minus-negative.star",
+    "sha256": "f02917540e1c7fbb1fc82485103b8485fb2048d2e1ed5352d5fe8cc2bd52e7d5",
+    "program": "8b78009a7426f716098ccafdefa0487056b017350f0eaaf28965b6f9892d5a18"
+  },
+  "cases/artifacts/overflow-original-checked-calls-no-overflow-sub-positive-minus-p.json": {
+    "source": "fixtures/arithmetic/upstream-i64/no-overflow-sub-positive-minus-positive.star",
+    "sha256": "60051baa54253815903687c4838aa7745ab7a378a8ec17b8ad6c07787ff8d03d",
+    "program": "aedec794ab7c6d7b3020a0d6a8952a897d67c580e3f5bf5912a33cc53b7d25e9"
+  },
+  "cases/artifacts/overflow-original-checked-calls-no-overflow-sub-with-parameters-.json": {
+    "source": "fixtures/arithmetic/upstream-i64/no-overflow-sub-with-parameters.star",
+    "sha256": "cf93ad9d8e0ac040d1a7a9f886802c4c4db3f7c7582f5d2a86633ccc4377e23f",
+    "program": "f8d82c200cc22589bc98bc7a45521c85849e83578a502891f58b95f8bdb74c32"
+  },
+  "cases/artifacts/overflow-original-checked-calls-no-overflow-sub-zero-minus-zero-.json": {
+    "source": "fixtures/arithmetic/upstream-i64/no-overflow-sub-zero-minus-zero.star",
+    "sha256": "6e8ed0d9b9ead92bcd46614e1505c286d96e6e2276ead902664dc6f8b6e0c220",
+    "program": "75c90ee2e25a404562e701c5ab6cfb4cd2f9731ec3be0a0abf559208635136f3"
+  },
+  "cases/artifacts/overflow-original-checked-calls-no-overflow-with-parameters-100-.json": {
+    "source": "fixtures/arithmetic/upstream-i64/no-overflow-with-parameters.star",
+    "sha256": "17f3c06a8d1f230710ab370da5612e8c3336cf8b5267a449eba9757bd34d4f8f",
+    "program": "302a41ab7886921b349fa48d7a937252d563c7ab10af5c596e9d0c742834c80d"
+  },
+  "cases/artifacts/overflow-original-checked-calls-no-overflow-zero-plus-zero-call-.json": {
+    "source": "fixtures/arithmetic/upstream-i64/no-overflow-zero-plus-zero.star",
+    "sha256": "da13e915aa8786cf00390edf1382b278f6f6a345123755f766cd7709e844fbf6",
+    "program": "c8efb60a4a835f1586ad483ed91f87b37490332ed168a6129a4523333716efe3"
+  },
+  "cases/artifacts/overflow-original-checked-calls-overflow-formula-positive-overfl.json": {
+    "source": "fixtures/harvested/arithmetic/overflow-original-checked-calls-source-overflow-formula-positive-overflow.star",
+    "sha256": "ff79c50016fd961557fa3d1932704dae43baf650990ca771732b89f757137fa9",
+    "program": "739bdd378a4d72fed8b386453d7c55b6a288ac51c66c7fe666e0e97a3ed9df05"
+  },
+  "cases/artifacts/overflow-original-checked-calls-overflow-i64-max-plus-max-call-p.json": {
+    "source": "fixtures/arithmetic/upstream-i64/overflow-i64-max-plus-max.star",
+    "sha256": "682c67240f7f9ddab6d89ae3aca0d4f6bc0866c7f3df1aed47db30544f51a845",
+    "program": "a664837c8a6e55afff91affed232fc5eb679fe30196dd548d998cf182a2db481"
+  },
+  "cases/artifacts/overflow-original-checked-calls-overflow-i64-max-plus-one-call-p.json": {
+    "source": "fixtures/arithmetic/upstream-i64/overflow-i64-max-plus-one.star",
+    "sha256": "4a05692abb9e34a1bbf0415cad4398f9ef2c7b82956a78a47f8055ed1d5c40eb",
+    "program": "f801b2b4758c7c3cbb4f9a917c89a2abc1af6271d15294b3bd387032b33d4b56"
+  },
+  "cases/artifacts/overflow-original-checked-calls-overflow-i64-min-minus-one-call-.json": {
+    "source": "fixtures/arithmetic/upstream-i64/overflow-i64-min-minus-one.star",
+    "sha256": "03039126a75f32f3f4ebcafe6b435003b9050442118f03f625b69e31e6b6b3ee",
+    "program": "3613d4a2afe229492560a21ca39b56a8f81dec8581183000d69a9c205b74d7cd"
+  },
+  "cases/artifacts/overflow-original-checked-calls-overflow-i64-min-plus-min-call-p.json": {
+    "source": "fixtures/arithmetic/upstream-i64/overflow-i64-min-plus-min.star",
+    "sha256": "032c759676348b080c1a2208d80c831f4d9a3ca73fdfa389014708067f816e41",
+    "program": "eb0ecf49eaa7cd091b06c7492be2ffa659f6eb96a18fcd209773e35a5389d602"
+  },
+  "cases/artifacts/overflow-original-checked-calls-overflow-large-negatives-call-pg.json": {
+    "source": "fixtures/arithmetic/upstream-i64/overflow-large-negatives.star",
+    "sha256": "a469f5982999eb768aad7846afaf6abd661872c772370da645f1fed0f091b8dd",
+    "program": "469faa4170052746b6350ef4788b95cc9a81e1a6c5f9e377a905539e5f64941f"
+  },
+  "cases/artifacts/overflow-original-checked-calls-overflow-large-positives-call-pg.json": {
+    "source": "fixtures/arithmetic/upstream-i64/overflow-large-positives.star",
+    "sha256": "1c5a863da1b3b535d4ec6c88ae5550cdffd6cdaf41516cfec3eee3a2655e5562",
+    "program": "7d2278daeeb3b2169376c96d865896c5fe5b07e04bcec5ae7586c63392d1e9c9"
+  },
+  "cases/artifacts/overflow-original-checked-calls-overflow-mul-formula-product-div.json": {
+    "source": "fixtures/arithmetic/upstream-i64/overflow-mul-formula-product-division-check.star",
+    "sha256": "6a9ded7996377cc59a79a210caac39243e6db59b7fe9a46dd3e36d9949244120",
+    "program": "621cecb54171ef6776cd0ffa54bcb8efa4c6a2a0518f5afcf86aaf927b85040d"
+  },
+  "cases/artifacts/overflow-original-checked-calls-overflow-mul-i64-max-times-two-c.json": {
+    "source": "fixtures/arithmetic/upstream-i64/overflow-mul-i64-max-times-two.star",
+    "sha256": "1089df6789b1960f45500e986f7804013f5e58b976c3414e62c3e0fe7dd24905",
+    "program": "9618ff61a374cc8edfdcdde59c5cae85016a2519b2aaef9b5974c9a5e9652b53"
+  },
+  "cases/artifacts/overflow-original-checked-calls-overflow-mul-i64-min-times-neg-o.json": {
+    "source": "fixtures/arithmetic/upstream-i64/overflow-mul-i64-min-times-neg-one.star",
+    "sha256": "7cec56bcb2aceb2409336aad295d250886089fba0174efd77271c49270df17cd",
+    "program": "c2775d5ccea811734d0d0ddc26127f87690f02d26497f5aaf5e7ed84071d94d9"
+  },
+  "cases/artifacts/overflow-original-checked-calls-overflow-mul-large-negative-valu.json": {
+    "source": "fixtures/arithmetic/upstream-i64/overflow-mul-large-negative-values.star",
+    "sha256": "bc479b5565f50e570a4a1795e0f80c6d9c1ac70de79caf7e653e6f99256d2d58",
+    "program": "09abaef90efe0cd7763dba8984353eb0d10eaee613328a60abbc6931f183c8ec"
+  },
+  "cases/artifacts/overflow-original-checked-calls-overflow-mul-large-positive-valu.json": {
+    "source": "fixtures/arithmetic/upstream-i64/overflow-mul-large-positive-values.star",
+    "sha256": "b7228e2e05006194332f7b70c942531b90586e6d4bb70a35354f76c57cb8dc90",
+    "program": "9f52bd6e3a14ed52b01e620fc8e633bdd167f63700475386bf0322c272f19a24"
+  },
+  "cases/artifacts/overflow-original-checked-calls-overflow-mul-max-times-max-call-.json": {
+    "source": "fixtures/arithmetic/upstream-i64/overflow-mul-max-times-max.star",
+    "sha256": "9eda626b9c2f04f302641a9194088b87421a14a60fdf3d3ec8e37dc2070a8018",
+    "program": "a14b5f0cd3edd243a3678a172be63b7f5646392a57a1ac964f73ae25ba53bf78"
+  },
+  "cases/artifacts/overflow-original-checked-calls-overflow-mul-min-times-two-call-.json": {
+    "source": "fixtures/arithmetic/upstream-i64/overflow-mul-min-times-two.star",
+    "sha256": "7fd3dc0cdfd2eb2db423bec68502d0886e7014cd61bb78ae793ab7dc9ff214c6",
+    "program": "0237a4a0856bb6a119d554fad6f8af3f11c5e3e77290d4d43823d62ac8610541"
+  },
+  "cases/artifacts/overflow-original-checked-calls-overflow-mul-neg-one-times-i64-m.json": {
+    "source": "fixtures/arithmetic/upstream-i64/overflow-mul-neg-one-times-i64-min.star",
+    "sha256": "6489121cd8e70d507111dd7d2faaa7167e4852b712abd859456d54cfae9a171a",
+    "program": "7537de25b8eb3603d80a330b35592a4627bb8dc22009063590282e5554fc94ce"
+  },
+  "cases/artifacts/overflow-original-checked-calls-overflow-mul-positive-negative-l.json": {
+    "source": "fixtures/arithmetic/upstream-i64/overflow-mul-positive-negative-large.star",
+    "sha256": "4a1c50e4f6247e3a0e568ffcbfe376f5d9bfd439da6b4a896c22021e4a4eb256",
+    "program": "af4f76b2cc282abca27f53c2f183370e6c31d52f2c201d79df399ff56c1441ce"
+  },
+  "cases/artifacts/overflow-original-checked-calls-overflow-mul-with-parameters-922.json": {
+    "source": "fixtures/arithmetic/upstream-i64/overflow-mul-with-parameters.star",
+    "sha256": "ca141c2e2414d3e259009295a50bd0a88eb7980d381e5f689768db7a98c37385",
+    "program": "601f314c31fc8bfece1457076d067476f4d5471ec70cf701bb0b7c142300e3a5"
+  },
+  "cases/artifacts/overflow-original-checked-calls-overflow-sub-formula-positive-mi.json": {
+    "source": "fixtures/arithmetic/upstream-i64/overflow-sub-formula-positive-minus-negative.star",
+    "sha256": "28e920a8f2508b5b9a97fb555c796a8c65481691c6fcd9179356de288c529228",
+    "program": "5763bc20b890e90d70d53d21039ac609ba17a8a939337be3c5ff2a34caa2362d"
+  },
+  "cases/artifacts/overflow-original-checked-calls-overflow-sub-i64-max-minus-negat.json": {
+    "source": "fixtures/arithmetic/upstream-i64/overflow-sub-i64-max-minus-negative.star",
+    "sha256": "6b1c35dbad117c2c9a44103f946e1490d94c607c3a4c9abb7efee0075333c7dd",
+    "program": "c4d2eb719d5d12ac701bf524e41f8cd743d951359a3c4ccdbb572625cdecf0ed"
+  },
+  "cases/artifacts/overflow-original-checked-calls-overflow-sub-i64-min-minus-one-c.json": {
+    "source": "fixtures/arithmetic/upstream-i64/overflow-sub-i64-min-minus-one.star",
+    "sha256": "0d707b14d19f6d8238be00cc131eb4bb7d858876a9bcf3f078ab5e0be86d391f",
+    "program": "c7b5a7e3d0fa1c899a6c452fe01c732aedae862c0db9e2950238a8b6b0db0d17"
+  },
+  "cases/artifacts/overflow-original-checked-calls-overflow-sub-i64-min-minus-posit.json": {
+    "source": "fixtures/arithmetic/upstream-i64/overflow-sub-i64-min-minus-positive.star",
+    "sha256": "323cbb03fc5b0c909287a9a852c33296ac68fb8162f76408ea14e0f872468083",
+    "program": "d38cd313e875e984bf269ef34413dddc776d170714f7689635871ce7831388a3"
+  },
+  "cases/artifacts/overflow-original-checked-calls-overflow-sub-negative-minus-posi.json": {
+    "source": "fixtures/arithmetic/upstream-i64/overflow-sub-negative-minus-positive.star",
+    "sha256": "0ef0a27a942460f3ebc520b8dfa575aa2f4c40c94f51b32aba8665e338ad9d09",
+    "program": "f040492b5d811399e4fab65a189130831c2efec99f8c26bcfe07dd32fa40bc16"
+  },
+  "cases/artifacts/overflow-original-checked-calls-overflow-sub-positive-minus-larg.json": {
+    "source": "fixtures/arithmetic/upstream-i64/overflow-sub-positive-minus-large-negative.star",
+    "sha256": "d04203650942eea820b4ff2c120a8881e85ecb7a5f84d1f431f4995a9e1638c2",
+    "program": "908356724d790c83903e375fbb80e5eee43961259d4f94f04f0d410de1c4fd3b"
+  },
+  "cases/artifacts/overflow-original-checked-calls-overflow-sub-with-parameters-922.json": {
+    "source": "fixtures/arithmetic/upstream-i64/overflow-sub-with-parameters.star",
+    "sha256": "b3c06185c4f4f7ba59cc92796902a326f86da89d80b05b085a574441826ff320",
+    "program": "aa942341b39eb39f294e9c5bda7a8e04597ed287ac6e556b79a6aaf0320fa5bd"
+  },
+  "cases/artifacts/overflow-original-checked-calls-overflow-with-parameters-9223372.json": {
+    "source": "fixtures/arithmetic/upstream-i64/overflow-with-parameters.star",
+    "sha256": "c9d895a338d8a993b1f7833d593bedf9863b2e644a576f16efd60e84dd0b533a",
+    "program": "1f926bca3d5ad48ca6c7e8e78ba6c56aa08b49a98350995761497b1bbee78ef7"
+  },
+  "cases/artifacts/prelude-constructors-option-none-pgm.json": {
+    "source": "fixtures/harvested/control/prelude-constructors-prelude.star",
+    "sha256": "fc2146c98082b80f9fd8fe062e0c1cfb50eb317c53e6069f6c3f5db0b321af37",
+    "program": "cef7b10decf65ea0910966a5637c57debd5a46a8e3a86bce105b0c59690f6b0a"
+  },
+  "cases/artifacts/public-utxo-chained-call-pgm.json": {
+    "source": "../../../../starstream-to-wasm/tests/inputs/utxo_public.star",
+    "sha256": "e5814f16000f05f2f880ef607151a65497daad5d7e361f012e9b26ddd9dedf01",
+    "program": "5ea19171bd789e85b5b0f32175ad3f0c7b39c950712c9e1f11fca873a24d5163"
+  },
+  "cases/artifacts/public-utxo-score-pgm.json": {
+    "source": "../../../../starstream-to-wasm/tests/inputs/score.star",
+    "sha256": "e8cb99fd4e2147c34a01b04193f9319a44cb945977acc71195522887d8d00a54",
+    "program": "07a15865cd4027ceb32d31545041ddbf42813c9fec99caa2c64d0ff9f7dd1f1a"
+  },
+  "cases/artifacts/return-paths-arms-0-pgm.json": {
+    "source": "fixtures/control-flow/tail-returns-on-every-path.star",
+    "sha256": "6c6775ad9264b07a389ddd0c3dc27717e97ea1bfa727c45e987ecb81f896b2ba",
+    "program": "bad60c8b2fd819dae8156921135d3c2ed005f40d37a56430e231dbef03547c41"
+  },
+  "cases/artifacts/script-readings-tuples-pgm.json": {
+    "source": "fixtures/execution/tuple-script-boundary.star",
+    "sha256": "0d2999d26f57c227fb44c7b5cf9f5ff3ee135fc381cd35d46fe14f420b20b3f2",
+    "program": "d95b7d69d339c812e4bbc0675c08db22f8a5dff3591421b94b375c816ce102ed"
+  },
+  "cases/artifacts/source-execution-constructor-source-controls-nested-construction.json": {
+    "source": "fixtures/harvested/graph/source-execution-constructor-source-controls-nested-constructor-trap.star",
+    "sha256": "128c0c8a53e51579e442f0db3c87d5a69c8e9f5e9a7430d230359228a7d60c45",
+    "program": "3fcaf7f7fee75b008e2d763d125b2b9e25059c2d80d263f2f19e306c13d03ff0"
+  },
+  "cases/artifacts/source-execution-ordering-current-ordering-greater-equal-pgm.json": {
+    "source": "fixtures/execution/greater-equal.star",
+    "sha256": "06196ded2f7eb4f43aa5f5d9bf884c9d8ff85df7342812c299cadb04c72b017a",
+    "program": "898c16eb4dd379833c894db532b0d6c1680594773d4fc2cef61532a5f979e035"
+  },
+  "cases/artifacts/source-execution-ordering-current-ordering-greater-pgm.json": {
+    "source": "fixtures/execution/greater.star",
+    "sha256": "92329c79f455a966a2ce3d3ed91789182ecf620320d850628e22f3f43a421138",
+    "program": "9342d9bcfab88edf678e2786071a180007b9db052540ce7a588b78d7054506d6"
+  },
+  "cases/artifacts/source-execution-ordering-current-ordering-integer-comparisons-p.json": {
+    "source": "fixtures/execution/integer-comparisons.star",
+    "sha256": "4271d30264ef8b75625cedb735a2d6c9edb6b531451941b93e75ff91cce609b0",
+    "program": "b745c25bc0d1fcfe9587365b1e1225b194e5b00c3c17339717fd1a86e8864615"
+  },
+  "cases/artifacts/source-execution-ordering-current-ordering-integer-equality-pgm.json": {
+    "source": "fixtures/execution/ordering-integer-equality.star",
+    "sha256": "269f8e30f4dbac4f14e65f7d11273d2d19b6d7f613fdf921a9ea0515f14f5c36",
+    "program": "1d2f8193b507210ee163cd28b1842165c15c37bdfe1e6c59c70613564e5e9be5"
+  },
+  "cases/artifacts/source-execution-ordering-current-ordering-less-equal-pgm.json": {
+    "source": "fixtures/execution/less-equal.star",
+    "sha256": "1f9d5c546ce8fc318ebdbd2f33137c3f612075bb198f71135a6345ea6102229a",
+    "program": "cb13b007330a66ae1d17b7da95935badef3c52d27fed0514259b5bd966ea64a5"
+  },
+  "cases/artifacts/source-execution-ordering-current-ordering-less-pgm.json": {
+    "source": "fixtures/execution/less.star",
+    "sha256": "7ebc6bd9f6baa65cce8e6ddab671b417d13243819872f6861402365d83c375cb",
+    "program": "51e58b3e3078213a3e25ce4107398934718b37609933cc042f41dc1d927f4498"
+  },
+  "cases/artifacts/source-execution-ordering-current-ordering-operand-order-pgm.json": {
+    "source": "fixtures/execution/ordering-operand-order.star",
+    "sha256": "f5994569f02598ed4d38e39311b535f8bfe166e0a0135bba716e895974dc13e6",
+    "program": "ed0677f8a4287ae460cda4d7d799ad4d859dfc276b65a3aaa0aadeb39828497b"
+  },
+  "cases/artifacts/source-handler-capture-constructor-without-yield-retirement-cove-f379690a.json": {
+    "source": "fixtures/harvested/effects/source-handler-capture-constructor-without-yield-resumed-return-native-boundary-constructor-direct-resumed-return.star",
+    "sha256": "151185a4aa51f2836f5b7ee34a0e347cb4780b4a33037f1e3bca393bcfbb4f6f",
+    "program": "a422ba15ce61056251121931b8b962cf854e3cb73aa567d1828af511d373c111"
+  },
+  "cases/artifacts/source-handler-capture-mutable-aggregates-record-local-control-p.json": {
+    "source": "fixtures/harvested/effects/source-handler-capture-mutable-aggregates-record-local-control.star",
+    "sha256": "4bdc7a0000f197f8ea7fda89ab5e57615543da540976c6cbb2f0b7c14c82a219",
+    "program": "da7f74836e11dc22064b264c2d37a5622e3c17ecd215d59dc3c4efe7ce1985d5"
+  },
+  "cases/artifacts/source-handler-capture-mutable-aggregates-tuple-local-control-pg.json": {
+    "source": "fixtures/harvested/effects/source-handler-capture-mutable-aggregates-tuple-local-control.star",
+    "sha256": "d095d8a8d908ba24d34e8ddb5b6fc97ab24727af0c045d40c7c2cae7d1c0eed3",
+    "program": "5d66f290e25dd03db86c29d7699bc83b96031c881f8dd7266641cc29fcabd99c"
+  },
+  "cases/artifacts/source-handler-capture-nested-formal-nested-formal-control-pgm.json": {
+    "source": "fixtures/harvested/effects/source-handler-capture-nested-formal-nested-formal-control.star",
+    "sha256": "3dad87b594bb93d9f068ef10de29f4c1754b65da71fb68838fdc2aaf75630284",
+    "program": "63a178365905e3625fcf96d4bfff22489b9978c138deaf6d77f24a545185ac4c"
+  },
+  "cases/artifacts/source-yield-expressions-continuations-direct-guest-constructor--3dccf8e5.json": {
+    "source": "fixtures/harvested/utxo/source-yield-expressions-continuations-constructor-tail-yield.star",
+    "sha256": "5d8de88cc0c143f972dec52b758d86415f8372102904f909aa0fac9310fffffe",
+    "program": "979564d7070e047b342ede44e523e6161338820d30015970f9569cc8ac423a3a"
+  },
+  "cases/artifacts/source-yield-expressions-continuations-direct-guest-constructor--f20eab88.json": {
+    "source": "fixtures/harvested/utxo/source-yield-expressions-continuations-constructor-branch-yield.star",
+    "sha256": "638f10f06d54a6d4200ab1720105b420ebb825be70de410ef4edbdc157426ee5",
+    "program": "f1d661a8a27e6e8a4df0f92b13b80d18b52ca335b2b57926fc50ee561b1ae7aa"
+  },
+  "cases/artifacts/source-yield-expressions-continuations-direct-guest-constructor-.json": {
+    "source": "fixtures/harvested/utxo/source-yield-expressions-continuations-constructor-argument-yield.star",
+    "sha256": "5fe3d6722b03437463b56f1eff1ea66fc3027c76555e38e6786c273df009879e",
+    "program": "8c494b427748d80cd656669d68ae452a6dc7de4138f7f0da67e47820436e85c1"
+  },
+  "cases/artifacts/token-burn-args-pgm.json": {
+    "source": "fixtures/token-burn-args.star",
+    "sha256": "02246707a4715d59675f52f1166377c368d30129d3d0c3d1f54b4e75cf639f08",
+    "program": "3a3f61ae8827ba45bf9601c3c0d46724a682b48bd9b8a27ee1fbd091003b74bf"
+  },
+  "cases/artifacts/token-host-mint-burn-kind-pgm.json": {
+    "source": "../../../../starstream-to-wasm/tests/inputs/token_mint_burn.star",
+    "sha256": "10d6d2e4705077a064c9864e7c6e5ffb8aa157f7d7901033d56eaed9961d75e2",
+    "program": "38f727ba81f7b2d981d22289e50211aac8504081c84915df2a48178842cc8bca"
+  },
+  "cases/artifacts/token-runtime-coverage-burn_attached-pgm.json": {
+    "source": "fixtures/harvested/tokens/burn-handle.star",
+    "sha256": "37e467ba72150ab279353db514fd126839b87a6780d13c4e615e952b6f4f276d",
+    "program": "d13310ef0aff2f822647151a06b7641b31f5a8c73f1fb81f765f360fe9ccad17"
+  },
+  "cases/artifacts/token-runtime-coverage-declared-token-attach-pgm.json": {
+    "source": "../../../../starstream-to-wasm/tests/inputs/token_attach.star",
+    "sha256": "7f7c2675fb39d4a710badadda571ad996a57f4020cceccd568509ed5d307ee5e",
+    "program": "15986d545cb02dfa343e1eb9c80e5dd5ec00306933056cfafe5b02209e42ce98"
+  },
+  "cases/artifacts/unresolved-export-parameter-concrete-pgm.json": {
+    "source": "fixtures/control-flow/tail-returns-on-every-path.star",
+    "sha256": "6c6775ad9264b07a389ddd0c3dc27717e97ea1bfa727c45e987ecb81f896b2ba",
+    "program": "b8747779ea98e113633668dac5ec1de2116316cbb68b9092813dba9bc1c93375"
+  }
+}

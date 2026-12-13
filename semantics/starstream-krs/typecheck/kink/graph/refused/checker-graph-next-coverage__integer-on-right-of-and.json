@@ -1,0 +1,1 @@
+{"Modules":{"entries":[{"$string":"integer-on-right-of-and.star"}],"modules":[{"Module":{"id":"integer-on-right-of-and.star","source":{"FunctionWithoutParameters":{"body":{"And":{"lhs":true,"rhs":1}},"name":{"$token":{"sort":"Id","text":"check"}},"ty":"Bool"}},"imports":{"$map":[]}}}]}}

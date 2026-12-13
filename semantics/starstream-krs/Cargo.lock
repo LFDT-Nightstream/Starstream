@@ -896,6 +896,7 @@ checksum = "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4"
 [[package]]
 name = "k-rust-hooks"
 version = "0.1.0"
+source = "git+https://github.com/midnightntwrk/k-rust?rev=327760732afc556608f8e5b0686902fe256b79f9#327760732afc556608f8e5b0686902fe256b79f9"
 dependencies = [
  "num-bigint",
  "num-traits",
@@ -904,6 +905,7 @@ dependencies = [
 [[package]]
 name = "k-rust-hooks-abi"
 version = "0.1.0"
+source = "git+https://github.com/midnightntwrk/k-rust?rev=327760732afc556608f8e5b0686902fe256b79f9#327760732afc556608f8e5b0686902fe256b79f9"
 dependencies = [
  "k-rust-hooks",
 ]
@@ -911,14 +913,21 @@ dependencies = [
 [[package]]
 name = "k-rust-hooks-guest"
 version = "0.1.0"
+source = "git+https://github.com/midnightntwrk/k-rust?rev=327760732afc556608f8e5b0686902fe256b79f9#327760732afc556608f8e5b0686902fe256b79f9"
 dependencies = [
  "k-rust-hooks",
  "k-rust-hooks-abi",
 ]
 
 [[package]]
+name = "k-rust-regex"
+version = "0.4.0"
+source = "git+https://github.com/midnightntwrk/k-rust?rev=327760732afc556608f8e5b0686902fe256b79f9#327760732afc556608f8e5b0686902fe256b79f9"
+
+[[package]]
 name = "krs"
 version = "0.1.0"
+source = "git+https://github.com/midnightntwrk/k-rust?rev=327760732afc556608f8e5b0686902fe256b79f9#327760732afc556608f8e5b0686902fe256b79f9"
 dependencies = [
  "inventory",
  "krs-hooks",
@@ -929,6 +938,7 @@ dependencies = [
 [[package]]
 name = "krs-diagnostic"
 version = "0.1.0"
+source = "git+https://github.com/midnightntwrk/k-rust?rev=327760732afc556608f8e5b0686902fe256b79f9#327760732afc556608f8e5b0686902fe256b79f9"
 dependencies = [
  "krs-ir",
  "proc-macro2",
@@ -939,6 +949,7 @@ dependencies = [
 [[package]]
 name = "krs-expand"
 version = "0.1.0"
+source = "git+https://github.com/midnightntwrk/k-rust?rev=327760732afc556608f8e5b0686902fe256b79f9#327760732afc556608f8e5b0686902fe256b79f9"
 dependencies = [
  "krs-diagnostic",
  "krs-ir",
@@ -952,6 +963,7 @@ dependencies = [
 [[package]]
 name = "krs-hooks"
 version = "0.1.0"
+source = "git+https://github.com/midnightntwrk/k-rust?rev=327760732afc556608f8e5b0686902fe256b79f9#327760732afc556608f8e5b0686902fe256b79f9"
 dependencies = [
  "k-rust-hooks-guest",
  "krs-macros",
@@ -960,6 +972,7 @@ dependencies = [
 [[package]]
 name = "krs-ir"
 version = "0.1.0"
+source = "git+https://github.com/midnightntwrk/k-rust?rev=327760732afc556608f8e5b0686902fe256b79f9#327760732afc556608f8e5b0686902fe256b79f9"
 dependencies = [
  "proc-macro2",
  "serde",
@@ -969,6 +982,7 @@ dependencies = [
 [[package]]
 name = "krs-macros"
 version = "0.1.0"
+source = "git+https://github.com/midnightntwrk/k-rust?rev=327760732afc556608f8e5b0686902fe256b79f9#327760732afc556608f8e5b0686902fe256b79f9"
 dependencies = [
  "krs-diagnostic",
  "krs-expand",
@@ -982,7 +996,9 @@ dependencies = [
 [[package]]
 name = "krs-syntax"
 version = "0.1.0"
+source = "git+https://github.com/midnightntwrk/k-rust?rev=327760732afc556608f8e5b0686902fe256b79f9#327760732afc556608f8e5b0686902fe256b79f9"
 dependencies = [
+ "k-rust-regex",
  "krs-diagnostic",
  "krs-ir",
  "proc-macro2",
@@ -1561,24 +1577,17 @@ name = "starstream-krs"
 version = "0.1.0"
 dependencies = [
  "hex",
- "krs",
  "miette",
  "serde",
  "serde_json",
  "sha2",
  "starstream-compiler",
  "starstream-interleaving-spec",
- "starstream-interpret",
  "starstream-runtime",
- "starstream-syntax",
  "starstream-to-wasm",
- "starstream-typecheck",
- "starstream-typed-ast",
  "starstream-types",
  "tokio",
- "toml_edit",
  "tracing",
- "wasmprinter",
  "wasmtime",
  "wit-component",
 ]

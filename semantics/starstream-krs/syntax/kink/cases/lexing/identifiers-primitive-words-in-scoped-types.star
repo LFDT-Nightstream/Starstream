@@ -1,0 +1,1 @@
+fn identity(x: Named, y: i64::u64, z: bool<i64, Type>) -> i64 { y }

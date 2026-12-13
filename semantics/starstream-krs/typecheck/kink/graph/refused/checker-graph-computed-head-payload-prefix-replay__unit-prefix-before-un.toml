@@ -1,0 +1,10 @@
+[inputs.PGM]
+"$data-file" = "checker-graph-computed-head-payload-prefix-replay__unit-prefix-before-un.json"
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["outcome"]
+
+[expect.cells]
+outcome = "rejected"

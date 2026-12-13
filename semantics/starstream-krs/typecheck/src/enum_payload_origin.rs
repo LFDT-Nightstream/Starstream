@@ -14,38 +14,51 @@ k::sorts! { EnumOriginObservation; }
 #[k::constructors(sort = EnumOriginObservation, result = k::KResult, internal)]
 pub enum Observation {
     #[k::syntax("#observedEnumFormal({source_type}, {layout})")]
-    Formal { source_type: TypeRef, layout: ValueType },
+    Formal {
+        source_type: TypeRef,
+        layout: ValueType,
+    },
     #[k::syntax("#enumFormalUnavailable")]
     Unavailable(),
 }
 
 #[k::function(partial)]
 fn ObserveRegistered(
-    source: k::Term<SourceProgram>, routine: k::Term<string::String>, formal: k::Term<string::String>,
+    source: k::Term<SourceProgram>,
+    routine: k::Term<string::String>,
+    formal: k::Term<string::String>,
     registry: k::Term<AggregateRegistry>,
 ) -> k::Term<EnumOriginObservation>;
 
 #[k::function(partial)]
 fn ObserveRoutine(
-    source: k::Term<SourceProgram>, routine: k::Term<string::String>, formal: k::Term<string::String>,
+    source: k::Term<SourceProgram>,
+    routine: k::Term<string::String>,
+    formal: k::Term<string::String>,
     scope: k::Term<Map<BindingName, Binding>>,
 ) -> k::Term<EnumOriginObservation>;
 
 #[k::function(partial)]
 fn ObserveRoutineCandidate(
-    observation: k::Term<EnumOriginObservation>, rest: k::Term<SourceProgram>,
-    routine: k::Term<string::String>, formal: k::Term<string::String>, scope: k::Term<Map<BindingName, Binding>>,
+    observation: k::Term<EnumOriginObservation>,
+    rest: k::Term<SourceProgram>,
+    routine: k::Term<string::String>,
+    formal: k::Term<string::String>,
+    scope: k::Term<Map<BindingName, Binding>>,
 ) -> k::Term<EnumOriginObservation>;
 
 #[k::function(partial)]
-fn ObserveFormal(parameters: k::Term<CheckedParameters>, formal: k::Term<string::String>) -> k::Term<EnumOriginObservation>;
+fn ObserveFormal(
+    parameters: k::Term<CheckedParameters>,
+    formal: k::Term<string::String>,
+) -> k::Term<EnumOriginObservation>;
 
 #[k::function(partial)]
 fn ObserveSolvedFormal(solution: k::Term<Solution>) -> k::Term<EnumOriginObservation>;
 
 k::equations! {
     for ObserveRegistered;
-    inspect_registered_formal: (source, routine, formal, Registry::Known(_, scope, _, [])) =>
+    inspect_registered_formal: (source, routine, formal, Registry::Known(_, scope, _, [], _, _)) =>
         ObserveRoutine(source, routine, formal, scope);
     #[k::equation(owise)]
     missing_enum_registration: (_, _, _, _) => Observation::Unavailable();
@@ -66,8 +79,7 @@ k::equations! {
     for ObserveRoutineCandidate;
     continue_enum_formal_search: (Observation::Unavailable(), rest, routine, formal, scope) =>
         ObserveRoutine(rest, routine, formal, scope);
-    #[k::equation(owise)]
-    found_enum_formal: (observation, _, _, _, _) => observation;
+    found_enum_formal: (observation @ Observation::Formal(_, _), _, _, _, _) => observation;
 }
 
 k::equations! {
@@ -83,8 +95,7 @@ k::equations! {
     for ObserveSolvedFormal;
     solved_enum_formal_reference: (Solved::Yes(types @ Types::Substitution(bindings, _), _)) =>
         Observation::Formal(Walk(Expected::Inferred(1), bindings), Resolved(Expected::Inferred(1), types));
-    #[k::equation(owise)]
-    unresolved_enum_formal_reference: (_) => Observation::Unavailable();
+    unresolved_enum_formal_reference: (Solved::Error(_, _)) => Observation::Unavailable();
 }
 
 #[k::configuration]
@@ -102,7 +113,14 @@ impl EnumPayloadOrigins {
         #[k::config_var(name = "ROUTINE", default = "choose")] routine: string::String,
         #[k::config_var(name = "FORMAL", default = "input")] formal: string::String,
     ) -> Self {
-        Self { k: k::k![], observation: ObserveRegistered(source, routine, formal,
-            RegisteredAggregates(source, "", ImportTypeScope())) }
+        Self {
+            k: k::k![],
+            observation: ObserveRegistered(
+                source,
+                routine,
+                formal,
+                RegisteredAggregates(source, "", ImportTypeScope()),
+            ),
+        }
     }
 }

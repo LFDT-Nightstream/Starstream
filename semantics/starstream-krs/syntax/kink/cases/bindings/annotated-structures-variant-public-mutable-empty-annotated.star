@@ -1,0 +1,1 @@
+fn get(data: Empty) { let pub mut Empty::Value(): Empty = data; }

@@ -1,0 +1,1 @@
+fn probe() { emit Scope::fire(1)(2) }

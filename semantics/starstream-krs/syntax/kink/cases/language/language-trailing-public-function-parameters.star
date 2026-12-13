@@ -1,0 +1,1 @@
+fn inspect(left: i64, pub right: bool,) { let observed = right; }

@@ -1,0 +1,1 @@
+abi Extra { pub fn value(); }

@@ -1,0 +1,9 @@
+[inputs]
+ENTRY = "main.star"
+PGM = { "$data-file" = "../artifacts/typecheck-kink-enum-resource-storage-guest-default-enum-pgm.json" }
+
+[[inputs.ACTIONS]]
+ConstructResource = { arguments = [], target = { Declared = { module = "main.star", kind = "Constructor", name = "Stored::new" } } }
+
+[[inputs.ACTIONS]]
+CallResourceMethod = { handle = 0, arguments = [], target = { Declared = { module = "main.star", kind = "Method", name = "Stored::read_default" } } }

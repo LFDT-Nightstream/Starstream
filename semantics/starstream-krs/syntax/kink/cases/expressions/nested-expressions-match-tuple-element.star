@@ -1,0 +1,1 @@
+fn test(value: i64) { (true, match value { _ => { 2 } }) }

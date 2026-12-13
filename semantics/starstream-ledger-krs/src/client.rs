@@ -1,6 +1,6 @@
 //! Prepare ordered guest inputs and assemble the transaction from surviving handles.
 
-use crate::lookup::{OutputView, ResolveOutput};
+use crate::lookup::ResolveSnapshotOutput;
 use crate::reference::ValidDigest;
 use crate::snapshot::{Origin, Output, OutputSnapshot};
 pub use crate::transaction::{Event, TransactionEvent};
@@ -17,6 +17,26 @@ k::sorts! {
     GuestOutcome;
     ClientResult;
     InputBinding;
+    CallParam;
+    CallArg;
+}
+
+#[k::constructors(sort = CallParam, result = k::KResult)]
+pub enum Param {
+    #[k::syntax("valueParam")]
+    Value(),
+    #[k::syntax("utxoParam")]
+    Utxo(),
+    #[k::syntax("tokenParam")]
+    Token(),
+}
+
+#[k::constructors(sort = CallArg, result = k::KResult)]
+pub enum Arg {
+    #[k::syntax("valueArg")]
+    Value(),
+    #[k::syntax("utxoArg({reference})")]
+    Utxo { reference: OutputRef },
 }
 
 #[k::constructors(sort = ClientRequest, result = k::KResult)]
@@ -25,6 +45,8 @@ pub enum Operation {
     Prepare { inputs: List<InputRequest> },
     #[k::syntax("assemble({inputs}, {outcome})")]
     Assemble { inputs: List<HydratedInput>, outcome: GuestOutcome },
+    #[k::syntax("validateCallArguments({params}, {args})")]
+    ValidateCallArguments { params: List<CallParam>, args: List<CallArg> },
 }
 
 #[k::constructors(sort = InputRequest, result = k::KResult)]
@@ -78,6 +100,8 @@ pub enum Client {
     },
     #[k::syntax("#clientObservedTrap({kind})")]
     Trapped { kind: string::String },
+    #[k::syntax("#callArgumentsValid")]
+    CallArgumentsValid(),
     #[k::syntax("#clientRejected({reason})")]
     Rejected { reason: string::String },
 }
@@ -102,6 +126,8 @@ enum Step {
     Collect { pending: List<ObservedOutput>, events: List<TransactionEvent> },
     #[k::syntax("#continueInput({handle}, {source}, {snapshot})")]
     Continue { handle: Int, source: InputBinding, snapshot: OutputSnapshot },
+    #[k::syntax("#checkCallArguments({params}, {args}, {seen})")]
+    CheckCallArgs { params: List<CallParam>, args: List<CallArg>, seen: Set<OutputRef> },
 }
 
 #[k::configuration]
@@ -162,7 +188,7 @@ k::rules! {
     } => {
         k: [
             Step::Verify(Expected::Input(reference, contract, instance),
-                ResolveOutput(reference, genesis, OutputView::Snapshots(transactions))),
+                ResolveSnapshotOutput(reference, genesis, transactions)),
             Step::Plan(rest, loaded),
         ],
     };
@@ -275,6 +301,50 @@ k::rules! {
     finish_transaction: {
         k: [Step::Collect([], events)], references, outputs, required_signers, result: _,
     } => { k: [], result: Client::Assembled(references, outputs, events, set::from_list(required_signers)) };
+
+    #[k::requires(list::size(params) != list::size(args))]
+    reject_call_arity: {
+        k: [Operation::ValidateCallArguments(params, args)], result: _,
+    } => { k: [], result: Client::Rejected("argument-length-mismatch") };
+
+    #[k::requires(list::size(params) == list::size(args))]
+    begin_validate_call_arguments: {
+        k: [Operation::ValidateCallArguments(params, args)],
+    } => { k: [Step::CheckCallArgs(params, args, set::empty())] };
+
+    accept_call_arguments: {
+        k: [Step::CheckCallArgs([], [], _)], result: _,
+    } => { k: [], result: Client::CallArgumentsValid() };
+
+    accept_value_call_argument: {
+        k: [Step::CheckCallArgs([Param::Value(), p_rest @ ..], [Arg::Value(), a_rest @ ..], seen)],
+    } => { k: [Step::CheckCallArgs(p_rest, a_rest, seen)] };
+
+    reject_value_for_utxo_parameter: {
+        k: [Step::CheckCallArgs([Param::Utxo(), ..], [Arg::Value(), ..], _)], result: _,
+    } => { k: [], result: Client::Rejected("parameter-takes-utxo") };
+
+    reject_value_for_token_parameter: {
+        k: [Step::CheckCallArgs([Param::Token(), ..], [Arg::Value(), ..], _)], result: _,
+    } => { k: [], result: Client::Rejected("parameter-takes-token") };
+
+    reject_utxo_for_value_parameter: {
+        k: [Step::CheckCallArgs([Param::Value(), ..], [Arg::Utxo(_), ..], _)], result: _,
+    } => { k: [], result: Client::Rejected("parameter-rejects-utxo") };
+
+    reject_utxo_for_token_parameter: {
+        k: [Step::CheckCallArgs([Param::Token(), ..], [Arg::Utxo(_), ..], _)], result: _,
+    } => { k: [], result: Client::Rejected("parameter-rejects-utxo") };
+
+    #[k::requires(!set::contains(reference, seen))]
+    accept_utxo_call_argument: {
+        k: [Step::CheckCallArgs([Param::Utxo(), p_rest @ ..], [Arg::Utxo(reference), a_rest @ ..], seen)],
+    } => { k: [Step::CheckCallArgs(p_rest, a_rest, set::union(seen, set::item(reference)))] };
+
+    #[k::requires(set::contains(reference, seen))]
+    reject_duplicate_utxo_call_argument: {
+        k: [Step::CheckCallArgs([Param::Utxo(), ..], [Arg::Utxo(reference), ..], seen)], result: _,
+    } => { k: [], result: Client::Rejected("duplicate-input-reference") };
 }
 
 #[k::function(total)]
@@ -308,6 +378,11 @@ pub fn assembled(
 #[k::end(finished)]
 pub fn trapped(
     k::cells! { k: k::configuration::KCell(), result: k::configuration::Cell(Client::Trapped(_)), .. }: LedgerClient,
+) {}
+
+#[k::end(finished)]
+pub fn call_arguments_valid(
+    k::cells! { k: k::configuration::KCell(), result: k::configuration::Cell(Client::CallArgumentsValid()), .. }: LedgerClient,
 ) {}
 
 #[k::end(refused)]

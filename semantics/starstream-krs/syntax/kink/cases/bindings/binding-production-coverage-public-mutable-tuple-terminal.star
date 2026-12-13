@@ -1,0 +1,1 @@
+fn update(pair: (i64, bool)) { let pub mut (left, right) = pair; }

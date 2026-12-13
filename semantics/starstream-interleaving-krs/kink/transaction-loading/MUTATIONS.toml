@@ -1,0 +1,53 @@
+[[mutation]]
+id = "preload-admits-256"
+misunderstanding = "A list already at the original limit can accept one more preload."
+expect = "kill"
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_loading--preload_method"
+find = "size(Last:List) <Int 255"
+replace = "size(Last:List) <=Int 255"
+
+[[mutation]]
+id = "preload-prepends-last-registration"
+misunderstanding = "The latest method belongs at the front of the input's existing ABI sequence."
+expect = "kill"
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_loading--preload_method"
+find = "Prior:List ListItem(Last:List ListItem(Method:List))"
+replace = "Prior:List ListItem(ListItem(Method:List) Last:List)"
+
+[[mutation]]
+id = "set-storage-ignores-next-declaration"
+misunderstanding = "A well-shaped storage payload can be loaded without matching the next declaration."
+expect = "kill"
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_loading--set_storage"
+find = "matchesNextStorage ( Inputs:List , size(Loaded:List) , Storage:List )"
+replace = "true"
+
+[[mutation]]
+id = "begin-ignores-entry-resources"
+misunderstanding = "Entry resource IDs need not match the declared entry or loaded inputs."
+expect = "kill"
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_loading--begin_execution"
+find = "validEntryResources ( ResourceIds:List , size(Loaded:List) , Tokens:Int )"
+replace = "true"
+
+[[mutation]]
+id = "begin-ignores-entry-arguments"
+misunderstanding = "A valid argument block can differ from the transaction's declared entry arguments."
+expect = "kill"
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_loading--begin_execution"
+find = "(Arguments:List ==K DeclaredArguments:List)"
+replace = "true"
+
+[[mutation]]
+id = "begin-ignores-missing-utxo"
+misunderstanding = "Checking the last available ABI is sufficient even when a declared input is omitted."
+expect = "kill"
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_loading--begin_execution"
+find = "(size(Loaded:List) ==Int size(Inputs:List))"
+replace = "true"

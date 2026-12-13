@@ -1,0 +1,1 @@
+token token { storage { indexed indexed let mut indexed: u32; let mut burn: u8; } mint fn burn() {} burn fn mint() -> u8 { burn } }

@@ -1,0 +1,65 @@
+[[pattern]]
+id = "attached-token-read-advances-cursor"
+programs = ["cases/test_token_getter_finalizes_attached_token.toml"]
+pattern = '<result> # tokenGetterAdvanced(2) </result>'
+
+[[pattern]]
+id = "invalid-token-read-has-no-successor"
+programs = [
+  "cases/test_token_getter_rejects_missing_owner.toml",
+  "cases/test_token_getter_rejects_wrong_owner.toml",
+  "cases/test_token_getter_rejects_wrong_interface.toml",
+  "cases/test_token_getter_rejects_wrong_storage.toml",
+]
+pattern = '<result> # tokenGetterDisabled </result>'
+
+[[pattern]]
+id = "invalid-checkpoint-guard-prevents-getter"
+programs = [
+  "cases/test_token_getter_guard_loading.toml",
+  "cases/test_token_getter_guard_finished.toml",
+  "cases/test_token_getter_guard_cursor_before_token_outputs.toml",
+  "cases/test_token_getter_guard_missing_output_row.toml",
+  "cases/test_token_getter_guard_unallocated_token.toml",
+  "cases/test_token_getter_guard_wrong_output_index.toml",
+  "cases/test_token_getter_guard_short_storage.toml",
+]
+pattern = '<result> # tokenGetterDisabled </result>'
+
+[[pattern]]
+id = "loading-getter-uses-disabled-fallback"
+programs = ["cases/test_token_getter_guard_loading.toml"]
+pattern = '<result> # tokenGetterDisabled </result>'
+
+[[pattern]]
+id = "finished-getter-uses-disabled-fallback"
+programs = ["cases/test_token_getter_guard_finished.toml"]
+pattern = '<result> # tokenGetterDisabled </result>'
+
+[[pattern]]
+id = "checkpoint-stack"
+programs = [ "cases/checkpoint-stack.toml" ]
+pattern = """
+<result> # tokenGetterDisabled </result>
+"""
+
+[[pattern]]
+id = "checkpoint-abi"
+programs = [ "cases/checkpoint-abi.toml" ]
+pattern = """
+<result> # tokenGetterDisabled </result>
+"""
+
+[[pattern]]
+id = "checkpoint-second"
+programs = [ "cases/checkpoint-second.toml" ]
+pattern = """
+<result> # tokenGetterAdvanced(3) </result>
+"""
+
+[[pattern]]
+id = "checkpoint-offset"
+programs = [ "cases/checkpoint-offset.toml" ]
+pattern = """
+<result> # tokenGetterAdvanced(3) </result>
+"""

@@ -1,0 +1,1 @@
+[{"Snapshot":{"id":0,"arguments":[],"point":1,"resource":{"Declared":{"kind":"Utxo","module":"yield-in-guard.star","name":"Counter"}},"storage":{"count":0},"locals":{"$map":[]}}}]

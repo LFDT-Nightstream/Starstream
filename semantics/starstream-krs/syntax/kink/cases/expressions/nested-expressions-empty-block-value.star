@@ -1,0 +1,1 @@
+fn test() { let empty = {}; empty }

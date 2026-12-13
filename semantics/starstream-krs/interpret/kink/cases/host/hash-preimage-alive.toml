@@ -1,0 +1,9 @@
+[provenance]
+found_by = "inputs/require_hash_preimage.star/test-3"
+reason = "Run the original hash-preimage embedded test Alive UTXO with the imported binary."
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/hash-preimage-alive-request-0-pgm.json" }
+ENTRY = "inputs/require_hash_preimage.star"
+ACTIONS = [{ RunTest = { module = "inputs/require_hash_preimage.star", index = 2 } }]
+HOST_REPLIES = { "$data-file" = "../artifacts/hash-preimage-alive-host_replies.json" }

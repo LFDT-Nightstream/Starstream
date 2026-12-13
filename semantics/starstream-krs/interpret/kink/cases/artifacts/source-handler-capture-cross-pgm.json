@@ -1,0 +1,346 @@
+{
+  "Modules": {
+    "entries": [
+      "main.star",
+      "raiser.star"
+    ],
+    "modules": [
+      {
+        "Module": {
+          "id": "effects.star",
+          "imports": {},
+          "program": {
+            "Definitions": {
+              "definitions": [
+                {
+                  "Event": {
+                    "declaration": {
+                      "AbiEvent": {
+                        "abi": "Effects",
+                        "module": "effects.star",
+                        "name": "Log"
+                      }
+                    },
+                    "parameters": [
+                      {
+                        "Parameter": {
+                          "name": "value",
+                          "slot": 0,
+                          "ty": "I64"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "Effect": {
+                    "effect": {
+                      "Abi": {
+                        "abi": "effects",
+                        "declaration": {
+                          "AbiEffect": {
+                            "abi": "Effects",
+                            "module": "effects.star",
+                            "name": "Get"
+                          }
+                        },
+                        "name": "get"
+                      }
+                    },
+                    "parameters": [],
+                    "result": "I64"
+                  }
+                },
+                {
+                  "Abi": {
+                    "methods": [],
+                    "name": "Effects"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "Module": {
+          "id": "raiser.star",
+          "imports": {
+            "./effects.star": "effects.star"
+          },
+          "program": {
+            "Definitions": {
+              "definitions": [
+                "Contract",
+                {
+                  "PathDependency": {
+                    "path": "./effects.star",
+                    "target": "effects.star"
+                  }
+                },
+                {
+                  "Script": {
+                    "body": {
+                      "Tail": {
+                        "value": {
+                          "Raise": {
+                            "arguments": [],
+                            "effect": {
+                              "Abi": {
+                                "abi": "effects",
+                                "declaration": {
+                                  "AbiEffect": {
+                                    "abi": "Effects",
+                                    "module": "effects.star",
+                                    "name": "Get"
+                                  }
+                                },
+                                "name": "get"
+                              }
+                            },
+                            "result": "I64"
+                          }
+                        }
+                      }
+                    },
+                    "name": "child",
+                    "parameters": [
+                      {
+                        "Parameter": {
+                          "name": "value",
+                          "slot": 0,
+                          "ty": "I64"
+                        }
+                      },
+                      {
+                        "Parameter": {
+                          "name": "spare",
+                          "slot": 1,
+                          "ty": "I64"
+                        }
+                      }
+                    ],
+                    "result": "I64"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "Linked": {
+          "bindings": [
+            {
+              "Binding": {
+                "capabilities": [],
+                "local": "child",
+                "origin": "Unlocated",
+                "parameters": [
+                  "I64",
+                  "I64"
+                ],
+                "result": "I64",
+                "target": {
+                  "Coordinator": {
+                    "declaration": {
+                      "Declared": {
+                        "kind": "Coordinator",
+                        "module": "raiser.star",
+                        "name": "child"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "id": "main.star",
+          "imports": {
+            "./effects.star": "effects.star",
+            "./raiser.star": "raiser.star"
+          },
+          "program": {
+            "Definitions": {
+              "definitions": [
+                "Contract",
+                {
+                  "PathDependency": {
+                    "path": "./raiser.star",
+                    "target": "raiser.star"
+                  }
+                },
+                {
+                  "PathDependency": {
+                    "path": "./effects.star",
+                    "target": "effects.star"
+                  }
+                },
+                {
+                  "Script": {
+                    "body": {
+                      "Let": {
+                        "mutable": false,
+                        "name": "value",
+                        "next": {
+                          "TryWith": {
+                            "handlers": [
+                              {
+                                "CapturingClause": {
+                                  "body": {
+                                    "Tail": {
+                                      "value": {
+                                        "Binary": {
+                                          "left": {
+                                            "CaptureRead": {
+                                              "slot": 0,
+                                              "ty": "I64"
+                                            }
+                                          },
+                                          "op": "Add",
+                                          "right": {
+                                            "CaptureRead": {
+                                              "slot": 1,
+                                              "ty": "I64"
+                                            }
+                                          },
+                                          "ty": "I64"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "captures": [
+                                    {
+                                      "Local": {
+                                        "slot": 0,
+                                        "ty": "I64"
+                                      }
+                                    },
+                                    {
+                                      "Argument": {
+                                        "slot": 0,
+                                        "ty": "I64"
+                                      }
+                                    }
+                                  ],
+                                  "effect": {
+                                    "Abi": {
+                                      "abi": "effects",
+                                      "declaration": {
+                                        "AbiEffect": {
+                                          "abi": "Effects",
+                                          "module": "effects.star",
+                                          "name": "Get"
+                                        }
+                                      },
+                                      "name": "get"
+                                    }
+                                  },
+                                  "parameters": [],
+                                  "result": "I64"
+                                }
+                              }
+                            ],
+                            "next": {
+                              "Tail": {
+                                "value": "Unit"
+                              }
+                            },
+                            "subject": {
+                              "Discard": {
+                                "next": {
+                                  "Tail": {
+                                    "value": "Unit"
+                                  }
+                                },
+                                "value": {
+                                  "Emit": {
+                                    "arguments": [
+                                      {
+                                        "Call": {
+                                          "arguments": [
+                                            {
+                                              "Integer": {
+                                                "ty": "I64",
+                                                "value": 100
+                                              }
+                                            },
+                                            {
+                                              "Integer": {
+                                                "ty": "I64",
+                                                "value": 200
+                                              }
+                                            }
+                                          ],
+                                          "callee": {
+                                            "Coordinator": {
+                                              "declaration": {
+                                                "Declared": {
+                                                  "kind": "Coordinator",
+                                                  "module": "raiser.star",
+                                                  "name": "child"
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "origin": "Unlocated",
+                                          "result": "I64"
+                                        }
+                                      }
+                                    ],
+                                    "event": {
+                                      "AbiEvent": {
+                                        "abi": "Effects",
+                                        "module": "effects.star",
+                                        "name": "Log"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "slot": 0,
+                        "ty": "I64",
+                        "value": {
+                          "Binary": {
+                            "left": {
+                              "Argument": {
+                                "slot": 0,
+                                "ty": "I64"
+                              }
+                            },
+                            "op": "Add",
+                            "right": {
+                              "Integer": {
+                                "ty": "I64",
+                                "value": 1
+                              }
+                            },
+                            "ty": "I64"
+                          }
+                        }
+                      }
+                    },
+                    "name": "run",
+                    "parameters": [
+                      {
+                        "Parameter": {
+                          "name": "seed",
+                          "slot": 0,
+                          "ty": "I64"
+                        }
+                      }
+                    ],
+                    "result": "Unit"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+[provenance]
+found_by = "semantics/starstream-krs/kink/parameterized/multiple-effect-abis.star"
+reason = "Compare termination and ordered scalar event payloads for interpret/kink/fixtures/effects/multiple-effect-abis.star"
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/multiple-effect-abis-pgm.json" }
+ENTRY = "multiple-effect-abis.star"
+ACTIONS = [{ CallExport = { name = "main", arguments = [] } }]

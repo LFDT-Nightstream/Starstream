@@ -1,23 +1,33 @@
 //! Construct the shared artifact from statically validated plans.
 
 use crate::capture::{BodySlots, CaptureSlot, CaptureUse, LocalSlot, Slots};
-use crate::invoke::{MethodArgument, MethodReceiver, PreparedMethodArgument, ResolveDeferredMethod};
-use crate::names::IdentifierText;
 use crate::control::{ArmPlan, BlockResult, PlannedArm, WithVariantFallback};
 use crate::effects::TypedHandlers;
-use crate::record::{RecordSelection, SelectRecordField, SelectedField};
-use crate::plan::{
-    Binding, BindingName, BindingPlace, Collect, Destination, EmptyTail, Lexical, Pending, Plan, PlanBody,
+use crate::invoke::{
+    MethodArgument, MethodReceiver, PreparedMethodArgument, ResolveDeferredMethod,
 };
-use crate::product::{ApplyBindingSteps, BindingStep, ExtractProductTests, PatternSteps, PlannedMembers, ProductPlan, ProductTest, ProductTests};
-use crate::types::{Empty, Expected, IsResourceUpcast, Resolved, Solution, Solved, Substitution, TypeRef};
+use crate::names::IdentifierText;
+use crate::plan::{
+    Binding, BindingName, BindingPlace, CheckedFunctionSignature, Collect, Destination, EmptyTail,
+    Lexical, Pending, Plan, PlanBody,
+};
+use crate::product::{
+    ApplyBindingSteps, BindingStep, ExtractProductTests, PatternSteps, PlannedMembers, ProductPlan,
+    ProductTest, ProductTests,
+};
+use crate::record::{RecordSelection, SelectRecordField, SelectedField};
+use crate::types::{
+    Empty, Expected, IsResourceUpcast, Resolved, Solution, Solved, Substitution, TypeRef,
+};
 use crate::validate::{PlanValidity, SupportsResult, Validate, Validity};
 use crate::variants::{FieldSlot, PlannedVariantBinding, VariantPayloadSteps};
-use k::builtin::{Bool, Int, List, Map, Set, list, map, set, string};
+use k::builtin::{Bool, Int, List, Map, list, map, set, string};
 use starstream_syntax::{Body, BracedBlock, BracedBlockSyntax, PrimitiveType, Type};
+use starstream_typed_ast::aggregate::{
+    Arm as VariantArm, Binding as VariantBinding, TypedVariantArm, TypedVariantBinding,
+};
 use starstream_typed_ast::call::Origin;
-use starstream_typed_ast::aggregate::{Arm as VariantArm, Binding as VariantBinding, TypedVariantArm, TypedVariantBinding};
-use starstream_typed_ast::value_type::{AggregateType, ValueType};
+use starstream_typed_ast::value_type::{AggregateType, Signature, ValueType};
 use starstream_typed_ast::{
     Body as TypedBlock, CheckedResult, Expr as TypedExpr, Operation as TypedOperation, ResultType,
     TypedBody, TypedExpression,
@@ -35,6 +45,7 @@ k::equations! {
 
     concrete_utxo_result: (AggregateType::Resource(declaration)) => ResultType::Resource(declaration);
     erased_utxo_result: (AggregateType::AnyUtxo()) => ResultType::AnyUtxo();
+    concrete_token_result: (AggregateType::ConcreteToken(declaration)) => ResultType::ConcreteToken(declaration);
     nominal_abi_result: (AggregateType::Abi(declaration)) => ResultType::Abi(declaration);
 }
 
@@ -98,12 +109,13 @@ k::equations! {
     number_pattern_slot: (Pending::Initialize(slot, value, next), locals) =>
         NumberLocals(next, NumberCallValue(value, map::update(locals, slot, map::size(locals))));
     number_after_pattern_shape: (Pending::CheckBindingType(_, _, next), locals) => NumberLocals(next, locals);
+    number_after_variant_pattern_shape: (Pending::CheckVariantPatternType(_, _, _, next), locals) => NumberLocals(next, locals);
     number_after_record_irrefutability: (Pending::CheckIrrefutableRecord(_, _, _, next), locals) => NumberLocals(next, locals);
     number_after_pattern_literal: (Pending::CheckBindingLiteral(_, next), locals) => NumberLocals(next, locals);
     number_after_yield: (Pending::Yield(_, next), locals) => NumberLocals(next, locals);
     number_after_storage_write: (Pending::StorageWrite(_, _, _, value, next), locals) => NumberLocals(next, NumberValueBlocks(value, locals));
     number_after_discard: (Pending::Discard(value, next), locals) => NumberLocals(next, NumberCallValue(value, locals));
-    number_branches: (Pending::Branch(condition, yes, no), locals) =>
+    number_branches: (Pending::Branch(condition, yes, no, _), locals) =>
         NumberLocals(no, NumberLocals(yes, NumberValueBlocks(condition, locals)));
     number_optional_branch: (Pending::NoElse(condition, yes, fallback), locals) =>
         NumberLocals(fallback, NumberLocals(yes, NumberValueBlocks(condition, locals)));
@@ -146,6 +158,7 @@ k::equations! {
     pattern_initialization: (Pending::Initialize(slot, value, next), types, locals) =>
         BeforeCallValue(value, types, locals, TypedBlock::Assign(LocalSlot(locals, slot), TypedValueOf(value, types, locals), TypedBlockOf(next, types, locals)));
     solved_pattern_shape: (Pending::CheckBindingType(_, _, next), types, locals) => TypedBlockOf(next, types, locals);
+    solved_variant_pattern_shape: (Pending::CheckVariantPatternType(_, _, _, next), types, locals) => TypedBlockOf(next, types, locals);
     solved_record_irrefutability: (Pending::CheckIrrefutableRecord(_, _, _, next), types, locals) => TypedBlockOf(next, types, locals);
     solved_pattern_literal: (Pending::CheckBindingLiteral(_, next), types, locals) => TypedBlockOf(next, types, locals);
     yield_continuation: (Pending::Yield(abis, next), types, locals) =>
@@ -170,11 +183,11 @@ k::equations! {
         BeforeCallValue(value, types, locals, TypedBlock::Tail(TypedValueOf(value, types, locals)));
     explicit_return: (Pending::Return(_, value), types, locals) =>
         BeforeCallValue(value, types, locals, TypedBlock::Return(TypedValueOf(value, types, locals)));
-    conditional: (Pending::Branch(condition, yes, no), types, locals) =>
+    conditional: (Pending::Branch(condition, yes, no, _), types, locals) =>
         TypedBlock::If(TypedValueOf(condition, types, locals), TypedBlockOf(yes, types, locals), TypedBlockOf(no, types, locals));
     optional_conditional: (Pending::NoElse(condition, yes, fallback), types, locals) =>
         TypedBlock::If(TypedValueOf(condition, types, locals), TypedBlockOf(yes, types, locals), TypedBlockOf(fallback, types, locals));
-    followed_conditional: (Pending::BranchThen(Pending::Branch(condition, yes, no), next), types, locals) =>
+    followed_conditional: (Pending::BranchThen(Pending::Branch(condition, yes, no, _), next), types, locals) =>
         TypedBlock::IfThen(TypedValueOf(condition, types, locals),
             TypedBlockOf(yes, types, locals), TypedBlockOf(no, types, locals), TypedBlockOf(next, types, locals));
     followed_optional_conditional: (Pending::BranchThen(Pending::NoElse(condition, yes, fallback), next), types, locals) =>
@@ -211,8 +224,13 @@ k::equations! {
 
 #[k::function(partial)]
 fn PublishVariantLetElse(
-    tests: k::Term<ProductTests>, ty: k::Term<ValueType>, subject: k::Term<TypedExpression>,
-    arm: k::Term<ArmPlan>, fallback: k::Term<Plan>, types: k::Term<Substitution>, locals: k::Term<BodySlots>,
+    tests: k::Term<ProductTests>,
+    ty: k::Term<ValueType>,
+    subject: k::Term<TypedExpression>,
+    arm: k::Term<ArmPlan>,
+    fallback: k::Term<Plan>,
+    types: k::Term<Substitution>,
+    locals: k::Term<BodySlots>,
 ) -> k::Term<TypedBody>;
 
 k::equations! {
@@ -230,13 +248,27 @@ k::equations! {
 
 #[k::function(partial)]
 fn TypedVariantProbe(
-    subject: k::Term<TypedExpression>, tag: k::Term<Int>, fields: k::Term<List<PlannedVariantBinding>>,
-    tests: k::Term<ProductTests>, types: k::Term<Substitution>, locals: k::Term<BodySlots>,
+    subject: k::Term<TypedExpression>,
+    tag: k::Term<Int>,
+    fields: k::Term<List<PlannedVariantBinding>>,
+    tests: k::Term<ProductTests>,
+    types: k::Term<Substitution>,
+    locals: k::Term<BodySlots>,
 ) -> k::Term<TypedExpression> {
-    TypedExpr::Block(TypedBlock::MatchVariants(subject, [
-        VariantArm::Case(tag, TypedVariantBindings(fields, types, locals), TypedBlock::Tail(TypedProductTests(tests, types, locals))),
-        VariantArm::Default(TypedBlock::Tail(TypedExpr::Boolean(false))),
-    ]), Type::Bool())
+    TypedExpr::Block(
+        TypedBlock::MatchVariants(
+            subject,
+            [
+                VariantArm::Case(
+                    tag,
+                    TypedVariantBindings(fields, types, locals),
+                    TypedBlock::Tail(TypedProductTests(tests, types, locals)),
+                ),
+                VariantArm::Default(TypedBlock::Tail(TypedExpr::Boolean(false))),
+            ],
+        ),
+        Type::Bool(),
+    )
 }
 
 #[k::function(partial)]
@@ -251,8 +283,11 @@ k::equations! {
 
 #[k::function(partial, internal)]
 pub fn PublishVariantBinding(
-    ty: k::Term<ValueType>, subject: k::Term<TypedExpression>, arms: k::Term<ArmPlan>,
-    types: k::Term<Substitution>, locals: k::Term<BodySlots>,
+    ty: k::Term<ValueType>,
+    subject: k::Term<TypedExpression>,
+    arms: k::Term<ArmPlan>,
+    types: k::Term<Substitution>,
+    locals: k::Term<BodySlots>,
 ) -> k::Term<TypedBody>;
 
 k::equations! {
@@ -268,8 +303,12 @@ k::equations! {
 
 #[k::function(partial, internal)]
 pub fn TypedMatch(
-    ty: k::Term<ValueType>, subject_slot: k::Term<Int>, subject: k::Term<TypedExpression>,
-    arms: k::Term<ArmPlan>, types: k::Term<Substitution>, locals: k::Term<BodySlots>,
+    ty: k::Term<ValueType>,
+    subject_slot: k::Term<Int>,
+    subject: k::Term<TypedExpression>,
+    arms: k::Term<ArmPlan>,
+    types: k::Term<Substitution>,
+    locals: k::Term<BodySlots>,
 ) -> k::Term<TypedBody>;
 
 k::equations! {
@@ -301,8 +340,14 @@ k::equations! {
 
 #[k::function(partial)]
 fn TypedEnumMatch(
-    tested_payload: k::Term<Bool>, catch_all: k::Term<Bool>, ty: k::Term<ValueType>, slot: k::Term<Int>,
-    subject: k::Term<TypedExpression>, arms: k::Term<ArmPlan>, types: k::Term<Substitution>, locals: k::Term<BodySlots>,
+    tested_payload: k::Term<Bool>,
+    catch_all: k::Term<Bool>,
+    ty: k::Term<ValueType>,
+    slot: k::Term<Int>,
+    subject: k::Term<TypedExpression>,
+    arms: k::Term<ArmPlan>,
+    types: k::Term<Substitution>,
+    locals: k::Term<BodySlots>,
 ) -> k::Term<TypedBody>;
 
 k::equations! {
@@ -319,8 +364,10 @@ k::equations! {
 
 #[k::function(partial)]
 fn TypedVariantDecisions(
-    subject: k::Term<TypedExpression>, arms: k::Term<ArmPlan>,
-    types: k::Term<Substitution>, locals: k::Term<BodySlots>,
+    subject: k::Term<TypedExpression>,
+    arms: k::Term<ArmPlan>,
+    types: k::Term<Substitution>,
+    locals: k::Term<BodySlots>,
 ) -> k::Term<TypedBody>;
 
 k::equations! {
@@ -338,7 +385,9 @@ k::equations! {
 
 #[k::function(partial, internal)]
 pub fn TypedConditionalArms(
-    subject: k::Term<TypedExpression>, arms: k::Term<ArmPlan>, types: k::Term<Substitution>,
+    subject: k::Term<TypedExpression>,
+    arms: k::Term<ArmPlan>,
+    types: k::Term<Substitution>,
     locals: k::Term<BodySlots>,
 ) -> k::Term<TypedBody>;
 
@@ -360,39 +409,36 @@ k::equations! {
 
 #[k::function(partial, internal)]
 pub fn TypedProductTests(
-    tests: k::Term<ProductTests>, types: k::Term<Substitution>, locals: k::Term<BodySlots>,
+    tests: k::Term<ProductTests>,
+    types: k::Term<Substitution>,
+    locals: k::Term<BodySlots>,
 ) -> k::Term<TypedExpression>;
 
 #[k::function(partial)]
 fn TypedProductCondition(
-    condition: k::Term<TypedExpression>, rest: k::Term<ProductTests>, types: k::Term<Substitution>, locals: k::Term<BodySlots>,
-) -> k::Term<TypedExpression>;
-
-#[k::function(partial, internal)]
-pub fn TypedProductEquality(
-    value: k::Term<TypedExpression>, expected: k::Term<TypedExpression>, rest: k::Term<ProductTests>,
-    types: k::Term<Substitution>, locals: k::Term<BodySlots>,
+    condition: k::Term<TypedExpression>,
+    rest: k::Term<ProductTests>,
+    types: k::Term<Substitution>,
+    locals: k::Term<BodySlots>,
 ) -> k::Term<TypedExpression>;
 
 k::equations! {
     for TypedProductTests;
     compare_field_value: (ProductTest::Boolean(place, ty, expected, rest), types, locals) =>
-        TypedProductEquality(TypedValueOf(Pending::Reference(place, ty, ty), types, locals),
-            TypedExpr::Boolean(expected), rest, types, locals);
+        TypedProductCondition(
+            TypedExpr::Binary(TypedOperation::Equal(), Type::Bool(),
+                TypedValueOf(Pending::Reference(place, ty, ty), types, locals), TypedExpr::Boolean(expected)),
+            rest, types, locals);
     compare_integer_field: (ProductTest::Integer(place, ty, literal, rest), types, locals) =>
-        TypedProductEquality(TypedValueOf(Pending::Reference(place, ty, ty), types, locals),
-            TypedValueOf(literal, types, locals), rest, types, locals);
+        TypedProductCondition(
+            TypedExpr::Binary(TypedOperation::Equal(), Type::Bool(),
+                TypedValueOf(Pending::Reference(place, ty, ty), types, locals), TypedValueOf(literal, types, locals)),
+            rest, types, locals);
     probe_variant_field: (ProductTest::Variant(place, ty, tag, _, fields, rest), types, locals) =>
         TypedProductCondition(TypedVariantProbe(TypedValueOf(Pending::Reference(place, ty, ty), types, locals), tag, fields,
             ExtractProductTests(VariantPayloadSteps(fields, BindingStep::End()), ProductTest::End()), types, locals),
             rest, types, locals);
     no_field_tests: (ProductTest::End(), _, _) => TypedExpr::Boolean(true);
-}
-
-k::equations! {
-    for TypedProductEquality;
-    compare_then_continue: (value, expected, rest, types, locals) =>
-        TypedProductCondition(TypedExpr::Binary(TypedOperation::Equal(), Type::Bool(), value, expected), rest, types, locals);
 }
 
 k::equations! {
@@ -405,6 +451,7 @@ k::equations! {
 
 k::equations! {
     for TypedValueOf;
+    #[cfg(typecheck_mode = "graph")]
     located_argument: (Pending::LocatedArgument(value, _, _, _), types, locals) => TypedValueOf(value, types, locals);
     scoped_value: (Pending::BlockValue(body, _), types, locals) =>
         TypedExpr::Block(TypedBlockOf(body, types, locals), Resolved(BlockResult(body), types));
@@ -418,8 +465,9 @@ k::equations! {
         TypedExpr::Tuple(TypedTupleMembers(members, types, locals), Resolved(expected, types));
     variant_literal: (Pending::Variant(index, fields, actual, _, _), types, locals) =>
         TypedExpr::Variant(index, TypedArguments(fields, 0, types, locals), Resolved(actual, types));
-    returned_call_value: (Pending::CallValue(_, ty, _, site), types, locals) =>
-        CallResultValue(Resolved(ty, types), LocalSlot(locals, site));
+    function_reference: (Pending::UncalledFunction(callee, parameters, result, _), types, _) =>
+        TypedExpr::FunctionReference(callee, CheckedFunctionSignature(callee, parameters, result, types),
+            Origin::Unlocated());
     invocation: (Pending::Invoke(callee, args, actual, _), types, locals) =>
         TypedExpr::Call(callee, TypedArguments(args, 0, types, locals), Resolved(actual, types), Origin::Unlocated());
     resolved_method_invocation: (plan @ Pending::DeferredMethod(_, _, _, _, _, _), types, locals) =>
@@ -427,8 +475,8 @@ k::equations! {
     method_invocation: (Pending::Method(receiver, callee, args, actual, _), types, locals) =>
         TypedExpr::MethodCall(TypedValueOf(MethodReceiver(receiver), types, locals), callee, TypedArguments(args, 0, types, locals),
             Resolved(actual, types), Origin::Unlocated());
-    abi_probe: (Pending::AbiProbe(receiver, _, methods), types, locals) =>
-        TypedExpr::HasAbi(TypedValueOf(receiver, types, locals), methods);
+    abi_probe: (Pending::AbiProbe(receiver, _, abi, methods), types, locals) =>
+        TypedExpr::HasAbi(TypedValueOf(receiver, types, locals), abi, methods);
     narrowed_abi: (Pending::NarrowedReceiver(place, source_type, Expected::Fixed(AggregateType::Abi(declaration)), _, _), types, locals) =>
         TypedExpr::NarrowedAbi(TypedValueOf(Pending::Reference(place, source_type, source_type), types, locals), declaration);
     emit_event: (Pending::Emit(event, args, _), types, locals) =>
@@ -439,13 +487,15 @@ k::equations! {
     conditional_value: (Pending::ConditionalValue(condition, yes, no, ty), types, locals) =>
         TypedExpr::If(TypedValueOf(condition, types, locals), TypedValueOf(yes, types, locals),
             TypedValueOf(no, types, locals), Resolved(ty, types));
+    logical_value: (Pending::Logical(conjunction, _, _, left, right, _), types, locals) =>
+        ShortCircuitExpression(conjunction, TypedValueOf(left, types, locals), TypedValueOf(right, types, locals));
     joined_values: (Pending::JoinValues(condition, yes, no, _, _, ty, _), types, locals) =>
         TypedValueOf(Pending::ConditionalValue(condition, yes, no, ty), types, locals);
     unit: (Pending::Unit(_), _, _) => TypedExpr::Unit();
-    captured_scalar: (Pending::Reference(place @ BindingPlace::CaptureAt(_, _), ty, _), types, locals) =>
-        TypedExpr::CaptureRead(CaptureSlot(locals, place), ScalarType(ty, types));
-    captured_mutable_scalar: (Pending::Reference(place @ BindingPlace::MutableAt(_, _), ty, _), types, locals) =>
-        TypedExpr::CaptureRead(CaptureSlot(locals, place), ScalarType(ty, types));
+    captured_data: (Pending::Reference(place @ BindingPlace::CaptureAt(_, _), ty, _), types, locals) =>
+        TypedExpr::CaptureRead(CaptureSlot(locals, place), Resolved(ty, types));
+    captured_mutable_data: (Pending::Reference(place @ BindingPlace::MutableAt(_, _), ty, _), types, locals) =>
+        TypedExpr::CaptureRead(CaptureSlot(locals, place), Resolved(ty, types));
     lexical_source_local: (Pending::LexicalReference(place, _, site, _, expected), types, locals) =>
         TypedValueOf(Pending::Reference(place, Expected::Inferred(site), expected), types, locals);
     local: (Pending::Reference(BindingPlace::Local(slot), ty, _), types, locals) =>
@@ -476,7 +526,7 @@ k::equations! {
     checked_public_value: (Pending::PublicValue(value), types, locals) => TypedValueOf(value, types, locals);
     checked_annotated_initializer: (Pending::AnnotatedInitializer(value), types, locals) => TypedValueOf(value, types, locals);
     grouping: (Pending::Group(value), types, locals) => TypedValueOf(value, types, locals);
-    arithmetic: (Pending::Arithmetic(op, ty, _, lhs, rhs), types, locals) =>
+    arithmetic: (Pending::Arithmetic(op, ty, _, _, lhs, rhs), types, locals) =>
         TypedExpr::Binary(op, ScalarType(ty, types), TypedValueOf(lhs, types, locals), TypedValueOf(rhs, types, locals));
     equality: (Pending::Equality(_, _, lhs, rhs), types, locals) =>
         TypedExpr::Binary(TypedOperation::Equal(), Type::Bool(), TypedValueOf(lhs, types, locals), TypedValueOf(rhs, types, locals));
@@ -486,7 +536,9 @@ k::equations! {
 
 #[k::function(partial, internal)]
 pub fn PublishRecordField(
-    receiver: k::Term<TypedExpression>, field: k::Term<RecordSelection>, types: k::Term<Substitution>,
+    receiver: k::Term<TypedExpression>,
+    field: k::Term<RecordSelection>,
+    types: k::Term<Substitution>,
 ) -> k::Term<TypedExpression>;
 
 k::equations! {
@@ -497,7 +549,9 @@ k::equations! {
 
 #[k::function(partial, internal)]
 pub fn TypedTupleMembers(
-    members: k::Term<ProductPlan>, types: k::Term<Substitution>, locals: k::Term<BodySlots>,
+    members: k::Term<ProductPlan>,
+    types: k::Term<Substitution>,
+    locals: k::Term<BodySlots>,
 ) -> k::Term<List<TypedExpression>>;
 
 k::equations! {
@@ -508,8 +562,29 @@ k::equations! {
 }
 
 #[k::function(total, internal)]
-pub fn TypedResourceCoercion(value: k::Term<TypedExpression>, actual: k::Term<ValueType>, target: k::Term<ValueType>) -> k::Term<TypedExpression> {
-    if IsResourceUpcast(actual, target) { TypedExpr::ResourceUpcast(value, target) } else { value }
+pub fn ShortCircuitExpression(
+    conjunction: k::Term<Bool>,
+    left: k::Term<TypedExpression>,
+    right: k::Term<TypedExpression>,
+) -> k::Term<TypedExpression> {
+    if conjunction {
+        TypedExpr::If(left, right, TypedExpr::Boolean(false), Type::Bool())
+    } else {
+        TypedExpr::If(left, TypedExpr::Boolean(true), right, Type::Bool())
+    }
+}
+
+#[k::function(total, internal)]
+pub fn TypedResourceCoercion(
+    value: k::Term<TypedExpression>,
+    actual: k::Term<ValueType>,
+    target: k::Term<ValueType>,
+) -> k::Term<TypedExpression> {
+    if IsResourceUpcast(actual, target) {
+        TypedExpr::ResourceUpcast(value, target)
+    } else {
+        value
+    }
 }
 
 #[k::function(partial, internal)]
@@ -539,6 +614,8 @@ k::equations! {
     for TypedBinding;
     unit_binding: (name, slot, ty @ AggregateType::Unit(), false, value, next) =>
         TypedBlock::LetValue(name, slot, ty, false, value, next);
+    function_binding: (name, slot, ty @ Signature::CallableSignature(_, _, _), false, value, next) =>
+        TypedBlock::LetValue(name, slot, ty, false, value, next);
     resource_binding: (name, slot, AggregateType::Resource(declaration), false, value, next) =>
         TypedBlock::LetResource(name, slot, declaration, value, next);
     record_binding: (name, slot, ty @ AggregateType::Record(_), mutable, value, next) =>
@@ -566,6 +643,7 @@ pub fn TypedArgumentValue(slot: k::Term<Int>, ty: k::Term<ValueType>) -> k::Term
 k::equations! {
     for TypedLocalValue;
     unit_local: (slot, ty @ AggregateType::Unit()) => TypedExpr::ValueLocal(slot, ty);
+    function_local: (slot, ty @ Signature::CallableSignature(_, _, _)) => TypedExpr::ValueLocal(slot, ty);
     resource_local: (slot, AggregateType::Resource(declaration)) => TypedExpr::ResourceLocal(slot, declaration);
     record_local: (slot, ty @ AggregateType::Record(_)) => TypedExpr::ValueLocal(slot, ty);
     tuple_local: (slot, AggregateType::Tuple(members)) => TypedExpr::ValueLocal(slot, AggregateType::Tuple(members));
@@ -577,25 +655,70 @@ k::equations! {
 }
 
 #[k::function(partial, internal)]
-pub fn NumberMatchLocals(arms: k::Term<ArmPlan>, slot: k::Term<Int>, locals: k::Term<Map<Int, Int>>) -> k::Term<Map<Int, Int>>;
+pub fn NumberMatchLocals(
+    arms: k::Term<ArmPlan>,
+    slot: k::Term<Int>,
+    locals: k::Term<Map<Int, Int>>,
+) -> k::Term<Map<Int, Int>>;
 
 k::equations! {
     for NumberMatchLocals;
     variant_subject: (arms @ PlannedArm::Variant(_, _, _, _, _, _, _), slot, locals) =>
-        NumberEnumMatchLocals(HasCatchAllArm(arms) || HasVariantPayloadTests(arms), arms, slot, locals);
+        NumberEnumMatchLocals(HasCatchAllArm(arms), arms, slot, locals);
     #[k::equation(owise)]
     scalar_subject: (arms, slot, locals) => NumberArms(arms, map::update(locals, slot, map::size(locals)));
 }
 
 #[k::function(partial)]
 fn NumberEnumMatchLocals(
-    save_subject: k::Term<Bool>, arms: k::Term<ArmPlan>, slot: k::Term<Int>, locals: k::Term<Map<Int, Int>>,
+    has_catch_all: k::Term<Bool>,
+    arms: k::Term<ArmPlan>,
+    slot: k::Term<Int>,
+    locals: k::Term<Map<Int, Int>>,
 ) -> k::Term<Map<Int, Int>>;
 
 k::equations! {
     for NumberEnumMatchLocals;
-    direct_subject: (false, arms, _, locals) => NumberArms(arms, locals);
-    saved_subject: (true, arms, slot, locals) => NumberArms(arms, map::update(locals, slot, map::size(locals)));
+    save_enum_subject_for_catch_all: (true, arms, slot, locals) =>
+        NumberArms(arms, map::update(locals, slot, map::size(locals)));
+    check_enum_subject_for_payload: (false, arms, slot, locals) =>
+        NumberEnumPayloadMatchLocals(HasVariantPayloadTests(arms), arms, slot, locals);
+}
+
+#[k::function(partial)]
+fn NumberEnumPayloadMatchLocals(
+    save_subject: k::Term<Bool>,
+    arms: k::Term<ArmPlan>,
+    slot: k::Term<Int>,
+    locals: k::Term<Map<Int, Int>>,
+) -> k::Term<Map<Int, Int>>;
+
+k::equations! {
+    for NumberEnumPayloadMatchLocals;
+    save_enum_subject_for_payload: (true, arms, slot, locals) =>
+        NumberArms(arms, map::update(locals, slot, map::size(locals)));
+    skip_enum_subject_slot: (false, arms, _, locals) => NumberArms(arms, locals);
+}
+
+#[k::function(partial)]
+fn OrVariantPayloadTests(found: k::Term<Bool>, rest: k::Term<ArmPlan>) -> k::Term<Bool>;
+
+k::equations! {
+    for OrVariantPayloadTests;
+    found_variant_payload_test: (true, _) => true;
+    next_variant_payload_test: (false, rest) => HasVariantPayloadTests(rest);
+}
+
+#[k::function(partial)]
+fn OrPayloadFieldTests(
+    found: k::Term<Bool>,
+    rest: k::Term<List<PlannedVariantBinding>>,
+) -> k::Term<Bool>;
+
+k::equations! {
+    for OrPayloadFieldTests;
+    found_payload_field_test: (true, _) => true;
+    next_payload_field_test: (false, rest) => HasPayloadFieldTests(rest);
 }
 
 #[k::function(partial)]
@@ -604,7 +727,7 @@ fn HasVariantPayloadTests(arms: k::Term<ArmPlan>) -> k::Term<Bool>;
 k::equations! {
     for HasVariantPayloadTests;
     any_variant_payload_test: (PlannedArm::Variant(_, _, _, fields, _, rest, _)) =>
-        HasPayloadFieldTests(fields) || HasVariantPayloadTests(rest);
+        OrVariantPayloadTests(HasPayloadFieldTests(fields), rest);
     #[k::equation(owise)]
     no_variant_payload_tests: (_) => false;
 }
@@ -612,19 +735,19 @@ k::equations! {
 #[k::function(partial)]
 fn HasPayloadFieldTests(fields: k::Term<List<PlannedVariantBinding>>) -> k::Term<Bool>;
 
-#[k::function(partial)]
+#[k::function(total)]
 fn HasProjectedPayloadTest(steps: k::Term<PatternSteps>) -> k::Term<Bool>;
 
 k::equations! {
     for HasPayloadFieldTests;
     projected_field_tests: ([FieldSlot::ProjectedProduct(_, _, _, steps), rest @ ..]) =>
-        HasProjectedPayloadTest(steps) || HasPayloadFieldTests(rest);
+        OrPayloadFieldTests(HasProjectedPayloadTest(steps), rest);
     projected_tuple_field_tests: ([FieldSlot::ProjectedTuple(_, _, _, _, steps), rest @ ..]) =>
-        HasProjectedPayloadTest(steps) || HasPayloadFieldTests(rest);
+        OrPayloadFieldTests(HasProjectedPayloadTest(steps), rest);
     projected_record_field_tests: ([FieldSlot::ProjectedRecord(_, _, _, _, _, steps), rest @ ..]) =>
-        HasProjectedPayloadTest(steps) || HasPayloadFieldTests(rest);
-    nested_field_tests: ([FieldSlot::Nested(_, _, _, _, fields), rest @ ..]) =>
-        HasPayloadFieldTests(fields) || HasPayloadFieldTests(rest);
+        OrPayloadFieldTests(HasProjectedPayloadTest(steps), rest);
+    nested_field_tests: ([FieldSlot::Nested(_, _, _, _, fields, _), rest @ ..]) =>
+        OrPayloadFieldTests(HasPayloadFieldTests(fields), rest);
     boolean_field_test: ([FieldSlot::Boolean(_, _, _, _), _rest @ ..]) => true;
     integer_field_test: ([FieldSlot::Integer(_, _, _, _), _rest @ ..]) => true;
     untested_field: ([FieldSlot::Field(_, _, _), rest @ ..]) => HasPayloadFieldTests(rest);
@@ -640,6 +763,7 @@ k::equations! {
     ignore_projected_copy: (BindingStep::Copy(_, _, _, rest)) => HasProjectedPayloadTest(rest);
     ignore_lexical_payload_slot: (BindingStep::LexicalSlot(_, _, rest)) => HasProjectedPayloadTest(rest);
     ignore_projected_constraint: (BindingStep::Check(_, _, rest)) => HasProjectedPayloadTest(rest);
+    ignore_projected_variant_constraint: (BindingStep::CheckVariant(_, _, _, rest)) => HasProjectedPayloadTest(rest);
     ignore_projected_literal_constraint: (BindingStep::CheckLiteral(_, rest)) => HasProjectedPayloadTest(rest);
     projected_tests_exhausted: (BindingStep::End()) => false;
 }
@@ -650,18 +774,20 @@ pub fn HasCatchAllArm(arms: k::Term<ArmPlan>) -> k::Term<Bool>;
 k::equations! {
     for HasCatchAllArm;
     first_enum_arm: (PlannedArm::Variant(_, _, _, _, _, rest, _)) => HasCatchAllArm(rest);
-    first_scalar_arm: (PlannedArm::Literal(_, _, rest)) => HasCatchAllArm(rest);
-    first_product_arm: (PlannedArm::Product(_, _, rest)) => HasCatchAllArm(rest);
     found_catch_all: (PlannedArm::CatchAll(_, _)) => true;
     #[k::equation(owise)]
     no_catch_all: (_) => false;
 }
 
 #[k::function(partial, internal)]
-pub fn NumberArms(arms: k::Term<ArmPlan>, locals: k::Term<Map<Int, Int>>) -> k::Term<Map<Int, Int>>;
+pub fn NumberArms(arms: k::Term<ArmPlan>, locals: k::Term<Map<Int, Int>>)
+-> k::Term<Map<Int, Int>>;
 
 #[k::function(partial)]
-fn NumberProductProbes(tests: k::Term<ProductTests>, locals: k::Term<Map<Int, Int>>) -> k::Term<Map<Int, Int>>;
+fn NumberProductProbes(
+    tests: k::Term<ProductTests>,
+    locals: k::Term<Map<Int, Int>>,
+) -> k::Term<Map<Int, Int>>;
 
 k::equations! {
     for NumberProductProbes;
@@ -676,17 +802,22 @@ k::equations! {
 
 #[k::function(partial, internal)]
 pub fn NumberVariantBindings(
-    bindings: k::Term<List<PlannedVariantBinding>>, locals: k::Term<Map<Int, Int>>,
+    bindings: k::Term<List<PlannedVariantBinding>>,
+    locals: k::Term<Map<Int, Int>>,
 ) -> k::Term<Map<Int, Int>>;
 
 #[k::function(partial, internal)]
 pub fn TypedVariantArms(
-    arms: k::Term<ArmPlan>, types: k::Term<Substitution>, locals: k::Term<BodySlots>,
+    arms: k::Term<ArmPlan>,
+    types: k::Term<Substitution>,
+    locals: k::Term<BodySlots>,
 ) -> k::Term<List<TypedVariantArm>>;
 
 #[k::function(partial, internal)]
 pub fn TypedVariantBindings(
-    bindings: k::Term<List<PlannedVariantBinding>>, types: k::Term<Substitution>, locals: k::Term<BodySlots>,
+    bindings: k::Term<List<PlannedVariantBinding>>,
+    types: k::Term<Substitution>,
+    locals: k::Term<BodySlots>,
 ) -> k::Term<List<TypedVariantBinding>>;
 
 k::equations! {
@@ -716,7 +847,7 @@ k::equations! {
         NumberVariantBindings(list::concat(list::item(FieldSlot::Field(index, slot, ty)), rest), locals);
     number_projected_record_operand: ([FieldSlot::ProjectedRecord(index, slot, ty, _, _, _), rest @ ..], locals) =>
         NumberVariantBindings(list::concat(list::item(FieldSlot::Field(index, slot, ty)), rest), locals);
-    number_nested_pattern_fields: ([FieldSlot::Nested(_, _, _, _, children), rest @ ..], locals) =>
+    number_nested_pattern_fields: ([FieldSlot::Nested(_, _, _, _, children, _), rest @ ..], locals) =>
         NumberVariantBindings(rest, NumberVariantBindings(children, locals));
     unit_field_has_no_slot: ([FieldSlot::UnitConstraint(_, _), rest @ ..], locals) => NumberVariantBindings(rest, locals);
     done_numbering_fields: ([], locals) => locals;
@@ -746,7 +877,7 @@ k::equations! {
         TypedVariantBindings(list::concat(list::item(FieldSlot::Field(index, slot, ty)), rest), types, locals);
     typed_projected_record_operand: ([FieldSlot::ProjectedRecord(index, slot, ty, _, _, _), rest @ ..], types, locals) =>
         TypedVariantBindings(list::concat(list::item(FieldSlot::Field(index, slot, ty)), rest), types, locals);
-    typed_nested_variant_pattern: ([FieldSlot::Nested(index, ty, tag, _, children), rest @ ..], types, locals) =>
+    typed_nested_variant_pattern: ([FieldSlot::Nested(index, ty, tag, _, children, _), rest @ ..], types, locals) =>
         list::concat(list::item(VariantBinding::NestedVariant(index, Resolved(ty, types), tag, TypedVariantBindings(children, types, locals))),
             TypedVariantBindings(rest, types, locals));
     static_unit_constraint: ([FieldSlot::UnitConstraint(_, _), rest @ ..], types, locals) =>
@@ -819,30 +950,6 @@ pub enum BodyCheck {
 }
 
 #[k::function(partial, internal)]
-pub fn CheckBody(
-    body: k::Term<Body>,
-    result: k::Term<ValueType>,
-    bindings: k::Term<Map<BindingName, Binding>>,
-) -> k::Term<CheckedBody> {
-    CheckBodyIn(body, result, bindings, crate::plan::Mode::Ordinary())
-}
-
-#[k::function(partial, internal)]
-pub fn CheckMethodBody(
-    body: k::Term<Body>, result: k::Term<ValueType>, bindings: k::Term<Map<BindingName, Binding>>,
-) -> k::Term<CheckedBody> {
-    CheckBodyIn(body, result, bindings, crate::plan::Mode::Method())
-}
-
-#[k::function(partial, internal)]
-pub fn CheckBodyIn(
-    body: k::Term<Body>, result: k::Term<ValueType>, bindings: k::Term<Map<BindingName, Binding>>,
-    mode: k::Term<crate::plan::BodyMode>,
-) -> k::Term<CheckedBody> {
-    CheckedBodyResult(CheckBodyReportIn(body, result, bindings, mode))
-}
-
-#[k::function(partial, internal)]
 pub fn SolveBody(result: k::Term<ValueType>, plan: k::Term<Plan>) -> k::Term<CheckedBody> {
     SealBody(result, plan, Collect(plan, Empty()))
 }
@@ -876,15 +983,27 @@ k::equations! {
     publish_valid_body: (result, plan, types, Validity::Ready(), captures) =>
         BodyCheck::Ready(AsResult(result), TypedBlockOf(plan, types,
             Slots::Frame(NumberLocals(plan, map::empty()), 0, 0, [], captures)));
-    #[k::requires(!SupportsResult(result))]
-    unrepresentable_result: (result, _, _, Validity::Ready(), _) => BodyCheck::Unsupported("return-type");
     reject_invalid_body: (_, _, _, Validity::Invalid(reason), _) => BodyCheck::Rejected(reason);
-    capture_runtime_undefined: (_, _, _, Validity::CaptureRequired(), _) => BodyCheck::Unsupported("handler-capture");
+    reject_handler_capture: (_, _, _, Validity::CaptureRequired(), _) => BodyCheck::Rejected("handler-capture");
     lexical_carrier_unavailable: (_, _, _, Validity::LexicalCarrierRequired(), _) =>
         BodyCheck::Unsupported("polymorphic-lexical-carrier");
     enum_payload_record_coverage_unavailable: (_, _, _, Validity::EnumRecordCoverageRequired(), _) =>
         BodyCheck::Unsupported("enum-record-coverage-required");
     missing_artifact_form: (_, _, _, Validity::Unsupported(), _) => BodyCheck::Unsupported("body-form");
+    #[k::equation(owise)]
+    unrepresentable_result: (_, _, _, Validity::Ready(), _) => BodyCheck::Unsupported("return-type");
+}
+
+#[cfg(not(typecheck_mode = "graph"))]
+k::equations! {
+    for TypedValueOf;
+    // Only a statement boundary materializes the call into a numbered result slot.
+    #[k::requires(map::in_keys(site, slots))]
+    returned_call_value: (Pending::CallValue(_, ty, _, site), types, Slots::Frame(slots, _, _, _, _)) =>
+        CallResultValue(Resolved(ty, types), map::get(slots, site));
+    #[k::requires(!map::in_keys(site, slots))]
+    nested_standalone_call: (Pending::CallValue(callee, ty, _, site), types, Slots::Frame(slots, _, _, _, _)) =>
+        TypedExpr::Call(callee, [], Resolved(ty, types), Origin::Unlocated());
 }
 
 #[k::function(partial, internal)]
@@ -893,11 +1012,18 @@ pub fn NumberCallValue(
     locals: k::Term<Map<Int, Int>>,
 ) -> k::Term<Map<Int, Int>>;
 
+#[cfg(not(typecheck_mode = "graph"))]
 k::equations! {
     for NumberCallValue;
     call_result_slot: (Pending::CallValue(_, _, _, site), locals) =>
         map::update(locals, site, map::size(locals));
+}
+
+k::equations! {
+    for NumberCallValue;
     coerced_value_slot: (Pending::ResourceCoercion(value, _, _), locals) => NumberCallValue(value, locals);
+    annotated_call_result_slot: (Pending::AnnotatedInitializer(value), locals) => NumberCallValue(value, locals);
+    public_call_result_slot: (Pending::PublicValue(value), locals) => NumberCallValue(value, locals);
     #[k::equation(owise)]
     ordinary_value_slot: (value, locals) => NumberValueBlocks(value, locals);
 }
@@ -905,13 +1031,17 @@ k::equations! {
 // Expression-local body slots share the callable's allocation. Plain nested
 // expressions cannot allocate the separate call-result statement temporary.
 #[k::function(partial, internal)]
-pub fn NumberValueBlocks(value: k::Term<Plan>, locals: k::Term<Map<Int, Int>>) -> k::Term<Map<Int, Int>>;
+pub fn NumberValueBlocks(
+    value: k::Term<Plan>,
+    locals: k::Term<Map<Int, Int>>,
+) -> k::Term<Map<Int, Int>>;
 
 k::equations! {
     for NumberValueBlocks;
     use Pending::*;
     number_nested_scoped_value: (BlockValue(body, _), locals) => NumberLocals(body, locals);
     number_nested_grouping: (Group(value), locals) => NumberValueBlocks(value, locals);
+    #[cfg(typecheck_mode = "graph")]
     number_located_argument: (LocatedArgument(value, _, _, _), locals) => NumberValueBlocks(value, locals);
     number_nested_resource_coercion: (ResourceCoercion(value, _, _), locals) => NumberValueBlocks(value, locals);
     number_nested_member: (FieldRead(receiver, _, _, _), locals) => NumberValueBlocks(receiver, locals);
@@ -920,11 +1050,13 @@ k::equations! {
     number_annotated_initializer: (AnnotatedInitializer(value), locals) => NumberValueBlocks(value, locals);
     number_nested_integer_negation: (Negation(_, _, operand, _), locals) => NumberValueBlocks(operand, locals);
     number_nested_boolean_negation: (BooleanNot(operand, _), locals) => NumberValueBlocks(operand, locals);
-    number_nested_arithmetic: (Arithmetic(_, _, _, left, right), locals) =>
+    number_nested_arithmetic: (Arithmetic(_, _, _, _, left, right), locals) =>
         NumberValueBlocks(right, NumberValueBlocks(left, locals));
     number_nested_equality: (Equality(_, _, left, right), locals) =>
         NumberValueBlocks(right, NumberValueBlocks(left, locals));
     number_nested_ordering: (Ordering(_, _, _, left, right), locals) =>
+        NumberValueBlocks(right, NumberValueBlocks(left, locals));
+    number_nested_logical: (Logical(_, _, _, left, right, _), locals) =>
         NumberValueBlocks(right, NumberValueBlocks(left, locals));
     number_nested_conditional: (ConditionalValue(condition, yes, no, _), locals) =>
         NumberValueBlocks(no, NumberValueBlocks(yes, NumberValueBlocks(condition, locals)));
@@ -946,7 +1078,8 @@ k::equations! {
 
 #[k::function(partial)]
 fn NumberMethodArgumentBlocks(
-    args: k::Term<List<MethodArgument>>, locals: k::Term<Map<Int, Int>>,
+    args: k::Term<List<MethodArgument>>,
+    locals: k::Term<Map<Int, Int>>,
 ) -> k::Term<Map<Int, Int>>;
 
 k::equations! {
@@ -957,7 +1090,10 @@ k::equations! {
 }
 
 #[k::function(partial, internal)]
-pub fn NumberValueListBlocks(values: k::Term<List<Plan>>, locals: k::Term<Map<Int, Int>>) -> k::Term<Map<Int, Int>>;
+pub fn NumberValueListBlocks(
+    values: k::Term<List<Plan>>,
+    locals: k::Term<Map<Int, Int>>,
+) -> k::Term<Map<Int, Int>>;
 
 k::equations! {
     for NumberValueListBlocks;
@@ -968,7 +1104,8 @@ k::equations! {
 
 #[k::function(partial, internal)]
 pub fn NumberProductValueBlocks(
-    members: k::Term<ProductPlan>, locals: k::Term<Map<Int, Int>>,
+    members: k::Term<ProductPlan>,
+    locals: k::Term<Map<Int, Int>>,
 ) -> k::Term<Map<Int, Int>>;
 
 k::equations! {
@@ -986,10 +1123,15 @@ pub fn BeforeCallValue(
     next: k::Term<TypedBody>,
 ) -> k::Term<TypedBody>;
 
+#[cfg(not(typecheck_mode = "graph"))]
 k::equations! {
     for BeforeCallValue;
     call_before_use: (Pending::CallValue(callee, ty, _, site), types, locals, next) =>
         TypedBlock::Call(callee, [], AsResult(Resolved(ty, types)), LocalSlot(locals, site), next);
+}
+
+k::equations! {
+    for BeforeCallValue;
     before_annotated_initializer: (Pending::AnnotatedInitializer(value), types, locals, next) =>
         BeforeCallValue(value, types, locals, next);
     before_public_initializer: (Pending::PublicValue(value), types, locals, next) =>
@@ -1000,9 +1142,11 @@ k::equations! {
     ordinary_value: (_, _, _, next) => next;
 }
 
+#[cfg(not(typecheck_mode = "graph"))]
 #[k::function(partial, internal)]
 pub fn CallResultValue(ty: k::Term<ValueType>, slot: k::Term<Int>) -> k::Term<TypedExpression>;
 
+#[cfg(not(typecheck_mode = "graph"))]
 k::equations! {
     for CallResultValue;
     call_returned_unit: (AggregateType::Unit(), _) => TypedExpr::Unit();
@@ -1013,6 +1157,7 @@ k::equations! {
     call_returned_nominal_abi: (ty @ AggregateType::Abi(_), slot) => TypedExpr::ValueLocal(slot, ty);
 }
 
+#[cfg(not(typecheck_mode = "graph"))]
 #[k::equation]
 fn call_returned_scalar(
     ty: PrimitiveType,
@@ -1025,20 +1170,17 @@ fn call_returned_scalar(
 #[k::constructors(sort = CheckedBodyReport, result = k::KResult, internal)]
 pub enum BodyReport {
     #[k::syntax("#bodyReport({result}, {warnings})")]
-    Checked { result: CheckedBody, warnings: List<crate::types::BodyWarning> },
-}
-
-#[k::function(total, internal)]
-pub fn CheckedBodyResult(report: k::Term<CheckedBodyReport>) -> k::Term<CheckedBody>;
-
-k::equations! {
-    for CheckedBodyResult;
-    report_result: (BodyReport::Checked(result, _)) => result;
+    Checked {
+        result: CheckedBody,
+        warnings: List<crate::types::BodyWarning>,
+    },
 }
 
 #[k::function(partial, internal)]
 pub fn CheckBodyReportIn(
-    body: k::Term<Body>, result: k::Term<ValueType>, bindings: k::Term<Map<BindingName, Binding>>,
+    body: k::Term<Body>,
+    result: k::Term<ValueType>,
+    bindings: k::Term<Map<BindingName, Binding>>,
     mode: k::Term<crate::plan::BodyMode>,
 ) -> k::Term<CheckedBodyReport> {
     SolveBodyReport(result, PlanCheckedBody(body, result, bindings, mode))
@@ -1046,15 +1188,24 @@ pub fn CheckBodyReportIn(
 
 #[k::function(partial, internal)]
 pub fn PlanCheckedBody(
-    body: k::Term<Body>, result: k::Term<ValueType>, bindings: k::Term<Map<BindingName, Binding>>,
+    body: k::Term<Body>,
+    result: k::Term<ValueType>,
+    bindings: k::Term<Map<BindingName, Binding>>,
     mode: k::Term<crate::plan::BodyMode>,
 ) -> k::Term<Plan> {
-    PlanBody(body, Destination::Returns(result, mode), Lexical::Scope(bindings, set::empty()), 1)
+    PlanBody(
+        body,
+        Destination::Returns(result, mode),
+        Lexical::Scope(bindings, set::empty()),
+        1,
+    )
 }
 
 #[k::function(partial, internal)]
 pub fn CheckBracedBodyReportIn(
-    body: k::Term<BracedBlock>, result: k::Term<ValueType>, bindings: k::Term<Map<BindingName, Binding>>,
+    body: k::Term<BracedBlock>,
+    result: k::Term<ValueType>,
+    bindings: k::Term<Map<BindingName, Binding>>,
     mode: k::Term<crate::plan::BodyMode>,
 ) -> k::Term<CheckedBodyReport>;
 
@@ -1067,13 +1218,18 @@ k::equations! {
 }
 
 #[k::function(partial, internal)]
-pub fn SolveBodyReport(result: k::Term<ValueType>, plan: k::Term<Plan>) -> k::Term<CheckedBodyReport> {
+pub fn SolveBodyReport(
+    result: k::Term<ValueType>,
+    plan: k::Term<Plan>,
+) -> k::Term<CheckedBodyReport> {
     ReportBody(result, plan, Collect(plan, Empty()))
 }
 
 #[k::function(partial, internal)]
 pub fn ReportBody(
-    result: k::Term<ValueType>, plan: k::Term<Plan>, solution: k::Term<Solution>,
+    result: k::Term<ValueType>,
+    plan: k::Term<Plan>,
+    solution: k::Term<Solution>,
 ) -> k::Term<CheckedBodyReport>;
 
 k::equations! {

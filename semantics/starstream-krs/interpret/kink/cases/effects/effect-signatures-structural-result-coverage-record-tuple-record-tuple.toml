@@ -1,0 +1,4 @@
+[inputs]
+ENTRY = "record-tuple.star"
+PGM = { "$data-file" = "../artifacts/effect-signatures-structural-result-coverage-record-tuple-record.json" }
+ACTIONS = [{ RunTest = { module = "record-tuple.star", index = 0 } }]

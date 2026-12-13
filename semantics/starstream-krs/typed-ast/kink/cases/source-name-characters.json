@@ -1,0 +1,42 @@
+{
+  "Definitions": {
+    "definitions": [
+      {
+        "Script": {
+          "body": {
+            "Tail": {
+              "value": "Unit"
+            }
+          },
+          "name": "_7worker",
+          "parameters": [],
+          "result": "Unit"
+        }
+      },
+      {
+        "Script": {
+          "body": {
+            "Tail": {
+              "value": "Unit"
+            }
+          },
+          "name": "worker2",
+          "parameters": [],
+          "result": "Unit"
+        }
+      },
+      {
+        "Script": {
+          "body": {
+            "Tail": {
+              "value": "Unit"
+            }
+          },
+          "name": "écho",
+          "parameters": [],
+          "result": "Unit"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+[package]
+name = "starstream-interleaving-oracle"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+neo-application = { workspace = true }
+neo-math = { workspace = true }
+p3-field = "0.5.0"
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+starstream-interleaving-prover = { path = "../../../starstream-interleaving-prover" }
+starstream-interleaving-spec = { path = "../../../starstream-interleaving-spec" }

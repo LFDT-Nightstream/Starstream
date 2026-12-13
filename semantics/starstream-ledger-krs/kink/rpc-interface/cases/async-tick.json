@@ -1,0 +1,28 @@
+[
+  {
+    "Instance": {
+      "name": "counter",
+      "methods": [
+        {
+          "Method": {
+            "name": "tick",
+            "mode": "Async",
+            "receiver": {
+              "Handle": {
+                "access": "Borrow",
+                "resource": {
+                  "Instance": {
+                    "instance": "counter",
+                    "name": "utxo"
+                  }
+                }
+              }
+            },
+            "parameters": [],
+            "result": "Absent"
+          }
+        }
+      ]
+    }
+  }
+]

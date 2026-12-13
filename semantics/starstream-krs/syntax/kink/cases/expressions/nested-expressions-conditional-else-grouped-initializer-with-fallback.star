@@ -1,0 +1,1 @@
+fn test(flag: bool) { let val = (if (flag) {}) else { return; }; val }

@@ -1,0 +1,5269 @@
+{
+  "records": [
+    {
+      "input": {
+        "At": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "phase": "Executing",
+                  "head": "None",
+                  "local_depth": 0
+                }
+              },
+              "arena": [],
+              "calls": [
+                "ProgramCall"
+              ]
+            }
+          },
+          "action": {
+            "Push": {
+              "frame_id": 1
+            }
+          }
+        }
+      },
+      "output": {
+        "Advanced": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "phase": "Executing",
+                  "head": {
+                    "Some": {
+                      "index": 0
+                    }
+                  },
+                  "local_depth": 1
+                }
+              },
+              "arena": [
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 1,
+                    "effects": {
+                      "$set": []
+                    }
+                  }
+                }
+              ],
+              "calls": [
+                "ProgramCall"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "At": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "phase": "Executing",
+                  "head": {
+                    "Some": {
+                      "index": 0
+                    }
+                  },
+                  "local_depth": 1
+                }
+              },
+              "arena": [
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 1,
+                    "effects": {
+                      "$set": []
+                    }
+                  }
+                }
+              ],
+              "calls": [
+                "ProgramCall"
+              ]
+            }
+          },
+          "action": {
+            "Add": {
+              "effect": {
+                "Digest": {
+                  "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                }
+              }
+            }
+          }
+        }
+      },
+      "output": {
+        "Advanced": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "phase": "Executing",
+                  "head": {
+                    "Some": {
+                      "index": 0
+                    }
+                  },
+                  "local_depth": 1
+                }
+              },
+              "arena": [
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 1,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "calls": [
+                "ProgramCall"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "At": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "phase": "Executing",
+                  "head": {
+                    "Some": {
+                      "index": 0
+                    }
+                  },
+                  "local_depth": 1
+                }
+              },
+              "arena": [
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 1,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "calls": [
+                "ProgramCall"
+              ]
+            }
+          },
+          "action": {
+            "Push": {
+              "frame_id": 2
+            }
+          }
+        }
+      },
+      "output": {
+        "Advanced": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "phase": "Executing",
+                  "head": {
+                    "Some": {
+                      "index": 1
+                    }
+                  },
+                  "local_depth": 2
+                }
+              },
+              "arena": [
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 1,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Frame": {
+                    "parent": {
+                      "Some": {
+                        "index": 0
+                      }
+                    },
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 2,
+                    "effects": {
+                      "$set": []
+                    }
+                  }
+                }
+              ],
+              "calls": [
+                "ProgramCall"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "At": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "phase": "Executing",
+                  "head": {
+                    "Some": {
+                      "index": 1
+                    }
+                  },
+                  "local_depth": 2
+                }
+              },
+              "arena": [
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 1,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Frame": {
+                    "parent": {
+                      "Some": {
+                        "index": 0
+                      }
+                    },
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 2,
+                    "effects": {
+                      "$set": []
+                    }
+                  }
+                }
+              ],
+              "calls": [
+                "ProgramCall"
+              ]
+            }
+          },
+          "action": {
+            "Add": {
+              "effect": {
+                "Digest": {
+                  "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                }
+              }
+            }
+          }
+        }
+      },
+      "output": {
+        "Advanced": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "phase": "Executing",
+                  "head": {
+                    "Some": {
+                      "index": 1
+                    }
+                  },
+                  "local_depth": 2
+                }
+              },
+              "arena": [
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 1,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Frame": {
+                    "parent": {
+                      "Some": {
+                        "index": 0
+                      }
+                    },
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 2,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "calls": [
+                "ProgramCall"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "At": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "phase": "Executing",
+                  "head": {
+                    "Some": {
+                      "index": 1
+                    }
+                  },
+                  "local_depth": 2
+                }
+              },
+              "arena": [
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 1,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Frame": {
+                    "parent": {
+                      "Some": {
+                        "index": 0
+                      }
+                    },
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 2,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "calls": [
+                "ProgramCall"
+              ]
+            }
+          },
+          "action": {
+            "Push": {
+              "frame_id": 3
+            }
+          }
+        }
+      },
+      "output": {
+        "Advanced": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "phase": "Executing",
+                  "head": {
+                    "Some": {
+                      "index": 2
+                    }
+                  },
+                  "local_depth": 3
+                }
+              },
+              "arena": [
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 1,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Frame": {
+                    "parent": {
+                      "Some": {
+                        "index": 0
+                      }
+                    },
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 2,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Frame": {
+                    "parent": {
+                      "Some": {
+                        "index": 1
+                      }
+                    },
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 3,
+                    "effects": {
+                      "$set": []
+                    }
+                  }
+                }
+              ],
+              "calls": [
+                "ProgramCall"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "At": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "phase": "Executing",
+                  "head": {
+                    "Some": {
+                      "index": 2
+                    }
+                  },
+                  "local_depth": 3
+                }
+              },
+              "arena": [
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 1,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Frame": {
+                    "parent": {
+                      "Some": {
+                        "index": 0
+                      }
+                    },
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 2,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Frame": {
+                    "parent": {
+                      "Some": {
+                        "index": 1
+                      }
+                    },
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 3,
+                    "effects": {
+                      "$set": []
+                    }
+                  }
+                }
+              ],
+              "calls": [
+                "ProgramCall"
+              ]
+            }
+          },
+          "action": {
+            "Add": {
+              "effect": {
+                "Digest": {
+                  "digest": "0000000700000008000000050000000600000003000000040000000100000002"
+                }
+              }
+            }
+          }
+        }
+      },
+      "output": {
+        "Advanced": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "phase": "Executing",
+                  "head": {
+                    "Some": {
+                      "index": 2
+                    }
+                  },
+                  "local_depth": 3
+                }
+              },
+              "arena": [
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 1,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Frame": {
+                    "parent": {
+                      "Some": {
+                        "index": 0
+                      }
+                    },
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 2,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Frame": {
+                    "parent": {
+                      "Some": {
+                        "index": 1
+                      }
+                    },
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 3,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000700000008000000050000000600000003000000040000000100000002"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "calls": [
+                "ProgramCall"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "At": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "phase": "Executing",
+                  "head": {
+                    "Some": {
+                      "index": 2
+                    }
+                  },
+                  "local_depth": 3
+                }
+              },
+              "arena": [
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 1,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Frame": {
+                    "parent": {
+                      "Some": {
+                        "index": 0
+                      }
+                    },
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 2,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Frame": {
+                    "parent": {
+                      "Some": {
+                        "index": 1
+                      }
+                    },
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 3,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000700000008000000050000000600000003000000040000000100000002"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "calls": [
+                "ProgramCall"
+              ]
+            }
+          },
+          "action": {
+            "Raise": {
+              "effect": {
+                "Digest": {
+                  "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                }
+              },
+              "arguments": [
+                11,
+                12,
+                13,
+                14
+              ]
+            }
+          }
+        }
+      },
+      "output": {
+        "Advanced": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "phase": "EffectHandlerPending",
+                  "head": {
+                    "Some": {
+                      "index": 2
+                    }
+                  },
+                  "local_depth": 3
+                }
+              },
+              "arena": [
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 1,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Frame": {
+                    "parent": {
+                      "Some": {
+                        "index": 0
+                      }
+                    },
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 2,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Frame": {
+                    "parent": {
+                      "Some": {
+                        "index": 1
+                      }
+                    },
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 3,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000700000008000000050000000600000003000000040000000100000002"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "calls": [
+                {
+                  "EffectCall": {
+                    "caller": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "effect": {
+                      "Digest": {
+                        "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                      }
+                    },
+                    "arguments": [
+                      11,
+                      12,
+                      13,
+                      14
+                    ],
+                    "result": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "saved_phase": "Executing",
+                    "saved_head": {
+                      "Some": {
+                        "index": 2
+                      }
+                    },
+                    "saved_depth": 3
+                  }
+                },
+                "ProgramCall"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "At": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "phase": "EffectHandlerPending",
+                  "head": {
+                    "Some": {
+                      "index": 2
+                    }
+                  },
+                  "local_depth": 3
+                }
+              },
+              "arena": [
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 1,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Frame": {
+                    "parent": {
+                      "Some": {
+                        "index": 0
+                      }
+                    },
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 2,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Frame": {
+                    "parent": {
+                      "Some": {
+                        "index": 1
+                      }
+                    },
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 3,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000700000008000000050000000600000003000000040000000100000002"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "calls": [
+                {
+                  "EffectCall": {
+                    "caller": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "effect": {
+                      "Digest": {
+                        "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                      }
+                    },
+                    "arguments": [
+                      11,
+                      12,
+                      13,
+                      14
+                    ],
+                    "result": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "saved_phase": "Executing",
+                    "saved_head": {
+                      "Some": {
+                        "index": 2
+                      }
+                    },
+                    "saved_depth": 3
+                  }
+                },
+                "ProgramCall"
+              ]
+            }
+          },
+          "action": "Skip"
+        }
+      },
+      "output": {
+        "Advanced": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "phase": "EffectHandlerPending",
+                  "head": {
+                    "Some": {
+                      "index": 1
+                    }
+                  },
+                  "local_depth": 3
+                }
+              },
+              "arena": [
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 1,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Frame": {
+                    "parent": {
+                      "Some": {
+                        "index": 0
+                      }
+                    },
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 2,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Frame": {
+                    "parent": {
+                      "Some": {
+                        "index": 1
+                      }
+                    },
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 3,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000700000008000000050000000600000003000000040000000100000002"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "calls": [
+                {
+                  "EffectCall": {
+                    "caller": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "effect": {
+                      "Digest": {
+                        "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                      }
+                    },
+                    "arguments": [
+                      11,
+                      12,
+                      13,
+                      14
+                    ],
+                    "result": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "saved_phase": "Executing",
+                    "saved_head": {
+                      "Some": {
+                        "index": 2
+                      }
+                    },
+                    "saved_depth": 3
+                  }
+                },
+                "ProgramCall"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "At": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "phase": "EffectHandlerPending",
+                  "head": {
+                    "Some": {
+                      "index": 1
+                    }
+                  },
+                  "local_depth": 3
+                }
+              },
+              "arena": [
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 1,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Frame": {
+                    "parent": {
+                      "Some": {
+                        "index": 0
+                      }
+                    },
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 2,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Frame": {
+                    "parent": {
+                      "Some": {
+                        "index": 1
+                      }
+                    },
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 3,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000700000008000000050000000600000003000000040000000100000002"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "calls": [
+                {
+                  "EffectCall": {
+                    "caller": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "effect": {
+                      "Digest": {
+                        "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                      }
+                    },
+                    "arguments": [
+                      11,
+                      12,
+                      13,
+                      14
+                    ],
+                    "result": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "saved_phase": "Executing",
+                    "saved_head": {
+                      "Some": {
+                        "index": 2
+                      }
+                    },
+                    "saved_depth": 3
+                  }
+                },
+                "ProgramCall"
+              ]
+            }
+          },
+          "action": {
+            "Enter": {
+              "frame_id": 2,
+              "effect": {
+                "Digest": {
+                  "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                }
+              },
+              "arguments": [
+                11,
+                12,
+                13,
+                14
+              ]
+            }
+          }
+        }
+      },
+      "output": {
+        "Advanced": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "phase": "EffectHandlerExecuting",
+                  "head": {
+                    "Some": {
+                      "index": 0
+                    }
+                  },
+                  "local_depth": 0
+                }
+              },
+              "arena": [
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 1,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Frame": {
+                    "parent": {
+                      "Some": {
+                        "index": 0
+                      }
+                    },
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 2,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Frame": {
+                    "parent": {
+                      "Some": {
+                        "index": 1
+                      }
+                    },
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 3,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000700000008000000050000000600000003000000040000000100000002"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "calls": [
+                {
+                  "EffectCall": {
+                    "caller": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "effect": {
+                      "Digest": {
+                        "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                      }
+                    },
+                    "arguments": [
+                      11,
+                      12,
+                      13,
+                      14
+                    ],
+                    "result": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "saved_phase": "Executing",
+                    "saved_head": {
+                      "Some": {
+                        "index": 2
+                      }
+                    },
+                    "saved_depth": 3
+                  }
+                },
+                "ProgramCall"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "At": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "phase": "EffectHandlerExecuting",
+                  "head": {
+                    "Some": {
+                      "index": 0
+                    }
+                  },
+                  "local_depth": 0
+                }
+              },
+              "arena": [
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 1,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Frame": {
+                    "parent": {
+                      "Some": {
+                        "index": 0
+                      }
+                    },
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 2,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Frame": {
+                    "parent": {
+                      "Some": {
+                        "index": 1
+                      }
+                    },
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 3,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000700000008000000050000000600000003000000040000000100000002"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "calls": [
+                {
+                  "EffectCall": {
+                    "caller": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "effect": {
+                      "Digest": {
+                        "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                      }
+                    },
+                    "arguments": [
+                      11,
+                      12,
+                      13,
+                      14
+                    ],
+                    "result": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "saved_phase": "Executing",
+                    "saved_head": {
+                      "Some": {
+                        "index": 2
+                      }
+                    },
+                    "saved_depth": 3
+                  }
+                },
+                "ProgramCall"
+              ]
+            }
+          },
+          "action": {
+            "Exit": {
+              "result": [
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        }
+      },
+      "output": {
+        "Advanced": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "phase": "EffectResumePending",
+                  "head": {
+                    "Some": {
+                      "index": 2
+                    }
+                  },
+                  "local_depth": 3
+                }
+              },
+              "arena": [
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 1,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Frame": {
+                    "parent": {
+                      "Some": {
+                        "index": 0
+                      }
+                    },
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 2,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Frame": {
+                    "parent": {
+                      "Some": {
+                        "index": 1
+                      }
+                    },
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 3,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000700000008000000050000000600000003000000040000000100000002"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "calls": [
+                {
+                  "EffectCall": {
+                    "caller": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "effect": {
+                      "Digest": {
+                        "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                      }
+                    },
+                    "arguments": [
+                      11,
+                      12,
+                      13,
+                      14
+                    ],
+                    "result": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "saved_phase": "Executing",
+                    "saved_head": {
+                      "Some": {
+                        "index": 2
+                      }
+                    },
+                    "saved_depth": 3
+                  }
+                },
+                "ProgramCall"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "At": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "phase": "EffectHandlerPending",
+                  "head": {
+                    "Some": {
+                      "index": 0
+                    }
+                  },
+                  "local_depth": 3
+                }
+              },
+              "arena": [
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 1,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Frame": {
+                    "parent": {
+                      "Some": {
+                        "index": 0
+                      }
+                    },
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 2,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Frame": {
+                    "parent": {
+                      "Some": {
+                        "index": 1
+                      }
+                    },
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 3,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000700000008000000050000000600000003000000040000000100000002"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "calls": [
+                {
+                  "EffectCall": {
+                    "caller": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "effect": {
+                      "Digest": {
+                        "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                      }
+                    },
+                    "arguments": [
+                      11,
+                      12,
+                      13,
+                      14
+                    ],
+                    "result": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "saved_phase": "Executing",
+                    "saved_head": {
+                      "Some": {
+                        "index": 2
+                      }
+                    },
+                    "saved_depth": 3
+                  }
+                },
+                "ProgramCall"
+              ]
+            }
+          },
+          "action": {
+            "Enter": {
+              "frame_id": 1,
+              "effect": {
+                "Digest": {
+                  "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                }
+              },
+              "arguments": [
+                11,
+                12,
+                13,
+                14
+              ]
+            }
+          }
+        }
+      },
+      "output": {
+        "Advanced": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "phase": "EffectHandlerExecuting",
+                  "head": "None",
+                  "local_depth": 0
+                }
+              },
+              "arena": [
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 1,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Frame": {
+                    "parent": {
+                      "Some": {
+                        "index": 0
+                      }
+                    },
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 2,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Frame": {
+                    "parent": {
+                      "Some": {
+                        "index": 1
+                      }
+                    },
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 3,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000700000008000000050000000600000003000000040000000100000002"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "calls": [
+                {
+                  "EffectCall": {
+                    "caller": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "effect": {
+                      "Digest": {
+                        "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                      }
+                    },
+                    "arguments": [
+                      11,
+                      12,
+                      13,
+                      14
+                    ],
+                    "result": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "saved_phase": "Executing",
+                    "saved_head": {
+                      "Some": {
+                        "index": 2
+                      }
+                    },
+                    "saved_depth": 3
+                  }
+                },
+                "ProgramCall"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "At": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "phase": "EffectHandlerExecuting",
+                  "head": "None",
+                  "local_depth": 0
+                }
+              },
+              "arena": [
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 1,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Frame": {
+                    "parent": {
+                      "Some": {
+                        "index": 0
+                      }
+                    },
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 2,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Frame": {
+                    "parent": {
+                      "Some": {
+                        "index": 1
+                      }
+                    },
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 3,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000700000008000000050000000600000003000000040000000100000002"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "calls": [
+                {
+                  "EffectCall": {
+                    "caller": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "effect": {
+                      "Digest": {
+                        "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                      }
+                    },
+                    "arguments": [
+                      11,
+                      12,
+                      13,
+                      14
+                    ],
+                    "result": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "saved_phase": "Executing",
+                    "saved_head": {
+                      "Some": {
+                        "index": 2
+                      }
+                    },
+                    "saved_depth": 3
+                  }
+                },
+                "ProgramCall"
+              ]
+            }
+          },
+          "action": {
+            "Exit": {
+              "result": [
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        }
+      },
+      "output": {
+        "Advanced": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "phase": "EffectResumePending",
+                  "head": {
+                    "Some": {
+                      "index": 2
+                    }
+                  },
+                  "local_depth": 3
+                }
+              },
+              "arena": [
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 1,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Frame": {
+                    "parent": {
+                      "Some": {
+                        "index": 0
+                      }
+                    },
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 2,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Frame": {
+                    "parent": {
+                      "Some": {
+                        "index": 1
+                      }
+                    },
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 3,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000700000008000000050000000600000003000000040000000100000002"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "calls": [
+                {
+                  "EffectCall": {
+                    "caller": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "effect": {
+                      "Digest": {
+                        "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                      }
+                    },
+                    "arguments": [
+                      11,
+                      12,
+                      13,
+                      14
+                    ],
+                    "result": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "saved_phase": "Executing",
+                    "saved_head": {
+                      "Some": {
+                        "index": 2
+                      }
+                    },
+                    "saved_depth": 3
+                  }
+                },
+                "ProgramCall"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "At": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "phase": "EffectResumePending",
+                  "head": {
+                    "Some": {
+                      "index": 2
+                    }
+                  },
+                  "local_depth": 3
+                }
+              },
+              "arena": [
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 1,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Frame": {
+                    "parent": {
+                      "Some": {
+                        "index": 0
+                      }
+                    },
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 2,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Frame": {
+                    "parent": {
+                      "Some": {
+                        "index": 1
+                      }
+                    },
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 3,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000700000008000000050000000600000003000000040000000100000002"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "calls": [
+                {
+                  "EffectCall": {
+                    "caller": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "effect": {
+                      "Digest": {
+                        "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                      }
+                    },
+                    "arguments": [
+                      11,
+                      12,
+                      13,
+                      14
+                    ],
+                    "result": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "saved_phase": "Executing",
+                    "saved_head": {
+                      "Some": {
+                        "index": 2
+                      }
+                    },
+                    "saved_depth": 3
+                  }
+                },
+                "ProgramCall"
+              ]
+            }
+          },
+          "action": {
+            "Resume": {
+              "result": [
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        }
+      },
+      "output": {
+        "Advanced": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "phase": "Executing",
+                  "head": {
+                    "Some": {
+                      "index": 2
+                    }
+                  },
+                  "local_depth": 3
+                }
+              },
+              "arena": [
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 1,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Frame": {
+                    "parent": {
+                      "Some": {
+                        "index": 0
+                      }
+                    },
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 2,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Frame": {
+                    "parent": {
+                      "Some": {
+                        "index": 1
+                      }
+                    },
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 3,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000700000008000000050000000600000003000000040000000100000002"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "calls": [
+                "ProgramCall"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "At": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "phase": "Executing",
+                  "head": {
+                    "Some": {
+                      "index": 2
+                    }
+                  },
+                  "local_depth": 3
+                }
+              },
+              "arena": [
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 1,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Frame": {
+                    "parent": {
+                      "Some": {
+                        "index": 0
+                      }
+                    },
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 2,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Frame": {
+                    "parent": {
+                      "Some": {
+                        "index": 1
+                      }
+                    },
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 3,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000700000008000000050000000600000003000000040000000100000002"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "calls": [
+                "ProgramCall"
+              ]
+            }
+          },
+          "action": "Pop"
+        }
+      },
+      "output": {
+        "Advanced": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "phase": "Executing",
+                  "head": {
+                    "Some": {
+                      "index": 1
+                    }
+                  },
+                  "local_depth": 2
+                }
+              },
+              "arena": [
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 1,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Frame": {
+                    "parent": {
+                      "Some": {
+                        "index": 0
+                      }
+                    },
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 2,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Frame": {
+                    "parent": {
+                      "Some": {
+                        "index": 1
+                      }
+                    },
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 3,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000700000008000000050000000600000003000000040000000100000002"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "calls": [
+                "ProgramCall"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "At": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "phase": "Executing",
+                  "head": {
+                    "Some": {
+                      "index": 1
+                    }
+                  },
+                  "local_depth": 2
+                }
+              },
+              "arena": [
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 1,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Frame": {
+                    "parent": {
+                      "Some": {
+                        "index": 0
+                      }
+                    },
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 2,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Frame": {
+                    "parent": {
+                      "Some": {
+                        "index": 1
+                      }
+                    },
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 3,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000700000008000000050000000600000003000000040000000100000002"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "calls": [
+                "ProgramCall"
+              ]
+            }
+          },
+          "action": "Pop"
+        }
+      },
+      "output": {
+        "Advanced": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "phase": "Executing",
+                  "head": {
+                    "Some": {
+                      "index": 0
+                    }
+                  },
+                  "local_depth": 1
+                }
+              },
+              "arena": [
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 1,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Frame": {
+                    "parent": {
+                      "Some": {
+                        "index": 0
+                      }
+                    },
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 2,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Frame": {
+                    "parent": {
+                      "Some": {
+                        "index": 1
+                      }
+                    },
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 3,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000700000008000000050000000600000003000000040000000100000002"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "calls": [
+                "ProgramCall"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "At": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "phase": "Executing",
+                  "head": {
+                    "Some": {
+                      "index": 0
+                    }
+                  },
+                  "local_depth": 1
+                }
+              },
+              "arena": [
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 1,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Frame": {
+                    "parent": {
+                      "Some": {
+                        "index": 0
+                      }
+                    },
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 2,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Frame": {
+                    "parent": {
+                      "Some": {
+                        "index": 1
+                      }
+                    },
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 3,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000700000008000000050000000600000003000000040000000100000002"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "calls": [
+                "ProgramCall"
+              ]
+            }
+          },
+          "action": "Pop"
+        }
+      },
+      "output": {
+        "Advanced": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "phase": "Executing",
+                  "head": "None",
+                  "local_depth": 0
+                }
+              },
+              "arena": [
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 1,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Frame": {
+                    "parent": {
+                      "Some": {
+                        "index": 0
+                      }
+                    },
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 2,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Frame": {
+                    "parent": {
+                      "Some": {
+                        "index": 1
+                      }
+                    },
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 3,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000700000008000000050000000600000003000000040000000100000002"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "calls": [
+                "ProgramCall"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "At": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "phase": "EffectHandlerPending",
+                  "head": {
+                    "Some": {
+                      "index": 0
+                    }
+                  },
+                  "local_depth": 1
+                }
+              },
+              "arena": [
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 1,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "calls": [
+                {
+                  "EffectCall": {
+                    "caller": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "effect": {
+                      "Digest": {
+                        "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                      }
+                    },
+                    "arguments": [
+                      11,
+                      12,
+                      13,
+                      14
+                    ],
+                    "result": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "saved_phase": "Executing",
+                    "saved_head": {
+                      "Some": {
+                        "index": 0
+                      }
+                    },
+                    "saved_depth": 1
+                  }
+                },
+                "ProgramCall"
+              ]
+            }
+          },
+          "action": "Skip"
+        }
+      },
+      "output": "Disabled"
+    },
+    {
+      "input": {
+        "At": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "phase": "EffectHandlerPending",
+                  "head": "None",
+                  "local_depth": 0
+                }
+              },
+              "arena": [],
+              "calls": [
+                {
+                  "EffectCall": {
+                    "caller": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "effect": {
+                      "Digest": {
+                        "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                      }
+                    },
+                    "arguments": [
+                      11,
+                      12,
+                      13,
+                      14
+                    ],
+                    "result": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "saved_phase": "Executing",
+                    "saved_head": "None",
+                    "saved_depth": 0
+                  }
+                },
+                "ProgramCall"
+              ]
+            }
+          },
+          "action": "Skip"
+        }
+      },
+      "output": "Disabled"
+    },
+    {
+      "input": {
+        "At": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "phase": "EffectHandlerPending",
+                  "head": {
+                    "Some": {
+                      "index": 0
+                    }
+                  },
+                  "local_depth": 1
+                }
+              },
+              "arena": [
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 1,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "calls": [
+                {
+                  "EffectCall": {
+                    "caller": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "effect": {
+                      "Digest": {
+                        "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                      }
+                    },
+                    "arguments": [
+                      11,
+                      12,
+                      13,
+                      14
+                    ],
+                    "result": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "saved_phase": "Executing",
+                    "saved_head": {
+                      "Some": {
+                        "index": 0
+                      }
+                    },
+                    "saved_depth": 1
+                  }
+                },
+                "ProgramCall"
+              ]
+            }
+          },
+          "action": {
+            "Enter": {
+              "frame_id": 2,
+              "effect": {
+                "Digest": {
+                  "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                }
+              },
+              "arguments": [
+                11,
+                12,
+                13,
+                14
+              ]
+            }
+          }
+        }
+      },
+      "output": "Disabled"
+    },
+    {
+      "input": {
+        "At": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "phase": "EffectHandlerPending",
+                  "head": {
+                    "Some": {
+                      "index": 0
+                    }
+                  },
+                  "local_depth": 1
+                }
+              },
+              "arena": [
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 1,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000700000008000000050000000600000003000000040000000100000002"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "calls": [
+                {
+                  "EffectCall": {
+                    "caller": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "effect": {
+                      "Digest": {
+                        "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                      }
+                    },
+                    "arguments": [
+                      11,
+                      12,
+                      13,
+                      14
+                    ],
+                    "result": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "saved_phase": "Executing",
+                    "saved_head": {
+                      "Some": {
+                        "index": 0
+                      }
+                    },
+                    "saved_depth": 1
+                  }
+                },
+                "ProgramCall"
+              ]
+            }
+          },
+          "action": "Skip"
+        }
+      },
+      "output": {
+        "Advanced": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "phase": "EffectHandlerPending",
+                  "head": "None",
+                  "local_depth": 1
+                }
+              },
+              "arena": [
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 1,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000700000008000000050000000600000003000000040000000100000002"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "calls": [
+                {
+                  "EffectCall": {
+                    "caller": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "effect": {
+                      "Digest": {
+                        "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                      }
+                    },
+                    "arguments": [
+                      11,
+                      12,
+                      13,
+                      14
+                    ],
+                    "result": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "saved_phase": "Executing",
+                    "saved_head": {
+                      "Some": {
+                        "index": 0
+                      }
+                    },
+                    "saved_depth": 1
+                  }
+                },
+                "ProgramCall"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "At": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "phase": "EffectHandlerPending",
+                  "head": "None",
+                  "local_depth": 0
+                }
+              },
+              "arena": [
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 1,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        },
+                        {
+                          "Digest": {
+                            "digest": "0000000700000008000000050000000600000003000000040000000100000002"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "calls": [
+                {
+                  "EffectCall": {
+                    "caller": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "effect": {
+                      "Digest": {
+                        "digest": "0000000700000008000000050000000600000003000000040000000100000002"
+                      }
+                    },
+                    "arguments": [
+                      11,
+                      12,
+                      13,
+                      14
+                    ],
+                    "result": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "saved_phase": "EffectHandlerExecuting",
+                    "saved_head": "None",
+                    "saved_depth": 0
+                  }
+                },
+                {
+                  "EffectCall": {
+                    "caller": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "effect": {
+                      "Digest": {
+                        "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                      }
+                    },
+                    "arguments": [
+                      11,
+                      12,
+                      13,
+                      14
+                    ],
+                    "result": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "saved_phase": "Executing",
+                    "saved_head": {
+                      "Some": {
+                        "index": 0
+                      }
+                    },
+                    "saved_depth": 1
+                  }
+                },
+                "ProgramCall"
+              ]
+            }
+          },
+          "action": {
+            "Enter": {
+              "frame_id": 1,
+              "effect": {
+                "Digest": {
+                  "digest": "0000000700000008000000050000000600000003000000040000000100000002"
+                }
+              },
+              "arguments": [
+                11,
+                12,
+                13,
+                14
+              ]
+            }
+          }
+        }
+      },
+      "output": "Disabled"
+    },
+    {
+      "input": {
+        "At": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  "phase": "ConstructorExecuting",
+                  "head": {
+                    "Some": {
+                      "index": 0
+                    }
+                  },
+                  "local_depth": 0
+                }
+              },
+              "arena": [
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 1,
+                    "effects": {
+                      "$set": []
+                    }
+                  }
+                }
+              ],
+              "calls": [
+                "ConstructorCall",
+                "ProgramCall"
+              ]
+            }
+          },
+          "action": {
+            "Add": {
+              "effect": {
+                "Digest": {
+                  "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                }
+              }
+            }
+          }
+        }
+      },
+      "output": "Disabled"
+    },
+    {
+      "input": {
+        "At": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  "phase": "ConstructorExecuting",
+                  "head": {
+                    "Some": {
+                      "index": 0
+                    }
+                  },
+                  "local_depth": 0
+                }
+              },
+              "arena": [
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 1,
+                    "effects": {
+                      "$set": []
+                    }
+                  }
+                }
+              ],
+              "calls": [
+                "ConstructorCall",
+                "ProgramCall"
+              ]
+            }
+          },
+          "action": "Pop"
+        }
+      },
+      "output": "Disabled"
+    },
+    {
+      "input": {
+        "At": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "phase": "EffectHandlerExecuting",
+                  "head": {
+                    "Some": {
+                      "index": 1
+                    }
+                  },
+                  "local_depth": 1
+                }
+              },
+              "arena": [
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 1,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 2,
+                    "effects": {
+                      "$set": []
+                    }
+                  }
+                }
+              ],
+              "calls": [
+                {
+                  "EffectCall": {
+                    "caller": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "effect": {
+                      "Digest": {
+                        "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                      }
+                    },
+                    "arguments": [
+                      11,
+                      12,
+                      13,
+                      14
+                    ],
+                    "result": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "saved_phase": "Executing",
+                    "saved_head": {
+                      "Some": {
+                        "index": 0
+                      }
+                    },
+                    "saved_depth": 1
+                  }
+                },
+                "ProgramCall"
+              ]
+            }
+          },
+          "action": {
+            "Exit": {
+              "result": [
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        }
+      },
+      "output": "Disabled"
+    },
+    {
+      "input": {
+        "At": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "phase": "EffectHandlerPending",
+                  "head": {
+                    "Some": {
+                      "index": 0
+                    }
+                  },
+                  "local_depth": 1
+                }
+              },
+              "arena": [
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 1,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "calls": [
+                {
+                  "EffectCall": {
+                    "caller": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "effect": {
+                      "Digest": {
+                        "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                      }
+                    },
+                    "arguments": [
+                      11,
+                      12,
+                      13,
+                      14
+                    ],
+                    "result": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "saved_phase": "Executing",
+                    "saved_head": {
+                      "Some": {
+                        "index": 0
+                      }
+                    },
+                    "saved_depth": 1
+                  }
+                },
+                "ProgramCall"
+              ]
+            }
+          },
+          "action": "Pop"
+        }
+      },
+      "output": "Disabled"
+    },
+    {
+      "input": {
+        "At": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "phase": "Executing",
+                  "head": "None",
+                  "local_depth": 0
+                }
+              },
+              "arena": [],
+              "calls": [
+                "ProgramCall"
+              ]
+            }
+          },
+          "action": {
+            "Push": {
+              "frame_id": 7
+            }
+          }
+        }
+      },
+      "output": {
+        "Advanced": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "phase": "Executing",
+                  "head": {
+                    "Some": {
+                      "index": 0
+                    }
+                  },
+                  "local_depth": 1
+                }
+              },
+              "arena": [
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 7,
+                    "effects": {
+                      "$set": []
+                    }
+                  }
+                }
+              ],
+              "calls": [
+                "ProgramCall"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "At": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "phase": "Executing",
+                  "head": {
+                    "Some": {
+                      "index": 0
+                    }
+                  },
+                  "local_depth": 1
+                }
+              },
+              "arena": [
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 7,
+                    "effects": {
+                      "$set": []
+                    }
+                  }
+                }
+              ],
+              "calls": [
+                "ProgramCall"
+              ]
+            }
+          },
+          "action": {
+            "Add": {
+              "effect": {
+                "Digest": {
+                  "digest": "0000001f0000001f0000001f0000001f0000001f0000001f0000001f0000001f"
+                }
+              }
+            }
+          }
+        }
+      },
+      "output": {
+        "Advanced": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "phase": "Executing",
+                  "head": {
+                    "Some": {
+                      "index": 0
+                    }
+                  },
+                  "local_depth": 1
+                }
+              },
+              "arena": [
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 7,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000001f0000001f0000001f0000001f0000001f0000001f0000001f0000001f"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "calls": [
+                "ProgramCall"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "At": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 2
+                    }
+                  },
+                  "phase": "Executing",
+                  "head": {
+                    "Some": {
+                      "index": 0
+                    }
+                  },
+                  "local_depth": 0
+                }
+              },
+              "arena": [
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 7,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000001f0000001f0000001f0000001f0000001f0000001f0000001f0000001f"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "calls": [
+                "ProgramCall",
+                "ProgramCall"
+              ]
+            }
+          },
+          "action": {
+            "Raise": {
+              "effect": {
+                "Digest": {
+                  "digest": "0000001f0000001f0000001f0000001f0000001f0000001f0000001f0000001f"
+                }
+              },
+              "arguments": [
+                11,
+                12,
+                13,
+                14
+              ]
+            }
+          }
+        }
+      },
+      "output": {
+        "Advanced": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 2
+                    }
+                  },
+                  "phase": "EffectHandlerPending",
+                  "head": {
+                    "Some": {
+                      "index": 0
+                    }
+                  },
+                  "local_depth": 0
+                }
+              },
+              "arena": [
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 7,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000001f0000001f0000001f0000001f0000001f0000001f0000001f0000001f"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "calls": [
+                {
+                  "EffectCall": {
+                    "caller": {
+                      "Coord": {
+                        "id": 2
+                      }
+                    },
+                    "effect": {
+                      "Digest": {
+                        "digest": "0000001f0000001f0000001f0000001f0000001f0000001f0000001f0000001f"
+                      }
+                    },
+                    "arguments": [
+                      11,
+                      12,
+                      13,
+                      14
+                    ],
+                    "result": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "saved_phase": "Executing",
+                    "saved_head": {
+                      "Some": {
+                        "index": 0
+                      }
+                    },
+                    "saved_depth": 0
+                  }
+                },
+                "ProgramCall",
+                "ProgramCall"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "At": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 2
+                    }
+                  },
+                  "phase": "EffectHandlerPending",
+                  "head": {
+                    "Some": {
+                      "index": 0
+                    }
+                  },
+                  "local_depth": 0
+                }
+              },
+              "arena": [
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 7,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000001f0000001f0000001f0000001f0000001f0000001f0000001f0000001f"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "calls": [
+                {
+                  "EffectCall": {
+                    "caller": {
+                      "Coord": {
+                        "id": 2
+                      }
+                    },
+                    "effect": {
+                      "Digest": {
+                        "digest": "0000001f0000001f0000001f0000001f0000001f0000001f0000001f0000001f"
+                      }
+                    },
+                    "arguments": [
+                      11,
+                      12,
+                      13,
+                      14
+                    ],
+                    "result": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "saved_phase": "Executing",
+                    "saved_head": {
+                      "Some": {
+                        "index": 0
+                      }
+                    },
+                    "saved_depth": 0
+                  }
+                },
+                "ProgramCall",
+                "ProgramCall"
+              ]
+            }
+          },
+          "action": {
+            "Enter": {
+              "frame_id": 7,
+              "effect": {
+                "Digest": {
+                  "digest": "0000001f0000001f0000001f0000001f0000001f0000001f0000001f0000001f"
+                }
+              },
+              "arguments": [
+                11,
+                12,
+                13,
+                14
+              ]
+            }
+          }
+        }
+      },
+      "output": {
+        "Advanced": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "phase": "EffectHandlerExecuting",
+                  "head": "None",
+                  "local_depth": 0
+                }
+              },
+              "arena": [
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 7,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000001f0000001f0000001f0000001f0000001f0000001f0000001f0000001f"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "calls": [
+                {
+                  "EffectCall": {
+                    "caller": {
+                      "Coord": {
+                        "id": 2
+                      }
+                    },
+                    "effect": {
+                      "Digest": {
+                        "digest": "0000001f0000001f0000001f0000001f0000001f0000001f0000001f0000001f"
+                      }
+                    },
+                    "arguments": [
+                      11,
+                      12,
+                      13,
+                      14
+                    ],
+                    "result": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "saved_phase": "Executing",
+                    "saved_head": {
+                      "Some": {
+                        "index": 0
+                      }
+                    },
+                    "saved_depth": 0
+                  }
+                },
+                "ProgramCall",
+                "ProgramCall"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "At": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "phase": "EffectHandlerExecuting",
+                  "head": "None",
+                  "local_depth": 0
+                }
+              },
+              "arena": [
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 7,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000001f0000001f0000001f0000001f0000001f0000001f0000001f0000001f"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "calls": [
+                {
+                  "EffectCall": {
+                    "caller": {
+                      "Coord": {
+                        "id": 2
+                      }
+                    },
+                    "effect": {
+                      "Digest": {
+                        "digest": "0000001f0000001f0000001f0000001f0000001f0000001f0000001f0000001f"
+                      }
+                    },
+                    "arguments": [
+                      11,
+                      12,
+                      13,
+                      14
+                    ],
+                    "result": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "saved_phase": "Executing",
+                    "saved_head": {
+                      "Some": {
+                        "index": 0
+                      }
+                    },
+                    "saved_depth": 0
+                  }
+                },
+                "ProgramCall",
+                "ProgramCall"
+              ]
+            }
+          },
+          "action": {
+            "Exit": {
+              "result": [
+                31,
+                32,
+                33,
+                34
+              ]
+            }
+          }
+        }
+      },
+      "output": {
+        "Advanced": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 2
+                    }
+                  },
+                  "phase": "EffectResumePending",
+                  "head": {
+                    "Some": {
+                      "index": 0
+                    }
+                  },
+                  "local_depth": 0
+                }
+              },
+              "arena": [
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 7,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000001f0000001f0000001f0000001f0000001f0000001f0000001f0000001f"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "calls": [
+                {
+                  "EffectCall": {
+                    "caller": {
+                      "Coord": {
+                        "id": 2
+                      }
+                    },
+                    "effect": {
+                      "Digest": {
+                        "digest": "0000001f0000001f0000001f0000001f0000001f0000001f0000001f0000001f"
+                      }
+                    },
+                    "arguments": [
+                      11,
+                      12,
+                      13,
+                      14
+                    ],
+                    "result": [
+                      31,
+                      32,
+                      33,
+                      34
+                    ],
+                    "saved_phase": "Executing",
+                    "saved_head": {
+                      "Some": {
+                        "index": 0
+                      }
+                    },
+                    "saved_depth": 0
+                  }
+                },
+                "ProgramCall",
+                "ProgramCall"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "At": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 2
+                    }
+                  },
+                  "phase": "EffectResumePending",
+                  "head": {
+                    "Some": {
+                      "index": 0
+                    }
+                  },
+                  "local_depth": 0
+                }
+              },
+              "arena": [
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 7,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000001f0000001f0000001f0000001f0000001f0000001f0000001f0000001f"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "calls": [
+                {
+                  "EffectCall": {
+                    "caller": {
+                      "Coord": {
+                        "id": 2
+                      }
+                    },
+                    "effect": {
+                      "Digest": {
+                        "digest": "0000001f0000001f0000001f0000001f0000001f0000001f0000001f0000001f"
+                      }
+                    },
+                    "arguments": [
+                      11,
+                      12,
+                      13,
+                      14
+                    ],
+                    "result": [
+                      31,
+                      32,
+                      33,
+                      34
+                    ],
+                    "saved_phase": "Executing",
+                    "saved_head": {
+                      "Some": {
+                        "index": 0
+                      }
+                    },
+                    "saved_depth": 0
+                  }
+                },
+                "ProgramCall",
+                "ProgramCall"
+              ]
+            }
+          },
+          "action": {
+            "Resume": {
+              "result": [
+                31,
+                32,
+                33,
+                34
+              ]
+            }
+          }
+        }
+      },
+      "output": {
+        "Advanced": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 2
+                    }
+                  },
+                  "phase": "Executing",
+                  "head": {
+                    "Some": {
+                      "index": 0
+                    }
+                  },
+                  "local_depth": 0
+                }
+              },
+              "arena": [
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 7,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000001f0000001f0000001f0000001f0000001f0000001f0000001f0000001f"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "calls": [
+                "ProgramCall",
+                "ProgramCall"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "At": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "phase": "Executing",
+                  "head": {
+                    "Some": {
+                      "index": 0
+                    }
+                  },
+                  "local_depth": 1
+                }
+              },
+              "arena": [
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 7,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000001f0000001f0000001f0000001f0000001f0000001f0000001f0000001f"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "calls": [
+                "ProgramCall"
+              ]
+            }
+          },
+          "action": "Pop"
+        }
+      },
+      "output": {
+        "Advanced": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "phase": "Executing",
+                  "head": "None",
+                  "local_depth": 0
+                }
+              },
+              "arena": [
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 7,
+                    "effects": {
+                      "$set": [
+                        {
+                          "Digest": {
+                            "digest": "0000001f0000001f0000001f0000001f0000001f0000001f0000001f0000001f"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "calls": [
+                "ProgramCall"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "At": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 2
+                    }
+                  },
+                  "phase": "Executing",
+                  "head": "None",
+                  "local_depth": 0
+                }
+              },
+              "arena": [],
+              "calls": [
+                "ProgramCall",
+                "ProgramCall"
+              ]
+            }
+          },
+          "action": {
+            "Push": {
+              "frame_id": 8
+            }
+          }
+        }
+      },
+      "output": {
+        "Advanced": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 2
+                    }
+                  },
+                  "phase": "Executing",
+                  "head": {
+                    "Some": {
+                      "index": 0
+                    }
+                  },
+                  "local_depth": 1
+                }
+              },
+              "arena": [
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 2
+                      }
+                    },
+                    "frame_id": 8,
+                    "effects": {
+                      "$set": []
+                    }
+                  }
+                }
+              ],
+              "calls": [
+                "ProgramCall",
+                "ProgramCall"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "At": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "phase": "Executing",
+                  "head": "None",
+                  "local_depth": 0
+                }
+              },
+              "arena": [],
+              "calls": [
+                "ProgramCall"
+              ]
+            }
+          },
+          "action": {
+            "Push": {
+              "frame_id": 7
+            }
+          }
+        }
+      },
+      "output": {
+        "Advanced": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "phase": "Executing",
+                  "head": {
+                    "Some": {
+                      "index": 0
+                    }
+                  },
+                  "local_depth": 1
+                }
+              },
+              "arena": [
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 7,
+                    "effects": {
+                      "$set": []
+                    }
+                  }
+                }
+              ],
+              "calls": [
+                "ProgramCall"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "At": {
+          "checkpoint": {
+            "Before": {
+              "phase": "Running",
+              "status": {
+                "Active": {
+                  "actor": {
+                    "Coord": {
+                      "id": 2
+                    }
+                  },
+                  "phase": "Executing",
+                  "head": {
+                    "Some": {
+                      "index": 0
+                    }
+                  },
+                  "local_depth": 0
+                }
+              },
+              "arena": [
+                {
+                  "Frame": {
+                    "parent": "None",
+                    "owner": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "frame_id": 7,
+                    "effects": {
+                      "$set": []
+                    }
+                  }
+                }
+              ],
+              "calls": [
+                "ProgramCall",
+                "ProgramCall"
+              ]
+            }
+          },
+          "action": "Pop"
+        }
+      },
+      "output": "Disabled"
+    }
+  ]
+}

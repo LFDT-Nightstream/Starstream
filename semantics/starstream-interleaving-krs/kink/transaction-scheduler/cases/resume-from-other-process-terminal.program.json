@@ -1,0 +1,176 @@
+{
+  "ScheduleTransaction": {
+    "processes": [
+      {
+        "History": {
+          "events": [
+            {
+              "EnterCall": {
+                "resources": {
+                  "Args": {
+                    "kinds": 0,
+                    "handles": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  }
+                },
+                "arguments": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "method": [
+                  7,
+                  7,
+                  7,
+                  7,
+                  7,
+                  7,
+                  7,
+                  7
+                ]
+              }
+            },
+            {
+              "PushEffectHandlerFrame": {
+                "frame_id": 1
+              }
+            },
+            {
+              "AddEffectHandler": {
+                "effect": "0000000900000009000000090000000900000009000000090000000900000009"
+              }
+            },
+            {
+              "CallCoordinator": {
+                "resources": {
+                  "Args": {
+                    "kinds": 0,
+                    "handles": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  }
+                },
+                "arguments": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "script": [
+                  42,
+                  42,
+                  42,
+                  42,
+                  42,
+                  42,
+                  42,
+                  42
+                ]
+              }
+            },
+            {
+              "EnterEffectHandler": {
+                "arguments": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "frame_id": 1,
+                "effect": "0000000900000009000000090000000900000009000000090000000900000009"
+              }
+            },
+            {
+              "ResumeEffect": {
+                "result": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "Return": {
+                "result": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "History": {
+          "events": [
+            {
+              "EnterCall": {
+                "resources": {
+                  "Args": {
+                    "kinds": 0,
+                    "handles": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  }
+                },
+                "arguments": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "method": [
+                  42,
+                  42,
+                  42,
+                  42,
+                  42,
+                  42,
+                  42,
+                  42
+                ]
+              }
+            },
+            {
+              "RaiseEffect": {
+                "arguments": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "effect": "0000000900000009000000090000000900000009000000090000000900000009"
+              }
+            },
+            {
+              "Return": {
+                "result": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "input_methods": [],
+    "input_token_owners": []
+  }
+}

@@ -1,0 +1,6 @@
+[inputs]
+ENTRY = "tuple-storage.star"
+PGM = { "$data-file" = "../artifacts/aggregate-host-values-tuple-storage-pgm.json" }
+
+[[inputs.ACTIONS]]
+ConstructResource = { arguments = [], target = { Declared = { module = "tuple-storage.star", kind = "Constructor", name = "PairBox::start" } } }

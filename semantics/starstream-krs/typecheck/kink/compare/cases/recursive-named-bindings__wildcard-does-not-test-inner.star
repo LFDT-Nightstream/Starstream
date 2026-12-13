@@ -1,0 +1,1 @@
+enum Inner { Value(i64), Skip } enum Outer { Pack(Inner) } fn get(data: Outer) -> i64 { let Outer::Pack(_): Outer = data; 41 }

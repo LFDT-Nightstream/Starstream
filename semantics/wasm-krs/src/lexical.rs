@@ -14,10 +14,16 @@ k::lexical! {
     Digit = r"[0-9]";
     /// Hexadecimal digit.
     HexDigit = r"[0-9a-fA-F]";
+    /// Non-zero hexadecimal digit.
+    NzHex = r"[1-9a-fA-F]";
     /// Unsigned decimal integer with optional `_` separators.
     Num = r"{Digit}(_?{Digit})*";
     /// Unsigned hexadecimal integer with optional `_` separators.
     HexNum = r"{HexDigit}(_?{HexDigit})*";
+    /// Hexadecimal Unicode scalar value (`0 <= cp <= 0x10FFFF`, excluding
+    /// UTF-16 surrogates `0xD800..=0xDFFF`) with optional `_` separators and
+    /// leading zeros (WAT §6.3.3).
+    UnicodeScalarHex = r"(0(_?0)*|(0_?)*({NzHex}|({NzHex}_?{HexDigit})|({NzHex}_?{HexDigit}_?{HexDigit})|([1-9a-cA-Ce-fE-F]_?{HexDigit}_?{HexDigit}_?{HexDigit})|([dD]_?[0-7]_?{HexDigit}_?{HexDigit})|({NzHex}_?{HexDigit}_?{HexDigit}_?{HexDigit}_?{HexDigit})|(1_?0_?{HexDigit}_?{HexDigit}_?{HexDigit}_?{HexDigit})))";
     /// Explicit numeric sign.
     Sign = r"[+\-]";
     /// Decimal exponent.
@@ -25,16 +31,18 @@ k::lexical! {
     /// Binary exponent for hexadecimal floats.
     HexExp = r"[pP]{Sign}?{Num}";
     /// WAT identifier character (`idchar`, Wasm spec §6.3.5), excluding `:` so
-    /// K configuration variables like `$PGM:WasmDocument` are not swallowed by
-    /// longest-match lexing in K's rule/configuration scanner.
+    /// K configuration variables like `$PGM:WasmDocument` in generated
+    /// `definition.k` are not swallowed by longest-match lexing in K's
+    /// rule/configuration scanner (so Component Model `:`-bearing `$id`s are
+    /// intentionally not matched here).
     IdChar = r"[0-9A-Za-z!#$%&'*+\-./<=>?@\\\^_`|~]";
     /// Single character or escape sequence inside a WAT byte string.
-    StringElem = r#"([^\"\\\n\r\t]|\\[tnr'\"\\]|\\{HexDigit}{HexDigit}|\\u\{{HexNum}\})"#;
+    StringElem = r#"([^\"\\\n\r\t]|\\[tnr'\"\\]|\\{HexDigit}{HexDigit}|\\u\{{UnicodeScalarHex}\})"#;
 }
 
 k::layout! {
     r"(;;[^\n\r]*)",
-    r"(\(;([^;]|;[^)])*;\))",
+    r"(\(;([^;]|;+[^;)])*;+\))",
     r"([\ \n\r\t])",
 }
 

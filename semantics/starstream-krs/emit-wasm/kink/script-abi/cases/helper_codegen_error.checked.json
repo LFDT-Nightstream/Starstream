@@ -1,0 +1,247 @@
+{
+  "Modules": {
+    "entries": [
+      "main.star"
+    ],
+    "modules": [
+      {
+        "Module": {
+          "id": "helpers/wide.star",
+          "imports": {},
+          "program": {
+            "Definitions": {
+              "definitions": [
+                {
+                  "Helper": {
+                    "body": {
+                      "Tail": {
+                        "value": {
+                          "Integer": {
+                            "ty": "I64",
+                            "value": 1
+                          }
+                        }
+                      }
+                    },
+                    "name": "one",
+                    "parameters": [],
+                    "result": "I64"
+                  }
+                },
+                {
+                  "Script": {
+                    "body": {
+                      "Tail": {
+                        "value": {
+                          "Argument": {
+                            "slot": 0,
+                            "ty": "I64"
+                          }
+                        }
+                      }
+                    },
+                    "name": "wide",
+                    "parameters": [
+                      {
+                        "Parameter": {
+                          "name": "a",
+                          "slot": 0,
+                          "ty": "I64"
+                        }
+                      },
+                      {
+                        "Parameter": {
+                          "name": "b",
+                          "slot": 1,
+                          "ty": "I64"
+                        }
+                      },
+                      {
+                        "Parameter": {
+                          "name": "c",
+                          "slot": 2,
+                          "ty": "I64"
+                        }
+                      },
+                      {
+                        "Parameter": {
+                          "name": "d",
+                          "slot": 3,
+                          "ty": "I64"
+                        }
+                      },
+                      {
+                        "Parameter": {
+                          "name": "e",
+                          "slot": 4,
+                          "ty": "I64"
+                        }
+                      },
+                      {
+                        "Parameter": {
+                          "name": "f",
+                          "slot": 5,
+                          "ty": "I64"
+                        }
+                      },
+                      {
+                        "Parameter": {
+                          "name": "g",
+                          "slot": 6,
+                          "ty": "I64"
+                        }
+                      },
+                      {
+                        "Parameter": {
+                          "name": "h",
+                          "slot": 7,
+                          "ty": "I64"
+                        }
+                      },
+                      {
+                        "Parameter": {
+                          "name": "i",
+                          "slot": 8,
+                          "ty": "I64"
+                        }
+                      },
+                      {
+                        "Parameter": {
+                          "name": "j",
+                          "slot": 9,
+                          "ty": "I64"
+                        }
+                      },
+                      {
+                        "Parameter": {
+                          "name": "k",
+                          "slot": 10,
+                          "ty": "I64"
+                        }
+                      },
+                      {
+                        "Parameter": {
+                          "name": "l",
+                          "slot": 11,
+                          "ty": "I64"
+                        }
+                      },
+                      {
+                        "Parameter": {
+                          "name": "m",
+                          "slot": 12,
+                          "ty": "I64"
+                        }
+                      },
+                      {
+                        "Parameter": {
+                          "name": "n",
+                          "slot": 13,
+                          "ty": "I64"
+                        }
+                      },
+                      {
+                        "Parameter": {
+                          "name": "o",
+                          "slot": 14,
+                          "ty": "I64"
+                        }
+                      },
+                      {
+                        "Parameter": {
+                          "name": "p",
+                          "slot": 15,
+                          "ty": "I64"
+                        }
+                      },
+                      {
+                        "Parameter": {
+                          "name": "q",
+                          "slot": 16,
+                          "ty": "I64"
+                        }
+                      }
+                    ],
+                    "result": "I64"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "Linked": {
+          "bindings": [
+            {
+              "Binding": {
+                "capabilities": [],
+                "local": "one",
+                "origin": "Unlocated",
+                "parameters": [],
+                "result": "I64",
+                "target": {
+                  "Local": {
+                    "declaration": {
+                      "Declared": {
+                        "kind": "Helper",
+                        "module": "helpers/wide.star",
+                        "name": "one"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "id": "main.star",
+          "imports": {
+            "./helpers/wide.star": "helpers/wide.star"
+          },
+          "program": {
+            "Definitions": {
+              "definitions": [
+                "Contract",
+                {
+                  "PathDependency": {
+                    "path": "./helpers/wide.star",
+                    "target": "helpers/wide.star"
+                  }
+                },
+                {
+                  "Script": {
+                    "body": {
+                      "Tail": {
+                        "value": {
+                          "Call": {
+                            "arguments": [],
+                            "callee": {
+                              "Local": {
+                                "declaration": {
+                                  "Declared": {
+                                    "kind": "Helper",
+                                    "module": "helpers/wide.star",
+                                    "name": "one"
+                                  }
+                                }
+                              }
+                            },
+                            "origin": "Unlocated",
+                            "result": "I64"
+                          }
+                        }
+                      }
+                    },
+                    "name": "run",
+                    "parameters": [],
+                    "result": "I64"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  }
+}

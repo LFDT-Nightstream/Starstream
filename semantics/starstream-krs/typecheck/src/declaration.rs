@@ -1,15 +1,21 @@
 //! Static declaration results used by the checker configuration.
 
 use crate::annotations::{AnnotationResolution, ResolvedAnnotation, ScopedAnnotation};
-use crate::artifact::{BodyCheck, BodyReport, CheckBodyReportIn, CheckedBody, CheckedBodyReport, SolveBody};
+use crate::artifact::{
+    BodyCheck, BodyReport, CheckBodyReportIn, CheckedBody, CheckedBodyReport, SolveBody,
+};
 use crate::host::{
-    KnownWitImports, KnownWitInterface, KnownWitPackage, SupportsWitImports, TypedWitImports,
-    TypedWitPackageImports, WitInterface, WitPackageName,
+    TypedWitImports, TypedWitNamespaceImports, TypedWitPackageImports, WitInterface,
+    WitInterfaceMembers, WitPackageName,
 };
 use crate::invoke::FindBinding;
 use crate::names::IdentifierText;
-use crate::parameters::{CheckResourceParameters, CheckScopedParameters, CheckedParameters, ParameterCheck};
-use crate::plan::{Binding, BindingName, BindingPlace, BoundName, Destination, EmptyTail, Mode, Qualified};
+use crate::parameters::{
+    CheckResourceParameters, CheckScopedParameters, CheckedParameters, ParameterCheck,
+};
+use crate::plan::{
+    Binding, BindingName, BindingPlace, BoundName, Destination, EmptyTail, Mode, Qualified,
+};
 use crate::token::CheckTokenDeclaration;
 use crate::utxo::CheckUtxo;
 use k::builtin::{Int, List, Map, list, map, string};
@@ -34,35 +40,71 @@ k::sorts! { DefinitionResult; DeclarationWarnings; MemberWarnings; }
 #[k::constructors(sort = MemberWarnings, result = k::KResult, internal)]
 pub enum MemberWarning {
     #[k::syntax("#constructorWarnings({name}, {warnings})")]
-    Constructor { name: string::String, warnings: List<crate::types::BodyWarning> },
+    Constructor {
+        name: string::String,
+        warnings: List<crate::types::BodyWarning>,
+    },
     #[k::syntax("#methodWarnings({name}, {warnings})")]
-    Method { name: string::String, warnings: List<crate::types::BodyWarning> },
+    Method {
+        name: string::String,
+        warnings: List<crate::types::BodyWarning>,
+    },
     #[k::syntax("#privateMethodWarnings({declaration}, {name}, {warnings})")]
-    PrivateMethod { declaration: DeclarationId, name: string::String, warnings: List<crate::types::BodyWarning> },
+    PrivateMethod {
+        declaration: DeclarationId,
+        name: string::String,
+        warnings: List<crate::types::BodyWarning>,
+    },
     #[k::syntax("#abiMethodWarnings({abi}, {members})")]
-    AbiMethods { abi: string::String, members: List<MemberWarnings> },
+    AbiMethods {
+        abi: string::String,
+        members: List<MemberWarnings>,
+    },
     #[k::syntax("#tokenMemberWarnings({kind}, {name}, {warnings})")]
-    TokenMember { kind: TokenMemberKind, name: string::String, warnings: List<crate::types::BodyWarning> },
+    TokenMember {
+        kind: TokenMemberKind,
+        name: string::String,
+        warnings: List<crate::types::BodyWarning>,
+    },
 }
 
 #[k::constructors(sort = DeclarationWarnings, result = k::KResult, internal)]
 pub enum WarningGroup {
     #[k::syntax("#routineWarnings({name}, {warnings})")]
-    Routine { name: string::String, warnings: List<crate::types::BodyWarning> },
+    Routine {
+        name: string::String,
+        warnings: List<crate::types::BodyWarning>,
+    },
     #[k::syntax("#utxoWarnings({utxo}, {members})")]
-    Utxo { utxo: string::String, members: List<MemberWarnings> },
+    Utxo {
+        utxo: string::String,
+        members: List<MemberWarnings>,
+    },
     #[k::syntax("#tokenWarnings({token}, {members})")]
-    Token { token: string::String, members: List<MemberWarnings> },
+    Token {
+        token: string::String,
+        members: List<MemberWarnings>,
+    },
     #[k::syntax("#unlocatedTestWarnings({description}, {warnings})")]
-    UnlocatedTest { description: TestDescription, warnings: List<crate::types::BodyWarning> },
+    UnlocatedTest {
+        description: TestDescription,
+        warnings: List<crate::types::BodyWarning>,
+    },
     #[k::syntax("#testWarnings({position}, {description}, {warnings})")]
-    Test { position: Int, description: TestDescription, warnings: List<crate::types::BodyWarning> },
+    Test {
+        position: Int,
+        description: TestDescription,
+        warnings: List<crate::types::BodyWarning>,
+    },
 }
 
 #[k::constructors(sort = DefinitionResult, result = k::KResult, internal)]
 pub enum DeclarationCheck {
     #[k::syntax("#declarationReport({result}, {warnings})")]
-    Reported { result: DefinitionResult, warnings: DeclarationWarnings },
+    Reported {
+        result: DefinitionResult,
+        warnings: DeclarationWarnings,
+    },
     #[k::syntax("#checkedDeclaration({definition})")]
     Ready { definition: TypedDefinition },
     #[k::syntax("#rejectedDeclaration({reason})")]
@@ -115,17 +157,17 @@ k::equations! {
     empty_script_with_parameters: (Declaration::EmptyScriptWithParameters(name, params), _, runtime, _, _) =>
         CheckEmptyScript(name, AggregateType::Unit(), CheckResourceParameters(params, runtime, ParameterCheck::Ready([], map::empty())));
     empty_script_with_result: (Declaration::EmptyScriptWithResult(name, result), _, runtime, _, _) =>
-        CheckAnnotatedScript(name, ScopedAnnotation(result, runtime), UnitSyntax::Unit(), ParameterCheck::Ready([], map::empty()), runtime);
+        CheckAnnotatedEmptyScript(name, ScopedAnnotation(result, runtime), ParameterCheck::Ready([], map::empty()));
     empty_script_with_parameters_and_result: (Declaration::EmptyScriptWithParametersAndResult(name, params, result), _, runtime, _, _) =>
-        CheckAnnotatedScript(name, ScopedAnnotation(result, runtime), UnitSyntax::Unit(), CheckResourceParameters(params, runtime, ParameterCheck::Ready([], map::empty())), runtime);
+        CheckAnnotatedEmptyScript(name, ScopedAnnotation(result, runtime), CheckResourceParameters(params, runtime, ParameterCheck::Ready([], map::empty())));
     empty_helper: (Declaration::EmptyFunction(name), _, _, _, _) =>
         PublishHelper(CheckEmptyScript(name, AggregateType::Unit(), ParameterCheck::Ready([], map::empty())));
     empty_helper_with_parameters: (Declaration::EmptyFunctionWithParameters(name, params), _, runtime, _, _) =>
         PublishHelper(CheckEmptyScript(name, AggregateType::Unit(), CheckResourceParameters(params, runtime, ParameterCheck::Ready([], map::empty()))));
     empty_helper_with_result: (Declaration::EmptyFunctionWithResult(name, result), _, runtime, _, _) =>
-        PublishHelper(CheckAnnotatedScript(name, ScopedAnnotation(result, runtime), UnitSyntax::Unit(), ParameterCheck::Ready([], map::empty()), runtime));
+        PublishHelper(CheckAnnotatedEmptyScript(name, ScopedAnnotation(result, runtime), ParameterCheck::Ready([], map::empty())));
     empty_helper_with_parameters_and_result: (Declaration::EmptyFunctionWithParametersAndResult(name, params, result), _, runtime, _, _) =>
-        PublishHelper(CheckAnnotatedScript(name, ScopedAnnotation(result, runtime), UnitSyntax::Unit(), CheckResourceParameters(params, runtime, ParameterCheck::Ready([], map::empty())), runtime));
+        PublishHelper(CheckAnnotatedEmptyScript(name, ScopedAnnotation(result, runtime), CheckResourceParameters(params, runtime, ParameterCheck::Ready([], map::empty()))));
     named_test: (TestDeclaration::NamedTest(_, description, body), _, runtime, _, _) =>
         CheckEmbeddedTest(Description::Named(description), body, runtime);
     anonymous_test: (TestDeclaration::AnonymousTest(_, body), _, runtime, _, _) =>
@@ -138,36 +180,13 @@ k::equations! {
     enum_artifact: (Aggregate::Enum(name, _), _, _, _, types) => PublishAggregate(IdentifierText(name), types);
     empty_struct_artifact: (Aggregate::EmptyStruct(name), _, _, _, types) => PublishAggregate(IdentifierText(name), types);
     empty_enum_artifact: (Aggregate::EmptyEnum(name), _, _, _, types) => PublishAggregate(IdentifierText(name), types);
-    #[k::requires(KnownWitPackage(WitPackageName(namespace, package)))]
     checked_wit_package_namespace: (ModuleDeclaration::ImportWitPackageNamespace(alias, namespace, package), _, _, catalog, _) =>
         DeclarationCheck::Ready(Definition::HostImports(TypedWitPackageImports(IdentifierText(alias), WitPackageName(namespace, package), catalog)));
-    #[k::requires(!KnownWitPackage(WitPackageName(namespace, package)))]
-    unknown_wit_package_namespace: (ModuleDeclaration::ImportWitPackageNamespace(_, namespace, package), _, _, _, _) =>
-        DeclarationCheck::Rejected("unknown-import-package");
-    #[k::requires(!KnownWitPackage(WitPackageName(namespace, package)))]
-    unknown_named_import_package: (ModuleDeclaration::ImportWit(_, namespace, package, _), _, _, _, _) =>
-        DeclarationCheck::Rejected("unknown-import-package");
-    #[k::requires(KnownWitPackage(WitPackageName(namespace, package))
-        && !KnownWitInterface(WitPackageName(namespace, package), IdentifierText(interface)))]
-    unknown_named_import_interface: (ModuleDeclaration::ImportWit(_, namespace, package, interface), _, _, _, _) =>
-        DeclarationCheck::Rejected("unknown-import-interface");
-    #[k::requires(KnownWitPackage(WitPackageName(namespace, package))
-        && KnownWitInterface(WitPackageName(namespace, package), IdentifierText(interface))
-        && !KnownWitImports(items, WitInterface(namespace, package, interface)))]
-    unknown_named_import_member: (ModuleDeclaration::ImportWit(items, namespace, package, interface), _, _, _, _) =>
-        DeclarationCheck::Rejected("unknown-import-function");
-    #[k::requires(KnownWitPackage(WitPackageName(namespace, package))
-        && KnownWitInterface(WitPackageName(namespace, package), IdentifierText(interface))
-        && KnownWitImports(items, WitInterface(namespace, package, interface))
-        && SupportsWitImports(items, WitInterface(namespace, package, interface), catalog))]
+    wit_namespace_definition: (ModuleDeclaration::ImportWitInterfaceNamespace(alias, namespace, package, interface), _, _, catalog, _) =>
+        DeclarationCheck::Ready(Definition::HostImports(TypedWitNamespaceImports(IdentifierText(alias),
+            WitInterfaceMembers(WitInterface(namespace, package, interface), catalog))));
     supported_wit_import: (ModuleDeclaration::ImportWit(items, namespace, package, interface), _, _, catalog, _) =>
         DeclarationCheck::Ready(Definition::HostImports(TypedWitImports(items, WitInterface(namespace, package, interface), catalog)));
-    #[k::requires(KnownWitPackage(WitPackageName(namespace, package))
-        && KnownWitInterface(WitPackageName(namespace, package), IdentifierText(interface))
-        && KnownWitImports(items, WitInterface(namespace, package, interface))
-        && !SupportsWitImports(items, WitInterface(namespace, package, interface), catalog))]
-    unsupported_wit_import: (ModuleDeclaration::ImportWit(items, namespace, package, interface), _, _, catalog, _) =>
-        DeclarationCheck::Unsupported("wit-import");
     checked_abi_declaration: (AbiDeclaration::Declare(name, _), _, scope, _, _) =>
         PublishAbiDefinition(IdentifierText(name), FindBinding(scope, Qualified::Abi(IdentifierText(name))));
     checked_empty_abi_declaration: (AbiDeclaration::EmptyAbi(name), _, scope, _, _) =>
@@ -176,25 +195,35 @@ k::equations! {
         CheckUtxo(name, members, scope);
     empty_utxo: (Utxo::EmptyUtxo(name), _, _, _, _) => DeclarationCheck::Ready(Definition::Utxo(IdentifierText(name), [], []));
     contract_header: (ModuleDeclaration::Contract(), _, _, _, _) => DeclarationCheck::Ready(Definition::Contract());
+}
+
+#[cfg(not(typecheck_mode = "graph"))]
+k::equations! {
+    for CheckDeclaration;
     path_import_names: (ModuleDeclaration::ImportNames(_, _), _, _, _, _) => DeclarationCheck::Unsupported("module-import");
     path_import_namespace: (ModuleDeclaration::ImportNamespace(_, _), _, _, _, _) => DeclarationCheck::Unsupported("module-import");
     path_import_dependency: (ModuleDeclaration::ImportDependency(_), _, _, _, _) => DeclarationCheck::Unsupported("module-import");
 }
 
-#[k::function(total)]
-fn PublishAbiDefinition(name: k::Term<string::String>, binding: k::Term<Binding>) -> k::Term<DefinitionResult>;
+#[k::function(
+    total,
+    underspecified = "every ABI declaration in a registered module has an AbiDeclaration binding"
+)]
+fn PublishAbiDefinition(
+    name: k::Term<string::String>,
+    binding: k::Term<Binding>,
+) -> k::Term<DefinitionResult>;
 
 k::equations! {
     for PublishAbiDefinition;
     checked_methods: (name, BoundName::Bound(BindingPlace::AbiDeclaration(methods), _, _)) =>
         DeclarationCheck::Ready(Definition::Abi(name, methods));
-    #[k::equation(owise)]
-    absent_checked_signature: (_, _) => DeclarationCheck::Unsupported("abi-signature");
 }
 
 #[k::function(partial, internal)]
 pub fn PublishAggregate(
-    name: k::Term<string::String>, types: k::Term<Map<string::String, ValueType>>,
+    name: k::Term<string::String>,
+    types: k::Term<Map<string::String, ValueType>>,
 ) -> k::Term<DefinitionResult> {
     if map::in_keys(name, types) {
         DeclarationCheck::Ready(Definition::Aggregate(name, map::get(types, name)))
@@ -205,13 +234,21 @@ pub fn PublishAggregate(
 
 #[k::function(partial, internal)]
 pub fn CheckEmbeddedTest(
-    description: k::Term<TestDescription>, body: k::Term<Body>, runtime: k::Term<Map<BindingName, Binding>>,
+    description: k::Term<TestDescription>,
+    body: k::Term<Body>,
+    runtime: k::Term<Map<BindingName, Binding>>,
 ) -> k::Term<DefinitionResult> {
-    PublishTestReport(description, CheckBodyReportIn(body, AggregateType::Unit(), runtime, Mode::Ordinary()))
+    PublishTestReport(
+        description,
+        CheckBodyReportIn(body, AggregateType::Unit(), runtime, Mode::Ordinary()),
+    )
 }
 
 #[k::function(total, internal)]
-pub fn PublishTypedTest(description: k::Term<TestDescription>, body: k::Term<CheckedBody>) -> k::Term<DefinitionResult>;
+pub fn PublishTypedTest(
+    description: k::Term<TestDescription>,
+    body: k::Term<CheckedBody>,
+) -> k::Term<DefinitionResult>;
 
 k::equations! {
     for PublishTypedTest;
@@ -235,8 +272,11 @@ k::equations! {
 
 #[k::function(partial, internal)]
 pub fn CheckAnnotatedScript(
-    name: k::Term<SourceIdentifier>, result: k::Term<AnnotationResolution>, body: k::Term<Body>,
-    parameters: k::Term<CheckedParameters>, runtime: k::Term<Map<BindingName, Binding>>,
+    name: k::Term<SourceIdentifier>,
+    result: k::Term<AnnotationResolution>,
+    body: k::Term<Body>,
+    parameters: k::Term<CheckedParameters>,
+    runtime: k::Term<Map<BindingName, Binding>>,
 ) -> k::Term<DefinitionResult>;
 
 k::equations! {
@@ -244,7 +284,20 @@ k::equations! {
     checked_result_type: (name, ResolvedAnnotation::Known(ty), body, parameters, runtime) =>
         CheckScript(name, ty, body, parameters, runtime);
     unknown_result_type: (_, ResolvedAnnotation::Rejected(reason), _, _, _) => DeclarationCheck::Rejected(reason);
-    unsupported_result_type: (_, ResolvedAnnotation::Unsupported(), _, _, _) => DeclarationCheck::Unsupported("result-type");
+}
+
+#[k::function(partial)]
+fn CheckAnnotatedEmptyScript(
+    name: k::Term<SourceIdentifier>,
+    result: k::Term<AnnotationResolution>,
+    parameters: k::Term<CheckedParameters>,
+) -> k::Term<DefinitionResult>;
+
+k::equations! {
+    for CheckAnnotatedEmptyScript;
+    checked_empty_result_type: (name, ResolvedAnnotation::Known(result), parameters) =>
+        CheckEmptyScript(name, result, parameters);
+    unknown_empty_result_type: (_, ResolvedAnnotation::Rejected(reason), _) => DeclarationCheck::Rejected(reason);
 }
 
 #[k::function(partial, internal)]
@@ -258,7 +311,9 @@ pub fn CheckScript(
 
 #[k::function(partial, internal)]
 pub fn CheckEmptyScript(
-    name: k::Term<SourceIdentifier>, result: k::Term<ValueType>, parameters: k::Term<CheckedParameters>,
+    name: k::Term<SourceIdentifier>,
+    result: k::Term<ValueType>,
+    parameters: k::Term<CheckedParameters>,
 ) -> k::Term<DefinitionResult>;
 
 k::equations! {
@@ -266,7 +321,6 @@ k::equations! {
     check_empty_body: (name, result, ParameterCheck::Ready(parameters, _)) =>
         PublishScript(IdentifierText(name), parameters, SolveBody(result, EmptyTail(Destination::Returns(result, Mode::Ordinary()))));
     bad_empty_parameter: (_, _, ParameterCheck::Rejected(reason)) => DeclarationCheck::Rejected(reason);
-    unsupported_empty_parameter: (_, _, ParameterCheck::Unsupported()) => DeclarationCheck::Unsupported("parameter-type");
 }
 
 #[k::function(total, internal)]
@@ -281,7 +335,6 @@ k::equations! {
     check_script_body: (name, result, body, ParameterCheck::Ready(parameters, bindings), runtime) =>
         PublishScriptReport(IdentifierText(name), parameters, CheckBodyReportIn(body, result, map::update_all(runtime, bindings), Mode::Ordinary()));
     bad_parameter: (_, _, _, ParameterCheck::Rejected(reason), _) => DeclarationCheck::Rejected(reason);
-    unsupported_parameter: (_, _, _, ParameterCheck::Unsupported(), _) => DeclarationCheck::Unsupported("parameter-type");
 }
 
 k::equations! {
@@ -294,7 +347,9 @@ k::equations! {
 
 #[k::function(total)]
 fn PublishScriptReport(
-    name: k::Term<string::String>, parameters: k::Term<List<TypedParameter>>, report: k::Term<CheckedBodyReport>,
+    name: k::Term<string::String>,
+    parameters: k::Term<List<TypedParameter>>,
+    report: k::Term<CheckedBodyReport>,
 ) -> k::Term<DefinitionResult>;
 
 k::equations! {
@@ -306,17 +361,34 @@ k::equations! {
 }
 
 #[k::function(total, internal)]
-pub fn FirstReason(previous: k::Term<string::String>, next: k::Term<string::String>) -> k::Term<string::String> {
-    if string::eq(previous, "") { next } else { previous }
+pub fn FirstReason(
+    previous: k::Term<string::String>,
+    next: k::Term<string::String>,
+) -> k::Term<string::String> {
+    if string::eq(previous, "") {
+        next
+    } else {
+        previous
+    }
 }
 
 #[k::function(total, internal)]
-pub fn FailureOutcome(previous: k::Term<string::String>, later: k::Term<string::String>) -> k::Term<string::String> {
-    if string::eq(previous, "") { later } else { "rejected" }
+pub fn FailureOutcome(
+    previous: k::Term<string::String>,
+    later: k::Term<string::String>,
+) -> k::Term<string::String> {
+    if string::eq(previous, "") {
+        later
+    } else {
+        "rejected"
+    }
 }
 
 #[k::function(total)]
-fn PublishTestReport(description: k::Term<TestDescription>, report: k::Term<CheckedBodyReport>) -> k::Term<DefinitionResult>;
+fn PublishTestReport(
+    description: k::Term<TestDescription>,
+    report: k::Term<CheckedBodyReport>,
+) -> k::Term<DefinitionResult>;
 
 k::equations! {
     for PublishTestReport;
@@ -327,7 +399,10 @@ k::equations! {
 }
 
 #[k::function(total, internal)]
-pub fn LocateReportedDeclaration(result: k::Term<DefinitionResult>, position: k::Term<Int>) -> k::Term<DefinitionResult>;
+pub fn LocateReportedDeclaration(
+    result: k::Term<DefinitionResult>,
+    position: k::Term<Int>,
+) -> k::Term<DefinitionResult>;
 
 k::equations! {
     for LocateReportedDeclaration;

@@ -1,0 +1,15 @@
+provenance = { found_by = "Authored persisted UTXO callback same-instance re-entry control (control)" }
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/persisted-callback-control-then-control-pgm.json" }
+ENTRY = "persisted-coordinator.star"
+HYDRATED = { "$data-file" = "../artifacts/persisted-callback-control-then-control-hydrated.json" }
+
+[[inputs.ACTIONS]]
+CallExport = { name = "control", arguments = [{ Handle = { id = 5, resource = { Declared = { module = "persisted-coordinator.star", kind = "Utxo", name = "Counter" } } } }] }
+
+[[inputs.ACTIONS]]
+CallExport = { name = "control", arguments = [{ Handle = { id = 5, resource = { Declared = { module = "persisted-coordinator.star", kind = "Utxo", name = "Counter" } } } }] }
+
+[[inputs.ACTIONS]]
+CallResourceMethod = { handle = 5, target = { Declared = { module = "persisted-coordinator.star", kind = "Method", name = "Counter::get" } }, arguments = [] }

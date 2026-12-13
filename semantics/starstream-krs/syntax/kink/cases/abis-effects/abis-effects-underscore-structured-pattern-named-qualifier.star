@@ -1,0 +1,1 @@
+enum Tag { Empty } fn f(value: Tag) { match (value) { Tag::Empty => {} } }

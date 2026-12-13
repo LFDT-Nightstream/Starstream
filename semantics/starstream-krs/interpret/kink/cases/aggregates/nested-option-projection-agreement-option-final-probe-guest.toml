@@ -1,0 +1,4 @@
+[inputs]
+PGM = { "$data-file" = "../artifacts/nested-option-projection-agreement-option-final-probe-guest-pgm.json" }
+ENTRY = "option-final-probe-guest.star"
+ACTIONS = [{ RunTest = { module = "option-final-probe-guest.star", index = 0 } }]

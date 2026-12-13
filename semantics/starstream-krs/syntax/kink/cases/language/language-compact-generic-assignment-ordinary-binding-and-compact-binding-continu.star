@@ -1,0 +1,1 @@
+fn inspect(c: bool) { if (c) {}; let a: A<i64> = x; let b: B<bool>=y; let c: C<i64> = z; b; }

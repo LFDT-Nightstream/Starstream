@@ -1,0 +1,10 @@
+[inputs.PGM]
+"$data-file" = "checker-return-suffix-native__written-block-result__diverging-block-bool.json"
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome"]
+
+[expect.cells]
+outcome = "completed"

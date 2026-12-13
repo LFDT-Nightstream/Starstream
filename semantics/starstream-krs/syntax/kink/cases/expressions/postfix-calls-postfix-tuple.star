@@ -1,0 +1,1 @@
+fn control() { (a, b)(c) }

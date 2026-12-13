@@ -47,6 +47,8 @@ k::sorts! {
     StrList: k::KResult;
     // Ordered list of integers (for `br_table` targets, addresses).
     IntList: k::KResult;
+    // Stack of active Canonical ABI lowered-call lender frames (per-call lent handles).
+    LendStack: k::KResult;
 
     // Component Model runtime value (UTF-8 + MVP compound types + resources).
     CompVal: k::KResult;
@@ -88,6 +90,7 @@ k::sorts! {
     HandleEntry: k::KResult;
     ResInfo: k::KResult;
     CompInst: k::KResult;
+    HandlePool: k::KResult;
     CompFuncInst: k::KResult;
 
     // Registered or active instance handle (core module or component).
@@ -150,6 +153,15 @@ pub enum StrListCtor {
 pub enum IntListCtor {
     #[k::syntax(".IntList")] Nil(),
     #[k::syntax("#icons({head}, {tail})")] Cons { head: Int, tail: IntList },
+}
+
+#[k::constructors(sort = LendStack, result = k::KResult, internal)]
+#[k::precedence((Empty, Push))]
+#[rustfmt::skip]
+pub enum LendStackCtor {
+    #[k::syntax(".LendStack")] Empty(),
+    #[k::syntax("#lendFrame({comp_id}, {handles}, {tail})")]
+    Push { comp_id: Int, handles: IntList, tail: LendStack },
 }
 
 #[k::constructors(sort = OptCompVal, result = k::KResult, internal)]
@@ -307,28 +319,27 @@ pub enum CanonOptRecCtor {
 #[k::constructors(sort = FuncInst, result = k::KResult, internal)]
 #[rustfmt::skip]
 pub enum FuncInstCtor {
-    #[k::syntax("#wasmFunc({mod_id}, {param_count}, {result_count}, {local_defaults}, {body})")]
+    #[k::syntax("#wasmFunc({mod_id}, {func_ty}, {local_defaults}, {body})")]
     WasmFunc {
         mod_id: Int,
-        param_count: Int,
-        result_count: Int,
+        func_ty: NormFuncType,
         local_defaults: ValList,
         body: NormInstrs,
     },
     /// Unresolved external import stub: traps when invoked.
-    #[k::syntax("#unresolvedFunc({module}, {name})")]
+    #[k::syntax("#unresolvedFunc({module}, {name}, {func_ty})")]
     UnresolvedFunc {
         module: string::String,
         name: string::String,
+        func_ty: NormFuncType,
     },
     /// Core function created by `canon lower`.
-    #[k::syntax("#canonLowerFunc({comp_id}, {target_comp_func}, {opts}, {params}, {results})")]
+    #[k::syntax("#canonLowerFunc({comp_id}, {target_comp_func}, {opts}, {func_ty})")]
     CanonLowerFunc {
         comp_id: Int,
         target_comp_func: Int,
         opts: CanonOptRec,
-        params: Int,
-        results: Int,
+        func_ty: NormFuncType,
     },
     /// Core functions created by `canon resource.{new,drop,rep}`.
     #[k::syntax("#canonResourceNew({comp_id}, {res_id})")]
@@ -342,10 +353,11 @@ pub enum FuncInstCtor {
 #[k::constructors(sort = TableInst, result = k::KResult, internal)]
 #[rustfmt::skip]
 pub enum TableInstCtor {
-    #[k::syntax("#tableInst({max}, {size}, {elems})")]
+    #[k::syntax("#tableInst({max}, {size}, {null_val}, {elems})")]
     TableInst {
         max: Int,
         size: Int,
+        null_val: Val,
         elems: Map<Int, Val>,
     },
 }
@@ -411,7 +423,6 @@ pub enum ModInstCtor {
 #[rustfmt::skip]
 pub enum CompExternValCtor {
     #[k::syntax("#cExtCoreMod({module})")] CExtCoreMod { module: NormModule },
-    #[k::syntax("#cExtCoreInst({addr})")] CExtCoreInst { addr: Int },
     #[k::syntax("#cExtFunc({addr})")] CExtFunc { addr: Int },
     #[k::syntax("#cExtVal({val})")] CExtVal { val: CompVal },
     #[k::syntax("#cExtType({ty})")] CExtType { ty: CompTypeRec },
@@ -441,6 +452,23 @@ pub enum ResInfoCtor {
     ResInfo { owner_comp: Int, dtor_addr: Int },
 }
 
+/// Wasmtime 51 keeps a per-instance stack of vacant slots. Borrowed slots
+/// count separately from outstanding lends on an owned slot.
+#[k::constructors(sort = HandlePool, result = k::KResult, internal)]
+pub enum Pool {
+    #[k::syntax("#handlePool({fresh}, {free}, {borrowed})")]
+    Slots {
+        fresh: Int,
+        free: IntList,
+        borrowed: Int,
+    },
+}
+
+#[k::function(total, internal)]
+pub fn EmptyPool() -> Term<HandlePool> {
+    Pool::Slots(1, IntListCtor::Nil(), 0)
+}
+
 #[k::constructors(sort = CompInst, result = k::KResult, internal)]
 #[rustfmt::skip]
 pub enum CompInstCtor {
@@ -448,7 +476,7 @@ pub enum CompInstCtor {
     CompInst {
         exports: Map<string::String, CompExternVal>,
         handles: Map<Int, HandleEntry>,
-        next_handle: Int,
+        next_handle: HandlePool,
         may_enter: Bool,
         may_leave: Bool,
     },
@@ -480,6 +508,8 @@ pub enum RegInstCtor {
 #[rustfmt::skip]
 pub enum ResultItemCtor {
     #[k::syntax("#coreRes({val})")] CoreRes { val: Val },
+    #[k::syntax("#coreAnyFuncRef")] CoreAnyFuncRef(),
+    #[k::syntax("#coreAnyExternRef")] CoreAnyExternRef(),
     #[k::syntax("#compRes({val})")] CompRes { val: CompVal },
 }
 
@@ -514,6 +544,9 @@ pub enum TrapStopCtor {
         saved_mod: Int,
         saved_results: ResultList,
     },
+    /// Releases per-call resource lends when unwinding past a `canon lower` scope.
+    #[k::syntax("#lendScope({comp_id})")]
+    LendScope { comp_id: Int },
 }
 
 #[k::constructors(sort = ExecControl, result = k::KResult, internal)]
@@ -654,7 +687,12 @@ pub struct WasmMachine {
     #[k::cell]
     pub compresdtors: Map<Int, ResInfo>,
     #[k::cell]
+    pub lenders: LendStack,
+    #[k::cell]
     pub namedinsts: Map<string::String, RegInst>,
+    // WAST $ids are private to the script. Only register publishes an import.
+    #[k::cell(name = "scriptIds")]
+    pub script_ids: Map<string::String, RegInst>,
     #[k::cell]
     pub activeinst: RegInst,
     #[k::cell]
@@ -663,12 +701,18 @@ pub struct WasmMachine {
     pub results: ResultList,
     #[k::cell]
     pub status: ExecStatus,
+    #[k::cell(name = "allowStubs")]
+    pub allow_stubs: Bool,
 }
 
 impl WasmMachine {
     #[k::init]
-    pub fn init(pgm: WasmDocument) -> Self {
+    pub fn init(
+        #[k::config_var(name = "PGM", main)] pgm: WasmDocument,
+        #[k::config_var(name = "ALLOW_STUBS", default = false)] allow_stubs: Bool,
+    ) -> Self {
         Self {
+            allow_stubs,
             k: k::k![pgm, TrapStopCtor::ScriptDone()],
             valstack: ValStackCtor::Empty(),
             locals: map::empty(),
@@ -683,7 +727,9 @@ impl WasmMachine {
             compinsts: map::empty(),
             compfuncs: map::empty(),
             compresdtors: map::empty(),
+            lenders: LendStackCtor::Empty(),
             namedinsts: map::empty(),
+            script_ids: map::empty(),
             activeinst: RegInstCtor::RegNone(),
             nextaddr: 0,
             results: ResultListCtor::Nil(),
@@ -767,7 +813,7 @@ pub fn BoolToI32(b: Term<Bool>) -> Term<Int> {
 }
 
 /// Pop top `n` values from `stack` in call order (bottom-to-top, so `arg0` is first).
-#[k::function(total, assumed = "valid Wasm has at least n values on stack", internal)]
+#[k::function(total, internal)]
 pub fn TakeStackVals(n: Term<Int>, stack: Term<ValStack>, acc: Term<ValList>) -> Term<ValList>;
 
 k::equations! {
@@ -784,7 +830,7 @@ k::equations! {
 }
 
 /// Drop top `n` values from `stack`.
-#[k::function(total, assumed = "valid Wasm has at least n values on stack", internal)]
+#[k::function(total, internal)]
 pub fn DropStackVals(n: Term<Int>, stack: Term<ValStack>) -> Term<ValStack>;
 
 k::equations! {
@@ -835,7 +881,7 @@ k::equations! {
     vl_len_cons: Cons(_, t) => 1 + ValListLen(t);
 }
 
-#[k::function(total, assumed = "0 <= idx < ValListLen(vs)", internal)]
+#[k::function(total, internal)]
 pub fn ValListGet(vs: Term<ValList>, idx: Term<Int>) -> Term<Val>;
 
 k::equations! {
@@ -879,6 +925,55 @@ k::equations! {
 }
 
 #[k::function(total, internal)]
+pub fn NormalizeResultItem(item: Term<ResultItem>) -> Term<ResultItem>;
+
+k::equations! {
+    for NormalizeResultItem;
+
+    nri_core: ResultItemCtor::CoreRes(v) => ResultItemCtor::CoreRes(NormalizeCoreResultVal(v));
+    #[k::equation(owise)]
+    nri_other: r => r;
+}
+
+#[k::function(total, internal)]
+pub fn NormalizeResultList(rs: Term<ResultList>) -> Term<ResultList>;
+
+k::equations! {
+    for NormalizeResultList;
+    use ResultListCtor::*;
+
+    nrl_nil:  Nil() => Nil();
+    nrl_cons: Cons(h, t) => Cons(NormalizeResultItem(h), NormalizeResultList(t));
+}
+
+#[k::function(total, internal)]
+pub fn MatchResultItem(actual: Term<ResultItem>, expected: Term<ResultItem>) -> Term<Bool>;
+
+k::equations! {
+    for MatchResultItem;
+    use ResultItemCtor::*;
+    use ValCtor::*;
+
+    mri_any_func:   (CoreRes(ValFuncRef(a)), CoreAnyFuncRef()) => a >= 0;
+    mri_any_extern: (CoreRes(ValExternRef(a)), CoreAnyExternRef()) => a >= 0;
+    #[k::equation(owise)]
+    mri_eq:         (a, e) => a.eq::<K>(e);
+}
+
+#[k::function(total, internal)]
+pub fn MatchResultList(actual: Term<ResultList>, expected: Term<ResultList>) -> Term<Bool>;
+
+k::equations! {
+    for MatchResultList;
+    use ResultListCtor::*;
+
+    mrl_nil:  (Nil(), Nil()) => true;
+    mrl_cons: (Cons(ah, at), Cons(eh, et)) => MatchResultItem(ah, eh) && MatchResultList(at, et);
+    #[k::equation(owise)]
+    mrl_ne:   (_, _) => false;
+}
+
+#[k::function(total, internal)]
 pub fn ValListToResults(vs: Term<ValList>) -> Term<ResultList>;
 
 k::equations! {
@@ -886,7 +981,7 @@ k::equations! {
     use ValListCtor::*;
 
     vl_to_res_nil:  Nil() => ResultListCtor::Nil();
-    vl_to_res_cons: Cons(h, t) => ResultListCtor::Cons(ResultItemCtor::CoreRes(NormalizeCoreResultVal(h)), ValListToResults(t));
+    vl_to_res_cons: Cons(h, t) => ResultListCtor::Cons(ResultItemCtor::CoreRes(h), ValListToResults(t));
 }
 
 #[k::function(total, internal)]
@@ -900,7 +995,7 @@ k::equations! {
     cvl_to_res_cons: Cons(h, t) => ResultListCtor::Cons(ResultItemCtor::CompRes(h), CompValListToResults(t));
 }
 
-#[k::function(total, assumed = "all valid inputs covered", internal)]
+#[k::function(total, internal)]
 pub fn ResultsToValList(rs: Term<ResultList>) -> Term<ValList>;
 
 k::equations! {
@@ -909,9 +1004,11 @@ k::equations! {
 
     res_to_vl_nil:  Nil() => ValListCtor::Nil();
     res_to_vl_core: Cons(ResultItemCtor::CoreRes(v), t) => ValListCtor::Cons(v, ResultsToValList(t));
+    #[k::equation(owise)]
+    res_to_vl_other: _ => ValListCtor::Nil();
 }
 
-#[k::function(total, assumed = "all valid inputs covered", internal)]
+#[k::function(total, internal)]
 pub fn ResultsToCompValList(rs: Term<ResultList>) -> Term<CompValList>;
 
 k::equations! {
@@ -920,6 +1017,8 @@ k::equations! {
 
     res_to_cvl_nil:  Nil() => CompValListCtor::Nil();
     res_to_cvl_comp: Cons(ResultItemCtor::CompRes(v), t) => CompValListCtor::Cons(v, ResultsToCompValList(t));
+    #[k::equation(owise)]
+    res_to_cvl_other: _ => CompValListCtor::Nil();
 }
 
 /// Bind a `ValList` into a `Map<Int, Val>` starting at index `idx`.
@@ -939,11 +1038,7 @@ k::equations! {
 }
 
 /// Convert `WasmStrings` concrete syntax into a `StrList`.
-#[k::function(
-    total,
-    assumed = "WasmStrings is WasmString or WasmStringsSeq::Cons",
-    internal
-)]
+#[k::function(total, internal)]
 pub fn DecodeStrList(ss: Term<crate::lexical::WasmStrings>) -> Term<StrList>;
 
 k::equations! {
@@ -952,14 +1047,12 @@ k::equations! {
     decode_sl_cons: crate::lexical::WasmStringsSeq::Cons(h, t) => StrListCtor::Cons(DecodeWasmString(h), DecodeStrList(t));
     #[k::requires(k::is!(crate::lexical::WasmString, s))]
     decode_sl_one: s => StrListCtor::Cons(DecodeWasmString(s), StrListCtor::Nil());
+    #[k::equation(owise)]
+    decode_sl_other: _ => StrListCtor::Nil();
 }
 
 /// Concatenate all `WasmStrings` byte literals into one `Bytes` buffer.
-#[k::function(
-    total,
-    assumed = "WasmStrings is WasmString or WasmStringsSeq::Cons",
-    internal
-)]
+#[k::function(total, internal)]
 pub fn DecodeWasmStringsBytes(ss: Term<crate::lexical::WasmStrings>) -> Term<Bytes>;
 
 k::equations! {
@@ -968,13 +1061,49 @@ k::equations! {
     decode_wsb_cons: crate::lexical::WasmStringsSeq::Cons(h, t) => bytes::concat(tokens::DecodeWasmBytes(h), DecodeWasmStringsBytes(t));
     #[k::requires(k::is!(crate::lexical::WasmString, s))]
     decode_wsb_one: s => tokens::DecodeWasmBytes(s);
+    #[k::equation(owise)]
+    decode_wsb_other: _ => bytes::empty();
 }
 
 // ---------------------------------------------------------------------------
 // Evaluating WAST ScriptVal / ScriptVals literals into ResultList
 // ---------------------------------------------------------------------------
 
-#[k::function(total, assumed = "all ScriptVal variants covered", internal)]
+#[k::function(total, internal)]
+pub fn Fits32(n: Term<Int>) -> Term<Bool> {
+    n >= 0 - POW31 && n < POW32
+}
+
+#[k::function(total, internal)]
+pub fn Fits64(n: Term<Int>) -> Term<Bool> {
+    n >= 0 - POW63 && n < POW64
+}
+
+#[k::function(total, internal)]
+pub fn ScriptLiteralFits(value: Term<ScriptVal>) -> Term<Bool>;
+
+k::equations! {
+    for ScriptLiteralFits;
+    use ScriptValSyntax::*;
+    literal32: I32Const(n) => Fits32(DecodeIntVal(n));
+    literal64: I64Const(n) => Fits64(DecodeIntVal(n));
+    #[k::equation(owise)]
+    other_literal: _ => true;
+}
+
+#[k::function(total, internal)]
+pub fn ScriptLiteralsFit(values: Term<ScriptVals>) -> Term<Bool>;
+
+k::equations! {
+    for ScriptLiteralsFit;
+    literal_list: ScriptValsSeq::Cons(h, t) => ScriptLiteralFits(h) && ScriptLiteralsFit(t);
+    #[k::requires(k::is!(ScriptVal, v))]
+    one_literal: v => ScriptLiteralFits(v);
+    #[k::equation(owise)]
+    other_literals: _ => false;
+}
+
+#[k::function(total, internal)]
 pub fn EvalScriptVal(v: Term<ScriptVal>) -> Term<ResultItem>;
 
 k::equations! {
@@ -987,11 +1116,13 @@ k::equations! {
     esv_i64: I64Const(n) => CoreRes(ValI64(Chop64(DecodeIntVal(n))));
     esv_ref_null_func: RefNull(RefTypesHeapType::Func()) => CoreRes(ValFuncRef(-1));
     esv_ref_null_ext:  RefNull(RefTypesHeapType::Extern()) => CoreRes(ValExternRef(-1));
-    esv_ref_func_any:  RefFuncAny() => CoreRes(ValFuncRef(0));
+    esv_ref_func_any:  RefFuncAny() => CoreAnyFuncRef();
+    esv_ref_ext_any:   RefExternAny() => CoreAnyExternRef();
+    esv_ref_extern:    RefExtern(n) => CoreRes(ValExternRef(DecodeNat(n)));
     esv_comp: CompVal(cv) => CompRes(EvalCompScriptVal(cv));
 }
 
-#[k::function(total, assumed = "all CompScriptVal variants covered", internal)]
+#[k::function(total, internal)]
 pub fn EvalCompScriptVal(v: Term<CompScriptVal>) -> Term<CompVal>;
 
 k::equations! {
@@ -1029,20 +1160,18 @@ k::equations! {
     ecsv_res_err:   ResultErr(x) => CVResultErr(OptSome(ExtractCompVal(EvalScriptVal(x))));
 }
 
-#[k::function(total, assumed = "all valid inputs covered", internal)]
+#[k::function(total, internal)]
 pub fn ExtractCompVal(r: Term<ResultItem>) -> Term<CompVal>;
 
 k::equations! {
     for ExtractCompVal;
 
     extract_cv_comp: ResultItemCtor::CompRes(v) => v;
+    #[k::equation(owise)]
+    extract_cv_other: _ => CompValCtor::CVBool(false);
 }
 
-#[k::function(
-    total,
-    assumed = "ScriptVals is ScriptVal or ScriptValsSeq::Cons",
-    internal
-)]
+#[k::function(total, internal)]
 pub fn EvalScriptVals(vs: Term<ScriptVals>) -> Term<ResultList>;
 
 k::equations! {
@@ -1051,13 +1180,11 @@ k::equations! {
     eval_svs_cons: ScriptValsSeq::Cons(h, t) => ResultListCtor::Cons(EvalScriptVal(h), EvalScriptVals(t));
     #[k::requires(k::is!(ScriptVal, v))]
     eval_svs_one: v => ResultListCtor::Cons(EvalScriptVal(v), ResultListCtor::Nil());
+    #[k::equation(owise)]
+    eval_svs_other: _ => ResultListCtor::Nil();
 }
 
-#[k::function(
-    total,
-    assumed = "ScriptRecordFields is ScriptRecordField or ScriptRecordFieldsSeq::Cons",
-    internal
-)]
+#[k::function(total, internal)]
 pub fn EvalScriptRecordFields(fs: Term<ScriptRecordFields>) -> Term<CompFieldValList>;
 
 k::equations! {
@@ -1070,6 +1197,8 @@ k::equations! {
         );
     #[k::requires(k::is!(ScriptRecordField, f))]
     eval_srf_one: f => EvalSingleScriptRecordField(f);
+    #[k::equation(owise)]
+    eval_srf_other: _ => CompFieldValListCtor::Nil();
 }
 
 #[k::function(total, internal)]
@@ -1109,9 +1238,11 @@ k::rules! {
     // Normal script completion.
     script_done: {
         k: [ScriptDone(), ..],
+        results: r,
         status: Running(),
     } => {
         k: [..],
+        results: NormalizeResultList(r),
         status: Done(),
     };
 
@@ -1132,11 +1263,11 @@ k::rules! {
     #[k::requires(map::in_keys(IdToString(id), named) && k::is!(RegInst, map::get(named, IdToString(id))))]
     script_register_named: {
         k: [RegisterNamed(name, id), ..],
-        namedinsts: named,
+        script_ids: named, namedinsts: registered,
         status: Running(),
     } => {
         k: [..],
-        namedinsts: map::update(named, DecodeWasmString(name), map::get(named, IdToString(id))),
+        namedinsts: map::update(registered, DecodeWasmString(name), map::get(named, IdToString(id))),
         status: Running(),
     };
 
@@ -1151,6 +1282,12 @@ k::rules! {
         status: Running(),
     };
 
+    #[k::requires(!ScriptLiteralsFit(values))]
+    script_invoke_args_out_of_range: {
+        k: [InvokeArgs(_, values), ..], status: Running(),
+    } => { k: [..], status: Trapped("integer literal out of range") };
+
+    #[k::requires(ScriptLiteralsFit(args))]
     script_invoke_args: {
         k: [InvokeArgs(name, args), ..],
         activeinst: inst,
@@ -1165,22 +1302,27 @@ k::rules! {
     #[k::requires(map::in_keys(IdToString(id), named) && k::is!(RegInst, map::get(named, IdToString(id))))]
     script_invoke_named: {
         k: [InvokeNamed(id, name), ..],
-        namedinsts: named,
+        script_ids: named,
         status: Running(),
     } => {
         k: [InvokeInst(map::get(named, IdToString(id)), DecodeWasmString(name), ResultListCtor::Nil()), ..],
-        namedinsts: named,
+        script_ids: named,
         status: Running(),
     };
 
-    #[k::requires(map::in_keys(IdToString(id), named) && k::is!(RegInst, map::get(named, IdToString(id))))]
+    #[k::requires(!ScriptLiteralsFit(args))]
+    script_invoke_named_args_out_of_range: {
+        k: [InvokeNamedArgs(_, _, args), ..], status: Running(),
+    } => { k: [..], status: Trapped("integer literal out of range") };
+
+    #[k::requires(ScriptLiteralsFit(args) && map::in_keys(IdToString(id), named) && k::is!(RegInst, map::get(named, IdToString(id))))]
     script_invoke_named_args: {
         k: [InvokeNamedArgs(id, name, args), ..],
-        namedinsts: named,
+        script_ids: named,
         status: Running(),
     } => {
         k: [InvokeInst(map::get(named, IdToString(id)), DecodeWasmString(name), EvalScriptVals(args)), ..],
-        namedinsts: named,
+        script_ids: named,
         status: Running(),
     };
 
@@ -1195,6 +1337,12 @@ k::rules! {
         status: Running(),
     };
 
+    #[k::requires(!ScriptLiteralsFit(values))]
+    script_assert_return_out_of_range: {
+        k: [AssertReturn(_, values), ..], status: Running(),
+    } => { k: [..], status: Trapped("integer literal out of range") };
+
+    #[k::requires(ScriptLiteralsFit(expected))]
     script_assert_return: {
         k: [AssertReturn(action, expected), ..],
         results: saved,
@@ -1205,18 +1353,18 @@ k::rules! {
         status: Running(),
     };
 
-    #[k::requires(actual.eq::<K>(expected))]
+    #[k::requires(MatchResultList(actual, expected))]
     check_assert_return_ok: {
         k: [CheckAssertReturn(expected, saved), ..],
         results: actual,
         status: Running(),
     } => {
         k: [..],
-        results: AppendResultList(saved, actual),
+        results: AppendResultList(saved, NormalizeResultList(actual)),
         status: Running(),
     };
 
-    #[k::requires(actual.ne::<K>(expected))]
+    #[k::requires(!MatchResultList(actual, expected))]
     check_assert_return_fail: {
         k: [CheckAssertReturn(expected, _), ..],
         results: actual,

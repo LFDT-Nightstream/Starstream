@@ -1,0 +1,1 @@
+utxo Counter { pub fn advance() { while (ready) { resume; return; } } }

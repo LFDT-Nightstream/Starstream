@@ -1,0 +1,8 @@
+[inputs]
+PGM = { "$data-file" = "constructor-executing.step.json" }
+CHECKPOINT = { "$data-file" = "constructor-executing.checkpoint.json" }
+SIGNERS = { "$data-file" = "constructor-executing.signers.json" }
+
+[provenance]
+found_by = "Frozen Quint signer assertions"
+reason = "Isolated frozen Quint signer assertion: constructor-executing"

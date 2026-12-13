@@ -1,28 +1,31 @@
 //! Starstream quoted source tokens and their decoded string values.
 
-use k::builtin::{Int, string};
+use k::builtin::{Int, string, token};
 
 #[k::token(regex = r#"[\"]([^\"\\]|\\[\"\\nrt])*[\"]"#)]
 pub struct QuotedSource(pub String);
 
-#[k::function(total, hook = "STRING.token2string")]
-fn QuotedTokenText(token: k::Term<QuotedSource>) -> k::Term<string::String>;
-
 #[k::function(total, internal)]
 pub fn DecodeQuotedSource(token: k::Term<QuotedSource>) -> k::Term<string::String> {
-    let raw = QuotedTokenText(token);
+    let raw = token::to_string(token);
     DecodeCharacters(raw, 1, string::length(raw) - 1, "")
 }
 
 #[k::function(total)]
 fn DecodeCharacters(
-    text: k::Term<string::String>, index: k::Term<Int>, limit: k::Term<Int>, value: k::Term<string::String>,
+    text: k::Term<string::String>,
+    index: k::Term<Int>,
+    limit: k::Term<Int>,
+    value: k::Term<string::String>,
 ) -> k::Term<string::String>;
 
 #[k::function(total)]
 fn DecodeCharacter(
-    character: k::Term<string::String>, text: k::Term<string::String>, index: k::Term<Int>,
-    limit: k::Term<Int>, value: k::Term<string::String>,
+    character: k::Term<string::String>,
+    text: k::Term<string::String>,
+    index: k::Term<Int>,
+    limit: k::Term<Int>,
+    value: k::Term<string::String>,
 ) -> k::Term<string::String>;
 
 k::equations! {

@@ -1,0 +1,56 @@
+{
+  "Finish": {
+    "checkpoint": {
+      "End": {
+        "phase": "Running",
+        "call_stack_empty": true,
+        "abi_remaining": 0,
+        "output_cursor": 1,
+        "next_utxo": 1,
+        "next_token": 0,
+        "coordinator_cursor": 2,
+        "next_coordinator": 2,
+        "outputs_seen": 1,
+        "output_count": 1,
+        "loaded_methods": [
+          [
+            [
+              1,
+              0,
+              2,
+              0,
+              3,
+              0,
+              4,
+              0
+            ],
+            [
+              1,
+              0,
+              2,
+              0,
+              3,
+              0,
+              4,
+              0
+            ]
+          ]
+        ],
+        "input_methods": [
+          [
+            [
+              1,
+              0,
+              2,
+              0,
+              3,
+              0,
+              4,
+              0
+            ]
+          ]
+        ]
+      }
+    }
+  }
+}

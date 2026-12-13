@@ -1,0 +1,13 @@
+[inputs]
+PGM = { "$data-file" = "overflowing-fee.json" }
+PUBLISHER = { "$hex" = "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12" }
+ACCOUNTS = { "$map" = [[{ "$hex" = "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12" }, { Balance = { nonce = 0, balance = 1048576 } }]] }
+BLOCKS = [{ "Funded" = { "account" = { "$hex" = "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12" }, "nonce" = 1, "amount" = 1048576 } }]
+
+[provenance]
+found_by = "Validated publication input widths"
+reason = "The original funded package-cycle fixture with one malformed decoded publication input."
+
+[expect]
+halt = "stuck"
+compare = []

@@ -9,7 +9,10 @@ k::sorts! { ComponentEvent; }
 #[k::constructors(sort = ComponentEvent, result = k::KResult, internal)]
 pub enum Name {
     #[k::syntax("#componentEventName({abi}, {name})")]
-    Event { abi: string::String, name: string::String },
+    Event {
+        abi: string::String,
+        name: string::String,
+    },
 }
 
 #[k::function(partial, internal)]
@@ -31,6 +34,9 @@ pub struct EventInterface {
 impl EventInterface {
     #[k::init]
     pub fn init(#[k::config_var(name = "PGM", main)] declaration: DeclarationId) -> Self {
-        Self { k: k::k![], name: ProjectEvent(declaration) }
+        Self {
+            k: k::k![],
+            name: ProjectEvent(declaration),
+        }
     }
 }

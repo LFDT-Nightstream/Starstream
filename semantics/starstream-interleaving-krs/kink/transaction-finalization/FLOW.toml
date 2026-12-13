@@ -1,0 +1,43 @@
+[spec]
+krs = { package = "starstream-interleaving-krs", definition = "transaction-finalization" }
+
+[[program]]
+cases = "cases/finalization/*.toml"
+
+[[program]]
+cases = "cases/completion/*.toml"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "frozen-transaction-finalization"
+kind = "end"
+compare = ["result"]
+domain = ["cases/finalization/*.toml"]
+
+[[implementation]]
+name = "frozen-quint-transaction-finalization"
+command = ["bun", "comparators/observe-finalization.ts"]
+given = "inputs"
+omits = ["k"]
+views = [{ projection = "frozen-transaction-finalization", required = true }]
+
+[[projection]]
+name = "frozen-transaction-completion"
+kind = "end"
+compare = ["result"]
+domain = ["cases/completion/*.toml"]
+
+[[implementation]]
+name = "frozen-quint-transaction-completion"
+command = ["bun", "comparators/observe-completion.ts"]
+given = "inputs"
+omits = ["k"]
+views = [{ projection = "frozen-transaction-completion", required = true }]
+
+[[waiver]]
+check = "obligation"
+item = "syntax:crate::Phase::Loading"
+cites = "cases/finalization/negative-02-coordinator.toml"
+reason = "The original coordinator finalization during loading supplies this constructor. The running-phase rule is inapplicable and the fallback refuses the action, which agrees with frozen Quint."

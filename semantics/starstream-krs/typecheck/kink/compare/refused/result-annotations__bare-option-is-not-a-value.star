@@ -1,0 +1,1 @@
+fn probe() { let x = Option; }

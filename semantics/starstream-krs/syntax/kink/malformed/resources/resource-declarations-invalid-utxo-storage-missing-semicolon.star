@@ -1,0 +1,1 @@
+utxo Probe { storage { let mut count: i64 } } fn following() {}

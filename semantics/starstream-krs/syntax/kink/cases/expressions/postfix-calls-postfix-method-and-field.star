@@ -1,0 +1,1 @@
+fn control() { f()(1).x.m(2).value }

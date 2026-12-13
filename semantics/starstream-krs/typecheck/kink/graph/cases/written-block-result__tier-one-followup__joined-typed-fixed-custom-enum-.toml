@@ -1,0 +1,5 @@
+[inputs.PGM]
+"$data-file" = "written-block-result__tier-one-followup__joined-typed-fixed-custom-enum-.json"
+
+[inputs.WIT_BINDINGS]
+"$data-file" = "written-block-result__tier-one-followup__joined-typed-fixed-custom-enum-.wit_bindings.json"

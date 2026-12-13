@@ -1,0 +1,1 @@
+fn f() { try {} with E(Wrapper::V(_::Empty),) {} }

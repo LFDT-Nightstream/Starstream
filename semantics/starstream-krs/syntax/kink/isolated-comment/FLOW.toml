@@ -1,0 +1,31 @@
+# Canonical kink-flow corpus for isolated line comment tokens (`starstream-syntax:isolated-comment`).
+
+[spec]
+krs = { package = "starstream-syntax", definition = "isolated-comment" }
+
+[budget]
+time_ms = 60000
+
+[coverage]
+parser_productions = true
+
+[[program]]
+files = "cases/*.star"
+
+[[program]]
+files = "malformed/*.star"
+expect = { rejected = "parse" }
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "comment"
+kind = "end"
+compare = ["comment"]
+domain = { exclude = ["malformed/*.star"] }
+
+[[projection]]
+name = "parse-rejection"
+kind = "accepts"
+domain = { include = ["malformed/*.star"] }

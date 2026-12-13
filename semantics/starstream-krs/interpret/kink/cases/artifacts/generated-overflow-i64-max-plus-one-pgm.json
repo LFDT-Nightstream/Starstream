@@ -1,0 +1,35 @@
+{
+  "Definitions": {
+    "definitions": [
+      {
+        "Script": {
+          "body": {
+            "Tail": {
+              "value": {
+                "Binary": {
+                  "left": {
+                    "Integer": {
+                      "ty": "I64",
+                      "value": 9223372036854775807
+                    }
+                  },
+                  "op": "Add",
+                  "right": {
+                    "Integer": {
+                      "ty": "I64",
+                      "value": 1
+                    }
+                  },
+                  "ty": "I64"
+                }
+              }
+            }
+          },
+          "name": "overflow_test",
+          "parameters": [],
+          "result": "I64"
+        }
+      }
+    ]
+  }
+}

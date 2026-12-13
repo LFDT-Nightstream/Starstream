@@ -1,0 +1,1 @@
+[{"Snapshot":{"id":0,"arguments":[42],"locals":{},"point":1,"resource":{"Declared":{"kind":"Utxo","module":"concrete-utxo-result.star","name":"Counter"}},"storage":{"saved":42}}}]

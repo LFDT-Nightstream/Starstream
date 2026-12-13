@@ -1,0 +1,10 @@
+[provenance]
+found_by = "starstream-to-wasm/tests/inputs/option_result.star#some-ok"
+reason = "Call the original coordinator with its legacy record containing Some(-8) and its separate Ok(15)."
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/option-result-none-ok-pgm.json" }
+ENTRY = "option_result.star"
+
+[[inputs.ACTIONS]]
+CallExport = { name = "run", arguments = [{ Record = { fields = [{ Variant = { index = 1, fields = [-8] } }] } }, { Variant = { index = 0, fields = [15] } }] }

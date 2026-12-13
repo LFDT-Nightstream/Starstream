@@ -1,0 +1,1 @@
+fn malformed(x: i64 y: bool) {}

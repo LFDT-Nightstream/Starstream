@@ -1,0 +1,1 @@
+fn test() { absent::run(missing); }

@@ -1,0 +1,1 @@
+fn test(value: bool) { if (value) () else {} }

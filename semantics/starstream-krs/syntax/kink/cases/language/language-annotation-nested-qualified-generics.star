@@ -1,0 +1,1 @@
+fn inspect(value: pkg::contract::Outer<Optional<pkg::Inner<i64>>, (u64, bool)>) -> pkg::contract::Result<pkg::Ok<bool>, pkg::Err> {}

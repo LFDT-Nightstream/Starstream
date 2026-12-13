@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "detached-execution-only.json" }
+
+[provenance]
+found_by = "Frozen Quint token-loading replay"
+reason = "Isolated frozen Quint action detached-execution-only"

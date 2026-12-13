@@ -1,0 +1,8 @@
+[provenance]
+found_by = "concrete-utxo-result.star#Reject wrong stored value"
+reason = "Compare the same source-backed concrete UTXO result across the guest and native component."
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/graph-typed-export-arguments-utxo-nominal-match-pgm.json" }
+ENTRY = "concrete-utxo-result.star"
+ACTIONS = [{ RunTest = { module = "concrete-utxo-result.star", index = 2 } }]

@@ -1,0 +1,5 @@
+[inputs.PGM]
+"$data-file" = "qualified-tuple-constructor-reference__tier-one-third-followups__plain-t.json"
+
+[inputs.WIT_BINDINGS]
+"$data-file" = "qualified-tuple-constructor-reference__tier-one-third-followups__plain-t.wit_bindings.json"

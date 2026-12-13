@@ -1,0 +1,679 @@
+{
+  "Modules": {
+    "entries": [
+      "noncoordinator.star"
+    ],
+    "modules": [
+      {
+        "Module": {
+          "id": "noncoordinator.star",
+          "imports": {},
+          "program": {
+            "Definitions": {
+              "definitions": [
+                "Contract",
+                {
+                  "Token": {
+                    "fields": [],
+                    "members": [
+                      {
+                        "Member": {
+                          "body": {
+                            "Tail": {
+                              "value": "Unit"
+                            }
+                          },
+                          "kind": "Mint",
+                          "name": "issue",
+                          "parameters": [],
+                          "result": "Unit"
+                        }
+                      },
+                      {
+                        "Member": {
+                          "body": {
+                            "Tail": {
+                              "value": "Unit"
+                            }
+                          },
+                          "kind": "Attach",
+                          "name": "attach",
+                          "parameters": [
+                            {
+                              "Value": {
+                                "name": "to",
+                                "slot": 0,
+                                "ty": "AnyUtxo"
+                              }
+                            }
+                          ],
+                          "result": "Unit"
+                        }
+                      },
+                      {
+                        "Member": {
+                          "body": {
+                            "Tail": {
+                              "value": "Unit"
+                            }
+                          },
+                          "kind": "Detach",
+                          "name": "detach",
+                          "parameters": [
+                            {
+                              "Value": {
+                                "name": "source",
+                                "slot": 0,
+                                "ty": "AnyUtxo"
+                              }
+                            }
+                          ],
+                          "result": "Unit"
+                        }
+                      }
+                    ],
+                    "name": "Coin"
+                  }
+                },
+                {
+                  "Token": {
+                    "fields": [],
+                    "members": [
+                      {
+                        "Member": {
+                          "body": {
+                            "Tail": {
+                              "value": "Unit"
+                            }
+                          },
+                          "kind": "Mint",
+                          "name": "issue",
+                          "parameters": [],
+                          "result": "Unit"
+                        }
+                      },
+                      {
+                        "Member": {
+                          "body": {
+                            "LetValue": {
+                              "mutable": false,
+                              "name": "coin",
+                              "next": {
+                                "Discard": {
+                                  "next": {
+                                    "Tail": {
+                                      "value": "Unit"
+                                    }
+                                  },
+                                  "value": {
+                                    "MethodCall": {
+                                      "arguments": [
+                                        {
+                                          "ValueArgument": {
+                                            "slot": 0,
+                                            "ty": "AnyUtxo"
+                                          }
+                                        }
+                                      ],
+                                      "callee": {
+                                        "TokenOperation": {
+                                          "operation": "Attach"
+                                        }
+                                      },
+                                      "origin": "Unlocated",
+                                      "receiver": {
+                                        "ValueLocal": {
+                                          "slot": 0,
+                                          "ty": {
+                                            "ConcreteToken": {
+                                              "declaration": {
+                                                "Declared": {
+                                                  "kind": "Token",
+                                                  "module": "noncoordinator.star",
+                                                  "name": "Coin"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "result": "Unit"
+                                    }
+                                  }
+                                }
+                              },
+                              "slot": 0,
+                              "ty": {
+                                "ConcreteToken": {
+                                  "declaration": {
+                                    "Declared": {
+                                      "kind": "Token",
+                                      "module": "noncoordinator.star",
+                                      "name": "Coin"
+                                    }
+                                  }
+                                }
+                              },
+                              "value": {
+                                "Call": {
+                                  "arguments": [],
+                                  "callee": {
+                                    "TokenMint": {
+                                      "declaration": {
+                                        "Declared": {
+                                          "kind": "TokenMint",
+                                          "module": "noncoordinator.star",
+                                          "name": "Coin::issue"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "origin": "Unlocated",
+                                  "result": {
+                                    "ConcreteToken": {
+                                      "declaration": {
+                                        "Declared": {
+                                          "kind": "Token",
+                                          "module": "noncoordinator.star",
+                                          "name": "Coin"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "kind": "Attach",
+                          "name": "attach",
+                          "parameters": [
+                            {
+                              "Value": {
+                                "name": "to",
+                                "slot": 0,
+                                "ty": "AnyUtxo"
+                              }
+                            }
+                          ],
+                          "result": "Unit"
+                        }
+                      },
+                      {
+                        "Member": {
+                          "body": {
+                            "Tail": {
+                              "value": "Unit"
+                            }
+                          },
+                          "kind": "Detach",
+                          "name": "detach",
+                          "parameters": [
+                            {
+                              "Value": {
+                                "name": "source",
+                                "slot": 0,
+                                "ty": "AnyUtxo"
+                              }
+                            }
+                          ],
+                          "result": "Unit"
+                        }
+                      }
+                    ],
+                    "name": "OuterCoin"
+                  }
+                },
+                {
+                  "Utxo": {
+                    "fields": [],
+                    "name": "Holder",
+                    "parts": [
+                      {
+                        "Constructor": {
+                          "body": {
+                            "Yield": {
+                              "abis": [],
+                              "next": {
+                                "Tail": {
+                                  "value": "Unit"
+                                }
+                              }
+                            }
+                          },
+                          "name": "new",
+                          "parameters": []
+                        }
+                      },
+                      {
+                        "PublicMethod": {
+                          "method": {
+                            "Method": {
+                              "body": {
+                                "Discard": {
+                                  "next": {
+                                    "Tail": {
+                                      "value": "Unit"
+                                    }
+                                  },
+                                  "value": {
+                                    "MethodCall": {
+                                      "arguments": [
+                                        {
+                                          "ValueArgument": {
+                                            "slot": 1,
+                                            "ty": "AnyUtxo"
+                                          }
+                                        }
+                                      ],
+                                      "callee": {
+                                        "TokenOperation": {
+                                          "operation": "Attach"
+                                        }
+                                      },
+                                      "origin": "Unlocated",
+                                      "receiver": {
+                                        "ValueArgument": {
+                                          "slot": 0,
+                                          "ty": "AnyToken"
+                                        }
+                                      },
+                                      "result": "Unit"
+                                    }
+                                  }
+                                }
+                              },
+                              "name": "route",
+                              "parameters": [
+                                {
+                                  "Value": {
+                                    "name": "payment",
+                                    "slot": 0,
+                                    "ty": "AnyToken"
+                                  }
+                                },
+                                {
+                                  "Value": {
+                                    "name": "to",
+                                    "slot": 1,
+                                    "ty": "AnyUtxo"
+                                  }
+                                }
+                              ],
+                              "result": "Unit"
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "Script": {
+                    "body": {
+                      "LetResource": {
+                        "declaration": {
+                          "Declared": {
+                            "kind": "Utxo",
+                            "module": "noncoordinator.star",
+                            "name": "Holder"
+                          }
+                        },
+                        "name": "actor",
+                        "next": {
+                          "LetResource": {
+                            "declaration": {
+                              "Declared": {
+                                "kind": "Utxo",
+                                "module": "noncoordinator.star",
+                                "name": "Holder"
+                              }
+                            },
+                            "name": "to",
+                            "next": {
+                              "LetValue": {
+                                "mutable": false,
+                                "name": "payment",
+                                "next": {
+                                  "Discard": {
+                                    "next": {
+                                      "Tail": {
+                                        "value": "Unit"
+                                      }
+                                    },
+                                    "value": {
+                                      "MethodCall": {
+                                        "arguments": [
+                                          {
+                                            "ResourceUpcast": {
+                                              "ty": "AnyToken",
+                                              "value": {
+                                                "ValueLocal": {
+                                                  "slot": 2,
+                                                  "ty": {
+                                                    "ConcreteToken": {
+                                                      "declaration": {
+                                                        "Declared": {
+                                                          "kind": "Token",
+                                                          "module": "noncoordinator.star",
+                                                          "name": "Coin"
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          },
+                                          {
+                                            "ResourceUpcast": {
+                                              "ty": "AnyUtxo",
+                                              "value": {
+                                                "ResourceLocal": {
+                                                  "declaration": {
+                                                    "Declared": {
+                                                      "kind": "Utxo",
+                                                      "module": "noncoordinator.star",
+                                                      "name": "Holder"
+                                                    }
+                                                  },
+                                                  "slot": 1
+                                                }
+                                              }
+                                            }
+                                          }
+                                        ],
+                                        "callee": {
+                                          "Method": {
+                                            "declaration": {
+                                              "Declared": {
+                                                "kind": "Method",
+                                                "module": "noncoordinator.star",
+                                                "name": "Holder::route"
+                                              }
+                                            }
+                                          }
+                                        },
+                                        "origin": "Unlocated",
+                                        "receiver": {
+                                          "ResourceLocal": {
+                                            "declaration": {
+                                              "Declared": {
+                                                "kind": "Utxo",
+                                                "module": "noncoordinator.star",
+                                                "name": "Holder"
+                                              }
+                                            },
+                                            "slot": 0
+                                          }
+                                        },
+                                        "result": "Unit"
+                                      }
+                                    }
+                                  }
+                                },
+                                "slot": 2,
+                                "ty": {
+                                  "ConcreteToken": {
+                                    "declaration": {
+                                      "Declared": {
+                                        "kind": "Token",
+                                        "module": "noncoordinator.star",
+                                        "name": "Coin"
+                                      }
+                                    }
+                                  }
+                                },
+                                "value": {
+                                  "Call": {
+                                    "arguments": [],
+                                    "callee": {
+                                      "TokenMint": {
+                                        "declaration": {
+                                          "Declared": {
+                                            "kind": "TokenMint",
+                                            "module": "noncoordinator.star",
+                                            "name": "Coin::issue"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "origin": "Unlocated",
+                                    "result": {
+                                      "ConcreteToken": {
+                                        "declaration": {
+                                          "Declared": {
+                                            "kind": "Token",
+                                            "module": "noncoordinator.star",
+                                            "name": "Coin"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "slot": 1,
+                            "value": {
+                              "Call": {
+                                "arguments": [],
+                                "callee": {
+                                  "Constructor": {
+                                    "declaration": {
+                                      "Declared": {
+                                        "kind": "Constructor",
+                                        "module": "noncoordinator.star",
+                                        "name": "Holder::new"
+                                      }
+                                    }
+                                  }
+                                },
+                                "origin": "Unlocated",
+                                "result": {
+                                  "Resource": {
+                                    "declaration": {
+                                      "Declared": {
+                                        "kind": "Utxo",
+                                        "module": "noncoordinator.star",
+                                        "name": "Holder"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "slot": 0,
+                        "value": {
+                          "Call": {
+                            "arguments": [],
+                            "callee": {
+                              "Constructor": {
+                                "declaration": {
+                                  "Declared": {
+                                    "kind": "Constructor",
+                                    "module": "noncoordinator.star",
+                                    "name": "Holder::new"
+                                  }
+                                }
+                              }
+                            },
+                            "origin": "Unlocated",
+                            "result": {
+                              "Resource": {
+                                "declaration": {
+                                  "Declared": {
+                                    "kind": "Utxo",
+                                    "module": "noncoordinator.star",
+                                    "name": "Holder"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "name": "from_utxo_method",
+                    "parameters": [],
+                    "result": "Unit"
+                  }
+                },
+                {
+                  "Script": {
+                    "body": {
+                      "LetResource": {
+                        "declaration": {
+                          "Declared": {
+                            "kind": "Utxo",
+                            "module": "noncoordinator.star",
+                            "name": "Holder"
+                          }
+                        },
+                        "name": "to",
+                        "next": {
+                          "LetValue": {
+                            "mutable": false,
+                            "name": "payment",
+                            "next": {
+                              "Discard": {
+                                "next": {
+                                  "Tail": {
+                                    "value": "Unit"
+                                  }
+                                },
+                                "value": {
+                                  "MethodCall": {
+                                    "arguments": [
+                                      {
+                                        "ResourceUpcast": {
+                                          "ty": "AnyUtxo",
+                                          "value": {
+                                            "ResourceLocal": {
+                                              "declaration": {
+                                                "Declared": {
+                                                  "kind": "Utxo",
+                                                  "module": "noncoordinator.star",
+                                                  "name": "Holder"
+                                                }
+                                              },
+                                              "slot": 0
+                                            }
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "callee": {
+                                      "TokenOperation": {
+                                        "operation": "Attach"
+                                      }
+                                    },
+                                    "origin": "Unlocated",
+                                    "receiver": {
+                                      "ValueLocal": {
+                                        "slot": 1,
+                                        "ty": {
+                                          "ConcreteToken": {
+                                            "declaration": {
+                                              "Declared": {
+                                                "kind": "Token",
+                                                "module": "noncoordinator.star",
+                                                "name": "OuterCoin"
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "result": "Unit"
+                                  }
+                                }
+                              }
+                            },
+                            "slot": 1,
+                            "ty": {
+                              "ConcreteToken": {
+                                "declaration": {
+                                  "Declared": {
+                                    "kind": "Token",
+                                    "module": "noncoordinator.star",
+                                    "name": "OuterCoin"
+                                  }
+                                }
+                              }
+                            },
+                            "value": {
+                              "Call": {
+                                "arguments": [],
+                                "callee": {
+                                  "TokenMint": {
+                                    "declaration": {
+                                      "Declared": {
+                                        "kind": "TokenMint",
+                                        "module": "noncoordinator.star",
+                                        "name": "OuterCoin::issue"
+                                      }
+                                    }
+                                  }
+                                },
+                                "origin": "Unlocated",
+                                "result": {
+                                  "ConcreteToken": {
+                                    "declaration": {
+                                      "Declared": {
+                                        "kind": "Token",
+                                        "module": "noncoordinator.star",
+                                        "name": "OuterCoin"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "slot": 0,
+                        "value": {
+                          "Call": {
+                            "arguments": [],
+                            "callee": {
+                              "Constructor": {
+                                "declaration": {
+                                  "Declared": {
+                                    "kind": "Constructor",
+                                    "module": "noncoordinator.star",
+                                    "name": "Holder::new"
+                                  }
+                                }
+                              }
+                            },
+                            "origin": "Unlocated",
+                            "result": {
+                              "Resource": {
+                                "declaration": {
+                                  "Declared": {
+                                    "kind": "Utxo",
+                                    "module": "noncoordinator.star",
+                                    "name": "Holder"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "name": "from_token_callback",
+                    "parameters": [],
+                    "result": "Unit"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  }
+}

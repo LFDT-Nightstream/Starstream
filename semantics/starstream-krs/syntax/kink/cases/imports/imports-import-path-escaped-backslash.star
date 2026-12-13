@@ -1,0 +1,1 @@
+import { value } from "./nested\\helper.star";

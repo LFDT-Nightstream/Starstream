@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "checker-graph-yield-exposure__last-written-match-arm-omits.json"
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "rejected"
+reason = "abi-method-not-found"

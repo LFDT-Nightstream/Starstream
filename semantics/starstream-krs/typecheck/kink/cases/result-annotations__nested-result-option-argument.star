@@ -1,0 +1,1 @@
+fn probe(x: Result<Option<i64>, Result<bool, i64>>) { x; }

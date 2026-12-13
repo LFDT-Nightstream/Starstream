@@ -1,0 +1,28 @@
+provenance = { found_by = "Authored export illustrating the compound script results in semantics-review.md" }
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/compound-results-result-err-pgm.json" }
+ENTRY = "result-result-export.star"
+ACTIONS = [{ CallExport = { name = "result_value", arguments = [false] } }]
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome", "reason", "guest_outcome"]
+
+[expect.cells]
+outcome = "completed"
+reason = ""
+
+[expect.cells.guest_outcome.Returned]
+value = { Variant = { index = 1, fields = [false] } }
+resources = {  }
+
+[expect.cells.guest_outcome.Returned.ty.Enum]
+representation = "Result"
+
+[[expect.cells.guest_outcome.Returned.ty.Enum.variants]]
+Case = { name = "Ok", payload = { Tuple = { members = { More = { head = "I64", rest = "End" } } } } }
+
+[[expect.cells.guest_outcome.Returned.ty.Enum.variants]]
+Case = { name = "Err", payload = { Tuple = { members = { More = { head = "Bool", rest = "End" } } } } }

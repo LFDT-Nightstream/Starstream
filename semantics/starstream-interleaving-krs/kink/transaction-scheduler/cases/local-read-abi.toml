@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "local-read-abi.program.json" }
+
+[provenance]
+found_by = "Frozen native scheduler boundary batch"
+reason = "local-read-abi, derived typed local process history"

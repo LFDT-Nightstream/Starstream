@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "call.program.json" }
+
+[provenance]
+found_by = "coordinator-original"
+reason = "starstream-interleaving-spec/coordinator_calls::coordinator_events_roundtrip_and_finalization_covers_both_instances"

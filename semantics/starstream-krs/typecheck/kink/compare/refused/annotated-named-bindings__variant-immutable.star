@@ -1,0 +1,1 @@
+enum Only { Value(i64) } fn get(data: Only) -> i64 { let Only::Value(value): Only = data; value = 12; value }

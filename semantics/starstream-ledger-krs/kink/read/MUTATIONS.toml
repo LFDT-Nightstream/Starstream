@@ -1,0 +1,94 @@
+[[mutation]]
+id = "classify-short-transaction-digest-as-missing"
+misunderstanding = "A malformed GetTransaction digest can use the same refusal as an absent valid transaction."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "malformed-transaction"
+find = '"invalid-transaction-digest"'
+replace = '"transaction-not-found"'
+
+[[mutation]]
+id = "classify-invalid-rpc-reference-as-missing-output"
+misunderstanding = "An invalid RPC reference can use the same refusal as an absent live output."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_ledger--lookup--resolve_live_output_1"
+find = "referenceError ( Reference:OutputRef ) )"
+replace = "\"utxo-not-found\" )"
+
+[[mutation]]
+id = "return-malformed-read-snapshot"
+misunderstanding = "A snapshot retrieved at a valid position can be returned without checking its fields."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_ledger--lookup--checked_output_2"
+find = "# ledgerReadRejected ( snapshotError ( Snapshot:OutputSnapshot ) )"
+replace = "# resolvedOutput ( Snapshot:OutputSnapshot )"
+
+[[mutation]]
+id = "classify-short-contract-digest-as-missing"
+misunderstanding = "A malformed GetContract digest can use the same refusal as an absent valid contract."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "malformed-contract"
+find = '"invalid-contract-digest"'
+replace = '"contract-not-found"'
+
+[[mutation]]
+id = "classify-missing-rpc-contract-as-missing-utxo"
+misunderstanding = "A live output whose contract is absent reports a missing UTXO instead of a missing contract."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_ledger--read--missing_contract"
+find = '"contract-not-found"'
+replace = '"utxo-not-found"'
+
+[[mutation]]
+id = "ignore-rpc-instance-name-mismatch"
+misunderstanding = "The first published RPC interface on a contract can be returned even when its instance name does not match."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_ledger--read--matching_instance"
+find = "requires Name:String ==String Instance:String"
+replace = "requires true"
+
+[[mutation.edit]]
+rule = "starstream_ledger--read--different_instance"
+find = "requires notBool (Name:String ==String Instance:String)"
+replace = "requires false"
+
+[[mutation]]
+id = "genesis-read-returns-empty"
+misunderstanding = "GetGenesis may return an empty output list regardless of the stored genesis outputs."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "lookup-genesis"
+find = "# resolvedGenesis ( Genesis:List )"
+replace = "# resolvedGenesis ( .List )"
+
+[[mutation]]
+id = "genesis-output-lookup-ignores-index"
+misunderstanding = "A genesis output read always returns index zero instead of the requested position."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_ledger--lookup--genesis_published_output"
+find = "outputAt ( Genesis:List , Index:Int )"
+replace = "outputAt ( Genesis:List , 0 )"
+
+[[mutation]]
+id = "contract-read-returns-empty-bytes"
+misunderstanding = "GetContract may discard the stored Wasm component bytes when returning a hit."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_ledger--read--stored_bytes"
+find = "=> Component:Bytes"
+replace = "=> b\"\""

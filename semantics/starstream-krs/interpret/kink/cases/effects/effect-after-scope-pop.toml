@@ -1,0 +1,8 @@
+[provenance]
+found_by = "starstream-proving-runtime/tests/runtime_e2e.rs::effect_raised_after_its_scope_is_popped_is_unhandled"
+reason = "Compare termination and ordered scalar event payloads for interpret/kink/fixtures/effects/effect-scope-pop.star"
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/effect-after-scope-pop-pgm.json" }
+ENTRY = "effect-scope-pop.star"
+ACTIONS = [{ RunTest = { module = "effect-scope-pop.star", index = 0 } }]

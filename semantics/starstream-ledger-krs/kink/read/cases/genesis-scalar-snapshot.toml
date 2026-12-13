@@ -1,0 +1,12 @@
+[inputs]
+PGM = { GetInput = { reference = { Genesis = { index = 0 } } } }
+GENESIS = { "$data-file" = "genesis-scalar-snapshot.json" }
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = []
+
+[provenance]
+found_by = "native scalar snapshot state observation"
+reason = "Read returns the complete fixture snapshot with the native-observed module state."

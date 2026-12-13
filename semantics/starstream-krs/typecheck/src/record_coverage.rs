@@ -8,8 +8,9 @@ use crate::product_coverage::ProductDiscriminants;
 use crate::qualified::VariantParameterTypes;
 use crate::schemes::ZonkType;
 use crate::types::{
-    Expected, Prelude, RefMembers, Resolved, Shape, Solution, Solved, SourceEnumPayload, SourceEnumVariant, SourcePayload,
-    SourceRecordField, SourceRecordFieldType, SourceVariant, Substitution, TypeRef, TypeRefs, Types, Walk,
+    Expected, Prelude, PreludeEnum, PreludeShape, RefMembers, Resolved, Shape, Solution, Solved,
+    SourceEnumVariant, SourcePayload, SourceRecordField, SourceRecordFieldType, SourceVariant,
+    Substitution, TypeRef, TypeRefs, Types, Walk,
 };
 use crate::variants::{FieldSlot, PlannedVariantBinding};
 use k::builtin::{Bool, Int, List, Map, Set, kequal, list, map, set, string};
@@ -22,7 +23,10 @@ k::sorts! { RecordMatchTests; CoveragePattern; CoverageRow; CoverageHead; }
 #[k::constructors(sort = RecordMatchTests, result = k::KResult, internal)]
 pub enum RecordTests {
     #[k::syntax("#recordMatchTests({projection}, {fields})")]
-    Case { projection: ProductTests, fields: List<PlannedVariantBinding> },
+    Case {
+        projection: ProductTests,
+        fields: List<PlannedVariantBinding>,
+    },
 }
 
 #[k::constructors(sort = CoveragePattern, result = k::KResult, internal)]
@@ -30,7 +34,10 @@ pub enum RowPattern {
     #[k::syntax("#recordCoverageAny")]
     Any(),
     #[k::syntax("#recordCoveragePattern({head}, {fields})")]
-    Pattern { head: CoverageHead, fields: List<CoveragePattern> },
+    Pattern {
+        head: CoverageHead,
+        fields: List<CoveragePattern>,
+    },
 }
 
 #[k::constructors(sort = CoverageHead, result = k::KResult, internal)]
@@ -55,7 +62,7 @@ pub enum Matrix {
     Row { patterns: List<CoveragePattern> },
 }
 
-#[k::function(partial, internal)]
+#[k::function(total, internal)]
 pub fn HasNestedRecordCase(arms: k::Term<ArmPlan>) -> k::Term<Bool>;
 
 k::equations! {
@@ -67,7 +74,7 @@ k::equations! {
     no_written_record_case: (_) => false;
 }
 
-#[k::function(partial)]
+#[k::function(total)]
 fn HasWrittenRecordField(fields: k::Term<List<PlannedVariantBinding>>) -> k::Term<Bool>;
 
 k::equations! {
@@ -82,10 +89,16 @@ k::equations! {
 
 // Only arms whose typed slots can be expressed as one matrix row enter this path.
 #[k::function(partial, internal)]
-pub fn CanCheckEnumRecordCoverage(subject: k::Term<TypeRef>, arms: k::Term<ArmPlan>) -> k::Term<Bool>;
+pub fn CanCheckEnumRecordCoverage(
+    subject: k::Term<TypeRef>,
+    arms: k::Term<ArmPlan>,
+) -> k::Term<Bool>;
 
 #[k::function(partial, internal)]
-pub fn SolvedCoverageSubject(ty: k::Term<TypeRef>, types: k::Term<Substitution>) -> k::Term<TypeRef>;
+pub fn SolvedCoverageSubject(
+    ty: k::Term<TypeRef>,
+    types: k::Term<Substitution>,
+) -> k::Term<TypeRef>;
 
 k::equations! {
     for SolvedCoverageSubject;
@@ -94,35 +107,69 @@ k::equations! {
 }
 
 #[k::function(partial)]
-fn CanBuildEnumRecordRows(arms: k::Term<ArmPlan>, variants: k::Term<List<SourceEnumVariant>>) -> k::Term<Bool>;
-
-#[k::function(partial)]
-fn CanBuildEnumRecordRow(fields: k::Term<List<PlannedVariantBinding>>, columns: k::Term<List<TypeRef>>) -> k::Term<Bool> {
-    CanBuildRecordFields(InferCoverageFieldLayouts(fields, columns))
-}
+fn CanBuildEnumRecordRows(
+    arms: k::Term<ArmPlan>,
+    variants: k::Term<List<SourceEnumVariant>>,
+) -> k::Term<Bool>;
 
 // Inferred prelude payload binders retain their projection variable in the plan.
 // The matrix is reached after shape checking and uses the subject's actual columns.
 #[k::function(partial)]
 fn InferCoverageFieldLayouts(
-    fields: k::Term<List<PlannedVariantBinding>>, columns: k::Term<List<TypeRef>>,
+    fields: k::Term<List<PlannedVariantBinding>>,
+    columns: k::Term<List<TypeRef>>,
 ) -> k::Term<List<PlannedVariantBinding>>;
 
 #[k::function(partial)]
 fn CoverageTupleField(
-    shape: k::Term<ValueType>, field: k::Term<PlannedVariantBinding>,
+    shape: k::Term<ValueType>,
+    field: k::Term<PlannedVariantBinding>,
 ) -> k::Term<PlannedVariantBinding>;
+
+#[k::function(partial)]
+fn CoveragePreludeField(
+    column: k::Term<TypeRef>,
+    field: k::Term<PlannedVariantBinding>,
+) -> k::Term<PlannedVariantBinding>;
+
+#[k::function(total)]
+fn CoveragePreludeLayout(column: k::Term<TypeRef>) -> k::Term<TypeRef>;
+
+k::equations! {
+    for CoveragePreludeLayout;
+    // The same ordered enum layout can be checked against a prelude pattern.
+    // Use that shape to recover child columns without changing the subject type.
+    declared_prelude_column: (Expected::DeclaredEnum(_, layout, _)) => PreludeShape(layout);
+    structural_prelude_column: (Expected::Fixed(layout)) => PreludeShape(layout);
+    #[k::equation(owise)]
+    keep_inferred_prelude_column: (column) => column;
+}
 
 k::equations! {
     for InferCoverageFieldLayouts;
-    #[k::requires(index >= 0 && index < list::size(columns))]
+    #[k::requires(index < list::size(columns))]
     known_inferred_tuple_column: ([field @ FieldSlot::ProjectedProduct(index, _, Expected::Inferred(_), _), rest @ ..], columns) =>
         list::concat(list::item(CoverageTupleField(Resolved(list::get(columns, index),
             Types::Substitution(map::empty(), set::empty())), field)), InferCoverageFieldLayouts(rest, columns));
+    #[k::requires(index < list::size(columns))]
+    known_nested_prelude_column: ([field @ FieldSlot::Nested(index, Expected::PreludeEnum(_, _), _, _, _, _), rest @ ..], columns) =>
+        list::concat(list::item(CoveragePreludeField(CoveragePreludeLayout(list::get(columns, index)), field)),
+            InferCoverageFieldLayouts(rest, columns));
     no_more_coverage_fields: ([], _) => [];
     #[k::equation(owise)]
     keep_other_coverage_field: ([field, rest @ ..], columns) =>
         list::concat(list::item(field), InferCoverageFieldLayouts(rest, columns));
+}
+
+k::equations! {
+    for CoveragePreludeField;
+    #[k::requires(tag < list::size(SourcePreludeVariants(column)))]
+    nested_prelude_payload_columns: (column @ Expected::PreludeEnum(scheme, _),
+            FieldSlot::Nested(index, ty @ Expected::PreludeEnum(scheme, _), tag, count, children, checks)) =>
+        FieldSlot::Nested(index, ty, tag, count,
+            InferCoverageFieldLayouts(children, EnumTagColumnTypes(SourcePreludeVariants(column), tag)), checks);
+    #[k::equation(owise)]
+    keep_unknown_prelude_column: (_, field) => field;
 }
 
 k::equations! {
@@ -135,6 +182,18 @@ k::equations! {
 
 #[k::function(partial)]
 fn CanBuildRecordFields(fields: k::Term<List<PlannedVariantBinding>>) -> k::Term<Bool>;
+
+#[k::function(partial)]
+fn CheckRemainingRecordFields(
+    ok: k::Term<Bool>,
+    rest: k::Term<List<PlannedVariantBinding>>,
+) -> k::Term<Bool>;
+
+k::equations! {
+    for CheckRemainingRecordFields;
+    continue_record_fields: (true, rest) => CanBuildRecordFields(rest);
+    stop_record_fields: (false, _) => false;
+}
 
 k::equations! {
     for CanCheckEnumRecordCoverage;
@@ -149,9 +208,11 @@ k::equations! {
 
 k::equations! {
     for CanBuildEnumRecordRows;
-    #[k::requires(index >= 0 && index < list::size(variants))]
+    #[k::requires(index < list::size(variants))]
     representable_enum_row: (PlannedArm::Variant(_, _, index, fields, _, rest, _), variants) =>
-        CheckRemainingEnumRecordRows(CanBuildEnumRecordRow(fields, EnumTagColumnTypes(variants, index)), rest, variants);
+        CheckRemainingEnumRecordRows(
+            CanBuildRecordFields(InferCoverageFieldLayouts(fields, EnumTagColumnTypes(variants, index))),
+            rest, variants);
     representable_enum_default: (PlannedArm::CatchAll(_, rest), variants) => CanBuildEnumRecordRows(rest, variants);
     no_more_enum_rows: (PlannedArm::End(), _) => true;
     #[k::equation(owise)]
@@ -160,30 +221,37 @@ k::equations! {
 
 #[k::function(partial)]
 fn CheckRemainingEnumRecordRows(
-    available: k::Term<Bool>, arms: k::Term<ArmPlan>, variants: k::Term<List<SourceEnumVariant>>,
-) -> k::Term<Bool>;
-
-k::equations! {
-    for CheckRemainingEnumRecordRows;
-    remaining_enum_rows: (true, arms, variants) => CanBuildEnumRecordRows(arms, variants);
-    unsupported_enum_row_fields: (false, _, _) => false;
+    available: k::Term<Bool>,
+    arms: k::Term<ArmPlan>,
+    variants: k::Term<List<SourceEnumVariant>>,
+) -> k::Term<Bool> {
+    if available {
+        CanBuildEnumRecordRows(arms, variants)
+    } else {
+        false
+    }
 }
 
 k::equations! {
     for CanBuildRecordFields;
     representable_projected_record: ([FieldSlot::ProjectedRecord(_, _, Expected::Fixed(AggregateType::Record(_)), _, children, _), rest @ ..]) =>
-        CanBuildRecordFields(children) && CanBuildRecordFields(rest);
+        CheckRemainingRecordFields(CanBuildRecordFields(children), rest);
     representable_direct_record: ([FieldSlot::RecordProduct(_, Expected::Fixed(AggregateType::Record(_)), _, children), rest @ ..]) =>
-        CanBuildRecordFields(children) && CanBuildRecordFields(rest);
+        CheckRemainingRecordFields(CanBuildRecordFields(children), rest);
     representable_record_tuple: ([FieldSlot::Product(_, Expected::Fixed(AggregateType::Tuple(_)), children), rest @ ..]) =>
-        CanBuildRecordFields(children) && CanBuildRecordFields(rest);
-    representable_nested_enum: ([FieldSlot::Nested(_, Expected::Fixed(AggregateType::Enum(_, variants)), tag, _, children), rest @ ..]) =>
-        CanBuildNestedEnumField(variants, tag, children, rest);
+        CheckRemainingRecordFields(CanBuildRecordFields(children), rest);
+    #[k::requires(tag < list::size(variants))]
+    representable_nested_enum: ([FieldSlot::Nested(_, Expected::Fixed(AggregateType::Enum(_, variants)), tag, _, children, _), rest @ ..]) =>
+        CheckRemainingRecordFields(CanBuildRecordFields(children), rest);
+    #[k::requires(tag < 2)]
+    representable_nested_prelude: ([FieldSlot::Nested(_, Expected::PreludeEnum(_, _), tag, _, children, _), rest @ ..]) =>
+        CheckRemainingRecordFields(CanBuildRecordFields(children), rest);
     representable_closed_tuple: ([FieldSlot::ProjectedTuple(_, _, Expected::Fixed(AggregateType::Tuple(_)), children, _), rest @ ..]) =>
-        CanBuildRecordFields(children) && CanBuildRecordFields(rest);
+        CheckRemainingRecordFields(CanBuildRecordFields(children), rest);
     representable_projected_tuple: ([FieldSlot::ProjectedProduct(_, _, Expected::Fixed(AggregateType::Tuple(_)), steps), rest @ ..]) =>
-        CanIndexTupleTests(ExtractProductTests(steps, ProductTest::End())) && CanBuildRecordFields(rest);
-    representable_unit: ([FieldSlot::UnitConstraint(_, Expected::Fixed(AggregateType::Unit())), rest @ ..]) =>
+        CheckRemainingRecordFields(CanIndexTupleTests(ExtractProductTests(steps, ProductTest::End())), rest);
+    // The variant payload check has already unified this field with unit.
+    representable_unit: ([FieldSlot::UnitConstraint(_, _), rest @ ..]) =>
         CanBuildRecordFields(rest);
     representable_record_boolean: ([FieldSlot::Boolean(_, _, _, _), rest @ ..]) => CanBuildRecordFields(rest);
     representable_record_integer: ([FieldSlot::Integer(_, _, _, Pending::Number(_, _)), rest @ ..]) => CanBuildRecordFields(rest);
@@ -191,21 +259,6 @@ k::equations! {
     no_more_record_fields: ([]) => true;
     #[k::equation(owise)]
     unrepresentable_record_field: (_) => false;
-}
-
-#[k::function(partial)]
-fn CanBuildNestedEnumField(
-    variants: k::Term<List<EnumVariant>>, tag: k::Term<Int>,
-    children: k::Term<List<PlannedVariantBinding>>, rest: k::Term<List<PlannedVariantBinding>>,
-) -> k::Term<Bool>;
-
-k::equations! {
-    for CanBuildNestedEnumField;
-    #[k::requires(tag >= 0 && tag < list::size(variants))]
-    recognized_nested_enum_tag: (variants, tag, children, rest) =>
-        CanBuildRecordFields(children) && CanBuildRecordFields(rest);
-    #[k::equation(owise)]
-    invalid_nested_enum_tag: (_, _, _, _) => false;
 }
 
 // The checked binding layout only determines padding. Written record names
@@ -223,16 +276,25 @@ k::equations! {
 
 #[k::function(partial)]
 fn EnumRecordPattern(
-    index: k::Term<Int>, fields: k::Term<List<PlannedVariantBinding>>, variants: k::Term<List<SourceEnumVariant>>,
+    index: k::Term<Int>,
+    fields: k::Term<List<PlannedVariantBinding>>,
+    variants: k::Term<List<SourceEnumVariant>>,
 ) -> k::Term<CoveragePattern> {
     let columns = EnumTagColumnTypes(variants, index);
-    RowPattern::Pattern(ColumnHead::EnumTag(index),
-        RecordRowFields(InferCoverageFieldLayouts(fields, columns), list::size(columns)))
+    RowPattern::Pattern(
+        ColumnHead::EnumTag(index),
+        RecordRowFields(
+            InferCoverageFieldLayouts(fields, columns),
+            list::size(columns),
+        ),
+    )
 }
 
 #[k::function(partial, internal)]
 pub fn CheckRecordBindingCoverage(
-    subject: k::Term<TypeRef>, written: k::Term<string::String>, fields: k::Term<List<PlannedVariantBinding>>,
+    subject: k::Term<TypeRef>,
+    written: k::Term<string::String>,
+    fields: k::Term<List<PlannedVariantBinding>>,
     solution: k::Term<Solution>,
 ) -> k::Term<Solution>;
 
@@ -245,7 +307,9 @@ k::equations! {
 
 #[k::function(partial)]
 fn CheckRecordBindingOrigin(
-    subject: k::Term<TypeRef>, written: k::Term<string::String>, fields: k::Term<List<PlannedVariantBinding>>,
+    subject: k::Term<TypeRef>,
+    written: k::Term<string::String>,
+    fields: k::Term<List<PlannedVariantBinding>>,
     solution: k::Term<Solution>,
 ) -> k::Term<Solution>;
 
@@ -255,7 +319,6 @@ k::equations! {
     foreign_record_binding: (Expected::NamedRecord(declared, _), written, _, solution) =>
         WithError(solution, "refutable-let-pattern");
     #[k::requires(string::eq(written, declared))]
-    #[k::requires(CanBuildRecordFields(fields))]
     source_record_binding: (subject @ Expected::NamedRecord(declared, members), written, fields, solution) =>
         CheckRecordBindingRow(RecordRowFields(fields, list::size(members)), subject, written, solution);
     #[k::equation(owise)]
@@ -264,8 +327,10 @@ k::equations! {
 
 #[k::function(partial)]
 fn CheckRecordBindingRow(
-    children: k::Term<List<CoveragePattern>>, subject: k::Term<TypeRef>,
-    written: k::Term<string::String>, solution: k::Term<Solution>,
+    children: k::Term<List<CoveragePattern>>,
+    subject: k::Term<TypeRef>,
+    written: k::Term<string::String>,
+    solution: k::Term<Solution>,
 ) -> k::Term<Solution>;
 
 k::equations! {
@@ -279,52 +344,12 @@ k::equations! {
 }
 
 #[k::function(partial, internal)]
-pub fn CheckEnumRecordBindingCoverage(
-    subject: k::Term<TypeRef>, arm: k::Term<ArmPlan>, solution: k::Term<Solution>,
-) -> k::Term<Solution>;
-
-k::equations! {
-    for CheckEnumRecordBindingCoverage;
-    // Plain let checks the residual domain of one row.
-    binding_must_cover_enum_domain: (subject @ Expected::DeclaredEnum(_, _, variants),
-            PlannedArm::Variant(_, _, index, fields, _, PlannedArm::End(), _), solution) =>
-        CheckSingleEnumBindingRow(subject, variants, index, fields, solution);
-    binding_must_cover_prelude_domain: (subject @ Expected::PreludeEnum(_, _),
-            PlannedArm::Variant(_, _, index, fields, _, PlannedArm::End(), _), solution) =>
-        CheckSingleEnumBindingRow(subject, SourcePreludeVariants(subject), index, fields, solution);
-    binding_must_cover_fixed_enum_domain: (subject @ Expected::Fixed(AggregateType::Enum(_, variants)),
-            PlannedArm::Variant(_, _, index, fields, _, PlannedArm::End(), _), solution) =>
-        CheckSingleEnumBindingRow(subject, StructuralEnumVariants(variants), index, fields, solution);
-}
-
-#[k::function(partial)]
-fn CheckSingleEnumBindingRow(
-    subject: k::Term<TypeRef>, variants: k::Term<List<SourceEnumVariant>>, index: k::Term<Int>,
-    fields: k::Term<List<PlannedVariantBinding>>, solution: k::Term<Solution>,
-) -> k::Term<Solution> {
-    let row = [EnumRecordPattern(index, fields, variants)];
-    CheckEnumBindingRowNames(RecordRowHasRecordNames(row, [subject]), row, subject, solution)
-}
-
-#[k::function(partial)]
-fn CheckEnumBindingRowNames(
-    available: k::Term<Bool>, row: k::Term<List<CoveragePattern>>, subject: k::Term<TypeRef>,
-    solution: k::Term<Solution>,
-) -> k::Term<Solution>;
-
-k::equations! {
-    for CheckEnumBindingRowNames;
-    named_enum_binding_row: (true, row, subject, solution) =>
-        FinishRecordCoverage(RecordRowUseful([Matrix::Row(row)], [RowPattern::Any()], [subject]),
-            "refutable-let-pattern", solution);
-    enum_binding_source_name_unavailable: (false, _, _, solution) =>
-        WithError(solution, "unsupported-nested-record-match-provenance");
-}
-
-#[k::function(partial, internal)]
 pub fn CheckSourceRowCoverage(
-    arms: k::Term<ArmPlan>, rows: k::Term<List<CoverageRow>>, subject: k::Term<TypeRef>,
-    missing: k::Term<string::String>, solution: k::Term<Solution>,
+    arms: k::Term<ArmPlan>,
+    rows: k::Term<List<CoverageRow>>,
+    subject: k::Term<TypeRef>,
+    missing: k::Term<string::String>,
+    solution: k::Term<Solution>,
 ) -> k::Term<Solution>;
 
 k::equations! {
@@ -350,42 +375,50 @@ k::equations! {
 
 #[k::function(partial)]
 fn CheckRecordRow(
-    row: k::Term<List<CoveragePattern>>, rest: k::Term<ArmPlan>, rows: k::Term<List<CoverageRow>>,
-    subject: k::Term<TypeRef>, missing: k::Term<string::String>, solution: k::Term<Solution>,
-) -> k::Term<Solution> {
-    CheckRecordRowNames(RecordRowHasRecordNames(row, [subject]), row, rest, rows, subject, missing, solution)
-}
-
-#[k::function(partial)]
-fn CheckRecordRowNames(
-    available: k::Term<Bool>, row: k::Term<List<CoveragePattern>>, rest: k::Term<ArmPlan>,
-    rows: k::Term<List<CoverageRow>>, subject: k::Term<TypeRef>, missing: k::Term<string::String>,
+    row: k::Term<List<CoveragePattern>>,
+    rest: k::Term<ArmPlan>,
+    rows: k::Term<List<CoverageRow>>,
+    subject: k::Term<TypeRef>,
+    missing: k::Term<string::String>,
     solution: k::Term<Solution>,
-) -> k::Term<Solution>;
-
-k::equations! {
-    for CheckRecordRowNames;
-    nested_record_check_usefulness: (true, row, rest, rows, subject, missing, solution) =>
-        KeepUsefulRecordRow(RecordRowUseful(rows, row, [subject]), row, rest, rows, subject, missing, solution);
-    nested_record_source_name_unavailable: (false, _, _, _, _, _, solution) =>
-        WithError(solution, "unsupported-nested-record-match-provenance");
+) -> k::Term<Solution> {
+    if RecordRowHasRecordNames(row, [subject]) {
+        KeepUsefulRecordRow(
+            RecordRowUseful(rows, row, [subject]),
+            row,
+            rest,
+            rows,
+            subject,
+            missing,
+            solution,
+        )
+    } else {
+        WithError(solution, "unsupported-nested-record-match-provenance")
+    }
 }
 
 #[k::function(partial)]
 fn FinishRecordCoverage(
-    wildcard_useful: k::Term<Bool>, missing: k::Term<string::String>, solution: k::Term<Solution>,
-) -> k::Term<Solution>;
-
-k::equations! {
-    for FinishRecordCoverage;
-    nested_record_missing_case: (true, missing, solution) => WithError(solution, missing);
-    nested_record_case_complete: (false, _, solution) => solution;
+    wildcard_useful: k::Term<Bool>,
+    missing: k::Term<string::String>,
+    solution: k::Term<Solution>,
+) -> k::Term<Solution> {
+    if wildcard_useful {
+        WithError(solution, missing)
+    } else {
+        solution
+    }
 }
 
 #[k::function(partial)]
 fn KeepUsefulRecordRow(
-    useful: k::Term<Bool>, row: k::Term<List<CoveragePattern>>, rest: k::Term<ArmPlan>, rows: k::Term<List<CoverageRow>>,
-    subject: k::Term<TypeRef>, missing: k::Term<string::String>, solution: k::Term<Solution>,
+    useful: k::Term<Bool>,
+    row: k::Term<List<CoveragePattern>>,
+    rest: k::Term<ArmPlan>,
+    rows: k::Term<List<CoverageRow>>,
+    subject: k::Term<TypeRef>,
+    missing: k::Term<string::String>,
+    solution: k::Term<Solution>,
 ) -> k::Term<Solution>;
 
 k::equations! {
@@ -398,30 +431,56 @@ k::equations! {
 // A tuple can expose closed source member types or a structural layout.
 // Validate names before specializing a row whose source origin is unavailable.
 #[k::function(partial)]
-fn RecordRowHasRecordNames(row: k::Term<List<CoveragePattern>>, columns: k::Term<List<TypeRef>>) -> k::Term<Bool>;
+fn RecordRowHasRecordNames(
+    row: k::Term<List<CoveragePattern>>,
+    columns: k::Term<List<TypeRef>>,
+) -> k::Term<Bool>;
+
+#[k::function(partial)]
+fn CheckRemainingRowNames(
+    ok: k::Term<Bool>,
+    tail: k::Term<List<CoveragePattern>>,
+    columns: k::Term<List<TypeRef>>,
+) -> k::Term<Bool>;
+
+k::equations! {
+    for CheckRemainingRowNames;
+    continue_row_names: (true, tail, columns) => RecordRowHasRecordNames(tail, columns);
+    stop_row_names: (false, _, _) => false;
+}
 
 k::equations! {
     for RecordRowHasRecordNames;
     covered_record_name_columns: ([], []) => true;
     record_constructor_column_names: ([RowPattern::Pattern(ColumnHead::Record(_), children), tail @ ..],
             [Expected::NamedRecord(_, fields), columns @ ..]) =>
-        RecordRowHasRecordNames(children, RecordColumnTypes(fields)) && RecordRowHasRecordNames(tail, columns);
+        CheckRemainingRowNames(RecordRowHasRecordNames(children, RecordColumnTypes(fields)), tail, columns);
     #[k::requires(index >= 0 && index < list::size(variants))]
     enum_tag_column_names: ([RowPattern::Pattern(ColumnHead::EnumTag(index), children), tail @ ..],
             [Expected::DeclaredEnum(_, _, variants), columns @ ..]) =>
-        RecordRowHasRecordNames(children, EnumTagColumnTypes(variants, index)) && RecordRowHasRecordNames(tail, columns);
+        CheckRemainingRowNames(RecordRowHasRecordNames(children, EnumTagColumnTypes(variants, index)), tail, columns);
+    #[k::requires(index >= 0 && index < list::size(SourcePreludeVariants(reference)))]
     source_prelude_tag_column_names: ([RowPattern::Pattern(ColumnHead::EnumTag(index), children), tail @ ..],
             [reference @ Expected::PreludeEnum(_, _), columns @ ..]) =>
-        PreludeRowHasColumnNames(index, children, tail, SourcePreludeVariants(reference), columns);
+        CheckRemainingRowNames(
+            RecordRowHasRecordNames(children, EnumTagColumnTypes(SourcePreludeVariants(reference), index)),
+            tail,
+            columns,
+        );
+    #[k::requires(index >= 0 && index < list::size(variants))]
     structural_enum_tag_column_names: ([RowPattern::Pattern(ColumnHead::EnumTag(index), children), tail @ ..],
             [Expected::Fixed(AggregateType::Enum(_, variants)), columns @ ..]) =>
-        PreludeRowHasColumnNames(index, children, tail, StructuralEnumVariants(variants), columns);
+        CheckRemainingRowNames(
+            RecordRowHasRecordNames(children, EnumTagColumnTypes(StructuralEnumVariants(variants), index)),
+            tail,
+            columns,
+        );
     tuple_constructor_column_names: ([RowPattern::Pattern(ColumnHead::Tuple(), children), tail @ ..],
             [Expected::Fixed(AggregateType::Tuple(members)), columns @ ..]) =>
-        RecordRowHasRecordNames(children, TupleColumnTypes(Shape(members))) && RecordRowHasRecordNames(tail, columns);
+        CheckRemainingRowNames(RecordRowHasRecordNames(children, TupleColumnTypes(Shape(members))), tail, columns);
     source_tuple_column_names: ([RowPattern::Pattern(ColumnHead::Tuple(), children), tail @ ..],
             [Expected::Product(members), columns @ ..]) =>
-        RecordRowHasRecordNames(children, TupleColumnTypes(members)) && RecordRowHasRecordNames(tail, columns);
+        CheckRemainingRowNames(RecordRowHasRecordNames(children, TupleColumnTypes(members)), tail, columns);
     record_wildcard_column_name: ([RowPattern::Any(), tail @ ..], [_, columns @ ..]) => RecordRowHasRecordNames(tail, columns);
     unit_column: ([RowPattern::Pattern(ColumnHead::Unit(), []), tail @ ..],
             [Expected::Fixed(AggregateType::Unit()), columns @ ..]) => RecordRowHasRecordNames(tail, columns);
@@ -434,28 +493,17 @@ k::equations! {
 }
 
 #[k::function(partial)]
-fn PreludeRowHasColumnNames(
-    index: k::Term<Int>, children: k::Term<List<CoveragePattern>>, tail: k::Term<List<CoveragePattern>>,
-    variants: k::Term<List<SourceEnumVariant>>, columns: k::Term<List<TypeRef>>,
-) -> k::Term<Bool>;
-
-k::equations! {
-    for PreludeRowHasColumnNames;
-    #[k::requires(index >= 0 && index < list::size(variants))]
-    known_prelude_tag_columns: (index, children, tail, variants, columns) =>
-        RecordRowHasRecordNames(children, EnumTagColumnTypes(variants, index)) && RecordRowHasRecordNames(tail, columns);
-    #[k::equation(owise)]
-    unavailable_prelude_tag_columns: (_, _, _, _, _) => false;
-}
-
-#[k::function(partial)]
-fn RecordRowFields(fields: k::Term<List<PlannedVariantBinding>>, arity: k::Term<Int>) -> k::Term<List<CoveragePattern>> {
+fn RecordRowFields(
+    fields: k::Term<List<PlannedVariantBinding>>,
+    arity: k::Term<Int>,
+) -> k::Term<List<CoveragePattern>> {
     OrderRecordRowFields(IndexRecordRowFields(fields, map::empty()), 0, arity)
 }
 
 #[k::function(partial)]
 fn IndexRecordRowFields(
-    fields: k::Term<List<PlannedVariantBinding>>, patterns: k::Term<Map<Int, CoveragePattern>>,
+    fields: k::Term<List<PlannedVariantBinding>>,
+    patterns: k::Term<Map<Int, CoveragePattern>>,
 ) -> k::Term<Map<Int, CoveragePattern>>;
 
 k::equations! {
@@ -469,10 +517,13 @@ k::equations! {
     index_record_tuple: ([FieldSlot::Product(index, Expected::Fixed(AggregateType::Tuple(members)), children), rest @ ..], patterns) =>
         IndexRecordRowFields(rest, map::update(patterns, index,
             RowPattern::Pattern(ColumnHead::Tuple(), RecordRowFields(children, list::size(TupleColumnTypes(Shape(members)))))));
-    index_nested_enum_tag: ([FieldSlot::Nested(index, Expected::Fixed(AggregateType::Enum(_, variants)), tag, _, children), rest @ ..], patterns) =>
+    index_nested_enum_tag: ([FieldSlot::Nested(index, Expected::Fixed(AggregateType::Enum(_, variants)), tag, _, children, _), rest @ ..], patterns) =>
         IndexRecordRowFields(rest, map::update(patterns, index,
             RowPattern::Pattern(ColumnHead::EnumTag(tag),
                 RecordRowFields(children, NestedRowArity(list::get(variants, tag))))));
+    index_nested_prelude_tag: ([FieldSlot::Nested(index, Expected::PreludeEnum(scheme, _), tag, _, children, _), rest @ ..], patterns) =>
+        IndexRecordRowFields(rest, map::update(patterns, index,
+            RowPattern::Pattern(ColumnHead::EnumTag(tag), RecordRowFields(children, NestedPreludeArity(scheme, tag)))));
     index_closed_projected_tuple: ([FieldSlot::ProjectedTuple(index, _, Expected::Fixed(AggregateType::Tuple(members)), children, _), rest @ ..], patterns) =>
         IndexRecordRowFields(list::concat(list::item(FieldSlot::Product(index, Expected::Fixed(AggregateType::Tuple(members)), children)), rest), patterns);
     index_enum_projected_tuple: ([FieldSlot::ProjectedProduct(index, _, Expected::Fixed(AggregateType::Tuple(members)), steps), rest @ ..], patterns) =>
@@ -486,6 +537,16 @@ k::equations! {
     index_record_unit: ([FieldSlot::UnitConstraint(index, _), rest @ ..], patterns) =>
         IndexRecordRowFields(rest, map::update(patterns, index, RowPattern::Pattern(ColumnHead::Unit(), [])));
     indexed_record_fields: ([], patterns) => patterns;
+}
+
+#[k::function(total)]
+fn NestedPreludeArity(scheme: k::Term<PreludeEnum>, tag: k::Term<Int>) -> k::Term<Int>;
+
+k::equations! {
+    for NestedPreludeArity;
+    nested_none_arity: (Prelude::Option(), 0) => 0;
+    #[k::equation(owise)]
+    nested_prelude_payload_arity: (_, _) => 1;
 }
 
 // BindProduct has already checked these tuple shape and scalar constraints.
@@ -503,14 +564,21 @@ k::equations! {
 }
 
 #[k::function(partial)]
-fn ProjectedTupleRow(members: k::Term<TypeRefs>, tests: k::Term<ProductTests>) -> k::Term<CoveragePattern> {
+fn ProjectedTupleRow(
+    members: k::Term<TypeRefs>,
+    tests: k::Term<ProductTests>,
+) -> k::Term<CoveragePattern> {
     let paths = IndexTupleTests(ProductDiscriminants(tests, Path::Subject()), map::empty());
-    RowPattern::Pattern(ColumnHead::Tuple(), ProjectedTupleFields(members, Path::Subject(), 0, paths))
+    RowPattern::Pattern(
+        ColumnHead::Tuple(),
+        ProjectedTupleFields(members, Path::Subject(), 0, paths),
+    )
 }
 
 #[k::function(partial)]
 fn IndexTupleTests(
-    tests: k::Term<List<Discriminant>>, paths: k::Term<Map<PatternPath, CoveragePattern>>,
+    tests: k::Term<List<Discriminant>>,
+    paths: k::Term<Map<PatternPath, CoveragePattern>>,
 ) -> k::Term<Map<PatternPath, CoveragePattern>>;
 
 k::equations! {
@@ -524,13 +592,17 @@ k::equations! {
 
 #[k::function(partial)]
 fn ProjectedTupleFields(
-    members: k::Term<TypeRefs>, tuple: k::Term<PatternPath>, index: k::Term<Int>,
+    members: k::Term<TypeRefs>,
+    tuple: k::Term<PatternPath>,
+    index: k::Term<Int>,
     paths: k::Term<Map<PatternPath, CoveragePattern>>,
 ) -> k::Term<List<CoveragePattern>>;
 
 #[k::function(partial)]
 fn ProjectedTupleField(
-    ty: k::Term<TypeRef>, path: k::Term<PatternPath>, paths: k::Term<Map<PatternPath, CoveragePattern>>,
+    ty: k::Term<TypeRef>,
+    path: k::Term<PatternPath>,
+    paths: k::Term<Map<PatternPath, CoveragePattern>>,
 ) -> k::Term<CoveragePattern>;
 
 k::equations! {
@@ -551,14 +623,21 @@ k::equations! {
 
 #[k::function(partial)]
 fn ScalarRowAtPath(
-    path: k::Term<PatternPath>, paths: k::Term<Map<PatternPath, CoveragePattern>>,
+    path: k::Term<PatternPath>,
+    paths: k::Term<Map<PatternPath, CoveragePattern>>,
 ) -> k::Term<CoveragePattern> {
-    if map::in_keys(path, paths) { map::get(paths, path) } else { RowPattern::Any() }
+    if map::in_keys(path, paths) {
+        map::get(paths, path)
+    } else {
+        RowPattern::Any()
+    }
 }
 
 #[k::function(partial)]
 fn OrderRecordRowFields(
-    patterns: k::Term<Map<Int, CoveragePattern>>, index: k::Term<Int>, arity: k::Term<Int>,
+    patterns: k::Term<Map<Int, CoveragePattern>>,
+    index: k::Term<Int>,
+    arity: k::Term<Int>,
 ) -> k::Term<List<CoveragePattern>>;
 
 k::equations! {
@@ -596,11 +675,17 @@ k::equations! {
 // A source prelude supplies child references alongside its resolved payload layout.
 #[k::function(partial)]
 fn SourcePreludeVariants(reference: k::Term<TypeRef>) -> k::Term<List<SourceEnumVariant>> {
-    ClosedPreludeVariantsOf(reference, Resolved(reference, Types::Substitution(map::empty(), set::empty())))
+    ClosedPreludeVariantsOf(
+        reference,
+        Resolved(reference, Types::Substitution(map::empty(), set::empty())),
+    )
 }
 
 #[k::function(partial)]
-fn ClosedPreludeVariantsOf(shape: k::Term<TypeRef>, layout: k::Term<ValueType>) -> k::Term<List<SourceEnumVariant>>;
+fn ClosedPreludeVariantsOf(
+    shape: k::Term<TypeRef>,
+    layout: k::Term<ValueType>,
+) -> k::Term<List<SourceEnumVariant>>;
 
 k::equations! {
     for ClosedPreludeVariantsOf;
@@ -618,7 +703,8 @@ k::equations! {
 }
 
 #[k::function(partial)]
-fn StructuralEnumVariants(variants: k::Term<List<EnumVariant>>) -> k::Term<List<SourceEnumVariant>>;
+fn StructuralEnumVariants(variants: k::Term<List<EnumVariant>>)
+-> k::Term<List<SourceEnumVariant>>;
 
 k::equations! {
     for StructuralEnumVariants;
@@ -632,7 +718,10 @@ k::equations! {
 }
 
 #[k::function(partial)]
-fn EnumTagColumnTypes(variants: k::Term<List<SourceEnumVariant>>, index: k::Term<Int>) -> k::Term<List<TypeRef>> {
+fn EnumTagColumnTypes(
+    variants: k::Term<List<SourceEnumVariant>>,
+    index: k::Term<Int>,
+) -> k::Term<List<TypeRef>> {
     EnumPayloadColumnTypes(list::get(variants, index))
 }
 
@@ -669,7 +758,9 @@ k::equations! {
 
 #[k::function(partial)]
 fn SpecializeRecordRows(
-    rows: k::Term<List<CoverageRow>>, head: k::Term<CoverageHead>, arity: k::Term<Int>,
+    rows: k::Term<List<CoverageRow>>,
+    head: k::Term<CoverageHead>,
+    arity: k::Term<Int>,
 ) -> k::Term<List<CoverageRow>>;
 
 k::equations! {
@@ -681,8 +772,10 @@ k::equations! {
 
 #[k::function(partial)]
 fn SpecializeRecordRow(
-    patterns: k::Term<List<CoveragePattern>>, rest: k::Term<List<CoverageRow>>,
-    head: k::Term<CoverageHead>, arity: k::Term<Int>,
+    patterns: k::Term<List<CoveragePattern>>,
+    rest: k::Term<List<CoverageRow>>,
+    head: k::Term<CoverageHead>,
+    arity: k::Term<Int>,
 ) -> k::Term<List<CoverageRow>>;
 
 k::equations! {
@@ -696,15 +789,16 @@ k::equations! {
 
 #[k::function(partial)]
 fn IncludeSpecializedRecordRow(
-    include: k::Term<Bool>, fields: k::Term<List<CoveragePattern>>,
-    tail: k::Term<List<CoveragePattern>>, rest: k::Term<List<CoverageRow>>,
-) -> k::Term<List<CoverageRow>>;
-
-k::equations! {
-    for IncludeSpecializedRecordRow;
-    row_matches_record_head: (true, fields, tail, rest) =>
-        list::concat(list::item(Matrix::Row(list::concat(fields, tail))), rest);
-    row_excluded_by_record_head: (false, _, _, rest) => rest;
+    include: k::Term<Bool>,
+    fields: k::Term<List<CoveragePattern>>,
+    tail: k::Term<List<CoveragePattern>>,
+    rest: k::Term<List<CoverageRow>>,
+) -> k::Term<List<CoverageRow>> {
+    if include {
+        list::concat(list::item(Matrix::Row(list::concat(fields, tail))), rest)
+    } else {
+        rest
+    }
 }
 
 #[k::function(partial)]
@@ -720,7 +814,9 @@ k::equations! {
 
 #[k::function(partial)]
 fn RecordRowUseful(
-    rows: k::Term<List<CoverageRow>>, query: k::Term<List<CoveragePattern>>, columns: k::Term<List<TypeRef>>,
+    rows: k::Term<List<CoverageRow>>,
+    query: k::Term<List<CoveragePattern>>,
+    columns: k::Term<List<TypeRef>>,
 ) -> k::Term<Bool>;
 
 k::equations! {
@@ -772,30 +868,40 @@ k::equations! {
 
 #[k::function(partial)]
 fn UseRecordParts(
-    rows: k::Term<List<CoverageRow>>, head: k::Term<CoverageHead>, children: k::Term<List<CoveragePattern>>,
-    query_tail: k::Term<List<CoveragePattern>>, fields: k::Term<List<TypeRef>>, columns: k::Term<List<TypeRef>>,
+    rows: k::Term<List<CoverageRow>>,
+    head: k::Term<CoverageHead>,
+    children: k::Term<List<CoveragePattern>>,
+    query_tail: k::Term<List<CoveragePattern>>,
+    fields: k::Term<List<TypeRef>>,
+    columns: k::Term<List<TypeRef>>,
 ) -> k::Term<Bool> {
-    RecordRowUseful(SpecializeRecordRows(rows, head, list::size(fields)),
-        list::concat(children, query_tail), list::concat(fields, columns))
+    RecordRowUseful(
+        SpecializeRecordRows(rows, head, list::size(fields)),
+        list::concat(children, query_tail),
+        list::concat(fields, columns),
+    )
 }
 
 #[k::function(partial)]
 fn UseRecordWildcard(
-    heads: k::Term<Set<CoverageHead>>, rows: k::Term<List<CoverageRow>>, tail: k::Term<List<CoveragePattern>>,
-    ty: k::Term<TypeRef>, columns: k::Term<List<TypeRef>>,
+    heads: k::Term<Set<CoverageHead>>,
+    rows: k::Term<List<CoverageRow>>,
+    tail: k::Term<List<CoveragePattern>>,
+    ty: k::Term<TypeRef>,
+    columns: k::Term<List<TypeRef>>,
 ) -> k::Term<Bool>;
 
 k::equations! {
     for UseRecordWildcard;
     #[k::requires(set::size(heads) == 1)]
     complete_written_record_signature: (heads, rows, tail, Expected::NamedRecord(declared, fields), columns) =>
-        UseRecordParts(rows, ColumnHead::Record(declared), RecordWildcards(list::size(fields)), tail, RecordColumnTypes(fields), columns);
+        UseWildcardParts(rows, ColumnHead::Record(declared), tail, RecordColumnTypes(fields), columns);
     #[k::requires(set::contains(ColumnHead::Tuple(), heads))]
     complete_record_tuple_signature: (heads, rows, tail, Expected::Fixed(AggregateType::Tuple(members)), columns) =>
-        UseRecordTupleWildcard(rows, tail, TupleColumnTypes(Shape(members)), columns);
+        UseWildcardParts(rows, ColumnHead::Tuple(), tail, TupleColumnTypes(Shape(members)), columns);
     #[k::requires(set::contains(ColumnHead::Tuple(), heads))]
     complete_source_tuple_signature: (heads, rows, tail, Expected::Product(members), columns) =>
-        UseRecordTupleWildcard(rows, tail, TupleColumnTypes(members), columns);
+        UseWildcardParts(rows, ColumnHead::Tuple(), tail, TupleColumnTypes(members), columns);
     #[k::requires(set::contains(ColumnHead::Unit(), heads))]
     complete_unit_signature: (heads, rows, tail, Expected::Fixed(AggregateType::Unit()), columns) =>
         RecordRowUseful(SpecializeRecordRows(rows, ColumnHead::Unit(), 0), tail, columns);
@@ -806,7 +912,7 @@ k::equations! {
     #[k::requires(set::size(heads) == list::size(variants) && list::size(variants) > 0)]
     complete_enum_tag_signature: (heads, rows, tail, Expected::DeclaredEnum(_, _, variants), columns) =>
         UseEnumTagWildcards(rows, tail, variants, 0, columns);
-    #[k::requires(set::size(heads) == 2 && list::size(SourcePreludeVariants(reference)) == 2)]
+    #[k::requires(set::size(heads) == 2)]
     complete_source_prelude_signature: (heads, rows, tail, reference @ Expected::PreludeEnum(_, _), columns) =>
         UseEnumTagWildcards(rows, tail, SourcePreludeVariants(reference), 0, columns);
     #[k::requires(set::size(heads) == list::size(variants) && list::size(variants) > 0)]
@@ -817,52 +923,71 @@ k::equations! {
 }
 
 #[k::function(partial)]
-fn UseEnumTagWildcards(
-    rows: k::Term<List<CoverageRow>>, tail: k::Term<List<CoveragePattern>>,
-    variants: k::Term<List<SourceEnumVariant>>, index: k::Term<Int>, columns: k::Term<List<TypeRef>>,
-) -> k::Term<Bool>;
+fn UseWildcardParts(
+    rows: k::Term<List<CoverageRow>>,
+    head: k::Term<CoverageHead>,
+    tail: k::Term<List<CoveragePattern>>,
+    fields: k::Term<List<TypeRef>>,
+    columns: k::Term<List<TypeRef>>,
+) -> k::Term<Bool> {
+    UseRecordParts(
+        rows,
+        head,
+        RecordWildcards(list::size(fields)),
+        tail,
+        fields,
+        columns,
+    )
+}
 
 #[k::function(partial)]
-fn UseEnumTagWildcard(
-    rows: k::Term<List<CoverageRow>>, tail: k::Term<List<CoveragePattern>>,
-    index: k::Term<Int>, fields: k::Term<List<TypeRef>>, columns: k::Term<List<TypeRef>>,
-) -> k::Term<Bool> {
-    UseRecordParts(rows, ColumnHead::EnumTag(index), RecordWildcards(list::size(fields)), tail, fields, columns)
-}
+fn UseEnumTagWildcards(
+    rows: k::Term<List<CoverageRow>>,
+    tail: k::Term<List<CoveragePattern>>,
+    variants: k::Term<List<SourceEnumVariant>>,
+    index: k::Term<Int>,
+    columns: k::Term<List<TypeRef>>,
+) -> k::Term<Bool>;
 
 k::equations! {
     for UseEnumTagWildcards;
     any_enum_tag_wildcard_useful: (rows, tail, [variant, rest @ ..], index, columns) =>
-        UseRemainingEnumTags(UseEnumTagWildcard(rows, tail, index, EnumPayloadColumnTypes(variant), columns),
+        UseRemainingEnumTags(
+            UseWildcardParts(rows, ColumnHead::EnumTag(index), tail, EnumPayloadColumnTypes(variant), columns),
             rows, tail, rest, index + 1, columns);
     no_enum_tag_wildcards_useful: (_, _, [], _, _) => false;
 }
 
 #[k::function(partial)]
 fn UseRemainingEnumTags(
-    useful: k::Term<Bool>, rows: k::Term<List<CoverageRow>>, tail: k::Term<List<CoveragePattern>>,
-    variants: k::Term<List<SourceEnumVariant>>, index: k::Term<Int>, columns: k::Term<List<TypeRef>>,
+    useful: k::Term<Bool>,
+    rows: k::Term<List<CoverageRow>>,
+    tail: k::Term<List<CoveragePattern>>,
+    variants: k::Term<List<SourceEnumVariant>>,
+    index: k::Term<Int>,
+    columns: k::Term<List<TypeRef>>,
 ) -> k::Term<Bool> {
-    if useful { true } else { UseEnumTagWildcards(rows, tail, variants, index, columns) }
+    if useful {
+        true
+    } else {
+        UseEnumTagWildcards(rows, tail, variants, index, columns)
+    }
 }
 
 #[k::function(partial)]
 fn CheckFalseRecordColumn(
-    true_is_useful: k::Term<Bool>, rows: k::Term<List<CoverageRow>>,
-    tail: k::Term<List<CoveragePattern>>, columns: k::Term<List<TypeRef>>,
-) -> k::Term<Bool>;
-
-k::equations! {
-    for CheckFalseRecordColumn;
-    record_true_column_useful: (true, _, _, _) => true;
-    check_record_false_column: (false, rows, tail, columns) =>
-        RecordRowUseful(SpecializeRecordRows(rows, ColumnHead::Boolean(false), 0), tail, columns);
-}
-
-#[k::function(partial)]
-fn UseRecordTupleWildcard(
-    rows: k::Term<List<CoverageRow>>, tail: k::Term<List<CoveragePattern>>,
-    fields: k::Term<List<TypeRef>>, columns: k::Term<List<TypeRef>>,
+    true_is_useful: k::Term<Bool>,
+    rows: k::Term<List<CoverageRow>>,
+    tail: k::Term<List<CoveragePattern>>,
+    columns: k::Term<List<TypeRef>>,
 ) -> k::Term<Bool> {
-    UseRecordParts(rows, ColumnHead::Tuple(), RecordWildcards(list::size(fields)), tail, fields, columns)
+    if true_is_useful {
+        true
+    } else {
+        RecordRowUseful(
+            SpecializeRecordRows(rows, ColumnHead::Boolean(false), 0),
+            tail,
+            columns,
+        )
+    }
 }

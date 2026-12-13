@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "control-get-outside-allocation.json" }
+
+[provenance]
+found_by = "Pinned Quint isolated refusal"
+reason = "get-outside-allocation"

@@ -1,0 +1,13 @@
+[inputs]
+ENTRY = "resource-local.star"
+PGM = { "$data-file" = "../artifacts/source-execution-constructor-resource-local-fresh-without-child-.json" }
+HYDRATED = { "$data-file" = "../artifacts/source-execution-constructor-resource-local-fresh-without-child--33f72b9b.json" }
+
+[[inputs.ACTIONS]]
+CallResourceMethod = { handle = 0, arguments = [], target = { Declared = { module = "resource-local.star", kind = "Method", name = "Holder::read" } } }
+
+[[inputs.ACTIONS]]
+CallResourceMethod = { handle = 0, arguments = [], target = { Declared = { module = "resource-local.star", kind = "Method", name = "Holder::step" } } }
+
+[[inputs.ACTIONS]]
+CallResourceMethod = { handle = 0, arguments = [], target = { Declared = { module = "resource-local.star", kind = "Method", name = "Holder::read" } } }

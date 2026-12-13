@@ -1,0 +1,1 @@
+{"Modules":{"entries":[{"$string":"wrong-typed-let.star"}],"modules":[{"Module":{"id":"wrong-typed-let.star","source":{"FunctionWithoutParameters":{"body":{"ReturnThen":{"rest":{"LetTypedLast":{"name":{"$token":{"sort":"Id","text":"after"}},"ty":"I64","value":true}},"value":42}},"name":{"$token":{"sort":"Id","text":"value"}},"ty":"I64"}},"imports":{"$map":[]}}}]}}

@@ -1,0 +1,1 @@
+utxo Probe { storage { let mut count: i64; } main fn new() { count = 1; yield(); } pub fn read() -> i64 { count } }

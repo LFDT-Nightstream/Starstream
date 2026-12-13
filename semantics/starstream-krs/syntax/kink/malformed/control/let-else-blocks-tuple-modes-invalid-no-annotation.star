@@ -1,0 +1,1 @@
+fn f(pair: (i64, bool)) { let (value, _): = pair else { return; }; }

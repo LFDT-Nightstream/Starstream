@@ -1,0 +1,10 @@
+[inputs]
+ENTRY = "inferred-called.star"
+PGM = { "$data-file" = "../artifacts/checked-function-capability-graph-disjoint-pgm.json" }
+ACTIONS = [{ CallScript = { name = "seed", arguments = [] } }]
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome", "observations"]
+cells = { outcome = "completed", observations = ["script:seed:i64:39"] }

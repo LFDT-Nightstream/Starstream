@@ -1,0 +1,1 @@
+fn control() { foo()()(2,) }

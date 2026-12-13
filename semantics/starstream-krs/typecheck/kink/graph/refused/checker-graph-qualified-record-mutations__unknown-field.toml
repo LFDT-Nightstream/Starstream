@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "checker-graph-qualified-record-mutations__unknown-field.json"
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "rejected"
+reason = "unknown-record-field"

@@ -1,0 +1,1 @@
+fn test() { match 1 {} }

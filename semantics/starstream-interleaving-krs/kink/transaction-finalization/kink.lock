@@ -1,0 +1,1344 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-interleaving-krs:transaction-finalization"
+
+[run]
+# The verdicts of kink's `run` command (`krs kink run`, `kink-flow run`): the next run tries
+# each `killer` first, a run without --locked rewrites this section, and `run --locked` checks
+# that it is current.
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
+work_factor = 5
+
+[run.spec]
+outcome = "admitted"
+
+# Each [[run.mutation]] is a mutation of the list, by its id, and its verdict: killed (a
+# program's result differs on the mutant; `killer` names it), survived (every program agreed;
+# `horizon`, those that agreed only up to an observation horizon), equivalent or unkillable (no
+# program can tell the mutant apart), timeout, unknown or error (no verdict), invalid-mutation
+# or not-admitted (no verdict; `reason` says why: at consistency-open the consistency check
+# decided neither way, and at any other reason the mutation's author must fix it).
+# Each row's `projections` gives the mutation's status under each projection `run` lists, with
+# its `killer` where it is killed there (kept while it still kills there), or undecided (`run`
+# does not judge that projection).
+[[run.mutation]]
+id = "allow-duplicate-coordinator-finalization"
+status = "killed"
+killer = "cases/finalization/negative-01-coordinator.toml"
+projections = [
+  { name = "frozen-transaction-finalization", status = "killed", killer = "cases/finalization/negative-01-coordinator.toml" },
+  { name = "frozen-transaction-completion", status = "survived" },
+]
+
+[[run.mutation]]
+id = "finish-before-finalizing-every-coordinator"
+status = "killed"
+killer = "cases/finalization/negative-00-finish.toml"
+projections = [
+  { name = "frozen-transaction-finalization", status = "killed", killer = "cases/finalization/negative-00-finish.toml" },
+  { name = "frozen-transaction-completion", status = "survived" },
+]
+
+[[run.mutation]]
+id = "finish-with-unbound-preloads"
+status = "killed"
+killer = "cases/finalization/negative-37-finish.toml"
+projections = [
+  { name = "frozen-transaction-finalization", status = "killed", killer = "cases/finalization/negative-37-finish.toml" },
+  { name = "frozen-transaction-completion", status = "survived" },
+]
+
+[[run.mutation]]
+id = "finalize-coordinator-before-outputs"
+status = "killed"
+killer = "cases/finalization/negative-06-coordinator.toml"
+projections = [
+  { name = "frozen-transaction-finalization", status = "killed", killer = "cases/finalization/negative-06-coordinator.toml" },
+  { name = "frozen-transaction-completion", status = "survived" },
+]
+
+[[run.mutation]]
+id = "finalize-coordinator-with-abi-reads-pending"
+status = "killed"
+killer = "cases/finalization/negative-07-coordinator.toml"
+projections = [
+  { name = "frozen-transaction-finalization", status = "killed", killer = "cases/finalization/negative-07-coordinator.toml" },
+  { name = "frozen-transaction-completion", status = "survived" },
+]
+
+[[run.mutation]]
+id = "finish-before-scanning-outputs"
+status = "killed"
+killer = "cases/finalization/control-finish-with-inconsistent-output-cursor.toml"
+projections = [
+  { name = "frozen-transaction-finalization", status = "killed", killer = "cases/finalization/control-finish-with-inconsistent-output-cursor.toml" },
+  { name = "frozen-transaction-completion", status = "survived" },
+]
+
+[[run.mutation]]
+id = "finish-with-unmatched-output-declarations"
+status = "killed"
+killer = "cases/finalization/control-finish-with-extra-declared-output.toml"
+projections = [
+  { name = "frozen-transaction-finalization", status = "killed", killer = "cases/finalization/control-finish-with-extra-declared-output.toml" },
+  { name = "frozen-transaction-completion", status = "survived" },
+]
+
+[[run.mutation]]
+id = "complete-before-finish"
+status = "killed"
+killer = "cases/completion/storage-missing-finish.toml"
+projections = [
+  { name = "frozen-transaction-finalization", status = "survived" },
+  { name = "frozen-transaction-completion", status = "killed", killer = "cases/completion/storage-missing-finish.toml" },
+]
+
+[[run.mutation]]
+id = "complete-with-mismatched-token-count"
+status = "killed"
+killer = "cases/completion/token-count-mismatch.toml"
+projections = [
+  { name = "frozen-transaction-finalization", status = "survived" },
+  { name = "frozen-transaction-completion", status = "killed", killer = "cases/completion/token-count-mismatch.toml" },
+]
+
+[[run.mutation]]
+id = "allow-negative-token-input-owner"
+status = "killed"
+killer = "cases/completion/negative-input-token-owner.toml"
+projections = [
+  { name = "frozen-transaction-finalization", status = "survived" },
+  { name = "frozen-transaction-completion", status = "killed", killer = "cases/completion/negative-input-token-owner.toml" },
+]
+
+[[run.mutation]]
+id = "allow-token-input-owner-at-count"
+status = "killed"
+killer = "cases/completion/input-token-owner-outside-inputs.toml"
+projections = [
+  { name = "frozen-transaction-finalization", status = "survived" },
+  { name = "frozen-transaction-completion", status = "killed", killer = "cases/completion/input-token-owner-outside-inputs.toml" },
+]
+
+[[run.mutation]]
+id = "ignore-ordered-output-token-index"
+status = "killed"
+killer = "cases/completion/duplicate-output-token-index.toml"
+projections = [
+  { name = "frozen-transaction-finalization", status = "survived" },
+  { name = "frozen-transaction-completion", status = "killed", killer = "cases/completion/duplicate-output-token-index.toml" },
+]
+
+[[run.mutation]]
+id = "allow-token-owner-without-utxo-output"
+status = "killed"
+killer = "cases/completion/output-owner-not-declared.toml"
+projections = [
+  { name = "frozen-transaction-finalization", status = "survived" },
+  { name = "frozen-transaction-completion", status = "killed", killer = "cases/completion/output-owner-not-declared.toml" },
+]
+
+[[run.mutation]]
+id = "ignore-token-storage-validity"
+status = "killed"
+killer = "cases/completion/output-token-word-overflow.toml"
+projections = [
+  { name = "frozen-transaction-finalization", status = "survived" },
+  { name = "frozen-transaction-completion", status = "killed", killer = "cases/completion/output-token-word-overflow.toml" },
+]
+
+[[run.mutation]]
+id = "ignore-token-storage-upper-bound"
+status = "killed"
+killer = "cases/completion/output-token-word-overflow.toml"
+projections = [
+  { name = "frozen-transaction-finalization", status = "survived" },
+  { name = "frozen-transaction-completion", status = "killed", killer = "cases/completion/output-token-word-overflow.toml" },
+]
+
+[[run.mutation]]
+id = "ignore-token-storage-lower-bound"
+status = "killed"
+killer = "cases/completion/output-token-word-underflow.toml"
+projections = [
+  { name = "frozen-transaction-finalization", status = "survived" },
+  { name = "frozen-transaction-completion", status = "killed", killer = "cases/completion/output-token-word-underflow.toml" },
+]
+
+# Each [[run.projection]] counts the mutations above under one projection: `killed`, those
+# killed under it, and `survivors`, those that survived, timed out or are unknown under it.
+[[run.projection]]
+name = "frozen-transaction-finalization"
+killed = 7
+survivors = 9
+
+[[run.projection]]
+name = "frozen-transaction-completion"
+killed = 9
+survivors = 7
+
+[coverage]
+# The verdicts of kink's `coverage` command (`krs kink coverage`, `kink-flow coverage`): the
+# next run tries each flip's `killer` first, a run without --locked rewrites this section, and
+# `coverage --locked` checks that it is current.
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
+krs_annotation = 10
+
+[coverage.spec]
+outcome = "admitted"
+
+[coverage.settings]
+depth = 1
+mcdc = [
+]
+work_factor = 5
+
+# Each family lists its obligations by id: `open`, those no program covers; `waived`, those a
+# waiver of FLOW.toml ([[waiver]] check = "obligation") stands in for, each with the
+# `standing` it rests on (text: its text alone; connected, checked-on-runs or proved: its
+# invariant's checks hold; unchecked: a check did not decide); `undecided`, those the records
+# cannot decide.
+[coverage.rules]
+open = [
+]
+waived = [
+]
+
+[coverage.requirements]
+open = [
+]
+waived = [
+]
+
+[coverage.syntax]
+open = [
+]
+waived = [
+  { id = "syntax:crate::Phase::Loading", standing = "text" },
+]
+
+# Each [[coverage.flip]] is a condition flip: a mutant kink generates from the definition by
+# negating one condition (`negates`, as the source writes it) or toggling one bit of an encoding
+# (`toggles`) in the `rules` it lists, and runs as `run` runs a mutation. Its status:
+# distinguished (a program's result differs on it; `killer` names it), undistinguished (every
+# comparable program agreed), unreached (no program reaches the condition), waived (a waiver
+# stands in for a program; its `standing`), equivalent (no program can tell it
+# apart), refused (the flipped definition is not admitted; `reason`), unknown (no verdict).
+[coverage.flips]
+run = true
+
+[[coverage.flip]]
+id = "flip--finalize_coordinator--IntEqual"
+negates = "output == next_utxo + next_token"
+rules = [
+  "rule:crate::transaction_finalization::finalize_coordinator",
+]
+status = "distinguished"
+killer = "cases/finalization/negative-06-coordinator.toml"
+
+[[coverage.flip]]
+id = "flip--finalize_coordinator--IntLess"
+negates = "coordinator < next_coordinator"
+rules = [
+  "rule:crate::transaction_finalization::finalize_coordinator",
+]
+status = "distinguished"
+killer = "cases/finalization/negative-01-coordinator.toml"
+
+[[coverage.flip]]
+id = "flip--finish_transaction--IntEqual"
+negates = "output == next_utxo + next_token"
+rules = [
+  "rule:crate::transaction_finalization::finish_transaction",
+]
+status = "distinguished"
+killer = "cases/finalization/control-finish-with-inconsistent-output-cursor.toml"
+
+[[coverage.flip]]
+id = "flip--finish_transaction--IntEqual-2"
+negates = "coordinator == next_coordinator"
+rules = [
+  "rule:crate::transaction_finalization::finish_transaction",
+]
+status = "distinguished"
+killer = "cases/finalization/negative-00-finish.toml"
+
+[[coverage.flip]]
+id = "flip--finish_transaction--IntEqual-3"
+negates = "seen == declared"
+rules = [
+  "rule:crate::transaction_finalization::finish_transaction",
+]
+status = "distinguished"
+killer = "cases/finalization/control-finish-with-extra-declared-output.toml"
+
+[[coverage.flip]]
+id = "flip--finish_transaction--KEqualEq"
+negates = "kequal::eq(loaded, inputs)"
+rules = [
+  "rule:crate::transaction_finalization::finish_transaction",
+]
+status = "distinguished"
+killer = "cases/finalization/negative-37-finish.toml"
+
+[[coverage.flip]]
+id = "flip--transaction_complete--IntEqual"
+negates = "next_token == list::size(output_tokens)"
+rules = [
+  "rule:crate::transaction_finalization::transaction_complete",
+]
+status = "distinguished"
+killer = "cases/completion/ordered-token-outputs.toml"
+
+[[coverage.flip]]
+id = "flip--transaction_complete--ValidInputOwners"
+negates = "ValidInputOwners(input_owners, input_count)"
+rules = [
+  "rule:crate::transaction_finalization::transaction_complete",
+]
+status = "distinguished"
+killer = "cases/completion/input-token-owner-outside-inputs.toml"
+
+[[coverage.flip]]
+id = "flip--transaction_complete--ValidTokenOutputs"
+negates = "ValidTokenOutputs(output_tokens, 0, output_utxos)"
+rules = [
+  "rule:crate::transaction_finalization::transaction_complete",
+]
+status = "distinguished"
+killer = "cases/completion/duplicate-output-token-index.toml"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-finalization"
+program = "cases/finalization/control-finish-before-output-scan.toml"
+view = "frozen-transaction-finalization"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9ddb99c38eaad3bb4d81a6e1d4d47f372b85e59ac2d8b0b4aec518ff022c53e0"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-finalization"
+program = "cases/finalization/control-finish-with-extra-declared-output.toml"
+view = "frozen-transaction-finalization"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "7aad390e01e30ca8caed8277d7c2ffad9a39a84cdcf1860f2e5951b50273e2a6"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-finalization"
+program = "cases/finalization/control-finish-with-inconsistent-output-cursor.toml"
+view = "frozen-transaction-finalization"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5435aed5c345b6ef40a0906b20d2389a8ac214110a25352854a482659ecaae2b"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-finalization"
+program = "cases/finalization/negative-00-finish.toml"
+view = "frozen-transaction-finalization"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "838f3938817bdad0833056c68b891e89de410e9e5cfe3f7d11053b9e03fe3432"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-finalization"
+program = "cases/finalization/negative-01-coordinator.toml"
+view = "frozen-transaction-finalization"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "fee67cbc3e6f532a32dc2ac7aa9adadf9aaa46d90166ebc9369fc18d68018348"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-finalization"
+program = "cases/finalization/negative-02-coordinator.toml"
+view = "frozen-transaction-finalization"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "fd0931a3082b74834bc07da5106103251e91f7c2ef474263f00b866be5cdb1b8"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-finalization"
+program = "cases/finalization/negative-03-coordinator.toml"
+view = "frozen-transaction-finalization"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "8d2ec7c0af331be9f64134a311a7881f96cb958ea94a411f53053684a53f2924"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-finalization"
+program = "cases/finalization/negative-04-coordinator.toml"
+view = "frozen-transaction-finalization"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "8d2ec7c0af331be9f64134a311a7881f96cb958ea94a411f53053684a53f2924"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-finalization"
+program = "cases/finalization/negative-05-coordinator.toml"
+view = "frozen-transaction-finalization"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "8d2ec7c0af331be9f64134a311a7881f96cb958ea94a411f53053684a53f2924"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-finalization"
+program = "cases/finalization/negative-06-coordinator.toml"
+view = "frozen-transaction-finalization"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f5628a4f449402a84c29de0dc1df93438ee7c5c38b936c717c64c881de1ddf23"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-finalization"
+program = "cases/finalization/negative-07-coordinator.toml"
+view = "frozen-transaction-finalization"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a68749ac46d0bd2502e05b8512702987574f5a6e8d5fb151100ff2713168df96"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-finalization"
+program = "cases/finalization/negative-19-coordinator.toml"
+view = "frozen-transaction-finalization"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "8d2ec7c0af331be9f64134a311a7881f96cb958ea94a411f53053684a53f2924"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-finalization"
+program = "cases/finalization/negative-21-coordinator.toml"
+view = "frozen-transaction-finalization"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "8d2ec7c0af331be9f64134a311a7881f96cb958ea94a411f53053684a53f2924"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-finalization"
+program = "cases/finalization/negative-37-finish.toml"
+view = "frozen-transaction-finalization"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5e815043755ed42d8b143cf519b436353dff88d6ebf3d15e6437092f5c6d4676"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-finalization"
+program = "cases/finalization/negative-38-finish.toml"
+view = "frozen-transaction-finalization"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "81081d9a3cbf5b28ee3815345c33381e9d28c0e7f951da12d393422565b5485f"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-finalization"
+program = "cases/finalization/negative-39-finish.toml"
+view = "frozen-transaction-finalization"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "1a31ec1891ab24f61a9b5ab9d1e0827b9626e6b66705b06832ddcb6f26726e82"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-finalization"
+program = "cases/finalization/negative-40-finish.toml"
+view = "frozen-transaction-finalization"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "367fa9e4ff3c17c1768e5a937299647c3219ca9a2902dfb001ab3f9873f54d60"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-finalization"
+program = "cases/finalization/positive-00-coordinator.toml"
+view = "frozen-transaction-finalization"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "074a42c2461eb769ad3c04bbf8cbbf579ad39f0424a6492e52e848e23b43e4c0"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-finalization"
+program = "cases/finalization/positive-00-finish.toml"
+view = "frozen-transaction-finalization"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2682de89d270b281c701bdaced6aff82293788bdbadf94e4ca596d897ab1de1a"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-finalization"
+program = "cases/finalization/positive-01-coordinator.toml"
+view = "frozen-transaction-finalization"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "074a42c2461eb769ad3c04bbf8cbbf579ad39f0424a6492e52e848e23b43e4c0"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-finalization"
+program = "cases/finalization/positive-01-finish.toml"
+view = "frozen-transaction-finalization"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2682de89d270b281c701bdaced6aff82293788bdbadf94e4ca596d897ab1de1a"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-finalization"
+program = "cases/finalization/positive-02-coordinator.toml"
+view = "frozen-transaction-finalization"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "21ab714a7351eaedb42ee96a0cbe7994335b7900b7a66257741f5b61291eec59"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-finalization"
+program = "cases/finalization/positive-02-finish.toml"
+view = "frozen-transaction-finalization"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "7f551bc16482d00f5f176411eac6a3d22b9fe8fac105390bb443c23fac5c6c3e"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-finalization"
+program = "cases/finalization/positive-03-coordinator.toml"
+view = "frozen-transaction-finalization"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "222294dccf2489263bb2590cd59b31e16a680dd19a89f55d23d2b81244ce8288"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-finalization"
+program = "cases/finalization/positive-03-finish.toml"
+view = "frozen-transaction-finalization"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9471789b1cdd3faac778fc95ab5d0d87b14c19c0ce7f1f71c763559657b469a5"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-finalization"
+program = "cases/finalization/positive-04-coordinator.toml"
+view = "frozen-transaction-finalization"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f5e16e47497860287c5d74f74fc0dc6f85a89046f44661b8efce9d73e1e4df98"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-finalization"
+program = "cases/finalization/positive-04-finish.toml"
+view = "frozen-transaction-finalization"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "10dcd43886078ed0a879d588bbf6ea718708ccf19b9ba24f46cac2fa2f5c6853"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-finalization"
+program = "cases/finalization/positive-05-coordinator.toml"
+view = "frozen-transaction-finalization"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "94454ccce7c382c0fa3245e136dbf68cf923307b76e88bfc81e0557636698436"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-finalization"
+program = "cases/finalization/positive-05-finish.toml"
+view = "frozen-transaction-finalization"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "1008137a63aa37f6b7aa0077389efb11c34cbbc4a46dd97ccdbc58b6fca0ad16"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-finalization"
+program = "cases/finalization/positive-06-coordinator.toml"
+view = "frozen-transaction-finalization"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "074a42c2461eb769ad3c04bbf8cbbf579ad39f0424a6492e52e848e23b43e4c0"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-finalization"
+program = "cases/finalization/positive-06-finish.toml"
+view = "frozen-transaction-finalization"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2682de89d270b281c701bdaced6aff82293788bdbadf94e4ca596d897ab1de1a"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-finalization"
+program = "cases/completion/duplicate-output-token-index.toml"
+view = "frozen-transaction-finalization"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-finalization"
+program = "cases/completion/input-token-owner-outside-inputs.toml"
+view = "frozen-transaction-finalization"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-finalization"
+program = "cases/completion/negative-input-token-owner.toml"
+view = "frozen-transaction-finalization"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-finalization"
+program = "cases/completion/ordered-token-outputs.toml"
+view = "frozen-transaction-finalization"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-finalization"
+program = "cases/completion/output-owner-not-declared.toml"
+view = "frozen-transaction-finalization"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-finalization"
+program = "cases/completion/output-token-word-overflow.toml"
+view = "frozen-transaction-finalization"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-finalization"
+program = "cases/completion/output-token-word-underflow.toml"
+view = "frozen-transaction-finalization"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-finalization"
+program = "cases/completion/short-output-token-storage.toml"
+view = "frozen-transaction-finalization"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-finalization"
+program = "cases/completion/signer-token-original.toml"
+view = "frozen-transaction-finalization"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-finalization"
+program = "cases/completion/storage-missing-finish.toml"
+view = "frozen-transaction-finalization"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-finalization"
+program = "cases/completion/storage-positive-0.toml"
+view = "frozen-transaction-finalization"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-finalization"
+program = "cases/completion/storage-positive-1.toml"
+view = "frozen-transaction-finalization"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-finalization"
+program = "cases/completion/storage-positive-2.toml"
+view = "frozen-transaction-finalization"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-finalization"
+program = "cases/completion/storage-positive-3.toml"
+view = "frozen-transaction-finalization"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-finalization"
+program = "cases/completion/storage-positive-4.toml"
+view = "frozen-transaction-finalization"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-finalization"
+program = "cases/completion/storage-positive-5.toml"
+view = "frozen-transaction-finalization"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-finalization"
+program = "cases/completion/storage-positive-6.toml"
+view = "frozen-transaction-finalization"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-finalization"
+program = "cases/completion/token-count-mismatch.toml"
+view = "frozen-transaction-finalization"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-completion"
+program = "cases/finalization/control-finish-before-output-scan.toml"
+view = "frozen-transaction-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-completion"
+program = "cases/finalization/control-finish-with-extra-declared-output.toml"
+view = "frozen-transaction-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-completion"
+program = "cases/finalization/control-finish-with-inconsistent-output-cursor.toml"
+view = "frozen-transaction-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-completion"
+program = "cases/finalization/negative-00-finish.toml"
+view = "frozen-transaction-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-completion"
+program = "cases/finalization/negative-01-coordinator.toml"
+view = "frozen-transaction-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-completion"
+program = "cases/finalization/negative-02-coordinator.toml"
+view = "frozen-transaction-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-completion"
+program = "cases/finalization/negative-03-coordinator.toml"
+view = "frozen-transaction-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-completion"
+program = "cases/finalization/negative-04-coordinator.toml"
+view = "frozen-transaction-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-completion"
+program = "cases/finalization/negative-05-coordinator.toml"
+view = "frozen-transaction-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-completion"
+program = "cases/finalization/negative-06-coordinator.toml"
+view = "frozen-transaction-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-completion"
+program = "cases/finalization/negative-07-coordinator.toml"
+view = "frozen-transaction-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-completion"
+program = "cases/finalization/negative-19-coordinator.toml"
+view = "frozen-transaction-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-completion"
+program = "cases/finalization/negative-21-coordinator.toml"
+view = "frozen-transaction-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-completion"
+program = "cases/finalization/negative-37-finish.toml"
+view = "frozen-transaction-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-completion"
+program = "cases/finalization/negative-38-finish.toml"
+view = "frozen-transaction-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-completion"
+program = "cases/finalization/negative-39-finish.toml"
+view = "frozen-transaction-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-completion"
+program = "cases/finalization/negative-40-finish.toml"
+view = "frozen-transaction-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-completion"
+program = "cases/finalization/positive-00-coordinator.toml"
+view = "frozen-transaction-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-completion"
+program = "cases/finalization/positive-00-finish.toml"
+view = "frozen-transaction-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-completion"
+program = "cases/finalization/positive-01-coordinator.toml"
+view = "frozen-transaction-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-completion"
+program = "cases/finalization/positive-01-finish.toml"
+view = "frozen-transaction-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-completion"
+program = "cases/finalization/positive-02-coordinator.toml"
+view = "frozen-transaction-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-completion"
+program = "cases/finalization/positive-02-finish.toml"
+view = "frozen-transaction-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-completion"
+program = "cases/finalization/positive-03-coordinator.toml"
+view = "frozen-transaction-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-completion"
+program = "cases/finalization/positive-03-finish.toml"
+view = "frozen-transaction-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-completion"
+program = "cases/finalization/positive-04-coordinator.toml"
+view = "frozen-transaction-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-completion"
+program = "cases/finalization/positive-04-finish.toml"
+view = "frozen-transaction-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-completion"
+program = "cases/finalization/positive-05-coordinator.toml"
+view = "frozen-transaction-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-completion"
+program = "cases/finalization/positive-05-finish.toml"
+view = "frozen-transaction-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-completion"
+program = "cases/finalization/positive-06-coordinator.toml"
+view = "frozen-transaction-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-completion"
+program = "cases/finalization/positive-06-finish.toml"
+view = "frozen-transaction-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-completion"
+program = "cases/completion/duplicate-output-token-index.toml"
+view = "frozen-transaction-completion"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "16980ffa443077bfa8ad554c40d65cba0317f15e6e9af44a3f5ca0b0b54434df"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-completion"
+program = "cases/completion/input-token-owner-outside-inputs.toml"
+view = "frozen-transaction-completion"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "589a60fd83aec421c00e50956ca896d23a5de3f29e7e3b71986fb6747370f801"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-completion"
+program = "cases/completion/negative-input-token-owner.toml"
+view = "frozen-transaction-completion"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9ccbc50a621d150361c32b40a6a1a4b2ec63af3f1d9d8f55304b198f18d73ca7"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-completion"
+program = "cases/completion/ordered-token-outputs.toml"
+view = "frozen-transaction-completion"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5b0338b4cac2508f73edb71f7c116cf21fd5cd53249651b39c043c1aaee37c51"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-completion"
+program = "cases/completion/output-owner-not-declared.toml"
+view = "frozen-transaction-completion"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "0edba635142042bcb6f47bec64e980d8a3916c406ca676891616619dd18443e5"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-completion"
+program = "cases/completion/output-token-word-overflow.toml"
+view = "frozen-transaction-completion"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "45a35495f32da48663ab9f37e6c917fcac29fb0d3644c0b8f5da36ebf03ce22d"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-completion"
+program = "cases/completion/output-token-word-underflow.toml"
+view = "frozen-transaction-completion"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "263b55da0fd49dfee1b71d9d259f6e8b7ff7e5d736d21db6181b4548123c810b"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-completion"
+program = "cases/completion/short-output-token-storage.toml"
+view = "frozen-transaction-completion"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f4251f2561a7e13e2ec8911894a313a4f0c7d77637df6d991695a700308d44a1"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-completion"
+program = "cases/completion/signer-token-original.toml"
+view = "frozen-transaction-completion"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d42e4f52f4f36edbf0c770873039cbbb4f7fadba589694718cfd13b408902de3"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-completion"
+program = "cases/completion/storage-missing-finish.toml"
+view = "frozen-transaction-completion"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9dbba289cd55b838b33ea2b11476652914f228d78c37755037dda30df1ac3fe5"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-completion"
+program = "cases/completion/storage-positive-0.toml"
+view = "frozen-transaction-completion"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e01e64305ddb6df1185973d7ced9cf6aec0a9587ece14a36dda9015aa0ca5ca9"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-completion"
+program = "cases/completion/storage-positive-1.toml"
+view = "frozen-transaction-completion"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e01e64305ddb6df1185973d7ced9cf6aec0a9587ece14a36dda9015aa0ca5ca9"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-completion"
+program = "cases/completion/storage-positive-2.toml"
+view = "frozen-transaction-completion"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9fe0d11faed37745c3aca37e4b63d5820c6d700fe12193d4326f6115aca6384d"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-completion"
+program = "cases/completion/storage-positive-3.toml"
+view = "frozen-transaction-completion"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e01e64305ddb6df1185973d7ced9cf6aec0a9587ece14a36dda9015aa0ca5ca9"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-completion"
+program = "cases/completion/storage-positive-4.toml"
+view = "frozen-transaction-completion"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "decd294315d6c8161ec9d2bacabe7c7679406d233f58a226c202b5b996ad726a"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-completion"
+program = "cases/completion/storage-positive-5.toml"
+view = "frozen-transaction-completion"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "450de0c504df1b6feabedfc9a9cba63d8a3e78b5f2030f1c619fca1b7cacea58"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-completion"
+program = "cases/completion/storage-positive-6.toml"
+view = "frozen-transaction-completion"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e01e64305ddb6df1185973d7ced9cf6aec0a9587ece14a36dda9015aa0ca5ca9"
+
+[[compare.verdict]]
+implementation = "frozen-quint-transaction-completion"
+program = "cases/completion/token-count-mismatch.toml"
+view = "frozen-transaction-completion"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "4354f4e8a7b8252ebf25f4f85222d9f6c539ff7f871421db00c397cf2ffa084a"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "frozen-quint-transaction-finalization"
+view = "frozen-transaction-finalization"
+required = true
+compared = 31
+agreeing = 31
+
+[[compare.view]]
+implementation = "frozen-quint-transaction-completion"
+view = "frozen-transaction-completion"
+required = true
+compared = 18
+agreeing = 18
+
+[query]
+# The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
+# query tries each pattern's `witness` first, a query of the whole pattern list without
+# --locked rewrites this section, and `query --locked` checks that it is current.
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
+
+[query.spec]
+outcome = "admitted"
+
+# Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
+# program's run reaches a state that matches it: hit (`witness` names one such program, kept
+# while it still hits), open (every program's run reaches none: each answered a final no) or
+# undecided (no program hits, and some program's answer is not a final no). Where a pattern
+# names explicit `programs`, `claims` records each claimed program's verdict (holds,
+# does-not-hold or inconclusive), sorted by program id.
+[[query.pattern]]
+id = "coordinator-enumeration-advances-only-its-cursor"
+status = "hit"
+witness = "cases/finalization/positive-00-coordinator.toml"
+claims = [
+  { program = "cases/finalization/positive-00-coordinator.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "finish-moves-running-transaction-to-finished"
+status = "hit"
+witness = "cases/finalization/positive-00-finish.toml"
+claims = [
+  { program = "cases/finalization/positive-00-finish.toml", verdict = "holds" },
+  { program = "cases/finalization/positive-05-finish.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "incomplete-or-duplicate-coordinator-enumeration-refuses"
+status = "hit"
+witness = "cases/finalization/control-finish-before-output-scan.toml"
+claims = [
+  { program = "cases/finalization/negative-00-finish.toml", verdict = "holds" },
+  { program = "cases/finalization/negative-01-coordinator.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "finish-requires-complete-output-scan-and-declared-count"
+status = "hit"
+witness = "cases/finalization/control-finish-before-output-scan.toml"
+claims = [
+  { program = "cases/finalization/control-finish-before-output-scan.toml", verdict = "holds" },
+  { program = "cases/finalization/control-finish-with-extra-declared-output.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "deferred-input-binding-requires-exact-preload-order"
+status = "hit"
+witness = "cases/finalization/control-finish-before-output-scan.toml"
+claims = [
+  { program = "cases/finalization/negative-37-finish.toml", verdict = "holds" },
+  { program = "cases/finalization/negative-38-finish.toml", verdict = "holds" },
+  { program = "cases/finalization/negative-39-finish.toml", verdict = "holds" },
+  { program = "cases/finalization/negative-40-finish.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "finished-statement-with-valid-token-bindings-completes"
+status = "hit"
+witness = "cases/completion/ordered-token-outputs.toml"
+claims = [
+  { program = "cases/completion/ordered-token-outputs.toml", verdict = "holds" },
+  { program = "cases/completion/storage-positive-0.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "transaction-must-reach-finished-phase"
+status = "hit"
+witness = "cases/finalization/control-finish-before-output-scan.toml"
+claims = [
+  { program = "cases/completion/storage-missing-finish.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "token-lists-bind-owners-cursor-and-ordered-slots"
+status = "hit"
+witness = "cases/finalization/control-finish-before-output-scan.toml"
+claims = [
+  { program = "cases/completion/duplicate-output-token-index.toml", verdict = "holds" },
+  { program = "cases/completion/input-token-owner-outside-inputs.toml", verdict = "holds" },
+  { program = "cases/completion/negative-input-token-owner.toml", verdict = "holds" },
+  { program = "cases/completion/output-owner-not-declared.toml", verdict = "holds" },
+  { program = "cases/completion/token-count-mismatch.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "token-storage-requires-four-centered-field-words"
+status = "hit"
+witness = "cases/finalization/control-finish-before-output-scan.toml"
+claims = [
+  { program = "cases/completion/output-token-word-overflow.toml", verdict = "holds" },
+  { program = "cases/completion/output-token-word-underflow.toml", verdict = "holds" },
+  { program = "cases/completion/short-output-token-storage.toml", verdict = "holds" },
+]

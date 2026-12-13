@@ -1,22 +1,52 @@
 //! Starstream source grammar and literal tokens supported by the frontend.
 
-use k::builtin::{Bool, Id, Int, string};
+#[cfg(not(any(syntax_mode = "primitives", syntax_mode = "isolated_comment")))]
+use k::builtin::{Bool, Id, Int};
 
+#[cfg(not(any(syntax_mode = "primitives", syntax_mode = "isolated_comment")))]
 pub mod abi;
+#[cfg(not(any(syntax_mode = "primitives", syntax_mode = "isolated_comment")))]
 pub mod aggregate;
+#[cfg(not(any(syntax_mode = "primitives", syntax_mode = "isolated_comment")))]
 pub mod effects;
+#[cfg(not(any(syntax_mode = "primitives", syntax_mode = "isolated_comment")))]
 pub mod imports;
+#[cfg(not(any(syntax_mode = "primitives", syntax_mode = "isolated_comment")))]
 pub mod module_graph;
+#[cfg(syntax_mode = "ast_only")]
 pub mod origin;
+#[cfg(not(any(syntax_mode = "primitives", syntax_mode = "isolated_comment")))]
 pub mod pattern;
+#[cfg(not(any(
+    syntax_mode = "primitives",
+    syntax_mode = "isolated_comment",
+    syntax_mode = "ast_only"
+)))]
 pub mod quoted;
+#[cfg(not(any(syntax_mode = "primitives", syntax_mode = "isolated_comment")))]
+pub mod radix;
+#[cfg(not(any(syntax_mode = "primitives", syntax_mode = "isolated_comment")))]
 pub mod test;
+#[cfg(not(any(syntax_mode = "primitives", syntax_mode = "isolated_comment")))]
 pub mod token;
+#[cfg(not(any(syntax_mode = "primitives", syntax_mode = "isolated_comment")))]
 pub mod utxo;
 
-pub use origin::LocatedSourceExpression;
-use abi::YieldAbis;
+#[cfg(not(any(syntax_mode = "primitives", syntax_mode = "isolated_comment")))]
+pub use radix::{DigitValue, ReadRadix, ReadRadixDigits, ReadWithPrefix};
 
+#[cfg(not(any(syntax_mode = "primitives", syntax_mode = "isolated_comment")))]
+use abi::YieldAbis;
+#[cfg(syntax_mode = "ast_only")]
+pub use origin::LocatedSourceExpression;
+
+#[cfg(not(syntax_mode = "isolated_comment"))]
+k::sorts! {
+    PrimitiveType;
+    IntegerType: PrimitiveType;
+}
+
+#[cfg(not(any(syntax_mode = "primitives", syntax_mode = "isolated_comment")))]
 k::sorts! {
     SourceProgram;
     SourceIdentifier;
@@ -25,8 +55,6 @@ k::sorts! {
     ScopedName;
     QualifiedName: ScopedName + SourceExpr + pattern::DestructuringPattern;
     impl ScopedName for SourceIdentifier;
-    PrimitiveType;
-    IntegerType: PrimitiveType;
     SourceDeclaration: SourceProgram;
     Parameters;
     TypeAnnotation: AnnotationElements;
@@ -67,6 +95,7 @@ k::sorts! {
     impl SourceExpr for SourceIdentifier;
 }
 
+#[cfg(not(any(syntax_mode = "primitives", syntax_mode = "isolated_comment")))]
 #[k::constructors(sort = QualifiedName, result = k::KResult)]
 #[k::precedence(right(Qualified))]
 pub enum Scope {
@@ -77,6 +106,7 @@ pub enum Scope {
     },
 }
 
+#[cfg(not(any(syntax_mode = "primitives", syntax_mode = "isolated_comment")))]
 #[k::constructors(sort = SourceIdentifier, result = k::KResult)]
 pub enum ContextualIdentifier {
     #[k::syntax("script")]
@@ -113,59 +143,11 @@ pub enum ContextualIdentifier {
     U64Identifier(),
 }
 
+#[cfg(not(any(syntax_mode = "primitives", syntax_mode = "isolated_comment")))]
 #[k::token(regex = r"0x[0-9A-Fa-f]+|0o[0-7]+|0b[01]+")]
 pub struct RadixInteger(pub String);
 
-#[k::function(total, internal, hook = "STRING.token2string")]
-pub fn RadixTokenText(token: k::Term<RadixInteger>) -> k::Term<string::String>;
-
-#[k::function(partial, internal)]
-pub fn ReadRadix(text: k::Term<string::String>) -> k::Term<Int> {
-    ReadWithPrefix(string::substr(text, 0, 2), text)
-}
-
-#[k::function(partial, internal)]
-pub fn ReadWithPrefix(
-    prefix: k::Term<string::String>,
-    text: k::Term<string::String>,
-) -> k::Term<Int>;
-
-#[k::function(partial, internal)]
-pub fn ReadRadixDigits(
-    digits: k::Term<string::String>,
-    radix: k::Term<Int>,
-    position: k::Term<Int>,
-    value: k::Term<Int>,
-) -> k::Term<Int>;
-
-#[k::function(total, internal)]
-pub fn DigitValue(code: k::Term<Int>) -> k::Term<Int> {
-    if code >= 97 {
-        code - 97 + 10
-    } else if code >= 65 {
-        code - 65 + 10
-    } else {
-        code - 48
-    }
-}
-
-k::equations! {
-    for ReadWithPrefix;
-    hexadecimal: ("0x", text) => ReadRadixDigits(text, 16, 2, 0);
-    octal: ("0o", text) => ReadRadixDigits(text, 8, 2, 0);
-    binary: ("0b", text) => ReadRadixDigits(text, 2, 2, 0);
-}
-
-k::equations! {
-    for ReadRadixDigits;
-    #[k::requires(position < string::length(digits))]
-    accumulate_radix_digit: (digits, radix, position, value) =>
-        ReadRadixDigits(digits, radix, position + 1,
-            value * radix + DigitValue(string::ord(string::substr(digits, position, position + 1))));
-    #[k::requires(position == string::length(digits))]
-    radix_value: (digits, _, position, value) => value;
-}
-
+#[cfg(not(any(syntax_mode = "primitives", syntax_mode = "isolated_comment")))]
 #[k::constructors(sort = SourceProgram, result = k::KResult)]
 #[k::precedence((Empty) > right(More))]
 pub enum SourceDeclarations {
@@ -178,6 +160,7 @@ pub enum SourceDeclarations {
     },
 }
 
+#[cfg(not(any(syntax_mode = "primitives", syntax_mode = "isolated_comment")))]
 #[k::constructors(sort = SourceDeclaration, result = k::KResult)]
 pub enum Declaration {
     #[k::syntax("fn {name}({parameters}) -> {ty} {{ {body} }}")]
@@ -286,6 +269,7 @@ pub enum Declaration {
     },
 }
 
+#[cfg(not(any(syntax_mode = "primitives", syntax_mode = "isolated_comment")))]
 #[k::constructors(sort = Parameters, result = k::KResult)]
 #[k::precedence((Last, TrailingParameter) > right(More))]
 pub enum FormalParameters {
@@ -307,6 +291,7 @@ pub enum FormalParameters {
     },
 }
 
+#[cfg(not(any(syntax_mode = "primitives", syntax_mode = "isolated_comment")))]
 #[k::constructors(sort = Body, result = k::KResult)]
 #[k::precedence((BareYield, AbiYield, BareYieldThen, AbiYieldThen, Discard, DiscardLast) > (While, ParsedDiscardLast, LetLast, LetMutableLast, LetTypedLast, LetMutableTypedLast, LetDestructureLast, LetMutableProductLast, LetPublicProductLast, LetPublicMutableProductLast, LetAnnotatedProductLast, LetPublicLast, LetPublicMutableLast, LetPublicTypedLast, LetPublicMutableTypedLast, LetElseLast, LetElseTypedLast, LetElseDestructureLast, LetElseAnnotatedProductLast, LetElseModifiedProductLast, LetElseNameLast, LetLiteralLast, LetElseModifiedLiteralLast, AssignLast, Resume, Return, ReturnUnit) > right (BlockExpressionThen, TryThen, WhileThen, ParsedDiscard, Let, LetMutable, LetTyped, LetMutableTyped, LetDestructure, LetMutableProduct, LetPublicProduct, LetPublicMutableProduct, LetAnnotatedProduct, LetPublic, LetPublicMutable, LetPublicTyped, LetPublicMutableTyped, LetElse, LetElseTyped, LetElseDestructure, LetElseAnnotatedProduct, LetElseModifiedProduct, LetElseName, LetLiteral, LetElseModifiedLiteral, Assignment, ResumeThen, ReturnThen, ReturnUnitThen))]
 pub enum Block {
@@ -605,11 +590,17 @@ pub enum Block {
     Resume(),
     #[k::syntax("resume; {next}")]
     ResumeThen { next: Body },
-    #[k::syntax("{value}; {next}")]
+    #[cfg(not(syntax_mode = "ast_only"))]
+    #[k::syntax("{value}{terminator} {next}")]
     #[k::desugar]
-    ParsedDiscard { value: SourceExpr, next: Body },
+    ParsedDiscard {
+        value: SourceExpr,
+        terminator: StatementTerminator,
+        next: Body,
+    },
     #[k::syntax("#discard({value}, {next})", internal)]
     Discard { value: SourceExpr, next: Body },
+    #[cfg(not(syntax_mode = "ast_only"))]
     #[k::syntax("{value};")]
     #[k::desugar]
     ParsedDiscardLast { value: SourceExpr },
@@ -631,7 +622,10 @@ pub enum Block {
         next: Body,
     },
     #[k::syntax("while ({condition}) {body}")]
-    While { condition: SourceExpr, body: BracedBlock },
+    While {
+        condition: SourceExpr,
+        body: BracedBlock,
+    },
     #[k::syntax("while ({condition}) {body} {next}")]
     WhileThen {
         condition: SourceExpr,
@@ -640,6 +634,7 @@ pub enum Block {
     },
 }
 
+#[cfg(not(any(syntax_mode = "primitives", syntax_mode = "isolated_comment")))]
 #[k::constructors(sort = BracedBlock, result = k::KResult)]
 pub enum BracedBlockSyntax {
     #[k::syntax("{{ {body} }}")]
@@ -648,6 +643,7 @@ pub enum BracedBlockSyntax {
     EmptyBlock(),
 }
 
+#[cfg(not(any(syntax_mode = "primitives", syntax_mode = "isolated_comment")))]
 #[k::constructors(sort = MatchExpr, result = k::KResult)]
 pub enum MatchSyntax {
     #[k::syntax("match {value} {{ {arms} }}")]
@@ -656,6 +652,7 @@ pub enum MatchSyntax {
     EmptyMatch { value: SourceExpr },
 }
 
+#[cfg(not(any(syntax_mode = "primitives", syntax_mode = "isolated_comment")))]
 #[k::constructors(sort = ConditionalExpr, result = k::KResult)]
 pub enum ConditionalSyntax {
     #[k::syntax("if ({condition}) {yes} {rest}")]
@@ -665,7 +662,10 @@ pub enum ConditionalSyntax {
         rest: ElseBranches,
     },
     #[k::syntax("if ({condition}) {yes}")]
-    ConditionalWithoutElse { condition: SourceExpr, yes: BracedBlock },
+    ConditionalWithoutElse {
+        condition: SourceExpr,
+        yes: BracedBlock,
+    },
     #[k::syntax("if {name} is {abi} {yes} {rest}")]
     ConditionalIs {
         name: SourceIdentifier,
@@ -681,6 +681,7 @@ pub enum ConditionalSyntax {
     },
 }
 
+#[cfg(not(any(syntax_mode = "primitives", syntax_mode = "isolated_comment")))]
 #[k::constructors(sort = ElseBranches, result = k::KResult)]
 #[k::precedence((Else, ElseIfWithoutElse, ElseIfIsWithoutElse) > right (ElseIf, ElseIfIs))]
 pub enum Otherwise {
@@ -693,7 +694,10 @@ pub enum Otherwise {
         rest: ElseBranches,
     },
     #[k::syntax("else if ({condition}) {yes}")]
-    ElseIfWithoutElse { condition: SourceExpr, yes: BracedBlock },
+    ElseIfWithoutElse {
+        condition: SourceExpr,
+        yes: BracedBlock,
+    },
     #[k::syntax("else if {name} is {abi} {yes} {rest}")]
     ElseIfIs {
         name: SourceIdentifier,
@@ -709,12 +713,17 @@ pub enum Otherwise {
     },
 }
 
+#[cfg(not(any(syntax_mode = "primitives", syntax_mode = "isolated_comment")))]
 #[k::constructors(sort = MatchArm, result = k::KResult)]
 pub enum ArmSyntax {
     #[k::syntax("{pattern} => {body}")]
-    Arm { pattern: ScalarPattern, body: BracedBlock },
+    Arm {
+        pattern: ScalarPattern,
+        body: BracedBlock,
+    },
 }
 
+#[cfg(not(any(syntax_mode = "primitives", syntax_mode = "isolated_comment")))]
 #[k::constructors(sort = MatchArms, result = k::KResult)]
 #[k::precedence((Trailing) > right (More))]
 pub enum ArmsSyntax {
@@ -724,6 +733,7 @@ pub enum ArmsSyntax {
     Trailing { arm: MatchArm },
 }
 
+#[cfg(not(any(syntax_mode = "primitives", syntax_mode = "isolated_comment")))]
 #[k::constructors(sort = SourceExpr, result = k::KResult)]
 #[k::precedence((MethodCall, MethodCallNoArguments, PostfixCall) > (RuntimeCall, QualifiedRuntimeCall, RuntimeCallWithArguments, Raise, RaiseNoArguments, Call, CallNoArguments, ConstructorCall, ConstructorCallNoArguments, QualifiedCall, QualifiedCallNoArguments, Emit, EmitNoArguments, QualifiedEmit, QualifiedEmitNoArguments, Error, Disclose) > left (ParsedPostfixCall, FieldAccess) > (Negate, Not) > left (Multiply, Divide, Remainder) > left (Add, Subtract) > left (ShiftLeft, ShiftRight) > left (BitAnd) > left (BitXor) > left (BitOr) > left (LessThan, LessEqual, GreaterThan, GreaterEqual) > left (Equal, NotEqual) > left (And) > left (Or))]
 pub enum Expr {
@@ -788,11 +798,18 @@ pub enum Expr {
         receiver: SourceExpr,
         name: SourceIdentifier,
     },
+    #[cfg(not(syntax_mode = "ast_only"))]
     #[k::syntax("{callee}{arguments}")]
     #[k::desugar]
-    ParsedPostfixCall { callee: SourceExpr, arguments: PostfixArguments },
+    ParsedPostfixCall {
+        callee: SourceExpr,
+        arguments: PostfixArguments,
+    },
     #[k::syntax("#postfixCall({callee}, {arguments})", internal)]
-    PostfixCall { callee: SourceExpr, arguments: PostfixArguments },
+    PostfixCall {
+        callee: SourceExpr,
+        arguments: PostfixArguments,
+    },
     #[k::syntax("emit {event}()")]
     EmitNoArguments { event: SourceIdentifier },
     #[k::syntax("emit {event}({arguments})")]
@@ -853,6 +870,7 @@ pub enum Expr {
     Not { operand: SourceExpr },
 }
 
+#[cfg(not(any(syntax_mode = "primitives", syntax_mode = "isolated_comment")))]
 #[k::constructors(sort = PostfixArguments, result = k::KResult)]
 pub enum CallSuffix {
     #[k::syntax("()")]
@@ -861,6 +879,7 @@ pub enum CallSuffix {
     Positional { values: Arguments },
 }
 
+#[cfg(not(any(syntax_mode = "primitives", syntax_mode = "isolated_comment")))]
 #[k::constructors(sort = Arguments, result = k::KResult)]
 #[k::precedence((Trailing) > right (More))]
 pub enum ActualArguments {
@@ -870,18 +889,21 @@ pub enum ActualArguments {
     More { value: SourceExpr, rest: Arguments },
 }
 
+#[cfg(not(any(syntax_mode = "primitives", syntax_mode = "isolated_comment")))]
 #[k::constructors(sort = GroupedExpr, result = k::KResult)]
 pub enum Grouping {
     #[k::syntax("({value})")]
     Parentheses { value: SourceExpr },
 }
 
+#[cfg(not(any(syntax_mode = "primitives", syntax_mode = "isolated_comment")))]
 #[k::constructors(sort = UnitExpr, result = k::KResult)]
 pub enum UnitSyntax {
     #[k::syntax("()")]
     Unit(),
 }
 
+#[cfg(not(any(syntax_mode = "primitives", syntax_mode = "isolated_comment")))]
 #[k::constructors(sort = TupleExpr, result = k::KResult)]
 pub enum TupleSyntax {
     #[k::syntax("({first}, {rest})")]
@@ -891,6 +913,7 @@ pub enum TupleSyntax {
     },
 }
 
+#[cfg(not(any(syntax_mode = "primitives", syntax_mode = "isolated_comment")))]
 #[k::constructors(sort = TupleElements, result = k::KResult)]
 #[k::precedence((Trailing) > right (More))]
 pub enum TupleItems {
@@ -903,6 +926,7 @@ pub enum TupleItems {
     Trailing { element: SourceExpr },
 }
 
+#[cfg(not(any(syntax_mode = "primitives", syntax_mode = "isolated_comment")))]
 #[k::constructors(sort = ScalarBindingHead, result = k::KResult)]
 pub enum ScalarBinding {
     #[k::syntax("{name}: {ty}")]
@@ -912,6 +936,7 @@ pub enum ScalarBinding {
     },
 }
 
+#[cfg(not(any(syntax_mode = "primitives", syntax_mode = "isolated_comment")))]
 #[k::constructors(sort = LiteralBindingHead, result = k::KResult)]
 pub enum LiteralBinding {
     #[k::syntax("{pattern}: {ty}")]
@@ -921,6 +946,7 @@ pub enum LiteralBinding {
     },
 }
 
+#[cfg(not(any(syntax_mode = "primitives", syntax_mode = "isolated_comment")))]
 #[k::constructors(sort = TupleBindingMode, result = k::KResult)]
 pub enum TupleBinding {
     #[k::syntax("let")]
@@ -933,6 +959,7 @@ pub enum TupleBinding {
     PublicMutableTupleBinding(),
 }
 
+#[cfg(not(any(syntax_mode = "primitives", syntax_mode = "isolated_comment")))]
 #[k::constructors(sort = TupleBindingModifier, result = k::KResult)]
 pub enum TupleModifier {
     #[k::syntax("mut")]
@@ -943,6 +970,7 @@ pub enum TupleModifier {
     PublicMutableTupleModifier(),
 }
 
+#[cfg(not(any(syntax_mode = "primitives", syntax_mode = "isolated_comment")))]
 #[k::constructors(sort = TuplePattern, result = k::KResult)]
 pub enum TuplePatternSyntax {
     #[k::syntax("({first}, {rest})")]
@@ -952,6 +980,7 @@ pub enum TuplePatternSyntax {
     },
 }
 
+#[cfg(not(any(syntax_mode = "primitives", syntax_mode = "isolated_comment")))]
 #[k::constructors(sort = BindingElements, result = k::KResult)]
 #[k::precedence((Trailing) > right (More))]
 pub enum BindingItems {
@@ -964,6 +993,7 @@ pub enum BindingItems {
     Trailing { element: BindingPattern },
 }
 
+#[cfg(not(any(syntax_mode = "primitives", syntax_mode = "isolated_comment")))]
 #[k::constructors(sort = TypeAnnotation, result = k::KResult)]
 pub enum Annotation {
     #[k::syntax("{name}", avoid)]
@@ -989,6 +1019,7 @@ pub enum Annotation {
     },
 }
 
+#[cfg(not(any(syntax_mode = "primitives", syntax_mode = "isolated_comment")))]
 #[k::constructors(sort = AnnotationElements, result = k::KResult)]
 #[k::precedence((Trailing) > right (More))]
 pub enum AnnotationItems {
@@ -1001,6 +1032,7 @@ pub enum AnnotationItems {
     Trailing { element: TypeAnnotation },
 }
 
+#[cfg(not(any(syntax_mode = "primitives", syntax_mode = "isolated_comment")))]
 #[k::constructors(sort = OpenGenericElements, result = k::KResult)]
 #[k::precedence((Tail, EmptyTail) > right (More))]
 pub enum OpenGenericItems {
@@ -1018,6 +1050,7 @@ pub enum OpenGenericItems {
     },
 }
 
+#[cfg(not(syntax_mode = "isolated_comment"))]
 #[k::constructors(sort = IntegerType, result = k::KResult)]
 pub enum Integer {
     #[k::syntax("i8")]
@@ -1038,6 +1071,7 @@ pub enum Integer {
     U64(),
 }
 
+#[cfg(not(syntax_mode = "isolated_comment"))]
 #[k::constructors(sort = PrimitiveType, result = k::KResult)]
 pub enum Type {
     #[k::syntax("bool")]
@@ -1047,34 +1081,103 @@ pub enum Type {
 #[cfg(syntax_mode = "parse")]
 pub mod parse;
 
+#[cfg(any(syntax_mode = "parse", syntax_mode = "isolated_comment"))]
+mod source_layout;
+
+#[cfg(syntax_mode = "isolated_comment")]
+mod isolated_comment;
+
 #[cfg(syntax_mode = "snapshot_input")]
 mod snapshot_input;
 
-
+#[cfg(not(any(
+    syntax_mode = "primitives",
+    syntax_mode = "isolated_comment",
+    syntax_mode = "ast_only"
+)))]
 #[k::function(total, internal)]
-pub fn ElaboratePostfixCall(callee: k::Term<SourceExpr>, args: k::Term<PostfixArguments>) -> k::Term<SourceExpr>;
+pub fn ElaboratePostfixCall(
+    callee: k::Term<SourceExpr>,
+    args: k::Term<PostfixArguments>,
+) -> k::Term<SourceExpr>;
 
+#[cfg(not(any(
+    syntax_mode = "primitives",
+    syntax_mode = "isolated_comment",
+    syntax_mode = "ast_only"
+)))]
 #[k::function(total, internal)]
 pub fn ElaborateDiscard(value: k::Term<SourceExpr>, next: k::Term<Body>) -> k::Term<Body>;
 
+#[cfg(not(any(
+    syntax_mode = "primitives",
+    syntax_mode = "isolated_comment",
+    syntax_mode = "ast_only"
+)))]
 #[k::function(total, internal)]
 pub fn ElaborateDiscardLast(value: k::Term<SourceExpr>) -> k::Term<Body>;
 
+#[cfg(not(any(
+    syntax_mode = "primitives",
+    syntax_mode = "isolated_comment",
+    syntax_mode = "ast_only"
+)))]
+k::sorts! {
+    StatementTerminator;
+}
+
+#[cfg(not(any(
+    syntax_mode = "primitives",
+    syntax_mode = "isolated_comment",
+    syntax_mode = "ast_only"
+)))]
+#[k::constructors(sort = StatementTerminator, result = k::KResult)]
+pub enum Semicolon {
+    #[k::syntax(";")]
+    Present(),
+}
+
+#[cfg(not(any(
+    syntax_mode = "primitives",
+    syntax_mode = "isolated_comment",
+    syntax_mode = "ast_only"
+)))]
 #[k::desugar]
-fn elaborate_postfix_call(k::term![Expr::ParsedPostfixCall(callee, args)]: k::Term<SourceExpr>) -> k::Term<SourceExpr> {
+fn elaborate_postfix_call(
+    k::term![Expr::ParsedPostfixCall(callee, args)]: k::Term<SourceExpr>,
+) -> k::Term<SourceExpr> {
     ElaboratePostfixCall(callee, args)
 }
 
+#[cfg(not(any(
+    syntax_mode = "primitives",
+    syntax_mode = "isolated_comment",
+    syntax_mode = "ast_only"
+)))]
 #[k::desugar]
-fn elaborate_discard(k::term![Block::ParsedDiscard(value, next)]: k::Term<Body>) -> k::Term<Body> {
+fn elaborate_discard(
+    k::term![Block::ParsedDiscard(value, _terminator, next)]: k::Term<Body>,
+) -> k::Term<Body> {
     ElaborateDiscard(value, next)
 }
 
+#[cfg(not(any(
+    syntax_mode = "primitives",
+    syntax_mode = "isolated_comment",
+    syntax_mode = "ast_only"
+)))]
 #[k::desugar]
-fn elaborate_discard_last(k::term![Block::ParsedDiscardLast(value)]: k::Term<Body>) -> k::Term<Body> {
+fn elaborate_discard_last(
+    k::term![Block::ParsedDiscardLast(value)]: k::Term<Body>,
+) -> k::Term<Body> {
     ElaborateDiscardLast(value)
 }
 
+#[cfg(not(any(
+    syntax_mode = "primitives",
+    syntax_mode = "isolated_comment",
+    syntax_mode = "ast_only"
+)))]
 k::equations! {
     for ElaboratePostfixCall;
     empty: (Expr::FieldAccess(receiver, name), CallSuffix::Empty()) =>
@@ -1085,6 +1188,11 @@ k::equations! {
     other_call: (callee, args) => Expr::PostfixCall(callee, args);
 }
 
+#[cfg(not(any(
+    syntax_mode = "primitives",
+    syntax_mode = "isolated_comment",
+    syntax_mode = "ast_only"
+)))]
 k::equations! {
     for ElaborateDiscard;
     bare_then: (abi::YieldExpression::YieldNoAbis(), next) => Block::BareYieldThen(next);
@@ -1093,6 +1201,11 @@ k::equations! {
     other_then: (value, next) => Block::Discard(value, next);
 }
 
+#[cfg(not(any(
+    syntax_mode = "primitives",
+    syntax_mode = "isolated_comment",
+    syntax_mode = "ast_only"
+)))]
 k::equations! {
     for ElaborateDiscardLast;
     bare: (abi::YieldExpression::YieldNoAbis()) => Block::BareYield();
@@ -1100,3 +1213,6 @@ k::equations! {
     #[k::equation(owise)]
     other_last: (value) => Block::DiscardLast(value);
 }
+
+#[cfg(syntax_mode = "parse")]
+mod compact_assignment;
