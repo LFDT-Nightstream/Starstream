@@ -30,10 +30,8 @@ impl Client for Fixture<'_> {
 
     async fn get_input_utxo(&self, input: &TransactionInput) -> Result<TransactionOutput> {
         let previous = self.previous.context("missing fixture transaction")?;
-        ensure!(
-            input.transaction == Some(previous.digest()?),
-            "unknown fixture transaction"
-        );
+        let digest = previous.digest()?;
+        ensure!(input.transaction == digest, "unknown fixture transaction");
         previous
             .outputs
             .get(input.index as usize)

@@ -14,8 +14,7 @@ use crate::report;
 #[link(wasm_import_module = "env")]
 unsafe extern "C" {
     /// Calls the `ledger_poll` export once the export calling this import has
-    /// returned and no `ledger_import`, `ledger_start` or `ledger_poll` call is
-    /// in progress.
+    /// returned and no `ledger_start` or `ledger_poll` call is in progress.
     fn ledger_wake();
 }
 

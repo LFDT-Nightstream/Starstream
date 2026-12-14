@@ -8,4 +8,4 @@ BLOCKS = [{ "Funded" = { "account" = { "$hex" = "2152f8d19b791d24453242e15f2eab6
 
 [provenance]
 found_by = "authored native funding signed by the admin and a second account"
-reason = "Decoded ledger input and account/block state observed at 87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+reason = "Decoded ledger input and account/block state observed with the native ledger built from the checkout"

@@ -34,7 +34,7 @@ const native = observe(Buffer.from(component.stdout));
 await Bun.write(join(work, "original.native.json"), JSON.stringify({ target, sourceSha256, componentSha256, ...native }, null, 2) + "\n");
 const cases = join(here, "cases");
 const names = ["fee-refusal", "same-nonce-retry", "exact-fee-publish"];
-const lines = [439, 449, 482];
+const lines = [416, 426, 459];
 const inputs = new Map<number, string>();
 for (const [index, frame] of native.publication.entries()) {
   const { requested, fee, before, digest } = frame;
@@ -56,7 +56,7 @@ ${blockInputs(frame.before_blocks, before.height)}
 
 [provenance]
 found_by = "starstream-ledger/tests/ledger.rs::http:${lines[index]}"
-reason = "Observed original Score publication transition at ${target}"
+reason = "Observed original Score publication transition with the native ledger built from the checkout"
 `);
 }
 
@@ -66,6 +66,6 @@ ${fixtureAccountInputs(native.initial_account.account)}
 ${blockInputs(native.initial_account.blocks, native.initial_account.height)}
 
 [provenance]
-found_by = "starstream-ledger/tests/ledger.rs::http:334–363"
-reason = "Original signed Score publication by an absent account at ${target}"
+found_by = "starstream-ledger/tests/ledger.rs::http:311–340"
+reason = "Original signed Score publication by an absent account, observed with the native ledger built from the checkout"
 `);

@@ -24,11 +24,6 @@ status = "hit"
 witness = "cases/read-ordered-application-events.toml"
 
 [[query.pattern]]
-id = "genesis-returns-the-indexed-snapshot"
-status = "hit"
-witness = "cases/genesis.toml"
-
-[[query.pattern]]
 id = "missing-output"
 status = "hit"
 witness = "cases/missing-output.toml"
@@ -74,6 +69,6 @@ status = "hit"
 witness = "cases/transaction.toml"
 
 [[query.pattern]]
-id = "http-genesis-and-published-outputs-resolve-to-score-progress"
+id = "http-published-output-resolves-to-score-progress"
 status = "hit"
 witness = "cases/http-published-output.toml"

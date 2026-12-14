@@ -1177,14 +1177,6 @@ partialCompletionTargetReceipts = ["../integration/kink/score-runtime/completion
 next = "Both snapshot wrappers and both Score selectors passed at the completion target. The Score peer covers the example output and each active and terminal call. The atomic range peer covers all 40 original single-file sources. The block peer compares 20 exact adjacent-delimiter ranges and one empty fixture. The event interface peer covers 12 signatures across 11 event-bearing single-file originals and one event-free control."
 pending_reconciliation = "Audited partial receipts bind the Score and token-mint/burn semantic peers, exact adjacent-delimiter block spans, and constructor, aggregate and resource identifier ranges across all 40 single-file fixtures. The multifile wrapper has scoped closure. The single-file wrapper still needs exact padded source ranges and a scoped audit of its remaining component assertions."
 
-[[pre_bitwise_cohorts]]
-id = "sdk-genesis-digest-boundary"
-commit = "689e0ffc795e339661a688994f4a6fc762f4b57f"
-area = "SDK argument representation and exact ledger-facing assertion provenance"
-selectors = [ "starstream-js/test/ledger.test.ts::genesis", "starstream-js/test/ledger.test.ts::genesis failure" ]
-completionTargetReceipt = "../integration/kink/sdk-genesis/completion-target.toml"
-next = "Both decoded cases pass fresh locked comparison on the exact original compiler input and contract digest. The peer observes logical guest execution separately from preservation of the opaque native snapshot. sdk-genesis-fixture.toml accounts for all thirteen assertion anchors, including SDK transport, global WIT delivery and schema decoding at the native SDK boundary."
-
 [[bitwise_stage]]
 corpus = "syntax/kink/bitwise-upstream"
 view = "original-bitwise-ast"

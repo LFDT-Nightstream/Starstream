@@ -84,6 +84,7 @@ starstream-runtime = { workspace = true, features = [
 starstream-runtime-web = { workspace = true }
 
 [dev-dependencies]
+futures = { workspace = true }
 starstream-compiler = { workspace = true }
 starstream-ledger = { workspace = true, features = ["http", "server", "tcp"] }
 starstream-to-wasm = { workspace = true }

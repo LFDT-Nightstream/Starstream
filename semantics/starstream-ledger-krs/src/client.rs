@@ -109,8 +109,6 @@ pub struct LedgerClient {
     #[k::cell]
     pub k: KSequence,
     #[k::cell]
-    pub genesis: List<OutputSnapshot>,
-    #[k::cell]
     pub transactions: Map<Bytes, List<OutputSnapshot>>,
     #[k::cell]
     pub references: List<OutputRef>,
@@ -130,13 +128,11 @@ impl LedgerClient {
     #[k::init]
     pub fn init(
         #[k::config_var(name = "PGM", main)] request: ClientRequest,
-        #[k::config_var(name = "GENESIS", default = [])] genesis: List<OutputSnapshot>,
         #[k::config_var(name = "TRANSACTIONS", default = map::empty())] transactions: Map<Bytes, List<OutputSnapshot>>,
         #[k::config_var(name = "REQUIRED_SIGNERS", default = [])] required_signers: List<Int>,
     ) -> Self {
         Self {
             k: k::k![request],
-            genesis,
             transactions,
             references: [],
             bindings: map::empty(),
@@ -158,11 +154,11 @@ k::rules! {
     #[k::requires(ValidDigest(contract))]
     load_next_input: {
         k: [Step::Plan([Expected::Input(reference, contract, instance), rest @ ..], loaded)],
-        genesis, transactions,
+        transactions,
     } => {
         k: [
             Step::Verify(Expected::Input(reference, contract, instance),
-                ResolveOutput(reference, genesis, OutputView::Snapshots(transactions))),
+                ResolveOutput(reference, OutputView::Snapshots(transactions))),
             Step::Plan(rest, loaded),
         ],
     };

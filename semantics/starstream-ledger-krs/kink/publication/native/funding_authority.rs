@@ -33,7 +33,7 @@ pub async fn observe() -> Result<Value> {
     let other = SigningKey::from_bytes(&[0x43; 32]);
     let account = admin.verifying_key().to_bytes();
     let other_account = other.verifying_key().to_bytes();
-    let ledger = score_ledger(&admin)?;
+    let ledger = score_ledger(&admin).await?;
     let base = Uri::from_static("/");
     let mut seen = Vec::new();
     let seed = capture_funding(&ledger, &base, &admin, 1, 9021, &mut seen).await?;

@@ -19,16 +19,6 @@ outcome = "admitted"
 # while it still hits), open (every program's run reaches none: each answered a final no) or
 # undecided (no program hits, and some program's answer is not a final no).
 [[query.pattern]]
-id = "decode-genesis-null-digest"
-status = "hit"
-witness = "cases/decode-genesis.toml"
-
-[[query.pattern]]
-id = "encode-genesis-null-digest"
-status = "hit"
-witness = "cases/encode-genesis.toml"
-
-[[query.pattern]]
 id = "decode-sha256-transaction-reference"
 status = "hit"
 witness = "cases/decode-transaction.toml"
@@ -46,7 +36,7 @@ witness = "cases/invalid-digest-and-index.toml"
 [[query.pattern]]
 id = "reject-reference-index-outside-u32"
 status = "hit"
-witness = "cases/decode-index-overflow.toml"
+witness = "cases/decode-negative-index.toml"
 
 [[query.pattern]]
 id = "reject-short-decoded-digest"
