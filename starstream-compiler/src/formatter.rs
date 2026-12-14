@@ -1,9 +1,9 @@
 use pretty::RcDoc;
 use starstream_types::{
     AbiDef, AbiMethodDecl, AbiPart, Arguments, BinaryOp, Block, Comment, CommentMap, Definition,
-    EffectDef, EventDef, Expr, FunctionDef, FunctionExport, FunctionParam, IfCondition, Literal,
-    ScopedName, Spanned, Statement, TestDef, TokenDef, TokenGlobal, TokenPart, TypeAnnotation,
-    UtxoDef, UtxoGlobal, UtxoPart,
+    EffectDef, EffectHandlerParam, EventDef, Expr, FunctionDef, FunctionExport, FunctionParam,
+    IfCondition, Literal, ScopedName, Spanned, Statement, TestDef, TokenDef, TokenGlobal,
+    TokenPart, TypeAnnotation, UtxoDef, UtxoGlobal, UtxoPart,
     ast::{
         EnumDef, EnumVariant, EnumVariantPayload, Identifier, ImportDef, ImportItems,
         ImportNamedItem, ImportSource, MatchArm, Pattern, Program, StructDef, StructField,
@@ -806,8 +806,11 @@ fn statement_to_doc<'a>(
                     .append(scoped_name_to_doc(&handler.effect, source))
                     .append("(")
                     .append(RcDoc::intersperse(
-                        handler.params.iter().map(|p| pattern_to_doc(p, source)),
-                        ",",
+                        handler.params.iter().map(|p| match p {
+                            EffectHandlerParam::Name(ident) => identifier_to_doc(ident, source),
+                            EffectHandlerParam::Wildcard { .. } => RcDoc::text("_"),
+                        }),
+                        ", ",
                     ))
                     .append(")")
                     .append(RcDoc::space())
@@ -2387,7 +2390,7 @@ mod tests {
         assert_format_snapshot!(
             r#"
             abi TokenAbi {
-                event Transfer(sender: i64, to: i64, amount: i64);
+                event Transfer(pub sender: i64, pub to: i64, pub amount: i64);
                 /// Transfer tokens
                 fn transfer(amount: i64) -> bool;
                 /// Get balance

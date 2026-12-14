@@ -16,7 +16,7 @@ Program {
                     parts: [],
                 },
             ),
-            span: 0..17,
+            span: 0..15,
         },
         Spanned {
             node: Function(
@@ -66,11 +66,11 @@ Program {
                     body: Block {
                         statements: [],
                         tail_expression: None,
-                        span: 77..81,
+                        span: 77..80,
                     },
                 },
             ),
-            span: 17..81,
+            span: 17..80,
         },
     ],
 }

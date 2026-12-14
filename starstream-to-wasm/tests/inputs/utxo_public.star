@@ -3,7 +3,7 @@ abi Extra {
 }
 
 abi Observations {
-    event Value(value: i64);
+    event Value(pub value: i64);
 }
 
 utxo Counter {

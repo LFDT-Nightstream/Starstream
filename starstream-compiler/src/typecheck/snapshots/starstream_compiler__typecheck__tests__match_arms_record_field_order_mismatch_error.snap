@@ -8,10 +8,10 @@ E0008 (https://starstream.nightstream.dev/errors/E0008)
     ,-[test.star:14:20]
  12 |     match c {
  13 |         true => { a },
-    :                   ^|
-    :                    `-- expected `A` due to this
+    :                   |
+    :                   `-- expected `A` due to this
  14 |         false => { b },
-    :                    ^|
-    :                     `-- has type `B`
+    :                    |
+    :                    `-- has type `B`
  15 |     }
     `----

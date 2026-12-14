@@ -332,7 +332,7 @@ async fn authorized_amount_workflow(proof_engine: Option<ProofEngine>) -> anyhow
             fn amount() -> u64;
             fn spend();
             effect Authorize(owner: u64);
-            event Observed(value: u64);
+            event Observed(pub value: u64);
         }
         utxo StoredAmount {
             storage {

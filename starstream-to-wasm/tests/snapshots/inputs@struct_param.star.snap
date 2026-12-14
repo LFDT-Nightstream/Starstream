@@ -49,7 +49,7 @@ Program {
                     ],
                 },
             ),
-            span: 0..50,
+            span: 0..48,
         },
         Spanned {
             node: Function(
@@ -114,7 +114,7 @@ Program {
                                                 span: 102..108,
                                             },
                                         },
-                                        span: 97..109,
+                                        span: 97..108,
                                     },
                                     right: Spanned {
                                         node: FieldAccess {
@@ -134,17 +134,17 @@ Program {
                                                 span: 116..121,
                                             },
                                         },
-                                        span: 111..122,
+                                        span: 111..121,
                                     },
                                 },
-                                span: 97..122,
+                                span: 97..121,
                             },
                         ),
-                        span: 91..124,
+                        span: 91..123,
                     },
                 },
             ),
-            span: 50..124,
+            span: 50..123,
         },
     ],
 }
@@ -317,7 +317,7 @@ TypedProgram {
                                                 },
                                             },
                                         },
-                                        span: 97..109,
+                                        span: 97..108,
                                     },
                                     right: Spanned {
                                         node: TypedExpr {
@@ -373,11 +373,11 @@ TypedProgram {
                                                 },
                                             },
                                         },
-                                        span: 111..122,
+                                        span: 111..121,
                                     },
                                 },
                             },
-                            span: 97..122,
+                            span: 97..121,
                         },
                     ),
                 },

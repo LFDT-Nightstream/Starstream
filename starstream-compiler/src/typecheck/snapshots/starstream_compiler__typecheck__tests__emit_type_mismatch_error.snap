@@ -1,15 +1,15 @@
 ---
 source: starstream-compiler/src/typecheck/tests.rs
-description: "Source:\n\nabi Events {\n    event Transfer(sender: i64, to: i64);\n}\n\nfn main() {\n    emit Transfer(1, true);\n}\n"
+description: "Source:\n\nabi Events {\n    event Transfer(pub sender: i64, pub to: i64);\n}\n\nfn main() {\n    emit Transfer(1, true);\n}\n"
 ---
 E0031 (https://starstream.nightstream.dev/errors/E0031)
 
   x argument 2 has type `bool` but `i64` was expected
-   ,-[test.star:2:37]
+   ,-[test.star:2:45]
  1 | abi Events {
- 2 |     event Transfer(sender: i64, to: i64);
-   :                                     ^|^
-   :                                      `-- parameter expects `i64`
+ 2 |     event Transfer(pub sender: i64, pub to: i64);
+   :                                             ^|^
+   :                                              `-- parameter expects `i64`
  3 | }
    `----
    ,-[test.star:6:22]

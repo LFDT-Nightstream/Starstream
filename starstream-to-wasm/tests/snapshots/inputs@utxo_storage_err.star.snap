@@ -36,7 +36,7 @@ Program {
                     ],
                 },
             ),
-            span: 0..67,
+            span: 0..65,
         },
         Spanned {
             node: Function(
@@ -72,14 +72,14 @@ Program {
                                         },
                                     ],
                                 ),
-                                span: 96..104,
+                                span: 96..103,
                             },
                         ),
-                        span: 90..106,
+                        span: 90..105,
                     },
                 },
             ),
-            span: 67..106,
+            span: 67..105,
         },
     ],
 }

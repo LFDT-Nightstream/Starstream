@@ -41,7 +41,7 @@ Program {
                     },
                 },
             ),
-            span: 0..50,
+            span: 0..48,
         },
         Spanned {
             node: Function(
@@ -75,11 +75,11 @@ Program {
                     body: Block {
                         statements: [],
                         tail_expression: None,
-                        span: 78..82,
+                        span: 78..81,
                     },
                 },
             ),
-            span: 50..82,
+            span: 50..81,
         },
     ],
 }
@@ -92,7 +92,7 @@ TypedProgram {
     definitions: [
         Import(
             TypedImportDef {
-                span: 0..50,
+                span: 0..48,
                 items: [
                     TypedImportItem {
                         imported: Identifier {

@@ -1,0 +1,13 @@
+---
+source: starstream-compiler/src/parser/tests.rs
+description: "Source:\n\nfn run() {\n    try {\n        raise Ask(1);\n    } with Ask(Option::Some(v)) {\n        v;\n    }\n}\n"
+---
+  × Effect handler parameters must be plain names or `_`, not patterns
+   ╭─[test.star:4:16]
+ 3 │         raise Ask(1);
+ 4 │     } with Ask(Option::Some(v)) {
+   ·                ───────┬───────
+   ·                       ╰── expected a parameter name or `_` here
+ 5 │         v;
+   ╰────
+  help: Bind the parameter to a name and match on it inside the handler body, e.g. `with Ask(arg) { match arg { ... } }`.

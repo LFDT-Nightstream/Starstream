@@ -1,0 +1,20 @@
+---
+source: starstream-compiler/src/parser/tests.rs
+description: "Source:\n\nstruct _ { x: i64 }\nfn match() {}\n"
+---
+  × `_` is reserved as a wildcard and cannot be used as a name while parsing a `struct` definition
+   ╭─[test.star:1:8]
+ 1 │ struct _ { x: i64 }
+   ·        ┬
+   ·        ╰── `_` cannot be used as an identifier
+ 2 │ fn match() {}
+   ╰────
+  help: Use `_` only to ignore a value in patterns or effect handlers. Names starting with `_` like `_x` or `_0` are valid identifiers.
+  × The keyword `match` cannot be used as an identifier while parsing a function definition
+   ╭─[test.star:2:4]
+ 1 │ struct _ { x: i64 }
+ 2 │ fn match() {}
+   ·    ──┬──
+   ·      ╰── `match` is a reserved keyword
+   ╰────
+  help: Choose a different name that isn't a reserved keyword (for example `match_value`).

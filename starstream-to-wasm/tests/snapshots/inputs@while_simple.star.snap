@@ -46,7 +46,7 @@ Program {
                                     },
                                     else_branch: None,
                                 },
-                                span: 23..44,
+                                span: 23..39,
                             },
                             Spanned {
                                 node: While {
@@ -62,7 +62,7 @@ Program {
                                                         },
                                                     ],
                                                 ),
-                                                span: 51..55,
+                                                span: 51..54,
                                             },
                                             right: Spanned {
                                                 node: Literal(
@@ -98,7 +98,7 @@ Program {
                                                                         },
                                                                     ],
                                                                 ),
-                                                                span: 77..81,
+                                                                span: 77..80,
                                                             },
                                                             right: Spanned {
                                                                 node: Literal(
@@ -115,22 +115,22 @@ Program {
                                                         span: 77..84,
                                                     },
                                                 },
-                                                span: 71..90,
+                                                span: 71..85,
                                             },
                                         ],
                                         tail_expression: None,
-                                        span: 61..92,
+                                        span: 61..91,
                                     },
                                 },
-                                span: 44..92,
+                                span: 44..91,
                             },
                         ],
                         tail_expression: None,
-                        span: 17..94,
+                        span: 17..93,
                     },
                 },
             ),
-            span: 0..94,
+            span: 0..93,
         },
     ],
 }
@@ -229,7 +229,7 @@ TypedProgram {
                                                     constant: None,
                                                 },
                                             },
-                                            span: 51..55,
+                                            span: 51..54,
                                         },
                                         right: Spanned {
                                             node: TypedExpr {
@@ -280,7 +280,7 @@ TypedProgram {
                                                                 constant: None,
                                                             },
                                                         },
-                                                        span: 77..81,
+                                                        span: 77..80,
                                                     },
                                                     right: Spanned {
                                                         node: TypedExpr {

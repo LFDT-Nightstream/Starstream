@@ -45,8 +45,6 @@ fn formal_list_comment_placement() {
 #[test]
 fn aggregate_comment_placement() {
     let cases = [
-        "struct Settings { /* no fields */ }",
-        "enum Choice { /* no variants */ }",
         "struct Settings { first: i64 /* before comma */, second: bool }",
         "enum Choice { First /* before comma */, Second(/* t */ i64/* , */,), Third { /* f */ x/* : */:/* t */ i64 /* , */, /* end */ } }",
         "fn record() { Point { /* leading field comment */ x: 1 } }",
@@ -55,6 +53,10 @@ fn aggregate_comment_placement() {
     for source in cases {
         assert_parses(source);
     }
+
+    // D7: Empty structs and enums are rejected as invalid WIT.
+    assert_parse_rejected("struct Settings { /* no fields */ }");
+    assert_parse_rejected("enum Choice { /* no variants */ }");
 }
 
 #[test]

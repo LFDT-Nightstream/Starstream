@@ -1,0 +1,22 @@
+---
+source: starstream-compiler/src/parser/tests.rs
+description: "Source:\n\nabi Events {\n    event Transfer(sender: i64, pub to: i64, amount: i64);\n}\n"
+---
+  × Event `Transfer` parameter `sender` must be marked `pub`
+   ╭─[test.star:2:20]
+ 1 │ abi Events {
+ 2 │     event Transfer(sender: i64, pub to: i64, amount: i64);
+   ·                    ───┬──
+   ·                       ╰── missing `pub` before `sender`
+ 3 │ }
+   ╰────
+  help: Event parameters are always public. Write `pub sender: ...`.
+  × Event `Transfer` parameter `amount` must be marked `pub`
+   ╭─[test.star:2:46]
+ 1 │ abi Events {
+ 2 │     event Transfer(sender: i64, pub to: i64, amount: i64);
+   ·                                              ───┬──
+   ·                                                 ╰── missing `pub` before `amount`
+ 3 │ }
+   ╰────
+  help: Event parameters are always public. Write `pub amount: ...`.

@@ -22,7 +22,7 @@ Program {
                                 },
                                 params: [],
                                 return_type: None,
-                                span: 14..34,
+                                span: 14..29,
                             },
                         ),
                         Event(
@@ -33,29 +33,29 @@ Program {
                                 },
                                 params: [
                                     FunctionParam {
-                                        public: false,
+                                        public: true,
                                         name: Identifier {
                                             name: "point",
-                                            span: 44..49,
+                                            span: 48..53,
                                         },
                                         ty: Named {
                                             name: [
                                                 Identifier {
                                                     name: "u32",
-                                                    span: 51..54,
+                                                    span: 55..58,
                                                 },
                                             ],
                                             generics: [],
                                         },
                                     },
                                 ],
-                                span: 34..57,
+                                span: 34..60,
                             },
                         ),
                     ],
                 },
             ),
-            span: 0..60,
+            span: 0..62,
         },
         Spanned {
             node: Function(
@@ -65,7 +65,7 @@ Program {
                     ),
                     name: Identifier {
                         name: "main",
-                        span: 70..74,
+                        span: 74..78,
                     },
                     params: [],
                     return_type: None,
@@ -80,11 +80,11 @@ Program {
                                                     [
                                                         Identifier {
                                                             name: "Log",
-                                                            span: 88..91,
+                                                            span: 92..95,
                                                         },
                                                     ],
                                                 ),
-                                                span: 88..91,
+                                                span: 92..95,
                                             },
                                             args: [
                                                 Spanned {
@@ -96,14 +96,14 @@ Program {
                                                             },
                                                         ),
                                                     ),
-                                                    span: 92..93,
+                                                    span: 96..97,
                                                 },
                                             ],
                                         },
-                                        span: 83..94,
+                                        span: 87..98,
                                     },
                                 ),
-                                span: 83..100,
+                                span: 87..99,
                             },
                             Spanned {
                                 node: TryWith {
@@ -118,11 +118,11 @@ Program {
                                                                     [
                                                                         Identifier {
                                                                             name: "Log",
-                                                                            span: 119..122,
+                                                                            span: 123..126,
                                                                         },
                                                                     ],
                                                                 ),
-                                                                span: 119..122,
+                                                                span: 123..126,
                                                             },
                                                             args: [
                                                                 Spanned {
@@ -134,14 +134,14 @@ Program {
                                                                             },
                                                                         ),
                                                                     ),
-                                                                    span: 123..124,
+                                                                    span: 127..128,
                                                                 },
                                                             ],
                                                         },
-                                                        span: 114..125,
+                                                        span: 118..129,
                                                     },
                                                 ),
-                                                span: 114..135,
+                                                span: 118..130,
                                             },
                                             Spanned {
                                                 node: Expression(
@@ -152,18 +152,18 @@ Program {
                                                                     [
                                                                         Identifier {
                                                                             name: "Hello",
-                                                                            span: 141..146,
+                                                                            span: 145..150,
                                                                         },
                                                                     ],
                                                                 ),
-                                                                span: 141..146,
+                                                                span: 145..150,
                                                             },
                                                             args: [],
                                                         },
-                                                        span: 135..148,
+                                                        span: 139..152,
                                                     },
                                                 ),
-                                                span: 135..158,
+                                                span: 139..153,
                                             },
                                             Spanned {
                                                 node: Expression(
@@ -174,11 +174,11 @@ Program {
                                                                     [
                                                                         Identifier {
                                                                             name: "Log",
-                                                                            span: 163..166,
+                                                                            span: 167..170,
                                                                         },
                                                                     ],
                                                                 ),
-                                                                span: 163..166,
+                                                                span: 167..170,
                                                             },
                                                             args: [
                                                                 Spanned {
@@ -190,25 +190,25 @@ Program {
                                                                             },
                                                                         ),
                                                                     ),
-                                                                    span: 167..168,
+                                                                    span: 171..172,
                                                                 },
                                                             ],
                                                         },
-                                                        span: 158..169,
+                                                        span: 162..173,
                                                     },
                                                 ),
-                                                span: 158..175,
+                                                span: 162..174,
                                             },
                                         ],
                                         tail_expression: None,
-                                        span: 103..177,
+                                        span: 108..180,
                                     },
                                     effects: [
                                         EffectHandler {
                                             effect: [
                                                 Identifier {
                                                     name: "Hello",
-                                                    span: 182..187,
+                                                    span: 186..191,
                                                 },
                                             ],
                                             params: [],
@@ -223,11 +223,11 @@ Program {
                                                                             [
                                                                                 Identifier {
                                                                                     name: "Log",
-                                                                                    span: 205..208,
+                                                                                    span: 209..212,
                                                                                 },
                                                                             ],
                                                                         ),
-                                                                        span: 205..208,
+                                                                        span: 209..212,
                                                                     },
                                                                     args: [
                                                                         Spanned {
@@ -239,23 +239,23 @@ Program {
                                                                                     },
                                                                                 ),
                                                                             ),
-                                                                            span: 209..210,
+                                                                            span: 213..214,
                                                                         },
                                                                     ],
                                                                 },
-                                                                span: 200..211,
+                                                                span: 204..215,
                                                             },
                                                         ),
-                                                        span: 200..217,
+                                                        span: 204..216,
                                                     },
                                                 ],
                                                 tail_expression: None,
-                                                span: 190..223,
+                                                span: 194..222,
                                             },
                                         },
                                     ],
                                 },
-                                span: 100..223,
+                                span: 104..222,
                             },
                             Spanned {
                                 node: Expression(
@@ -266,11 +266,11 @@ Program {
                                                     [
                                                         Identifier {
                                                             name: "Log",
-                                                            span: 228..231,
+                                                            span: 232..235,
                                                         },
                                                     ],
                                                 ),
-                                                span: 228..231,
+                                                span: 232..235,
                                             },
                                             args: [
                                                 Spanned {
@@ -282,22 +282,22 @@ Program {
                                                             },
                                                         ),
                                                     ),
-                                                    span: 232..233,
+                                                    span: 236..237,
                                                 },
                                             ],
                                         },
-                                        span: 223..234,
+                                        span: 227..238,
                                     },
                                 ),
-                                span: 223..236,
+                                span: 227..239,
                             },
                         ],
                         tail_expression: None,
-                        span: 77..239,
+                        span: 81..241,
                     },
                 },
             ),
-            span: 60..239,
+            span: 64..241,
         },
         Spanned {
             node: Test(
@@ -305,7 +305,7 @@ Program {
                     description: Some(
                         StringLiteral {
                             value: "Test",
-                            span: 244..250,
+                            span: 248..254,
                         },
                     ),
                     body: Block {
@@ -318,22 +318,22 @@ Program {
                                             [
                                                 Identifier {
                                                     name: "main",
-                                                    span: 257..261,
+                                                    span: 261..265,
                                                 },
                                             ],
                                         ),
-                                        span: 257..261,
+                                        span: 261..265,
                                     },
                                     args: [],
                                 },
-                                span: 257..264,
+                                span: 261..267,
                             },
                         ),
-                        span: 250..266,
+                        span: 255..269,
                     },
                 },
             ),
-            span: 239..266,
+            span: 243..269,
         },
     ],
 }
@@ -429,12 +429,12 @@ TypedProgram {
                                     public: true,
                                     name: Identifier {
                                         name: "point",
-                                        span: 44..49,
+                                        span: 48..53,
                                     },
                                     ty: Int(
                                         U32,
                                     ),
-                                    ty_span: 51..54,
+                                    ty_span: 55..58,
                                 },
                             ],
                             result: Unit,
@@ -455,12 +455,12 @@ TypedProgram {
                 ),
                 name: Identifier {
                     name: "main",
-                    span: 70..74,
+                    span: 74..78,
                 },
                 id: NameId(6),
                 ty: FunctionType {
                     kind: Normal,
-                    name_span: 70..74,
+                    name_span: 74..78,
                     params: [],
                     result: Unit,
                     callee: Some(
@@ -487,12 +487,12 @@ TypedProgram {
                                                                 public: true,
                                                                 name: Identifier {
                                                                     name: "point",
-                                                                    span: 44..49,
+                                                                    span: 48..53,
                                                                 },
                                                                 ty: Int(
                                                                     U32,
                                                                 ),
-                                                                ty_span: 51..54,
+                                                                ty_span: 55..58,
                                                             },
                                                         ],
                                                         result: Unit,
@@ -507,7 +507,7 @@ TypedProgram {
                                                     name: [
                                                         Identifier {
                                                             name: "Log",
-                                                            span: 88..91,
+                                                            span: 92..95,
                                                         },
                                                     ],
                                                     constant: Some(
@@ -515,7 +515,7 @@ TypedProgram {
                                                     ),
                                                 },
                                             },
-                                            span: 88..91,
+                                            span: 92..95,
                                         },
                                         args: [
                                             Spanned {
@@ -532,12 +532,12 @@ TypedProgram {
                                                         ),
                                                     ),
                                                 },
-                                                span: 92..93,
+                                                span: 96..97,
                                             },
                                         ],
                                     },
                                 },
-                                span: 88..91,
+                                span: 92..95,
                             },
                         ),
                         TryWith {
@@ -559,12 +559,12 @@ TypedProgram {
                                                                             public: true,
                                                                             name: Identifier {
                                                                                 name: "point",
-                                                                                span: 44..49,
+                                                                                span: 48..53,
                                                                             },
                                                                             ty: Int(
                                                                                 U32,
                                                                             ),
-                                                                            ty_span: 51..54,
+                                                                            ty_span: 55..58,
                                                                         },
                                                                     ],
                                                                     result: Unit,
@@ -579,7 +579,7 @@ TypedProgram {
                                                                 name: [
                                                                     Identifier {
                                                                         name: "Log",
-                                                                        span: 119..122,
+                                                                        span: 123..126,
                                                                     },
                                                                 ],
                                                                 constant: Some(
@@ -587,7 +587,7 @@ TypedProgram {
                                                                 ),
                                                             },
                                                         },
-                                                        span: 119..122,
+                                                        span: 123..126,
                                                     },
                                                     args: [
                                                         Spanned {
@@ -604,12 +604,12 @@ TypedProgram {
                                                                     ),
                                                                 ),
                                                             },
-                                                            span: 123..124,
+                                                            span: 127..128,
                                                         },
                                                     ],
                                                 },
                                             },
-                                            span: 119..122,
+                                            span: 123..126,
                                         },
                                     ),
                                     Expression(
@@ -636,7 +636,7 @@ TypedProgram {
                                                                 name: [
                                                                     Identifier {
                                                                         name: "Hello",
-                                                                        span: 141..146,
+                                                                        span: 145..150,
                                                                     },
                                                                 ],
                                                                 constant: Some(
@@ -644,12 +644,12 @@ TypedProgram {
                                                                 ),
                                                             },
                                                         },
-                                                        span: 141..146,
+                                                        span: 145..150,
                                                     },
                                                     args: [],
                                                 },
                                             },
-                                            span: 141..146,
+                                            span: 145..150,
                                         },
                                     ),
                                     Expression(
@@ -668,12 +668,12 @@ TypedProgram {
                                                                             public: true,
                                                                             name: Identifier {
                                                                                 name: "point",
-                                                                                span: 44..49,
+                                                                                span: 48..53,
                                                                             },
                                                                             ty: Int(
                                                                                 U32,
                                                                             ),
-                                                                            ty_span: 51..54,
+                                                                            ty_span: 55..58,
                                                                         },
                                                                     ],
                                                                     result: Unit,
@@ -688,7 +688,7 @@ TypedProgram {
                                                                 name: [
                                                                     Identifier {
                                                                         name: "Log",
-                                                                        span: 163..166,
+                                                                        span: 167..170,
                                                                     },
                                                                 ],
                                                                 constant: Some(
@@ -696,7 +696,7 @@ TypedProgram {
                                                                 ),
                                                             },
                                                         },
-                                                        span: 163..166,
+                                                        span: 167..170,
                                                     },
                                                     args: [
                                                         Spanned {
@@ -713,12 +713,12 @@ TypedProgram {
                                                                     ),
                                                                 ),
                                                             },
-                                                            span: 167..168,
+                                                            span: 171..172,
                                                         },
                                                     ],
                                                 },
                                             },
-                                            span: 163..166,
+                                            span: 167..170,
                                         },
                                     ),
                                 ],
@@ -729,7 +729,7 @@ TypedProgram {
                                     effect: [
                                         Identifier {
                                             name: "Hello",
-                                            span: 182..187,
+                                            span: 186..191,
                                         },
                                     ],
                                     ty: FunctionType {
@@ -762,12 +762,12 @@ TypedProgram {
                                                                                     public: true,
                                                                                     name: Identifier {
                                                                                         name: "point",
-                                                                                        span: 44..49,
+                                                                                        span: 48..53,
                                                                                     },
                                                                                     ty: Int(
                                                                                         U32,
                                                                                     ),
-                                                                                    ty_span: 51..54,
+                                                                                    ty_span: 55..58,
                                                                                 },
                                                                             ],
                                                                             result: Unit,
@@ -782,7 +782,7 @@ TypedProgram {
                                                                         name: [
                                                                             Identifier {
                                                                                 name: "Log",
-                                                                                span: 205..208,
+                                                                                span: 209..212,
                                                                             },
                                                                         ],
                                                                         constant: Some(
@@ -790,7 +790,7 @@ TypedProgram {
                                                                         ),
                                                                     },
                                                                 },
-                                                                span: 205..208,
+                                                                span: 209..212,
                                                             },
                                                             args: [
                                                                 Spanned {
@@ -807,12 +807,12 @@ TypedProgram {
                                                                             ),
                                                                         ),
                                                                     },
-                                                                    span: 209..210,
+                                                                    span: 213..214,
                                                                 },
                                                             ],
                                                         },
                                                     },
-                                                    span: 205..208,
+                                                    span: 209..212,
                                                 },
                                             ),
                                         ],
@@ -837,12 +837,12 @@ TypedProgram {
                                                                 public: true,
                                                                 name: Identifier {
                                                                     name: "point",
-                                                                    span: 44..49,
+                                                                    span: 48..53,
                                                                 },
                                                                 ty: Int(
                                                                     U32,
                                                                 ),
-                                                                ty_span: 51..54,
+                                                                ty_span: 55..58,
                                                             },
                                                         ],
                                                         result: Unit,
@@ -857,7 +857,7 @@ TypedProgram {
                                                     name: [
                                                         Identifier {
                                                             name: "Log",
-                                                            span: 228..231,
+                                                            span: 232..235,
                                                         },
                                                     ],
                                                     constant: Some(
@@ -865,7 +865,7 @@ TypedProgram {
                                                     ),
                                                 },
                                             },
-                                            span: 228..231,
+                                            span: 232..235,
                                         },
                                         args: [
                                             Spanned {
@@ -882,12 +882,12 @@ TypedProgram {
                                                         ),
                                                     ),
                                                 },
-                                                span: 232..233,
+                                                span: 236..237,
                                             },
                                         ],
                                     },
                                 },
-                                span: 228..231,
+                                span: 232..235,
                             },
                         ),
                     ],
@@ -900,7 +900,7 @@ TypedProgram {
                 description: Some(
                     StringLiteral {
                         value: "Test",
-                        span: 244..250,
+                        span: 248..254,
                     },
                 ),
                 body: TypedBlock {
@@ -915,7 +915,7 @@ TypedProgram {
                                             ty: Function(
                                                 FunctionType {
                                                     kind: Normal,
-                                                    name_span: 70..74,
+                                                    name_span: 74..78,
                                                     params: [],
                                                     result: Unit,
                                                     callee: Some(
@@ -929,18 +929,18 @@ TypedProgram {
                                                 name: [
                                                     Identifier {
                                                         name: "main",
-                                                        span: 257..261,
+                                                        span: 261..265,
                                                     },
                                                 ],
                                                 constant: None,
                                             },
                                         },
-                                        span: 257..261,
+                                        span: 261..265,
                                     },
                                     args: [],
                                 },
                             },
-                            span: 257..261,
+                            span: 261..265,
                         },
                     ),
                 },

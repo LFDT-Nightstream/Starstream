@@ -2664,10 +2664,18 @@ impl Inferencer {
                     }
 
                     let mut typed_patterns = Vec::with_capacity(handler.params.len());
-                    for (param, pat) in func.params.iter().zip(&handler.params) {
+                    for (param, handler_param) in func.params.iter().zip(&handler.params) {
+                        let pat = match handler_param {
+                            starstream_types::EffectHandlerParam::Name(ident) => {
+                                Pattern::Name(vec![ident.clone()])
+                            }
+                            starstream_types::EffectHandlerParam::Wildcard { span } => {
+                                Pattern::Wildcard { span: *span }
+                            }
+                        };
                         let (tp, trace) = self.infer_pattern(
                             env,
-                            pat,
+                            &pat,
                             &param.ty,
                             DUMMY_SPAN,
                             false,

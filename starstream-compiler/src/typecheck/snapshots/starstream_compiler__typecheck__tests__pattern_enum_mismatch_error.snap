@@ -8,7 +8,7 @@ E0025 (https://starstream.nightstream.dev/errors/E0025)
     ,-[test.star:10:11]
   9 | fn test(value: First) {
  10 |     match value {
-    :           ^^^^^^
+    :           ^^^^^
  11 |         Second::Beta => {
     :                 ^^|^
     :                   `-- enum variant mismatch

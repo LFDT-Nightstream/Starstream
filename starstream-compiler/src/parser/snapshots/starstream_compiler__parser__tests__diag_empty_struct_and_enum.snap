@@ -1,0 +1,39 @@
+---
+source: starstream-compiler/src/parser/tests.rs
+description: "Source:\n\nstruct Empty {}\nenum Never {}\nenum Shape {\n    Point(),\n    Box {},\n}\n"
+---
+  × `struct Empty` must have at least one field
+   ╭─[test.star:1:14]
+ 1 │ struct Empty {}
+   ·              ─┬
+   ·               ╰── empty struct body
+ 2 │ enum Never {}
+   ╰────
+  help: Starstream compiles structs to WIT records, which cannot be empty. Add at least one field, like: `struct Empty { value: i64 }`
+  × `enum Never` must have at least one variant
+   ╭─[test.star:2:12]
+ 1 │ struct Empty {}
+ 2 │ enum Never {}
+   ·            ─┬
+   ·             ╰── empty enum body
+ 3 │ enum Shape {
+   ╰────
+  help: Starstream compiles enums to WIT variants, which cannot be empty. Add at least one variant, like: `enum Never { Value }`
+  × Enum variant `Point` cannot have an empty `()` payload
+   ╭─[test.star:4:10]
+ 3 │ enum Shape {
+ 4 │     Point(),
+   ·          ─┬
+   ·           ╰── empty variant payload
+ 5 │     Box {},
+   ╰────
+  help: Write a unit variant without `()` instead: `Point`
+  × Enum variant `Box` cannot have an empty `{}` payload
+   ╭─[test.star:5:9]
+ 4 │     Point(),
+ 5 │     Box {},
+   ·         ─┬
+   ·          ╰── empty variant payload
+ 6 │ }
+   ╰────
+  help: Write a unit variant without `{}` instead: `Box`

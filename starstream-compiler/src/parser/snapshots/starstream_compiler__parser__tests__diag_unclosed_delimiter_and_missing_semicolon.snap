@@ -1,0 +1,23 @@
+---
+source: starstream-compiler/src/parser/tests.rs
+description: "Source:\n\nfn broken(a: i64) -> i64 {\n    let x = a + 1\n    foo(x, 2\n}\n"
+---
+  × I expected a `;` after this statement, but found `foo`
+   ╭─[test.star:2:18]
+ 1 │ fn broken(a: i64) -> i64 {
+ 2 │     let x = a + 1
+   ·                  ▲
+   ·                  ╰── expected `;` here
+ 3 │     foo(x, 2
+   ╰────
+  help: Statements in Starstream end with a semicolon `;`.
+  × I expected `)` to close argument list `(` while parsing the arguments to `foo`, but found `}`
+   ╭─[test.star:4:1]
+ 2 │     let x = a + 1
+ 3 │     foo(x, 2
+   ·        ┬
+   ·        ╰── unclosed argument list `(` started here
+ 4 │ }
+   · ┬
+   · ╰── expected `)` here
+   ╰────

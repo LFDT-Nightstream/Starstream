@@ -8,7 +8,7 @@ E0005 (https://starstream.nightstream.dev/errors/E0005)
    ,-[test.star:2:6]
  1 | fn test(x: u8) -> u8 {
  2 |     -x
-   :      ^|
-   :       `-- cannot negate unsigned type `u8`
+   :      |
+   :      `-- cannot negate unsigned type `u8`
  3 | }
    `----

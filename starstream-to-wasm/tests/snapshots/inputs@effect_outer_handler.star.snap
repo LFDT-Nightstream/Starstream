@@ -22,7 +22,7 @@ Program {
                                 },
                                 params: [],
                                 return_type: None,
-                                span: 18..38,
+                                span: 18..33,
                             },
                         ),
                         Event(
@@ -33,60 +33,60 @@ Program {
                                 },
                                 params: [
                                     FunctionParam {
-                                        public: false,
+                                        public: true,
                                         name: Identifier {
                                             name: "point",
-                                            span: 48..53,
+                                            span: 52..57,
                                         },
                                         ty: Named {
                                             name: [
                                                 Identifier {
                                                     name: "u32",
-                                                    span: 55..58,
+                                                    span: 59..62,
                                                 },
                                             ],
                                             generics: [],
                                         },
                                     },
                                 ],
-                                span: 38..61,
+                                span: 38..64,
                             },
                         ),
                     ],
                 },
             ),
-            span: 0..64,
+            span: 0..66,
         },
         Spanned {
             node: Abi(
                 AbiDef {
                     name: Identifier {
                         name: "Trigger",
-                        span: 68..75,
+                        span: 72..79,
                     },
                     parts: [
                         FnDecl(
                             AbiMethodDecl {
                                 name: Identifier {
                                     name: "trigger",
-                                    span: 85..92,
+                                    span: 89..96,
                                 },
                                 params: [],
                                 return_type: None,
-                                span: 82..96,
+                                span: 86..99,
                             },
                         ),
                     ],
                 },
             ),
-            span: 64..99,
+            span: 68..101,
         },
         Spanned {
             node: Utxo(
                 UtxoDef {
                     name: Identifier {
                         name: "TriggerUtxo",
-                        span: 104..115,
+                        span: 108..119,
                     },
                     parts: [
                         Function(
@@ -96,7 +96,7 @@ Program {
                                 ),
                                 name: Identifier {
                                     name: "new",
-                                    span: 130..133,
+                                    span: 134..137,
                                 },
                                 params: [],
                                 return_type: None,
@@ -109,32 +109,32 @@ Program {
                                                         abis: [
                                                             Identifier {
                                                                 name: "Trigger",
-                                                                span: 152..159,
+                                                                span: 156..163,
                                                             },
                                                         ],
                                                     },
-                                                    span: 146..160,
+                                                    span: 150..164,
                                                 },
                                             ),
-                                            span: 146..166,
+                                            span: 150..165,
                                         },
                                     ],
                                     tail_expression: None,
-                                    span: 136..173,
+                                    span: 140..171,
                                 },
                             },
                         ),
                         AbiImpl {
                             abi: Identifier {
                                 name: "Trigger",
-                                span: 178..185,
+                                span: 182..189,
                             },
                             parts: [
                                 FunctionDef {
                                     export: None,
                                     name: Identifier {
                                         name: "trigger",
-                                        span: 199..206,
+                                        span: 203..210,
                                     },
                                     params: [],
                                     return_type: None,
@@ -149,22 +149,22 @@ Program {
                                                                     [
                                                                         Identifier {
                                                                             name: "Hello",
-                                                                            span: 229..234,
+                                                                            span: 233..238,
                                                                         },
                                                                     ],
                                                                 ),
-                                                                span: 229..234,
+                                                                span: 233..238,
                                                             },
                                                             args: [],
                                                         },
-                                                        span: 223..236,
+                                                        span: 227..240,
                                                     },
                                                 ),
-                                                span: 223..246,
+                                                span: 227..241,
                                             },
                                         ],
                                         tail_expression: None,
-                                        span: 209..252,
+                                        span: 213..251,
                                     },
                                 },
                             ],
@@ -172,7 +172,7 @@ Program {
                     ],
                 },
             ),
-            span: 99..257,
+            span: 103..259,
         },
         Spanned {
             node: Function(
@@ -182,7 +182,7 @@ Program {
                     ),
                     name: Identifier {
                         name: "main",
-                        span: 267..271,
+                        span: 271..275,
                     },
                     params: [],
                     return_type: None,
@@ -196,7 +196,7 @@ Program {
                                         [
                                             Identifier {
                                                 name: "trigger",
-                                                span: 284..291,
+                                                span: 288..295,
                                             },
                                         ],
                                     ),
@@ -208,23 +208,23 @@ Program {
                                                     [
                                                         Identifier {
                                                             name: "TriggerUtxo",
-                                                            span: 294..305,
+                                                            span: 298..309,
                                                         },
                                                         Identifier {
                                                             name: "new",
-                                                            span: 307..310,
+                                                            span: 311..314,
                                                         },
                                                     ],
                                                 ),
-                                                span: 294..310,
+                                                span: 298..314,
                                             },
                                             args: [],
                                         },
-                                        span: 294..312,
+                                        span: 298..316,
                                     },
                                     else_branch: None,
                                 },
-                                span: 280..318,
+                                span: 284..317,
                             },
                             Spanned {
                                 node: TryWith {
@@ -241,36 +241,36 @@ Program {
                                                                             [
                                                                                 Identifier {
                                                                                     name: "trigger",
-                                                                                    span: 332..339,
+                                                                                    span: 336..343,
                                                                                 },
                                                                             ],
                                                                         ),
-                                                                        span: 332..339,
+                                                                        span: 336..343,
                                                                     },
                                                                     field: Identifier {
                                                                         name: "trigger",
-                                                                        span: 340..347,
+                                                                        span: 344..351,
                                                                     },
                                                                 },
-                                                                span: 332..347,
+                                                                span: 336..351,
                                                             },
                                                             args: [],
                                                         },
-                                                        span: 332..349,
+                                                        span: 336..353,
                                                     },
                                                 ),
-                                                span: 332..355,
+                                                span: 336..354,
                                             },
                                         ],
                                         tail_expression: None,
-                                        span: 321..357,
+                                        span: 326..360,
                                     },
                                     effects: [
                                         EffectHandler {
                                             effect: [
                                                 Identifier {
                                                     name: "Hello",
-                                                    span: 362..367,
+                                                    span: 366..371,
                                                 },
                                             ],
                                             params: [],
@@ -285,11 +285,11 @@ Program {
                                                                             [
                                                                                 Identifier {
                                                                                     name: "Log",
-                                                                                    span: 385..388,
+                                                                                    span: 389..392,
                                                                                 },
                                                                             ],
                                                                         ),
-                                                                        span: 385..388,
+                                                                        span: 389..392,
                                                                     },
                                                                     args: [
                                                                         Spanned {
@@ -301,31 +301,31 @@ Program {
                                                                                     },
                                                                                 ),
                                                                             ),
-                                                                            span: 389..390,
+                                                                            span: 393..394,
                                                                         },
                                                                     ],
                                                                 },
-                                                                span: 380..391,
+                                                                span: 384..395,
                                                             },
                                                         ),
-                                                        span: 380..397,
+                                                        span: 384..396,
                                                     },
                                                 ],
                                                 tail_expression: None,
-                                                span: 370..399,
+                                                span: 374..402,
                                             },
                                         },
                                     ],
                                 },
-                                span: 318..399,
+                                span: 322..402,
                             },
                         ],
                         tail_expression: None,
-                        span: 274..402,
+                        span: 278..404,
                     },
                 },
             ),
-            span: 257..402,
+            span: 261..404,
         },
         Spanned {
             node: Test(
@@ -333,7 +333,7 @@ Program {
                     description: Some(
                         StringLiteral {
                             value: "Effect search reaches outer instance handler",
-                            span: 407..453,
+                            span: 411..457,
                         },
                     ),
                     body: Block {
@@ -346,22 +346,22 @@ Program {
                                             [
                                                 Identifier {
                                                     name: "main",
-                                                    span: 460..464,
+                                                    span: 464..468,
                                                 },
                                             ],
                                         ),
-                                        span: 460..464,
+                                        span: 464..468,
                                     },
                                     args: [],
                                 },
-                                span: 460..467,
+                                span: 464..470,
                             },
                         ),
-                        span: 453..469,
+                        span: 458..472,
                     },
                 },
             ),
-            span: 402..469,
+            span: 406..472,
         },
     ],
 }
@@ -447,12 +447,12 @@ TypedProgram {
                                     public: true,
                                     name: Identifier {
                                         name: "point",
-                                        span: 48..53,
+                                        span: 52..57,
                                     },
                                     ty: Int(
                                         U32,
                                     ),
-                                    ty_span: 55..58,
+                                    ty_span: 59..62,
                                 },
                             ],
                             result: Unit,
@@ -471,18 +471,18 @@ TypedProgram {
                 ty: AbiType {
                     name: Identifier {
                         name: "Trigger",
-                        span: 68..75,
+                        span: 72..79,
                     },
                     methods: [
                         TypedAbiMethodDecl {
                             name: Identifier {
                                 name: "trigger",
-                                span: 85..92,
+                                span: 89..96,
                             },
                             id: NameId(6),
                             ty: FunctionType {
                                 kind: Normal,
-                                name_span: 85..92,
+                                name_span: 89..96,
                                 params: [],
                                 result: Unit,
                                 callee: Some(
@@ -498,12 +498,12 @@ TypedProgram {
                     TypedAbiMethodDecl {
                         name: Identifier {
                             name: "trigger",
-                            span: 85..92,
+                            span: 89..96,
                         },
                         id: NameId(6),
                         ty: FunctionType {
                             kind: Normal,
-                            name_span: 85..92,
+                            name_span: 89..96,
                             params: [],
                             result: Unit,
                             callee: Some(
@@ -520,7 +520,7 @@ TypedProgram {
             TypedUtxoDef {
                 name: Identifier {
                     name: "TriggerUtxo",
-                    span: 104..115,
+                    span: 108..119,
                 },
                 parts: [
                     Function(
@@ -530,12 +530,12 @@ TypedProgram {
                             ),
                             name: Identifier {
                                 name: "new",
-                                span: 130..133,
+                                span: 134..137,
                             },
                             id: NameId(8),
                             ty: FunctionType {
                                 kind: Normal,
-                                name_span: 130..133,
+                                name_span: 134..137,
                                 params: [],
                                 result: Unit,
                                 callee: Some(
@@ -555,18 +555,18 @@ TypedProgram {
                                                         AbiType {
                                                             name: Identifier {
                                                                 name: "Trigger",
-                                                                span: 68..75,
+                                                                span: 72..79,
                                                             },
                                                             methods: [
                                                                 TypedAbiMethodDecl {
                                                                     name: Identifier {
                                                                         name: "trigger",
-                                                                        span: 85..92,
+                                                                        span: 89..96,
                                                                     },
                                                                     id: NameId(6),
                                                                     ty: FunctionType {
                                                                         kind: Normal,
-                                                                        name_span: 85..92,
+                                                                        name_span: 89..96,
                                                                         params: [],
                                                                         result: Unit,
                                                                         callee: Some(
@@ -581,7 +581,7 @@ TypedProgram {
                                                     ],
                                                 },
                                             },
-                                            span: 146..160,
+                                            span: 150..164,
                                         },
                                     ),
                                 ],
@@ -590,22 +590,22 @@ TypedProgram {
                         },
                     ),
                     AbiImpl {
-                        span: 178..185,
+                        span: 182..189,
                         abi: AbiType {
                             name: Identifier {
                                 name: "Trigger",
-                                span: 68..75,
+                                span: 72..79,
                             },
                             methods: [
                                 TypedAbiMethodDecl {
                                     name: Identifier {
                                         name: "trigger",
-                                        span: 85..92,
+                                        span: 89..96,
                                     },
                                     id: NameId(6),
                                     ty: FunctionType {
                                         kind: Normal,
-                                        name_span: 85..92,
+                                        name_span: 89..96,
                                         params: [],
                                         result: Unit,
                                         callee: Some(
@@ -622,12 +622,12 @@ TypedProgram {
                                 export: None,
                                 name: Identifier {
                                     name: "trigger",
-                                    span: 199..206,
+                                    span: 203..210,
                                 },
                                 id: NameId(10),
                                 ty: FunctionType {
                                     kind: Normal,
-                                    name_span: 199..206,
+                                    name_span: 203..210,
                                     params: [],
                                     result: Unit,
                                     callee: Some(
@@ -662,7 +662,7 @@ TypedProgram {
                                                                     name: [
                                                                         Identifier {
                                                                             name: "Hello",
-                                                                            span: 229..234,
+                                                                            span: 233..238,
                                                                         },
                                                                     ],
                                                                     constant: Some(
@@ -670,12 +670,12 @@ TypedProgram {
                                                                     ),
                                                                 },
                                                             },
-                                                            span: 229..234,
+                                                            span: 233..238,
                                                         },
                                                         args: [],
                                                     },
                                                 },
-                                                span: 229..234,
+                                                span: 233..238,
                                             },
                                         ),
                                     ],
@@ -693,18 +693,18 @@ TypedProgram {
                         AbiType {
                             name: Identifier {
                                 name: "Trigger",
-                                span: 68..75,
+                                span: 72..79,
                             },
                             methods: [
                                 TypedAbiMethodDecl {
                                     name: Identifier {
                                         name: "trigger",
-                                        span: 85..92,
+                                        span: 89..96,
                                     },
                                     id: NameId(6),
                                     ty: FunctionType {
                                         kind: Normal,
-                                        name_span: 85..92,
+                                        name_span: 89..96,
                                         params: [],
                                         result: Unit,
                                         callee: Some(
@@ -721,18 +721,18 @@ TypedProgram {
                         AbiType {
                             name: Identifier {
                                 name: "Trigger",
-                                span: 68..75,
+                                span: 72..79,
                             },
                             methods: [
                                 TypedAbiMethodDecl {
                                     name: Identifier {
                                         name: "trigger",
-                                        span: 85..92,
+                                        span: 89..96,
                                     },
                                     id: NameId(6),
                                     ty: FunctionType {
                                         kind: Normal,
-                                        name_span: 85..92,
+                                        name_span: 89..96,
                                         params: [],
                                         result: Unit,
                                         callee: Some(
@@ -755,12 +755,12 @@ TypedProgram {
                 ),
                 name: Identifier {
                     name: "main",
-                    span: 267..271,
+                    span: 271..275,
                 },
                 id: NameId(9),
                 ty: FunctionType {
                     kind: Normal,
-                    name_span: 267..271,
+                    name_span: 271..275,
                     params: [],
                     result: Unit,
                     callee: Some(
@@ -777,7 +777,7 @@ TypedProgram {
                             pattern: Binding(
                                 Identifier {
                                     name: "trigger",
-                                    span: 284..291,
+                                    span: 288..295,
                                 },
                             ),
                             value: Spanned {
@@ -791,18 +791,18 @@ TypedProgram {
                                                 AbiType {
                                                     name: Identifier {
                                                         name: "Trigger",
-                                                        span: 68..75,
+                                                        span: 72..79,
                                                     },
                                                     methods: [
                                                         TypedAbiMethodDecl {
                                                             name: Identifier {
                                                                 name: "trigger",
-                                                                span: 85..92,
+                                                                span: 89..96,
                                                             },
                                                             id: NameId(6),
                                                             ty: FunctionType {
                                                                 kind: Normal,
-                                                                name_span: 85..92,
+                                                                name_span: 89..96,
                                                                 params: [],
                                                                 result: Unit,
                                                                 callee: Some(
@@ -819,18 +819,18 @@ TypedProgram {
                                                 AbiType {
                                                     name: Identifier {
                                                         name: "Trigger",
-                                                        span: 68..75,
+                                                        span: 72..79,
                                                     },
                                                     methods: [
                                                         TypedAbiMethodDecl {
                                                             name: Identifier {
                                                                 name: "trigger",
-                                                                span: 85..92,
+                                                                span: 89..96,
                                                             },
                                                             id: NameId(6),
                                                             ty: FunctionType {
                                                                 kind: Normal,
-                                                                name_span: 85..92,
+                                                                name_span: 89..96,
                                                                 params: [],
                                                                 result: Unit,
                                                                 callee: Some(
@@ -851,7 +851,7 @@ TypedProgram {
                                                 ty: Function(
                                                     FunctionType {
                                                         kind: Normal,
-                                                        name_span: 130..133,
+                                                        name_span: 134..137,
                                                         params: [],
                                                         result: Utxo(
                                                             UtxoType {
@@ -862,18 +862,18 @@ TypedProgram {
                                                                     AbiType {
                                                                         name: Identifier {
                                                                             name: "Trigger",
-                                                                            span: 68..75,
+                                                                            span: 72..79,
                                                                         },
                                                                         methods: [
                                                                             TypedAbiMethodDecl {
                                                                                 name: Identifier {
                                                                                     name: "trigger",
-                                                                                    span: 85..92,
+                                                                                    span: 89..96,
                                                                                 },
                                                                                 id: NameId(6),
                                                                                 ty: FunctionType {
                                                                                     kind: Normal,
-                                                                                    name_span: 85..92,
+                                                                                    name_span: 89..96,
                                                                                     params: [],
                                                                                     result: Unit,
                                                                                     callee: Some(
@@ -890,18 +890,18 @@ TypedProgram {
                                                                     AbiType {
                                                                         name: Identifier {
                                                                             name: "Trigger",
-                                                                            span: 68..75,
+                                                                            span: 72..79,
                                                                         },
                                                                         methods: [
                                                                             TypedAbiMethodDecl {
                                                                                 name: Identifier {
                                                                                     name: "trigger",
-                                                                                    span: 85..92,
+                                                                                    span: 89..96,
                                                                                 },
                                                                                 id: NameId(6),
                                                                                 ty: FunctionType {
                                                                                     kind: Normal,
-                                                                                    name_span: 85..92,
+                                                                                    name_span: 89..96,
                                                                                     params: [],
                                                                                     result: Unit,
                                                                                     callee: Some(
@@ -927,11 +927,11 @@ TypedProgram {
                                                     name: [
                                                         Identifier {
                                                             name: "TriggerUtxo",
-                                                            span: 294..305,
+                                                            span: 298..309,
                                                         },
                                                         Identifier {
                                                             name: "new",
-                                                            span: 307..310,
+                                                            span: 311..314,
                                                         },
                                                     ],
                                                     constant: Some(
@@ -939,12 +939,12 @@ TypedProgram {
                                                     ),
                                                 },
                                             },
-                                            span: 294..310,
+                                            span: 298..314,
                                         },
                                         args: [],
                                     },
                                 },
-                                span: 294..310,
+                                span: 298..314,
                             },
                             else_branch: None,
                         },
@@ -961,7 +961,7 @@ TypedProgram {
                                                             ty: Function(
                                                                 FunctionType {
                                                                     kind: Normal,
-                                                                    name_span: 85..92,
+                                                                    name_span: 89..96,
                                                                     params: [],
                                                                     result: Unit,
                                                                     callee: Some(
@@ -983,18 +983,18 @@ TypedProgram {
                                                                                     AbiType {
                                                                                         name: Identifier {
                                                                                             name: "Trigger",
-                                                                                            span: 68..75,
+                                                                                            span: 72..79,
                                                                                         },
                                                                                         methods: [
                                                                                             TypedAbiMethodDecl {
                                                                                                 name: Identifier {
                                                                                                     name: "trigger",
-                                                                                                    span: 85..92,
+                                                                                                    span: 89..96,
                                                                                                 },
                                                                                                 id: NameId(6),
                                                                                                 ty: FunctionType {
                                                                                                     kind: Normal,
-                                                                                                    name_span: 85..92,
+                                                                                                    name_span: 89..96,
                                                                                                     params: [],
                                                                                                     result: Unit,
                                                                                                     callee: Some(
@@ -1011,18 +1011,18 @@ TypedProgram {
                                                                                     AbiType {
                                                                                         name: Identifier {
                                                                                             name: "Trigger",
-                                                                                            span: 68..75,
+                                                                                            span: 72..79,
                                                                                         },
                                                                                         methods: [
                                                                                             TypedAbiMethodDecl {
                                                                                                 name: Identifier {
                                                                                                     name: "trigger",
-                                                                                                    span: 85..92,
+                                                                                                    span: 89..96,
                                                                                                 },
                                                                                                 id: NameId(6),
                                                                                                 ty: FunctionType {
                                                                                                     kind: Normal,
-                                                                                                    name_span: 85..92,
+                                                                                                    name_span: 89..96,
                                                                                                     params: [],
                                                                                                     result: Unit,
                                                                                                     callee: Some(
@@ -1041,26 +1041,26 @@ TypedProgram {
                                                                             name: [
                                                                                 Identifier {
                                                                                     name: "trigger",
-                                                                                    span: 332..339,
+                                                                                    span: 336..343,
                                                                                 },
                                                                             ],
                                                                             constant: None,
                                                                         },
                                                                     },
-                                                                    span: 332..339,
+                                                                    span: 336..343,
                                                                 },
                                                                 field: Identifier {
                                                                     name: "trigger",
-                                                                    span: 340..347,
+                                                                    span: 344..351,
                                                                 },
                                                             },
                                                         },
-                                                        span: 332..347,
+                                                        span: 336..351,
                                                     },
                                                     args: [],
                                                 },
                                             },
-                                            span: 332..347,
+                                            span: 336..351,
                                         },
                                     ),
                                 ],
@@ -1071,7 +1071,7 @@ TypedProgram {
                                     effect: [
                                         Identifier {
                                             name: "Hello",
-                                            span: 362..367,
+                                            span: 366..371,
                                         },
                                     ],
                                     ty: FunctionType {
@@ -1104,12 +1104,12 @@ TypedProgram {
                                                                                     public: true,
                                                                                     name: Identifier {
                                                                                         name: "point",
-                                                                                        span: 48..53,
+                                                                                        span: 52..57,
                                                                                     },
                                                                                     ty: Int(
                                                                                         U32,
                                                                                     ),
-                                                                                    ty_span: 55..58,
+                                                                                    ty_span: 59..62,
                                                                                 },
                                                                             ],
                                                                             result: Unit,
@@ -1124,7 +1124,7 @@ TypedProgram {
                                                                         name: [
                                                                             Identifier {
                                                                                 name: "Log",
-                                                                                span: 385..388,
+                                                                                span: 389..392,
                                                                             },
                                                                         ],
                                                                         constant: Some(
@@ -1132,7 +1132,7 @@ TypedProgram {
                                                                         ),
                                                                     },
                                                                 },
-                                                                span: 385..388,
+                                                                span: 389..392,
                                                             },
                                                             args: [
                                                                 Spanned {
@@ -1149,12 +1149,12 @@ TypedProgram {
                                                                             ),
                                                                         ),
                                                                     },
-                                                                    span: 389..390,
+                                                                    span: 393..394,
                                                                 },
                                                             ],
                                                         },
                                                     },
-                                                    span: 385..388,
+                                                    span: 389..392,
                                                 },
                                             ),
                                         ],
@@ -1173,7 +1173,7 @@ TypedProgram {
                 description: Some(
                     StringLiteral {
                         value: "Effect search reaches outer instance handler",
-                        span: 407..453,
+                        span: 411..457,
                     },
                 ),
                 body: TypedBlock {
@@ -1188,7 +1188,7 @@ TypedProgram {
                                             ty: Function(
                                                 FunctionType {
                                                     kind: Normal,
-                                                    name_span: 267..271,
+                                                    name_span: 271..275,
                                                     params: [],
                                                     result: Unit,
                                                     callee: Some(
@@ -1202,18 +1202,18 @@ TypedProgram {
                                                 name: [
                                                     Identifier {
                                                         name: "main",
-                                                        span: 460..464,
+                                                        span: 464..468,
                                                     },
                                                 ],
                                                 constant: None,
                                             },
                                         },
-                                        span: 460..464,
+                                        span: 464..468,
                                     },
                                     args: [],
                                 },
                             },
-                            span: 460..464,
+                            span: 464..468,
                         },
                     ),
                 },

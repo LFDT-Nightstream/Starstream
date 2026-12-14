@@ -22,13 +22,13 @@ Program {
                                 },
                                 params: [],
                                 return_type: None,
-                                span: 16..28,
+                                span: 16..27,
                             },
                         ),
                     ],
                 },
             ),
-            span: 0..31,
+            span: 0..29,
         },
         Spanned {
             node: Utxo(
@@ -55,7 +55,7 @@ Program {
                                     body: Block {
                                         statements: [],
                                         tail_expression: None,
-                                        span: 83..91,
+                                        span: 83..86,
                                     },
                                 },
                             ],
@@ -63,7 +63,7 @@ Program {
                     ],
                 },
             ),
-            span: 31..96,
+            span: 31..94,
         },
         Spanned {
             node: Utxo(
@@ -83,7 +83,7 @@ Program {
                     ],
                 },
             ),
-            span: 96..133,
+            span: 96..131,
         },
         Spanned {
             node: Utxo(
@@ -127,7 +127,7 @@ Program {
                                     body: Block {
                                         statements: [],
                                         tail_expression: None,
-                                        span: 190..198,
+                                        span: 190..193,
                                     },
                                 },
                             ],
@@ -135,7 +135,7 @@ Program {
                     ],
                 },
             ),
-            span: 133..203,
+            span: 133..201,
         },
         Spanned {
             node: Utxo(
@@ -184,7 +184,7 @@ Program {
                                                 span: 275..277,
                                             },
                                         ),
-                                        span: 261..292,
+                                        span: 261..287,
                                     },
                                 },
                             ],
@@ -192,7 +192,7 @@ Program {
                     ],
                 },
             ),
-            span: 203..296,
+            span: 203..295,
         },
     ],
 }

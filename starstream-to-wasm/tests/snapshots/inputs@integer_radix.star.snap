@@ -66,7 +66,7 @@ Program {
                                     },
                                     else_branch: None,
                                 },
-                                span: 30..55,
+                                span: 30..50,
                             },
                             Spanned {
                                 node: VariableDeclaration {
@@ -104,7 +104,7 @@ Program {
                                     },
                                     else_branch: None,
                                 },
-                                span: 55..81,
+                                span: 55..76,
                             },
                             Spanned {
                                 node: VariableDeclaration {
@@ -142,7 +142,7 @@ Program {
                                     },
                                     else_branch: None,
                                 },
-                                span: 81..111,
+                                span: 81..106,
                             },
                             Spanned {
                                 node: VariableDeclaration {
@@ -221,7 +221,7 @@ Program {
                                     },
                                     else_branch: None,
                                 },
-                                span: 111..150,
+                                span: 111..145,
                             },
                         ],
                         tail_expression: Some(
@@ -237,7 +237,7 @@ Program {
                                                 },
                                             ],
                                         ),
-                                        span: 150..154,
+                                        span: 150..153,
                                     },
                                     right: Spanned {
                                         node: ScopedName(
@@ -248,17 +248,17 @@ Program {
                                                 },
                                             ],
                                         ),
-                                        span: 156..163,
+                                        span: 156..162,
                                     },
                                 },
-                                span: 150..163,
+                                span: 150..162,
                             },
                         ),
-                        span: 24..165,
+                        span: 24..164,
                     },
                 },
             ),
-            span: 0..165,
+            span: 0..164,
         },
     ],
 }
@@ -533,7 +533,7 @@ TypedProgram {
                                                 constant: None,
                                             },
                                         },
-                                        span: 150..154,
+                                        span: 150..153,
                                     },
                                     right: Spanned {
                                         node: TypedExpr {
@@ -550,11 +550,11 @@ TypedProgram {
                                                 constant: None,
                                             },
                                         },
-                                        span: 156..163,
+                                        span: 156..162,
                                     },
                                 },
                             },
-                            span: 150..163,
+                            span: 150..162,
                         },
                     ),
                 },

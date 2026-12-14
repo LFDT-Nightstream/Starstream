@@ -8,7 +8,7 @@ Program {
     definitions: [
         Spanned {
             node: Contract,
-            span: 0..11,
+            span: 0..9,
         },
         Spanned {
             node: Import(
@@ -45,7 +45,7 @@ Program {
                     },
                 },
             ),
-            span: 11..61,
+            span: 11..59,
         },
         Spanned {
             node: Import(
@@ -82,7 +82,7 @@ Program {
                     ),
                 },
             ),
-            span: 61..140,
+            span: 61..138,
         },
         Spanned {
             node: Token(
@@ -126,7 +126,7 @@ Program {
                                 body: Block {
                                     statements: [],
                                     tail_expression: None,
-                                    span: 225..234,
+                                    span: 225..228,
                                 },
                             },
                         ),
@@ -144,7 +144,7 @@ Program {
                                 body: Block {
                                     statements: [],
                                     tail_expression: None,
-                                    span: 252..261,
+                                    span: 252..255,
                                 },
                             },
                         ),
@@ -182,7 +182,7 @@ Program {
                                     body: Block {
                                         statements: [],
                                         tail_expression: None,
-                                        span: 301..313,
+                                        span: 301..304,
                                     },
                                 },
                                 FunctionDef {
@@ -213,7 +213,7 @@ Program {
                                     body: Block {
                                         statements: [],
                                         tail_expression: None,
-                                        span: 332..340,
+                                        span: 332..335,
                                     },
                                 },
                             ],
@@ -221,7 +221,7 @@ Program {
                     ],
                 },
             ),
-            span: 140..345,
+            span: 140..343,
         },
         Spanned {
             node: Test(
@@ -279,7 +279,7 @@ Program {
                                     },
                                     else_branch: None,
                                 },
-                                span: 393..445,
+                                span: 393..440,
                             },
                             Spanned {
                                 node: VariableDeclaration {
@@ -317,7 +317,7 @@ Program {
                                     },
                                     else_branch: None,
                                 },
-                                span: 445..479,
+                                span: 445..474,
                             },
                             Spanned {
                                 node: Expression(
@@ -362,15 +362,15 @@ Program {
                                         span: 540..569,
                                     },
                                 ),
-                                span: 540..571,
+                                span: 540..570,
                             },
                         ],
                         tail_expression: None,
-                        span: 386..573,
+                        span: 387..572,
                     },
                 },
             ),
-            span: 345..573,
+            span: 345..572,
         },
     ],
 }
@@ -436,7 +436,7 @@ TypedProgram {
         Contract,
         Import(
             TypedImportDef {
-                span: 11..61,
+                span: 11..59,
                 items: [
                     TypedImportItem {
                         imported: Identifier {
@@ -489,7 +489,7 @@ TypedProgram {
         ),
         Import(
             TypedImportDef {
-                span: 61..140,
+                span: 61..138,
                 items: [
                     TypedImportItem {
                         imported: Identifier {
