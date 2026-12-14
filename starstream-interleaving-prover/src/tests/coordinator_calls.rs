@@ -223,7 +223,6 @@ fn a_script_call_cannot_reenter_an_existing_instance() {
         let row = &mut forged[B_CALL];
         row[COL_CALL_TARGET] = target.field();
         row[COL_CURR_AFTER] = target.field();
-        crate::ccs::CALL_TARGET_ZERO_TEST.assign(row);
         range_check_layout().assign_bits(row).unwrap();
         assert!(
             matches!(

@@ -656,8 +656,18 @@ module replay_trace {
     .then(return({ value: List(1, 0, 0, 0) }))
     .fail()
 
+  // The entry script returns like any other; execution only completes on unit.
   run test_entrypoint_result_is_unit = init
     .then(return({ value: List(1, 0, 0, 0) }))
+    .then(all { assert(execution_finished and state.call_stack.length() == 1), state' = state })
+    .then(execution_complete)
+    .fail()
+
+  // The transaction context runs no code, so nothing receives the entry result.
+  run test_entrypoint_result_is_not_received = init
+    .then(return({ value: UNIT_VALUE }))
+    .then(all { assert(state.curr == Coord(0) and state.curr_cid_phase == CallResultPending), state' = state })
+    .then(receive_call_result({ value: UNIT_VALUE }))
     .fail()
 
   run test_enter_call_twice_fails =

@@ -71,7 +71,7 @@ module starstream {
   }
 
   type UtxoLifecycle = Live | Consumed
-  // Running includes output processing once the call stack is empty.
+  // Running includes output processing once the entry script returns to Coord(0).
   type TxPhase = Loading | Running | Finished
   type InputUtxo = {
     storage: StarstreamValue,
@@ -195,8 +195,11 @@ module starstream {
   def action_allowed(op: Opcode): bool = all {
     // begin_execution is the only Loading -> Running transition
     state.tx_phase == Running,
-    // begin_execution pushes the entry frame, so an empty call stack is a
-    // termination condition
+    // Coord(0) runs no code. It has the turn before begin_execution and
+    // again once the entry script returns, which ends execution.
+    state.curr != Coord(0),
+    // begin_execution pushes the entry frame and nothing pops it, so this
+    // holds whenever a coroutine runs. It makes the frame lookups defined.
     state.call_stack.length() > 0,
     // Opcodes supported in the token handlers.
     match state.curr {
@@ -383,10 +386,19 @@ module starstream {
     state.tx_entry == None or state.next_token_id == state.input_tokens.length(),
   }
 
-  def finalization_allowed: bool = all {
+  // Execution ends when the entry script returns to the transaction context.
+  // That return is like any other: the entry frame stays, holding the result,
+  // and Coord(0) gets the turn. Coord(0) runs no code, so nothing receives it.
+  def execution_finished: bool = all {
     state.tx_phase == Running,
-    state.call_stack.length() == 0,
+    state.curr == Coord(0),
   }
+
+  // The transaction has no result of its own.
+  def entry_returned_unit: bool =
+    state.call_stack.last().expected_result == UNIT_VALUE
+
+  def finalization_allowed: bool = execution_finished
 
   action get_storage(storage: Output[StarstreamValue]): bool = all {
     state.abi_read_remaining == 0,
@@ -454,6 +466,7 @@ module starstream {
     state.next_coordinator_to_finalize == state.next_coordinator_id,
     state.abi_read_remaining == 0,
     finalization_allowed,
+    entry_returned_unit,
     state.output_cursor == state.next_utxo_id + state.next_token_id,
     state.outputs_seen == state.tx_outputs.length(),
     // Deferred statement binding; a framed preload digest can implement this.
@@ -719,24 +732,21 @@ module starstream {
     all {
       frame.kind == ProgramCall or frame.kind == ConstructorCall,
       state.effect_local_depth == 0,
-      if (frame.kind == ConstructorCall or frame.caller == Coord(0) or
+      if (frame.kind == ConstructorCall or
           (match state.curr { | Token(_) => true | _ => false }))
         frame.expected_result == result.value
       else true,
-      val returning_to_import = frame.caller != Coord(0)
+      // The frame stays, holding the result, until the caller receives it.
+      // The transaction context never does: see execution_finished.
       state' = {
         curr: frame.caller,
         effect_local_depth: frame.saved_effect_depth,
-        call_stack:
-          if (returning_to_import)
-            state.call_stack.replaceAt(
-              state.call_stack.length() - 1,
-              { expected_result: result.value, ...frame })
-          else state.call_stack.pop_last(),
+        call_stack: state.call_stack.replaceAt(
+          state.call_stack.length() - 1,
+          { expected_result: result.value, ...frame }),
         utxo_lifecycle: utxo_lifecycle,
         curr_cid_phase:
-          if (not(returning_to_import)) Executing
-          else if (frame.kind == ConstructorCall) NewResourceHandlePending
+          if (frame.kind == ConstructorCall) NewResourceHandlePending
           else CallResultPending,
         ...state
       },
@@ -1105,9 +1115,8 @@ module starstream {
   }
 
   action execution_complete: bool = all {
-    state.tx_phase == Running,
-    state.curr.is_coord(),
-    state.call_stack.length() == 0,
+    execution_finished,
+    entry_returned_unit,
     state' = state,
   }
 
@@ -1241,7 +1250,7 @@ module starstream {
   // trace is complete once it leaves the instance stack. Handlers run as the
   // owner of a visible scope, which is still a live invocation.
   val running_coroutine_is_live =
-    state.call_stack.length() > 0 implies
+    state.curr != Coord(0) implies
       state.instance_stack.indices().exists(i => state.instance_stack[i] == state.curr)
 
   val visible_scope_owners_are_live =
@@ -1270,7 +1279,7 @@ module starstream {
 
   // Once execution ends, the ABI count determines which UTXOs survive.
   val completed_lifecycle_matches_abi_count =
-    (state.tx_phase != Loading and state.call_stack.length() == 0) implies
+    (state.tx_phase != Loading and state.curr == Coord(0)) implies
       state.utxo_lifecycle.keys().forall(u =>
         (state.utxo_lifecycle.get(u) == Live) == (state.abi_method_count.get(u) > 0)
       )

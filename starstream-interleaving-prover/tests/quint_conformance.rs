@@ -475,7 +475,7 @@ fn yield_preserves_other_utxos_abi_trace() -> Trace {
     trace
 }
 
-fn cases() -> [Case; 36] {
+fn cases() -> [Case; 38] {
     let accepted = constructor_trace([0, 1, 2, 3]);
     let query = |method, present: bool| Step::HasMethod {
         resource: ResourceHandle(0),
@@ -518,6 +518,16 @@ fn cases() -> [Case; 36] {
         arguments: StarstreamValue([0xffff_ffff_ffff_ffc5, 0, 0, 0]),
     };
     let minimal_constructor = minimal_constructor_trace([0, 1, 2, 3]);
+    // The entry script returns to the transaction context like any other
+    // callee, but the context runs no code: nothing receives that result.
+    let mut context_receives = minimal_constructor_trace([0, 1, 2, 3]);
+    let context_receive = context_receives.0.len();
+    context_receives.0.push(Step::ReceiveCallResult {
+        result: StarstreamValue::UNIT_VALUE.into(),
+    });
+    let entry_result = entered([Step::Return {
+        result: StarstreamValue::from(vec![1]).into(),
+    }]);
     let mut mismatched_arguments = constructor_trace([1, 2, 3, 4]);
     mismatched_arguments.0[3] = Step::EnterConstructor {
         constructor: CONSTRUCTOR,
@@ -668,8 +678,20 @@ fn cases() -> [Case; 36] {
             rejected_step: None,
         },
         Case {
-            name: "nonempty terminal call stack",
+            name: "execution ends before the entry script returns",
             trace: incomplete_constructor_trace([0, 1, 2, 3]),
+            expected: Outcome::Reject,
+            rejected_step: None,
+        },
+        Case {
+            name: "transaction context receives the entry result",
+            trace: context_receives,
+            expected: Outcome::Reject,
+            rejected_step: Some(context_receive),
+        },
+        Case {
+            name: "entry script returns a result",
+            trace: entry_result,
             expected: Outcome::Reject,
             rejected_step: None,
         },

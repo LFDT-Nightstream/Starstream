@@ -1,5 +1,5 @@
 use neo_math::F;
-use p3_field::{PrimeCharacteristicRing, PrimeField64};
+use p3_field::PrimeCharacteristicRing;
 
 use crate::{
     Unsatisfied,
@@ -14,7 +14,11 @@ pub(crate) enum TerminalClaim {
 
 impl TerminalClaim {
     pub(crate) fn check(&self, value: impl Fn(usize) -> F) -> Result<(), Unsatisfied> {
-        check_execution_end(value(COL_CALL_SP_AFTER), value(COL_CURR_AFTER))?;
+        check_execution_end(
+            value(COL_CALL_SP_AFTER),
+            value(COL_CURR_AFTER),
+            COL_PENDING_VALUE_AFTER.map(&value),
+        )?;
         if value(COL_INSTANCE_DEPTH_AFTER) != F::ZERO {
             return Err(Unsatisfied::TerminalInstanceStackNotEmpty {
                 actual: value(COL_INSTANCE_DEPTH_AFTER),
@@ -36,15 +40,15 @@ impl TerminalClaim {
     }
 }
 
-pub(crate) fn check_execution_end(sp: F, curr: F) -> Result<(), Unsatisfied> {
-    if sp != F::ZERO {
-        return Err(Unsatisfied::TerminalCallStackNotEmpty { actual: sp });
+pub(crate) fn check_execution_end(sp: F, curr: F, result: [F; 4]) -> Result<(), Unsatisfied> {
+    if curr != CoroutineId::Coord(0).field() {
+        return Err(Unsatisfied::TerminalCoroutineNotContext { actual: curr });
     }
-    let coroutine = u32::try_from(curr.as_canonical_u64())
-        .ok()
-        .and_then(CoroutineId::from_packed);
-    if !matches!(coroutine, Some(CoroutineId::Coord(_))) {
-        return Err(Unsatisfied::TerminalCoroutineNotCoordinator { actual: curr });
+    if sp != F::ONE {
+        return Err(Unsatisfied::TerminalCallStack { actual: sp });
+    }
+    if result != [F::ZERO; 4] {
+        return Err(Unsatisfied::TerminalResultNotUnit);
     }
     Ok(())
 }

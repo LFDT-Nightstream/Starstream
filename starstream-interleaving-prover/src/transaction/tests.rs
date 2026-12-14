@@ -262,11 +262,12 @@ fn finalization_requires_completed_execution_and_cannot_reopen_it() {
             .find(|s| s.opcode == opcode)
             .unwrap();
         for phase in [TxPhase::Loading, TxPhase::Running, TxPhase::Finished] {
-            for stack_depth in [0, 1] {
+            // The entry script has returned once the context has the turn.
+            for curr in [crate::CoroutineId::Coord(0), crate::CoroutineId::Coord(1)] {
                 let mut row = build_witness_vector(step);
                 row[COL_TX_PHASE_BEFORE] = F::new(phase as u64);
-                row[COL_CALL_SP_BEFORE] = F::new(stack_depth);
-                row[COL_CALL_SP_AFTER] = F::new(stack_depth);
+                row[COL_CURR_BEFORE] = curr.field();
+                row[COL_CURR_AFTER] = curr.field();
                 crate::witness::assign_stride_columns(&mut row);
                 range_check_layout().assign_bits(&mut row).unwrap();
                 let result = neo_ccs::check_ccs_rowwise_zero(
@@ -274,11 +275,11 @@ fn finalization_requires_completed_execution_and_cannot_reopen_it() {
                     &row[..PUBLIC_INPUTS],
                     &row[PUBLIC_INPUTS..],
                 );
-                if phase == TxPhase::Running && stack_depth == 0 {
+                if phase == TxPhase::Running && curr == crate::CoroutineId::Coord(0) {
                     result.unwrap();
                 } else {
                     let Err(neo_ccs::CcsError::RowFail { row }) = result else {
-                        panic!("{opcode:?}, {phase:?}, {stack_depth}: {result:?}");
+                        panic!("{opcode:?}, {phase:?}, {curr:?}: {result:?}");
                     };
                     assert_eq!(
                         relation.r1cs().catalog().rows()[row].tag().label(),
@@ -504,7 +505,11 @@ fn transaction_witness_tampering_is_rejected() {
         (Opcode::GetStorage, COL_OUTPUT_REMAINING, F::ONE),
         (Opcode::FinishTransaction, COL_OUTPUT_CURSOR_BEFORE, F::ZERO),
         (Opcode::FinalizeCoordinator, COL_TX_PHASE_BEFORE, F::ZERO),
-        (Opcode::FinalizeCoordinator, COL_CALL_SP_BEFORE, F::ONE),
+        (
+            Opcode::FinalizeCoordinator,
+            COL_CURR_BEFORE,
+            Coord(1).field(),
+        ),
         (
             Opcode::FinalizeCoordinator,
             COL_OUTPUT_CURSOR_BEFORE,

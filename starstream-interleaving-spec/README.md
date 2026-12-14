@@ -34,9 +34,11 @@ is host-synthesized, like `preload_method`: the transaction context, Coord(0), c
 a fresh coordinator (always Coord(1)) with the script identity and argument root of
 the statement's entry call, and the entry coordinator's own `enter_call` event must
 match them. The entry script is therefore entered exactly like an imported one, and
-a transaction commits to what it ran. After the terminal return, the empty call
-stack allows output processing; the phase stays `Running` until `finish_transaction`
-sets `Finished`.
+a transaction commits to what it ran. It also returns like one: the entry frame
+stays on the stack holding the result, and Coord(0) gets the turn. Coord(0) runs no
+code, so nothing receives that result and no opcode is enabled again. That state is
+what allows output processing; the phase stays `Running` until `finish_transaction`
+sets `Finished`, which requires the entry result to be unit.
 Finalization scans every UTXO in ID order (`get_storage` or `skip_consumed`). Each
 `get_storage` is followed by `read_abi` for every final-generation registration,
 in order, including duplicates, matching `OutputUtxo.methods`. These host-synthesized
