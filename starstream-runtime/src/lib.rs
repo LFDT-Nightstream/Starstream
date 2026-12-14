@@ -200,7 +200,7 @@ pub struct StarstreamCtx {
 
 #[derive(Debug)]
 pub struct InstanceStackFrame {
-    pub instance: Instance,
+    pub instance: ContractInstance,
     pub kind: CallKind,
 }
 
@@ -215,7 +215,7 @@ pub enum CallKind {
 
 #[derive(Debug, Clone)]
 pub struct EffectStackFrame {
-    pub instance: Instance,
+    pub instance: ContractInstance,
     pub id: u32,
     pub effects_handled: HashSet<[u64; 4]>,
 }
@@ -415,13 +415,13 @@ fn get_func(
 #[instrument(level = "trace", skip_all, ret)]
 async fn call_func<T: Host>(
     mut store: impl AsContextMut<Data = T>,
-    instance: &Instance,
+    instance: &ContractInstance,
     kind: CallKind,
     name: impl ExportLookup,
     params: impl AsRef<[Val]>,
     mut results: impl AsMut<[Val]>,
 ) -> wasmtime::Result<()> {
-    let f = get_func(store.as_context_mut(), instance, name)?;
+    let f = get_func(store.as_context_mut(), &instance.instance, name)?;
     let effect_stack_len = store
         .as_context_mut()
         .data_mut()
@@ -435,7 +435,7 @@ async fn call_func<T: Host>(
         .starstream()
         .instance_stack
         .push(InstanceStackFrame {
-            instance: *instance,
+            instance: instance.clone(),
             kind,
         });
     let result = f
@@ -660,13 +660,13 @@ fn link_effect_function<T: Host>(
                 ensure_owned(&identity, &ty, params)?;
                 let stack = store.as_context_mut().data_mut().starstream().effect_stack.clone();
                 debug!(abi = ?abi_name, effect = ?name, ?params, stack_len = ?stack.len(), hash = ?hash, "raise_effect");
-                let Some((i, &EffectStackFrame { instance, id, .. })) = stack.iter().enumerate().rfind(|(.., frame)| frame.effects_handled.contains(&hash)) else {
+                let Some((i, &EffectStackFrame { ref instance, id, .. })) = stack.iter().enumerate().rfind(|(.., frame)| frame.effects_handled.contains(&hash)) else {
                     bail!("effect not handled: {abi_name}::{name}{params:?}")
                 };
-                let Some(interface) = instance.get_export_index(store.as_context_mut(), None, &format!("starstream:effect-handler/{abi_name}")) else {
+                let Some(interface) = instance.instance.get_export_index(store.as_context_mut(), None, &format!("starstream:effect-handler/{abi_name}")) else {
                     bail!("instance has no export for declared effect handler (missing interface)");
                 };
-                let Some(idx) = instance.get_export_index(store.as_context_mut(), Some(&interface), &name) else {
+                let Some(idx) = instance.instance.get_export_index(store.as_context_mut(), Some(&interface), &name) else {
                     bail!("instance has no export for declared effect handler (missing handler)");
                 };
 
@@ -823,7 +823,7 @@ fn link_typed_utxo_method<T: Host>(
     };
     linker.func_new_async(name, {
         let name = Arc::<str>::from(name);
-        move |mut store, _ty, params, results| {
+        move |mut store: StoreContextMut<'_, T>, _ty, params, results| {
             let name = Arc::clone(&name);
             Box::new(async move {
                 let Some(Val::Resource(utxo)) = params.first() else {
@@ -831,12 +831,14 @@ fn link_typed_utxo_method<T: Host>(
                 };
                 let utxo = utxo.try_into_resource::<Utxo<T::UtxoContext>>(&mut store)?;
                 let &Utxo {
-                    instance,
+                    ref instance,
                     instance_idx,
                     resource,
                     ..
                 } = store.data_mut().table().get(&utxo)?;
+                let instance = instance.clone();
                 let idx = instance
+                    .instance
                     .get_export_index(&mut store, Some(&instance_idx), name.as_ref())
                     .with_context(|| format!("`{name}` export was not found"))?;
                 let params = {
@@ -962,12 +964,14 @@ fn link_dynamic_utxo_function<T: Host>(
             };
             let utxo = utxo.try_into_resource::<Utxo<T::UtxoContext>>(&mut store)?;
             let &Utxo {
-                instance,
+                ref instance,
                 instance_idx,
                 resource,
                 ..
             } = store.data_mut().table().get(&utxo)?;
+            let instance = instance.clone();
             let idx = instance
+                .instance
                 .get_export_index(&mut store, Some(&instance_idx), &export_name)
                 .context("method export index not found")?;
             let params = {
@@ -1094,11 +1098,13 @@ fn link_token_burn<T: Host>(
             T::burn_token(store.as_context_mut(), token, |store, token| {
                 Box::pin(async move {
                     let &Token {
-                        instance,
+                        ref instance,
                         instance_idx,
                         ..
                     } = store.data_mut().table().get(&token)?;
+                    let instance = instance.clone();
                     let idx = instance
+                        .instance
                         .get_export_index(&mut *store, Some(&instance_idx), &export_name)
                         .with_context(|| format!("`{export_name}` export was not found"))?;
                     let Token { resource, .. } = store.data_mut().table().delete(token)?;
@@ -1133,12 +1139,14 @@ fn link_token_attach<T: Host>(linker: &mut LinkerInstance<T>, name: &str) -> was
                 T::attach_token(store.as_context_mut(), token, utxo, |store, token, utxo| {
                     Box::pin(async move {
                         let &Token {
-                            instance,
+                            ref instance,
                             instance_idx,
                             resource,
                             ..
                         } = store.data_mut().table().get(&token)?;
+                        let instance = instance.clone();
                         let idx = instance
+                            .instance
                             .get_export_index(&mut *store, Some(&instance_idx), &export_name)
                             .with_context(|| format!("`{export_name}` export was not found"))?;
                         let utxo = utxo.try_into_resource_any(&mut *store)?;
@@ -1171,12 +1179,14 @@ fn link_token_detach<T: Host>(linker: &mut LinkerInstance<T>, name: &str) -> was
                 T::detach_token(store.as_context_mut(), token, utxo, |store, token, utxo| {
                     Box::pin(async move {
                         let &Token {
-                            instance,
+                            ref instance,
                             instance_idx,
                             resource,
                             ..
                         } = store.data_mut().table().get(&token)?;
+                        let instance = instance.clone();
                         let idx = instance
+                            .instance
                             .get_export_index(&mut *store, Some(&instance_idx), &export_name)
                             .with_context(|| format!("`{export_name}` export was not found"))?;
                         let utxo = utxo.try_into_resource_any(&mut *store)?;
@@ -1594,10 +1604,10 @@ fn link_builtin<T: Host>(linker: &mut Linker<T>) -> wasmtime::Result<()> {
 
     // Effect handling.
     linker.func_wrap("push-effect-handler-frame", |mut store, (id,): (u32,)| {
-        let Some(instance) = store.data_mut().starstream().instance_stack.last() else {
+        let Some(frame) = store.data_mut().starstream().instance_stack.last() else {
             bail!("no current instance on stack to associate with push-effect-handler-frame");
         };
-        let instance = instance.instance;
+        let instance = frame.instance.clone();
         store
             .data_mut()
             .starstream()
@@ -1636,12 +1646,14 @@ fn link_builtin<T: Host>(linker: &mut Linker<T>) -> wasmtime::Result<()> {
                 T::attach_token(store.as_context_mut(), token, utxo, |store, token, utxo| {
                     Box::pin(async move {
                         let &Token {
-                            instance,
+                            ref instance,
                             instance_idx,
                             resource,
                             ..
                         } = store.data_mut().table().get(&token)?;
+                        let instance = instance.clone();
                         let idx = instance
+                            .instance
                             .get_export_index(
                                 &mut *store,
                                 Some(&instance_idx),
@@ -1681,13 +1693,11 @@ fn link_builtin<T: Host>(linker: &mut Linker<T>) -> wasmtime::Result<()> {
             if !matches!(last.kind, CallKind::UtxoMethod | CallKind::TokenMethod) {
                 bail!("assert-coordination-script-is-from-this-contract can only be called from a Utxo or Token method");
             }
-            let last_instance = last.instance;
+            let last_id = &last.instance.external_id;
             // Walk stack for the calling coordination script.
             let script = rest.iter().rev().find(|f| f.kind == CallKind::CoordinationScript).unwrap();
-            let script_instance = script.instance;
-            // TODO: track and compare external ID here instead of comparing
-            // text, as Wizer-resumed Utxo may have a different text.
-            if last_instance.instance_pre(&store).component().text() != script_instance.instance_pre(&store).component().text() {
+            let script_id = &script.instance.external_id;
+            if last_id != script_id {
                 bail!("private method called by outside coordination script (assert-coordination-script-is-from-this-contract failed)");
             }
             Ok(())
@@ -2491,7 +2501,7 @@ impl ContractInstance {
         params: impl AsRef<[Val]>,
     ) -> wasmtime::Result<ResourceAny> {
         let mut results = [Val::Bool(false)];
-        call_func(store, &self.instance, kind, name, params, &mut results).await?;
+        call_func(store, &self, kind, name, params, &mut results).await?;
         let [Val::Resource(resource)] = results else {
             bail!("invalid return value")
         };
@@ -2512,7 +2522,7 @@ impl ContractInstance {
             .call_constructor(store, CallKind::UtxoMethod, name, params)
             .await?;
         Ok(Utxo {
-            instance: self.instance,
+            instance: self.clone(),
             instance_idx,
             instance_name,
             external_id: Arc::clone(&self.external_id),
@@ -2582,7 +2592,7 @@ impl ContractInstance {
             .call_constructor(store, CallKind::TokenMethod, name, params)
             .await?;
         Ok(Token {
-            instance: self.instance,
+            instance: self.clone(),
             instance_idx,
             instance_name,
             external_id: Arc::clone(&self.external_id),
@@ -2647,7 +2657,7 @@ impl ContractInstance {
     ) -> wasmtime::Result<()> {
         call_func(
             store,
-            &self.instance,
+            &self,
             CallKind::CoordinationScript,
             idx,
             params,
@@ -2954,7 +2964,7 @@ impl<T> Deref for UtxoContext<T> {
 
 #[derive(Debug, Clone)]
 pub struct Utxo<T> {
-    instance: Instance,
+    instance: ContractInstance,
     instance_idx: ComponentExportIndex,
     instance_name: Arc<str>,
     external_id: Arc<str>,
@@ -2977,7 +2987,7 @@ impl<T> Utxo<T> {
 
     #[must_use]
     pub fn instance(&self) -> Instance {
-        self.instance
+        self.instance.instance
     }
 
     #[must_use]
@@ -2992,7 +3002,7 @@ impl<T> Utxo<T> {
 
     pub fn storage(&self, export: &StorageExport) -> Storage {
         Storage {
-            instance: self.instance,
+            instance: self.instance.clone(),
             resource: self.resource,
             get: export.get,
         }
@@ -3026,7 +3036,7 @@ impl<T> Utxo<T> {
 
 #[derive(Debug, Clone)]
 pub struct Token {
-    instance: Instance,
+    instance: ContractInstance,
     instance_idx: ComponentExportIndex,
     instance_name: Arc<str>,
     external_id: Arc<str>,
@@ -3048,7 +3058,7 @@ impl Token {
 
     #[must_use]
     pub fn instance(&self) -> Instance {
-        self.instance
+        self.instance.instance
     }
 
     #[must_use]
@@ -3058,7 +3068,7 @@ impl Token {
 
     pub fn storage(&self, export: &StorageExport) -> Storage {
         Storage {
-            instance: self.instance,
+            instance: self.instance.clone(),
             resource: self.resource,
             get: export.get,
         }
@@ -3129,9 +3139,9 @@ impl Token {
     }
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Debug)]
 pub struct Storage {
-    instance: Instance,
+    instance: ContractInstance,
     resource: ResourceAny,
     get: ComponentExportIndex,
 }
