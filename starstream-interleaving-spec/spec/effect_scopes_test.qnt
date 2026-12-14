@@ -278,9 +278,12 @@ module effect_scopes_test {
     .then(check(state.curr == Coord(1)))
     .then(check(state.effect_head == None and state.effect_local_depth == 0))
     .then(exit_effect_handler({ value: UNIT_VALUE }))
+    .then(check(state.curr == Coord(1) and state.curr_cid_phase == EffectResumePending))
     .then(check(state.effect_head == Some(1) and state.effect_local_depth == 1))
+    .then(check(mutable_effect_scopes_belong_to_current))
     .then(resume_effect({ value: UNIT_VALUE }))
     .then(check(state.curr == Utxo(0) and state.curr_cid_phase == ConstructorExecuting))
+    .then(check(mutable_effect_scopes_belong_to_current))
     .then(pop_effect_handler_frame)
     .then(check(state.effect_head == Some(0)))
 

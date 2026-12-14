@@ -1137,8 +1137,8 @@ module starstream {
   val effect_stack = scope_ids(state.effect_arena, state.effect_head)
     .foldl(List(), (scopes, id) => scopes.append(state.effect_arena[id]))
 
-  // Outside a pending search, effect_head is the current invocation's chain
-  // and effect_local_depth counts its own nodes at the top of that chain.
+  // During a pending search, effect_head is a search cursor. Otherwise
+  // effect_local_depth counts the local scopes at the top of the visible chain.
   def effect_head_is_visible_chain: bool =
     state.curr_cid_phase != EffectHandlerPending
 
@@ -1161,8 +1161,10 @@ module starstream {
     effect_head_is_visible_chain implies
       state.effect_local_depth <= scope_ids(state.effect_arena, state.effect_head).length()
 
+  // While resume is pending, the raiser's chain is restored but the handler
+  // still has the turn. No guest can mutate scopes until the raiser resumes.
   val mutable_effect_scopes_belong_to_current =
-    effect_head_is_visible_chain implies {
+    (effect_head_is_visible_chain and state.curr_cid_phase != EffectResumePending) implies {
       val ids = scope_ids(state.effect_arena, state.effect_head)
       ids.indices().forall(i =>
         i >= ids.length() - state.effect_local_depth implies
