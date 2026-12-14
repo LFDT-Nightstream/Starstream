@@ -901,8 +901,6 @@ fn visit_return(b: &mut TaggedR1csBuilder<'_, ConstraintScope>) {
     );
     require_coroutine_kind(b, Opcode::Return, COL_CURR_AFTER, CoroutineKind::Coord);
     // A mint returns from a token coroutine on a constructor frame, so both flags are set.
-    // The entry script's result is checked by the terminal claim instead: its
-    // frame is an ordinary program frame, with nothing here to tell it apart.
     b.push_row(
         [(Opcode::Return.selector(), F::ONE)],
         [

@@ -832,17 +832,11 @@ fn rejects_non_unit_constructor_result() {
 }
 
 #[test]
-fn rejects_non_unit_entrypoint_result() {
+fn accepts_non_unit_entrypoint_result() {
     let trace = entered([Step::Return {
-        result: StarstreamValue::from(vec![1]).into(),
+        result: StarstreamValue([1, 2, 3, 4]).into(),
     }]);
-    // The return itself is like any other; the terminal claim reads the result.
-    let (rows, preload) = build_witness_rows(&trace);
-    verify_witness_rows(&rows, &preload).unwrap();
-    assert!(matches!(
-        verify_sat(&trace, &Default::default()),
-        Err(Error::Unsatisfied(Unsatisfied::TerminalResultNotUnit))
-    ));
+    verify_sat(&trace, &Default::default()).unwrap();
 }
 
 #[test]

@@ -692,7 +692,7 @@ fn cases() -> [Case; 38] {
         Case {
             name: "entry script returns a result",
             trace: entry_result,
-            expected: Outcome::Reject,
+            expected: Outcome::Accept,
             rejected_step: None,
         },
         Case {

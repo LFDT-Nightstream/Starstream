@@ -650,18 +650,22 @@ module replay_trace {
     .then(raise_effect(other_method, UNIT_VALUE))
     .fail()
 
-  run test_constructor_and_entrypoint_results_are_unit = init
+  run test_constructor_result_is_unit = init
     .then(new_utxo(CTOR, UNIT_VALUE))
     .then(enter_constructor(CTOR, UNIT_VALUE))
     .then(return({ value: List(1, 0, 0, 0) }))
     .fail()
 
-  // The entry script returns like any other; execution only completes on unit.
-  run test_entrypoint_result_is_unit = init
+  run test_entrypoint_result_is_ignored = init
     .then(return({ value: List(1, 0, 0, 0) }))
-    .then(all { assert(execution_finished and state.call_stack.length() == 1), state' = state })
+    .then(all {
+      assert(state.call_stack.length() == 1),
+      assert(state.call_stack.last().expected_result == List(1, 0, 0, 0)),
+      state' = state,
+    })
     .then(execution_complete)
-    .fail()
+    .then(finalize_coordinator)
+    .then(finish_transaction)
 
   // The transaction context runs no code, so nothing receives the entry result.
   run test_entrypoint_result_is_not_received = init

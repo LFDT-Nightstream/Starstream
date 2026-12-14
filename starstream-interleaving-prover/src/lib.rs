@@ -107,8 +107,6 @@ pub enum Unsatisfied {
     TerminalInstanceStackNotEmpty { actual: F },
     #[error("terminal coroutine must be the transaction context, got packed id {actual:?}")]
     TerminalCoroutineNotContext { actual: F },
-    #[error("the entry script must return unit")]
-    TerminalResultNotUnit,
 }
 
 /// Build the circuit witness for `trace` and check that it satisfies every

@@ -14,11 +14,7 @@ pub(crate) enum TerminalClaim {
 
 impl TerminalClaim {
     pub(crate) fn check(&self, value: impl Fn(usize) -> F) -> Result<(), Unsatisfied> {
-        check_execution_end(
-            value(COL_CALL_SP_AFTER),
-            value(COL_CURR_AFTER),
-            COL_PENDING_VALUE_AFTER.map(&value),
-        )?;
+        check_execution_end(value(COL_CALL_SP_AFTER), value(COL_CURR_AFTER))?;
         if value(COL_INSTANCE_DEPTH_AFTER) != F::ZERO {
             return Err(Unsatisfied::TerminalInstanceStackNotEmpty {
                 actual: value(COL_INSTANCE_DEPTH_AFTER),
@@ -40,15 +36,12 @@ impl TerminalClaim {
     }
 }
 
-pub(crate) fn check_execution_end(sp: F, curr: F, result: [F; 4]) -> Result<(), Unsatisfied> {
+pub(crate) fn check_execution_end(sp: F, curr: F) -> Result<(), Unsatisfied> {
     if curr != CoroutineId::Coord(0).field() {
         return Err(Unsatisfied::TerminalCoroutineNotContext { actual: curr });
     }
     if sp != F::ONE {
         return Err(Unsatisfied::TerminalCallStack { actual: sp });
-    }
-    if result != [F::ZERO; 4] {
-        return Err(Unsatisfied::TerminalResultNotUnit);
     }
     Ok(())
 }

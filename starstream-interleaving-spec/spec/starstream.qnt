@@ -394,10 +394,6 @@ module starstream {
     state.curr == Coord(0),
   }
 
-  // The transaction has no result of its own.
-  def entry_returned_unit: bool =
-    state.call_stack.last().expected_result == UNIT_VALUE
-
   def finalization_allowed: bool = execution_finished
 
   action get_storage(storage: Output[StarstreamValue]): bool = all {
@@ -466,7 +462,6 @@ module starstream {
     state.next_coordinator_to_finalize == state.next_coordinator_id,
     state.abi_read_remaining == 0,
     finalization_allowed,
-    entry_returned_unit,
     state.output_cursor == state.next_utxo_id + state.next_token_id,
     state.outputs_seen == state.tx_outputs.length(),
     // Deferred statement binding; a framed preload digest can implement this.
@@ -1116,7 +1111,6 @@ module starstream {
 
   action execution_complete: bool = all {
     execution_finished,
-    entry_returned_unit,
     state' = state,
   }
 
