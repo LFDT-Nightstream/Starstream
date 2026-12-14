@@ -101,12 +101,12 @@ pub enum Unsatisfied {
     /// step unless padding precedes it.
     #[error(transparent)]
     Memory(#[from] MemoryCheckError<MemoryId>),
-    #[error("terminal call-stack pointer must be zero, got {actual:?}")]
-    TerminalCallStackNotEmpty { actual: F },
+    #[error("terminal call stack must hold only the entry frame, got pointer {actual:?}")]
+    TerminalCallStack { actual: F },
     #[error("terminal invocation depth must be zero, got {actual:?}")]
     TerminalInstanceStackNotEmpty { actual: F },
-    #[error("terminal coroutine must be a coordinator, got packed id {actual:?}")]
-    TerminalCoroutineNotCoordinator { actual: F },
+    #[error("terminal coroutine must be the transaction context, got packed id {actual:?}")]
+    TerminalCoroutineNotContext { actual: F },
 }
 
 /// Build the circuit witness for `trace` and check that it satisfies every

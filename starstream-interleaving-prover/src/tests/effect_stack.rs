@@ -183,7 +183,6 @@ fn handler_owner_and_frame_id_come_from_the_selected_scope() {
         if column == COL_CALL_TARGET {
             row[COL_CURR_AFTER] = F::new(forged);
             row[COL_EVENT_OWNER] = F::new(forged);
-            crate::ccs::CALL_TARGET_ZERO_TEST.assign(row);
             crate::witness::assign_stride_columns(row);
         }
         crate::commitment::assign_from_bus(row, crate::opcode::Opcode::EnterEffectHandler);

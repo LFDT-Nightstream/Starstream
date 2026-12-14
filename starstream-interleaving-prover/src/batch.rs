@@ -304,7 +304,7 @@ fn check_packed_statement(
     let terminal = packed
         .rows
         .last()
-        .ok_or(Unsatisfied::TerminalCallStackNotEmpty { actual: F::ONE })?;
+        .ok_or(Unsatisfied::TerminalCallStack { actual: F::ZERO })?;
     terminal_claim.check(|c| terminal[c])?;
     Ok(())
 }
@@ -401,9 +401,7 @@ mod tests {
         assert!(matches!(Batch::new(size), Err(Error::InvalidBatchSize)));
         assert!(matches!(
             verify_sat_batched(&Trace::new([]), 3, &Default::default()),
-            Err(Error::Unsatisfied(
-                Unsatisfied::TerminalCallStackNotEmpty { .. }
-            ))
+            Err(Error::Unsatisfied(Unsatisfied::TerminalCallStack { .. }))
         ));
     }
 

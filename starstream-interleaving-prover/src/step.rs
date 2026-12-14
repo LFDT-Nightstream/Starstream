@@ -154,15 +154,9 @@ pub(crate) fn normalize_with_inputs(
         let mut dynamic_phase_after = None;
 
         let call_sp_before = call_sp;
-        let return_has_receiver = matches!(step, Step::Return { .. })
-            && callers
-                .last()
-                .is_some_and(|frame| frame.caller != CoroutineId::Coord(0));
         let call_sp_after = if opcode.pushes_to_call_stack() {
             call_sp_before + F::new(1)
-        } else if opcode.pops_from_call_stack_unconditionally()
-            || (opcode == Opcode::Return && !return_has_receiver)
-        {
+        } else if opcode.pops_from_call_stack() {
             call_sp_before - F::new(1)
         } else {
             call_sp_before
@@ -431,16 +425,13 @@ pub(crate) fn normalize_with_inputs(
                 effect_depth = frame.saved_effect_depth;
                 curr_after = frame.caller;
                 call_target = frame.caller;
-                if return_has_receiver {
-                    dynamic_phase_after = Some(if frame.kind == CallFrameKind::Constructor {
-                        CurrPhase::NewResourceHandlePending
-                    } else {
-                        CurrPhase::CallResultPending
-                    });
+                // The frame stays until the caller receives. The transaction
+                // context never does, so the entry frame outlives execution.
+                dynamic_phase_after = Some(if frame.kind == CallFrameKind::Constructor {
+                    CurrPhase::NewResourceHandlePending
                 } else {
-                    callers.pop();
-                    dynamic_phase_after = Some(CurrPhase::Executing);
-                }
+                    CurrPhase::CallResultPending
+                });
             }
             Step::HasMethod {
                 resource,
