@@ -30,6 +30,9 @@ pub struct Builtins {
     pub push_effect_handler_frame: Option<u32>,
     pub add_effect_handler: Option<u32>,
     pub pop_effect_handler_frame: Option<u32>,
+
+    coroutine_id_self_raw: u32,
+    coroutine_id_self: Option<u32>,
 }
 
 impl Compiler {
@@ -145,6 +148,19 @@ impl Compiler {
             Some(self.import_function(module, "pop-effect-handler-frame", &FuncType::new([], [])));
         builtin.export_fn_2("pop-effect-handler-frame", [], None);
 
+        // Same-contract assertion.
+        let assert_this_contract = self.import_function(
+            module,
+            "assert-coordination-script-is-from-this-contract",
+            &FuncType::new([], []),
+        );
+        builtin.export_fn_2("assert-coordination-script-is-from-this-contract", [], None);
+        self.callables.insert(
+            NameId::ASSERT_COORDINATION_SCRIPT_IS_FROM_THIS_CONTRACT,
+            assert_this_contract,
+        );
+
+        // Finish.
         self.world_type.import_interface(module, &builtin);
     }
 
@@ -199,8 +215,59 @@ impl Compiler {
         });
         utxo_context.export_fn_2(
             "[method]utxo-context.implements-method",
-            [("self", utxo_context_type), ("hash", tuple)],
+            [("self", utxo_context_type.clone()), ("hash", tuple)],
             None,
+        );
+
+        self.builtins.coroutine_id_self_raw = self.import_function(
+            name,
+            "[method]utxo-context.coroutine-id-self-seed0",
+            &FuncType::new([ValType::I32], [ValType::I64]),
+        );
+        utxo_context.export_fn_2(
+            "[method]utxo-context.coroutine-id-self-seed0",
+            [("self", utxo_context_type.clone())],
+            Some(&Rc::new(ComponentAbiType::U64)),
+        );
+        self.import_function(
+            name,
+            "[method]utxo-context.coroutine-id-self-seed1",
+            &FuncType::new([ValType::I32], [ValType::I64]),
+        );
+        utxo_context.export_fn_2(
+            "[method]utxo-context.coroutine-id-self-seed1",
+            [("self", utxo_context_type.clone())],
+            Some(&Rc::new(ComponentAbiType::U64)),
+        );
+        self.import_function(
+            name,
+            "[method]utxo-context.coroutine-id-self-seed2",
+            &FuncType::new([ValType::I32], [ValType::I64]),
+        );
+        utxo_context.export_fn_2(
+            "[method]utxo-context.coroutine-id-self-seed2",
+            [("self", utxo_context_type.clone())],
+            Some(&Rc::new(ComponentAbiType::U64)),
+        );
+        self.import_function(
+            name,
+            "[method]utxo-context.coroutine-id-self-seed3",
+            &FuncType::new([ValType::I32], [ValType::I64]),
+        );
+        utxo_context.export_fn_2(
+            "[method]utxo-context.coroutine-id-self-seed3",
+            [("self", utxo_context_type.clone())],
+            Some(&Rc::new(ComponentAbiType::U64)),
+        );
+        self.import_function(
+            name,
+            "[method]utxo-context.coroutine-id-self-index",
+            &FuncType::new([ValType::I32], [ValType::I32]),
+        );
+        utxo_context.export_fn_2(
+            "[method]utxo-context.coroutine-id-self-index",
+            [("self", utxo_context_type.clone())],
+            Some(&Rc::new(ComponentAbiType::U32)),
         );
 
         self.world_type.import_interface(name, &utxo_context);
@@ -309,5 +376,40 @@ impl Compiler {
             .export_fn(&kebab, &sig);
 
         func_idx
+    }
+
+    pub fn get_or_create_coroutine_id_self(&mut self) -> u32 {
+        if let Some(idx) = self.builtins.coroutine_id_self {
+            return idx;
+        }
+
+        let mut code = wasm_encoder::Function::new_with_locals_types([]);
+        let mut sink = code.instructions();
+        sink.global_get(self.context_global.unwrap());
+        sink.call(self.builtins.coroutine_id_self_raw);
+        sink.global_get(self.context_global.unwrap());
+        sink.call(self.builtins.coroutine_id_self_raw + 1);
+        sink.global_get(self.context_global.unwrap());
+        sink.call(self.builtins.coroutine_id_self_raw + 2);
+        sink.global_get(self.context_global.unwrap());
+        sink.call(self.builtins.coroutine_id_self_raw + 3);
+        sink.global_get(self.context_global.unwrap());
+        sink.call(self.builtins.coroutine_id_self_raw + 4);
+        sink.end();
+        let idx = self.add_function(
+            &FuncType::new(
+                [],
+                [
+                    ValType::I64,
+                    ValType::I64,
+                    ValType::I64,
+                    ValType::I64,
+                    ValType::I32,
+                ],
+            ),
+            code.into_raw_body(),
+        );
+        self.builtins.coroutine_id_self = Some(idx);
+        idx
     }
 }

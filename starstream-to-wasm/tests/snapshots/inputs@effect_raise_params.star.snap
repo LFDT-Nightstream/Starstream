@@ -1147,25 +1147,26 @@ TypedProgram {
   (import "starstream:std/builtin" "push-effect-handler-frame" (func (;4;) (type 0) (param i32)))
   (import "starstream:std/builtin" "add-effect-handler" (func (;5;) (type 3) (param i64 i64 i64 i64)))
   (import "starstream:std/builtin" "pop-effect-handler-frame" (func (;6;) (type 4)))
-  (import "starstream:effects/foo" "basic" (func (;7;) (type 4)))
-  (import "starstream:effects/foo" "complex" (func (;8;) (type 5) (param i32) (result i32)))
-  (import "starstream:events/foo" "log" (func (;9;) (type 0) (param i32)))
-  (export "main" (func 14))
-  (export "test5" (func 15))
-  (export "test6" (func 16))
-  (export "starstream:effect-handler/foo#basic" (func 17))
-  (export "starstream:effect-handler/foo#complex" (func 18))
-  (func (;10;) (type 4)
-    (call 7)
-    (call 9
-      (call 8
+  (import "starstream:std/builtin" "assert-coordination-script-is-from-this-contract" (func (;7;) (type 4)))
+  (import "starstream:effects/foo" "basic" (func (;8;) (type 4)))
+  (import "starstream:effects/foo" "complex" (func (;9;) (type 5) (param i32) (result i32)))
+  (import "starstream:events/foo" "log" (func (;10;) (type 0) (param i32)))
+  (export "main" (func 15))
+  (export "test5" (func 16))
+  (export "test6" (func 17))
+  (export "starstream:effect-handler/foo#basic" (func 18))
+  (export "starstream:effect-handler/foo#complex" (func 19))
+  (func (;11;) (type 4)
+    (call 8)
+    (call 10
+      (call 9
         (i32.const 5)))
   )
-  (func (;11;) (type 4)
-    (call 9
+  (func (;12;) (type 4)
+    (call 10
       (i32.const 1))
   )
-  (func (;12;) (type 6) (param i32 i32) (result i32)
+  (func (;13;) (type 6) (param i32 i32) (result i32)
     (local i64)
     (i32.wrap_i64
       (local.tee 2
@@ -1183,12 +1184,12 @@ TypedProgram {
         (then
           (unreachable))))
   )
-  (func (;13;) (type 5) (param i32) (result i32)
-    (call 12
+  (func (;14;) (type 5) (param i32) (result i32)
+    (call 13
       (local.get 0)
       (i32.const 13))
   )
-  (func (;14;) (type 4)
+  (func (;15;) (type 4)
     (call 4
       (i32.const 1))
     (call 5
@@ -1201,31 +1202,31 @@ TypedProgram {
       (i64.const -2666149586337069594)
       (i64.const 5594922704392439089)
       (i64.const 653147177414849733))
-    (call 10)
+    (call 11)
     (call 6)
   )
-  (func (;15;) (type 4)
-    (call 14)
-  )
   (func (;16;) (type 4)
-    (call 7)
+    (call 15)
   )
-  (func (;17;) (type 0) (param i32)
+  (func (;17;) (type 4)
+    (call 8)
+  )
+  (func (;18;) (type 0) (param i32)
     (block ;; label = @1
       (br_if 0 (;@1;)
         (i32.ne
           (local.get 0)
           (i32.const 1)))
-      (return_call 11))
+      (return_call 12))
     (unreachable)
   )
-  (func (;18;) (type 6) (param i32 i32) (result i32)
+  (func (;19;) (type 6) (param i32 i32) (result i32)
     (block ;; label = @1
       (br_if 0 (;@1;)
         (i32.ne
           (local.get 0)
           (i32.const 1)))
-      (return_call 13
+      (return_call 14
         (local.get 1)))
     (unreachable)
   )
@@ -1255,6 +1256,8 @@ TypedProgram {
                   (export (;3;) "add-effect-handler" (func (type 10)))
                   (type (;11;) (func))
                   (export (;4;) "pop-effect-handler-frame" (func (type 11)))
+                  (type (;12;) (func))
+                  (export (;5;) "assert-coordination-script-is-from-this-contract" (func (type 12)))
                 )
               )
               (import "starstream:std/builtin" (instance (;0;) (type 0)))
@@ -1338,6 +1341,8 @@ package starstream:std {
     add-effect-handler: func(hash: tuple<u64, u64, u64, u64>);
 
     pop-effect-handler-frame: func();
+
+    assert-coordination-script-is-from-this-contract: func();
   }
 }
 
@@ -1394,5 +1399,5 @@ panic: call_coordination_script: failed to call function
 
 Caused by:
     0: error while executing at wasm backtrace:
-    0:    0x499 - <unknown>!<wasm function 16>
+    0:    0x518 - <unknown>!<wasm function 17>
     1: effect not handled: foo::basic[]

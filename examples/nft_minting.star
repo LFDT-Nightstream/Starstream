@@ -2,13 +2,15 @@ contract;
 
 token Nft {
     storage {
+        let mut collection: CoroutineId;
         let mut id: u16;
     }
 
-    mint fn create<T>(pub identifier: u16) where T: CoroutineId<Collection> {
-        assert(raise GetUtxoCaller() == T::Id());
+    mint fn create(pub collection_: CoroutineId, pub id_: u16) {
+        runtime assert_coordination_script_is_from_this_contract();
 
-        id = identifier;
+        collection = collection_;
+        id = id_;
     }
 
     impl Token {
@@ -24,20 +26,27 @@ utxo Collection {
         let mut count: u16;
     }
 
-    main fn create(pub t: u16) {
-        total = t;
+    main fn create(pub total_: u16) {
+        total = total_;
 
         yield();
     }
 
     pub fn mint_nft() -> Nft {
-        if (count >= 10000) {
-            resume;
+        if (count >= total) {
+            error;
         }
 
         count = count + 1;
+        Nft::create(CoroutineId::self(), count)
+    }
 
-        Nft::create::<Self::CoroutineId>(count)
+    pub fn garbage_collect() {
+        // Allow this Utxo to die if its final NFT has been minted.
+        // Separate because methods which `resume;` currently must return unit.
+        if (count >= total) {
+            resume;
+        }
     }
 }
 
@@ -45,13 +54,16 @@ script fn initialize(total: u16) -> Collection {
     Collection::create(total)
 }
 
-script fn mint(destination: Attach<Nft>, collection: Collection, amount: u16) {
+// TODO: `destination: Attach<Nft>` interface type to express only those Utxos
+// which are known not to outright forbid the `Nft` token.
+script fn mint(destination: Utxo, collection: Collection, amount: u16) {
     let mut start = 0;
 
-    // TODO: add collection types
     while (start < amount) {
         collection.mint_nft().attach(destination);
 
         start = start + 1;
     }
+
+    collection.garbage_collect();
 }
