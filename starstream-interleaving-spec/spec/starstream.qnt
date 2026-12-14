@@ -13,14 +13,14 @@ module starstream {
   // simulator are representative)
   import utils.* from "./utils"
 
-  // Opaque object root: four centered Goldilocks representatives in
+  // Opaque object root: four centered field representatives in
   // [-(p-1)/2, (p-1)/2], which fit the evaluator's signed 64-bit integers.
   // The program proof owns schema/length framing and payload hashing.
   type StarstreamValue = List[int]
   // Unit is emitted as four constants, not as an empty-object hash.
   pure val UNIT_VALUE = List(0, 0, 0, 0)
-  // (p-1)/2, written directly to avoid evaluating 2^64 or p in Quint.
-  pure val FIELD_HALF = 9223372034707292160
+  // (p-1)/2 for p = 2^64 - 59, written directly to avoid evaluating 2^64 or p in Quint.
+  pure val FIELD_HALF = 9223372036854775778
   type ResourceHandle = int
   type EventIdentity = str
   // The receiver's registered ABI determines which method selectors it accepts.
@@ -306,8 +306,8 @@ module starstream {
   }
 
   // Execution-only tests use new_tx; transaction replay includes the boundaries.
-  pure def new_transaction(entry: EntryCall, inputs: List[InputUtxo], outputs: List[OutputUtxo]): State = {
-    tx_entry: Some(entry), tx_inputs: inputs, tx_outputs: outputs, ...new_tx
+  pure def new_transaction(entry: EntryCall, inputs: List[InputUtxo], outputs: List[OutputUtxo], signers: Set[int]): State = {
+    tx_entry: Some(entry), tx_inputs: inputs, tx_outputs: outputs, tx_signers: signers, ...new_tx
   }
 
   def last_input_has_abi: bool = state.next_utxo_id == 0 or
@@ -1077,11 +1077,11 @@ module starstream {
       state' = {
         call_stack: state.call_stack.replaceAt(state.call_stack.length() - 1,
           { expected_result: result.value, ...frame }),
-        // Restore the raiser's chain. The pending phase prevents guest code
-        // running before the raiser resumes.
+        // Restore the raiser's chain. The handler keeps the turn, as the
+        // raiser does during the search: resume_effect hands it back. The
+        // pending phase prevents guest code running in between.
         effect_head: frame.saved_effect_head,
         effect_local_depth: frame.saved_effect_depth,
-        curr: frame.caller,
         curr_cid_phase: EffectResumePending,
         ...state
       }

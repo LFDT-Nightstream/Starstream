@@ -485,7 +485,7 @@ fn render_with_statement(
                 .collect::<Vec<_>>()
                 .join(", ");
             format!(
-                "{{ tx_signers: Set({signers}), input_tokens: List({input_tokens}), output_tokens: List({output_tokens}), ...new_transaction({{ resource_ids: List({}), script: {}, arguments: {} }}, List({inputs}), List({outputs})) }}",
+                "{{ input_tokens: List({input_tokens}), output_tokens: List({output_tokens}), ...new_transaction({{ resource_ids: List({}), script: {}, arguments: {} }}, List({inputs}), List({outputs}), Set({signers})) }}",
                 statement.entry.resource_ids.map(|index| index.to_string()).join(", "),
                 Qnt(&statement.entry.script),
                 Qnt(&statement.entry.arguments)
@@ -825,7 +825,7 @@ mod tests {
         let root = StarstreamValue([0, FIELD_HALF, FIELD_HALF + 1, FIELD_MODULUS - 1]);
         assert_eq!(
             Qnt(&root).to_string(),
-            "List(0, 9223372034707292160, -9223372034707292160, -1)"
+            "List(0, 9223372036854775778, -9223372036854775778, -1)"
         );
         for word in [0, 1, FIELD_HALF, FIELD_HALF + 1, FIELD_MODULUS - 1] {
             let centered = centered_word(word);

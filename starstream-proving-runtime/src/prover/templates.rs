@@ -171,7 +171,7 @@ fn build_templates(
 /// Opaque schema for a flat tuple: tag, length, and `i64` bitmap.
 ///
 /// The bitmap creates a different schema for (u32, u64) and (u32, u32, 32),
-/// which are otherwise the same (64bits don't fit on the goldilocks field)
+/// which are otherwise the same (64bits don't fit in the field)
 ///
 /// TODO: in practice we can't extract everything from the lowered signature
 /// though, so eventually we'll need to hook-up to compiler/WIT metadata
