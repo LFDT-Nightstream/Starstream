@@ -33,7 +33,7 @@ async function prepare(id: string) {
   const checkpoint = sha256(definitions);
   await Bun.write(join(generated, `${checkpoint}.definitions.json`), definitions);
   const sourceBytes = await Bun.file(source).arrayBuffer();
-  if (sha256(sourceBytes) !== sha256(fixture.source)) throw new Error(`Pinned source bytes differ: ${entry}`);
+  if (sha256(sourceBytes) !== sha256(fixture.source)) throw new Error(`Source bytes differ from the fixture: ${entry}`);
 
   const checked = checkGraph(loadModuleGraph(source));
   if (checked.class !== "finished" || checked.cells.outcome !== "completed" || checked.cells.typed_module_graph === undefined) {

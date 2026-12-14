@@ -1,5 +1,5 @@
 [inputs]
-PGM = { Prepare = { inputs = [{ Input = { reference = { Genesis = { index = 0 } }, contract = { "$hex" = "0102" }, instance = "meter" } }] } }
+PGM = { Prepare = { inputs = [{ Input = { reference = { Transaction = { digest = { "$hex" = "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc" }, index = 0 } }, contract = { "$hex" = "0102" }, instance = "meter" } }] } }
 
 [expect]
 compare = []

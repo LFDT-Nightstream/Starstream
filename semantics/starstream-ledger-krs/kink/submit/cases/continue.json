@@ -1,7 +1,7 @@
 {
   "Submit": {
     "digest": {"$hex": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
-    "inputs": [{"Genesis": {"index": 0}}],
+    "inputs": [{"Transaction": {"digest": {"$hex": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"}, "index": 0}}],
     "outputs": [
       {
         "Snapshot": {

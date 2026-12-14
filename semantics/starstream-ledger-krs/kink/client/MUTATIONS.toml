@@ -79,12 +79,12 @@ find = "}:>List , Index:Int )"
 replace = "}:>List , 0 )"
 
 [[mutation]]
-id = "ignore-genesis-index-width"
-misunderstanding = "Genesis input positions do not need to fit the ledger interface's unsigned index."
+id = "ignore-transaction-index-width"
+misunderstanding = "Transaction output positions do not need to fit the ledger interface's unsigned index."
 expect = "kill"
 
 [[mutation.edit]]
-rule = "starstream_ledger--reference--invalid_genesis_index"
+rule = "starstream_ledger--reference--invalid_transaction_index"
 find = '"invalid-output-index"'
 replace = '""'
 

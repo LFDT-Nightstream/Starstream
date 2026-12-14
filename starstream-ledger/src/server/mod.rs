@@ -1,15 +1,16 @@
 //! Starstream ledger server.
 
-#![cfg_attr(not(all(feature = "http", feature = "tcp")), allow(dead_code))]
-
+use core::pin::pin;
 use core::sync::atomic::AtomicU64;
 use core::time::Duration;
 
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use bytes::{Bytes, BytesMut};
+use anyhow::ensure;
+use bytes::Bytes;
 use ed25519_dalek::VerifyingKey;
+use futures::{Stream, StreamExt as _};
 use starstream_runtime::{
     CoordinationScriptImport, StarstreamCtx, TokenImport, UtxoImport,
     get_coordination_script_instance_import, token_imports, utxo_imports,
@@ -20,17 +21,12 @@ use wasmtime::component::{Component, ResourceTable};
 use wasmtime::error::Context as _;
 
 use crate::server::wit::UtxoWit;
-use crate::wrpc::bindings;
-use crate::{Block, CardanoCtx, TransactionOutput, encode_digest, parse_digest};
+use crate::{Block, CardanoCtx, CoroutineId, TransactionOutput, encode_digest, parse_digest};
 
-#[cfg(feature = "genesis")]
-mod genesis;
-#[cfg(feature = "http")]
 mod http;
 mod runtime;
 mod wit;
 
-#[cfg(feature = "http")]
 pub use http::build_text_response;
 
 /// Default maximum amount of concurrent requests.
@@ -86,29 +82,17 @@ struct Contract {
     utxo_wits: HashMap<Box<str>, UtxoWit>,
 }
 
-/// Reference to a transaction output, `transaction` is `None` for genesis.
+/// Reference to a transaction output.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 struct OutputRef {
-    transaction: Option<[u8; 32]>,
+    transaction: [u8; 32],
     index: u32,
 }
 
 #[derive(Clone, Debug)]
-struct Utxo {
-    /// The output that created the coroutine this output is the tip of.
-    coroutine: OutputRef,
-    output: Arc<TransactionOutput>,
-}
-
-#[derive(Clone, Debug)]
 struct Transaction {
-    outputs: Vec<Option<Utxo>>,
+    outputs: Vec<Option<Arc<TransactionOutput>>>,
     envelope: Bytes,
-    encoded: Bytes,
-}
-
-struct Genesis {
-    outputs: RwLock<Box<[Option<Utxo>]>>,
     encoded: Bytes,
 }
 
@@ -119,31 +103,37 @@ pub struct Ledger {
     contracts: RwLock<HashMap<[u8; 32], Arc<Contract>>>,
     accounts: RwLock<HashMap<VerifyingKey, Account>>,
     transactions: RwLock<HashMap<[u8; 32], Transaction>>,
-    /// Tips of the unspent coroutines, keyed by the output that created them.
-    coroutines: RwLock<HashMap<OutputRef, OutputRef>>,
+    /// Tips of the unspent coroutines.
+    coroutines: RwLock<HashMap<CoroutineId, OutputRef>>,
     admin: AdminAccount,
-    genesis: Genesis,
     network: Arc<str>,
     cardano: CardanoCtx,
+    #[cfg(feature = "tcp")]
     max_requests: u32,
     permits: Semaphore,
     fuel: u64,
+    allow_unprovable: bool,
 }
 
 impl Ledger {
-    /// Create a new ledger.
+    /// Create a new ledger from a stream of `blocks` from height 0, admitting
+    /// the signed envelopes of each in order like posted ones, as one block.
     ///
+    /// Fails if `blocks` fails or an envelope is rejected.
     /// Each UTXO method call over `/rpc` runs with `fuel` units of fuel.
+    /// Unless `allow_unprovable` is set, publishing rejects contracts the proof system does not support.
     /// `engine` must be configured with [`configure_wasmtime`].
-    pub fn new(
+    #[allow(clippy::too_many_arguments)]
+    pub async fn new(
         engine: wasmtime::Engine,
         max_requests: u32,
         fuel: u64,
+        allow_unprovable: bool,
         network: impl Into<Arc<str>>,
         admin: VerifyingKey,
-        genesis: impl Into<Box<[TransactionOutput]>>,
+        blocks: impl Stream<Item = std::io::Result<Vec<Bytes>>>,
         cardano: CardanoCtx,
-    ) -> Self {
+    ) -> anyhow::Result<Self> {
         let max_requests = usize::try_from(max_requests)
             .unwrap_or(Semaphore::MAX_PERMITS)
             .min(Semaphore::MAX_PERMITS);
@@ -151,43 +141,41 @@ impl Ledger {
             key: admin,
             last_nonce: AtomicU64::default(),
         };
-        let genesis: Vec<bindings::starstream::ledger::types::TransactionOutput> =
-            genesis.into().into_iter().map(Into::into).collect();
-        let mut encoded = BytesMut::new();
-        wrpc::pack(&genesis, &mut encoded).expect("failed to encode genesis");
-        let mut coroutines = HashMap::with_capacity(genesis.len());
-        let outputs = (0..)
-            .zip(genesis)
-            .map(|(index, output)| {
-                let coroutine = OutputRef {
-                    transaction: None,
-                    index,
-                };
-                coroutines.insert(coroutine, coroutine);
-                Some(Utxo {
-                    coroutine,
-                    output: Arc::new(output.into()),
-                })
-            })
-            .collect();
-        Self {
+        let mut ledger = Self {
             engine,
             blocks: RwLock::default(),
             contracts: RwLock::default(),
             accounts: RwLock::default(),
             transactions: RwLock::default(),
-            coroutines: RwLock::new(coroutines),
+            coroutines: RwLock::default(),
             admin,
-            genesis: Genesis {
-                outputs: RwLock::new(outputs),
-                encoded: encoded.freeze(),
-            },
             network: network.into(),
             cardano,
+            #[cfg(feature = "tcp")]
             max_requests: max_requests as _,
             permits: Semaphore::new(max_requests),
             fuel,
+            allow_unprovable,
+        };
+        let mut blocks = pin!(blocks.enumerate());
+        while let Some((i, envelopes)) = blocks.next().await {
+            let envelopes = envelopes.context("failed to decode the ledger state")?;
+            ensure!(!envelopes.is_empty(), "block {i} is empty");
+            let height = ledger.blocks.get_mut().len();
+            for (j, envelope) in envelopes.into_iter().enumerate() {
+                ledger
+                    .admit_envelope(envelope)
+                    .await
+                    .with_context(|| format!("failed to admit envelope {j} of block {i}"))?;
+            }
+            let blocks = ledger.blocks.get_mut();
+            let actions = blocks
+                .drain(height..)
+                .flat_map(|block| block.actions)
+                .collect();
+            blocks.push(Block { actions });
         }
+        Ok(ledger)
     }
 
     async fn compile(

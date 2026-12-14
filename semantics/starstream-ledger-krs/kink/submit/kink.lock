@@ -176,12 +176,12 @@ status = "hit"
 witness = "cases/http-new-output.toml"
 
 [[query.pattern]]
-id = "http-continued-output-updates-the-existing-genesis-tip"
+id = "http-continued-output-updates-the-existing-setup-tip"
 status = "hit"
 witness = "cases/http-continued-output.toml"
 
 [[query.pattern]]
-id = "http-rejected-initial-submission-preserves-both-genesis-outputs"
+id = "http-rejected-initial-submission-preserves-both-setup-outputs"
 status = "hit"
 witness = "cases/http-duplicate-input.toml"
 

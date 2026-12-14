@@ -1,5 +1,5 @@
 [inputs]
-PGM = { Encode = { reference = { Genesis = { index = 4294967296 } } } }
+PGM = { Encode = { reference = { Transaction = { digest = { "$hex" = "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc" }, index = 4294967296 } } } }
 
 [expect]
 compare = ["result"]

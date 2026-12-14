@@ -3,7 +3,7 @@ pub mod common;
 use std::sync::{Arc, LazyLock, Mutex};
 
 use sha2::{Digest as _, Sha256};
-use starstream_runtime::{Contract, Utxo};
+use starstream_runtime::{Contract, Utxo, UtxoContext};
 use starstream_types::encode_digest;
 use tracing::{Instrument as _, info_span};
 use wasmtime::component::{Component, Val};
@@ -39,15 +39,13 @@ async fn new_holder(
     let new = CONTRACT.get_utxo_main(&holder, "[static]utxo.new")?;
 
     let cx = Arc::new(Mutex::new(UtxoCtx::default()));
-    let cx_res = store.data_mut().table.push(Arc::clone(&cx))?;
-    let cx_res = cx_res.try_into_resource_any(store.as_context_mut())?;
     let utxo: Utxo<_> = instance
         .call_utxo_main(
             store.as_context_mut(),
             &holder,
             &new,
-            cx,
-            [Val::Resource(cx_res)],
+            UtxoContext::new([0; 32], 0, cx),
+            [],
         )
         .await
         .context("failed to construct `Holder`")?;
@@ -126,5 +124,51 @@ async fn attach_minted_token() -> wasmtime::Result<()> {
     assert_eq!(events, [event("attached", 1)]);
     assert!(starstream.instance_stack.is_empty());
     assert!(starstream.effect_stack.is_empty());
+    Ok(())
+}
+
+/// Calls through a handle to a UTXO whose `main fn` has returned trap.
+#[test_log::test(tokio::test)]
+async fn ended_utxo_traps() -> wasmtime::Result<()> {
+    let source = [
+        include_str!("../../starstream-to-wasm/tests/inputs/token_attach.star"),
+        "
+utxo Ended {
+    main fn new() {}
+
+    pub fn get() -> i64 {
+        1
+    }
+}
+
+script fn get_after_end() -> i64 {
+    Ended::new().get()
+}
+
+script fn attach_after_end() {
+    attach_any(MyToken::my_mint(), Ended::new());
+}
+",
+    ]
+    .concat();
+    let wasm = compile_contract(&source)?;
+    let component = Component::from_binary(&ENGINE, &wasm)?;
+    let external_id = encode_digest(&Sha256::digest(&wasm).into());
+    let contract = Contract::new(&component, &external_id, NoopContractLookup)?;
+
+    for name in ["get-after-end", "attach-after-end"] {
+        let script = contract.get_coordination_script(name)?;
+        let mut store = Store::new(&ENGINE, Ctx::default());
+        let instance = contract.instantiate(&mut store).await?;
+        let mut results = vec![Val::Bool(false); script.results().len()];
+        let err = instance
+            .call_coordination_script(&mut store, &script, [], &mut results)
+            .await
+            .expect_err(name);
+        assert!(
+            format!("{err:?}").contains("UTXO has ended"),
+            "{name}: {err:?}"
+        );
+    }
     Ok(())
 }

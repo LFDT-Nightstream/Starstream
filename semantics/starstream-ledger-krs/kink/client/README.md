@@ -17,9 +17,9 @@ Nearby cases cover a missing transaction, an absent output position, a malformed
 
 The assembly controls check duplicate hydrated and continuing handles and reject a changed continuation export.
 The run observes the computation cell along with the result so KINK can classify a finished or refused end.
-All 25 case expectations and 25 pattern obligations hold, and all ten authored mutations are killed.
+All 24 case expectations and 25 pattern obligations hold, and all ten authored mutations are killed.
 One pattern compares both prepared outputs with the native-captured input snapshots, including each complete module state.
-The authored width controls exercise negative and overflowing genesis indices and an overflowing previous-input index.
+The authored width controls exercise negative and overflowing transaction output indices and an overflowing previous-input index.
 The positive continued snapshot preserves its previous-input index 0 through preparation.
 These cases use the `u32` and `option<u32>` fields of the completion-target WIT contract. [Ledger WIT](../../../../starstream-ledger/wit/ledger.wit)
 

@@ -1,6 +1,6 @@
 [inputs]
-PGM = { Prepare = { inputs = [{ Input = { reference = { Genesis = { index = 0 } }, contract = { "$hex" = "5302d6d4471d446c92bf6bf3d534965868dd1e8116c3c8b3eab948f908aa9c1d" }, instance = "counter" } }, { Input = { reference = { Genesis = { index = 2 } }, contract = { "$hex" = "5302d6d4471d446c92bf6bf3d534965868dd1e8116c3c8b3eab948f908aa9c1d" }, instance = "counter" } }] } }
-GENESIS = [{ "$data-file" = "input-a.json" }, { "$data-file" = "input-b.json" }]
+PGM = { Prepare = { inputs = [{ Input = { reference = { Transaction = { digest = { "$hex" = "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc" }, index = 0 } }, contract = { "$hex" = "5302d6d4471d446c92bf6bf3d534965868dd1e8116c3c8b3eab948f908aa9c1d" }, instance = "counter" } }, { Input = { reference = { Transaction = { digest = { "$hex" = "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc" }, index = 2 } }, contract = { "$hex" = "5302d6d4471d446c92bf6bf3d534965868dd1e8116c3c8b3eab948f908aa9c1d" }, instance = "counter" } }] } }
+TRANSACTIONS = { "$map" = [[{ "$hex" = "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc" }, { "$list" = [{ "$data-file" = "input-a.json" }, { "$data-file" = "input-b.json" }] }]] }
 
 [expect]
 compare = []

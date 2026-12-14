@@ -28,7 +28,15 @@ interface types {
     }
 
     record transaction-input {
-        transaction: option<list<u8, 32>>,
+        transaction: list<u8, 32>,
+        index: u32,
+    }
+
+    /// Identifies a coroutine by the seed of the transaction that created it, the SHA-256 of
+    /// each signer key followed by its little-endian nonce in ascending key order, and its
+    /// creation index there, which is distinct among the transaction's new outputs and may skip indices.
+    record coroutine-id {
+        seed: list<u8, 32>,
         index: u32,
     }
 
@@ -39,6 +47,7 @@ interface types {
         storage: list<u8>,
         state: list<module-state>,
         input: option<u32>,
+        coroutine: coroutine-id,
     }
 
     variant get-error {
@@ -69,7 +78,10 @@ interface account {
 }
 
 interface block {
+    /// Number of blocks, `0` for an empty ledger.
     get-height: func() -> u64;
+    /// Signed envelopes of the block at `height`, counting from `0`, if `height`
+    /// is below `get-height`.
     get-block: func(height: u64) -> option<list<list<u8>>>;
 }
 
@@ -88,15 +100,9 @@ interface transaction {
 }
 
 interface coroutine {
-    use types.{get-error, transaction-input};
+    use types.{coroutine-id, get-error, transaction-input};
 
-    get-tip: func(id: transaction-input) -> result<transaction-input, get-error>;
-}
-
-interface genesis {
-    use types.{transaction-output};
-
-    get-outputs: func() -> list<transaction-output>;
+    get-tip: func(id: coroutine-id) -> result<transaction-input, get-error>;
 }
 
 interface network {
@@ -110,6 +116,5 @@ world client {
     import contract;
     import transaction;
     import coroutine;
-    import genesis;
     import network;
 }

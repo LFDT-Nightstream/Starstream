@@ -184,6 +184,15 @@ An entry's optional `allow_ignored` flag enables its ignored proof or Quint case
 The observer uses supplied binaries from the pinned revision. A missing suite or an unselected test yields `could-not-apply`.
 The migration map records the original snapshot and wrapper by native test selector.
 
+## Native revisions
+
+Each leaf names the revision its native sources come from.
+A pinned leaf names its commit in its own sources, and its saved evidence stays attested at that pin.
+A leaf that names [`checkout`](native-revision.ts) reads them from the working tree, so it compares KRS with the native runtime built from the same checkout.
+The shared [native ledger oracle](integration/kink/handoffs/native-ledger-oracle/Cargo.toml) always builds from the checkout. Observers built from an archive build at their leaf's pin.
+Pinned leaves that observe through the shared oracle take those observations at the checkout.
+A behaviour change switches each leaf it affects to `checkout`. Moving a pin is a separate remeasurement.
+
 ## Original corpus migration
 
 The [migration inventory](corpus-migration.ts) reads the exact `fbb7afd` manifest, assertions, and comparison lock from Git.

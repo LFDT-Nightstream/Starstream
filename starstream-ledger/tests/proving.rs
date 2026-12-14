@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::slice;
 
 use anyhow::{Context as _, ensure};
@@ -56,6 +56,7 @@ async fn coordination_script_execution_is_checked() -> anyhow::Result<()> {
         &example,
         &mut imports,
         Vec::default(),
+        BTreeMap::default(),
         &mut [],
         &mut Vec::default(),
         None,
@@ -99,6 +100,7 @@ async fn coordination_script_loads_existing_utxo() -> anyhow::Result<()> {
         &example,
         &mut imports,
         Vec::default(),
+        BTreeMap::default(),
         &mut [],
         &mut Vec::default(),
         None,
@@ -112,7 +114,7 @@ async fn coordination_script_loads_existing_utxo() -> anyhow::Result<()> {
     let client = TestClient(Some(transaction.outputs[0].clone()));
     let update = contract.get_coordination_script("update")?;
     let input = TransactionInput {
-        transaction: Some([0; 32]),
+        transaction: [0; 32],
         index: 0,
     };
     let (transaction, execution) = call_coordination_script(
@@ -124,6 +126,7 @@ async fn coordination_script_loads_existing_utxo() -> anyhow::Result<()> {
         &update,
         &mut imports,
         vec![CoordinationScriptArg::Utxo(input.clone())],
+        BTreeMap::default(),
         &mut [],
         &mut Vec::default(),
         None,
@@ -151,6 +154,7 @@ async fn coordination_script_loads_existing_utxo() -> anyhow::Result<()> {
         &end,
         &mut imports,
         vec![CoordinationScriptArg::Utxo(input)],
+        BTreeMap::default(),
         &mut [],
         &mut Vec::default(),
         None,
@@ -208,6 +212,7 @@ async fn coordination_script_calls_utxo_from_another_contract() -> anyhow::Resul
         &example,
         &mut imports,
         Vec::default(),
+        BTreeMap::default(),
         &mut [],
         &mut Vec::default(),
         None,
@@ -239,10 +244,7 @@ impl Client for ProofFixture<'_> {
     async fn get_input_utxo(&self, input: &TransactionInput) -> anyhow::Result<TransactionOutput> {
         let previous = self.previous.context("missing previous transaction")?;
         let digest = previous.digest()?;
-        ensure!(
-            input.transaction == Some(digest),
-            "unknown fixture transaction"
-        );
+        ensure!(input.transaction == digest, "unknown fixture transaction");
         previous
             .outputs
             .get(input.index as usize)
@@ -392,6 +394,7 @@ async fn authorized_amount_workflow(prove: bool) -> anyhow::Result<()> {
         &create,
         &mut imports,
         vec![],
+        BTreeMap::default(),
         &mut [],
         &mut vec![],
         prover.as_mut(),
@@ -421,7 +424,7 @@ async fn authorized_amount_workflow(prove: bool) -> anyhow::Result<()> {
         let mut store = Store::new(&engine, Ctx::default());
         let digest = created.digest()?;
         let input = TransactionInput {
-            transaction: Some(digest),
+            transaction: digest,
             index: 0,
         };
         if prove && authorized {
@@ -436,6 +439,7 @@ async fn authorized_amount_workflow(prove: bool) -> anyhow::Result<()> {
             &spend,
             &mut imports,
             vec![input.clone().into()],
+            BTreeMap::default(),
             &mut [],
             &mut vec![],
             prover.as_mut(),
@@ -541,6 +545,7 @@ async fn coordination_script_transactions_prove_and_verify() -> anyhow::Result<(
         &example,
         &mut imports,
         Vec::default(),
+        BTreeMap::default(),
         &mut [],
         &mut Vec::default(),
         Some(&mut prover),
@@ -567,9 +572,10 @@ async fn coordination_script_transactions_prove_and_verify() -> anyhow::Result<(
         &again,
         &mut imports,
         vec![CoordinationScriptArg::Utxo(TransactionInput {
-            transaction: Some(digest),
+            transaction: digest,
             index: 0,
         })],
+        BTreeMap::default(),
         &mut [],
         &mut Vec::default(),
         Some(&mut prover),
@@ -615,6 +621,7 @@ async fn pay_to_public_key_workflow(prove: bool) -> anyhow::Result<()> {
         &contract.get_coordination_script("create")?,
         &mut imports,
         vec![],
+        BTreeMap::default(),
         &mut [],
         &mut vec![],
         None,
@@ -636,6 +643,7 @@ async fn pay_to_public_key_workflow(prove: bool) -> anyhow::Result<()> {
         &spend,
         &mut imports,
         vec![input.into()],
+        BTreeMap::default(),
         &mut [],
         &mut vec![],
         prover.as_mut(),

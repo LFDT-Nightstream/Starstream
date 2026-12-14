@@ -42,7 +42,7 @@ function submit([digest, { Contents }]: [Bytes, Transaction], state: SubmitState
   const [signer, nonce] = nonceEntries[0];
   const accepted = run("submit", ...Object.entries({
     PGM: { Submit: { digest, ...Contents } },
-    SIGNERS: [signer], ADMIN: signer,
+    SIGNERS: [signer],
     PUBLISHED: state.published, LIVE: state.live, TIPS: state.tips, ACCOUNT_NONCES: state.accountNonces,
   }).flatMap(([name, term]) => ["--input", `${name}=${JSON.stringify(term)}`]));
   strictEqual(accepted.outcome, "accepted", accepted.reason);

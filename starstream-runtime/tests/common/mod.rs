@@ -5,7 +5,7 @@ use sha2::{Digest as _, Sha256};
 use starstream_compiler::typecheck::TypecheckSuccess;
 use starstream_compiler::{TypecheckFailure, TypecheckOptions, parse_program, typecheck_program};
 use starstream_runtime::{
-    Contract, ContractLookup, Host, StarstreamCtx, Token, Utxo, UtxoExport, bindings,
+    Contract, ContractLookup, Host, StarstreamCtx, Token, Utxo, UtxoContext, UtxoExport, bindings,
 };
 use tracing::instrument;
 use wasmtime::component::{Resource, ResourceTable, Val, types};
@@ -76,6 +76,7 @@ pub struct Ctx {
     pub starstream: StarstreamCtx,
     pub events: Vec<Event>,
     pub outputs: Vec<Utxo<Arc<Mutex<UtxoCtx>>>>,
+    pub coroutines: u32,
 }
 
 #[derive(Debug, Default)]
@@ -120,13 +121,20 @@ impl Host for Ctx {
         _export: UtxoExport,
         f: impl for<'b> FnOnce(
             &'b mut StoreContextMut<'a, Self>,
-            Self::UtxoContext,
+            UtxoContext<Self::UtxoContext>,
         ) -> Pin<
             Box<dyn Future<Output = wasmtime::Result<Utxo<Self::UtxoContext>>> + Send + 'b>,
         > + Send,
     ) -> wasmtime::Result<Utxo<Self::UtxoContext>> {
+        let coroutine = store.data().coroutines;
+        let next = coroutine.checked_add(1).context("too many coroutines")?;
+        store.data_mut().coroutines = next;
         let cx = Self::UtxoContext::default();
-        let utxo = f(&mut store, Arc::clone(&cx)).await?;
+        let utxo = f(
+            &mut store,
+            UtxoContext::new([0; 32], coroutine, Arc::clone(&cx)),
+        )
+        .await?;
         store.data_mut().outputs.push(utxo.clone());
         Ok(utxo)
     }
@@ -153,7 +161,7 @@ impl Host for Ctx {
     #[instrument(skip(store, cx), ret)]
     fn implements_method(
         mut store: StoreContextMut<Self>,
-        cx: Resource<Self::UtxoContext>,
+        cx: Resource<UtxoContext<Self::UtxoContext>>,
         hash: (u64, u64, u64, u64),
     ) -> wasmtime::Result<()> {
         let cx = store.data_mut().table.get_mut(&cx)?;
@@ -164,7 +172,7 @@ impl Host for Ctx {
     #[instrument(skip(store, cx), ret)]
     fn resume(
         mut store: StoreContextMut<Self>,
-        cx: Resource<Self::UtxoContext>,
+        cx: Resource<UtxoContext<Self::UtxoContext>>,
     ) -> wasmtime::Result<()> {
         let cx = store.data_mut().table.get_mut(&cx)?;
         cx.lock().unwrap().methods.clear();
@@ -174,7 +182,7 @@ impl Host for Ctx {
     #[instrument(skip(store, cx), ret)]
     fn drop_utxo_context(
         mut store: StoreContextMut<Self>,
-        cx: Resource<Self::UtxoContext>,
+        cx: Resource<UtxoContext<Self::UtxoContext>>,
     ) -> wasmtime::Result<()> {
         let cx = store.data_mut().table.delete(cx)?;
         cx.lock().unwrap().dropped = true;

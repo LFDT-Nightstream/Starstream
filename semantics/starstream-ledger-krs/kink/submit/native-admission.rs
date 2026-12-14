@@ -1,14 +1,16 @@
 //! Decoded admission oracle for the ordered-input submission cases.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::atomic::Ordering;
 
 use bytes::{Bytes, BytesMut};
 use ed25519_dalek::SigningKey;
+use futures::stream;
+use sha2::{Digest as _, Sha256};
 
 use super::{Ledger, OutputRef, TransactionPostError};
-use crate::client::CoordinationScriptArg;
 use crate::client::runtime::{Client, Ctx, call_coordination_script, compile_contract};
+use crate::client::{CoordinationScriptArg, build_transaction_envelope};
 use crate::wrpc::bindings::starstream::ledger::types;
 use crate::{CardanoCtx, Transaction, TransactionInput, TransactionOutput};
 use wasmtime::{Store, component::Val};
@@ -34,27 +36,43 @@ async fn ordered_input_lineage_and_duplicate_continuation() -> anyhow::Result<()
     let mut engine_config = wasmtime::Config::new();
     crate::server::configure_wasmtime(&mut engine_config);
     let engine = wasmtime::Engine::new(&engine_config)?;
-    let signer = SigningKey::from_bytes(&[0x42; 32]).verifying_key();
-    let genesis = [output("first", 0x10, None), output("second", 0x20, None)];
+    let key = SigningKey::from_bytes(&[0x42; 32]);
+    let signer = key.verifying_key();
+    let setup_outputs = [output("first", 0x10, None), output("second", 0x20, None)];
+    let setup_transaction = Transaction {
+        inputs: Vec::default(),
+        outputs: setup_outputs.to_vec(),
+        events: Vec::default(),
+        proof: Box::default(),
+        nonces: BTreeMap::from([(signer.to_bytes(), 1)]),
+        required_signers: BTreeSet::default(),
+    };
+    let setup = setup_transaction.digest()?;
+    println!("setup digest: {}", hex::encode(setup));
+    let envelope = build_transaction_envelope(key, "fixture", setup_transaction)?;
     let ledger = Ledger::new(
         engine,
         1,
         1_000_000,
         "fixture",
         signer,
-        genesis.clone(),
+        stream::iter([Ok(vec![Bytes::from(envelope)])]),
         CardanoCtx::default(),
-    );
+    )
+    .await?;
     let first = OutputRef {
-        transaction: None,
+        transaction: setup,
         index: 0,
     };
     let second = OutputRef {
-        transaction: None,
+        transaction: setup,
         index: 1,
     };
     let transaction = Transaction {
-        inputs: vec![TransactionInput::genesis(1), TransactionInput::genesis(0)],
+        inputs: vec![
+            TransactionInput::new(setup, 1),
+            TransactionInput::new(setup, 0),
+        ],
         outputs: vec![
             output("first", 0x11, Some(1)),
             output("fresh", 0x30, None),
@@ -62,7 +80,7 @@ async fn ordered_input_lineage_and_duplicate_continuation() -> anyhow::Result<()
         ],
         events: Vec::new(),
         proof: Box::default(),
-        nonces: BTreeMap::from([(signer.to_bytes(), 1)]),
+        nonces: BTreeMap::from([(signer.to_bytes(), 2)]),
         required_signers: Default::default(),
     };
     let mut duplicate = transaction.clone();
@@ -80,22 +98,26 @@ async fn ordered_input_lineage_and_duplicate_continuation() -> anyhow::Result<()
         error,
         TransactionPostError::OutputInputDuplicate(1)
     ));
-    assert!(ledger.accounts.read().await.is_empty());
-    assert!(ledger.transactions.read().await.is_empty());
-    assert!(ledger.blocks.read().await.is_empty());
+    assert_eq!(
+        ledger.accounts.read().await[&signer]
+            .last_nonce
+            .load(Ordering::Relaxed),
+        1
+    );
+    assert_eq!(ledger.blocks.read().await.len(), 1);
     assert_eq!(
         *ledger.coroutines.read().await,
         HashMap::from([(first, first), (second, second)])
     );
     {
-        let outputs = ledger.genesis.outputs.read().await;
-        for (index, (root, original)) in [(first, &genesis[0]), (second, &genesis[1])]
+        let transactions = ledger.transactions.read().await;
+        assert_eq!(transactions.len(), 1);
+        let outputs = &transactions[&setup].outputs;
+        for (index, (root, original)) in [(first, &setup_outputs[0]), (second, &setup_outputs[1])]
             .into_iter()
             .enumerate()
         {
-            let live = outputs[index]
-                .as_ref()
-                .expect("genesis output remains live");
+            let live = outputs[index].as_ref().expect("setup output remains live");
             assert_eq!(live.coroutine, root);
             assert_eq!(live.output.as_ref(), original);
         }
@@ -107,17 +129,8 @@ async fn ordered_input_lineage_and_duplicate_continuation() -> anyhow::Result<()
         .handle_transaction_post(Bytes::new(), vec![signer], transaction.clone())
         .await?;
     assert_eq!(response.status(), http::StatusCode::CREATED);
-    assert!(
-        ledger
-            .genesis
-            .outputs
-            .read()
-            .await
-            .iter()
-            .all(Option::is_none)
-    );
     let tip = |index| OutputRef {
-        transaction: Some(digest),
+        transaction: digest,
         index,
     };
     assert_eq!(
@@ -125,6 +138,7 @@ async fn ordered_input_lineage_and_duplicate_continuation() -> anyhow::Result<()
         HashMap::from([(first, tip(0)), (tip(1), tip(1)), (second, tip(2))])
     );
     let transactions = ledger.transactions.read().await;
+    assert!(transactions[&setup].outputs.iter().all(Option::is_none));
     let outputs = &transactions[&digest].outputs;
     assert_eq!(outputs.len(), transaction.outputs.len());
     for (index, root) in [first, tip(1), second].into_iter().enumerate() {
@@ -138,9 +152,9 @@ async fn ordered_input_lineage_and_duplicate_continuation() -> anyhow::Result<()
         ledger.accounts.read().await[&signer]
             .last_nonce
             .load(Ordering::Relaxed),
-        1
+        2
     );
-    assert_eq!(ledger.blocks.read().await.len(), 1);
+    assert_eq!(ledger.blocks.read().await.len(), 2);
     Ok(())
 }
 
@@ -175,9 +189,10 @@ async fn ordered_application_events_are_published_atomically() -> anyhow::Result
     crate::server::configure_wasmtime(&mut engine_config);
     let engine = wasmtime::Engine::new(&engine_config)?;
     let wizer = Wizer::new();
+    let digest: [u8; 32] = Sha256::digest(&wasm).into();
     let mut imports = HashMap::new();
     let compiled =
-        compile_contract(&EmptyClient, &engine, &wizer, &wasm, None, &mut imports).await?;
+        compile_contract(&EmptyClient, &engine, &wizer, &wasm, &digest, &mut imports).await?;
     let export = compiled.get_coordination_script("publish")?;
     let signer = SigningKey::from_bytes(&[0x42; 32]).verifying_key();
     let ledger = Ledger::new(
@@ -186,9 +201,10 @@ async fn ordered_application_events_are_published_atomically() -> anyhow::Result
         1_000_000,
         "fixture",
         signer,
-        [],
+        stream::empty(),
         CardanoCtx::default(),
-    );
+    )
+    .await?;
     let mut store = Store::new(&engine, Ctx::default());
 
     let mut pending = Vec::new();

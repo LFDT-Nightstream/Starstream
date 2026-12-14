@@ -928,9 +928,8 @@ fn visit_return(b: &mut TaggedR1csBuilder<'_, ConstraintScope>) {
     // Start with the method receive phase, then select the root or constructor
     // phase using their mutually exclusive indicators. No constraint makes them
     // exclusive: a constructor frame whose caller is Coord(0) would get phase 1
-    // here where the spec says Executing. The Lean refinement assumes the spec
-    // never builds such a frame (`SavedContext.called`), which the opcodes that
-    // push constructor frames have to prove.
+    // here where the spec says Executing. The spec never builds such a frame:
+    // Coord(0) runs no code, and its only frame is the entry program call.
     b.push_gated_linear_zero(
         Opcode::Return.selector(),
         [
