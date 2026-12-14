@@ -280,10 +280,14 @@ impl Opcode {
     pub fn required_constructor_frame(&self) -> Option<bool> {
         match self {
             Self::Mint | Self::EnterMint | Self::NewUtxo | Self::EnterConstructor => Some(true),
+            // An effect frame is not a constructor call. No opcode reads the
+            // flag of an effect frame, but an unconstrained cell is one the
+            // prover chooses.
             Self::Attach
             | Self::EnterAttach
             | Self::CallMethod
             | Self::CallCoordinator
+            | Self::RaiseEffect
             | Self::BeginExecution
             | Self::EnterCall => Some(false),
             _ => None,

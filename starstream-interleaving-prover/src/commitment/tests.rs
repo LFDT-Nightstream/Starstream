@@ -144,11 +144,13 @@ fn output_selection_handles_every_block_count() {
             row[COL_OUT[i]] = wrong[i];
             let word = wrong[i].as_canonical_u64();
             row[COL_OUT_WORDS[2 * i]] = F::new(word & u64::from(u32::MAX));
-            let hi = F::new(word >> 32);
-            row[COL_OUT_WORDS[2 * i + 1]] = hi;
-            let delta = hi - F::new(u64::from(u32::MAX));
-            row[COL_CANONICAL_HIGH_MAX[4 + i]] = if delta == F::ZERO { F::ONE } else { F::ZERO };
-            row[COL_CANONICAL_HIGH_INV[4 + i]] = delta.try_inverse().unwrap_or(F::ZERO);
+            row[COL_OUT_WORDS[2 * i + 1]] = F::new(word >> 32);
+            assign_canonical_advice(
+                &mut row,
+                4 + i,
+                COL_OUT_WORDS[2 * i],
+                COL_OUT_WORDS[2 * i + 1],
+            );
         }
         range_check_layout().assign_bits(&mut row).unwrap();
         let Err(neo_ccs::CcsError::RowFail { row }) = check(&row) else {
@@ -315,25 +317,26 @@ fn tampered_compression_and_canonical_aliases_are_rejected() {
             "column {column}"
         );
     }
-    // p reconstructs to zero in the field but must not alias the zero root.
+    // p reconstructs to zero in the field but must not alias the zero root:
+    // its shifted low limb overflows the u32 range.
     let mut alias = trace.clone();
     if let Step::NewUtxo { arguments, .. } = &mut alias.0[2] {
-        *arguments = StarstreamValue([0xffff_ffff_0000_0001, 0, 0, 0]);
+        *arguments = StarstreamValue([0xffff_ffff_ffff_ffc5, 0, 0, 0]);
     }
     if let Step::EnterConstructor { arguments, .. } = &mut alias.0[3] {
-        *arguments = StarstreamValue([0xffff_ffff_0000_0001, 0, 0, 0]);
+        *arguments = StarstreamValue([0xffff_ffff_ffff_ffc5, 0, 0, 0]);
     }
     assert!(matches!(
         crate::verify_sat(&alias, &Default::default()),
         Err(Error::Unsatisfied(Unsatisfied::Constraint {
             constraint,
             ..
-        })) if constraint == "canonical event roots"));
+        })) if constraint == "COL_CANONICAL_LOW_SHIFTED"));
 }
 
 #[test]
 fn full_field_roots_survive_ram_and_batching() {
-    let root = StarstreamValue([0xffff_ffff_0000_0000, 1 << 50, (1 << 32) + 1, 0]);
+    let root = StarstreamValue([0xffff_ffff_ffff_ffc4, 1 << 50, (1 << 32) + 1, 0]);
     let trace = crate::tests::method_call_trace_with_values(true, root.clone(), root.clone(), root);
     let statement = expected(
         &trace,

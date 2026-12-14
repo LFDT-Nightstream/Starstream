@@ -632,7 +632,7 @@ pub enum EventCodecError {
     #[error("expected {expected} blocks from the static template, found {actual}")]
     WrongBlockCount { expected: usize, actual: usize },
 
-    #[error("block {block}, word {word}: non-canonical Goldilocks value {value}")]
+    #[error("block {block}, word {word}: non-canonical field value {value}")]
     NonCanonicalField {
         block: usize,
         word: usize,

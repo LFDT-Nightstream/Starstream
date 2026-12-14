@@ -83,7 +83,7 @@ fn fixture_with_handle(
     consumed: bool,
     handle: ResourceHandle,
 ) -> (Trace, TransactionStatement, TraceCommitments) {
-    let input = StarstreamValue([0xffff_ffff_0000_0000, 1 << 50, (1 << 32) + 1, 0]);
+    let input = StarstreamValue([0xffff_ffff_ffff_ffc4, 1 << 50, (1 << 32) + 1, 0]);
     let output = StarstreamValue([17, 18, 19, 20]);
     let mut trace = Trace::new([
         Step::SetStorage {
