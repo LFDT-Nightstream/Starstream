@@ -1,0 +1,1 @@
+../../../examples/nft_minting.test.star
