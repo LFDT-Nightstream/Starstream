@@ -71,7 +71,7 @@ const fixtures = join(workspace, "kink/submit/cases");
 const [submission, live, tips] = await Promise.all(["http-new-output.json", "http-fresh-live.json", "http-fresh-tips.json"]
   .map((name) => Bun.file(join(fixtures, name)).json()));
 const admitted = run("submit", {
-  PGM: submission, ADMIN: admin, SIGNERS: [admin], LIVE: live, TIPS: tips, BLOCKS: published.blocks, ...projection,
+  PGM: submission, SIGNERS: [admin], LIVE: live, TIPS: tips, BLOCKS: published.blocks, ...projection,
 });
 strictEqual(admitted.outcome, "accepted");
 deepStrictEqual(admitted.account_nonces, [[admin, 3]]);

@@ -586,7 +586,7 @@ fn signer_membership_checks_both_limbs_and_slot_presence() {
     for wrong in [key ^ 1, key ^ (1 << 32)] {
         assert!(crate::verify_sat(&trace, &[0, wrong].into()).is_err());
     }
-    let normalized = crate::step::normalize_with_inputs(&trace, &signers, &[]);
+    let normalized = crate::step::normalize_with_inputs(&trace, &signers, &[]).unwrap();
     let mut rows: Vec<_> = normalized.steps.iter().map(build_witness_vector).collect();
     let mut preload = crate::memory::preload_tables(&normalized.method_table);
     crate::memory::preload_signers(&mut preload, &signers);

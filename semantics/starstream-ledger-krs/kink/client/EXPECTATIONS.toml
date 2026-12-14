@@ -15,8 +15,8 @@ programs = ["cases/prepare.toml"]
 pattern = '''
 <result>
   clientPrepared(
-    ListItem(loadedLoaded(referenceGenesis(1), outputSnapshot(C:Bytes, "counter", M:Set, b"\x01\x28\x01\x28\x02", _:List, newCoroutine)))
-    ListItem(loadedLoaded(referenceGenesis(0), outputSnapshot(C:Bytes, "counter", M:Set, b"\x01\x14\x01\x14\x02", _:List, newCoroutine))))
+    ListItem(loadedLoaded(referenceTransaction(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 1), outputSnapshot(C:Bytes, "counter", M:Set, b"\x01\x28\x01\x28\x02", _:List, newCoroutine)))
+    ListItem(loadedLoaded(referenceTransaction(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 0), outputSnapshot(C:Bytes, "counter", M:Set, b"\x01\x14\x01\x14\x02", _:List, newCoroutine))))
 </result>
 '''
 
@@ -35,7 +35,7 @@ id = "invalid-contract-width-refused-before-guest-hydration"
 programs = ["cases/prepare-malformed-contract.toml"]
 pattern = '''
 <result> clientRejected("invalid-contract-digest") </result>
-<genesis> .List </genesis>
+<transactions> .Map </transactions>
 <references> .List </references>
 <bindings> .Map </bindings>
 <outputs> .List </outputs>
@@ -46,7 +46,7 @@ id = "invalid-published-contract-width-refused-before-guest-hydration"
 programs = ["cases/prepare-malformed-snapshot.toml"]
 pattern = '''
 <result> clientRejected("invalid-contract-digest") </result>
-<genesis> ListItem(outputSnapshot(b"\x01\x02", "meter", .Set, b"\x00", .List, newCoroutine)) </genesis>
+<transactions> b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc" |-> ListItem(outputSnapshot(b"\x01\x02", "meter", .Set, b"\x00", .List, newCoroutine)) </transactions>
 <references> .List </references>
 <bindings> .Map </bindings>
 <outputs> .List </outputs>
@@ -58,7 +58,7 @@ programs = ["cases/continue-a.toml"]
 pattern = '''
 <result>
   clientAssembled(
-    ListItem(referenceGenesis(0)) ListItem(referenceGenesis(1)),
+    ListItem(referenceTransaction(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 0)) ListItem(referenceTransaction(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 1)),
     ListItem(outputSnapshot(_:Bytes, "counter", _:Set, b"\x01\x28\x01\x14\x02", .List, originContinued(0))),
     ListItem(eventEvent("counter-api", "updated", b"\x0a")), .Set)
 </result>
@@ -70,7 +70,7 @@ programs = ["cases/continue-b.toml"]
 pattern = '''
 <result>
   clientAssembled(
-    ListItem(referenceGenesis(0)) ListItem(referenceGenesis(1)),
+    ListItem(referenceTransaction(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 0)) ListItem(referenceTransaction(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 1)),
     ListItem(outputSnapshot(_:Bytes, "counter", _:Set, b"\x01\x3e\x01\x28\x02", .List, originContinued(1))),
     ListItem(eventEvent("counter-api", "updated", b"\x0b")), .Set)
 </result>
@@ -82,7 +82,7 @@ programs = ["cases/mixed-output-lineage.toml"]
 pattern = '''
 <result>
   clientAssembled(
-    ListItem(referenceGenesis(1)) ListItem(referenceGenesis(0)),
+    ListItem(referenceTransaction(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 1)) ListItem(referenceTransaction(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 0)),
     ListItem(outputSnapshot(C:Bytes, "counter", _:Set, b"\x01\x14\x01\x14\x02", _:List, originContinued(1)))
     ListItem(outputSnapshot(C, "counter", .Set, b"\x63", .List, newCoroutine)),
     .List, .Set)
@@ -183,8 +183,8 @@ programs = ["cases/prepare-malformed-transaction-index.toml"]
 pattern = '<result> clientRejected("invalid-output-index") </result>'
 
 [[pattern]]
-id = "out-of-range-genesis-positions-refused-before-lookup"
-programs = ["cases/prepare-genesis-negative-index.toml", "cases/prepare-genesis-overflow-index.toml"]
+id = "out-of-range-transaction-positions-refused-before-lookup"
+programs = ["cases/prepare-transaction-negative-index.toml", "cases/prepare-malformed-transaction-index.toml"]
 pattern = '''
 <result> clientRejected("invalid-output-index") </result>
 <references> .List </references>
@@ -216,13 +216,14 @@ pattern = '''
 id = "prepared-outputs-retain-the-captured-module-state"
 programs = ["cases/prepare.toml"]
 pattern = '''
-<genesis>
-  ListItem(outputSnapshot(CA:Bytes, "counter", MA:Set, SA:Bytes, ModulesA:List, newCoroutine))
-  ListItem(outputSnapshot(CB:Bytes, "counter", MB:Set, SB:Bytes, ModulesB:List, newCoroutine))
-</genesis>
+<transactions>
+  b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc" |-> (
+    ListItem(outputSnapshot(CA:Bytes, "counter", MA:Set, SA:Bytes, ModulesA:List, newCoroutine))
+    ListItem(outputSnapshot(CB:Bytes, "counter", MB:Set, SB:Bytes, ModulesB:List, newCoroutine)))
+</transactions>
 <result>
   clientPrepared(
-    ListItem(loadedLoaded(referenceGenesis(1), outputSnapshot(CB, "counter", MB, SB, ModulesB, newCoroutine)))
-    ListItem(loadedLoaded(referenceGenesis(0), outputSnapshot(CA, "counter", MA, SA, ModulesA, newCoroutine))))
+    ListItem(loadedLoaded(referenceTransaction(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 1), outputSnapshot(CB, "counter", MB, SB, ModulesB, newCoroutine)))
+    ListItem(loadedLoaded(referenceTransaction(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 0), outputSnapshot(CA, "counter", MA, SA, ModulesA, newCoroutine))))
 </result>
 '''

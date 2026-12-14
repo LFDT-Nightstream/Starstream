@@ -1,7 +1,11 @@
 use super::{LocalLedger, NETWORK, original_score_fund, output_snapshot, score_publish_attempt};
-use anyhow::{Result, ensure};
+
+use std::collections::BTreeSet;
+
+use anyhow::{Context as _, Result, ensure};
 use bytes::BytesMut;
 use ed25519_dalek::SigningKey;
+use futures::stream;
 use http::{Request, StatusCode, Uri};
 use http_body_util::{BodyExt as _, Full};
 use serde_json::{Value, json};
@@ -9,14 +13,11 @@ use sha2::{Digest, Sha256};
 use starstream_ledger::client::http::{ClientBuilder, build_transaction_request};
 use starstream_ledger::client::runtime::{Ctx, compile_contract};
 use starstream_ledger::server::Ledger;
-use starstream_ledger::{
-    CardanoCtx, Transaction, TransactionInput, TransactionOutput, encode_digest,
-};
+use starstream_ledger::{CardanoCtx, Transaction, TransactionInput, encode_digest};
 use starstream_runtime::{Contract, ContractLookup};
 use tokio_util::codec::Encoder as _;
 use wasmtime::component::{Component, Type, Val};
 use wasmtime::{Engine, Store};
-use wasmtime_wizer::{WasmtimeWizerComponent, Wizer};
 use wrpc::wasmtime::ValEncoder;
 
 struct NoContractLookup;
@@ -26,15 +27,13 @@ impl ContractLookup<Ctx> for NoContractLookup {
     }
 }
 
-async fn genesis(wasm: &[u8], digest: [u8; 32]) -> Result<TransactionOutput> {
+async fn original_storage(wasm: &[u8], digest: &[u8; 32]) -> Result<BytesMut> {
     let mut config = wasmtime::Config::default();
     starstream_ledger::configure_wasmtime(&mut config);
     let engine = Engine::new(&config).map_err(|error| anyhow::anyhow!("{error:#}"))?;
-    let wizer = Wizer::new();
-    let (instrumentation, bytes) = wizer.instrument_component(wasm)?;
     let component =
-        Component::from_binary(&engine, &bytes).map_err(|error| anyhow::anyhow!("{error:#}"))?;
-    let contract = Contract::new(&component, None, NoContractLookup)
+        Component::from_binary(&engine, wasm).map_err(|error| anyhow::anyhow!("{error:#}"))?;
+    let contract = Contract::new(&component, &encode_digest(digest), NoContractLookup)
         .map_err(|error| anyhow::anyhow!("{error:#}"))?;
     let run = contract
         .get_coordination_script("example")
@@ -58,7 +57,6 @@ async fn genesis(wasm: &[u8], digest: [u8; 32]) -> Result<TransactionOutput> {
         anyhow::bail!("expected exactly one original Score output");
     };
     let output = output.clone();
-    let saved_instance = output.instance();
     let fields = output
         .storage(storage)
         .call_get(&mut store)
@@ -67,16 +65,11 @@ async fn genesis(wasm: &[u8], digest: [u8; 32]) -> Result<TransactionOutput> {
     let mut encoded = BytesMut::new();
     ValEncoder::new(Type::Record(storage.ty().clone()))
         .encode(&Val::Record(fields), &mut encoded)?;
-    let snapshot = wizer
-        .snapshot_component(
-            &instrumentation,
-            &mut WasmtimeWizerComponent {
-                store: &mut store,
-                instance: saved_instance,
-            },
-        )
-        .await?;
-    let expected = [
+    Ok(encoded)
+}
+
+fn original_methods() -> BTreeSet<(u64, u64, u64, u64)> {
+    [
         "get_chips",
         "get_mult",
         "plus_chips",
@@ -89,16 +82,7 @@ async fn genesis(wasm: &[u8], digest: [u8; 32]) -> Result<TransactionOutput> {
         let word = |index: usize| u64::from_le_bytes(hash[index..index + 8].try_into().unwrap());
         (word(0), word(8), word(16), word(24))
     })
-    .into_iter()
-    .collect();
-    Ok(TransactionOutput {
-        contract: digest,
-        instance: "score-progress".into(),
-        methods: expected,
-        storage: encoded.to_vec().into(),
-        state: starstream_ledger::runtime::parse_state(&snapshot).collect::<Result<_>>()?,
-        input: None,
-    })
+    .into()
 }
 
 pub async fn observe(wasm: &[u8]) -> Result<Value> {
@@ -106,7 +90,7 @@ pub async fn observe(wasm: &[u8]) -> Result<Value> {
     ensure!(
         hex::encode(digest) == "2d20c7de85815c0a6ead182df326a94b8c0293caccbd5a5f564802d9095cfd6e"
     );
-    let genesis = genesis(wasm, digest).await?;
+    let storage = original_storage(wasm, &digest).await?;
     let mut config = wasmtime::Config::default();
     starstream_ledger::server::configure_wasmtime(&mut config);
     let engine = Engine::new(&config).map_err(|error| anyhow::anyhow!("{error:#}"))?;
@@ -118,13 +102,15 @@ pub async fn observe(wasm: &[u8]) -> Result<Value> {
         u64::MAX,
         NETWORK,
         key,
-        [genesis.clone(), genesis.clone()],
+        stream::empty(),
         CardanoCtx::default(),
-    );
+    )
+    .await?;
     let base = Uri::from_static("/");
-    let client =
-        ClientBuilder::new(LocalLedger(&ledger), LocalLedger(&ledger), base.clone()).build();
-    ensure!(client.get_genesis().await? == [genesis.clone(), genesis.clone()]);
+    let mut config = wasmtime::Config::default();
+    starstream_ledger::configure_wasmtime(&mut config);
+    let engine = Engine::new(&config).map_err(|error| anyhow::anyhow!("{error:#}"))?;
+    let client = ClientBuilder::new(LocalLedger(&ledger), base.clone(), engine).build();
     ensure!(
         original_score_fund(&ledger, &base, admin.clone(), 1, 9021)
             .await?
@@ -147,7 +133,7 @@ pub async fn observe(wasm: &[u8]) -> Result<Value> {
         client.engine(),
         client.wizer(),
         wasm,
-        None,
+        &digest,
         &mut imports,
     )
     .await?;
@@ -171,8 +157,8 @@ pub async fn observe(wasm: &[u8]) -> Result<Value> {
     let [created] = creation.outputs.as_slice() else {
         anyhow::bail!("expected one derived original output");
     };
-    ensure!(created.contract == genesis.contract && created.instance == genesis.instance);
-    ensure!(created.storage == genesis.storage && created.methods == genesis.methods);
+    ensure!(created.contract == digest && created.instance.as_ref() == "score-progress");
+    ensure!(created.storage.as_ref() == storage && created.methods == original_methods());
     let nonce = |number| [(key.to_bytes(), number)].into();
     let submit = |transaction| client.transact(admin.clone(), NETWORK, transaction);
     let reject = |transaction: Transaction| {
@@ -188,18 +174,29 @@ pub async fn observe(wasm: &[u8]) -> Result<Value> {
     };
     let (missing_digest, missing) = reject(creation.clone()).await?;
     ensure!(client.block_height().await? == 3);
-    let first_genesis = TransactionInput::genesis(0);
-    let second_genesis = TransactionInput::genesis(1);
-    let (duplicate_digest, duplicate) = reject(Transaction {
-        inputs: vec![first_genesis.clone(), first_genesis.clone()],
+    let setup_transaction = Transaction {
+        outputs: [creation.outputs.clone(), creation.outputs.clone()].concat(),
         nonces: nonce(3),
+        ..creation.clone()
+    };
+    let setup = submit(setup_transaction.clone()).await?;
+    ensure!(
+        setup == setup_transaction.digest()?
+            && client.get_transaction(setup).await?.as_ref() == Some(&setup_transaction)
+    );
+    ensure!(client.block_height().await? == 4);
+    let first_setup = TransactionInput::new(setup, 0);
+    let second_setup = TransactionInput::new(setup, 1);
+    let (duplicate_digest, duplicate) = reject(Transaction {
+        inputs: vec![first_setup.clone(), first_setup.clone()],
+        nonces: nonce(4),
         ..creation.clone()
     })
     .await?;
-    ensure!(client.block_height().await? == 3);
+    ensure!(client.block_height().await? == 4);
     let transaction = Transaction {
-        inputs: vec![first_genesis.clone()],
-        nonces: nonce(3),
+        inputs: vec![first_setup.clone()],
+        nonces: nonce(4),
         ..creation.clone()
     };
     let first = submit(transaction.clone()).await?;
@@ -208,21 +205,24 @@ pub async fn observe(wasm: &[u8]) -> Result<Value> {
             && client.get_transaction(first).await?.as_ref() == Some(&transaction)
     );
     let height = client.block_height().await?;
-    ensure!(height == 4);
+    ensure!(height == 5);
+    let last = height
+        .checked_sub(1)
+        .context("transaction added no block")?;
     let first_output = TransactionInput::new(first, 0);
-    let first_tip = client.get_coroutine_tip(&first_genesis).await?;
+    let first_tip = client.get_coroutine_tip(&first_setup).await?;
     let new_tip = client.get_coroutine_tip(&first_output).await?;
     ensure!(first_tip.is_none() && new_tip == Some(first_output.clone()));
     let original_envelope = client
         .get_transaction_envelope(&first)
         .await?
         .ok_or_else(|| anyhow::anyhow!("missing accepted transaction envelope"))?;
-    let original_block = client.get_block(height).await?;
+    let original_block = client.get_block(last).await?;
     ensure!(original_block == Some(vec![original_envelope.clone()]));
     let original_nonce = client.get_account_nonce(&key).await?;
-    ensure!(original_nonce == Some(3));
-    let second_genesis_tip = client.get_coroutine_tip(&second_genesis).await?;
-    ensure!(second_genesis_tip.as_ref() == Some(&second_genesis));
+    ensure!(original_nonce == Some(4));
+    let second_setup_tip = client.get_coroutine_tip(&second_setup).await?;
+    ensure!(second_setup_tip.as_ref() == Some(&second_setup));
 
     let request = build_transaction_request(&base, admin.clone(), NETWORK, transaction.clone())?;
     let (parts, body) = request.into_parts();
@@ -244,10 +244,10 @@ pub async fn observe(wasm: &[u8]) -> Result<Value> {
     let replay_nonce = client.get_account_nonce(&key).await?;
     let record_unchanged = client.get_transaction(first).await?.as_ref() == Some(&transaction)
         && client.get_transaction_envelope(&first).await?.as_ref() == Some(&original_envelope);
-    let block_unchanged = client.get_block(height).await? == original_block;
-    let tips_unchanged = client.get_coroutine_tip(&first_genesis).await? == first_tip
+    let block_unchanged = client.get_block(last).await? == original_block;
+    let tips_unchanged = client.get_coroutine_tip(&first_setup).await? == first_tip
         && client.get_coroutine_tip(&first_output).await? == new_tip
-        && client.get_coroutine_tip(&second_genesis).await? == second_genesis_tip;
+        && client.get_coroutine_tip(&second_setup).await? == second_setup_tip;
     ensure!(replay_height == height && replay_nonce == original_nonce);
     ensure!(record_unchanged && block_unchanged && tips_unchanged);
     let (stale_digest, stale) = reject(Transaction {
@@ -255,52 +255,53 @@ pub async fn observe(wasm: &[u8]) -> Result<Value> {
         ..transaction.clone()
     })
     .await?;
-    ensure!(client.block_height().await? == 4);
+    ensure!(client.block_height().await? == 5);
     let (spent_digest, spent) = reject(Transaction {
-        nonces: nonce(4),
+        nonces: nonce(5),
         outputs: vec![],
         ..transaction.clone()
     })
     .await?;
-    ensure!(client.block_height().await? == 4);
+    ensure!(client.block_height().await? == 5);
 
-    let get_genesis = client
-        .call_utxo_method(&second_genesis, "get-chips", &[])
+    let get_setup = client
+        .call_utxo_method(&second_setup, "get-chips", &[])
         .await?;
     let get_published = client
         .call_utxo_method(&first_output, "get-chips", &[])
         .await?;
-    ensure!(get_genesis == &[42][..] && get_published == &[42][..]);
+    ensure!(get_setup == &[42][..] && get_published == &[42][..]);
     let mut continuation = Transaction {
-        inputs: vec![second_genesis.clone()],
+        inputs: vec![second_setup.clone()],
         outputs: creation.outputs.clone(),
         events: vec![],
         proof: Box::default(),
-        nonces: nonce(4),
+        nonces: nonce(5),
         required_signers: Default::default(),
     };
     continuation.outputs[0].input = Some(1);
     let (out_of_range_digest, out_of_range) = reject(continuation.clone()).await?;
-    ensure!(client.block_height().await? == 4);
+    ensure!(client.block_height().await? == 5);
     continuation.outputs[0].input = Some(0);
     let mut swapped = continuation.clone();
     swapped.outputs[0].instance = "other".into();
     let (different_digest, different) = reject(swapped).await?;
-    ensure!(client.block_height().await? == 4);
+    ensure!(client.block_height().await? == 5);
     let second = submit(continuation.clone()).await?;
-    let second_tip = client.get_coroutine_tip(&second_genesis).await?;
+    let second_tip = client.get_coroutine_tip(&second_setup).await?;
     ensure!(
         second == continuation.digest()?
             && client.get_transaction(second).await?.as_ref() == Some(&continuation)
     );
     ensure!(second_tip == Some(TransactionInput::new(second, 0)));
     Ok(json!({
-        "genesis": [output_snapshot(&genesis), output_snapshot(&genesis)], "created": output_snapshot(created),
+        "setup": hex::encode(setup), "setup_outputs": setup_transaction.outputs.iter().map(output_snapshot).collect::<Vec<_>>(),
+        "created": output_snapshot(created),
         "account": hex::encode(key.to_bytes()), "published": hex::encode(first), "continued": hex::encode(second),
         "required_signers": transaction.required_signers,
-        "getters": [hex::encode(get_genesis), hex::encode(get_published)],
-        "first_genesis_tip_absent": first_tip.is_none(), "new_output_is_tip": new_tip == Some(first_output),
-        "continued_genesis_tip_moved": second_tip == Some(TransactionInput::new(second, 0)),
+        "getters": [hex::encode(get_setup), hex::encode(get_published)],
+        "first_setup_tip_absent": first_tip.is_none(), "new_output_is_tip": new_tip == Some(first_output),
+        "continued_setup_tip_moved": second_tip == Some(TransactionInput::new(second, 0)),
         "new_height": height, "final_height": client.block_height().await?,
         "duplicate_submission": {
             "digest": hex::encode(first), "status": replay_status.as_u16(), "message": replay_message,

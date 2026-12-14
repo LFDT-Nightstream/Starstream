@@ -40,14 +40,30 @@ pub(crate) fn method_table(trace: &Trace) -> Vec<MethodHash> {
 
 #[cfg(test)]
 pub(crate) fn normalize(trace: &Trace) -> NormalizedTrace {
-    normalize_with_inputs(trace, &Default::default(), &[])
+    normalize_with_inputs(trace, &Default::default(), &[]).unwrap()
 }
 
 pub(crate) fn normalize_with_inputs(
     trace: &Trace,
     signers: &std::collections::BTreeSet<u64>,
     output_tokens: &[starstream_interleaving_spec::OutputToken],
-) -> NormalizedTrace {
+) -> Result<NormalizedTrace, crate::Error> {
+    // Results reach the witness as whole field elements, with no limbs for
+    // the circuit to range-check, so reject aliases before packing them.
+    for (step, event) in trace.0.iter().enumerate() {
+        if let Step::Return { result }
+        | Step::ReceiveCallResult { result }
+        | Step::ExitEffectHandler { result }
+        | Step::ResumeEffect { result } = event
+            && result
+                .0
+                .0
+                .iter()
+                .any(|&word| word >= <F as p3_field::PrimeField64>::ORDER_U64)
+        {
+            return Err(crate::Unsatisfied::NonCanonicalResult { step }.into());
+        }
+    }
     let mut io_chain = [F::ZERO; 4];
     let signer_indices: HashMap<_, _> = signers.iter().copied().zip(0u32..).collect();
     let method_table = method_table(trace);
@@ -856,10 +872,10 @@ pub(crate) fn normalize_with_inputs(
         wit.push(row);
     }
 
-    NormalizedTrace {
+    Ok(NormalizedTrace {
         steps: wit,
         method_table,
-    }
+    })
 }
 
 pub(crate) struct NormalizedTrace {

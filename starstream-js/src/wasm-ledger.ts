@@ -1,4 +1,3 @@
-import { encodeDigest } from "./digest.ts";
 import {
   promising,
   RuntimeWeb,
@@ -13,7 +12,6 @@ const MAX_BODY_CHUNK = 1 << 16;
 interface Exports extends RuntimeWebExports {
   memory: WebAssembly.Memory;
   ledger_alloc(len: number): number;
-  ledger_import(wasm: number, len: number): number;
   ledger_start(config: number, len: number): number;
   ledger_poll(): number;
   ledger_handle(id: number, head: number, len: number): void;
@@ -32,32 +30,19 @@ interface Pending {
   abort: () => void;
 }
 
-/** Coordination script call producing genesis outputs. */
-export interface GenesisScript {
-  /** Digest of the contract exporting the coordination script. */
-  contract: Uint8Array;
-  /** Coordination script to call. */
-  script: string;
-  /** WAVE-encoded coordination script arguments. */
-  args?: string[];
-}
-
-/** Definition of a ledger's genesis. */
-export interface Genesis {
-  /** Coordination script calls producing the genesis outputs. */
-  scripts?: GenesisScript[];
-}
-
 /** Configuration of a `WasmLedger`. */
 export interface WasmLedgerOptions {
   /** Network identifier. */
   network: string;
   /** Ed25519 public key of the admin account. */
   admin: Uint8Array;
-  /** Genesis of the ledger, checked by the ledger. */
-  genesis?: Genesis;
-  /** Contracts the genesis scripts refer to. */
-  imports?: Uint8Array[];
+  /**
+   * Initial ledger state, as written by `starstream ledger state pack` or
+   * `state export`: the component model value encoding of a
+   * `list<list<list<u8>>>` of blocks, each holding signed envelopes admitted
+   * in order like posted ones, as one block. Defaults to an empty ledger.
+   */
+  state?: Uint8Array;
   /** Maximum amount of concurrent requests. */
   maxRequests?: number;
   /** Fuel available to each UTXO method call over `/rpc`. */
@@ -70,6 +55,12 @@ export interface WasmLedgerOptions {
 
 function clientImport(): never {
   throw new Error("ledger called an import of the ledger client");
+}
+
+function hex(bytes: Uint8Array): string {
+  return Array.from(bytes)
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
 }
 
 function latin1(bytes: Uint8Array): string {
@@ -161,8 +152,7 @@ export class WasmLedger {
     {
       network,
       admin,
-      genesis,
-      imports,
+      state,
       maxRequests,
       fuel,
       cardanoBlockHeight,
@@ -172,16 +162,8 @@ export class WasmLedger {
     const config = encoder.encode(
       JSON.stringify({
         network,
-        admin: Array.from(admin)
-          .map((b) => b.toString(16).padStart(2, "0"))
-          .join(""),
-        genesis: {
-          ...genesis,
-          scripts: genesis?.scripts?.map((script) => ({
-            ...script,
-            contract: encodeDigest(script.contract),
-          })),
-        },
+        admin: hex(admin),
+        state: state && hex(state),
         max_requests: maxRequests,
         fuel: fuel === undefined ? undefined : rawJSON(String(fuel)),
         cardano_block_height:
@@ -197,12 +179,6 @@ export class WasmLedger {
     const ledger = new WasmLedger();
     await ledger.instantiate(module);
     ledger.busy = true;
-    for (const wasm of imports ?? []) {
-      const ptr = ledger.write(wasm);
-      await ledger.call(async () =>
-        ledger.exports.ledger_import(ptr, wasm.length),
-      );
-    }
     const ptr = ledger.write(config);
     await ledger.call(() => ledger.startLedger(ptr, config.length));
     ledger.busy = false;
@@ -252,6 +228,11 @@ export class WasmLedger {
     );
     return response;
   };
+
+  /** Whether the ledger has trapped or been disposed. */
+  get failed(): boolean {
+    return Boolean(this.failure);
+  }
 
   /** Stop the ledger, failing pending and later requests. */
   dispose(): void {

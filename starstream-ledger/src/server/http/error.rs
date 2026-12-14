@@ -283,8 +283,6 @@ pub enum RpcPostError {
     Runtime(wasmtime::Error),
     #[error("execution trapped: {0}")]
     Trap(wasmtime::Trap),
-    #[error("resource table error: {0}")]
-    ResourceTable(wasmtime::component::ResourceTableError),
     #[error("handler dropped an unread parameter")]
     Unread,
     #[error("handler failed: {0}")]
@@ -347,7 +345,6 @@ impl RpcPostError {
             | Self::StorageDecoding(..)
             | Self::Runtime(..)
             | Self::ParameterConversion(..)
-            | Self::ResourceTable(..)
             | Self::Unread
             | Self::Handler(..)
             | Self::ResultEncoding(..) => http::StatusCode::INTERNAL_SERVER_ERROR,
@@ -386,10 +383,14 @@ impl RpcGetError {
 
 #[derive(Debug, Error)]
 pub enum UtxoQueryError {
-    #[error("unknown query parameter `{0}`, expected `index` and optionally `transaction`")]
+    #[error("unknown query parameter `{0}`, expected `transaction` and `index`")]
     UnknownParameter(Box<str>),
     #[error("query parameter `{0}` specified more than once")]
     DuplicateParameter(Box<str>),
+    #[error("`transaction` and `index` query parameters missing")]
+    Missing,
+    #[error("`transaction` query parameter missing")]
+    TransactionMissing,
     #[error("`index` query parameter missing")]
     IndexMissing,
     #[error("failed to parse transaction digest: {0}")]

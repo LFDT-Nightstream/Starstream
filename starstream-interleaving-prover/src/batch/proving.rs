@@ -91,8 +91,11 @@ impl ProofConfig {
             ));
         }
         let batch = Batch::new(batch_size)?;
-        let normalized =
-            crate::step::normalize_with_inputs(trace, &statement.signers, &statement.output_tokens);
+        let normalized = crate::step::normalize_with_inputs(
+            trace,
+            &statement.signers,
+            &statement.output_tokens,
+        )?;
         let packed = batch.pack(&normalized.steps);
         let preload = crate::memory::transaction_preload(&normalized.method_table, statement)?;
         let preload = preload.entries();
@@ -459,8 +462,11 @@ impl InterleavingProofContext {
         statement: &TransactionStatement,
         roots: super::Roots<'_>,
     ) -> Result<InterleavingProof, ProvingError> {
-        let normalized =
-            crate::step::normalize_with_inputs(trace, &statement.signers, &statement.output_tokens);
+        let normalized = crate::step::normalize_with_inputs(
+            trace,
+            &statement.signers,
+            &statement.output_tokens,
+        )?;
         let padding = normalized
             .steps
             .last()

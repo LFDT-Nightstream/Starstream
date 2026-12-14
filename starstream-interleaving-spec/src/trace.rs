@@ -10,7 +10,7 @@ use crate::METHOD_WORDS;
 /// and the sender need to agree, but it doesn't have any direct effect on the
 /// control flow.
 ///
-/// Four canonical Goldilocks words of an opaque object root. Payload hashing
+/// Four canonical field words of an opaque object root. Payload hashing
 /// (including schema and length) belongs to the program proof, not this model.
 /// Unit uses the direct constant encoding [`Self::UNIT_VALUE`] instead.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]

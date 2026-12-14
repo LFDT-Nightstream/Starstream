@@ -923,13 +923,7 @@ reason = "These assertions concern JavaScript request handling, streaming, URL r
 
 [[disposition]]
 native_source = "starstream-js/test/ledger.test.ts"
-tests = ["genesis", "genesis failure"]
-status = "partially-outside-semantic-slice"
-reason = "The locked decoded comparisons cover exact startup, logical guest output, ledger readback, and imported-contract refusal. sdk-genesis-fixture.toml records each assertion's coverage and the SDK transport, global WIT delivery and schema decoding that remain native SDK concerns."
-
-[[disposition]]
-native_source = "starstream-js/test/ledger.test.ts"
-tests = ["compile failure", "missing", "contract and UTXO method calls"]
+tests = ["initial block", "start failure", "compile failure", "missing", "contract and UTXO method calls"]
 status = "observer-needed"
 reason = "The SDK integration harness also asserts behavior across the real compiler, ledger and RPC boundary. The decoded UTXO lookup rules have independent ledger cases. The JavaScript harness remains the source for browser-host integration and its exact call, rollback, diagnostic and transaction observations."
 
@@ -937,8 +931,6 @@ reason = "The SDK integration harness also asserts behavior across the real comp
 native_source = "starstream-js/test/ledger.test.ts"
 run_status = "unrun"
 cases = [
-  { test = "genesis", line = 115, case = "starstream-js/test/ledger.test.ts::genesis#decoded-startup", corpus = "integration/kink/sdk-genesis", expected = "started", observations = ["decoded-startup", "logical-guest-output", "ledger-readback"] },
-  { test = "genesis failure", line = 216, case = "starstream-js/test/ledger.test.ts::genesis failure#missing-import", corpus = "integration/kink/sdk-genesis", expected = "contract-not-imported", observations = ["decoded-import-refusal", "contract-digest"] },
   { test = "compile failure", line = 232, case = "sdk/compile-failure", corpus = "syntax/kink", expected = "parse-rejected", observations = ["parser-rejection"], pending = "The JavaScript compiler wrapper also asserts that the exception names broken.star." },
   { test = "missing", line = 279, case = "cases/sdk-missing-contract.toml", corpus = "../starstream-ledger-krs/kink", expected = "contract-not-found", observations = ["decoded-lookup"] },
   { test = "missing", line = 279, case = "cases/sdk-missing-transaction.toml", corpus = "../starstream-ledger-krs/kink", expected = "transaction-not-found", observations = ["decoded-lookup"] },
@@ -1083,7 +1075,7 @@ cases = [
 native_source = "starstream-ledger/tests/ledger.rs"
 corpus = "../starstream-ledger-krs/kink/submit"
 run_status = "unrun"
-fixture_adaptation = "These inputs begin at the decoded ledger boundary. They preserve the two genesis indices, input lists, continuation indices, contract equality, instance names, and six Score method hashes. Contract and transaction digests are distinct fixture identifiers. Storage and module state stand in for the native Wizer payload."
+fixture_adaptation = "These inputs begin at the decoded ledger boundary. They preserve the two setup output indices, input lists, continuation indices, contract equality, instance names, and six Score method hashes. Contract and transaction digests are distinct fixture identifiers. Storage and module state stand in for the native Wizer payload."
 cases = [
   { test = "http", line = 599, case = "cases/http-missing-signer-nonce.toml", expected = "nonce-missing", observations = ["submission-rejection", "genesis-state"] },
   { test = "http", line = 622, case = "cases/http-duplicate-input.toml", expected = "input-duplicate", native_error = "duplicate input", observations = ["submission-rejection", "genesis-state"] },
@@ -1100,7 +1092,6 @@ native_source = "starstream-ledger/tests/ledger.rs"
 corpus = "../starstream-ledger-krs/kink"
 run_status = "unrun"
 cases = [
-  { test = "http", line = 329, case = "cases/http-second-genesis.toml", observations = ["genesis-output", "instance", "method-hashes"], pending = "Compare the complete native genesis payload and the subsequent get-chips RPC result at line 749." },
   { test = "http", line = 639, case = "cases/http-published-output.toml", observations = ["published-output", "instance", "method-hashes"], pending = "Compare the full native transaction and the subsequent get-chips RPC result at line 755." },
 ]
 
@@ -1898,7 +1889,7 @@ native_source = "starstream-ledger/tests/ledger.rs"
 native_suite = "starstream-ledger/ledger"
 corpus = "../starstream-ledger-krs/kink/publication/score-http"
 run_status = "locked"
-fixture_adaptation = "The native observer runs the original Score publication sequence through the pinned in-memory HTTP handlers. KRS receives the decoded, validated component and the independently observed starting account state for each request."
+fixture_adaptation = "The native observer runs the original Score publication sequence through the in-memory HTTP handlers of the checkout. KRS receives the decoded, validated component and the independently observed starting account state for each request."
 cases = [
   { test = "http", line = 334, case = "cases/unfunded-score.toml", observations = ["original-score-publication-transition"] },
   { test = "http", line = 434, case = "cases/fee-refusal.toml", observations = ["original-score-publication-transition"] },
@@ -1924,7 +1915,7 @@ native_source = "starstream-ledger/tests/ledger.rs"
 native_suite = "starstream-ledger/ledger"
 corpus = "../starstream-ledger-krs/kink/funding"
 run_status = "locked"
-fixture_adaptation = "The pinned native observer submits the original signed Score funding requests and observes the read handlers. The decoded KRS definition checks admin and transaction nonce roles, account creation and credit, and the ordered action list."
+fixture_adaptation = "The native observer, built from the checkout, submits the original signed Score funding requests and observes the read handlers. The decoded KRS definition checks admin and transaction nonce roles, account creation and credit, and the ordered action list."
 cases = [
   { test = "http", line = 307, case = "cases/initial-height.toml", observations = ["decoded-account-and-block-state"] },
   { test = "http", line = 321, case = "cases/initial-block-zero.toml", observations = ["decoded-account-and-block-state"] },
@@ -1966,7 +1957,7 @@ native_source = "starstream-ledger/tests/ledger.rs"
 native_suite = "starstream-ledger/ledger"
 corpus = "integration/kink/score-runtime/http-live"
 run_status = "locked"
-fixture_adaptation = "Recreate the original Score component, Wizer snapshots and signed requests in the pinned ledger. KRS preserves the captured physical snapshots in decoded ledger state and independently derives the logical checkpoint before invoking both getters. A follow-on control resubmits the exact signed creation envelope and compares rejection and preserved state."
+fixture_adaptation = "Recreate the original Score component, Wizer snapshots and signed requests in the ledger of the checkout. KRS preserves the captured physical snapshots in decoded ledger state and independently derives the logical checkpoint before invoking both getters. A follow-on control resubmits the exact signed creation envelope and compares rejection and preserved state."
 cases = [
   { test = "http", line = 599, case = "starstream-ledger/http#score-live-getter-and-lineage", observations = ["score-http-live-getter-and-lineage"] },
 ]

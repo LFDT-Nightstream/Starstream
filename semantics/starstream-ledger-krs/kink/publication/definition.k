@@ -91,14 +91,10 @@ module STARSTREAM-LEDGER-SYNTAX
   syntax PreviousInput ::= "newCoroutine" [symbol(originNew), format(%1)]
   // KRS starstream-ledger-krs/src/lib.rs: Read::GetContract { digest }
   syntax ReadRequest ::= "getContract" "(" Bytes ")" [symbol(readGetContract), format(%1%2%3%4)]
-  // KRS starstream-ledger-krs/src/lib.rs: Read::GetGenesis
-  syntax ReadRequest ::= "getGenesis" [symbol(readGetGenesis), format(%1)]
   // KRS starstream-ledger-krs/src/lib.rs: Read::GetInput { reference }
   syntax ReadRequest ::= "getInputUtxo" "(" OutputRef ")" [symbol(readGetInput), format(%1%2%3%4)]
   // KRS starstream-ledger-krs/src/lib.rs: Read::GetTransaction { digest }
   syntax ReadRequest ::= "getTransaction" "(" Bytes ")" [symbol(readGetTransaction), format(%1%2%3%4)]
-  // KRS starstream-ledger-krs/src/lib.rs: Reference::Genesis { index }
-  syntax OutputRef ::= "genesisOutput" "(" Int ")" [symbol(referenceGenesis), format(%1%2%3%4)]
   // KRS starstream-ledger-krs/src/lib.rs: Reference::Transaction { digest, index }
   syntax OutputRef ::= "transactionOutput" "(" Bytes "," Int ")" [symbol(referenceTransaction), format(%1%2%3%4 %5%6)]
   // KRS starstream-ledger-krs/src/publication.rs: Request::Publish { digest, component, rpc, nonce, fee }
@@ -200,8 +196,6 @@ module STARSTREAM-LEDGER
   syntax String ::= "referenceError" "(" OutputRef ")" [symbol(referenceError), function, total]
   // KRS starstream-ledger-krs/src/lib.rs: Result::Component { component }
   syntax ReadResult ::= "#" "resolvedComponent" "(" Bytes ")" [symbol(resultComponent), format(%1%2%3%4%5)]
-  // KRS starstream-ledger-krs/src/lib.rs: Result::GenesisOutputs { outputs }
-  syntax ReadResult ::= "#" "resolvedGenesis" "(" List ")" [symbol(resultGenesisOutputs), format(%1%2%3%4%5)]
   // KRS starstream-ledger-krs/src/lib.rs: Result::Output { output }
   syntax ReadResult ::= "#" "resolvedOutput" "(" OutputSnapshot ")" [symbol(resultOutput), format(%1%2%3%4%5)]
   // KRS starstream-ledger-krs/src/lib.rs: Result::Pending
@@ -335,9 +329,6 @@ module STARSTREAM-LEDGER
   // KRS starstream-ledger-krs/src/reference.rs: invalid_contract
   rule snapshotError ( snapshot ( Contract:Bytes , _:String , _:Set , _:Bytes , _:List , _:PreviousInput ) ) => "invalid-contract-digest"
     requires notBool validDigest ( Contract:Bytes ) [label(starstream_ledger--reference--invalid_contract)]
-  // KRS starstream-ledger-krs/src/reference.rs: invalid_genesis_index
-  rule referenceError ( genesisOutput ( Index:Int ) ) => "invalid-output-index"
-    requires notBool validIndex ( Index:Int ) [label(starstream_ledger--reference--invalid_genesis_index)]
   // KRS starstream-ledger-krs/src/reference.rs: invalid_lineage
   rule snapshotError ( snapshot ( Contract:Bytes , _:String , _:Set , _:Bytes , _:List , Input:PreviousInput ) ) => "invalid-previous-input-index"
     requires validDigest ( Contract:Bytes ) andThenBool (notBool validOrigin ( Input:PreviousInput )) [label(starstream_ledger--reference--invalid_lineage)]
@@ -351,9 +342,6 @@ module STARSTREAM-LEDGER
   rule validOrigin ( newCoroutine ) => true [label(starstream_ledger--reference--new_output)]
   // KRS starstream-ledger-krs/src/reference.rs: ValidDigest
   rule validDigest ( Digest:Bytes ) => (lengthBytes(Digest:Bytes)) ==Int 32 [label(starstream_ledger--reference--valid_digest)]
-  // KRS starstream-ledger-krs/src/reference.rs: valid_genesis
-  rule referenceError ( genesisOutput ( Index:Int ) ) => ""
-    requires validIndex ( Index:Int ) [label(starstream_ledger--reference--valid_genesis)]
   // KRS starstream-ledger-krs/src/reference.rs: ValidIndex
   rule validIndex ( Index:Int ) => (Index:Int >=Int 0) andThenBool (Index:Int <=Int 4294967295) [label(starstream_ledger--reference--valid_index)]
   // KRS starstream-ledger-krs/src/reference.rs: valid_snapshot

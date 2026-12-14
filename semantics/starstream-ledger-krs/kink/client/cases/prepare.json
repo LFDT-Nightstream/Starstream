@@ -4,7 +4,8 @@
       {
         "Input": {
           "reference": {
-            "Genesis": {
+            "Transaction": {
+              "digest": {"$hex": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"},
               "index": 1
             }
           },
@@ -17,7 +18,8 @@
       {
         "Input": {
           "reference": {
-            "Genesis": {
+            "Transaction": {
+              "digest": {"$hex": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"},
               "index": 0
             }
           },

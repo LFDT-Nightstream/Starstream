@@ -1,6 +1,6 @@
 [inputs]
 PGM = { "$data-file" = "prepare-mismatch.json" }
-GENESIS = [{ "$data-file" = "input-a.json" }, { "$data-file" = "input-b.json" }]
+TRANSACTIONS = { "$map" = [[{ "$hex" = "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc" }, { "$list" = [{ "$data-file" = "input-a.json" }, { "$data-file" = "input-b.json" }] }]] }
 
 [expect]
 halt = "stuck"

@@ -273,7 +273,7 @@ module starstream_sim_core {
     nondet arguments = SIM_VALUES.oneOf()
     val resources = range(0, RESOURCE_SLOTS).foldl(List(), (acc, i) =>
       if (i < input_count) acc.append(Utxo(i)) else acc)
-    val fresh_state = new_transaction({ script: script, arguments: arguments, resource_ids: entry_resource_ids(resources) }, inputs, List())
+    val fresh_state = new_transaction({ script: script, arguments: arguments, resource_ids: entry_resource_ids(resources) }, inputs, List(), Set())
     all {
       state' = fresh_state,
       prev_lifecycle' = fresh_state.utxo_lifecycle,

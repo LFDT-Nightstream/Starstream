@@ -1,8 +1,0 @@
-[inputs]
-PGM = { GetInput = { reference = { Genesis = { index = 1 } } } }
-GENESIS = { "$data-file" = "http-genesis.json" }
-
-[expect]
-halt = "stuck"
-class = "finished"
-compare = []

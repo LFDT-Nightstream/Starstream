@@ -87,7 +87,9 @@ define_column_region! {
         COL_CALL_STACK_TOP: Boolean => "true when peeking at the top of the call stack without popping",
         COL_CALL_FRAME_IS_EFFECT: Boolean => "whether the call frame is an effect frame",
         COL_CALL_FRAME_CONSTRUCTOR: Boolean => "program call is a constructor call",
-        COL_CALL_FRAME_SAVED_PHASE: (Bits(4)) => "phase saved in an effect frame and restored on resume",
+        // Each active port copies a bounded phase, so the range holds wherever
+        // the value is used. Idle advice can be cleared without changing the step.
+        COL_CALL_FRAME_SAVED_PHASE: (Repairable(4)) => "phase saved in an effect frame and restored on resume",
         COL_UNIT_RETURN_WEIGHT: Field => "sum of token, constructor and root indicators on Return",
         COL_CALL_FRAME_SAVED_EFFECT_HEAD: U32 => "caller's effect head saved on push, restored by handler exit",
         COL_CALL_FRAME_SAVED_EFFECT_DEPTH: U32 => "caller's local scope depth saved on push, restored on return and handler exit",
@@ -197,6 +199,7 @@ define_column_region! {
         COL_RESULT_ROOT: [Field; 4] => "opaque result root of this row's event",
         COL_CANONICAL_HIGH_MAX: [Boolean; 12] => "whether the high u32 limb equals 0xffffffff",
         COL_CANONICAL_HIGH_INV: [Field; 12] => "inverse of high limb minus 0xffffffff",
+        COL_CANONICAL_LOW_SHIFTED: [U32; 12] => "low limb, plus 59 when the high limb is maximal",
         COL_POSEIDON_INPUT_ROOT: [Field; 12] => "selected input roots for three shared program/transaction compression gadgets",
         COL_EVENT_BLOCKS: [Field; 24] => "three shared program/transaction blocks; program blocks precede transaction blocks",
         COL_EVENT_HASHES: [Field; 12] => "shared compression outputs selected separately for each chain",

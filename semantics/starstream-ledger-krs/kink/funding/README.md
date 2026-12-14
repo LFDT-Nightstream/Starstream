@@ -6,11 +6,11 @@ Every successful funding request requires exactly one authenticated signer, the 
 It creates a missing recipient with transaction nonce 0 or preserves that nonce on an existing recipient.
 It credits the balance by saturating at `u64::MAX`.
 A successful credit appends exactly one logical block action with the requested amount.
-The block height is the length of that list.
-Block positions start at 1.
+The block height is the length of that list, `0` for a ledger without blocks.
+Block positions start at 0, like the native ledger, where each admitted envelope, including those a ledger starts from, is its own block.
 
-The pinned oracle uses in-memory native ledger handlers and the SDK requests from `starstream-ledger/tests/ledger.rs::http` at revision `87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a`.
-It reads admin nonce, account nonce, account balance, height and blocks through the pinned wRPC handlers.
+The native oracle, built from the checkout, uses in-memory native ledger handlers and the SDK requests from `starstream-ledger/tests/ledger.rs::http`. [Native revision](../../../starstream-krs/native-revision.ts)
+It reads admin nonce, account nonce, account balance, height and blocks through the native wRPC handlers.
 Each occupied block must contain the exact envelope sent for the action it normalizes.
 The account remains absent after the original unfunded publication refusal.
 The missing-account KRS case checks that decoded account lookup.
@@ -33,11 +33,11 @@ The exact unfunded publication has its own native peer and independent query in 
 
 ## Reproduce
 
-Use the pinned native publication observer and existing original Score publication case data.
+Use the native publication observer and existing original Score publication case data.
 Run from `semantics/starstream-ledger-krs` with `KRS` configured.
 
 ```sh
-bun kink/publication/build-native.ts /path/to/pinned/Starstream
+bun kink/publication/build-native.ts
 bun kink/funding/prepare.ts
 "$KRS" kink emit --corpus kink/funding
 "$KRS" kink compare --corpus kink/funding --locked --jobs 1
@@ -48,8 +48,8 @@ bun kink/funding/verify-handoff.ts
 ## Coverage and mutation checks
 
 All 15 programs were comparable under Tier 1.
-The run covered 77 of 150 obligations across the funding definition and its imported terms.
-There were 16 covered rewrite-rule obligations, 46 covered requirements, and 15 covered syntax obligations.
+The run covered 75 of 141 obligations across the funding definition and its imported terms.
+There were 16 covered rewrite-rule obligations, 44 covered requirements, and 15 covered syntax obligations.
 The Tier 1 report is a separate run receipt.
 The mutation verdicts and their witnesses are saved in [the KINK lock](kink.lock).
 
@@ -73,7 +73,7 @@ The native handler returns HTTP 403 with the non-admin key in the first case and
 The native and KRS results preserve the account nonce and balance, admin nonce, and the exact existing block history.
 
 A third native control sends the same funding payload in an unsigned COSE_Sign envelope.
-The pinned `read_envelope` returns `SignatureMissing` before funding dispatch and HTTP returns 400.
+The native `read_envelope` returns `SignatureMissing` before funding dispatch and HTTP returns 400.
 The native observer checks that the funding state remains unchanged.
 The KRS rule for zero signers is an abstract decoded-input guard. The native comparison exercises its reachable two-signer branch.
 

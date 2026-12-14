@@ -1,6 +1,7 @@
 import { deepStrictEqual, ok, strictEqual } from "node:assert/strict";
 import { join, resolve } from "node:path";
-import { gitSource, qnt, stageExecution, identity, type NativeStep } from "../../quint-replay";
+import { nativeSource } from "../../../../native-revision";
+import { qnt, stageExecution, identity, type NativeStep } from "../../quint-replay";
 
 const repository = resolve(Bun.env.STARSTREAM_REPO ?? join(import.meta.dir, "../../../../../.."));
 const fixturePath = "semantics/starstream-krs/integration/kink/effect-scope-walk/cases";
@@ -42,9 +43,9 @@ const saved = await Bun.file(join(import.meta.dir, "saved-traces.json")).json() 
 strictEqual(saved.pinned_revision, revision);
 strictEqual(saved.native_selector, selector);
 deepStrictEqual(saved.captures.map(({ id }) => id), ["raise-from-handler", "quint-constructor"]);
-const nativeSource = gitSource(repository, revision, nativeTest).toString();
-const original = nativeSource.match(/const OUTER_HANDLER: &str = r#"([\s\S]*?)"#;/)?.[1];
-const variant = nativeSource.match(new RegExp(`fn ${selector}\\(\\) -> wasmtime::Result<\\(\\)> \\{([\\s\\S]*?)^\\}`, "m"))?.[1];
+const testSource = nativeSource(repository, revision, nativeTest).toString();
+const original = testSource.match(/const OUTER_HANDLER: &str = r#"([\s\S]*?)"#;/)?.[1];
+const variant = testSource.match(new RegExp(`fn ${selector}\\(\\) -> wasmtime::Result<\\(\\)> \\{([\\s\\S]*?)^\\}`, "m"))?.[1];
 ok(original && variant);
 const [from, to, compact] = variant.slice(variant.indexOf("let constructed"), variant.indexOf("for source")).matchAll(/"((?:[^"\\]|\\.)*)"/g)
   .map(match => JSON.parse(match[0]) as string).toArray();

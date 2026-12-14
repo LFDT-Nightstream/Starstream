@@ -28,7 +28,7 @@ interface types {
     }
 
     record transaction-input {
-        transaction: option<list<u8, 32>>,
+        transaction: list<u8, 32>,
         index: u32,
     }
 
@@ -78,7 +78,10 @@ interface account {
 }
 
 interface block {
+    /// Number of blocks, `0` for an empty ledger.
     get-height: func() -> u64;
+    /// Signed envelopes of the block at `height`, counting from `0`, if `height`
+    /// is below `get-height`.
     get-block: func(height: u64) -> option<list<list<u8>>>;
 }
 
@@ -102,12 +105,6 @@ interface coroutine {
     get-tip: func(id: coroutine-id) -> result<transaction-input, get-error>;
 }
 
-interface genesis {
-    use types.{transaction-output};
-
-    get-outputs: func() -> list<transaction-output>;
-}
-
 interface network {
     get-name: func() -> string;
 }
@@ -119,6 +116,5 @@ world client {
     import contract;
     import transaction;
     import coroutine;
-    import genesis;
     import network;
 }

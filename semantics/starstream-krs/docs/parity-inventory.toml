@@ -40,7 +40,6 @@ token_namespace_collisions = "semantics/starstream-krs/typecheck/kink/name-resol
 resource_namespace_collisions = "semantics/starstream-krs/typecheck/kink/name-resolution/resource-namespace-collisions/kink.lock"
 transitive_abi_method_visibility = "semantics/starstream-krs/typecheck/kink/name-resolution/transitive-abi-method-visibility/kink.lock"
 boolean_record_let_else = "semantics/starstream-krs/typecheck/kink/boolean-record-let-else/kink.lock"
-sdk_decoded_genesis = "semantics/starstream-krs/integration/kink/sdk-genesis/kink.lock"
 nested_record_field_origin = "semantics/starstream-krs/typecheck/kink/name-resolution/nested-record-field-origin/kink.lock"
 named_record_result_origins = "semantics/starstream-krs/typecheck/kink/match-record-join-origin/kink.lock"
 imported_record_result = "semantics/starstream-krs/typecheck/kink/name-resolution/imported-record-result/kink.lock"
@@ -3578,18 +3577,6 @@ comparison_evidence = [
 note = "Native lookup returns the exact text and encoded WIT. KRS selects the same typed interface using submission's live map and the publication registry. Both refuse the original output after the follow-up spend, and the KRS historical snapshot stays available."
 
 [[obligation]]
-id = "ledger.sdk-decoded-genesis"
-phase = "ledger-and-proving-boundary"
-status = "verified"
-reference_revision = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
-expected = "Select the exact imported component for SDK genesis, preserve the published snapshot and genesis indices, compare the independent guest output, and reject absent imports for the same digest."
-references = ["semantics/starstream-krs/integration/kink/sdk-genesis/completion-target.toml", "semantics/starstream-krs/docs/sdk-genesis-fixture.toml"]
-peer_evidence = [
-  { corpus = "sdk_decoded_genesis", check = "sdk-decoded-genesis-agrees", program = "starstream-js/test/ledger.test.ts::genesis#decoded-startup", subjects = ["sdk-genesis-native", "sdk-genesis-krs"] },
-  { corpus = "sdk_decoded_genesis", check = "sdk-decoded-genesis-agrees", program = "starstream-js/test/ledger.test.ts::genesis failure#missing-import", subjects = ["sdk-genesis-native", "sdk-genesis-krs"] },
-]
-
-[[obligation]]
 id = "ledger.transaction-and-proof"
 phase = "ledger-and-proving-boundary"
 status = "uncovered"
@@ -3730,11 +3717,9 @@ id = "ledger.transaction-reference-wire"
 phase = "ledger-and-proving-boundary"
 status = "verified"
 reference_revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
-expected = "Convert genesis nulls and canonical binary SHA-256 multihashes into decoded ledger references. Reject malformed digest fields before invalid output indices, and enforce u32 index bounds."
+expected = "Convert canonical binary SHA-256 multihashes into decoded ledger references. Reject malformed digest fields before invalid output indices, and enforce u32 index bounds."
 references = ["semantics/starstream-ledger-krs/kink/native-evidence.toml", "semantics/starstream-ledger-krs/src/wire.rs"]
 query_evidence = [
-  { corpus = "ledger_wire", pattern = "decode-genesis-null-digest", program = "cases/decode-genesis.toml" },
-  { corpus = "ledger_wire", pattern = "encode-genesis-null-digest", program = "cases/encode-genesis.toml" },
   { corpus = "ledger_wire", pattern = "decode-sha256-transaction-reference", program = "cases/decode-transaction.toml" },
   { corpus = "ledger_wire", pattern = "encode-sha256-transaction-reference", program = "cases/encode-transaction.toml" },
   { corpus = "ledger_wire", pattern = "reject-noncanonical-transaction-multihash", program = "cases/invalid-digest-and-index.toml" },

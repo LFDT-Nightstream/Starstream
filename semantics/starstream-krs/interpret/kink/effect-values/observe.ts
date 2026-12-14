@@ -46,7 +46,7 @@ const request = await Bun.stdin.json() as { protocol: string; inputs: { source: 
 if (request.protocol !== protocol || request.inputs.script !== "main") throw new Error("Unexpected KINK request");
 const source = Buffer.from(request.inputs.source.$hex, "hex");
 const fixture = readFixtures().find((item) => source.equals(Buffer.from(item.source)));
-if (!fixture) throw new Error("Expected an exact pinned effect-values fixture");
+if (!fixture) throw new Error("Expected an exact effect-values fixture from the revision");
 if (Bun.argv[2] === "--native") {
   console.log(native("--effect-values", request.inputs));
 } else {
