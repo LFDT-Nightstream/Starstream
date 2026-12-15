@@ -3,8 +3,8 @@ import TraceRefinement.Circuit.EffectPorts
 /-! The per-frame memories of the call stack: who called, whether the frame is an effect frame,
 and the phase and effect context to restore. Every push writes all of them at the new frame. -/
 
-open StarstreamCircuit CircuitRow NightstreamFPrime.Application NightstreamFPrime.Spec
-open NightstreamFPrime.Spec.Nebula.MemoryTrace ExecutionRows
+open StarstreamCircuit CircuitRow PGLApplication PGLApplication ProtogaLattice
+open ProtogaLattice.Protocols.Memory.MemoryTrace ExecutionRows
 
 namespace FrameMemory
 

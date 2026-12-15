@@ -2,7 +2,7 @@ import TraceRefinement.Bridge.EffectFrame
 import TraceRefinement.Circuit.EffectMemory
 import TraceRefinement.Bridge.ScopeTables
 
-open StarstreamCircuit CircuitRow lean_bridge NightstreamFPrime.Spec.Nebula.MemoryTrace ExecutionRows
+open StarstreamCircuit CircuitRow lean_bridge ProtogaLattice.Protocols.Memory.MemoryTrace ExecutionRows
 
 namespace TraceRefinement
 

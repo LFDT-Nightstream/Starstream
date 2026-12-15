@@ -5,7 +5,7 @@ import TraceRefinement.Bridge.Encoding
 /-! How the call-stack memories describe the Quint call stack. Frame `i` of the stack lives at
 address `i` of each per-field memory. -/
 
-open lean_bridge NightstreamFPrime.Spec.Nebula.MemoryTrace
+open lean_bridge ProtogaLattice.Protocols.Memory.MemoryTrace
 
 namespace TraceRefinement
 

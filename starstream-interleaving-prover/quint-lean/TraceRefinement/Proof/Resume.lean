@@ -7,9 +7,9 @@ hands over the result, the resume that pops the effect frame, and the caller rec
 result. -/
 
 open Veil StarstreamCircuit lean_bridge
-open NightstreamFPrime.Spec.Nebula.MemoryTrace (MemoryState Replay)
+open ProtogaLattice.Protocols.Memory.MemoryTrace (MemoryState Replay)
 open CircuitRow (word)
-open NightstreamFPrime.Spec (F)
+open PGLApplication (F)
 
 namespace TraceRefinement.Proof
 

@@ -1,7 +1,7 @@
 import StarstreamCircuit
 
-open StarstreamCircuit NightstreamFPrime.Application
-open NightstreamFPrime.Spec.Nebula.MemoryTrace
+open StarstreamCircuit PGLApplication
+open ProtogaLattice.Protocols.Memory.MemoryTrace
 
 namespace ReplayFrame
 
@@ -86,7 +86,7 @@ theorem replayCell {m f es} (replay : Replay m es f) (id : Nat) (a : Address) :
 
 /-- The list of writes to one cell can be computed from that memory's own
 ports. This eliminates unrelated memories before unfolding the circuit. -/
-theorem foldCatalog (cat : List MemorySpec) (w : Witness) (id : Nat) (a : Address) (v : Option Int) :
+theorem foldCatalog (cat : List MemorySpec) (w : Witness ProtogaLattice.Params.v1Modulus) (id : Nat) (a : Address) (v : Option Int) :
     (eventsForRow cat w).foldl (cellAfter id a) v =
     (eventsForRow (cat.filter (fun m => m.memoryId == id)) w).foldl (cellAfter id a) v := by
   induction cat generalizing v with

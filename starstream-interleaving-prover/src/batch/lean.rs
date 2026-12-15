@@ -10,7 +10,7 @@ use crate::{
 /// Export the single-step circuit used by the batched prover as Lean modules.
 pub fn export_lean() -> Result<BTreeMap<PathBuf, String>, Error> {
     let batch = Batch::new(1)?;
-    let mut modules = neo_application::export_lean(
+    let mut modules = pgl_application::export_lean(
         "StarstreamCircuit",
         &batch.relation,
         &batch.memory,

@@ -5,11 +5,11 @@ import TraceRefinement.Circuit.FrameMemory
 /-! Effect dispatch: raising an effect, skipping a candidate scope and entering the matching one. -/
 
 open Veil StarstreamCircuit lean_bridge
-open NightstreamFPrime.Spec.Nebula.MemoryTrace (MemoryState Replay)
+open ProtogaLattice.Protocols.Memory.MemoryTrace (MemoryState Replay)
 open CircuitRow (word)
 open SignerROM (assertSignedBySelector requestedSigner)
 open SignerBridge (Preloaded signerMember)
-open NightstreamFPrime.Spec (F)
+open PGLApplication (F)
 open PopEffectHandlerFrame (popEffectHandlerFrameSelector effectDepthBefore effectDepthAfter)
 
 namespace TraceRefinement.Proof

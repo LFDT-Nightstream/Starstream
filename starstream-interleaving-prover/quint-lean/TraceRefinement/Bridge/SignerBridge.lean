@@ -1,7 +1,7 @@
 import Quint.Builtins
 import TraceRefinement.Circuit.SignerROM
 
-open StarstreamCircuit SignerROM NightstreamFPrime.Spec.Nebula.MemoryTrace
+open StarstreamCircuit SignerROM ProtogaLattice.Protocols.Memory.MemoryTrace
 
 namespace SignerBridge
 

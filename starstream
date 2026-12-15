@@ -1,4 +1,5 @@
 #!/bin/sh
+"$(dirname "$(realpath "$0")")/scripts/fetch-nightstream" || exit $?
 exec \
     cargo run \
     --manifest-path "$(dirname "$(realpath "$0")")/Cargo.toml" \

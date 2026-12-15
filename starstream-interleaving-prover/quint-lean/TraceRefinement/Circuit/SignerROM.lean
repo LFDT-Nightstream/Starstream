@@ -2,8 +2,8 @@ import TraceRefinement.Circuit.CircuitRow
 import TraceRefinement.Circuit.ReplayFrame
 import SignerAddress
 
-open NightstreamFPrime.Spec NightstreamFPrime.Spec.Nebula.MemoryTrace
-open NightstreamFPrime.Application NightstreamFPrime.Layout.R1CS
+open PGLApplication ProtogaLattice ProtogaLattice.Protocols.Memory.MemoryTrace
+open PGLApplication ProtogaLattice ProtogaLattice.Exec.Circuit
 open StarstreamCircuit RangeRows CircuitRow
 
 namespace SignerROM
@@ -23,17 +23,17 @@ theorem address (w : circuit.Assignment) (sat : circuit.Sat w)
     (active : circuit.env w assertSignedBySelector = 1) (i : Fin 2) :
     word w (signerKeyAddress i) = 2 * word w signerSlot + i.val := by
   have bound : (circuit.env w signerSlot).val < 2^29 := SignerAddress.index_bound w sat
-  let row (j : Fin 2) : Row :=
-    ⟨varLC assertSignedBySelector, lc [(signerSlot, 2), (one, Fin.ofNat fieldModulus j.val)], varLC (signerKeyAddress j)⟩
+  let row (j : Fin 2) : Row Params.v1Modulus :=
+    ⟨varLC assertSignedBySelector, lc [(signerSlot, 2), (one, Fin.ofNat Params.v1Modulus j.val)], varLC (signerKeyAddress j), 0⟩
   have eq : (row i).Holds (circuit.env w) := SignerAddress.addressRows w sat i
   have hone : circuit.env w one = 1 := sat.1
-  simp [row, Row.Holds, lc, varLC, LinearCombination.eval, active, hone] at eq
+  simp [row, Row.holds_bilinear, lc, varLC, Lin.eval, active, hone] at eq
   unfold word
   rw [← eq]
   have hi := i.isLt
   simp only [Fin.val_add, Fin.val_mul]
-  change (((2 * _ % fieldModulus + i.val % fieldModulus) % fieldModulus : Nat) : Int) = _
-  unfold fieldModulus
+  change (((2 * _ % Params.v1Modulus + i.val % Params.v1Modulus) % Params.v1Modulus : Nat) : Int) = _
+  unfold Params.v1Modulus
   omega
 
 private def readPort (a v : Nat) : PortSpec := ⟨[a], v, .read, .when assertSignedBySelector⟩
@@ -51,7 +51,7 @@ private theorem hasRead (w : circuit.Assignment) (active : circuit.env w assertS
     rfl
   have he : portEvent m.memoryId (circuit.memoryWitness w) (readPort a v) =
       some (.read m.memoryId [word w a] (word w v)) := by
-    simp only [portEvent, readPort, NightstreamFPrime.Spec.Nebula.MemoryTrace.active, h,
+    simp only [portEvent, readPort, ProtogaLattice.Protocols.Memory.MemoryTrace.active, h,
       beq_self_eq_true, ite_true, List.map_cons, List.map_nil]
     rfl
   rw [he]

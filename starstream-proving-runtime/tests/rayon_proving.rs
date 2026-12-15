@@ -4,7 +4,7 @@ use rayon::ThreadPoolBuilder;
 use starstream_proving_runtime::{Engine, TransactionProver, decode_captured_execution};
 
 #[tokio::test]
-#[ignore = "Nebula proofs; run with --release --features proof-tests -- --ignored"]
+#[ignore = "requires trusted Nightstream packages; run with --release --features proof-tests -- --ignored"]
 async fn warm_proof_on_the_only_global_rayon_worker_verifies() -> wasmtime::Result<()> {
     ThreadPoolBuilder::new().num_threads(1).build_global()?;
     let (common::TracedExecution { wasm, .. }, registry) =
@@ -15,7 +15,10 @@ async fn warm_proof_on_the_only_global_rayon_worker_verifies() -> wasmtime::Resu
     let (cold, _) = ThreadPoolBuilder::new()
         .build()?
         .install(|| prover.prove(&registry, &execution))?;
-    let expected = cold.interleaving.to_bytes()?;
+    let expected = cold
+        .interleaving
+        .to_bytes()
+        .map_err(wasmtime::Error::from_anyhow)?;
     let cold_sizes = cold.through_bytes()?.1;
     drop(cold);
 
@@ -28,7 +31,12 @@ async fn warm_proof_on_the_only_global_rayon_worker_verifies() -> wasmtime::Resu
     assert!(timings.wasm.iter().all(|phase| phase.circuit_reused));
     let (warm, warm_sizes) = warm.through_bytes()?;
     assert_eq!(warm_sizes.wasm, cold_sizes.wasm);
-    assert!(warm.interleaving.to_bytes()? == expected);
+    assert!(
+        warm.interleaving
+            .to_bytes()
+            .map_err(wasmtime::Error::from_anyhow)?
+            == expected
+    );
     use starstream_interleaving_prover::CoroutineId::{Coord, Utxo};
     assert!(
         warm.instances

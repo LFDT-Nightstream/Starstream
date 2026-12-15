@@ -1,8 +1,8 @@
 use std::iter;
 
-use neo_application::{ApplicationRelation, TaggedR1csBuilder};
-use neo_math::F;
-use p3_field::PrimeCharacteristicRing;
+use pgl_application::F;
+use pgl_application::FieldOps;
+use pgl_application::{ApplicationRelation, TaggedR1csBuilder};
 
 pub(crate) use crate::ccs::layout::{COL_ONE, PUBLIC_INPUTS};
 use crate::{
@@ -30,7 +30,7 @@ use crate::{
 pub(crate) mod layout;
 pub(crate) mod tags;
 
-type R1csBuilder = neo_application::R1csBuilder<ConstraintScope>;
+type R1csBuilder = pgl_application::R1csBuilder<ConstraintScope>;
 
 pub fn build_relation() -> Result<ApplicationRelation<ConstraintScope>, crate::Error> {
     let range_checks = range_check_layout();

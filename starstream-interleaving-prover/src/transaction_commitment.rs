@@ -3,8 +3,8 @@
 //! Roots are transaction data, not persistent ledger storage. ABI duplicates stay.
 //! The proving API binds the expected final digest.
 //! Nebula binds memory consistency and the verifier-owned initial memory image.
-use neo_math::F;
-use p3_field::{PrimeCharacteristicRing, PrimeField64};
+use pgl_application::F;
+use pgl_application::FieldOps;
 use starstream_interleaving_spec::TransactionStatement;
 
 use crate::{
@@ -78,7 +78,7 @@ fn absorb(mut chain: [F; 4], words: &[F]) -> [F; 4] {
     for chunk in words.chunks(8) {
         let mut block = [F::ZERO; 8];
         block[..chunk.len()].copy_from_slice(chunk);
-        chain = neo_application::event_commitment::commit_block(chain, block);
+        chain = pgl_application::event_commitment::commit_block(chain, block);
     }
     chain
 }
@@ -278,20 +278,20 @@ mod tests {
             inputs: vec![],
             outputs: vec![],
         };
-        let chain = neo_application::event_commitment::commit_block(
+        let chain = pgl_application::event_commitment::commit_block(
             [F::ZERO; 4],
             [ENTRY, 1, 2, 3, 4, 5, 6, 7].map(F::new),
         );
-        let chain = neo_application::event_commitment::commit_block(
+        let chain = pgl_application::event_commitment::commit_block(
             chain,
             [8, 21, 22, 23, 24, 0, 0, 0].map(F::new),
         );
-        let chain = neo_application::event_commitment::commit_block(chain, [0; 8].map(F::new));
-        let chain = neo_application::event_commitment::commit_block(
+        let chain = pgl_application::event_commitment::commit_block(chain, [0; 8].map(F::new));
+        let chain = pgl_application::event_commitment::commit_block(
             chain,
             [COORDINATOR, 4, 11, 12, 13, 14, 0, 0].map(F::new),
         );
-        let expected = neo_application::event_commitment::commit_block(
+        let expected = pgl_application::event_commitment::commit_block(
             chain,
             [FINISH, 0, 0, 0, 0, 0, 0, 0].map(F::new),
         );

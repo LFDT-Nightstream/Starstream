@@ -1,8 +1,8 @@
 import TraceRefinement.Circuit.BoundaryReplay
 import TraceRefinement.Circuit.EffectPorts
 
-open StarstreamCircuit CircuitRow NightstreamFPrime.Application NightstreamFPrime.Spec
-open NightstreamFPrime.Spec.Nebula.MemoryTrace ExecutionRows
+open StarstreamCircuit CircuitRow PGLApplication PGLApplication ProtogaLattice
+open ProtogaLattice.Protocols.Memory.MemoryTrace ExecutionRows
 
 namespace EffectMemory
 
@@ -110,7 +110,7 @@ theorem searchReads {op w m f} (which : op = .skipEffectHandler ∨ op = .enterE
     · have h := read _ _ (EffectPorts.readEvent (by decide : EffectPorts.hasRead ScopeMemory.registered [head,indexCol] registered Opcode.skipEffectHandler.selector = true) (EffectPorts.on sel))
       simpa [word, registered, (skipScope sel sat).1] using h
     · have h := read _ _ (EffectPorts.readEvent (by decide : EffectPorts.hasRead ScopeMemory.registered [head,indexCol] registered enterHandler = true) (EffectPorts.on sel))
-      simpa [word, registered, (enterScope sel sat).1, fieldModulus] using h
+      simpa [word, registered, (enterScope sel sat).1, Params.v1Modulus] using h
 
 theorem enterReads {w m f} (sel : Selected .enterEffectHandler w) (replay : Replay m (circuit.events w) f) :
     m ScopeMemory.owner [word w head] = some (word w (column "COL_CALL_TARGET")) ∧

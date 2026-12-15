@@ -1,7 +1,7 @@
 import RangeRows
 
-open NightstreamFPrime.Application NightstreamFPrime.Layout.R1CS NightstreamFPrime.Spec
-open NightstreamFPrime.Spec.Nebula.MemoryTrace
+open PGLApplication ProtogaLattice ProtogaLattice.Exec.Circuit
+open ProtogaLattice.Protocols.Memory.MemoryTrace
 open StarstreamCircuit RangeRows
 
 namespace SavedPhase
@@ -35,16 +35,16 @@ private theorem phase_bound (w : circuit.Assignment) (sat : circuit.Sat w)
     exact fun t ht => fromChunk _ rfl 85 rfl (h t ht)
   · rcases hs with rfl | rfl <;> decide
 
-private def copyRow (g a b : Nat) : Row :=
-  ⟨varLC g, lc [(a, 1), (b, -1)], lc []⟩
+private def copyRow (g a b : Nat) : Row Params.v1Modulus :=
+  ⟨varLC g, lc [(a, 1), (b, -1)], lc [], 0⟩
 
 private theorem gate_zero (w : circuit.Assignment) (sat : circuit.Sat w) (g a b : Nat)
     (h : copyRow g a b ∈ rows) (neq : circuit.env w a ≠ circuit.env w b) :
     circuit.env w g = 0 := by
   have eq := sat.2 _ h
-  simp [Row.Holds, copyRow, lc, varLC, LinearCombination.eval, ← sub_eq_add_neg] at eq
-  let : Fact (Nat.Prime fieldModulus) := ⟨FieldPrime.fieldModulus_natPrime⟩
-  have cancel (x y z : ZMod fieldModulus) (h : x * (y - z) = 0) (hne : y ≠ z) :
+  simp [Row.holds_bilinear, copyRow, lc, varLC, Lin.eval, ← sub_eq_add_neg] at eq
+  let : Fact (Nat.Prime Params.v1Modulus) := ⟨Params.v1_prime⟩
+  have cancel (x y z : ZMod Params.v1Modulus) (h : x * (y - z) = 0) (hne : y ≠ z) :
       x = 0 := by simpa [mul_eq_zero, sub_eq_zero, hne] using h
   exact cancel _ _ _ eq neq
 
@@ -68,21 +68,22 @@ private def clear (w : circuit.Assignment) : circuit.Assignment :=
 private theorem untouched (w : circuit.Assignment) {i : Nat} (h : i ≠ column) :
     circuit.env (clear w) i = circuit.env w i := by simp [Description.env, clear, h]
 
-private def avoids (l : LinearCombination) := l.terms.all fun t => t.1 != column
+private def avoids (l : Lin Params.v1Modulus) := l.terms.all fun t => t.1 != column
 
-private theorem eval_same (w : circuit.Assignment) (l : LinearCombination) (h : avoids l) :
+private theorem eval_same (w : circuit.Assignment) (l : Lin Params.v1Modulus) (h : avoids l) :
     l.eval (circuit.env (clear w)) = l.eval (circuit.env w) := by
-  unfold LinearCombination.eval
+  unfold Lin.eval
   congr 2
   apply List.map_congr_left
   intro t ht
   rw [untouched w (i := t.1) (by simpa using List.all_eq_true.mp h t ht)]
 
--- A row either omits the column entirely or becomes 0 * b = 0 when the
--- four phase-copy gates are off. Inspect every row of the exported circuit.
-private def safeRow (r : Row) : Bool :=
-  (avoids r.a && avoids r.b && avoids r.c) ||
-  (gates.any (fun g => r.a == varLC g) && r.c == lc [])
+-- Every exported row is a product `a * b = c`. It either omits the column entirely or becomes
+-- 0 * b = 0 when the four phase-copy gates are off. Inspect every row of the exported circuit.
+private def safeRow (r : Row Params.v1Modulus) : Bool :=
+  r.s == 0 &&
+  ((avoids r.a && avoids r.b && avoids r.c) ||
+    (gates.any (fun g => r.a == varLC g) && r.c == lc []))
 
 private theorem checkChunks (chunks : List (List TaggedRow)) (h : chunks.flatten = circuit.constraints)
     (checked : ∀ ch ∈ chunks, ch.all (fun t => safeRow t.row) = true) :
@@ -107,14 +108,17 @@ private theorem cleared_sat (w : circuit.Assignment) (sat : circuit.Sat w)
   · intro r hr
     obtain ⟨t, ht, rfl⟩ := List.mem_map.mp hr
     have safe := row_inventory t ht
+    have holds := sat.2 _ (List.mem_map_of_mem ht)
+    generalize t.row = r at safe holds ⊢
+    obtain ⟨ra, rb, rc, rs⟩ := r
     simp only [safeRow, Bool.or_eq_true, Bool.and_eq_true, List.any_eq_true, beq_iff_eq] at safe
+    obtain ⟨rfl, safe⟩ := safe
+    rw [Row.holds_bilinear] at holds ⊢
     rcases safe with ⟨⟨a, b⟩, c⟩ | ⟨⟨g, hg, ha⟩, hc⟩
-    · unfold Row.Holds
-      rw [eval_same w _ a, eval_same w _ b, eval_same w _ c]
-      exact sat.2 _ (List.mem_map_of_mem ht)
+    · rw [eval_same w _ a, eval_same w _ b, eval_same w _ c]
+      exact holds
     · have distinct : ∀ i ∈ gates, i ≠ column := by decide
-      simp [Row.Holds, ha, hc, varLC, lc, LinearCombination.eval,
-        untouched w (distinct g hg), off g hg]
+      simp [ha, hc, varLC, lc, Lin.eval, untouched w (distinct g hg), off g hg]
 
 private def activationColumns : Activation → List Nat
   | .always => []

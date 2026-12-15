@@ -32,12 +32,12 @@ def effect (w : circuit.Assignment) :=
 /-- The Rust-to-Quint bridge represents each field word by its centered integer, which fits
 Quint's signed 64-bit integers. -/
 def centered (x : Int) : Int :=
-  if x ≤ lean_bridge.«starstream::FIELD_HALF» then x else x - NightstreamFPrime.Spec.fieldModulus
+  if x ≤ lean_bridge.«starstream::FIELD_HALF» then x else x - ProtogaLattice.Params.v1Modulus
 
 /-- Quint's word range is the one the circuit's field has: the spec constant is half the exported
 modulus. This fails if either side changes its field alone. -/
 theorem fieldHalf :
-    (lean_bridge.«starstream::FIELD_HALF» : Int) = (NightstreamFPrime.Spec.fieldModulus - 1) / 2 := by decide
+    (lean_bridge.«starstream::FIELD_HALF» : Int) = (ProtogaLattice.Params.v1Modulus - 1) / 2 := by decide
 
 def limb (i : Nat) := column "COL_CALL_STACK_EXPECTED_ARG_VALUE" i
 def decodeArguments (get : Nat → Int) : List Int :=
@@ -54,7 +54,7 @@ def result (w : circuit.Assignment) :=
 example : identity (fun i => [0x89abcdef, 0x1234567, 0, 1, 2, 0, 0xffffffff, 0][i]!) =
     "0123456789abcdef0000000100000000000000000000000200000000ffffffff" := by decide
 
-open RangeRows NightstreamFPrime.Application NightstreamFPrime.Layout.R1CS NightstreamFPrime.Spec
+open RangeRows PGLApplication ProtogaLattice ProtogaLattice.Exec.Circuit
 open lean_bridge
 
 set_option maxRecDepth 8192
@@ -66,7 +66,7 @@ private theorem limbBound {w} (satisfied : circuit.Sat w) (i : Fin 8) : (circuit
   let ts := termsFor (packChunk i) "COL_CALL_STACK_EXPECTED_ARG_VALUE" (limb i)
   apply bounded w satisfied _ _ ts
   · have member : ∀ j : Fin 8, (⟨lc (termsFor (packChunk j) "COL_CALL_STACK_EXPECTED_ARG_VALUE" (limb j)),
-        varLC one, varLC (limb j)⟩ : Row) ∈ (packChunk j).map TaggedRow.row := by decide
+        varLC one, varLC (limb j), 0⟩ : Row Params.v1Modulus) ∈ (packChunk j).map TaggedRow.row := by decide
     exact fromChunk _ rfl (60 + i.val/2) (chunk := packChunk i) (by fin_cases i <;> rfl) (member i)
   · have member : ∀ j : Fin 8, ∀ t ∈ termsFor (packChunk j) "COL_CALL_STACK_EXPECTED_ARG_VALUE" (limb j),
         bitRow t.1 ∈ (packChunk j).map TaggedRow.row ∨
@@ -92,7 +92,7 @@ private theorem shiftedBound {w} (satisfied : circuit.Sat w) (i : Fin 4) :
   let ts := termsFor (shiftChunk i) "COL_CANONICAL_LOW_SHIFTED" (shifted i)
   apply bounded w satisfied _ _ ts
   · have member : ∀ j : Fin 4, (⟨lc (termsFor (shiftChunk j) "COL_CANONICAL_LOW_SHIFTED" (shifted j)),
-        varLC one, varLC (shifted j)⟩ : Row) ∈ (shiftChunk j).map TaggedRow.row := by decide
+        varLC one, varLC (shifted j), 0⟩ : Row Params.v1Modulus) ∈ (shiftChunk j).map TaggedRow.row := by decide
     exact fromChunk _ rfl ([104, 105, 105, 106][i.val]!) (chunk := shiftChunk i) (by fin_cases i <;> rfl) (member i)
   · have member : ∀ j : Fin 4, ∀ t ∈ termsFor (shiftChunk j) "COL_CANONICAL_LOW_SHIFTED" (shifted j),
         bitRow t.1 ∈ (shiftChunk j).map TaggedRow.row ∨ bitRow t.1 ∈ (shiftBits j).map TaggedRow.row := by decide
@@ -111,18 +111,18 @@ private def rawArgument (w : circuit.Assignment) (i : Nat) :=
 maximal, the low limb plus 59 is still a u32. -/
 private theorem canonicalArgument {w} (satisfied : circuit.Sat w) (i : Fin 4) :
     0 ≤ rawArgument w i ∧ rawArgument w i < 18446744073709551557 := by
-  let zeroTest (j : Fin 4) : Row := ⟨lc [(limb (2*j.val+1),1),(one,-4294967295)],
-    varLC (inverse j), lc [(one,1),(maxFlag j,-1)]⟩
-  let shift (j : Fin 4) : Row := ⟨lc [(shifted j,1),(limb (2*j.val),-1),(maxFlag j,-59)], varLC one, lc []⟩
+  let zeroTest (j : Fin 4) : Row Params.v1Modulus := ⟨lc [(limb (2*j.val+1),1),(one,-4294967295)],
+    varLC (inverse j), lc [(one,1),(maxFlag j,-1)], 0⟩
+  let shift (j : Fin 4) : Row Params.v1Modulus := ⟨lc [(shifted j,1),(limb (2*j.val),-1),(maxFlag j,-59)], varLC one, lc [], 0⟩
   have mem : ∀ j : Fin 4, zeroTest j ∈ rows6.map TaggedRow.row ∧ shift j ∈ rows6.map TaggedRow.row := by decide
   have flag := satisfied.2 _ (fromChunk _ rfl 6 rfl (mem i).1)
   have low := satisfied.2 _ (fromChunk _ rfl 6 rfl (mem i).2)
   have oneEq : circuit.env w one = 1 := satisfied.1
   have sum : circuit.env w (shifted i) = circuit.env w (limb (2*i.val)) + 59*circuit.env w (maxFlag i) := by
     apply sub_eq_zero.mp
-    simpa [shift, Row.Holds, lc, varLC, LinearCombination.eval, oneEq, sub_eq_add_neg, add_assoc, add_comm,
+    simpa [shift, Row.holds_bilinear, lc, varLC, Lin.eval, oneEq, sub_eq_add_neg, add_assoc, add_comm,
       add_left_comm] using low
-  simp [zeroTest, Row.Holds, varLC, lc, LinearCombination.eval, oneEq] at flag
+  simp [zeroTest, Row.holds_bilinear, varLC, lc, Lin.eval, oneEq] at flag
   have ih := i.isLt
   have lo := limbBound satisfied ⟨2*i.val, by omega⟩
   have hi := limbBound satisfied ⟨2*i.val+1, by omega⟩
@@ -138,8 +138,8 @@ private theorem canonicalArgument {w} (satisfied : circuit.Sat w) (i : Fin 4) :
       simpa [sub_eq_add_neg] using flag.symm
     rw [on, mul_one] at sum
     rw [sum] at room
-    change ((circuit.env w (limb (2*i.val))).val + 59) % fieldModulus < _ at room
-    unfold fieldModulus at room
+    change ((circuit.env w (limb (2*i.val))).val + 59) % Params.v1Modulus < _ at room
+    unfold Params.v1Modulus at room
     dsimp only [Fin.val_mk] at lo
     omega
   dsimp only [Fin.val_mk] at lo hi
@@ -150,21 +150,21 @@ private theorem canonicalArgument {w} (satisfied : circuit.Sat w) (i : Fin 4) :
 as an integer, with no wrap in the circuit field. -/
 private theorem rootEq {w} (satisfied : circuit.Sat w) (i : Fin 4) :
     word w (column "COL_ARGUMENT_ROOT" i) = rawArgument w i := by
-  let row (j : Fin 4) : Row := ⟨lc [(column "COL_ARGUMENT_ROOT" j,1),(limb (2*j.val),-1),
-    (limb (2*j.val+1),-4294967296)], varLC one, lc []⟩
+  let row (j : Fin 4) : Row Params.v1Modulus := ⟨lc [(column "COL_ARGUMENT_ROOT" j,1),(limb (2*j.val),-1),
+    (limb (2*j.val+1),-4294967296)], varLC one, lc [], 0⟩
   have member : ∀ j : Fin 4, row j ∈ rows6.map TaggedRow.row := by decide
   have h := satisfied.2 _ (fromChunk _ rfl 6 rfl (member i))
   have oneEq : circuit.env w one = 1 := satisfied.1
   have eq : circuit.env w (column "COL_ARGUMENT_ROOT" i) =
       circuit.env w (limb (2*i.val)) + 4294967296*circuit.env w (limb (2*i.val+1)) := by
     apply sub_eq_zero.mp
-    simpa [row, Row.Holds, lc, varLC, LinearCombination.eval, oneEq, sub_eq_add_neg, add_assoc, add_comm, add_left_comm] using h
+    simpa [row, Row.holds_bilinear, lc, varLC, Lin.eval, oneEq, sub_eq_add_neg, add_assoc, add_comm, add_left_comm] using h
   have bound := (canonicalArgument satisfied i).2
   unfold rawArgument word at *
   rw [eq]
   simp only [Fin.val_add, Fin.val_mul]
-  change (((_ + 4294967296 * _ % fieldModulus) % fieldModulus : Nat) : Int) = _
-  unfold fieldModulus
+  change (((_ + 4294967296 * _ % Params.v1Modulus) % Params.v1Modulus : Nat) : Int) = _
+  unfold Params.v1Modulus
   omega
 
 theorem argumentsFromLimbs {w} (satisfied : circuit.Sat w) :
@@ -189,7 +189,7 @@ private theorem validWords (w : circuit.Assignment) (col : Nat → Nat) :
   apply validFour
   intro i
   have bound := (circuit.env w (col i)).isLt
-  unfold centered «starstream::FIELD_HALF» word fieldModulus at *
+  unfold centered «starstream::FIELD_HALF» word Params.v1Modulus at *
   split <;> omega
 
 theorem validResult (w : circuit.Assignment) : «starstream::valid_value» (result w) = true :=

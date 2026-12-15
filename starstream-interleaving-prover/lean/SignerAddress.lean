@@ -1,6 +1,6 @@
 import RangeRows
 
-open NightstreamFPrime.Application NightstreamFPrime.Layout.R1CS NightstreamFPrime.Spec
+open PGLApplication ProtogaLattice ProtogaLattice.Exec.Circuit
 open StarstreamCircuit
 
 open RangeRows
@@ -21,14 +21,14 @@ theorem index_bound (w : circuit.Assignment) (sat : circuit.Sat w) :
     exact fun t ht => (hs t ht).elim (fromChunk _ rfl 67 rfl) (fromChunk _ rfl 68 rfl)
   · decide
 
-private def addressRow (i : Nat) : Row :=
-  ⟨varLC selector, lc [(index, 2), (one, Fin.ofNat fieldModulus i)], varLC (addr i)⟩
+private def addressRow (i : Nat) : Row Params.v1Modulus :=
+  ⟨varLC selector, lc [(index, 2), (one, Fin.ofNat Params.v1Modulus i)], varLC (addr i), 0⟩
 
 /-- The exported address rows: `selector * (2 * index + i) = address i`. -/
 theorem addressRows (w : circuit.Assignment) (sat : circuit.Sat w) (i : Fin 2) :
     (⟨varLC ((circuit.column? "COL_SEL_ASSERT_SIGNED_BY").get!),
-      lc [((circuit.column? "COL_METHOD_INDEX").get!, 2), (one, Fin.ofNat fieldModulus i.val)],
-      varLC ((circuit.column? "COL_SIGNER_KEY_ADDR" i.val).get!)⟩ : Row).Holds (circuit.env w) := by
+      lc [((circuit.column? "COL_METHOD_INDEX").get!, 2), (one, Fin.ofNat Params.v1Modulus i.val)],
+      varLC ((circuit.column? "COL_SIGNER_KEY_ADDR" i.val).get!), 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) := by
   have mem : ∀ j : Fin 2, addressRow j.val ∈ rows2.map TaggedRow.row := by decide
   exact sat.2 _ (fromChunk _ rfl 2 rfl (mem i))
 
@@ -50,7 +50,7 @@ theorem implied (w : circuit.Assignment) (sat : circuit.Sat w)
   rw [col]
   have eq : (addressRow i).Holds (circuit.env w) := addressRows w sat ⟨i, hi⟩
   have hone : circuit.env w one = 1 := sat.1
-  simp [Row.Holds, addressRow, varLC, lc, LinearCombination.eval, hone] at eq
+  simp [Row.holds_bilinear, addressRow, varLC, lc, Lin.eval, hone] at eq
   have active := bit_of_row w sat selector (fromChunk _ rfl 49 (chunk := rows49) rfl (by decide))
   have bound := index_bound w sat
   rw [← eq]
@@ -58,10 +58,10 @@ theorem implied (w : circuit.Assignment) (sat : circuit.Sat w)
   simp only [Fin.val_add, Fin.val_mul]
   have two : (2 : F).val = 2 := rfl
   rw [two]
-  change (2 * _ % fieldModulus + i % fieldModulus) % fieldModulus < _
+  change (2 * _ % Params.v1Modulus + i % Params.v1Modulus) % Params.v1Modulus < _
   apply Nat.lt_of_le_of_lt (Nat.mod_le _ _)
-  have := Nat.mod_le (2 * (circuit.env w index).val) fieldModulus
-  have := Nat.mod_le i fieldModulus
+  have := Nat.mod_le (2 * (circuit.env w index).val) Params.v1Modulus
+  have := Nat.mod_le i Params.v1Modulus
   omega
 
 end SignerAddress

@@ -232,7 +232,7 @@ fn registration_counts_are_bounded_and_reset_per_generation() {
                 row[COL_ABI_METHOD_COUNT_BEFORE],
                 F::new(256 - from_end as u64)
             );
-            let result = neo_ccs::check_ccs_rowwise_zero(
+            let result = pgl_application::ccs::check_ccs_rowwise_zero(
                 relation.r1cs().structure(),
                 &row[..PUBLIC_INPUTS],
                 &row[PUBLIC_INPUTS..],
@@ -240,7 +240,10 @@ fn registration_counts_are_bounded_and_reset_per_generation() {
             if accepted {
                 result.unwrap();
             } else {
-                assert!(matches!(result, Err(neo_ccs::CcsError::RowFail { .. })));
+                assert!(matches!(
+                    result,
+                    Err(pgl_application::ccs::CcsError::RowFail { .. })
+                ));
             }
         }
     }
@@ -270,7 +273,7 @@ fn finalization_requires_completed_execution_and_cannot_reopen_it() {
                 row[COL_CURR_AFTER] = curr.field();
                 crate::witness::assign_stride_columns(&mut row);
                 range_check_layout().assign_bits(&mut row).unwrap();
-                let result = neo_ccs::check_ccs_rowwise_zero(
+                let result = pgl_application::ccs::check_ccs_rowwise_zero(
                     relation.r1cs().structure(),
                     &row[..PUBLIC_INPUTS],
                     &row[PUBLIC_INPUTS..],
@@ -278,7 +281,7 @@ fn finalization_requires_completed_execution_and_cannot_reopen_it() {
                 if phase == TxPhase::Running && curr == crate::CoroutineId::Coord(0) {
                     result.unwrap();
                 } else {
-                    let Err(neo_ccs::CcsError::RowFail { row }) = result else {
+                    let Err(pgl_application::ccs::CcsError::RowFail { row }) = result else {
                         panic!("{opcode:?}, {phase:?}, {curr:?}: {result:?}");
                     };
                     assert_eq!(
@@ -313,7 +316,7 @@ fn coordinator_and_finish_require_the_completed_output_cursor() {
             row[COL_OUTPUT_CURSOR_BEFORE] = F::new(cursor);
             row[COL_OUTPUT_CURSOR_AFTER] = F::new(cursor);
             range_check_layout().assign_bits(&mut row).unwrap();
-            let result = neo_ccs::check_ccs_rowwise_zero(
+            let result = pgl_application::ccs::check_ccs_rowwise_zero(
                 relation.r1cs().structure(),
                 &row[..PUBLIC_INPUTS],
                 &row[PUBLIC_INPUTS..],
@@ -323,7 +326,7 @@ fn coordinator_and_finish_require_the_completed_output_cursor() {
             if cursor == 1 {
                 result.unwrap();
             } else {
-                let Err(neo_ccs::CcsError::RowFail { row }) = result else {
+                let Err(pgl_application::ccs::CcsError::RowFail { row }) = result else {
                     panic!("{opcode:?}, {cursor}: {result:?}");
                 };
                 assert_eq!(
@@ -356,7 +359,7 @@ fn execution_phase_transition_is_one_way() {
             let mut row = build_witness_vector(step);
             row[COL_TX_PHASE_BEFORE] = F::new(before as u64);
             range_check_layout().assign_bits(&mut row).unwrap();
-            let result = neo_ccs::check_ccs_rowwise_zero(
+            let result = pgl_application::ccs::check_ccs_rowwise_zero(
                 relation.r1cs().structure(),
                 &row[..PUBLIC_INPUTS],
                 &row[PUBLIC_INPUTS..],
@@ -366,7 +369,7 @@ fn execution_phase_transition_is_one_way() {
                 result.unwrap();
                 assert_eq!(row[COL_TX_PHASE_AFTER], F::new(TxPhase::Running as u64));
             } else {
-                let Err(neo_ccs::CcsError::RowFail { row }) = result else {
+                let Err(pgl_application::ccs::CcsError::RowFail { row }) = result else {
                     panic!(
                         "unexpected phase check: {:?}, {before:?}: {result:?}",
                         step.opcode

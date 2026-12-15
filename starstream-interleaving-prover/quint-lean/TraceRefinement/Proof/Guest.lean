@@ -5,11 +5,11 @@ import TraceRefinement.Circuit.FrameMemory
 /-! Signer checks and scope mutations: the opcodes a guest runs outside a handler search. -/
 
 open Veil StarstreamCircuit lean_bridge
-open NightstreamFPrime.Spec.Nebula.MemoryTrace (MemoryState Replay)
+open ProtogaLattice.Protocols.Memory.MemoryTrace (MemoryState Replay)
 open CircuitRow (word)
 open SignerROM (assertSignedBySelector requestedSigner)
 open SignerBridge (Preloaded signerMember)
-open NightstreamFPrime.Spec (F)
+open PGLApplication (F)
 open PopEffectHandlerFrame (popEffectHandlerFrameSelector effectDepthBefore effectDepthAfter)
 
 namespace TraceRefinement.Proof

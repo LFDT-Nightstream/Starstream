@@ -414,7 +414,7 @@ fn coordinator_rejects_a_fifth_direct_handle() {
 
 #[cfg(feature = "proof-tests")]
 #[tokio::test]
-#[ignore = "Nebula proof; run in release mode"]
+#[ignore = "requires trusted Nightstream packages; run in release mode"]
 async fn cross_instance_payment_proof_round_trip() -> wasmtime::Result<()> {
     use starstream_proving_runtime::{
         Engine, TransactionProver, VerificationProgram, prepare_verification,

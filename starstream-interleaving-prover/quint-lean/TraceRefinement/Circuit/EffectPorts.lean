@@ -1,8 +1,8 @@
 import TraceRefinement.Circuit.ExecutionRows
 import TraceRefinement.Circuit.ReplayFrame
 
-open StarstreamCircuit CircuitRow NightstreamFPrime.Application
-open NightstreamFPrime.Spec.Nebula.MemoryTrace ExecutionRows
+open StarstreamCircuit CircuitRow PGLApplication
+open ProtogaLattice.Protocols.Memory.MemoryTrace ExecutionRows
 
 namespace EffectPorts
 

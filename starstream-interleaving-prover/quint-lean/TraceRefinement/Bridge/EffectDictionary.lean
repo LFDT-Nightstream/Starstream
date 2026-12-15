@@ -1,8 +1,8 @@
 import TraceRefinement.Circuit.EffectPorts
 import TraceRefinement.Bridge.EffectOperands
 
-open StarstreamCircuit CircuitRow NightstreamFPrime.Application NightstreamFPrime.Spec
-open NightstreamFPrime.Layout.R1CS NightstreamFPrime.Spec.Nebula.MemoryTrace
+open StarstreamCircuit CircuitRow PGLApplication PGLApplication ProtogaLattice
+open PGLApplication ProtogaLattice ProtogaLattice.Exec.Circuit ProtogaLattice.Protocols.Memory.MemoryTrace
 open ExecutionRows RangeRows
 
 namespace EffectDictionary
@@ -29,12 +29,12 @@ structure Dictionary (name : Int → String) (m : MemoryState) (len : Int) : Pro
 
 theorem lengthPreserved {w} (satisfied : circuit.Sat w) :
     word w (column "COL_METHOD_DICTIONARY_LEN_AFTER") = length w := by
-  let row : Row := ⟨lc [(column "COL_METHOD_DICTIONARY_LEN_BEFORE",1),(column "COL_METHOD_DICTIONARY_LEN_AFTER",-1)],
-    varLC one, lc []⟩
+  let row : Row Params.v1Modulus := ⟨lc [(column "COL_METHOD_DICTIONARY_LEN_BEFORE",1),(column "COL_METHOD_DICTIONARY_LEN_AFTER",-1)],
+    varLC one, lc [], 0⟩
   have mem : row ∈ rows1.map TaggedRow.row := by decide
   have h := satisfied.2 _ (fromChunk _ rfl 1 rfl mem)
   have oneEq : circuit.env w one = 1 := satisfied.1
-  simp [row, Row.Holds, lc, varLC, LinearCombination.eval, oneEq] at h
+  simp [row, Row.holds_bilinear, lc, varLC, Lin.eval, oneEq] at h
   have eq : circuit.env w (column "COL_METHOD_DICTIONARY_LEN_AFTER") =
       circuit.env w (column "COL_METHOD_DICTIONARY_LEN_BEFORE") :=
     (sub_eq_zero.mp (by simpa [sub_eq_add_neg] using h)).symm
@@ -43,12 +43,12 @@ theorem lengthPreserved {w} (satisfied : circuit.Sat w) :
 /-- An active lookup selects a slot below the dictionary length. -/
 theorem slotBound {w} (satisfied : circuit.Sat w) (on : circuit.env w lookup = 1) :
     0 ≤ slot w ∧ slot w < length w := by
-  let row : Row := ⟨varLC lookup, lc [(column "COL_METHOD_DICTIONARY_LEN_BEFORE",1),(column "COL_METHOD_INDEX",-1),
-    (one,-1),(after,-1)], lc []⟩
+  let row : Row Params.v1Modulus := ⟨varLC lookup, lc [(column "COL_METHOD_DICTIONARY_LEN_BEFORE",1),(column "COL_METHOD_INDEX",-1),
+    (one,-1),(after,-1)], lc [], 0⟩
   have mem : row ∈ rows1.map TaggedRow.row := by decide
   have h := satisfied.2 _ (fromChunk _ rfl 1 rfl mem)
   have oneEq : circuit.env w one = 1 := satisfied.1
-  simp [row, Row.Holds, lc, varLC, LinearCombination.eval, oneEq, on] at h
+  simp [row, Row.holds_bilinear, lc, varLC, Lin.eval, oneEq, on] at h
   have eq : circuit.env w (column "COL_METHOD_DICTIONARY_LEN_BEFORE") =
       circuit.env w after + 1 + circuit.env w (column "COL_METHOD_INDEX") := by
     simpa [neg_add] using eq_neg_of_add_eq_zero_left h
@@ -62,7 +62,7 @@ theorem slotBound {w} (satisfied : circuit.Sat w) (on : circuit.env w lookup = 1
   have vals := congrArg Fin.val eq
   simp only [Fin.val_add, show (1 : F).val = 1 by rfl] at vals
   unfold slot length word
-  unfold fieldModulus at vals
+  unfold Params.v1Modulus at vals
   omega
 
 private theorem noWrites (w : circuit.Assignment) : ∀ e ∈ circuit.events w, ReplayFrame.Keeps MethodMemory.table e :=
@@ -76,22 +76,22 @@ theorem nameOfRow {m f w name} (replay : Replay m (circuit.events w) f) (d : Dic
     (satisfied : circuit.Sat w) (on : circuit.env w lookup = 1) : name (slot w) = EffectOperands.effect w := by
   apply d.decodes _ (fun i => (circuit.env w (value i)).val) (slotBound satisfied on).1 (slotBound satisfied on).2
   intro i
-  let row (j : Fin 8) : Row := ⟨varLC lookup, lc [(column "COL_METHOD_INDEX",8),(one, Fin.ofNat fieldModulus j.val)], varLC (address j)⟩
+  let row (j : Fin 8) : Row Params.v1Modulus := ⟨varLC lookup, lc [(column "COL_METHOD_INDEX",8),(one, Fin.ofNat Params.v1Modulus j.val)], varLC (address j), 0⟩
   have mem : ∀ j : Fin 8, row j ∈ rows1.map TaggedRow.row ∨ row j ∈ rows2.map TaggedRow.row := by decide
   have eqn : (row i).Holds (circuit.env w) := satisfied.2 _ (by
     rcases mem i with h | h
     · exact fromChunk _ rfl 1 rfl h
     · exact fromChunk _ rfl 2 rfl h)
   have hone : circuit.env w one = 1 := satisfied.1
-  simp [row, Row.Holds, varLC, lc, LinearCombination.eval, on, hone] at eqn
+  simp [row, Row.holds_bilinear, varLC, lc, Lin.eval, on, hone] at eqn
   have addr : word w (address i) = 8*slot w + i := by
     unfold slot word
     rw [← eqn]
     have hi := i.isLt
     have bound : (circuit.env w (column "COL_METHOD_INDEX")).val < 2^29 := SignerAddress.index_bound w satisfied
     simp only [Fin.val_add, Fin.val_mul]
-    change (((8 * _ % fieldModulus + i.val % fieldModulus) % fieldModulus : Nat) : Int) = _
-    unfold fieldModulus
+    change (((8 * _ % Params.v1Modulus + i.val % Params.v1Modulus) % Params.v1Modulus : Nat) : Int) = _
+    unfold Params.v1Modulus
     omega
   have gate : EffectPorts.gate w lookup := congrArg (fun x : F => (x.val : Int)) on
   have port : ∀ j : Fin 8, EffectPorts.hasRead MethodMemory.table [address j] (value j) lookup = true := by decide

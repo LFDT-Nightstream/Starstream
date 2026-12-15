@@ -30,11 +30,13 @@ From the repository root, run:
 starstream-interleaving-prover/lean/check.sh
 ```
 
-The script needs Cargo, Elan and Python 3.11 or newer. `starstream-interleaving-prover/lean/` is a
-Lake project that requires Nightstream's formal package at the revision pinned
-in Cargo.lock. The script checks the resolved revisions in both lockfiles and
-the requested revision in the Lake configuration. Bump
-`lakefile.toml` and run `lake update nightstream_fprime` along with Cargo.toml.
+The script needs Cargo and Elan. `starstream-interleaving-prover/lean/` is a
+Lake project that requires Nightstream's `pgl_application` Lean package from
+`.deps/nightstream`, the checkout Cargo builds against. The script fetches it
+at the revision in `nightstream.rev`, so the exporter and the Lean definitions
+it targets come from one tree. After changing `nightstream.rev`, run
+`lake update pgl_application` in `lean/` and `lake update starstream_interleaving`
+in `quint-lean/` if Nightstream's own Lean dependencies changed.
 It exports the prover's one-step relation, memory ports and continuity links
 into `lean/StarstreamCircuit/` (ignored by git) and builds the proofs.
 
@@ -49,9 +51,9 @@ existing worktree-local `.lake/packages` directory is reused by default.
 obligations for every satisfying assignment. This is the single top-level claim.
 Start with its [statement and proof](../starstream-interleaving-prover/lean/RangeObligations.lean).
 Read the definitions of `Sat`, `Repairable` and `RangeObligations` in the pinned
-Nightstream package (`NightstreamFPrime/Application.lean`) to see exactly what
+Nightstream package (`frontend/lean/PGLApplication.lean`) to see exactly what
 it promises. On the Rust side, review `batch::export_lean` and Nightstream's
-`neo_application::export_lean` to check that the generated `StarstreamCircuit.circuit`
+`pgl_application::export_lean` to check that the generated `StarstreamCircuit.circuit`
 faithfully describes the prover. Lean takes that generated description as input.
 
 The top-level proof uses two family-specific theorems. `RangeRows.lean` supplies

@@ -1,8 +1,8 @@
 import TraceRefinement.Circuit.ExecutionRows
 import TraceRefinement.Circuit.ReplayFrame
 
-open StarstreamCircuit CircuitRow NightstreamFPrime.Application NightstreamFPrime.Spec
-open NightstreamFPrime.Spec.Nebula.MemoryTrace
+open StarstreamCircuit CircuitRow PGLApplication PGLApplication ProtogaLattice
+open ProtogaLattice.Protocols.Memory.MemoryTrace
 
 namespace BoundaryReplay
 

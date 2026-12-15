@@ -3,9 +3,9 @@ import TraceRefinement.Proof.Resume
 /-! A callee returning: the caller gets the turn and finds the result in the frame. -/
 
 open Veil StarstreamCircuit lean_bridge
-open NightstreamFPrime.Spec.Nebula.MemoryTrace (MemoryState Replay)
+open ProtogaLattice.Protocols.Memory.MemoryTrace (MemoryState Replay)
 open CircuitRow (word)
-open NightstreamFPrime.Spec (F)
+open PGLApplication (F)
 
 namespace TraceRefinement.Proof
 

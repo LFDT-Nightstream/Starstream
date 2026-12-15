@@ -1,7 +1,7 @@
 import SignerAddress
 import SavedPhase
 
-open NightstreamFPrime.Application StarstreamCircuit
+open PGLApplication StarstreamCircuit
 
 namespace StarstreamCircuit
 

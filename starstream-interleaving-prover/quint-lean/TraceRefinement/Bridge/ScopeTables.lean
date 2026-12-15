@@ -2,7 +2,7 @@ import TraceRefinement.Spec.EffectActions
 import TraceRefinement.Circuit.EffectPorts
 import TraceRefinement.Bridge.Encoding
 
-open lean_bridge NightstreamFPrime.Spec.Nebula.MemoryTrace
+open lean_bridge ProtogaLattice.Protocols.Memory.MemoryTrace
 
 namespace TraceRefinement
 

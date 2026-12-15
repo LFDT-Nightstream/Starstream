@@ -1,7 +1,7 @@
 import TraceRefinement.Bridge.EffectDictionary
 
-open StarstreamCircuit CircuitRow NightstreamFPrime.Application NightstreamFPrime.Spec
-open NightstreamFPrime.Layout.R1CS NightstreamFPrime.Spec.Nebula.MemoryTrace
+open StarstreamCircuit CircuitRow PGLApplication PGLApplication ProtogaLattice
+open PGLApplication ProtogaLattice ProtogaLattice.Exec.Circuit ProtogaLattice.Protocols.Memory.MemoryTrace
 open RangeRows ExecutionRows EffectOperands
 
 namespace EffectFrame
@@ -22,24 +22,24 @@ private def argsMem : MemorySpec := ⟨CallStackMemory.effectArgument, .ram, ind
 private def idxMem : MemorySpec := ⟨CallStackMemory.effectIndex, .ram,
   [⟨[frame],idx,.write none,.when raised⟩, ⟨[frame],idx,.read,.when entered⟩, ⟨[frame],idx,.read,.when skipped⟩]⟩
 
-private def strideRow (i : Fin 8) : Row :=
-  ⟨lc [(frame,8),(one,Fin.ofNat fieldModulus i.val),(stride i,-1)], varLC one, lc []⟩
+private def strideRow (i : Fin 8) : Row Params.v1Modulus :=
+  ⟨lc [(frame,8),(one,Fin.ofNat Params.v1Modulus i.val),(stride i,-1)], varLC one, lc [], 0⟩
 
 private theorem strideEq {w} (satisfied : circuit.Sat w) (bound : word w frame < 2^32) (i : Fin 8) :
     word w (stride i) = 8*word w frame + i := by
   have member : ∀ j : Fin 8, strideRow j ∈ rows2.map TaggedRow.row := by decide
   have h := satisfied.2 _ (fromChunk _ rfl 2 rfl (member i))
   have oneEq : circuit.env w one = 1 := satisfied.1
-  simp [strideRow, Row.Holds, lc, varLC, LinearCombination.eval, oneEq] at h
-  have eq : 8*circuit.env w frame + Fin.ofNat fieldModulus i.val = circuit.env w (stride i) := by
+  simp [strideRow, Row.holds_bilinear, lc, varLC, Lin.eval, oneEq] at h
+  have eq : 8*circuit.env w frame + Fin.ofNat Params.v1Modulus i.val = circuit.env w (stride i) := by
     apply sub_eq_zero.mp
     simpa [sub_eq_add_neg, add_assoc] using h
   unfold word at *
   rw [← eq]
   simp only [Fin.val_add, Fin.val_mul]
-  change (((8 * _ % fieldModulus + i.val % fieldModulus) % fieldModulus : Nat) : Int) = _
+  change (((8 * _ % Params.v1Modulus + i.val % Params.v1Modulus) % Params.v1Modulus : Nat) : Int) = _
   have hi := i.isLt
-  unfold fieldModulus
+  unfold Params.v1Modulus
   omega
 
 /-- The concrete stack's index and all eight argument cells are populated by raise. -/
