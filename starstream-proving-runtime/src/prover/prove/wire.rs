@@ -25,7 +25,7 @@ struct EncodedInstance {
     #[n(1)]
     profile: u8,
     #[n(2)]
-    program: [u8; 32],
+    program: [u64; 4],
     #[n(3)]
     entry_fref: u32,
     #[n(4)]

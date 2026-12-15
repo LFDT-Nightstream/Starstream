@@ -8,7 +8,7 @@ use starstream_interleaving_prover::CoroutineId;
 use wasmtime::ensure;
 use wasmtime::error::Context as _;
 
-pub(super) fn program_id(program: &Program) -> [u8; 32] {
+pub(super) fn program_id(program: &Program) -> [u64; 4] {
     let (rom, ram) = program_images(program);
     let mut hash = Sha256::new();
     hash.update(b"Starstream/program/v1");
@@ -18,7 +18,9 @@ pub(super) fn program_id(program: &Program) -> [u8; 32] {
             hash.update(word.to_le_bytes());
         }
     }
-    hash.finalize().into()
+    let digest: [u8; 32] = hash.finalize().into();
+    let (words, _) = digest.as_chunks::<8>();
+    std::array::from_fn(|i| u64::from_le_bytes(words[i]))
 }
 
 /// Verifier-selected component bytes and metadata, not values taken from a proof.
@@ -44,7 +46,7 @@ pub struct VerificationProgram<'a> {
 pub(crate) struct ProgramVerificationInputs {
     source_index: usize,
     is_original_image: bool,
-    id: [u8; 32],
+    id: [u64; 4],
     pub program: Program,
     pub allowed_initial_states: Vec<WasmStepState>,
 }
@@ -79,7 +81,7 @@ impl PreparedVerification {
         &self,
         coroutine: u32,
         size: WasmSize,
-        digest: [u8; 32],
+        digest: [u64; 4],
         entry_fref: u32,
     ) -> wasmtime::Result<(&Program, &WasmStepState)> {
         let bound = self.resource_entries.get(&coroutine);
