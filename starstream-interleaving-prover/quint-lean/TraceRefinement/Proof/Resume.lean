@@ -113,7 +113,8 @@ theorem advanceResume {events : EventSet} {w m f s} (sel : ExecutionRows.Selecte
     (rep : Represents (registers (circuit.stateIn w)) m s) (wf : WellFormed s) (available : RowAvailable events w) :
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.state.tx_signers = s.state.tx_signers := by
   obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, resume⟩ := rep
-  obtain ⟨-, -, token, raised⟩ := wf
+  have token := wf.token
+  have raised := wf.saved
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx resume
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have methods := EffectDictionary.lengthPreserved satisfied

@@ -82,6 +82,36 @@ def Takes {events : EventSet} : Label events → lean_bridge.Event → Prop
   | .take_resume_effect, .ResumeEffectEvent _ => True
   | .take_receive_call_result, .ReceiveCallResultEvent _ => True
   | .take_return_, .ReturnEvent _ => True
+  | .take_set_storage, .SetStorageEvent _ => True
+  | .take_set_token_storage_18, .SetTokenStorageEvent _ => True
+  | .take_set_token_storage_19, .SetTokenStorageEvent _ => True
+  | .take_preload_method, .PreloadMethodEvent _ => True
+  | .take_begin_execution_resources_21, .BeginExecutionEvent _ => True
+  | .take_begin_execution_resources_22, .BeginExecutionEvent _ => True
+  | .take_call_coordinator_resources, .CallCoordinatorEvent _ => True
+  | .take_call_constructor, .CallConstructorEvent _ => True
+  | .take_enter_mint_25, .EnterMintEvent _ => True
+  | .take_enter_mint_26, .EnterMintEvent _ => True
+  | .take_enter_constructor, .EnterConstructorEvent _ => True
+  | .take_yield_begin, .YieldBeginEvent => True
+  | .take_register_method, .RegisterMethodEvent _ => True
+  | .take_receive_new_resource_handle, .ReceiveNewResourceHandleEvent _ => True
+  | .take_call_method, .CallMethodEvent _ => True
+  | .take_has_method, .HasMethodEvent _ => True
+  | .take_upcast, .UpcastEvent _ => True
+  | .take_attach_34, .AttachEvent _ => True
+  | .take_attach_35, .AttachEvent _ => True
+  | .take_enter_attach_36, .EnterAttachEvent _ => True
+  | .take_enter_attach_37, .EnterAttachEvent _ => True
+  | .take_enter_call_resources, .EnterCallEvent _ => True
+  | .take_get_storage, .GetStorageEvent _ => True
+  | .take_get_token_storage, .GetTokenStorageEvent _ => True
+  | .take_read_abi, .ReadAbiEvent _ => True
+  | .take_skip_consumed, .SkipConsumedEvent => True
+  | .take_finalize_coordinator, .FinalizeCoordinatorEvent => True
+  | .take_finish_transaction, .FinishTransactionEvent => True
+  | .take_transaction_complete, .TransactionCompleteEvent => True
+  | .take_execution_complete, .ExecutionCompleteEvent => True
   | _, _ => False
 
 def MatchingStep (events : EventSet) (w : circuit.Assignment) (s t : SpecState) : Prop :=
@@ -137,24 +167,48 @@ structure Represents (registers : Registers) (memory : MemoryState) (s : SpecSta
 def Supported (w : circuit.Assignment) : Prop :=
   ∃ op : ExecutionRows.Opcode, circuit.env w op.selector = 1
 
-def witnessScope : EffectScope :=
-  { parent := none, owner := .Coord 0, frame_id := 0, effects := Quint.Set.ofList [] }
+/-! The consistency witness is a state of a specification run, not a hand-built one: from
+`new_tx`, begin execution, enter the entry script, and open one scope. -/
 
-def witnessState : SpecState :=
-  { last_event := .Start, state := { «starstream::new_tx» with
-      tx_phase := .Running, effect_arena := [witnessScope], effect_head := some 0, effect_local_depth := 1 } }
+def witnessBegin : lean_bridge.Event :=
+  .BeginExecutionEvent
+    { script := "", arguments := «starstream::UNIT_VALUE», ids := List.replicate 4 «starstream::EMPTY_ENTRY_SLOT» }
+
+def witnessEnter : lean_bridge.Event :=
+  .EnterCallEvent
+    { identity := "", arguments := «starstream::UNIT_VALUE», resources := List.replicate 4 { kind := 0, handle := 0 } }
+
+def witnessFresh : SpecState := { last_event := .Start, state := «starstream::new_tx» }
+
+def witnessBegun : SpecState :=
+  { last_event := witnessBegin, state :=
+      { «starstream::enter_fresh_coordinator» «starstream::new_tx» "" «starstream::UNIT_VALUE» with
+        tx_phase := .Running, pending_resources := «starstream::empty_pending_resources» } }
+
+def witnessEntered : SpecState :=
+  { last_event := witnessEnter, state := { witnessBegun.state with curr_cid_phase := .Executing } }
+
+def witnessScope : EffectScope :=
+  { parent := none, owner := .Coord 1, frame_id := 0, effects := Quint.Set.ofList [] }
+
+def witnessState : SpecState := afterPush witnessEntered 0
 
 def witnessCarried : List F :=
   ((circuit.continuity.flatMap (·.links)).map Prod.snd).map fun c =>
     if c = CircuitRow.column "COL_TX_PHASE_BEFORE" then 1
+    else if c = CircuitRow.column "COL_CURR_BEFORE" then 4
+    else if c = CircuitRow.column "COL_CALL_SP_BEFORE" then 1
     else if c = CircuitRow.column "COL_EFFECT_HEAD_BEFORE" then 1
     else if c = CircuitRow.column "COL_EFFECT_DEPTH_BEFORE" then 1
     else if c = CircuitRow.column "COL_EFFECT_ARENA_LEN_BEFORE" then 1
     else if c = CircuitRow.column "COL_METHOD_DICTIONARY_LEN_BEFORE" then 2
     else 0
 
-/-- Two dictionary slots (all-zero and one), padded with zeros. -/
+/-- Two dictionary slots (all-zero and one), padded with zeros, and the owner of the one scope.
+The entry frame is all zeros: a program call from `Coord 0`, which was executing with no scope. -/
 def witnessMemory : MemoryState := fun memory address =>
-  if memory = MethodMemory.table ∧ address = [8] then some 1 else some 0
+  if memory = MethodMemory.table ∧ address = [8] then some 1
+  else if memory = ScopeMemory.owner ∧ address = [1] then some 4
+  else some 0
 
 end TraceRefinement

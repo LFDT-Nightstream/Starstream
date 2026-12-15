@@ -9,10 +9,7 @@ open lean_bridge
 namespace TraceRefinement
 
 /-- Tokens open no effect scopes and handle no effects. So while a token has the turn, the
-local depth is zero and no handler result is waiting for its resume.
-
-TODO: like `ArenaLinks`, this says nothing about the circuit. Prove it as an invariant of the
-Quint transitions and drop it from `Represents`. -/
+local depth is zero and no handler result is waiting for its resume. Part of `WellFormed`. -/
 def TokenIdle (s : SpecState) : Prop :=
   ∀ i, s.state.curr = .Token i →
     s.state.effect_local_depth = 0 ∧ s.state.curr_cid_phase ≠ .EffectResumePending
@@ -219,6 +216,23 @@ embedding returns a default, so a lookup at a UTXO needs this to mean the same o
 def Registered {ν : Type} (methods : Quint.Map CoroutineId ν) (c : CoroutineId) : Prop :=
   ∀ i, c = .Utxo i → c ∈ methods
 
+/-- The method table only gains keys. -/
+theorem putKeeps {ν : Type} {methods : Quint.Map CoroutineId ν} {c k : CoroutineId} {v : ν} (member : c ∈ methods) :
+    c ∈ Quint.Map.put methods k v :=
+  Std.ExtTreeMap.mem_insert.mpr (Or.inr member)
+
+/-- A lookup that finds a method finds the key: the default for a missing key is the empty set. -/
+theorem registeredOfMethod {methods : Quint.Map CoroutineId (Quint.Set String)} {c : CoroutineId} {method : String}
+    (enabled : method ∈ Quint.Map.get methods c) : c ∈ methods := by
+  by_contra absent
+  rw [Quint.Map.get, Std.ExtTreeMap.getD_eq_fallback absent] at enabled
+  exact absurd enabled Std.ExtTreeSet.not_mem_empty
+
+theorem popLast {α : Type} [Ord α] [Std.TransOrd α] [Std.LawfulEqOrd α] [DecidableEq α] [Hashable α] [Repr α]
+    [Inhabited α] (l : List α) : «utils::pop_last» l = l.take (l.length - 1) := by
+  have idx : ((l.length : Int) - 1).toNat = l.length - 1 := by omega
+  simp [«utils::pop_last», Quint.List.slice, Quint.List.length, idx]
+
 /-- Every coroutine that has or can get the turn is registered: the current one, the caller of
 each frame, and the owner of each scope. A return looks up the current UTXO's enabled methods. -/
 structure Enabled (s : SpecState) : Prop where
@@ -290,11 +304,11 @@ theorem instancesAfterReceive (s : SpecState) (result : List Int) :
   simp [afterReceive, «utils::pop_last», Quint.List.slice, Quint.List.length, idx]
 
 /-- The instance stack has exactly as many entries as there are program and constructor
-frames. A pending call result requires such a frame on top, so receiving it can safely
-pop both stacks. -/
+frames. A pending call result or resource handle requires such a frame on top, so receiving
+it can safely pop both stacks. -/
 structure Instances (s : SpecState) : Prop where
   count : calls s.state.call_stack = s.state.instance_stack.length
-  receiver : s.state.curr_cid_phase = .CallResultPending →
+  receiver : s.state.curr_cid_phase = .CallResultPending ∨ s.state.curr_cid_phase = .NewResourceHandlePending →
     ∀ top ∈ s.state.call_stack.getLast?, top.kind ≠ .EffectCall
 
 theorem Instances.result {s t : SpecState} (i : Instances s) (nonempty : 0 < s.state.call_stack.length)
@@ -302,7 +316,8 @@ theorem Instances.result {s t : SpecState} (i : Instances s) (nonempty : 0 < s.s
     (stack : t.state.call_stack = s.state.call_stack.set (s.state.call_stack.length - 1)
       { «utils::last» s.state.call_stack with expected_result := result })
     (instances : t.state.instance_stack = s.state.instance_stack)
-    (receiver : t.state.curr_cid_phase = .CallResultPending → («utils::last» s.state.call_stack).kind ≠ .EffectCall) :
+    (receiver : t.state.curr_cid_phase = .CallResultPending ∨ t.state.curr_cid_phase = .NewResourceHandlePending →
+      («utils::last» s.state.call_stack).kind ≠ .EffectCall) :
     Instances t := by
   refine ⟨?_, fun waiting top member => ?_⟩
   · rw [stack, setLast nonempty, calls_snoc, instances]
@@ -315,8 +330,8 @@ theorem Instances.pop {s t : SpecState} (nonempty : 0 < s.state.call_stack.lengt
     (stack : t.state.call_stack = s.state.call_stack.take (s.state.call_stack.length - 1))
     (count : calls s.state.call_stack = t.state.instance_stack.length +
       if («utils::last» s.state.call_stack).kind = .EffectCall then 0 else 1)
-    (phase : t.state.curr_cid_phase ≠ .CallResultPending) : Instances t := by
-  refine ⟨?_, fun waiting => (phase waiting).elim⟩
+    (phase : Resting t.state.curr_cid_phase) : Instances t := by
+  refine ⟨?_, fun waiting => (waiting.elim phase.2.2.1 phase.2.2.2).elim⟩
   rw [stack]
   exact Nat.add_right_cancel ((callsBelow nonempty).trans count)
 

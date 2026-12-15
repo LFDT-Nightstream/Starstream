@@ -44,14 +44,17 @@ If the file was open during setup, run **Lean 4: Restart File**.
 
 The public theorems are in [TraceRefinement.lean](TraceRefinement.lean):
 `traceRefinement`, `segmentRefinement`, `branchRecordsEvent`,
-`wellFormedPreserved`, `wellFormedInitial`, `representsZeroInitialized` and
-`wellFormedZeroInitialized`. Their statements are built from the definitions in
+`wellFormedPreserved`, `wellFormedInitial`, `wellFormedReachable` and
+`witnessConsistent`. Their statements are built from the definitions in
 [Statement.lean](TraceRefinement/Statement.lean), which contains no proofs:
 `Represents`, `MatchingStep`, `eventSystem` and `traceEvents`.
 `Represents` in turn refers to `DispatchContext`, `CallFrames` and `Preloaded`,
-which are defined next to their lemmas in `Bridge/`. `WellFormed`, in
-[Invariant.lean](TraceRefinement/Spec/Invariant.lean), collects `ArenaLinks`,
-`LocalScopes`, `TokenIdle` and `SavedFrames` from `Spec/`.
+which are defined next to their lemmas in `Bridge/`.
+[Invariant.lean](TraceRefinement/Spec/Invariant.lean) defines `Fresh`, the
+states a run starts in, and `Reachable`, the states it gets to. Its
+`WellFormed` collects `ArenaLinks`,
+`LocalScopes`, `TokenIdle`, `SavedFrames`, `Enabled`, `Instances` and
+`Anchored` from `Spec/`.
 
 The rest is internal and sits under `TraceRefinement/`:
 
@@ -74,11 +77,21 @@ The rest is internal and sits under `TraceRefinement/`:
   represent the segment's entry boundary and be well formed. Both theorems
   return `WellFormed` of the final state, so adjacent segments compose.
 - `wellFormedPreserved` proves that every step of the imported Quint system
-  keeps the state well formed. It mentions no circuit. `wellFormedInitial`
-  proves it for a transaction that has not started. The imported module has
-  only the eleven supported actions, none of which starts a transaction, so
-  `WellFormed` at a segment's entry is still an assumption; each action
-  imported later has to be added to the preservation proof.
+  keeps the state well formed. It mentions no circuit. The bridge imports
+  every action of the specification, not only the eleven the circuit proofs
+  support: loading, `begin_execution`, the calls and their entries, method
+  registration, resource handles and finalization. `wellFormedInitial` proves
+  it for a fresh transaction, which is `new_tx` or `new_transaction` with any
+  statement and any input and output tokens, before any event.
+  `wellFormedReachable` combines the two: every state the specification
+  reaches is well formed. Its `Reachable` is the imported
+  module's reachable set, which contains Quint's and can be larger, because
+  the import returns a default where a Quint operation is undefined. That is
+  enough for an invariant, and it is not evidence that a state is reachable
+  in Quint. So the `WellFormed` hypothesis of the
+  refinement theorems holds for any state of a specification run. What a
+  segment's entry still assumes is `Represents`: that the abstract state is
+  the one the circuit's boundary encodes.
 - `eventSystem` uses the imported Quint `Event` type for its labels. The
   [Quint bridge](lean_bridge.qnt) defines `take(event)`, which dispatches to the
   opcode action and records its input in `last_event`. The closed `step` chooses
@@ -143,8 +156,10 @@ turn back.
 ### Well-formed Quint states
 
 `WellFormed` is what the proofs need of the Quint state that memory cannot
-show. It has seven parts:
+show. It has eight parts:
 
+- `loading`: before `begin_execution` the phase is still `Executing`, so the
+  entry frame saves a phase a caller can be in.
 - `ArenaLinks`: the visible head and every stored parent name an allocated
   node.
 - `LocalScopes`: outside a pending search, the head has enough ancestors to
@@ -160,8 +175,8 @@ show. It has seven parts:
   `enabled_methods`: the current coroutine, each frame's caller and each
   scope's owner.
 - `Instances`: the instance stack length equals the number of program and
-  constructor frames. Only these frames can wait for a call result. When the
-  entry script returns, its frame and instance both stay on their stacks.
+  constructor frames. Only these frames can wait for a call result or a
+  resource handle. When the entry script returns, its frame and instance both stay on their stacks.
 - `Anchored`: the effect context agrees with the call stack. While the callee
   of a program or constructor frame runs, the head is exactly as many scopes
   above the head the frame saved as the local depth says. Once a callee is
@@ -178,8 +193,8 @@ against the frame's expected result.
 `Enabled` and `Instances` are about the embedding, not the circuit. Quint
 fails on a missing map key, an out-of-range list index or a slice past the
 end, where the Lean embedding returns a default. A Lean step could then exist
-where Quint has none. These are the partial operations in the imported
-actions and what makes each defined:
+where Quint has none. These are the partial operations in the eleven
+supported actions and what makes each defined:
 
 | Operation | Where | Defined by |
 | --- | --- | --- |
@@ -192,9 +207,20 @@ The opcode proofs read these facts from the state before a row. They do not
 re-establish them afterwards: the row's Quint step does, by
 `wellFormedPreserved`.
 
-`representsZeroInitialized` proves the relation for a concrete boundary with
-one allocated scope, all-zero RAM and a zero-padded two-entry method ROM, so
-the entry conditions are satisfiable on total memory. Deriving them from a
+The other imported actions have partial operations too, and those are not in
+the table. The invariant does not need them defined: a Lean step that Quint
+would reject only adds transitions, and `WellFormed` is preserved by those as
+well. They have to be audited when an action gets a circuit proof, because a
+refinement step must be a step Quint also takes.
+
+`witnessConsistent` shows the entry conditions hold together at a state of a
+specification run. Its state is what `begin_execution`, `enter_call` and
+`push_effect_handler_frame` produce from `new_tx`: the entry script running
+under the entry frame, with one visible scope. The theorem proves that this
+state is reachable, that a supported opcode is allowed in it, and that it is
+represented by a concrete boundary on total memory, with a zero-padded
+two-entry method ROM and RAM that is zero apart from the scope's owner. It
+does not exhibit a satisfied circuit row. Deriving the entry conditions from a
 verifier-authenticated transaction, through Nightstream's `Binding.Initial`,
 remains separate work.
 

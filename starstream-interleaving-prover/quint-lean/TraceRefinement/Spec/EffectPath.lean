@@ -111,11 +111,7 @@ theorem Above.allocate {s : SpecState} {base} (id : Int)
 
 /-- The visible head and every stored parent link name an allocated node. This is an
 invariant of the abstract arena alone: memory cannot supply it, because a readable cell
-need not belong to an allocated scope.
-
-TODO: this says nothing about the circuit, so it does not belong in `Represents`. Prove it
-(with `LocalScopes`, `SavedFrames` and `TokenIdle`) as an invariant of the Quint transitions from
-`new_transaction`, and take that proof instead of a caller-supplied hypothesis. -/
+need not belong to an allocated scope. Part of `WellFormed`. -/
 structure ArenaLinks (arena : List EffectScope) (head : Option Int) : Prop where
   visible : ∀ i, head = some i → 0 ≤ i ∧ i < (arena.length : Int)
   stored : ∀ node ∈ arena, ∀ i, node.parent = some i → 0 ≤ i ∧ i < (arena.length : Int)

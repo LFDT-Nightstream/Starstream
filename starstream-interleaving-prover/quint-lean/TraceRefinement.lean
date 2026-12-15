@@ -53,27 +53,41 @@ theorem branchRecordsEvent {events : EventSet} {s t : SpecState} {branch : Label
   Proof.branchRecordsEvent step
 
 /-- Every step of the imported system keeps the Quint state well formed, whatever circuit it is
-compared with. The refinement theorems assume `WellFormed` only of the state a segment starts in. -/
+compared with. The system has every action of the specification, so this covers the steps
+around a supported segment too. -/
 theorem wellFormedPreserved {events : EventSet} {s t : SpecState} {branch : Label events}
     (wf : WellFormed s) (step : BridgeStep events s branch t) : WellFormed t :=
   wf.step step
 
-/-- The state the imported system starts in is well formed. -/
-theorem wellFormedInitial (s : SpecState) (start : s.state = «starstream::new_tx») : WellFormed s :=
+/-- A fresh transaction is well formed: `new_tx`, or `new_transaction` with any statement,
+before any event. -/
+theorem wellFormedInitial (s : SpecState) (start : Fresh s) : WellFormed s :=
   .initial start
 
-/-- The entry relation is satisfiable on total memory. Every RAM cell is readable and zero,
-and the method ROM is padded with zero entries beyond its two slots, as under Nightstream's
-`Binding.Initial`. One scope is allocated and visible, with an empty set of registered effects. -/
-theorem representsZeroInitialized : Represents (registers witnessCarried) witnessMemory witnessState :=
-  Proof.representsZeroInitialized
+/-- Every state the specification reaches from a fresh transaction is well formed, so the
+`WellFormed` hypothesis of the refinement theorems holds for any state of a specification run.
+`Reachable` contains the specification's reachable states and possibly more. -/
+theorem wellFormedReachable (s : SpecState) (reachable : Reachable s) : WellFormed s :=
+  reachable.wellFormed
 
-theorem wellFormedZeroInitialized : WellFormed witnessState :=
-  Proof.witnessWellFormed
-
-/-- info: 'TraceRefinement.representsZeroInitialized' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'TraceRefinement.wellFormedReachable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms representsZeroInitialized
+#print axioms wellFormedReachable
+
+/-- The entry conditions hold together at a state of a specification run. The witness state is
+what `begin_execution`, `enter_call` and `push_effect_handler_frame` produce from `new_tx`: the
+entry script is running under the entry frame, with one visible scope and no registered effects.
+It is reachable, a supported opcode is allowed in it, and it is represented on total memory:
+every cell is readable, the method ROM is padded with zeros beyond its two slots, and the RAM is
+zero apart from the scope's owner. -/
+theorem witnessConsistent :
+    Reachable witnessState ∧ Allowed witnessState .PushEffectHandlerFrame ∧
+      Represents (registers witnessCarried) witnessMemory witnessState :=
+  ⟨Proof.witnessReachable, Proof.witnessAllowed, Proof.witnessRepresented⟩
+
+/-- info: 'TraceRefinement.witnessConsistent' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms witnessConsistent
 
 /-- info: 'TraceRefinement.segmentRefinement' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in

@@ -18,11 +18,47 @@ private def witnessName (key : Int) : String :=
 private theorem witnessNode {i : Nat} {node : EffectScope}
     (lookup : witnessState.state.effect_arena[i]? = some node) : i = 0 ∧ node = witnessScope := by
   have bound := (List.getElem?_eq_some_iff.mp lookup).choose
-  have first : i = 0 := by simp [witnessState] at bound; omega
+  have first : i = 0 := by
+    rw [show witnessState.state.effect_arena.length = 1 from rfl] at bound; omega
   subst i
   exact ⟨rfl, (Option.some.inj lookup).symm⟩
 
-theorem representsZeroInitialized : Represents (registers witnessCarried) witnessMemory witnessState where
+private theorem witnessFrame {i : Nat} {frame : CallFrame}
+    (lookup : witnessState.state.call_stack[i]? = some frame) :
+    i = 0 ∧ frame =
+      { kind := .ProgramCall, caller := .Coord 0, saved_phase := .Executing, saved_effect_head := none,
+        saved_effect_depth := 0, expected_identity := some "", expected_arguments := «starstream::UNIT_VALUE»
+        expected_result := «starstream::UNIT_VALUE» } := by
+  have bound := (List.getElem?_eq_some_iff.mp lookup).choose
+  have first : i = 0 := by
+    rw [show witnessState.state.call_stack.length = 1 from rfl] at bound; omega
+  subst i
+  exact ⟨rfl, (Option.some.inj lookup).symm⟩
+
+private theorem beginStep :
+    BridgeStep (Quint.Set.ofList [witnessBegin]) witnessFresh .take_begin_execution_resources_22 witnessBegun := by
+  simp only [BridgeStep, relationalTransitionSystem, Next, NextAct,
+    take_begin_execution_resources_22.ext.derived_eq, take_begin_execution_resources_22.ext.tr]
+  exact ⟨witnessBegin, by decide, rfl, by decide, rfl, by decide, by decide, by decide, rfl, by decide, rfl⟩
+
+private theorem enterCallStep :
+    BridgeStep (Quint.Set.ofList [witnessEnter]) witnessBegun .take_enter_call_resources witnessEntered := by
+  simp only [BridgeStep, relationalTransitionSystem, Next, NextAct,
+    take_enter_call_resources.ext.derived_eq, take_enter_call_resources.ext.tr]
+  exact ⟨witnessEnter, by decide, rfl, by decide, by decide, by decide, rfl, rfl, rfl, by decide, rfl⟩
+
+/-- The witness is a state of a specification run: `begin_execution`, `enter_call` and
+`push_effect_handler_frame` from `new_tx`. -/
+theorem witnessReachable : Reachable witnessState :=
+  .step (.step (.step (.fresh ⟨rfl, .inl rfl⟩) beginStep) enterCallStep)
+    (pushStep (events := Quint.Set.ofList [.PushEffectHandlerFrameEvent 0]) witnessEntered 0
+      (by decide) (by decide) (by decide))
+
+/-- A supported opcode is allowed in the witness state, so the entry conditions hold somewhere a
+row can run. -/
+theorem witnessAllowed : Allowed witnessState .PushEffectHandlerFrame := by decide
+
+theorem witnessRepresented : Represents (registers witnessCarried) witnessMemory witnessState where
   txPhase := by decide
   curr := by decide
   currPhase := by decide
@@ -53,7 +89,7 @@ theorem representsZeroInitialized : Represents (registers witnessCarried) witnes
       have cell := cells i
       have bound := i.isLt
       have ck : key = 0 ∨ key = 1 := by omega
-      rcases ck with rfl | rfl <;> simp [witnessMemory] at cell ⊢ <;> split at cell <;> simp_all <;> omega
+      rcases ck with rfl | rfl <;> simp +decide [witnessMemory] at cell ⊢ <;> split at cell <;> simp_all <;> omega
     · intro i node lookup
       obtain ⟨rfl, rfl⟩ := witnessNode lookup
       constructor <;> intro v cell <;> simp +decide [witnessMemory] at cell <;> subst v <;> decide
@@ -69,41 +105,8 @@ theorem representsZeroInitialized : Represents (registers witnessCarried) witnes
     · intro pending
       exact absurd pending (by decide)
   frames := fun i frame lookup => by
-    rw [show witnessState.state.call_stack = [] from rfl] at lookup
-    cases lookup
+    obtain ⟨rfl, rfl⟩ := witnessFrame lookup
+    constructor <;> intro v cell <;> simp +decide [witnessMemory] at cell <;> subst v <;> decide
   result := fun waiting => by rcases waiting with h | h <;> exact absurd h (by decide)
-
-theorem witnessWellFormed : WellFormed witnessState where
-  links := by
-    constructor
-    · intro i visible
-      have : i = 0 := (Option.some.inj visible).symm
-      subst i; decide
-    · intro node member i parent
-      have : node = witnessScope := by simpa [witnessState] using member
-      subst node; cases parent
-  localScopes := fun _ => .push (head := 0) witnessScope rfl (.base _ _)
-  token := by
-    intro i token
-    rw [show witnessState.state.curr = .Coord 0 from rfl] at token
-    cases token
-  saved := fun frame member => by
-    rw [show witnessState.state.call_stack = [] from rfl] at member
-    cases member
-  enabled := by
-    refine ⟨?_, ?_, ?_⟩
-    · intro i h; cases h
-    · intro frame member; cases member
-    · intro node member
-      have : node = witnessScope := by simpa [witnessState] using member
-      subst node; intro i h; cases h
-  instances := ⟨rfl, fun h => by cases h⟩
-  anchored := by
-    refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> rw [show witnessState.state.call_stack = [] from rfl]
-    · exact List.isChain_nil
-    · intro _ _ top member; cases member
-    · intro _ top member; cases member
-    · intro frame member; cases member
-    · intro _ frame member; cases member
 
 end TraceRefinement.Proof
