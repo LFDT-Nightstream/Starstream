@@ -1,11 +1,27 @@
 use std::collections::{BTreeMap, BTreeSet};
 
-use neo_wasm::nebula::{WasmLimits, WasmSize};
-use neo_wasm::{CommChainState, WasmStepState};
-use nightstream::{PrimeField64, nebula::Program};
+use pgl_application::nebula::{Program, live::program_images};
+use pgl_wasm::nebula::{WasmLimits, WasmSize};
+use pgl_wasm::{CommChainState, WasmStepState};
+use sha2::{Digest, Sha256};
 use starstream_interleaving_prover::CoroutineId;
 use wasmtime::ensure;
 use wasmtime::error::Context as _;
+
+pub(super) fn program_id(program: &Program) -> [u64; 4] {
+    let (rom, ram) = program_images(program);
+    let mut hash = Sha256::new();
+    hash.update(b"Starstream/program/v1");
+    for image in [rom, ram] {
+        hash.update((image.len() as u64).to_le_bytes());
+        for word in image {
+            hash.update(word.to_le_bytes());
+        }
+    }
+    let digest: [u8; 32] = hash.finalize().into();
+    let (words, _) = digest.as_chunks::<8>();
+    std::array::from_fn(|i| u64::from_le_bytes(words[i]))
+}
 
 /// Verifier-selected component bytes and metadata, not values taken from a proof.
 /// `wasm` must include the same deterministic instrumentation and input snapshot
@@ -30,6 +46,7 @@ pub struct VerificationProgram<'a> {
 pub(crate) struct ProgramVerificationInputs {
     source_index: usize,
     is_original_image: bool,
+    id: [u64; 4],
     pub program: Program,
     pub allowed_initial_states: Vec<WasmStepState>,
 }
@@ -82,7 +99,7 @@ impl PreparedVerification {
             .flatten()
             .find(|p| {
                 bound.map_or(p.is_original_image, |&(source, _)| source == p.source_index)
-                    && p.program.d_init().map(|x| x.as_canonical_u64()) == digest
+                    && p.id == digest
             })
             .context("unexpected program for proof coroutine")?;
         if let Some((_, entries)) = bound {
@@ -109,7 +126,7 @@ impl PreparedVerification {
         let expected = self.resolve(
             coroutine,
             size,
-            program.d_init().map(|x| x.as_canonical_u64()),
+            program_id(program),
             initial.host_callee_fref,
         )?;
         ensure!(
@@ -219,10 +236,10 @@ pub fn prepare_verification(
             bind(id, source_index, constructors)?;
         }
         let module = crate::classify::first_core_module(source.wasm)?;
-        let mut artifacts = neo_wasm::extract_wasm_program_artifacts(module)?;
+        let mut artifacts = pgl_wasm::extract_wasm_program_artifacts(module)?;
         artifacts.host_event_bindings = templates.bindings;
-        let mut preload = neo_wasm::preload_from_program_artifacts(&artifacts);
-        neo_wasm::memory_semantics::preload_host_event_tables(
+        let mut preload = pgl_wasm::preload_from_program_artifacts(&artifacts);
+        pgl_wasm::memory_semantics::preload_host_event_tables(
             &mut preload,
             &artifacts.host_event_bindings,
             &artifacts,
@@ -235,7 +252,7 @@ pub fn prepare_verification(
                 .iter()
                 .find_map(|&(function, pc)| (function == u64::from(*fref)).then_some(pc))
                 .context("export has no program entry")?;
-            allowed_initial_states.push(neo_wasm::host_event_top_level_initial_state(
+            allowed_initial_states.push(pgl_wasm::host_event_top_level_initial_state(
                 &artifacts.tables,
                 pc,
                 &artifacts.host_event_bindings,
@@ -246,13 +263,15 @@ pub fn prepare_verification(
         let limits = WasmLimits::of(&[&preload], &[])?;
         for (&size, app) in &applications {
             if size.limits().holds(&limits) {
+                let program = app.program(&preload)?;
                 prepared
                     .entry(size)
                     .or_default()
                     .push(ProgramVerificationInputs {
                         source_index,
                         is_original_image: source.is_original_image,
-                        program: app.program(&preload)?,
+                        id: program_id(&program),
+                        program,
                         allowed_initial_states: allowed_initial_states.clone(),
                     });
             }
@@ -397,6 +416,27 @@ mod tests {
             )
         };
         utxo(1, 0, 0)?;
+        let original = &prepared[0];
+        let (rom, ram) = program_images(&original.program);
+        for change_rom in [true, false] {
+            let (mut rom, mut ram) = (rom.to_vec(), ram.to_vec());
+            if change_rom {
+                rom[0] ^= 1;
+            } else {
+                ram[0] ^= 1;
+            }
+            let changed = Program::new(size.geometry(), rom, ram)?;
+            assert!(
+                expected
+                    .resolve(
+                        CoroutineId::Utxo(1).encoded(),
+                        size,
+                        program_id(&changed),
+                        original.allowed_initial_states[0].host_callee_fref
+                    )
+                    .is_err()
+            );
+        }
         utxo(1, 0, 1)?;
         // Another export's constructor, the storage loader, and a different initial memory image.
         assert!(utxo(1, 0, 2).is_err());
@@ -411,7 +451,7 @@ mod tests {
                 .resolve(
                     CoroutineId::Coord(1).encoded(),
                     size,
-                    snapshot.program.d_init().map(|x| x.as_canonical_u64()),
+                    program_id(&snapshot.program),
                     snapshot.allowed_initial_states[0].host_callee_fref,
                 )
                 .is_err()
@@ -466,7 +506,7 @@ mod tests {
             expected.resolve(
                 CoroutineId::Token(token).encoded(),
                 size,
-                program.d_init().map(|x| x.as_canonical_u64()),
+                program_id(program),
                 fref,
             )
         };

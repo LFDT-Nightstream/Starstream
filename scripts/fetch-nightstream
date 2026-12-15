@@ -1,0 +1,38 @@
+#!/bin/sh
+set -eu
+
+root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+repo=https://github.com/LFDT-Nightstream/Nightstream.git
+revision=$(cat "$root/nightstream.rev")
+checkout="$root/.deps/nightstream"
+
+if [ ! -e "$checkout" ] && [ ! -L "$checkout" ]; then
+    git init --quiet --object-format=sha256 "$checkout"
+    git -C "$checkout" remote add origin "$repo"
+fi
+
+if [ ! -e "$checkout/.git" ]; then
+    echo "Expected a Git checkout at $checkout" >&2
+    exit 1
+fi
+changes=$(git -C "$checkout" status --porcelain --untracked-files=all)
+if [ -n "$changes" ]; then
+    echo "Expected a clean Nightstream checkout at $checkout" >&2
+    exit 1
+fi
+
+if [ "$(git -C "$checkout" rev-parse --verify HEAD 2>/dev/null || true)" = "$revision" ]; then
+    exit 0
+fi
+
+if [ -L "$checkout" ] || [ "$(git -C "$checkout" config --get remote.origin.url)" != "$repo" ]; then
+    echo "Refusing to change a linked or external checkout at $checkout" >&2
+    exit 1
+fi
+
+git -C "$checkout" fetch --quiet --depth 1 "$repo" "$revision"
+if [ "$(git -C "$checkout" rev-parse FETCH_HEAD)" != "$revision" ]; then
+    echo "nightstream.rev must contain the full Nightstream commit ID" >&2
+    exit 1
+fi
+git -C "$checkout" checkout --quiet --detach "$revision"

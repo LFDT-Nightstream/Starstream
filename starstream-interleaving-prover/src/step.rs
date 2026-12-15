@@ -1,7 +1,7 @@
 use std::collections::{HashMap, HashSet};
 
-use neo_math::F;
-use p3_field::PrimeCharacteristicRing;
+use pgl_application::F;
+use pgl_application::FieldOps;
 use starstream_interleaving_spec::{
     EventIdentity, MethodHash, ResourceArguments, ResourceHandle, StarstreamValue, Step, Trace,
 };
@@ -55,11 +55,7 @@ pub(crate) fn normalize_with_inputs(
         | Step::ReceiveCallResult { result }
         | Step::ExitEffectHandler { result }
         | Step::ResumeEffect { result } = event
-            && result
-                .0
-                .0
-                .iter()
-                .any(|&word| word >= <F as p3_field::PrimeField64>::ORDER_U64)
+            && result.0.0.iter().any(|&word| word >= F::ORDER_U64)
         {
             return Err(crate::Unsatisfied::NonCanonicalResult { step }.into());
         }

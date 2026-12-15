@@ -1,12 +1,12 @@
-//! Transaction-bound Nebula proofs. Host checks remain the fast diagnostic path.
+//! The interleaving circuit and its witness for ProtogaLattice proofs. Host checks remain
+//! the fast diagnostic path.
 
 use super::*;
 pub use crate::memory::MemoryId;
 use crate::terminal::TerminalClaim;
-use neo_application::MemoryPortActivation;
-use nightstream::Engine;
-use nightstream::nebula::{self, R1csApplication, RowRelation, Size};
-use p3_field::PrimeField64;
+use pgl_application::FieldOps;
+use pgl_application::MemoryPortActivation;
+use pgl_application::nebula::{self, R1csApplication, RowRelation, Size};
 use starstream_interleaving_spec::{MethodHash, TransactionStatement};
 use std::num::NonZeroUsize;
 
@@ -15,17 +15,13 @@ pub enum ProvingError {
     #[error(transparent)]
     Circuit(#[from] crate::Error),
     #[error(transparent)]
-    Backend(#[from] nightstream::Error),
+    Backend(#[from] pgl_application::Error),
     #[error(transparent)]
     Application(#[from] nebula::R1csApplicationError),
     #[error(transparent)]
     Binding(#[from] nebula::CatalogBindingError),
     #[error(transparent)]
-    Prove(#[from] nebula::ProveError),
-    #[error(transparent)]
-    Verification(#[from] nebula::VerifyError),
-    #[error(transparent)]
-    FinalClaim(#[from] FinalClaimError),
+    Capture(#[from] nebula::RunError),
     #[error("cannot prove an empty trace")]
     EmptyTrace,
     #[error("trace requires {segments} segments, but the profile allows {max}")]
@@ -36,33 +32,7 @@ pub enum ProvingError {
     MethodDictionary,
 }
 
-/// Statistical security that the local profiles ask of the backend.
-const MINIMUM_SECURITY_BITS: u32 = 109;
-
-/// The most steps of one proof. Up to 65 steps a proof never reaches a
-/// refresh fold, and the backend then compresses it in its light form, with
-/// two claims instead of three. That is about three times faster to compress
-/// and twenty times faster to verify. One step is a batch of rows, so a
-/// transaction has at most `MAX_STEPS * batch_size` rows.
 const MAX_STEPS: usize = 64;
-
-/// The geometry with the most segments, halving from `limit`, that the
-/// backend accepts at [`MINIMUM_SECURITY_BITS`].
-///
-/// The backend charges the memory fingerprint term `2 * m_mem / q^2` once per
-/// segment, so the memory sizes and the slot count bound the segment count.
-fn secure_geometry(
-    r: usize,
-    mu: usize,
-    b_ops: usize,
-    n: usize,
-    limit: usize,
-) -> Option<nebula::Geometry> {
-    std::iter::successors(Some(limit), |s_max| Some(s_max / 2))
-        .take_while(|s_max| *s_max > 0)
-        .filter_map(|s_max| nebula::Geometry::new(r, mu, b_ops, n, s_max))
-        .find(|geometry| geometry.segments_security_bits() >= MINIMUM_SECURITY_BITS)
-}
 
 /// Verifier-owned circuit configuration.
 #[derive(Clone, Debug)]
@@ -71,8 +41,6 @@ pub struct ProofConfig {
     pub geometry: nebula::Geometry,
     pub regions: Vec<(MemoryId, nebula::Region)>,
     pub slots: Vec<Vec<usize>>,
-    pub engine: Engine,
-    pub minimum_security_bits: u32,
 }
 
 impl ProofConfig {
@@ -147,7 +115,7 @@ impl ProofConfig {
             .max(2)
             .next_power_of_two()
             .ilog2() as usize;
-        let geometry = secure_geometry(
+        let geometry = nebula::Geometry::new(
             r,
             mu,
             slots.len(),
@@ -162,8 +130,6 @@ impl ProofConfig {
             geometry,
             regions,
             slots,
-            engine: Engine::Optimized,
-            minimum_security_bits: MINIMUM_SECURITY_BITS,
         })
     }
 
@@ -183,7 +149,7 @@ impl ProofConfig {
                 .sum::<usize>();
         self.slots = (0..ports).map(|rank| vec![rank]).collect();
         let g = self.geometry;
-        self.geometry = secure_geometry(g.r, g.mu, ports, g.n, MAX_STEPS / g.n).ok_or(
+        self.geometry = nebula::Geometry::new(g.r, g.mu, ports, g.n, MAX_STEPS / g.n).ok_or(
             ProvingError::Configuration("memory geometry exceeds backend limits"),
         )?;
         Ok(self)
@@ -194,20 +160,13 @@ impl ProofConfig {
         let g = self.geometry;
         self.geometry = MAX_STEPS
             .checked_div(segment_batches)
-            .and_then(|limit| secure_geometry(g.r, g.mu, g.b_ops, segment_batches, limit))
+            .and_then(|limit| nebula::Geometry::new(g.r, g.mu, g.b_ops, segment_batches, limit))
             .ok_or(ProvingError::Configuration("invalid segment length"))?;
         Ok(self)
     }
 
-    /// Report circuit dimensions without assembling or preparing a prover.
-    pub fn size_parts(&self) -> Result<Vec<nebula::SizePart>, ProvingError> {
-        let batch = Batch::new(self.batch_size)?;
-        let app = application(&batch, self)?;
-        Ok(nebula::size_parts(&self.geometry, &app)?)
-    }
-
     /// Memories sized for transactions within `limits`; a transaction over
-    /// a limit has no proof. Each segment contains eight packed batches.
+    /// a limit has no proof. Each step covers one packed batch.
     pub fn for_limits(limits: Limits, batch_size: usize) -> Result<Self, ProvingError> {
         let batch = Batch::new(batch_size)?;
         let (regions, [rom_cells, ram_cells]) = nebula::pack_regions(
@@ -220,7 +179,7 @@ impl ProofConfig {
         let slots = planned_slots(batch_size)?;
         let r = rom_cells.max(2).next_power_of_two().ilog2() as usize;
         let mu = ram_cells.max(rom_cells).max(2).next_power_of_two().ilog2() as usize;
-        let geometry = secure_geometry(r, mu, slots.len(), 8, MAX_STEPS / 8).ok_or(
+        let geometry = nebula::Geometry::new(r, mu, slots.len(), 1, MAX_STEPS).ok_or(
             ProvingError::Configuration("memory geometry exceeds backend limits"),
         )?;
         Ok(Self {
@@ -228,8 +187,6 @@ impl ProofConfig {
             geometry,
             regions,
             slots,
-            engine: Engine::Optimized,
-            minimum_security_bits: MINIMUM_SECURITY_BITS,
         })
     }
 }
@@ -316,71 +273,6 @@ impl Limits {
     }
 }
 
-pub struct InterleavingProof {
-    pub proof: nebula::Proof,
-    // Authenticated by the memory verifier; terminal projection is checked below.
-    pub final_state: Vec<F>,
-}
-
-/// An [`InterleavingProof`] after compression: much smaller and cheaper to
-/// verify, at the cost of a compression pass by the prover.
-pub struct CompressedInterleavingProof {
-    pub proof: nebula::FinalProof,
-    // Authenticated by the memory verifier, as in `InterleavingProof`.
-    pub final_state: Vec<F>,
-}
-
-impl CompressedInterleavingProof {
-    /// Encode a little-endian u32 word count, u64 state words, then the backend proof.
-    pub fn to_bytes(&self) -> Result<Vec<u8>, ProvingError> {
-        let words = u32::try_from(self.final_state.len())
-            .map_err(|_| ProvingError::Configuration("final state is too long to encode"))?;
-        let mut bytes = words.to_le_bytes().to_vec();
-        for word in &self.final_state {
-            bytes.extend(word.as_canonical_u64().to_le_bytes());
-        }
-        bytes.extend(self.proof.to_bytes()?);
-        Ok(bytes)
-    }
-
-    /// Decode canonical field elements; call
-    /// [`InterleavingProofContext::verify_compressed`] to verify the proof.
-    pub fn from_bytes(bytes: &[u8]) -> Result<Self, ProvingError> {
-        let malformed = ProvingError::Configuration("malformed compressed interleaving proof");
-        let Some((words, rest)) = bytes.split_first_chunk::<4>() else {
-            return Err(malformed);
-        };
-        let words = u32::from_le_bytes(*words) as usize;
-        let Some((state, proof)) = words
-            .checked_mul(8)
-            .and_then(|length| rest.split_at_checked(length))
-        else {
-            return Err(malformed);
-        };
-        let final_state = state
-            .as_chunks::<8>()
-            .0
-            .iter()
-            .map(|chunk| u64::from_le_bytes(*chunk))
-            .map(|word| (word < F::ORDER_U64).then(|| F::new(word)))
-            .collect::<Option<Vec<_>>>()
-            .ok_or(malformed)?;
-        Ok(Self {
-            proof: nebula::FinalProof::from_bytes(proof)?,
-            final_state,
-        })
-    }
-}
-
-/// A reusable circuit; each proof binds its own method dictionary as memory preload.
-pub struct InterleavingProofContext {
-    batch: Batch,
-    config: ProofConfig,
-    app: R1csApplication<MemoryId>,
-    prover: nebula::Prover<R1csApplication<MemoryId>>,
-    verifier: nebula::Verifier<R1csApplication<MemoryId>>,
-}
-
 fn application(
     batch: &Batch,
     config: &ProofConfig,
@@ -417,159 +309,107 @@ pub fn method_dictionary(trace: &Trace) -> Vec<MethodHash> {
     crate::step::method_table(trace)
 }
 
-impl InterleavingProofContext {
-    pub fn new(config: ProofConfig) -> Result<Self, ProvingError> {
+fn prepare_transaction(
+    batch: &Batch,
+    app: &R1csApplication<MemoryId>,
+    geometry: &nebula::Geometry,
+    trace: &Trace,
+    statement: &TransactionStatement,
+    roots: super::Roots<'_>,
+) -> Result<(nebula::Program, PackedWitness), ProvingError> {
+    let normalized =
+        crate::step::normalize_with_inputs(trace, &statement.signers, &statement.output_tokens)?;
+    let padding = normalized
+        .steps
+        .last()
+        .ok_or(ProvingError::EmptyTrace)?
+        .padding_after();
+    let program = program(app, &normalized.method_table, statement)?;
+    let mut packed = super::check_normalized(
+        batch,
+        normalized,
+        roots,
+        Some(statement),
+        &statement.signers,
+    )?;
+    pad_to_segments(batch, &mut packed, padding, geometry)?;
+    Ok((program, packed))
+}
+
+type PreparedInterleaving = (nebula::Program, PackedWitness, Vec<u64>);
+
+struct LiveInterleaving {
+    batch: Batch,
+    config: ProofConfig,
+    app: R1csApplication<MemoryId>,
+}
+
+impl LiveInterleaving {
+    fn new(config: ProofConfig) -> Result<Self, ProvingError> {
         let batch = Batch::new(config.batch_size)?;
         let app = application(&batch, &config)?;
-        let circuit = nebula::Circuit::compile(config.geometry, app.clone())?;
-        let prover = circuit.prover(config.engine, config.minimum_security_bits)?;
-        let verifier = circuit.verifier(config.engine, config.minimum_security_bits)?;
-        Ok(Self {
-            batch,
-            config,
-            app,
-            prover,
-            verifier,
-        })
+        Ok(Self { batch, config, app })
     }
 
-    /// Prove using the trace's [`method_dictionary`].
-    pub fn prove(
+    fn circuit(&self) -> Result<nebula::live::Circuit, ProvingError> {
+        Ok(nebula::live::circuit(
+            &self.config.geometry,
+            &self.app,
+            &self.app,
+            self.batch.relation.columns(),
+        )?)
+    }
+
+    fn geometry(&self) -> nebula::Geometry {
+        self.config.geometry
+    }
+
+    /// The program of a transaction with the verifier's method dictionary `methods`: its ROM
+    /// holds the dictionary and the statement's preloads, such as its signers and input tokens.
+    fn program(
+        &self,
+        methods: &[MethodHash],
+        statement: &TransactionStatement,
+    ) -> Result<nebula::Program, ProvingError> {
+        program(&self.app, methods, statement)
+    }
+
+    fn initial_words(&self, methods: &[MethodHash]) -> Vec<u64> {
+        state_words(&initial_state(methods))
+    }
+
+    fn prepare(
         &self,
         trace: &Trace,
         statement: &TransactionStatement,
         roots: &crate::TraceCommitments,
-    ) -> Result<InterleavingProof, ProvingError> {
-        self.prove_transaction(trace, statement, super::Roots::Expected(Some(roots)))
+    ) -> Result<PreparedInterleaving, ProvingError> {
+        self.prepare_roots(trace, statement, super::Roots::Expected(Some(roots)))
     }
 
-    /// Return the final communication roots from the checked transaction rows.
-    /// The caller must match these against the terminal states of its Wasm instances.
-    pub fn prove_with_finalized_roots(
+    fn prepare_with_finalized_roots(
         &self,
         trace: &Trace,
         statement: &TransactionStatement,
-    ) -> Result<(InterleavingProof, crate::TraceCommitments), ProvingError> {
+    ) -> Result<(PreparedInterleaving, crate::TraceCommitments), ProvingError> {
         let mut roots = crate::TraceCommitments::new();
-        let proof =
-            self.prove_transaction(trace, statement, super::Roots::FromFinalization(&mut roots))?;
-        Ok((proof, roots))
+        let prepared =
+            self.prepare_roots(trace, statement, super::Roots::FromFinalization(&mut roots))?;
+        Ok((prepared, roots))
     }
 
-    fn prove_transaction(
+    fn prepare_roots(
         &self,
         trace: &Trace,
         statement: &TransactionStatement,
         roots: super::Roots<'_>,
-    ) -> Result<InterleavingProof, ProvingError> {
-        let normalized = crate::step::normalize_with_inputs(
-            trace,
-            &statement.signers,
-            &statement.output_tokens,
-        )?;
-        let padding = normalized
-            .steps
-            .last()
-            .ok_or(ProvingError::EmptyTrace)?
-            .padding_after();
-        let initial = initial_state(&normalized.method_table);
-        let program = program(&self.app, &normalized.method_table, statement)?;
-        let mut packed = super::check_normalized(
-            &self.batch,
-            normalized,
-            roots,
-            Some(statement),
-            &statement.signers,
-        )?;
-        let final_state = final_state(&self.batch, &packed);
-        pad_to_segments(&self.batch, &mut packed, padding, &self.config.geometry)?;
-        let mut run = self.prover.start(&program, state_words(&initial))?;
-        let segment_rows = self.config.geometry.n * self.batch.size;
-        for segment in packed.rows.chunks(segment_rows) {
-            run.segment(&step_inputs(&self.batch, segment)?)?;
-        }
-        Ok(InterleavingProof {
-            proof: run.finish()?,
-            final_state,
-        })
+    ) -> Result<PreparedInterleaving, ProvingError> {
+        let geometry = &self.config.geometry;
+        let (program, packed) =
+            prepare_transaction(&self.batch, &self.app, geometry, trace, statement, roots)?;
+        let methods = method_dictionary(trace);
+        Ok((program, packed, self.initial_words(&methods)))
     }
-
-    /// `methods` must be the verifier's expected dictionary.
-    pub fn verify(
-        &self,
-        methods: &[MethodHash],
-        proof: &InterleavingProof,
-        statement: &TransactionStatement,
-        roots: &crate::TraceCommitments,
-    ) -> Result<(), ProvingError> {
-        check_transaction_claim(&proof.final_state, statement, roots)?;
-        self.verifier.verify(
-            &program(&self.app, methods, statement)?,
-            &state_words(&initial_state(methods)),
-            &state_words(&proof.final_state),
-            &proof.proof,
-        )?;
-        Ok(())
-    }
-
-    /// The prover's compression key. It depends only on the configuration,
-    /// so one key serves every proof of this context.
-    pub fn compression_setup(&self) -> Result<nightstream::CompressionSetup, ProvingError> {
-        Ok(self.prover.compression_setup()?)
-    }
-
-    /// The verifier's compression key, with the same scope as the setup.
-    pub fn compression_key(&self) -> Result<nightstream::CompressionKey, ProvingError> {
-        Ok(self.verifier.compression_key()?)
-    }
-
-    pub fn compress(
-        &self,
-        proof: &InterleavingProof,
-        setup: &nightstream::CompressionSetup,
-    ) -> Result<CompressedInterleavingProof, ProvingError> {
-        Ok(CompressedInterleavingProof {
-            proof: self.prover.compress(&proof.proof, setup)?,
-            final_state: proof.final_state.clone(),
-        })
-    }
-
-    /// Verify a compressed proof against the same claim as [`Self::verify`].
-    pub fn verify_compressed(
-        &self,
-        methods: &[MethodHash],
-        proof: &CompressedInterleavingProof,
-        key: &nightstream::CompressionKey,
-        statement: &TransactionStatement,
-        roots: &crate::TraceCommitments,
-    ) -> Result<(), ProvingError> {
-        check_transaction_claim(&proof.final_state, statement, roots)?;
-        self.verifier.verify_final(
-            &program(&self.app, methods, statement)?,
-            &state_words(&initial_state(methods)),
-            &state_words(&proof.final_state),
-            key,
-            &proof.proof,
-        )?;
-        Ok(())
-    }
-}
-
-/// The final state must be the finished transaction that commits to
-/// `statement` and `roots`.
-fn check_transaction_claim(
-    final_state: &[F],
-    statement: &TransactionStatement,
-    roots: &crate::TraceCommitments,
-) -> Result<(), ProvingError> {
-    let expected = crate::transaction_commitment(statement, roots)?.map(F::new);
-    check_final_state(
-        final_state,
-        TerminalClaim::Transaction {
-            commitment: expected,
-        },
-    )?;
-    Ok(())
 }
 
 /// The backend's input of each step: its rows in the step layout.
@@ -610,7 +450,7 @@ fn pad_to_segments(
 }
 
 fn state_words(state: &[F]) -> Vec<u64> {
-    state.iter().map(PrimeField64::as_canonical_u64).collect()
+    state.iter().map(FieldOps::as_canonical_u64).collect()
 }
 
 // Verifier-owned initial state, independent of the witness being proved.
@@ -651,17 +491,8 @@ fn initial_state(methods: &[MethodHash]) -> Vec<F> {
         .collect()
 }
 
-fn final_state(batch: &Batch, packed: &PackedWitness) -> Vec<F> {
-    let last = packed.rows.last().expect("nonempty execution");
-    batch
-        .continuity
-        .links()
-        .map(|link| last[link.previous_step_column])
-        .collect()
-}
-
 #[derive(Debug, PartialEq, Eq, thiserror::Error)]
-pub enum FinalClaimError {
+enum FinalClaimError {
     #[error("final-state length is {actual}, expected {expected}")]
     LengthMismatch { expected: usize, actual: usize },
     #[error(transparent)]
@@ -695,3 +526,7 @@ fn check_final_state(
 
 #[cfg(test)]
 mod tests;
+
+pub mod capture_inputs;
+mod standalone;
+pub use standalone::{CompressedInterleavingProof, InterleavingProver, InterleavingVerifier};

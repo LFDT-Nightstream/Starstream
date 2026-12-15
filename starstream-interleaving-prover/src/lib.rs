@@ -18,8 +18,8 @@ mod witness;
 
 pub use transaction::verify_transaction_sat;
 
-use neo_application::{ContinuityCheckError, MemoryCheckError};
-use neo_math::F;
+use pgl_application::{ContinuityCheckError, MemoryCheckError};
+use pgl_application::{F, FieldOps};
 use starstream_interleaving_spec::Trace;
 
 use crate::memory::MemoryId;
@@ -33,26 +33,24 @@ pub use batch::verify_sat_with_commitments;
 pub type TraceCommitments = BTreeMap<u32, [u64; 4]>;
 
 // The specification's word range is the proof system's field.
-const _: () = assert!(
-    starstream_interleaving_spec::FIELD_MODULUS == <F as p3_field::PrimeField64>::ORDER_U64
-);
+const _: () = assert!(starstream_interleaving_spec::FIELD_MODULUS == F::ORDER_U64);
 
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
     #[error("batch size must be positive and its dimensions must fit usize")]
     InvalidBatchSize,
     #[error(transparent)]
-    MemoryCatalogError(#[from] neo_application::MemoryCatalogError),
+    MemoryCatalogError(#[from] pgl_application::MemoryCatalogError),
     #[error(transparent)]
     Unsatisfied(#[from] Unsatisfied),
     #[error(transparent)]
-    R1csBuildError(#[from] neo_application::R1csBuildError),
+    R1csBuildError(#[from] pgl_application::R1csBuildError),
     #[error(transparent)]
-    ApplicationRelationError(#[from] neo_application::ApplicationRelationError),
+    ApplicationRelationError(#[from] pgl_application::ApplicationRelationError),
     #[error(transparent)]
-    ColumnRegistryError(#[from] neo_application::ColumnRegistryError),
+    ColumnRegistryError(#[from] pgl_application::ColumnRegistryError),
     #[error(transparent)]
-    ContinuityCatalogError(#[from] neo_application::ContinuityCatalogError),
+    ContinuityCatalogError(#[from] pgl_application::ContinuityCatalogError),
     #[error(transparent)]
     ContinuityCheckError(ContinuityCheckError),
     /// `slot` counts witness rows, padding included.
@@ -60,7 +58,7 @@ pub enum Error {
     CcsCheck {
         slot: usize,
         #[source]
-        source: neo_ccs::CcsError,
+        source: pgl_application::ccs::CcsError,
     },
 }
 
@@ -119,7 +117,7 @@ pub fn verify_sat(trace: &Trace, signers: &BTreeSet<u64>) -> Result<(), Error> {
 }
 
 #[cfg(test)]
-fn build_witness_rows(trace: &Trace) -> (Vec<Vec<F>>, neo_application::MemoryPreload<MemoryId>) {
+fn build_witness_rows(trace: &Trace) -> (Vec<Vec<F>>, pgl_application::MemoryPreload<MemoryId>) {
     let normalized = step::normalize(trace);
     let preload = memory::preload_tables(&normalized.method_table);
     let rows = normalized
@@ -134,7 +132,7 @@ fn build_witness_rows(trace: &Trace) -> (Vec<Vec<F>>, neo_application::MemoryPre
 #[cfg(test)]
 fn verify_witness_rows(
     rows: &[Vec<F>],
-    preload: &neo_application::MemoryPreload<MemoryId>,
+    preload: &pgl_application::MemoryPreload<MemoryId>,
 ) -> Result<(), Error> {
     batch::check_single_rows(rows, preload)
 }
