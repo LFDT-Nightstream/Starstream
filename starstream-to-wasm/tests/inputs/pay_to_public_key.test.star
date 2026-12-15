@@ -1,0 +1,1 @@
+../../../examples/pay_to_public_key.test.star

@@ -71,11 +71,18 @@ package starstream:std {
     add-effect-handler: func(hash: tuple<u64, u64, u64, u64>);
 
     pop-effect-handler-frame: func();
+
+    assert-coordination-script-is-from-this-contract: func();
   }
   interface utxo-context {
     resource utxo-context {
       resume: func();
       implements-method: func(hash: tuple<u64, u64, u64, u64>);
+      coroutine-id-self-seed0: func() -> u64;
+      coroutine-id-self-seed1: func() -> u64;
+      coroutine-id-self-seed2: func() -> u64;
+      coroutine-id-self-seed3: func() -> u64;
+      coroutine-id-self-index: func() -> u32;
     }
   }
 }

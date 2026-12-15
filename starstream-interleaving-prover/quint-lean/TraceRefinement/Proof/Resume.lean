@@ -16,12 +16,14 @@ namespace TraceRefinement.Proof
 set_option maxRecDepth 8192
 
 private theorem exitAllowed {s : SpecState} (running : s.state.tx_phase = .Running)
-    (nonempty : 0 < Quint.List.length s.state.call_stack) (nonToken : ∀ i, s.state.curr ≠ .Token i)
+    (nonempty : 0 < Quint.List.length s.state.call_stack) (turn : s.state.curr ≠ .Coord 0)
+    (nonToken : ∀ i, s.state.curr ≠ .Token i)
     (phase : s.state.curr_cid_phase = .EffectHandlerExecuting) : Allowed s .ExitEffectHandler := by
   cases hc : s.state.curr <;> simp_all [Allowed, action_allowed, FieldRepresentation.get, getFrom]
 
 private theorem resumeAllowed {s : SpecState} (running : s.state.tx_phase = .Running)
-    (nonempty : 0 < Quint.List.length s.state.call_stack) (nonToken : ∀ i, s.state.curr ≠ .Token i)
+    (nonempty : 0 < Quint.List.length s.state.call_stack) (turn : s.state.curr ≠ .Coord 0)
+    (nonToken : ∀ i, s.state.curr ≠ .Token i)
     (phase : s.state.curr_cid_phase = .EffectResumePending) : Allowed s .ResumeEffect := by
   cases hc : s.state.curr <;> simp_all [Allowed, action_allowed, FieldRepresentation.get, getFrom]
 
@@ -68,7 +70,7 @@ theorem advanceExit {events : EventSet} {w m f s} (sel : ExecutionRows.Selected 
     exact ExecutionRows.eventOwnerNotToken (Or.inr (Or.inr (Or.inl rfl))) sel satisfied i curr
   have nonempty : 0 < Quint.List.length s.state.call_stack := stack ▸ ExecutionRows.rowStackPositive sel satisfied
   have len : 0 < s.state.call_stack.length := by simpa [Quint.List.length] using nonempty
-  have allowed := exitAllowed txPhase nonempty nonToken executing
+  have allowed := exitAllowed txPhase nonempty (runningOfCode curr (ExecutionRows.rowCoroutinePositive sel satisfied)) nonToken executing
   -- The frame memories at the top of the stack describe the Quint frame.
   have frameAddr := ExecutionRows.readFrameAddress rfl sel satisfied
   change word w FrameMemory.frame = word w (CircuitRow.column "COL_CALL_SP_BEFORE") - 1 at frameAddr
@@ -110,9 +112,9 @@ theorem advanceResume {events : EventSet} {w m f s} (sel : ExecutionRows.Selecte
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
     (rep : Represents (registers (circuit.stateIn w)) m s) (wf : WellFormed s) (available : RowAvailable events w) :
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.state.tx_signers = s.state.tx_signers := by
-  obtain ⟨tx, _, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, resume⟩ := rep
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, resume⟩ := rep
   obtain ⟨-, -, token, raised⟩ := wf
-  rw [registersIn] at tx phase stack head depth arenaLength ctx resume
+  rw [registersIn] at tx curr phase stack head depth arenaLength ctx resume
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have methods := EffectDictionary.lengthPreserved satisfied
   have running := ExecutionRows.rowRunning sel satisfied
@@ -138,7 +140,7 @@ theorem advanceResume {events : EventSet} {w m f s} (sel : ExecutionRows.Selecte
     congrArg (fun x : F => (x.val : Int)) (ExecutionRows.effectFrame (Or.inr (Or.inr rfl)) sel satisfied)
   have kind := (cells.isEffect _ readEffect).mp flag
   have resting := raised.resting len
-  have allowed := resumeAllowed txPhase nonempty (fun i hi => (token i hi).2 pending) pending
+  have allowed := resumeAllowed txPhase nonempty (runningOfCode curr (ExecutionRows.rowCoroutinePositive sel satisfied)) (fun i hi => (token i hi).2 pending) pending
   have parents := BoundaryReplay.parentUnwritten sel (by decide) replay
   obtain ⟨name, dict, tables, _⟩ := ctx
   refine ⟨afterResume s (EffectOperands.result w), matchingStepOfBranch .resumeEffect sel.active rfl
@@ -163,7 +165,8 @@ theorem advanceResume {events : EventSet} {w m f s} (sel : ExecutionRows.Selecte
   · exact fun h => h.elim (fun h => (resting.2.1 h).elim) (fun h => (resting.2.2.1 h).elim)
 
 private theorem receiveAllowed {s : SpecState} (running : s.state.tx_phase = .Running)
-    (nonempty : 0 < Quint.List.length s.state.call_stack) (nonToken : ∀ i, s.state.curr ≠ .Token i)
+    (nonempty : 0 < Quint.List.length s.state.call_stack) (turn : s.state.curr ≠ .Coord 0)
+    (nonToken : ∀ i, s.state.curr ≠ .Token i)
     (phase : s.state.curr_cid_phase = .CallResultPending) : Allowed s .ReceiveCallResult := by
   cases hc : s.state.curr <;> simp_all [Allowed, action_allowed, FieldRepresentation.get, getFrom]
 
@@ -205,7 +208,7 @@ theorem advanceReceive {events : EventSet} {w m f s} (sel : ExecutionRows.Select
   have caller : («utils::last» s.state.call_stack).caller = s.state.curr :=
     coroutineCode_injective ((cells.caller _ readCaller).symm.trans (target.trans curr))
   have resting := saved.resting len
-  have allowed := receiveAllowed txPhase nonempty nonToken pending
+  have allowed := receiveAllowed txPhase nonempty (runningOfCode curr (ExecutionRows.rowCoroutinePositive sel satisfied)) nonToken pending
   have parents := BoundaryReplay.parentUnwritten sel (by decide) replay
   obtain ⟨name, dict, tables, _⟩ := ctx
   refine ⟨afterReceive s (EffectOperands.result w), matchingStepOfBranch .receiveCallResult sel.active rfl

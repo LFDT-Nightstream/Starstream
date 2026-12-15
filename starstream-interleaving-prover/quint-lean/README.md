@@ -154,13 +154,14 @@ show. It has seven parts:
   pending.
 - `SavedFrames`: every frame saved a phase that is not itself waiting for a
   handler search, a resume, a call result or a resource handle. Its saved head
-  and depth are still valid in the arena, the depth is zero if the caller is a
-  token, and a constructor frame's caller is not the transaction root.
+  and depth are still valid in the arena, and the depth is zero if the caller
+  is a token.
 - `Enabled`: every UTXO that has or can get the turn has an entry in
   `enabled_methods`: the current coroutine, each frame's caller and each
   scope's owner.
-- `Instances`: the instance stack has an entry for every frame that is not an
-  effect frame, and only such a frame waits for a call result.
+- `Instances`: the instance stack length equals the number of program and
+  constructor frames. Only these frames can wait for a call result. When the
+  entry script returns, its frame and instance both stay on their stacks.
 - `Anchored`: the effect context agrees with the call stack. While the callee
   of a program or constructor frame runs, the head is exactly as many scopes
   above the head the frame saved as the local depth says. Once a callee is
@@ -171,10 +172,8 @@ show. It has seven parts:
 `Anchored` is what lets a return keep the head: Quint restores only the local
 depth, and with no scope of its own left open the callee sees the head it was
 called with. The unit-result part matches the circuit, which forces a unit
-result on a return to the root, from a constructor or from a token, where
-Quint compares against the frame's expected result. The constructor-frame part
-matches the circuit's phase selection, which treats its root and constructor
-indicators as exclusive.
+result on a return from a constructor or from a token, where Quint compares
+against the frame's expected result.
 
 `Enabled` and `Instances` are about the embedding, not the circuit. Quint
 fails on a missing map key, an out-of-range list index or a slice past the
@@ -212,7 +211,7 @@ remains separate work.
 | `EnterEffectHandler` | The candidate registers the pending effect. Its owner and frame ID come from scope RAM, and all eight argument limbs agree with the pending frame. Entry installs the parent head and resets local depth. |
 | `ExitEffectHandler` | The handler body is balanced: local depth is zero. The top frame is an effect frame, and its saved head and depth become the current ones. The result goes to the pending-value registers and into the Quint frame. |
 | `ReceiveCallResult` | The caller has the turn: the frame's caller cell equals the current coroutine. The reported result equals the pending value, which is the frame's expected result. The frame is popped and its saved phase becomes current. |
-| `Return` | The phase is `Executing`, `ConstructorExecuting` or `Registering`, the local depth is zero, and the top frame is not an effect frame. The turn goes to the frame's caller with the saved local depth, and the head is kept. A return to the transaction root pops the frame and continues in `Executing`. Any other return keeps the frame, records the result in it and in the pending value, and waits in `CallResultPending`, or `NewResourceHandlePending` for a constructor frame. The result is unit on a return to the root, from a constructor or from a token. |
+| `Return` | The phase is `Executing`, `ConstructorExecuting` or `Registering`, the local depth is zero, and the top frame is not an effect frame. The turn goes to the frame's caller with the saved local depth, and the head is kept. The frame stays, with the result recorded in it and in the pending value, and the caller waits in `CallResultPending`, or `NewResourceHandlePending` for a constructor frame. The result is unit on a return from a constructor or from a token. |
 | `ResumeEffect` | The reported result equals the pending value, which is the frame's expected result. The frame is popped, and its caller and saved phase, read from frame RAM, become current. |
 
 [ExecutionRows.lean](TraceRefinement/Circuit/ExecutionRows.lean) derives selector, phase, register and

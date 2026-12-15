@@ -36,6 +36,13 @@ theorem coroutineCode_injective {a b : CoroutineId} (same : coroutineCode a = co
     simp only [coroutineCode, Encoding.packCoroutine, Encoding.CoroutineKind.Coord, Encoding.CoroutineKind.Utxo,
       Encoding.CoroutineKind.Token] at same <;> (congr 1; omega)
 
+/-- Only the transaction context, which runs no code, has code zero. -/
+theorem runningOfCode {c : CoroutineId} {code : Int} (encoded : code = coroutineCode c) (positive : 0 < code) :
+    c ≠ .Coord 0 := by
+  rintro rfl
+  rw [encoded] at positive
+  exact absurd positive (by decide)
+
 /-- Zero is the null head; arena index `i` is stored as `i+1`. -/
 def headCode : Option Int → Int
   | none => 0

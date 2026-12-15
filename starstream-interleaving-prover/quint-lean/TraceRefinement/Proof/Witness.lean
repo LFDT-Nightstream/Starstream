@@ -97,7 +97,7 @@ theorem witnessWellFormed : WellFormed witnessState where
     · intro node member
       have : node = witnessScope := by simpa [witnessState] using member
       subst node; intro i h; cases h
-  instances := ⟨Nat.zero_le _, fun h => by cases h⟩
+  instances := ⟨rfl, fun h => by cases h⟩
   anchored := by
     refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> rw [show witnessState.state.call_stack = [] from rfl]
     · exact List.isChain_nil

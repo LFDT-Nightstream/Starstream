@@ -239,6 +239,11 @@ theorem rowStackPositive {op w} (sel : Selected op w) (sat : circuit.Sat w) : 0 
   apply nonzero (inv := column "COL_CALL_SP_BEFORE_INVERSE")
   cases op <;> exact exported sel sat 0 rows0
 
+/-- No opcode runs for coroutine code zero, the transaction context. -/
+theorem rowCoroutinePositive {op w} (sel : Selected op w) (sat : circuit.Sat w) : 0 < word w (column "COL_CURR_BEFORE") := by
+  apply nonzero (inv := column "COL_CURR_BEFORE_INVERSE")
+  cases op <;> exact exported sel sat 0 rows0
+
 theorem running {op w} (sel : GuestSelected op w) (sat : circuit.Sat w) :
     word w (column "COL_TX_PHASE_BEFORE") = 1 ∧ word w (column "COL_TX_PHASE_AFTER") = 1 := rowRunning sel sat
 
@@ -549,12 +554,13 @@ theorem lookupOn {op w} (which : op = .addEffectHandler ∨ op = .raiseEffect �
     rcases which with rfl | rfl | rfl | rfl <;> exact exported sel sat 1 rows1
   simpa only [Row.Holds, mul_comm] using h
 
-/-- Which opcode drives each call-stack gate: raise pushes, a search step or handler exit peeks
-at the top frame, and a receiving opcode pops it. -/
+/-- Which opcode drives each call-stack gate: raise pushes, a search step, handler exit or return
+peeks at the top frame, and a receiving opcode pops it. -/
 theorem stackGates {op w} (sel : Selected op w) (sat : circuit.Sat w) :
     circuit.env w (column "COL_CALL_STACK_PUSH") = (if op = .raiseEffect then 1 else 0) ∧
     circuit.env w (column "COL_CALL_STACK_TOP") =
-      (if op = .skipEffectHandler ∨ op = .enterEffectHandler ∨ op = .exitEffectHandler then 1 else 0) ∧
+      (if op = .skipEffectHandler ∨ op = .enterEffectHandler ∨ op = .exitEffectHandler ∨ op = .returnCall then 1
+        else 0) ∧
     circuit.env w (column "COL_CALL_STACK_POP") = (if op = .resumeEffect ∨ op = .receiveCallResult then 1 else 0) := by
   constructor
   · apply flagValue; cases op <;> exact exported sel sat 2 rows2
@@ -582,7 +588,8 @@ def Opcode.receives : Opcode → Bool
 
 /-- The opcodes that address the top frame of the call stack. -/
 def Opcode.readsFrame : Opcode → Bool
-  | .skipEffectHandler | .enterEffectHandler | .exitEffectHandler | .resumeEffect | .receiveCallResult => true
+  | .skipEffectHandler | .enterEffectHandler | .exitEffectHandler | .resumeEffect | .receiveCallResult
+  | .returnCall => true
   | _ => false
 
 theorem readFrameAddress {op w} (reads : op.readsFrame = true)
@@ -606,8 +613,8 @@ theorem readFrameAddress {op w} (reads : op.readsFrame = true)
   unfold word fieldModulus at *
   omega
 
-/-- Only raise, the receiving opcodes and a root return move the stack pointer among the supported opcodes. -/
-theorem stackStable {op w} (which : op ≠ .raiseEffect ∧ op.receives = false ∧ op ≠ .returnCall)
+/-- Only raise and the receiving opcodes move the stack pointer among the supported opcodes. -/
+theorem stackStable {op w} (which : op ≠ .raiseEffect ∧ op.receives = false)
     (sel : Selected op w) (sat : circuit.Sat w) :
     word w (column "COL_CALL_SP_AFTER") = word w (column "COL_CALL_SP_BEFORE") := by
   apply preserved
@@ -763,36 +770,10 @@ private theorem scaledZero {c x : F} (nonzero : c ≠ 0) (h : c * x = 0) : x = 0
   exact split _ _ nonzero h
 
 def constructorFlag := column "COL_CALL_FRAME_CONSTRUCTOR"
-def targetIsZero := column "COL_CALL_TARGET_IS_ZERO"
-
-/-- The constructor flag of the frame and the zero flag of the call target are bits. -/
-theorem flagBits {w} (sat : circuit.Sat w) :
-    (circuit.env w constructorFlag = 0 ∨ circuit.env w constructorFlag = 1) ∧
-    (circuit.env w targetIsZero = 0 ∨ circuit.env w targetIsZero = 1) :=
-  ⟨bit_of_row w sat _ (fromChunk _ rfl 53 rfl (by decide)), bit_of_row w sat _ (fromChunk _ rfl 73 rfl (by decide))⟩
-
-/-- The zero flag of the call target says whether the frame's caller is the transaction root. -/
-theorem targetRoot {w} (sat : circuit.Sat w) :
-    (circuit.env w targetIsZero = 1 ∧ word w (column "COL_CALL_TARGET") = 0) ∨
-    (circuit.env w targetIsZero = 0 ∧ word w (column "COL_CALL_TARGET") ≠ 0) := by
-  have inverse : (⟨varLC (column "COL_CALL_TARGET"), varLC (column "COL_CALL_TARGET_INVERSE"),
-      lc [(one, 1), (targetIsZero, -1)]⟩ : Row).Holds (circuit.env w) :=
-    sat.2 _ (fromChunk _ rfl 1 rfl (by decide))
-  have zero : (⟨varLC (column "COL_CALL_TARGET"), varLC targetIsZero, lc []⟩ : Row).Holds (circuit.env w) :=
-    sat.2 _ (fromChunk _ rfl 1 rfl (by decide))
-  have hone : circuit.env w one = 1 := sat.1
-  simp [Row.Holds, varLC, lc, LinearCombination.eval, hone] at inverse zero
-  rcases (flagBits sat).2 with off | on
-  · right
-    refine ⟨off, fun none => ?_⟩
-    have value : (circuit.env w (column "COL_CALL_TARGET")).val = 0 := by unfold word at none; omega
-    have target : circuit.env w (column "COL_CALL_TARGET") = 0 := Fin.ext value
-    rw [target, off] at inverse
-    simp at inverse
-    exact absurd inverse (by decide)
-  · left
-    rw [on, mul_one] at zero
-    exact ⟨on, by unfold word; rw [zero]; rfl⟩
+/-- The constructor flag of the frame is a bit. -/
+theorem constructorBit {w} (sat : circuit.Sat w) :
+    circuit.env w constructorFlag = 0 ∨ circuit.env w constructorFlag = 1 :=
+  bit_of_row w sat _ (fromChunk _ rfl 53 rfl (by decide))
 
 /-- A return runs in a phase with phase bits 2 and 3 clear, with no scope of its own open, on a
 frame that is not an effect frame. -/
@@ -801,7 +782,7 @@ theorem returnScope {w} (sel : Selected .returnCall w) (sat : circuit.Sat w) :
     circuit.env w (column "COL_CALL_FRAME_IS_EFFECT") = 0 := by
   refine ⟨?_, zeroValue _ (exported sel sat 5 rows5), zeroValue _ (exported sel sat 1 rows1)⟩
   have gate : (⟨k 1, lc [(phaseBit 2,1),(phaseBit 3,1)], k 0⟩ : Row).Holds (circuit.env w) :=
-    exported sel sat 3 rows3
+    exported sel sat 2 rows2
   have packed : (⟨lc [(phaseBit 0,1),(phaseBit 1,2),(phaseBit 2,4),(phaseBit 3,8)], k 1, varLC phaseBefore⟩ : Row).Holds (circuit.env w) :=
     exported sel sat 85 rows85
   simp [Row.Holds, lc, k, varLC, LinearCombination.eval] at gate packed
@@ -821,96 +802,42 @@ theorem returnContext {w} (sel : Selected .returnCall w) (sat : circuit.Sat w) :
     word w (column "COL_EFFECT_DEPTH_AFTER") = word w (column "COL_CALL_FRAME_SAVED_EFFECT_DEPTH") := by
   refine ⟨preserved _ _ ?_, preserved _ _ ?_⟩ <;> exact exported sel sat 5 rows5
 
-theorem returnFrameAddress {w} (sel : Selected .returnCall w) (sat : circuit.Sat w) :
-    word w (column "COL_CALL_STACK_FRAME") = word w (column "COL_CALL_SP_BEFORE") - 1 := by
-  have h : (⟨⟨1, [(column "COL_CALL_STACK_FRAME",1), (column "COL_CALL_SP_BEFORE",-1),
-      (column "COL_CALL_STACK_TOP",1),(column "COL_CALL_STACK_POP",1)]⟩, k 1, k 0⟩ : Row).Holds (circuit.env w) :=
-    exported sel sat 2 rows2
-  obtain ⟨_,top,pop⟩ := stackGates sel sat
-  change circuit.env w (column "COL_CALL_STACK_TOP") = 0 at top
-  change circuit.env w (column "COL_CALL_STACK_POP") = 0 at pop
-  have succ : circuit.env w (column "COL_CALL_STACK_FRAME") + 1 = circuit.env w (column "COL_CALL_SP_BEFORE") := by
-    apply sub_eq_zero.mp
-    simpa [Row.Holds, k, LinearCombination.eval, top, pop, sub_eq_add_neg, add_comm, add_left_comm, add_assoc] using h
-  have vals := congrArg Fin.val succ
-  have pos := rowStackPositive sel sat
-  have bound := (circuit.env w (column "COL_CALL_STACK_FRAME")).isLt
-  simp only [Fin.val_add, show (1 : F).val = 1 by rfl] at vals
-  unfold word fieldModulus at *
-  omega
-
-/-- A return to the transaction root, from a constructor or from a token carries the unit result. -/
+/-- A return from a constructor or from a token carries the unit result. -/
 theorem returnUnit {w} (sel : Selected .returnCall w) (sat : circuit.Sat w)
-    (special : (∃ i : Int, word w (column "COL_CURR_BEFORE") = 4*i+2) ∨
-      circuit.env w constructorFlag = 1 ∨ circuit.env w targetIsZero = 1) (i : Fin 4) :
-    word w (column "COL_RESULT_ROOT" i) = 0 := by
-  have weight : (⟨k 1, lc [(currBit 1,1),(constructorFlag,1),(targetIsZero,1)],
+    (special : (∃ i : Int, word w (column "COL_CURR_BEFORE") = 4*i+2) ∨ circuit.env w constructorFlag = 1)
+    (i : Fin 4) : word w (column "COL_RESULT_ROOT" i) = 0 := by
+  have weight : (⟨k 1, lc [(currBit 1,1),(constructorFlag,1)],
       varLC (column "COL_UNIT_RETURN_WEIGHT")⟩ : Row).Holds (circuit.env w) := exported sel sat 3 rows3
   have scaled : (⟨varLC (column "COL_UNIT_RETURN_WEIGHT"), varLC (column "COL_RESULT_ROOT" i), lc []⟩ : Row).Holds
       (circuit.env w) := sat.2 _ (fromChunk _ rfl 3 rfl (by fin_cases i <;> decide))
   simp [Row.Holds, varLC, lc, k, LinearCombination.eval] at weight scaled
   rw [← weight] at scaled
   have token := bit_of_row w sat (currBit 1) (fromChunk _ rfl 51 rfl (by decide))
-  obtain ⟨ctor, root⟩ := flagBits sat
-  have nonzero : circuit.env w (currBit 1) + (circuit.env w constructorFlag + circuit.env w targetIsZero) ≠ 0 := by
-    rcases special with ⟨j, isToken⟩ | isCtor | isRoot
+  have ctor := constructorBit sat
+  have nonzero : circuit.env w (currBit 1) + circuit.env w constructorFlag ≠ 0 := by
+    rcases special with ⟨j, isToken⟩ | isCtor
     · rw [tokenBit sat isToken]
-      rcases ctor with c | c <;> rcases root with r | r <;> rw [c, r] <;> decide
+      rcases ctor with c | c <;> rw [c] <;> decide
     · rw [isCtor]
-      rcases token with t | t <;> rcases root with r | r <;> rw [t, r] <;> decide
-    · rw [isRoot]
-      rcases token with t | t <;> rcases ctor with c | c <;> rw [t, c] <;> decide
+      rcases token with t | t <;> rw [t] <;> decide
   have zero := scaledZero nonzero scaled
   unfold word
   rw [zero]; rfl
 
-private theorem solveStack (a b z : ZMod fieldModulus) (h : a + (-b + z) = 0) : a + z = b :=
-  calc a + z = (a + (-b + z)) + b := by ring
-    _ = b := by rw [h, zero_add]
+private theorem solvePhase (x c : ZMod fieldModulus) (h : -8 + (x + -c) = 0) : x = 8 + c :=
+  calc x = (-8 + (x + -c)) + (8 + c) := by ring
+    _ = 8 + c := by rw [h, zero_add]
 
-private theorem solvePhase (x z c : ZMod fieldModulus) (h : -8 + (x + (8 * z + -c)) = 0) : x = 8 - 8 * z + c :=
-  calc x = (-8 + (x + (8 * z + -c))) + (8 - 8 * z + c) := by ring
-    _ = 8 - 8 * z + c := by rw [h, zero_add]
-
-/-- A root return pops its frame at once and goes on executing. Any other return leaves the frame
-for its receiver, in the pending phase of a method call or of a constructor. -/
-theorem returnOutcome {w} (sel : Selected .returnCall w) (sat : circuit.Sat w) :
-    (circuit.env w targetIsZero = 1 →
-      word w (column "COL_CALL_SP_AFTER") = word w (column "COL_CALL_SP_BEFORE") - 1 ∧
-      (circuit.env w constructorFlag = 0 → word w (column "COL_CURR_PHASE_AFTER") = 0)) ∧
-    (circuit.env w targetIsZero = 0 →
-      word w (column "COL_CALL_SP_AFTER") = word w (column "COL_CALL_SP_BEFORE") ∧
-      (circuit.env w constructorFlag = 0 → word w (column "COL_CURR_PHASE_AFTER") = 8) ∧
-      (circuit.env w constructorFlag = 1 → word w (column "COL_CURR_PHASE_AFTER") = 9)) := by
-  have stackRow : (⟨k 1, lc [(column "COL_CALL_SP_AFTER",1),(column "COL_CALL_SP_BEFORE",-1),(targetIsZero,1)], k 0⟩ : Row).Holds
+/-- A return leaves its frame for the receiver, in the pending phase of a method call or of a
+constructor. -/
+theorem returnPhase {w} (sel : Selected .returnCall w) (sat : circuit.Sat w) :
+    (circuit.env w constructorFlag = 0 → word w (column "COL_CURR_PHASE_AFTER") = 8) ∧
+    (circuit.env w constructorFlag = 1 → word w (column "COL_CURR_PHASE_AFTER") = 9) := by
+  have phaseRow : (⟨k 1, ⟨-8, [(column "COL_CURR_PHASE_AFTER",1),(constructorFlag,-1)]⟩, k 0⟩ : Row).Holds
       (circuit.env w) := exported sel sat 3 rows3
-  have phaseRow : (⟨k 1, ⟨-8, [(column "COL_CURR_PHASE_AFTER",1),(targetIsZero,8),(constructorFlag,-1)]⟩, k 0⟩ : Row).Holds
-      (circuit.env w) := exported sel sat 3 rows3
-  simp [Row.Holds, lc, k, LinearCombination.eval] at stackRow phaseRow
-  have stack : circuit.env w (column "COL_CALL_SP_AFTER") + circuit.env w targetIsZero =
-      circuit.env w (column "COL_CALL_SP_BEFORE") := solveStack _ _ _ stackRow
-  have phase : circuit.env w (column "COL_CURR_PHASE_AFTER") =
-      8 - 8 * circuit.env w targetIsZero + circuit.env w constructorFlag := solvePhase _ _ _ phaseRow
-  constructor
-  · intro root
-    rw [root] at stack phase
-    refine ⟨?_, fun plain => ?_⟩
-    · have vals := congrArg Fin.val stack
-      have pos := rowStackPositive sel sat
-      have bound := (circuit.env w (column "COL_CALL_SP_AFTER")).isLt
-      simp only [Fin.val_add, show (1 : F).val = 1 by rfl] at vals
-      unfold word fieldModulus at *
-      omega
-    · rw [plain] at phase
-      unfold word; rw [phase]; rfl
-  · intro imported
-    rw [imported] at stack phase
-    rw [add_zero] at stack
-    refine ⟨?_, fun plain => ?_, fun ctor => ?_⟩
-    · unfold word; rw [stack]
-    · rw [plain] at phase
-      unfold word; rw [phase]; rfl
-    · rw [ctor] at phase
-      unfold word; rw [phase]; rfl
+  simp [Row.Holds, k, LinearCombination.eval] at phaseRow
+  have phase : circuit.env w (column "COL_CURR_PHASE_AFTER") = 8 + circuit.env w constructorFlag :=
+    solvePhase _ _ phaseRow
+  constructor <;> intro flag <;> rw [flag] at phase <;> unfold word <;> rw [phase] <;> rfl
 
 end ExecutionRows

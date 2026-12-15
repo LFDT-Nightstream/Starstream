@@ -69,8 +69,8 @@ theorem SavedFrames.result {arena stack} (saved : SavedFrames arena stack) (resu
       cases stack with
       | nil => simp at member
       | cons => simp
-    obtain ⟨called, caller, head, scopes⟩ := saved.top nonempty
-    exact ⟨saved.resting nonempty, called, caller, head, scopes⟩
+    obtain ⟨caller, head, scopes⟩ := saved.top nonempty
+    exact ⟨saved.resting nonempty, caller, head, scopes⟩
 
 theorem SavedFrames.pop {arena stack} (saved : SavedFrames arena stack) (n : Nat) :
     SavedFrames arena (stack.take n) :=
@@ -91,27 +91,18 @@ theorem setLast {stack : List CallFrame} (nonempty : 0 < stack.length) (frame : 
   obtain ⟨pre, top, rfl⟩ : ∃ pre top, stack = pre ++ [top] := ⟨_, _, (snoc nonempty).symm⟩
   simp
 
-/-- A return to an importing caller leaves the frame for the caller to pop, holding the result. -/
-theorem stackAfterReturn (s : SpecState) (result : List Int)
-    (imported : («utils::last» s.state.call_stack).caller ≠ .Coord 0) :
+/-- A return leaves the frame for the caller to pop, holding the result. -/
+theorem stackAfterReturn (s : SpecState) (result : List Int) :
     (afterReturn s result).state.call_stack = s.state.call_stack.set (s.state.call_stack.length - 1)
       { «utils::last» s.state.call_stack with expected_result := result } := by
   have idx : ((s.state.call_stack.length : Int) - 1).toNat = s.state.call_stack.length - 1 := by omega
-  simp [afterReturn, imported, Quint.List.replaceAt, Quint.List.length, idx]
+  simp [afterReturn, Quint.List.replaceAt, Quint.List.length, idx]
 
-theorem lastAfterReturn (s : SpecState) (result : List Int) (nonempty : 0 < s.state.call_stack.length)
-    (imported : («utils::last» s.state.call_stack).caller ≠ .Coord 0) :
+theorem lastAfterReturn (s : SpecState) (result : List Int) (nonempty : 0 < s.state.call_stack.length) :
     «utils::last» (afterReturn s result).state.call_stack =
       { «utils::last» s.state.call_stack with expected_result := result } := by
-  rw [stackAfterReturn s result imported, lastFrame (by simpa using nonempty)]
+  rw [stackAfterReturn s result, lastFrame (by simpa using nonempty)]
   simp
-
-/-- A return to the transaction root drops the frame at once. -/
-theorem stackAfterRootReturn (s : SpecState) (result : List Int)
-    (root : («utils::last» s.state.call_stack).caller = .Coord 0) :
-    (afterReturn s result).state.call_stack = s.state.call_stack.take (s.state.call_stack.length - 1) := by
-  have idx : ((s.state.call_stack.length : Int) - 1).toNat = s.state.call_stack.length - 1 := by omega
-  simp [afterReturn, root, «utils::pop_last», Quint.List.slice, Quint.List.length, idx]
 
 /-- Each frame that is not an effect frame is the base of the context saved by the frame above
 it: the callee opened that many scopes above the head it was called with. -/
@@ -298,11 +289,11 @@ theorem instancesAfterReceive (s : SpecState) (result : List Int) :
   have idx : ((s.state.instance_stack.length : Int) - 1).toNat = s.state.instance_stack.length - 1 := by omega
   simp [afterReceive, «utils::pop_last», Quint.List.slice, Quint.List.length, idx]
 
-/-- The instance stack has an entry for every call frame, so the receive that pops a call frame
-has an instance to pop with it: Quint's `pop_last` fails on an empty list where the Lean
-embedding returns it unchanged. Only a call frame waits for a call result. -/
+/-- The instance stack has exactly as many entries as there are program and constructor
+frames. A pending call result requires such a frame on top, so receiving it can safely
+pop both stacks. -/
 structure Instances (s : SpecState) : Prop where
-  count : calls s.state.call_stack ≤ s.state.instance_stack.length
+  count : calls s.state.call_stack = s.state.instance_stack.length
   receiver : s.state.curr_cid_phase = .CallResultPending →
     ∀ top ∈ s.state.call_stack.getLast?, top.kind ≠ .EffectCall
 
@@ -315,19 +306,18 @@ theorem Instances.result {s t : SpecState} (i : Instances s) (nonempty : 0 < s.s
     Instances t := by
   refine ⟨?_, fun waiting top member => ?_⟩
   · rw [stack, setLast nonempty, calls_snoc, instances]
-    exact (callsBelow nonempty).trans_le i.count
+    exact (callsBelow nonempty).trans i.count
   · rw [stack, setLast nonempty, List.getLast?_concat] at member
     obtain rfl := Option.some.inj (Option.mem_def.mp member)
     exact receiver waiting
 
 theorem Instances.pop {s t : SpecState} (nonempty : 0 < s.state.call_stack.length)
     (stack : t.state.call_stack = s.state.call_stack.take (s.state.call_stack.length - 1))
-    (room : calls s.state.call_stack ≤ t.state.instance_stack.length +
+    (count : calls s.state.call_stack = t.state.instance_stack.length +
       if («utils::last» s.state.call_stack).kind = .EffectCall then 0 else 1)
     (phase : t.state.curr_cid_phase ≠ .CallResultPending) : Instances t := by
   refine ⟨?_, fun waiting => (phase waiting).elim⟩
   rw [stack]
-  have below := callsBelow nonempty
-  omega
+  exact Nat.add_right_cancel ((callsBelow nonempty).trans count)
 
 end TraceRefinement

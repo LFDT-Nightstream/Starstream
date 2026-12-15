@@ -175,28 +175,21 @@ def afterReturn (s : SpecState) (result : List Int) : SpecState :=
   { last_event := .ReturnEvent result, state := { s.state with
       curr := frame.caller
       effect_local_depth := frame.saved_effect_depth
-      call_stack :=
-        if ¬frame.caller = .Coord 0 then
-          Quint.List.replaceAt s.state.call_stack (Quint.List.length s.state.call_stack - 1)
-            { frame with expected_result := result }
-        else «utils::pop_last» s.state.call_stack
+      call_stack := Quint.List.replaceAt s.state.call_stack (Quint.List.length s.state.call_stack - 1)
+        { frame with expected_result := result }
       utxo_lifecycle :=
         if «starstream::is_utxo» s.state.curr = true then
           Quint.Map.put s.state.utxo_lifecycle s.state.curr
             (if Quint.Map.get s.state.enabled_methods s.state.curr = Quint.Set.ofList [] then .Consumed else .Live)
         else s.state.utxo_lifecycle
-      curr_cid_phase :=
-        if frame.caller = .Coord 0 then .Executing
-        else if frame.kind = .ConstructorCall then .NewResourceHandlePending
-        else .CallResultPending } }
+      curr_cid_phase := if frame.kind = .ConstructorCall then .NewResourceHandlePending else .CallResultPending } }
 
 theorem returnStep {events : EventSet} (s : SpecState) (result : List Int) (allowed : Allowed s .Return)
     (valid : «starstream::valid_value» result = true)
     (kind : («utils::last» s.state.call_stack).kind = .ProgramCall ∨
       («utils::last» s.state.call_stack).kind = .ConstructorCall)
     (balanced : s.state.effect_local_depth = 0)
-    (unit : ((«utils::last» s.state.call_stack).kind = .ConstructorCall ∨
-        («utils::last» s.state.call_stack).caller = .Coord 0) ∨ (∃ i, s.state.curr = .Token i) →
+    (unit : («utils::last» s.state.call_stack).kind = .ConstructorCall ∨ (∃ i, s.state.curr = .Token i) →
       («utils::last» s.state.call_stack).expected_result = result)
     (available : (.ReturnEvent result : lean_bridge.Event) ∈ events) :
     BridgeStep events s .take_return_ (afterReturn s result) := by
@@ -211,7 +204,6 @@ theorem returnStep {events : EventSet} (s : SpecState) (result : List Int) (allo
       reduceFields
       cases s.state.curr <;> simp
   · reduceFields
-    unfold afterReturn
-    by_cases root : («utils::last» s.state.call_stack).caller = .Coord 0 <;> simp [root]
+    rfl
 
 end TraceRefinement

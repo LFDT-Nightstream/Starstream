@@ -650,14 +650,28 @@ module replay_trace {
     .then(raise_effect(other_method, UNIT_VALUE))
     .fail()
 
-  run test_constructor_and_entrypoint_results_are_unit = init
+  run test_constructor_result_is_unit = init
     .then(new_utxo(CTOR, UNIT_VALUE))
     .then(enter_constructor(CTOR, UNIT_VALUE))
     .then(return({ value: List(1, 0, 0, 0) }))
     .fail()
 
-  run test_entrypoint_result_is_unit = init
+  run test_entrypoint_result_is_ignored = init
     .then(return({ value: List(1, 0, 0, 0) }))
+    .then(all {
+      assert(state.call_stack.length() == 1),
+      assert(state.call_stack.last().expected_result == List(1, 0, 0, 0)),
+      state' = state,
+    })
+    .then(execution_complete)
+    .then(finalize_coordinator)
+    .then(finish_transaction)
+
+  // The transaction context runs no code, so nothing receives the entry result.
+  run test_entrypoint_result_is_not_received = init
+    .then(return({ value: UNIT_VALUE }))
+    .then(all { assert(state.curr == Coord(0) and state.curr_cid_phase == CallResultPending), state' = state })
+    .then(receive_call_result({ value: UNIT_VALUE }))
     .fail()
 
   run test_enter_call_twice_fails =

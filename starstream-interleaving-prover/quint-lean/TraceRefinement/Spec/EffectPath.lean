@@ -183,10 +183,8 @@ theorem Resting.running {phase : CurrPhase} (resting : Resting phase) : ¬Return
   fun returned => returned.elim resting.2.1 fun h => h.elim resting.2.2.1 resting.2.2.2
 
 /-- What a frame saved when it was pushed: an effect context that is still valid in the arena,
-with no local scopes if the caller is a token. The transaction root calls only the entry
-script, never a constructor. -/
+with no local scopes if the caller is a token. -/
 structure SavedContext (arena : List EffectScope) (frame : CallFrame) : Prop where
-  called : frame.kind = .ConstructorCall → frame.caller ≠ .Coord 0
   idle : ∀ i, frame.caller = .Token i → frame.saved_effect_depth = 0
   head : ∀ i, frame.saved_effect_head = some i → 0 ≤ i ∧ i < (arena.length : Int)
   scopes : LocalScopes arena frame.saved_effect_head frame.saved_effect_depth
@@ -201,8 +199,8 @@ theorem SavedFrames.transport {a b : List EffectScope} {stack} (saved : SavedFra
     SavedFrames b stack := by
   intro frame member
   refine ⟨(saved frame member).1, ?_⟩
-  obtain ⟨called, caller, head, scopes⟩ := (saved frame member).2
-  exact ⟨called, caller, fun i hi => ⟨(head i hi).1, by have := (head i hi).2; omega⟩, scopes.transport same⟩
+  obtain ⟨caller, head, scopes⟩ := (saved frame member).2
+  exact ⟨caller, fun i hi => ⟨(head i hi).1, by have := (head i hi).2; omega⟩, scopes.transport same⟩
 
 theorem SavedFrames.allocate {s : SpecState} (id : Int)
     (saved : SavedFrames s.state.effect_arena s.state.call_stack) :

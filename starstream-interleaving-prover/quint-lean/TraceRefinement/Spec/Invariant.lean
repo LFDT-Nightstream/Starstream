@@ -31,7 +31,7 @@ theorem WellFormed.initial {s : SpecState} (start : s.state = «starstream::new_
   · rw [start]; intro i h; cases h
   · rw [start]; intro frame member; cases member
   · rw [start]; intro node member; cases member
-  · rw [start]; exact Nat.zero_le _
+  · rw [start]; rfl
   · rw [start]; intro h; cases h
   · rw [start]; exact List.isChain_nil
   · rw [start]; intro _ _ top member; cases member
@@ -138,13 +138,13 @@ theorem WellFormed.raise {s : SpecState} (wf : WellFormed s) (effect : String) (
     (allowed : Allowed s .RaiseEffect) : WellFormed (afterRaise s effect args) := by
   obtain ⟨nonToken, resting⟩ := raiseAllowed allowed
   refine ⟨wf.links, fun h => (h rfl).elim, fun i hi => (nonToken i hi).elim,
-    wf.saved.raise _ resting ⟨fun h => (by cases h), fun i hi => (nonToken i hi).elim, wf.links.visible,
+    wf.saved.raise _ resting ⟨fun i hi => (nonToken i hi).elim, wf.links.visible,
       wf.localScopes resting.1⟩,
     .move rfl wf.enabled.curr (fun frame member => by
       rcases List.mem_append.mp member with old | new
       · exact wf.enabled.callers frame old
       · rw [List.mem_singleton.mp new]; exact wf.enabled.curr) wf.enabled.owners,
-    ⟨(calls_snoc _ _).trans_le wf.instances.count, fun h => (by cases h)⟩,
+    ⟨(calls_snoc _ _).trans wf.instances.count, fun h => (by cases h)⟩,
     wf.anchored.linked.push _ (wf.anchored.running resting.1 resting.running),
     fun h => (h rfl).elim, fun r => (pendingRuns rfl r).elim, ?_, ?_⟩
   · intro frame member
@@ -201,7 +201,7 @@ theorem WellFormed.resume {s : SpecState} (wf : WellFormed s) (result : List Int
     fun i hi => ⟨depth.trans (context.idle i hi), resting.2.1⟩, ?_,
     .move rfl (wf.enabled.callers _ (lastFrame_mem nonempty)) (stackAfterResume s result ▸ wf.enabled.pop _)
       wf.enabled.owners,
-    .pop nonempty (stackAfterResume s result) (by rw [if_pos kind]; exact wf.instances.count) resting.2.2.1,
+    .pop nonempty (stackAfterResume s result) (by rw [ite_eq_left kind]; exact wf.instances.count) resting.2.2.1,
     wf.anchored.pop nonempty rfl (stackAfterResume s result) head depth resting.running⟩
   rw [stackAfterResume]
   exact wf.saved.pop _
@@ -219,7 +219,7 @@ theorem WellFormed.receive {s : SpecState} (wf : WellFormed s) (result : List In
       have call := wf.instances.receiver pending _ (lastOption nonempty)
       have below := callsBelow nonempty
       have count := wf.instances.count
-      rw [if_neg call] at below ⊢
+      rw [ite_eq_right call] at below ⊢
       rw [instancesAfterReceive]
       omega) (wf.saved.resting nonempty).2.2.1,
     wf.anchored.pop nonempty rfl (stackAfterReceive s result) head depth (wf.saved.resting nonempty).running⟩
@@ -241,23 +241,13 @@ theorem WellFormed.return {s : SpecState} (wf : WellFormed s) (result : List Int
     simp only [afterReturn]; split_ifs <;> decide
   have call : («utils::last» s.state.call_stack).kind ≠ .EffectCall := by
     rcases kind with h | h <;> rw [h] <;> decide
-  refine ⟨wf.links, fun _ => head ▸ context.scopes, fun i hi => ⟨context.idle i hi, phase⟩, ?_, ?_, ?_, ?_⟩
-  · by_cases root : («utils::last» s.state.call_stack).caller = .Coord 0
-    · rw [stackAfterRootReturn s result root]; exact wf.saved.pop _
-    · rw [stackAfterReturn s result root]; exact wf.saved.result _
-  · refine .move rfl (wf.enabled.callers _ (lastFrame_mem nonempty)) ?_ wf.enabled.owners
-    by_cases root : («utils::last» s.state.call_stack).caller = .Coord 0
-    · rw [stackAfterRootReturn s result root]; exact wf.enabled.pop _
-    · rw [stackAfterReturn s result root]; exact wf.enabled.result result
-  · by_cases root : («utils::last» s.state.call_stack).caller = .Coord 0
-    · exact .pop nonempty (stackAfterRootReturn s result root) (wf.instances.count.trans (Nat.le_add_right _ _))
-        (by simp only [afterReturn, root, ↓reduceIte]; decide)
-    · exact wf.instances.result nonempty result (stackAfterReturn s result root) rfl fun _ => call
-  · by_cases root : («utils::last» s.state.call_stack).caller = .Coord 0
-    · exact wf.anchored.pop nonempty rfl (stackAfterRootReturn s result root) head rfl
-        (by simp only [afterReturn, root, ↓reduceIte]; intro r; rcases r with h | h | h <;> cases h)
-    · exact wf.anchored.finish nonempty result rfl (stackAfterReturn s result root) head rfl
-        (by simp only [afterReturn, root, ↓reduceIte]; split_ifs <;> simp [Returned])
+  exact ⟨wf.links, fun _ => head ▸ context.scopes, fun i hi => ⟨context.idle i hi, phase⟩,
+    stackAfterReturn s result ▸ wf.saved.result _,
+    .move rfl (wf.enabled.callers _ (lastFrame_mem nonempty)) (stackAfterReturn s result ▸ wf.enabled.result result)
+      wf.enabled.owners,
+    wf.instances.result nonempty result (stackAfterReturn s result) rfl fun _ => call,
+    wf.anchored.finish nonempty result rfl (stackAfterReturn s result) head rfl
+      (by simp only [afterReturn]; split_ifs <;> simp [Returned])⟩
 
 local macro "fields" : tactic =>
   `(tactic| dsimp +instances only [FieldRepresentation.get, FieldRepresentation.setSingle, getFrom,
@@ -376,7 +366,6 @@ theorem WellFormed.step {events : EventSet} {s t : SpecState} {branch : Label ev
     refine cast (congrArg WellFormed ?_) (wf.return result allowed frame balanced)
     rw [← next]
     fields
-    unfold afterReturn
-    by_cases root : («utils::last» s.state.call_stack).caller = .Coord 0 <;> simp [root]
+    rfl
 
 end TraceRefinement
