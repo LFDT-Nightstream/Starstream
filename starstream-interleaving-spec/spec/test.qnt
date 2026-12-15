@@ -22,7 +22,7 @@ module replay_trace {
 
   action init_transaction = { state' = new_transaction(UTXO_ENTRY,
     List({ storage: UNIT_VALUE, methods: List(method) }),
-    List({ utxo: 0, storage: UNIT_VALUE, methods: List(method) })) }
+    List({ utxo: 0, storage: UNIT_VALUE, methods: List(method) }), Set()) }
 
   run test_entry_binds_loaded_resources = init_transaction
     .then({ state' = { tx_entry: Some(PAYMENT_ENTRY), input_tokens: List({owner: 0, storage: UNIT_VALUE}), ...state } })
@@ -144,7 +144,7 @@ module replay_trace {
     state' = state,
   }
 
-  action init_empty_transaction = { state' = new_transaction(TX_ENTRY, List(), List()) }
+  action init_empty_transaction = { state' = new_transaction(TX_ENTRY, List(), List(), Set()) }
 
   run test_has_method_tracks_input_abi_across_yield = init_transaction
     .then(set_storage(UNIT_VALUE))
@@ -183,7 +183,7 @@ module replay_trace {
 
   run test_input_cannot_rebind_input = {
     val input = { storage: UNIT_VALUE, methods: List(method) }
-    val initial = new_transaction({resource_ids: entry_resource_ids(List(Utxo(0), Utxo(1))), ...TX_ENTRY}, List(input, input), List())
+    val initial = new_transaction({resource_ids: entry_resource_ids(List(Utxo(0), Utxo(1))), ...TX_ENTRY}, List(input, input), List(), Set())
     { state' = initial }
       .then(set_storage(UNIT_VALUE))
       .then(preload_method(method))
@@ -318,7 +318,7 @@ module replay_trace {
   action init_abi_sequences(inputs: List[MethodSelector], outputs: List[MethodSelector]): bool = {
     state' = new_transaction(UTXO_ENTRY,
       List({ storage: UNIT_VALUE, methods: inputs }),
-      List({ utxo: 0, storage: UNIT_VALUE, methods: outputs }))
+      List({ utxo: 0, storage: UNIT_VALUE, methods: outputs }), Set())
   }
 
   run test_preload_count_bound = init_transaction
@@ -392,7 +392,7 @@ module replay_trace {
   run test_execution_does_not_change_initial_abi_binding = {
     state' = new_transaction(UTXO_ENTRY,
       List({ storage: UNIT_VALUE, methods: List(method) }),
-      List({ utxo: 0, storage: UNIT_VALUE, methods: List(other_method) }))
+      List({ utxo: 0, storage: UNIT_VALUE, methods: List(other_method) }), Set())
   }
     .then(set_storage(UNIT_VALUE))
     .then(preload_method(method))
@@ -423,7 +423,7 @@ module replay_trace {
     )
     val first_handle = 7
     val second_handle = 8
-    { state' = new_transaction({resource_ids: entry_resource_ids(List(Utxo(0), Utxo(1))), ...TX_ENTRY}, inputs, outputs) }
+    { state' = new_transaction({resource_ids: entry_resource_ids(List(Utxo(0), Utxo(1))), ...TX_ENTRY}, inputs, outputs, Set()) }
       .then(set_storage(first_storage))
       .then(preload_method(method))
       .then(set_storage(second_storage))
@@ -650,14 +650,28 @@ module replay_trace {
     .then(raise_effect(other_method, UNIT_VALUE))
     .fail()
 
-  run test_constructor_and_entrypoint_results_are_unit = init
+  run test_constructor_result_is_unit = init
     .then(new_utxo(CTOR, UNIT_VALUE))
     .then(enter_constructor(CTOR, UNIT_VALUE))
     .then(return({ value: List(1, 0, 0, 0) }))
     .fail()
 
-  run test_entrypoint_result_is_unit = init
+  run test_entrypoint_result_is_ignored = init
     .then(return({ value: List(1, 0, 0, 0) }))
+    .then(all {
+      assert(state.call_stack.length() == 1),
+      assert(state.call_stack.last().expected_result == List(1, 0, 0, 0)),
+      state' = state,
+    })
+    .then(execution_complete)
+    .then(finalize_coordinator)
+    .then(finish_transaction)
+
+  // The transaction context runs no code, so nothing receives the entry result.
+  run test_entrypoint_result_is_not_received = init
+    .then(return({ value: UNIT_VALUE }))
+    .then(all { assert(state.curr == Coord(0) and state.curr_cid_phase == CallResultPending), state' = state })
+    .then(receive_call_result({ value: UNIT_VALUE }))
     .fail()
 
   run test_enter_call_twice_fails =

@@ -184,7 +184,6 @@ pub async fn compile_contract(
 ///
 /// `nonces` are the transaction's, one per signer. The coroutines the call creates are
 /// identified by their [coroutine_seed] and indices continuing from [Ctx::next_coroutine].
-/// Without nonces, the IDs are those of genesis coroutines.
 ///
 /// `wasm` must be the original component bytes `contract` was compiled from,
 /// and `contract` must have been compiled with the [encode_digest] of `wasm`'s
@@ -244,11 +243,7 @@ pub async fn call_coordination_script(
                 ensure!(
                     utxo_inputs.insert(input),
                     "input `{}:{}` is passed to more than one parameter",
-                    input
-                        .transaction
-                        .as_ref()
-                        .map(encode_digest)
-                        .unwrap_or_default(),
+                    encode_digest(&input.transaction),
                     input.index,
                 );
             }
@@ -317,23 +312,11 @@ pub async fn call_coordination_script(
                     methods: utxo.methods.into_iter().collect(),
                     input: Some(index),
                     coroutine: utxo.coroutine,
-                    dropped: false,
                 }));
-                let cx_res = store.data_mut().table.push(UtxoContext::new(
-                    utxo.coroutine.seed,
-                    utxo.coroutine.index,
-                    Arc::clone(&cx),
-                ))?;
-                let cx_res = cx_res.try_into_resource_any(&mut *store)?;
+                let cx = UtxoContext::new(utxo.coroutine.seed, utxo.coroutine.index, cx);
                 let contract = contract.instantiate(&mut *store).await?;
                 let utxo = contract
-                    .load_utxo(
-                        &mut *store,
-                        &utxo_export,
-                        storage_export,
-                        cx,
-                        [Val::Resource(cx_res), storage],
-                    )
+                    .load_utxo(&mut *store, &utxo_export, storage_export, cx, storage)
                     .await?;
                 let Ctx { table, outputs, .. } = store.data_mut();
                 outputs.push(utxo.clone());
@@ -354,11 +337,11 @@ pub async fn call_coordination_script(
     let events = mem::take(events);
     let mut tx_outputs = Vec::with_capacity(outputs.len());
     for utxo in mem::take(outputs) {
+        if utxo.has_ended() {
+            continue;
+        }
         let cx = {
             let cx = lock(utxo.context())?;
-            if cx.dropped {
-                continue;
-            }
             cx.clone()
         };
         // Snapshotting grows memory outside the trace; read storage first
@@ -497,7 +480,6 @@ pub struct UtxoCtx {
     pub methods: HashSet<(u64, u64, u64, u64)>,
     pub input: Option<u32>,
     pub coroutine: CoroutineId,
-    pub dropped: bool,
 }
 
 pub fn lock<T>(mu: &std::sync::Mutex<T>) -> wasmtime::Result<std::sync::MutexGuard<'_, T>> {
@@ -555,7 +537,6 @@ impl starstream_runtime::Host for Ctx {
             methods: HashSet::default(),
             input: None,
             coroutine,
-            dropped: false,
         };
         let cx = UtxoContext::new(
             coroutine.seed,
@@ -610,9 +591,7 @@ impl starstream_runtime::Host for Ctx {
         mut store: StoreContextMut<Self>,
         cx: Resource<UtxoContext<Self::UtxoContext>>,
     ) -> wasmtime::Result<()> {
-        let cx = store.data_mut().table.delete(cx)?;
-        let mut cx = lock(&cx)?;
-        cx.dropped = true;
+        store.data_mut().table.delete(cx)?;
         Ok(())
     }
 

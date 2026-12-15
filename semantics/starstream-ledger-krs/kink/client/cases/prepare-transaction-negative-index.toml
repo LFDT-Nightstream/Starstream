@@ -1,0 +1,12 @@
+[inputs]
+PGM = { Prepare = { inputs = [{ Input = { reference = { Transaction = { digest = { "$hex" = "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc" }, index = -1 } }, contract = { "$hex" = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }, instance = "meter" } }] } }
+
+[expect]
+compare = []
+halt = "stuck"
+class = "refused"
+reason = "invalid-output-index"
+
+[provenance]
+found_by = "starstream-ledger/wit/ledger.wit::transaction-input"
+reason = "A decoded transaction output position below the unsigned input range is refused before lookup."

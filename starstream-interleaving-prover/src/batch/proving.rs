@@ -82,8 +82,11 @@ impl ProofConfig {
             ));
         }
         let batch = Batch::new(batch_size)?;
-        let normalized =
-            crate::step::normalize_with_inputs(trace, &statement.signers, &statement.output_tokens);
+        let normalized = crate::step::normalize_with_inputs(
+            trace,
+            &statement.signers,
+            &statement.output_tokens,
+        )?;
         let packed = batch.pack(&normalized.steps);
         let preload = crate::memory::transaction_preload(&normalized.method_table, statement)?;
         let preload = preload.entries();
@@ -338,7 +341,7 @@ fn prepare_transaction(
     roots: super::Roots<'_>,
 ) -> Result<(nebula::Program, PackedWitness), ProvingError> {
     let normalized =
-        crate::step::normalize_with_inputs(trace, &statement.signers, &statement.output_tokens);
+        crate::step::normalize_with_inputs(trace, &statement.signers, &statement.output_tokens)?;
     let padding = normalized
         .steps
         .last()

@@ -18,8 +18,8 @@ mod witness;
 
 pub use transaction::verify_transaction_sat;
 
-use pgl_application::F;
 use pgl_application::{ContinuityCheckError, MemoryCheckError};
+use pgl_application::{F, FieldOps};
 use starstream_interleaving_spec::Trace;
 
 use crate::memory::MemoryId;
@@ -31,6 +31,9 @@ pub use batch::verify_sat_with_commitments;
 /// see [`CoroutineId::encoded`]. Different instances of the same program
 /// have separate chains. Contains exactly the instances that emitted events.
 pub type TraceCommitments = BTreeMap<u32, [u64; 4]>;
+
+// The specification's word range is the proof system's field.
+const _: () = assert!(starstream_interleaving_spec::FIELD_MODULUS == F::ORDER_U64);
 
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
@@ -67,6 +70,10 @@ pub enum Unsatisfied {
     TransactionCommitment,
     #[error("per-instance trace commitments do not match the statement")]
     TraceCommitments,
+    /// A result root is committed as four field elements, so a word at or
+    /// above the modulus would silently reduce to another result.
+    #[error("step {step} has a result word outside the field")]
+    NonCanonicalResult { step: usize },
     #[error("constraint {constraint:?} failed at relation row {row} for step {step}")]
     Constraint {
         /// Index in the original trace, never an index of a padding slot.
@@ -92,12 +99,12 @@ pub enum Unsatisfied {
     /// step unless padding precedes it.
     #[error(transparent)]
     Memory(#[from] MemoryCheckError<MemoryId>),
-    #[error("terminal call-stack pointer must be zero, got {actual:?}")]
-    TerminalCallStackNotEmpty { actual: F },
+    #[error("terminal call stack must hold only the entry frame, got pointer {actual:?}")]
+    TerminalCallStack { actual: F },
     #[error("terminal invocation depth must be zero, got {actual:?}")]
     TerminalInstanceStackNotEmpty { actual: F },
-    #[error("terminal coroutine must be a coordinator, got packed id {actual:?}")]
-    TerminalCoroutineNotCoordinator { actual: F },
+    #[error("terminal coroutine must be the transaction context, got packed id {actual:?}")]
+    TerminalCoroutineNotContext { actual: F },
 }
 
 /// Build the circuit witness for `trace` and check that it satisfies every

@@ -2,7 +2,7 @@ use std::iter;
 
 use pgl_application::F;
 use pgl_application::FieldOps;
-use pgl_application::{ApplicationRelation, TaggedR1csBuilder, ZeroTest};
+use pgl_application::{ApplicationRelation, TaggedR1csBuilder};
 
 pub(crate) use crate::ccs::layout::{COL_ONE, PUBLIC_INPUTS};
 use crate::{
@@ -26,12 +26,6 @@ use crate::{
     ivc_state::CoroutineKind,
     opcode::{Opcode, selector_sum},
 };
-
-pub(crate) const CALL_TARGET_ZERO_TEST: ZeroTest = ZeroTest::column(
-    COL_CALL_TARGET,
-    layout::COL_CALL_TARGET_INVERSE,
-    layout::COL_CALL_TARGET_IS_ZERO,
-);
 
 pub(crate) mod layout;
 pub(crate) mod tags;
@@ -61,6 +55,23 @@ pub fn build_relation() -> Result<ApplicationRelation<ConstraintScope>, crate::E
         b.push_row(
             [(COL_CALL_SP_BEFORE, F::ONE)],
             [(COL_CALL_SP_BEFORE_INVERSE, F::ONE)],
+            Opcode::all()
+                .into_iter()
+                .filter(Opcode::is_execution)
+                .map(|opcode| (opcode.selector(), F::ONE)),
+        );
+    });
+
+    // Coord(0), the transaction context, runs no code. It has the turn before
+    // BeginExecution and again once the entry script has returned, so this is
+    // also what ends execution: nothing receives the entry script's result.
+    b.with_tag(always("execution requires a running coroutine"), |b| {
+        b.push_row(
+            [
+                (COL_CURR_BEFORE, F::ONE),
+                (COL_ONE, -crate::ivc_state::CoroutineId::Coord(0).field()),
+            ],
+            [(layout::COL_CURR_BEFORE_INVERSE, F::ONE)],
             Opcode::all()
                 .into_iter()
                 .filter(Opcode::is_execution)
@@ -122,10 +133,6 @@ pub fn build_relation() -> Result<ApplicationRelation<ConstraintScope>, crate::E
             [(COL_CALL_TARGET, F::ONE), (COL_CURR_BEFORE, -F::ONE)],
             [(COL_CURR_AFTER, F::ONE), (COL_CURR_BEFORE, -F::ONE)],
         );
-    });
-
-    b.with_tag(always("call target zero test"), |b| {
-        CALL_TARGET_ZERO_TEST.push_constraints(b);
     });
 
     // One-hot selectors make the RHS the active opcode's required flag value.
@@ -355,8 +362,7 @@ pub fn build_relation() -> Result<ApplicationRelation<ConstraintScope>, crate::E
     // Benchmark both layouts once proof batching is wired.
     //
     // A push writes at the next free address (`sp`), while peeks and pops read
-    // the current top (`sp - 1`). The corresponding access flag, or Return's
-    // selector for its data-dependent pop, selects the latter address.
+    // the current top (`sp - 1`).
     // Each frame field has its own memory. A one-word field of frame `n` is
     // at address `n`. The effect argument has eight words, at `8n..8n + 8`.
     b.with_tag(always("call stack expected-address stride (8)"), |b| {
@@ -375,7 +381,6 @@ pub fn build_relation() -> Result<ApplicationRelation<ConstraintScope>, crate::E
             (COL_CALL_SP_BEFORE, -F::ONE),
             (COL_CALL_STACK_TOP, F::ONE),
             (COL_CALL_STACK_POP, F::ONE),
-            (layout::COL_SEL_RETURN, F::ONE),
         ]);
     });
 
@@ -482,7 +487,7 @@ pub fn build_relation() -> Result<ApplicationRelation<ConstraintScope>, crate::E
     let call_stack_poping_opcodes = Opcode::all()
         .iter()
         .copied()
-        .filter(|op| op.pops_from_call_stack_unconditionally())
+        .filter(|op| op.pops_from_call_stack())
         .collect::<Vec<_>>();
 
     b.with_tag(
@@ -512,11 +517,7 @@ pub fn build_relation() -> Result<ApplicationRelation<ConstraintScope>, crate::E
     let call_stack_preserving_opcodes = Opcode::all()
         .iter()
         .copied()
-        .filter(|op| {
-            !op.pushes_to_call_stack()
-                && !op.pops_from_call_stack_unconditionally()
-                && *op != Opcode::Return
-        })
+        .filter(|op| !op.pushes_to_call_stack() && !op.pops_from_call_stack())
         .collect::<Vec<_>>();
 
     b.with_tag(
@@ -816,7 +817,8 @@ pub(crate) fn require_utxo_index(
 /// The transaction context, Coord(0), calls the entry script as Coord(1):
 /// an ordinary frame push whose caller is the context, so the entry
 /// coordinator's own EnterCall must match the statement's script and
-/// arguments, and its Return pops straight back to the context.
+/// arguments. Its Return hands the turn back to the context like any other,
+/// leaving this frame on the stack: the context never receives the result.
 ///
 /// The target comes from the coordinator allocator, as for CallCoordinator.
 /// Fixing it here as well keeps the entry coordinator's identity local: input
@@ -904,35 +906,22 @@ fn visit_return(b: &mut TaggedR1csBuilder<'_, ConstraintScope>) {
         [
             (coroutine_kind_bits(COL_CURR_BEFORE)[1], F::ONE),
             (COL_CALL_FRAME_CONSTRUCTOR, F::ONE),
-            (layout::COL_CALL_TARGET_IS_ZERO, F::ONE),
         ],
         [(COL_UNIT_RETURN_WEIGHT, F::ONE)],
     );
     for limb in COL_RESULT_ROOT {
         b.push_row([(COL_UNIT_RETURN_WEIGHT, F::ONE)], [(limb, F::ONE)], []);
     }
-    // A root return pops immediately. Other program returns leave their frame
-    // live for ReceiveCallResult or ReceiveNewResourceHandle to consume.
-    b.push_gated_linear_zero(
-        Opcode::Return.selector(),
-        [
-            (COL_CALL_SP_AFTER, F::ONE),
-            (COL_CALL_SP_BEFORE, -F::ONE),
-            (layout::COL_CALL_TARGET_IS_ZERO, F::ONE),
-        ],
-    );
-    let root_phase = F::new(crate::ivc_state::CurrPhase::Executing.value() as u64);
+    // The frame stays for ReceiveCallResult or ReceiveNewResourceHandle to
+    // consume, so the pending phase depends only on the kind of call.
     let method_phase = F::new(crate::ivc_state::CurrPhase::CallResultPending.value() as u64);
     let constructor_phase =
         F::new(crate::ivc_state::CurrPhase::NewResourceHandlePending.value() as u64);
-    // Start with the method receive phase, then select the root or constructor
-    // phase using their mutually exclusive indicators.
     b.push_gated_linear_zero(
         Opcode::Return.selector(),
         [
             (COL_CURR_PHASE_AFTER, F::ONE),
             (COL_ONE, -method_phase),
-            (layout::COL_CALL_TARGET_IS_ZERO, method_phase - root_phase),
             (COL_CALL_FRAME_CONSTRUCTOR, method_phase - constructor_phase),
         ],
     );

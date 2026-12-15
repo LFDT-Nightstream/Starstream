@@ -441,6 +441,10 @@ impl RecordFieldType {
     pub fn new(name: Identifier, ty: Type) -> Self {
         Self { name, ty }
     }
+
+    pub fn anon(name: impl Into<String>, ty: Type) -> Self {
+        Self::new(Identifier::anon(name), ty)
+    }
 }
 
 impl EnumType {

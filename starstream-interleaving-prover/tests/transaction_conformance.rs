@@ -83,7 +83,7 @@ fn fixture_with_handle(
     consumed: bool,
     handle: ResourceHandle,
 ) -> (Trace, TransactionStatement, TraceCommitments) {
-    let input = StarstreamValue([0xffff_ffff_0000_0000, 1 << 50, (1 << 32) + 1, 0]);
+    let input = StarstreamValue([0xffff_ffff_ffff_ffc4, 1 << 50, (1 << 32) + 1, 0]);
     let output = StarstreamValue([17, 18, 19, 20]);
     let mut trace = Trace::new([
         Step::SetStorage {
@@ -317,11 +317,13 @@ fn new_utxo_transaction(
     (trace, statement, commitments)
 }
 
-fn no_input_transaction() -> (Trace, TransactionStatement, TraceCommitments) {
+fn no_input_transaction(
+    result: StarstreamValue,
+) -> (Trace, TransactionStatement, TraceCommitments) {
     let mut trace = Trace::new(entry_steps());
     trace.0.extend([
         Step::Return {
-            result: UNIT.into(),
+            result: result.into(),
         },
         Step::FinalizeCoordinator,
         Step::FinishTransaction,
@@ -345,7 +347,8 @@ fn positive_cases() -> Vec<(Trace, TransactionStatement, TraceCommitments)> {
         fixture(true),
         new_utxo_transaction(&[]),
         new_utxo_transaction(&[OTHER, METHOD, OTHER]),
-        no_input_transaction(),
+        no_input_transaction(UNIT),
+        no_input_transaction(StarstreamValue([1, 2, 3, 4])),
         replaced_abi_transaction(),
     ]
 }
@@ -440,6 +443,17 @@ fn rejects(
             "{name}: batch size {size}"
         );
     }
+}
+
+#[test]
+fn ignored_entry_result_is_still_committed() {
+    let (_, _, unit_roots) = no_input_transaction(UNIT);
+    let (trace, statement, roots) = no_input_transaction(StarstreamValue([1, 2, 3, 4]));
+    verify_transaction_sat(&trace, 3, &statement, &roots).unwrap();
+    assert!(matches!(
+        verify_transaction_sat(&trace, 3, &statement, &unit_roots),
+        Err(Error::Unsatisfied(Unsatisfied::TransactionCommitment))
+    ));
 }
 
 #[test]

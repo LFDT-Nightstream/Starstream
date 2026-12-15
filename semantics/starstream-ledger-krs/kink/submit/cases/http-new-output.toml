@@ -1,6 +1,5 @@
 [inputs]
 SIGNERS = [{ "$data-file" = "admin-key.json" }]
-ADMIN = { "$data-file" = "admin-key.json" }
 ACCOUNT_NONCES = { "$map" = [[{ "$hex" = "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12" }, 2]] }
 PGM = { "$data-file" = "http-new-output.json" }
 LIVE = { "$data-file" = "http-fresh-live.json" }

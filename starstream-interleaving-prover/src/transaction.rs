@@ -147,10 +147,14 @@ pub(crate) fn constraints(b: &mut TaggedR1csBuilder<'_, ConstraintScope>) {
                 (COL_ONE, F::ONE),
             ],
         );
-        // The empty stack separates output processing from execution.
+        // Output processing follows execution: the entry script has returned
+        // the turn to the transaction context.
         for (column, value) in [
             (COL_TX_PHASE_BEFORE, TxPhase::Running as u64),
-            (COL_CALL_SP_BEFORE, 0),
+            (
+                COL_CURR_BEFORE,
+                u64::from(crate::ivc_state::CoroutineId::Coord(0).encoded()),
+            ),
         ] {
             b.push_row(
                 finalization.iter().copied(),

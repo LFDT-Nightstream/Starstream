@@ -36,8 +36,7 @@ module starstream_sim_core {
   // Sim-only statement installation; it leaves the core phase unchanged.
   action simulate_install_outputs: bool = all {
     not(outputs_installed),
-    state.tx_phase == Running,
-    state.call_stack.length() == 0,
+    execution_finished,
     // Apalache requires a constant domain for this function-set choice.
     nondet storages = 0.to(SIM_MAX_UTXOS - 1).setOfMaps(SIM_VALUES).oneOf()
     state' = {
@@ -273,7 +272,7 @@ module starstream_sim_core {
     nondet arguments = SIM_VALUES.oneOf()
     val resources = range(0, RESOURCE_SLOTS).foldl(List(), (acc, i) =>
       if (i < input_count) acc.append(Utxo(i)) else acc)
-    val fresh_state = new_transaction({ script: script, arguments: arguments, resource_ids: entry_resource_ids(resources) }, inputs, List())
+    val fresh_state = new_transaction({ script: script, arguments: arguments, resource_ids: entry_resource_ids(resources) }, inputs, List(), Set())
     all {
       state' = fresh_state,
       prev_lifecycle' = fresh_state.utxo_lifecycle,

@@ -4,19 +4,19 @@ use core::pin::pin;
 use core::task::Poll;
 use core::time::Duration;
 
-use std::collections::HashMap;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::sync::Arc;
 
 use anyhow::{Context as _, anyhow};
-use bytes::Bytes;
 use clap::Parser;
 use ed25519_dalek::VerifyingKey;
+use futures::{StreamExt as _, stream};
 use sha2::{Digest as _, Sha256};
-use starstream_ledger::CardanoCtx;
-use starstream_ledger::genesis::Genesis;
-use starstream_ledger::server::{DEFAULT_FUEL, DEFAULT_IO_TIMEOUT, DEFAULT_MAX_REQUESTS, Ledger};
-use tokio::fs;
+use starstream_ledger::server::{
+    DEFAULT_FUEL, DEFAULT_IO_TIMEOUT, DEFAULT_MAX_REQUESTS, Ledger, configure_wasmtime,
+};
+use starstream_ledger::{CardanoCtx, decode_state};
+use tokio::fs::File;
 use tokio::net::TcpSocket;
 use tokio::signal;
 use tokio::time::timeout;
@@ -58,13 +58,11 @@ pub struct Args {
     #[arg(long, global = true, value_name = "SECONDS", default_value_t = DEFAULT_IO_TIMEOUT.as_secs())]
     io_timeout: u64,
 
-    /// Path to the genesis file.
+    /// Path to the initial ledger state: the component model value encoding
+    /// of a `list<list<list<u8>>>` of blocks, each holding its signed
+    /// envelopes. Without it, the ledger starts empty.
     #[arg(long, value_name = "PATH")]
-    genesis: Option<PathBuf>,
-
-    /// Paths to contracts used to resolve genesis coordination script calls.
-    #[arg(long = "import", value_name = "PATH", requires = "genesis")]
-    imports: Vec<PathBuf>,
+    state: Option<PathBuf>,
 
     /// Cardano block height reported to contracts (`cardano#block-height`).
     #[arg(long, default_value_t = 0)]
@@ -96,26 +94,6 @@ fn bind_tcp(address: SocketAddr) -> anyhow::Result<TcpSocket> {
     Ok(sock)
 }
 
-async fn read_genesis(
-    genesis: impl AsRef<Path>,
-    imports: Vec<PathBuf>,
-) -> anyhow::Result<(Genesis, HashMap<[u8; 32], Bytes>)> {
-    let genesis = genesis.as_ref();
-    let genesis = fs::read_to_string(genesis)
-        .await
-        .with_context(|| format!("failed to read `{}`", genesis.display()))?;
-    let genesis: Genesis = toml::from_str(&genesis).context("failed to parse genesis")?;
-
-    let mut imported = HashMap::with_capacity(imports.len());
-    for path in imports {
-        let wasm = fs::read(&path)
-            .await
-            .with_context(|| format!("failed to read `{}`", path.display()))?;
-        imported.insert(Sha256::digest(&wasm).into(), Bytes::from(wasm));
-    }
-    Ok((genesis, imported))
-}
-
 fn default_admin_key() -> String {
     let key = ed25519_dalek::SigningKey::from_bytes(&Sha256::digest("admin").into());
     hex::encode(key.verifying_key())
@@ -145,8 +123,7 @@ async fn exec(args: Args) -> anyhow::Result<()> {
         allow_unprovable,
         shutdown_timeout,
         io_timeout,
-        genesis,
-        imports,
+        state,
         cardano_block_height,
         cardano_current_slot,
     } = args;
@@ -157,24 +134,32 @@ async fn exec(args: Args) -> anyhow::Result<()> {
         current_slot: cardano_current_slot,
     };
 
-    let (genesis, imported) = if let Some(genesis) = genesis {
-        read_genesis(genesis, imports).await?
-    } else {
-        (Genesis::default(), HashMap::default())
+    let state = match state {
+        Some(state) => {
+            let file = File::open(&state)
+                .await
+                .with_context(|| format!("failed to open `{}`", state.display()))?;
+            Some(file)
+        }
+        None => None,
     };
 
-    let ledger = Ledger::with_genesis(
-        wasmtime::Config::default(),
+    let mut config = wasmtime::Config::default();
+    configure_wasmtime(&mut config);
+    let engine = wasmtime::Engine::new(&config)?;
+    let blocks = stream::iter(state).flat_map(decode_state);
+    let ledger = Ledger::new(
+        engine,
         max_requests,
         fuel,
         allow_unprovable,
         network,
         admin,
-        genesis,
-        &imported,
+        blocks,
         cardano,
     )
-    .await?;
+    .await
+    .context("failed to create ledger")?;
     let ledger = Arc::new(ledger);
 
     let tcp = bind_tcp(addr)?;

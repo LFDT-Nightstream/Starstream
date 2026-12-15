@@ -1,14 +1,4 @@
 [[pattern]]
-id = "decode-genesis-null-digest"
-programs = ["cases/decode-genesis.toml"]
-pattern = '<result> wireDecoded(referenceGenesis(4294967295)) </result>'
-
-[[pattern]]
-id = "encode-genesis-null-digest"
-programs = ["cases/encode-genesis.toml"]
-pattern = '<result> wireEncoded(nullDigest, 0) </result>'
-
-[[pattern]]
 id = "decode-sha256-transaction-reference"
 programs = ["cases/decode-transaction.toml"]
 pattern = '<result> wireDecoded(referenceTransaction(_:Bytes, 7)) </result>'

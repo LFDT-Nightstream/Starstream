@@ -279,10 +279,14 @@ impl Opcode {
     pub fn required_constructor_frame(&self) -> Option<bool> {
         match self {
             Self::Mint | Self::EnterMint | Self::NewUtxo | Self::EnterConstructor => Some(true),
+            // An effect frame is not a constructor call. No opcode reads the
+            // flag of an effect frame, but an unconstrained cell is one the
+            // prover chooses.
             Self::Attach
             | Self::EnterAttach
             | Self::CallMethod
             | Self::CallCoordinator
+            | Self::RaiseEffect
             | Self::BeginExecution
             | Self::EnterCall => Some(false),
             _ => None,
@@ -307,7 +311,8 @@ impl Opcode {
     }
 
     /// Pushes a program invocation that a later `Receive*` pops. The entry
-    /// coordinator is not counted: nothing receives its result.
+    /// coordinator is not counted: nothing receives its result, so its frame
+    /// outlives execution.
     pub fn pushes_instance(&self) -> bool {
         matches!(
             self,
@@ -315,7 +320,7 @@ impl Opcode {
         )
     }
 
-    pub fn pops_from_call_stack_unconditionally(&self) -> bool {
+    pub fn pops_from_call_stack(&self) -> bool {
         matches!(
             self,
             Self::ReceiveNewResourceHandle | Self::ReceiveCallResult | Self::ResumeEffect
@@ -329,6 +334,7 @@ impl Opcode {
                 | Self::EnterMint
                 | Self::EnterAttach
                 | Self::EnterCall
+                | Self::Return
                 | Self::SkipEffectHandler
                 | Self::EnterEffectHandler
                 | Self::ExitEffectHandler
@@ -403,7 +409,7 @@ mod test {
         for opcode in Opcode::all() {
             let modes = [
                 opcode.pushes_to_call_stack(),
-                opcode.pops_from_call_stack_unconditionally(),
+                opcode.pops_from_call_stack(),
                 opcode.peeks_call_stack_top(),
             ];
 

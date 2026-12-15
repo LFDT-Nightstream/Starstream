@@ -13,14 +13,14 @@ module starstream {
   // simulator are representative)
   import utils.* from "./utils"
 
-  // Opaque object root: four centered Goldilocks representatives in
+  // Opaque object root: four centered field representatives in
   // [-(p-1)/2, (p-1)/2], which fit the evaluator's signed 64-bit integers.
   // The program proof owns schema/length framing and payload hashing.
   type StarstreamValue = List[int]
   // Unit is emitted as four constants, not as an empty-object hash.
   pure val UNIT_VALUE = List(0, 0, 0, 0)
-  // (p-1)/2, written directly to avoid evaluating 2^64 or p in Quint.
-  pure val FIELD_HALF = 9223372034707292160
+  // (p-1)/2 for p = 2^64 - 59, written directly to avoid evaluating 2^64 or p in Quint.
+  pure val FIELD_HALF = 9223372036854775778
   type ResourceHandle = int
   type EventIdentity = str
   // The receiver's registered ABI determines which method selectors it accepts.
@@ -71,7 +71,7 @@ module starstream {
   }
 
   type UtxoLifecycle = Live | Consumed
-  // Running includes output processing once the call stack is empty.
+  // Running includes output processing once the entry script returns to Coord(0).
   type TxPhase = Loading | Running | Finished
   type InputUtxo = {
     storage: StarstreamValue,
@@ -195,8 +195,11 @@ module starstream {
   def action_allowed(op: Opcode): bool = all {
     // begin_execution is the only Loading -> Running transition
     state.tx_phase == Running,
-    // begin_execution pushes the entry frame, so an empty call stack is a
-    // termination condition
+    // Coord(0) runs no code. It has the turn before begin_execution and
+    // again once the entry script returns, which ends execution.
+    state.curr != Coord(0),
+    // begin_execution pushes the entry frame and nothing pops it, so this
+    // holds whenever a coroutine runs. It makes the frame lookups defined.
     state.call_stack.length() > 0,
     // Opcodes supported in the token handlers.
     match state.curr {
@@ -306,8 +309,8 @@ module starstream {
   }
 
   // Execution-only tests use new_tx; transaction replay includes the boundaries.
-  pure def new_transaction(entry: EntryCall, inputs: List[InputUtxo], outputs: List[OutputUtxo]): State = {
-    tx_entry: Some(entry), tx_inputs: inputs, tx_outputs: outputs, ...new_tx
+  pure def new_transaction(entry: EntryCall, inputs: List[InputUtxo], outputs: List[OutputUtxo], signers: Set[int]): State = {
+    tx_entry: Some(entry), tx_inputs: inputs, tx_outputs: outputs, tx_signers: signers, ...new_tx
   }
 
   def last_input_has_abi: bool = state.next_utxo_id == 0 or
@@ -383,10 +386,15 @@ module starstream {
     state.tx_entry == None or state.next_token_id == state.input_tokens.length(),
   }
 
-  def finalization_allowed: bool = all {
+  // Execution ends when the entry script returns to the transaction context.
+  // That return is like any other: the entry frame stays, holding the result,
+  // and Coord(0) gets the turn. Coord(0) runs no code, so nothing receives it.
+  def execution_finished: bool = all {
     state.tx_phase == Running,
-    state.call_stack.length() == 0,
+    state.curr == Coord(0),
   }
+
+  def finalization_allowed: bool = execution_finished
 
   action get_storage(storage: Output[StarstreamValue]): bool = all {
     state.abi_read_remaining == 0,
@@ -719,24 +727,21 @@ module starstream {
     all {
       frame.kind == ProgramCall or frame.kind == ConstructorCall,
       state.effect_local_depth == 0,
-      if (frame.kind == ConstructorCall or frame.caller == Coord(0) or
+      if (frame.kind == ConstructorCall or
           (match state.curr { | Token(_) => true | _ => false }))
         frame.expected_result == result.value
       else true,
-      val returning_to_import = frame.caller != Coord(0)
+      // The frame stays, holding the result, until the caller receives it.
+      // The transaction context never does: see execution_finished.
       state' = {
         curr: frame.caller,
         effect_local_depth: frame.saved_effect_depth,
-        call_stack:
-          if (returning_to_import)
-            state.call_stack.replaceAt(
-              state.call_stack.length() - 1,
-              { expected_result: result.value, ...frame })
-          else state.call_stack.pop_last(),
+        call_stack: state.call_stack.replaceAt(
+          state.call_stack.length() - 1,
+          { expected_result: result.value, ...frame }),
         utxo_lifecycle: utxo_lifecycle,
         curr_cid_phase:
-          if (not(returning_to_import)) Executing
-          else if (frame.kind == ConstructorCall) NewResourceHandlePending
+          if (frame.kind == ConstructorCall) NewResourceHandlePending
           else CallResultPending,
         ...state
       },
@@ -1077,11 +1082,11 @@ module starstream {
       state' = {
         call_stack: state.call_stack.replaceAt(state.call_stack.length() - 1,
           { expected_result: result.value, ...frame }),
-        // Restore the raiser's chain. The pending phase prevents guest code
-        // running before the raiser resumes.
+        // Restore the raiser's chain. The handler keeps the turn, as the
+        // raiser does during the search: resume_effect hands it back. The
+        // pending phase prevents guest code running in between.
         effect_head: frame.saved_effect_head,
         effect_local_depth: frame.saved_effect_depth,
-        curr: frame.caller,
         curr_cid_phase: EffectResumePending,
         ...state
       }
@@ -1105,9 +1110,7 @@ module starstream {
   }
 
   action execution_complete: bool = all {
-    state.tx_phase == Running,
-    state.curr.is_coord(),
-    state.call_stack.length() == 0,
+    execution_finished,
     state' = state,
   }
 
@@ -1137,8 +1140,8 @@ module starstream {
   val effect_stack = scope_ids(state.effect_arena, state.effect_head)
     .foldl(List(), (scopes, id) => scopes.append(state.effect_arena[id]))
 
-  // Outside a pending search, effect_head is the current invocation's chain
-  // and effect_local_depth counts its own nodes at the top of that chain.
+  // During a pending search, effect_head is a search cursor. Otherwise
+  // effect_local_depth counts the local scopes at the top of the visible chain.
   def effect_head_is_visible_chain: bool =
     state.curr_cid_phase != EffectHandlerPending
 
@@ -1161,8 +1164,10 @@ module starstream {
     effect_head_is_visible_chain implies
       state.effect_local_depth <= scope_ids(state.effect_arena, state.effect_head).length()
 
+  // While resume is pending, the raiser's chain is restored but the handler
+  // still has the turn. No guest can mutate scopes until the raiser resumes.
   val mutable_effect_scopes_belong_to_current =
-    effect_head_is_visible_chain implies {
+    (effect_head_is_visible_chain and state.curr_cid_phase != EffectResumePending) implies {
       val ids = scope_ids(state.effect_arena, state.effect_head)
       ids.indices().forall(i =>
         i >= ids.length() - state.effect_local_depth implies
@@ -1239,7 +1244,7 @@ module starstream {
   // trace is complete once it leaves the instance stack. Handlers run as the
   // owner of a visible scope, which is still a live invocation.
   val running_coroutine_is_live =
-    state.call_stack.length() > 0 implies
+    state.curr != Coord(0) implies
       state.instance_stack.indices().exists(i => state.instance_stack[i] == state.curr)
 
   val visible_scope_owners_are_live =
@@ -1268,7 +1273,7 @@ module starstream {
 
   // Once execution ends, the ABI count determines which UTXOs survive.
   val completed_lifecycle_matches_abi_count =
-    (state.tx_phase != Loading and state.call_stack.length() == 0) implies
+    (state.tx_phase != Loading and state.curr == Coord(0)) implies
       state.utxo_lifecycle.keys().forall(u =>
         (state.utxo_lifecycle.get(u) == Live) == (state.abi_method_count.get(u) > 0)
       )

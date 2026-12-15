@@ -40,14 +40,26 @@ pub(crate) fn method_table(trace: &Trace) -> Vec<MethodHash> {
 
 #[cfg(test)]
 pub(crate) fn normalize(trace: &Trace) -> NormalizedTrace {
-    normalize_with_inputs(trace, &Default::default(), &[])
+    normalize_with_inputs(trace, &Default::default(), &[]).unwrap()
 }
 
 pub(crate) fn normalize_with_inputs(
     trace: &Trace,
     signers: &std::collections::BTreeSet<u64>,
     output_tokens: &[starstream_interleaving_spec::OutputToken],
-) -> NormalizedTrace {
+) -> Result<NormalizedTrace, crate::Error> {
+    // Results reach the witness as whole field elements, with no limbs for
+    // the circuit to range-check, so reject aliases before packing them.
+    for (step, event) in trace.0.iter().enumerate() {
+        if let Step::Return { result }
+        | Step::ReceiveCallResult { result }
+        | Step::ExitEffectHandler { result }
+        | Step::ResumeEffect { result } = event
+            && result.0.0.iter().any(|&word| word >= F::ORDER_U64)
+        {
+            return Err(crate::Unsatisfied::NonCanonicalResult { step }.into());
+        }
+    }
     let mut io_chain = [F::ZERO; 4];
     let signer_indices: HashMap<_, _> = signers.iter().copied().zip(0u32..).collect();
     let method_table = method_table(trace);
@@ -138,15 +150,9 @@ pub(crate) fn normalize_with_inputs(
         let mut dynamic_phase_after = None;
 
         let call_sp_before = call_sp;
-        let return_has_receiver = matches!(step, Step::Return { .. })
-            && callers
-                .last()
-                .is_some_and(|frame| frame.caller != CoroutineId::Coord(0));
         let call_sp_after = if opcode.pushes_to_call_stack() {
             call_sp_before + F::new(1)
-        } else if opcode.pops_from_call_stack_unconditionally()
-            || (opcode == Opcode::Return && !return_has_receiver)
-        {
+        } else if opcode.pops_from_call_stack() {
             call_sp_before - F::new(1)
         } else {
             call_sp_before
@@ -415,16 +421,13 @@ pub(crate) fn normalize_with_inputs(
                 effect_depth = frame.saved_effect_depth;
                 curr_after = frame.caller;
                 call_target = frame.caller;
-                if return_has_receiver {
-                    dynamic_phase_after = Some(if frame.kind == CallFrameKind::Constructor {
-                        CurrPhase::NewResourceHandlePending
-                    } else {
-                        CurrPhase::CallResultPending
-                    });
+                // The frame stays until the caller receives. The transaction
+                // context never does, so the entry frame outlives execution.
+                dynamic_phase_after = Some(if frame.kind == CallFrameKind::Constructor {
+                    CurrPhase::NewResourceHandlePending
                 } else {
-                    callers.pop();
-                    dynamic_phase_after = Some(CurrPhase::Executing);
-                }
+                    CurrPhase::CallResultPending
+                });
             }
             Step::HasMethod {
                 resource,
@@ -856,10 +859,10 @@ pub(crate) fn normalize_with_inputs(
         wit.push(row);
     }
 
-    NormalizedTrace {
+    Ok(NormalizedTrace {
         steps: wit,
         method_table,
-    }
+    })
 }
 
 pub(crate) struct NormalizedTrace {

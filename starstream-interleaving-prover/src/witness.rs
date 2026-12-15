@@ -137,16 +137,16 @@ pub(crate) fn assign_base_columns(input: &Wit) -> Vec<F> {
     wit[COL_CALL_SP_AFTER] = input.call_sp_after;
     if input.opcode.is_execution() {
         wit[COL_CALL_SP_BEFORE_INVERSE] = input.call_sp_before.try_inverse().unwrap_or(F::ZERO);
+        let running = input.curr_before.field() - crate::CoroutineId::Coord(0).field();
+        wit[COL_CURR_BEFORE_INVERSE] = running.try_inverse().unwrap_or(F::ZERO);
     }
     wit[COL_CALL_TARGET] = input.call_target.field();
-    crate::ccs::CALL_TARGET_ZERO_TEST.assign(&mut wit);
     wit[COL_CALL_FRAME_IS_EFFECT] = F::from_bool(input.call_frame_is_effect);
     wit[COL_CALL_FRAME_CONSTRUCTOR] = F::from_bool(input.call_frame_constructor);
     if input.opcode == Opcode::Return {
         wit[COL_UNIT_RETURN_WEIGHT] =
             F::from_bool(matches!(input.curr_before, crate::CoroutineId::Token(_)))
-                + wit[COL_CALL_FRAME_CONSTRUCTOR]
-                + wit[COL_CALL_TARGET_IS_ZERO];
+                + wit[COL_CALL_FRAME_CONSTRUCTOR];
     }
     wit[COL_CALL_FRAME_SAVED_PHASE] = F::new(u64::from(input.call_frame_saved_phase.value()));
     wit[COL_NEXT_TOKEN_ID_BEFORE] = F::from_u32(input.next_token_id_before);
@@ -232,7 +232,7 @@ pub(crate) fn assign_base_columns(input: &Wit) -> Vec<F> {
         wit[COL_CALL_STACK_PUSH] = F::ONE;
     }
 
-    if input.opcode.pops_from_call_stack_unconditionally() {
+    if input.opcode.pops_from_call_stack() {
         wit[COL_CALL_STACK_POP] = F::ONE;
     }
 
@@ -292,10 +292,8 @@ pub(crate) fn assign_base_columns(input: &Wit) -> Vec<F> {
 /// flags, and the current coroutine, matching the stride constraints in
 /// `ccs.rs`. Shared with batch padding so the two cannot drift apart.
 pub(crate) fn assign_stride_columns(wit: &mut [F]) {
-    let call_stack_access = wit[COL_CALL_SP_BEFORE]
-        - wit[COL_CALL_STACK_TOP]
-        - wit[COL_CALL_STACK_POP]
-        - wit[COL_SEL_RETURN];
+    let call_stack_access =
+        wit[COL_CALL_SP_BEFORE] - wit[COL_CALL_STACK_TOP] - wit[COL_CALL_STACK_POP];
 
     wit[COL_CALL_STACK_FRAME] = call_stack_access;
     for (i, col) in COL_CALL_STACK_MUL_STRIDE_8.iter().enumerate() {

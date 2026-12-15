@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import type { ExplorerState, UtxoInfo } from "../../ledger-explorer";
-import type { Func, LedgerCall, Published, Signer } from "../../ledger.worker";
+import type { Func, LedgerCall } from "../../ledger.worker";
 import {
   amount,
   color,
@@ -9,22 +9,21 @@ import {
   key,
   liveUtxos,
   utxoLabel,
+  walletName,
   type Selection,
 } from "./format";
 import styles from "./styles.module.css";
-import { CallForm, genesisCallable, signature, toWave } from "./ValueInput";
+import { CallForm, signature, toWave } from "./ValueInput";
 
 export type Call = (call: LedgerCall) => Promise<unknown>;
 
 interface Context {
   state: ExplorerState;
-  wallet: string | undefined;
-  published: Record<string, Published>;
+  /** Hex-encoded public keys of the wallets of the tab. */
+  wallets: string[];
   call: Call;
   /** Run `call`, reporting its failure. */
   perform: (call: LedgerCall) => void;
-  /** Set up a new ledger running `script` of the component at `path` at genesis. */
-  onGenesis: (path: string, script: string) => void;
   onSelect: (selection: Selection) => void;
 }
 
@@ -153,7 +152,6 @@ function Funcs({
 
 function ContractDetails({ d, ctx }: { d: string; ctx: Context }) {
   const contract = ctx.state.contracts.find(({ digest }) => digest === d);
-  const [signer, setSigner] = useState<Signer>("wallet");
   const onLedger = contract?.height !== undefined;
   const scripts = useFuncs(
     onLedger,
@@ -164,7 +162,6 @@ function ContractDetails({ d, ctx }: { d: string; ctx: Context }) {
     return <p>Contract not found.</p>;
   }
   const utxos = ctx.state.utxos.filter(({ contract }) => contract === d);
-  const published = ctx.published[d];
   return (
     <>
       <h3>
@@ -193,9 +190,8 @@ function ContractDetails({ d, ctx }: { d: string; ctx: Context }) {
               to={{ kind: "account", key: contract.publisher }}
               onSelect={ctx.onSelect}
             >
-              {contract.publisher === ctx.wallet
-                ? "your wallet"
-                : key(contract.publisher)}
+              {walletName(ctx.wallets, contract.publisher) ??
+                key(contract.publisher)}
             </Link>
           </Field>
         ) : null}
@@ -217,57 +213,33 @@ function ContractDetails({ d, ctx }: { d: string; ctx: Context }) {
         <>
           <p className={styles.hint}>
             Scripts run in this browser and submit the transaction they build.
-            Genesis UTXOs may only be spent by the ledger admin.
           </p>
-          <label className={styles.inline}>
-            <span>Sign with</span>
-            <select
-              value={signer}
-              onChange={(e) => setSigner(e.target.value as Signer)}
-            >
-              <option value="wallet">your wallet</option>
-              <option value="admin">the ledger admin</option>
-            </select>
-          </label>
           <Funcs loaded={scripts}>
             {(func) => (
-              <>
-                <CallForm
-                  func={func}
-                  utxos={liveUtxos(ctx.state)}
-                  label="Run"
-                  run={async (args) => {
-                    const { transaction, result } = (await ctx.call({
-                      op: "script",
-                      contract: d,
-                      script: func.name,
-                      args,
-                      signer,
-                    })) as {
-                      transaction: string;
-                      result: unknown;
-                    };
-                    return [
-                      ...(func.resultUtxo
-                        ? [`returned output ${String(result)}`]
-                        : func.result
-                          ? [`returned ${toWave(func.result, result)}`]
-                          : []),
-                      `submitted tx ${digest(transaction)}`,
-                    ].join("\n");
-                  }}
-                />
-                {published && genesisCallable(func) ? (
-                  <p className={styles.hint}>
-                    <button
-                      className={styles.link}
-                      onClick={() => ctx.onGenesis(published.path, func.name)}
-                    >
-                      Start a new ledger running it at genesis
-                    </button>
-                  </p>
-                ) : null}
-              </>
+              <CallForm
+                func={func}
+                utxos={liveUtxos(ctx.state)}
+                label="Run"
+                run={async (args) => {
+                  const { transaction, result } = (await ctx.call({
+                    op: "script",
+                    contract: d,
+                    script: func.name,
+                    args,
+                  })) as {
+                    transaction: string;
+                    result: unknown;
+                  };
+                  return [
+                    ...(func.resultUtxo
+                      ? [`returned output ${String(result)}`]
+                      : func.result
+                        ? [`returned ${toWave(func.result, result)}`]
+                        : []),
+                    `submitted tx ${digest(transaction)}`,
+                  ].join("\n");
+                }}
+              />
             )}
           </Funcs>
         </>
@@ -350,16 +322,12 @@ function UtxoDetails({
           <code>{utxo.instance}</code>
         </Field>
         <Field label="Created by">
-          {utxo.transaction ? (
-            <Link
-              to={{ kind: "transaction", digest: utxo.transaction }}
-              onSelect={ctx.onSelect}
-            >
-              tx {digest(utxo.transaction)}
-            </Link>
-          ) : (
-            "genesis"
-          )}
+          <Link
+            to={{ kind: "transaction", digest: utxo.transaction }}
+            onSelect={ctx.onSelect}
+          >
+            tx {digest(utxo.transaction)}
+          </Link>
         </Field>
         <Field label="Input reference">
           <Copy value={`${utxo.transaction}:${utxo.index}`} />
@@ -375,20 +343,7 @@ function UtxoDetails({
           {!published ? (
             <p className={styles.hint}>
               The contract of this UTXO is not published on this ledger, so its
-              methods are unknown.{" "}
-              {ctx.published[utxo.contract] ? (
-                <button
-                  className={styles.link}
-                  onClick={() =>
-                    ctx.perform({
-                      op: "publishFile",
-                      path: ctx.published[utxo.contract].path,
-                    })
-                  }
-                >
-                  Publish {ctx.published[utxo.contract].path}
-                </button>
-              ) : null}
+              methods are unknown.
             </p>
           ) : (
             <Funcs loaded={methods}>
@@ -501,7 +456,7 @@ function AccountDetails({ k, ctx }: { k: string; ctx: Context }) {
   );
   return (
     <>
-      <h3>{k === ctx.wallet ? "Your wallet" : "Account"}</h3>
+      <h3>{walletName(ctx.wallets, k) ?? "Account"}</h3>
       <dl className={styles.fields}>
         <Field label="Public key">
           <Copy value={k} />
@@ -526,22 +481,6 @@ function AccountDetails({ k, ctx }: { k: string; ctx: Context }) {
 }
 
 function BlockDetails({ height, ctx }: { height: bigint; ctx: Context }) {
-  if (height === 0n) {
-    const outputs = ctx.state.utxos.filter(({ transaction }) => !transaction);
-    return (
-      <>
-        <h3>Genesis</h3>
-        <h4>Outputs ({outputs.length})</h4>
-        <ul className={styles.list}>
-          {outputs.map((utxo) => (
-            <li key={utxo.index}>
-              <UtxoLink utxo={utxo} ctx={ctx} />
-            </li>
-          ))}
-        </ul>
-      </>
-    );
-  }
   const block = ctx.state.blocks.find((b) => b.height === height);
   if (!block) {
     return <p>Block not found.</p>;

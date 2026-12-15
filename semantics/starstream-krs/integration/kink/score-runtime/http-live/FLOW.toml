@@ -8,7 +8,7 @@ root = "../../../../../.."
 id = "starstream-ledger/http#score-live-getter-and-lineage"
 text = "run-test"
 # fixture_arguments commits the exact native snapshot and submission input bytes.
-inputs = { source = { "$file" = "examples/score.star" }, entry_path = "score.star", fixture_arguments = [252,181,73,194,198,0,152,233,173,16,89,226,192,125,0,228,179,162,123,225,29,201,174,137,157,201,241,95,79,206,65,19] }
+inputs = { source = { "$file" = "examples/score.star" }, entry_path = "score.star", fixture_arguments = [118,236,237,204,212,203,91,98,102,28,162,27,138,3,170,180,88,220,208,232,231,239,139,199,121,142,143,8,92,136,159,236] }
 
 [[projection]]
 name = "score-http-live-getter-and-lineage"

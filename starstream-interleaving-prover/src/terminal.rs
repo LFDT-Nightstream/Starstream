@@ -37,14 +37,11 @@ impl TerminalClaim {
 }
 
 pub(crate) fn check_execution_end(sp: F, curr: F) -> Result<(), Unsatisfied> {
-    if sp != F::ZERO {
-        return Err(Unsatisfied::TerminalCallStackNotEmpty { actual: sp });
+    if curr != CoroutineId::Coord(0).field() {
+        return Err(Unsatisfied::TerminalCoroutineNotContext { actual: curr });
     }
-    let coroutine = u32::try_from(curr.as_canonical_u64())
-        .ok()
-        .and_then(CoroutineId::from_packed);
-    if !matches!(coroutine, Some(CoroutineId::Coord(_))) {
-        return Err(Unsatisfied::TerminalCoroutineNotCoordinator { actual: curr });
+    if sp != F::ONE {
+        return Err(Unsatisfied::TerminalCallStack { actual: sp });
     }
     Ok(())
 }

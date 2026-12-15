@@ -6,7 +6,7 @@ import { input, utxoId, utxoLabel } from "./format";
 import styles from "./styles.module.css";
 
 /** What a form holds for a value of a type, before converting it. */
-export type Draft = unknown;
+type Draft = unknown;
 
 const INTEGERS: Record<string, [bigint, bigint]> = {
   s8: [-(1n << 7n), (1n << 7n) - 1n],
@@ -506,18 +506,13 @@ export function signature({ name, params, result, resultUtxo }: Func): string {
   return `${name}(${list})${result ? ` -> ${resultUtxo ? "utxo" : typeName(result)}` : ""}`;
 }
 
-/** Whether `func` can run at genesis: the page can call it and it takes no UTXO. */
-export function genesisCallable(func: Func): boolean {
-  return !func.unsupported && func.params.every(({ utxo }) => !utxo);
-}
-
 /** Drafts of the arguments of `func` a form starts with. */
-export function initialDrafts(func: Func): Draft[] {
+function initialDrafts(func: Func): Draft[] {
   return func.params.map(({ ty, utxo }) => (utxo ? "" : initial(ty)));
 }
 
 /** Convert `drafts` to arguments of `func`, failing if one is not valid. */
-export function toArgs(func: Func, drafts: Draft[]): unknown[] {
+function toArgs(func: Func, drafts: Draft[]): unknown[] {
   return func.params.map(({ name, ty, utxo }, i) =>
     utxo
       ? utxoValue(drafts[i], `\`${name}\``)
@@ -526,7 +521,7 @@ export function toArgs(func: Func, drafts: Draft[]): unknown[] {
 }
 
 /** Fields of the parameters of `func`. */
-export function ParamFields({
+function ParamFields({
   func,
   utxos,
   drafts,

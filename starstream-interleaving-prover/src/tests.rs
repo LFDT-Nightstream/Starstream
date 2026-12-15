@@ -98,9 +98,8 @@ use super::{Error, Unsatisfied, build_witness_rows, verify_sat, verify_witness_r
 use crate::{
     ccs::layout::{
         COL_ABI_METHOD_COUNT_ADDR, COL_CALL_SP_AFTER, COL_CALL_STACK_EXPECTED_ARG_VALUE,
-        COL_CALL_TARGET_INVERSE, COL_CALL_TARGET_IS_ZERO, COL_EFFECT_HEAD_AFTER,
-        COL_NEXT_UTXO_ID_AFTER, COL_NEXT_UTXO_ID_BEFORE, COL_SEL_ENTER_CONSTRUCTOR,
-        range_check_layout,
+        COL_EFFECT_HEAD_AFTER, COL_NEXT_UTXO_ID_AFTER, COL_NEXT_UTXO_ID_BEFORE,
+        COL_SEL_ENTER_CONSTRUCTOR, range_check_layout,
     },
     memory::MemoryId,
     step::normalize,
@@ -238,9 +237,10 @@ fn receive_consumes_the_completed_program_frame() {
     assert_eq!(receive.call_sp_before, F::new(2));
     assert_eq!(receive.call_sp_after, F::new(1));
 
+    // Nothing receives the entry script's result, so its frame stays.
     let root_return = &normalized.steps[6];
     assert_eq!(root_return.call_sp_before, F::new(1));
-    assert_eq!(root_return.call_sp_after, F::ZERO);
+    assert_eq!(root_return.call_sp_after, F::new(1));
 }
 
 #[test]
@@ -643,14 +643,14 @@ fn accepts_minimal_utxo_constructor() {
 }
 
 #[test]
-fn rejects_nonempty_terminal_call_stack() {
+fn rejects_unfinished_execution() {
     assert!(matches!(
         verify_sat(
             &incomplete_constructor_trace([0, 1, 2, 3]),
             &Default::default()
         ),
         Err(Error::Unsatisfied(
-            Unsatisfied::TerminalCallStackNotEmpty { .. }
+            Unsatisfied::TerminalCoroutineNotContext { .. }
         ))
     ));
 }
@@ -663,7 +663,7 @@ fn rejects_opcode_after_terminal_return() {
             step: 7,
             constraint,
             ..
-        })) if constraint == "execution requires nonempty call stack"));
+        })) if constraint == "execution requires a running coroutine"));
 }
 
 #[test]
@@ -832,11 +832,40 @@ fn rejects_non_unit_constructor_result() {
 }
 
 #[test]
-fn rejects_non_unit_entrypoint_result() {
+fn accepts_non_unit_entrypoint_result() {
     let trace = entered([Step::Return {
-        result: StarstreamValue::from(vec![1]).into(),
+        result: StarstreamValue([1, 2, 3, 4]).into(),
     }]);
-    assert!(verify_sat(&trace, &Default::default()).is_err());
+    verify_sat(&trace, &Default::default()).unwrap();
+}
+
+#[test]
+fn the_entry_frame_outlives_execution() {
+    let trace = constructor_trace([0, 1, 2, 3]);
+    let (rows, preload) = build_witness_rows(&trace);
+    verify_witness_rows(&rows, &preload).unwrap();
+    let last = rows.last().unwrap();
+    assert_eq!(last[COL_CALL_SP_AFTER], F::ONE);
+    assert_eq!(
+        last[crate::ccs::layout::COL_CURR_AFTER],
+        crate::CoroutineId::Coord(0).field()
+    );
+}
+
+#[test]
+fn the_transaction_context_does_not_receive_the_entry_result() {
+    let mut trace = constructor_trace([0, 1, 2, 3]);
+    let receive = trace.0.len();
+    trace.0.push(Step::ReceiveCallResult {
+        result: StarstreamValue::UNIT_VALUE.into(),
+    });
+    assert!(matches!(
+        verify_sat(&trace, &Default::default()),
+        Err(Error::Unsatisfied(Unsatisfied::Constraint {
+            step,
+            constraint,
+            ..
+        })) if step == receive && constraint == "execution requires a running coroutine"));
 }
 
 #[test]
@@ -1229,27 +1258,6 @@ fn rejects_tampered_opcode_selector() {
 }
 
 #[test]
-fn rejects_a_nonzero_return_caller_claimed_as_root() {
-    let trace = method_call_trace(true);
-    let (mut rows, preload) = build_witness_rows(&trace);
-    verify_witness_rows(&rows, &preload).unwrap();
-
-    // The method Return at step 9 targets its nonzero coordinator caller. A
-    // dishonest witness must not classify that caller as the transaction context.
-    rows[9][COL_CALL_TARGET_IS_ZERO] = F::ONE;
-    rows[9][COL_CALL_TARGET_INVERSE] = F::ZERO;
-    range_check_layout().assign_bits(&mut rows[9]).unwrap();
-
-    assert!(matches!(
-        verify_witness_rows(&rows, &preload),
-        Err(Error::Unsatisfied(Unsatisfied::Constraint {
-            step: 9,
-            constraint,
-            ..
-        })) if constraint == "call target zero test"));
-}
-
-#[test]
 fn event_owner_kind_selects_the_trace_commitment_memory() {
     use crate::ccs::layout::{COL_COORD_EVENT, COL_UTXO_EVENT};
     let trace = constructor_trace([0, 1, 2, 3]);
@@ -1375,7 +1383,7 @@ fn effect_skip_accepts_dynamic_ids_and_preserves_pending_arguments() {
         assert!(matches!(
             verify_sat(&trace, &Default::default()),
             Err(Error::Unsatisfied(
-                Unsatisfied::TerminalCallStackNotEmpty { .. }
+                Unsatisfied::TerminalCoroutineNotContext { .. }
             ))
         ));
     }

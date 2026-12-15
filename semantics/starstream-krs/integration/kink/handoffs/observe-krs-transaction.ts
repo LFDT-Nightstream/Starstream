@@ -13,7 +13,7 @@ type Input = WorkspaceFixture & {
   fixture_arguments: [number, number, number];
   fixture_bad_export?: boolean;
 };
-type Reference = { Genesis: { index: number } };
+type Reference = { Transaction: { digest: ByteString; index: number } };
 type Event = { Event: { abi: string; name: string; payload: ByteString } };
 type Prepared = { Prepared?: { inputs: { Loaded: { reference: Reference; snapshot: Snapshot } }[] }; Rejected?: { reason: string } };
 
@@ -45,8 +45,10 @@ function countOf(checkpoint: Checkpoint): number {
   return count;
 }
 
-function genesis(index: number): Reference {
-  return { Genesis: { index } };
+const SETUP = { $hex: "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc" };
+
+function setup(index: number): Reference {
+  return { Transaction: { digest: SETUP, index } };
 }
 
 function fixtureEvents(trace: RuntimeTrace): Event[] {
@@ -96,8 +98,8 @@ async function observe(inputs: Input) {
     capturedCheckpoint(runGuest(artifact, inputs.entry_path, "setup", [count])).checkpoint,
     contract, inputs.fixture_bad_export && index === 0 ? "missing-counter" : instance,
   ));
-  const choices = stock.map((_, index) => ({ Input: { reference: genesis(index), contract, instance } }));
-  const plan = runLedger({ Prepare: { inputs: choices } }, { genesis: stock });
+  const choices = stock.map((_, index) => ({ Input: { reference: setup(index), contract, instance } }));
+  const plan = runLedger({ Prepare: { inputs: choices } }, { transactions: [[SETUP, stock]] });
   const loadedInputs = stock.map((snapshot, index) => ({ Loaded: { index, count: countOf(checkpointOf(snapshot)) } }));
   const prepared = plan.cells?.result as Prepared;
   if (!prepared?.Prepared) {
@@ -128,11 +130,11 @@ async function observe(inputs: Input) {
         previous.has(event.Write.handle) && event.Write.value !== previous.get(event.Write.handle))) {
       throw new Error("Expected a changed loaded Counter.count before the trap");
     }
-    const reload = runLedger({ Prepare: { inputs: choices } }, { genesis: stock });
+    const reload = runLedger({ Prepare: { inputs: choices } }, { transactions: [[SETUP, stock]] });
     const reloaded = (reload.cells.result as Prepared)?.Prepared;
     if (!reloaded) throw new Error("Failed to resolve the inputs after a trapped invocation");
     const reloaded_inputs = reloaded.inputs.map(({ Loaded: { reference, snapshot } }) => ({
-      Loaded: { index: reference.Genesis.index, count: countOf(checkpointOf(snapshot)) },
+      Loaded: { index: reference.Transaction.index, count: countOf(checkpointOf(snapshot)) },
     }));
     return { loaded_inputs: loadedInputs, guest: { Trapped: {
       buffered_events: applicationEvents(fixtureEvents(trace)),
@@ -153,7 +155,7 @@ async function observe(inputs: Input) {
   } })?.Assembled;
   if (!transaction) throw new Error(`Ledger assembly failed (${assembled.reason ?? assembled.class})`);
   return { loaded_inputs: loadedInputs, trace: traceProjection(trace, projected), guest: { Returned: {
-    inputs: transaction.inputs.map(({ Genesis }) => Genesis.index),
+    inputs: transaction.inputs.map(({ Transaction }) => Transaction.index),
     outputs: transaction.outputs.map((snapshot) => {
       const { input, methods } = snapshot.Snapshot;
       if (input === "New") throw new Error("The fixture survivor has no input lineage");

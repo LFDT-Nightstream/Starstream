@@ -1,11 +1,12 @@
 import { deepStrictEqual, notDeepStrictEqual, ok, strictEqual } from "node:assert/strict";
 import { join, resolve } from "node:path";
-import { centeredWord, gitSource, qnt, stageExecution, type NativeStep, type RootWord } from "../../../../integration/kink/quint-replay";
+import { centeredWord, qnt, stageExecution, type NativeStep, type RootWord } from "../../../../integration/kink/quint-replay";
+import { nativeSource } from "../../../../native-revision";
+import { revision, test } from "../fixtures";
 
 const repository = resolve(Bun.env.STARSTREAM_REPO ?? join(import.meta.dir, "../../../../../.."));
-const revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a";
 const selector = "outer_handler_receives_arguments_and_returns_a_wide_scalar";
-const nativeTest = gitSource(repository, revision, "starstream-proving-runtime/tests/effect_values.rs").toString();
+const nativeTest = nativeSource(repository, revision, test).toString();
 const original = nativeTest.slice(nativeTest.indexOf("async fn " + selector)).match(/r#"([\s\S]*?)"#/)?.[1];
 ok(original);
 const effectDirectory = join(repository, "semantics/starstream-krs/interpret/kink/effect-values");
@@ -34,14 +35,13 @@ function request(inputs: typeof invocation & { capture_execution?: true }) {
 }
 const capture = readCapture(await Bun.file(join(import.meta.dir, "saved-execution.json")).text());
 strictEqual(capture.source_sha256, digest);
-const native = Bun.env.STARSTREAM_WIDE_EFFECT_NATIVE_ORACLE;
-if (native) {
-  const fresh = Bun.spawnSync([native, "--effect-values"], {
-    stdin: request({ ...invocation, capture_execution: true }), stdout: "pipe", stderr: "pipe",
-  });
-  strictEqual(fresh.exitCode, 0, fresh.stderr.toString());
-  deepStrictEqual(readCapture(fresh.stdout.toString()), capture);
-}
+const native = Bun.env.STARSTREAM_WIDE_EFFECT_NATIVE_ORACLE ?? join(repository,
+  "semantics/starstream-krs/integration/kink/handoffs/native-ledger-oracle/target/debug/starstream-ledger-handoff-oracle");
+const fresh = Bun.spawnSync([native, "--effect-values"], {
+  stdin: request({ ...invocation, capture_execution: true }), stdout: "pipe", stderr: "pipe",
+});
+strictEqual(fresh.exitCode, 0, fresh.stderr.toString());
+deepStrictEqual(readCapture(fresh.stdout.toString()), capture);
 
 const projected = Bun.spawnSync([process.execPath, join(effectDirectory, "observe.ts")], {
   stdin: request(invocation),

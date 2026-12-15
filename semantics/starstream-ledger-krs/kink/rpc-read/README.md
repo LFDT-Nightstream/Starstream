@@ -4,12 +4,12 @@
 The index has the same `Map<OutputRef, LiveOutput>` shape and values that submission emits after applying a transaction.
 The live snapshot supplies the contract digest and instance name.
 The digest selects the published record in the shared component registry, and the name selects its typed RPC interface.
-`GetInput` continues to read the historical transaction or genesis snapshot.
+`GetInput` continues to read the historical transaction snapshot.
 `GetContract` returns its component bytes from the shared registry entry.
 
-The original positive uses `starstream-ledger/tests/ledger.rs::rpc_get_utxo_wit` at `87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a`.
+The original positive uses `starstream-ledger/tests/ledger.rs::rpc_get_utxo_wit`.
 The registry comes from the KRS [publication case](../publication/cases/rpc_get_utxo_wit.toml).
-The pinned observer uses actual SDK requests with the original admin key, network, publication nonce and output transaction.
+The native observer, built from the checkout, uses actual SDK requests with the original admin key, network, publication nonce and output transaction.
 It checks the full admitted transaction against the submitted transaction through native wRPC.
 The fixture generator admits that same transaction in KRS, then passes the emitted live map and published history to the read facet.
 The KRS state for the spent case comes from admitting the follow-up spend with the previous submission's state.
@@ -28,7 +28,7 @@ Socket transport and the text and binary encodings remain native observations.
 
 ## Reproduce
 
-Use the extended pinned observer built by [the publication corpus](../publication/README.md).
+Use the native observer built by [the publication corpus](../publication/README.md).
 The flow reads the native executable through `STARSTREAM_NATIVE_PUBLICATION_ORACLE` or publication's generated default path.
 
 ```sh

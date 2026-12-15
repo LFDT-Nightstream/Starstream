@@ -212,12 +212,13 @@ fn final_claim_requires_termination_and_correct_width() {
         })
     );
     let mut nonterminal = claim;
-    nonterminal[carried_index(COL_CALL_SP_AFTER)] = F::ONE;
+    // Only the entry frame outlives execution.
+    nonterminal[carried_index(COL_CALL_SP_AFTER)] = F::new(2);
     assert_eq!(
         check_final_state(&nonterminal, TerminalClaim::Execution),
-        Err(FinalClaimError::Terminal(
-            Unsatisfied::TerminalCallStackNotEmpty { actual: F::ONE }
-        ))
+        Err(FinalClaimError::Terminal(Unsatisfied::TerminalCallStack {
+            actual: F::new(2)
+        }))
     );
 }
 

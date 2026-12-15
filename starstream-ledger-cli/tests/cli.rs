@@ -7,13 +7,15 @@ use std::sync::Arc;
 
 use anyhow::{Context as _, ensure};
 use ed25519_dalek::SigningKey;
+use futures::TryStreamExt as _;
 use sha2::{Digest as _, Sha256};
 use starstream_ledger::client::build_publish_envelope;
 use starstream_ledger::server::Ledger;
-use starstream_ledger::{CardanoCtx, Publish, Transaction, encode_digest};
+use starstream_ledger::{CardanoCtx, Publish, Transaction, decode_state, encode_digest};
 use tempfile::NamedTempFile;
 use tokio::fs;
 use tokio::process::Command;
+use tokio::try_join;
 
 #[path = "../../starstream-ledger/tests/common/mod.rs"]
 pub mod ledger;
@@ -82,11 +84,20 @@ async fn cli() {
         .trim_end();
 
     let tx_file = NamedTempFile::new().unwrap();
+    let envelope_file = NamedTempFile::new().unwrap();
     let stdout = run_cli([
         "contract",
         "script",
         "call",
-        "--simulate",
+        "--key",
+        &account_file.path().to_string_lossy(),
+        "--network",
+        NETWORK,
+        "--nonce",
+        "1",
+        "--output-envelope",
+        &envelope_file.path().to_string_lossy(),
+        "--sign-only",
         "--output-transaction",
         &tx_file.path().to_string_lossy(),
         "--import",
@@ -106,16 +117,119 @@ async fn cli() {
     let shown: toml::Value = toml::from_slice(&stdout).expect("failed to decode transaction TOML");
     assert_eq!(shown, toml::Value::try_from(&tx).unwrap());
 
+    let require_hash_preimage_wasm = NamedTempFile::new().unwrap();
+    fs::write(&require_hash_preimage_wasm, &*REQUIRE_HASH_PREIMAGE_WASM)
+        .await
+        .with_context(|| {
+            format!(
+                "failed to write Wasm to `{}`",
+                require_hash_preimage_wasm.path().display()
+            )
+        })
+        .unwrap();
+    let require_hash_preimage_digest =
+        encode_digest(&Sha256::digest(&*REQUIRE_HASH_PREIMAGE_WASM).into());
+
+    let fund_file = NamedTempFile::new().unwrap();
+    let stdout = run_cli([
+        "account",
+        "fund",
+        "--key",
+        &admin_file.path().to_string_lossy(),
+        "--network",
+        NETWORK,
+        "--nonce",
+        "1",
+        "--output-envelope",
+        &fund_file.path().to_string_lossy(),
+        "--sign-only",
+        &hex::encode(ADMIN.verifying_key().to_bytes()),
+        &u64::MAX.to_string(),
+    ])
+    .await
+    .unwrap();
+    assert_eq!(stdout, b"");
+
+    let publish_file = NamedTempFile::new().unwrap();
+    let stdout = run_cli([
+        "contract",
+        "publish",
+        "--key",
+        &admin_file.path().to_string_lossy(),
+        "--network",
+        NETWORK,
+        "--nonce",
+        "1",
+        "--output-envelope",
+        &publish_file.path().to_string_lossy(),
+        "--sign-only",
+        &require_hash_preimage_wasm.path().to_string_lossy(),
+    ])
+    .await
+    .unwrap();
+    assert_eq!(
+        stdout,
+        format!("{require_hash_preimage_digest}\n").as_bytes()
+    );
+
+    let create_file = NamedTempFile::new().unwrap();
+    let stdout = run_cli([
+        "contract",
+        "script",
+        "call",
+        "--key",
+        &admin_file.path().to_string_lossy(),
+        "--network",
+        NETWORK,
+        "--nonce",
+        "2",
+        "--output-envelope",
+        &create_file.path().to_string_lossy(),
+        "--sign-only",
+        "--import",
+        &score_wasm.path().to_string_lossy(),
+        score_digest,
+        "example",
+    ])
+    .await
+    .unwrap();
+    assert_eq!(stdout, b"()\n");
+
+    let state_file = NamedTempFile::new().unwrap();
+    let stdout = run_cli([
+        "state",
+        "pack",
+        "--output",
+        &state_file.path().to_string_lossy(),
+        &fund_file.path().to_string_lossy(),
+        &publish_file.path().to_string_lossy(),
+        &create_file.path().to_string_lossy(),
+    ])
+    .await
+    .unwrap();
+    assert_eq!(stdout, b"");
+    let state = fs::read(&state_file).await.unwrap();
+    let blocks: Vec<_> = decode_state(&state[..]).try_collect().await.unwrap();
+    let (fund, publish, create) = try_join!(
+        fs::read(&fund_file),
+        fs::read(&publish_file),
+        fs::read(&create_file)
+    )
+    .unwrap();
+    assert_eq!(blocks, [[fund, publish, create]]);
+
     let ledger = Ledger::new(
-        engine,
+        engine.clone(),
         128,
         u64::MAX,
         false,
         NETWORK,
         ADMIN.verifying_key(),
-        [],
+        decode_state(&state[..]),
         CardanoCtx::default(),
-    );
+    )
+    .await
+    .unwrap();
     let ledger = Arc::new(ledger);
     let (lis, addr) = bind_tcp_listener().await.unwrap();
     let (ledger, shutdown) = ledger.serve_http(lis, Duration::from_secs(30));
@@ -135,7 +249,7 @@ async fn cli() {
     let stdout = run_cli(["--url", &format!("http://{addr}"), "block", "height"])
         .await
         .unwrap();
-    assert_eq!(stdout, b"0\n");
+    assert_eq!(stdout, b"1\n");
 
     let stdout = run_cli(["--url", &format!("http://{addr}"), "network", "name"])
         .await
@@ -159,7 +273,7 @@ async fn cli() {
     let stdout = run_cli(["--url", &format!("http://{addr}"), "admin", "nonce"])
         .await
         .unwrap();
-    assert_eq!(stdout, b"1\n");
+    assert_eq!(stdout, b"2\n");
 
     let stdout = run_cli([
         "--url",
@@ -221,7 +335,7 @@ async fn cli() {
     let stdout = run_cli(["--url", &format!("http://{addr}"), "block", "height"])
         .await
         .unwrap();
-    assert_eq!(stdout, b"2\n");
+    assert_eq!(stdout, b"3\n");
 
     let stdout = run_cli(["--url", &format!("http://{addr}"), "block", "get", "2"])
         .await
@@ -272,7 +386,6 @@ async fn cli() {
         &format!("http://{addr}"),
         "utxo",
         "wit",
-        "--transaction",
         &tx_digest,
         "0",
     ])
@@ -304,7 +417,6 @@ interface utxo {
         &format!("http://{addr}"),
         "utxo",
         "call",
-        "--transaction",
         &tx_digest,
         "0",
         "get-chips",
@@ -318,7 +430,6 @@ interface utxo {
         &format!("http://{addr}"),
         "utxo",
         "call",
-        "--transaction",
         &tx_digest,
         "0",
         "plus-chips",
@@ -328,24 +439,22 @@ interface utxo {
     .unwrap();
     assert_eq!(stdout, b"()\n");
 
-    let require_hash_preimage_wasm = NamedTempFile::new().unwrap();
-    fs::write(&require_hash_preimage_wasm, &*REQUIRE_HASH_PREIMAGE_WASM)
-        .await
-        .with_context(|| {
-            format!(
-                "failed to write Wasm to `{}`",
-                require_hash_preimage_wasm.path().display()
-            )
-        })
-        .unwrap();
     let stdout = run_cli([
         "--url",
         &format!("http://{addr}"),
         "contract",
         "script",
         "call",
-        "--simulate",
-        &encode_digest(&Sha256::digest(&*REQUIRE_HASH_PREIMAGE_WASM).into()),
+        "--key",
+        &account_file.path().to_string_lossy(),
+        "--network",
+        NETWORK,
+        "--nonce",
+        "3",
+        "--output-envelope",
+        &envelope_file.path().to_string_lossy(),
+        "--sign-only",
+        &require_hash_preimage_digest,
         "--import",
         &require_hash_preimage_wasm.path().to_string_lossy(),
         "create-hash",
@@ -354,6 +463,59 @@ interface utxo {
     .await
     .unwrap();
     assert_eq!(stdout, b"(0)\n");
+
+    let exported_file = NamedTempFile::new().unwrap();
+    let stdout = run_cli([
+        "--url",
+        &format!("http://{addr}"),
+        "state",
+        "export",
+        "--output",
+        &exported_file.path().to_string_lossy(),
+    ])
+    .await
+    .unwrap();
+    assert_eq!(stdout, b"");
+    let exported = fs::read(&exported_file).await.unwrap();
+    let exported_blocks: Vec<_> = decode_state(&exported[..]).try_collect().await.unwrap();
+    assert_eq!(exported_blocks.len(), 4);
+    assert_eq!(exported_blocks[..1], blocks[..]);
+    assert_eq!(exported_blocks[2], [publish_envelope]);
+
+    shutdown.notify_one();
+    ledger.await.expect("ledger task panicked");
+
+    let ledger = Ledger::new(
+        engine,
+        128,
+        u64::MAX,
+        false,
+        NETWORK,
+        ADMIN.verifying_key(),
+        decode_state(&exported[..]),
+        CardanoCtx::default(),
+    )
+    .await
+    .unwrap();
+    let ledger = Arc::new(ledger);
+    let (lis, addr) = bind_tcp_listener().await.unwrap();
+    let (ledger, shutdown) = ledger.serve_http(lis, Duration::from_secs(30));
+    let ledger = tokio::spawn(ledger);
+
+    let reexported_file = NamedTempFile::new().unwrap();
+    let stdout = run_cli([
+        "--url",
+        &format!("http://{addr}"),
+        "state",
+        "export",
+        "--output",
+        &reexported_file.path().to_string_lossy(),
+    ])
+    .await
+    .unwrap();
+    assert_eq!(stdout, b"");
+    let reexported = fs::read(&reexported_file).await.unwrap();
+    assert_eq!(reexported, exported);
 
     shutdown.notify_one();
     ledger.await.expect("ledger task panicked");

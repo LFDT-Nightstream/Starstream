@@ -116,7 +116,7 @@ async fn coordination_script_loads_existing_utxo() -> anyhow::Result<()> {
     let client = TestClient(Some(transaction.outputs[0].clone()));
     let update = contract.get_coordination_script("update")?;
     let input = TransactionInput {
-        transaction: Some([0; 32]),
+        transaction: [0; 32],
         index: 0,
     };
     let (transaction, execution) = call_coordination_script(
@@ -246,10 +246,7 @@ impl Client for ProofFixture<'_> {
     async fn get_input_utxo(&self, input: &TransactionInput) -> anyhow::Result<TransactionOutput> {
         let previous = self.previous.context("missing previous transaction")?;
         let digest = previous.digest()?;
-        ensure!(
-            input.transaction == Some(digest),
-            "unknown fixture transaction"
-        );
+        ensure!(input.transaction == digest, "unknown fixture transaction");
         previous
             .outputs
             .get(input.index as usize)
@@ -428,7 +425,7 @@ async fn authorized_amount_workflow(proof_engine: Option<ProofEngine>) -> anyhow
         let mut store = Store::new(&engine, Ctx::default());
         let digest = created.digest()?;
         let input = TransactionInput {
-            transaction: Some(digest),
+            transaction: digest,
             index: 0,
         };
         if prover.is_some() && authorized {
@@ -593,7 +590,7 @@ async fn coordination_script_transactions_prove_and_verify() -> anyhow::Result<(
         &again,
         &mut imports,
         vec![CoordinationScriptArg::Utxo(TransactionInput {
-            transaction: Some(digest),
+            transaction: digest,
             index: 0,
         })],
         BTreeMap::default(),
@@ -616,7 +613,7 @@ async fn pay_to_public_key_workflow(prove: bool) -> anyhow::Result<()> {
     use starstream_ledger::client::runtime::ProofEngine;
     let mut prover = prove.then(|| TransactionProver::new(ProofEngine::Optimized));
     let wasm = common::compile_contract(&format!(
-        "{}\nscript fn create() {{ let output = PayToPublicKey::start(PublicKey {{ dummy: 17 }}); }}\nscript fn spend(input: PayToPublicKey) {{ input.consume(); }}",
+        "{}\nscript fn create() {{ let output = PayToPublicKey::new(PublicKey {{ dummy: 17 }}); }}\nscript fn spend(input: PayToPublicKey) {{ input.consume(); }}",
         include_str!("../../examples/pay_to_public_key.star"),
     ))?;
     let mut config = wasmtime::Config::default();

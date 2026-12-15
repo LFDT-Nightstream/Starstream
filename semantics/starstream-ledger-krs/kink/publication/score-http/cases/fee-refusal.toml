@@ -5,5 +5,5 @@ ACCOUNTS = { "$map" = [[{ "$hex" = "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5e
 BLOCKS = [{ "Funded" = { "account" = { "$hex" = "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12" }, "nonce" = 1, "amount" = 9021 } }]
 
 [provenance]
-found_by = "starstream-ledger/tests/ledger.rs::http:439"
-reason = "Observed original Score publication transition at 87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+found_by = "starstream-ledger/tests/ledger.rs::http:416"
+reason = "Observed original Score publication transition with the native ledger built from the checkout"

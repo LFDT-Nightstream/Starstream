@@ -5,7 +5,8 @@ import { Details, type Call } from "../components/ledger/Details";
 import { NodeSettings } from "../components/ledger/NodeSettings";
 import { Tables } from "../components/ledger/Tables";
 import { Terminal } from "../components/ledger/Terminal";
-import { amount, key, type Selection } from "../components/ledger/format";
+import { WalletMenu } from "../components/ledger/WalletMenu";
+import type { Selection } from "../components/ledger/format";
 import styles from "../components/ledger/styles.module.css";
 import type { NodeConfig } from "../ledger-config";
 import requireHashPreimage from "file-loader!../../../examples/require_hash_preimage.star";
@@ -18,9 +19,9 @@ import type {
   LedgerWorkerResponse,
   NodeInfo,
 } from "../ledger.worker";
+import type { LedgerTabMessage } from "../ledger.shared";
 
 const REFRESH_INTERVAL = 2000;
-const WALLET_TOP_UP = 1_000_000n;
 /**
  * Examples of the repository the page can run, by file name, with the URLs of
  * their files by name.
@@ -58,14 +59,129 @@ function download(path: string, data: Uint8Array<ArrayBuffer>): void {
   setTimeout(() => URL.revokeObjectURL(url), 40_000);
 }
 
+/** Ledger worker of a tab, which outlives the page across in-site navigation. */
+interface Tab {
+  worker: Worker;
+  /** Why the service worker failed to register, if it did. */
+  serviceWorkerError?: string;
+  replies: Map<number, { resolve(v: unknown): void; reject(e: Error): void }>;
+  nextId: number;
+}
+
+let tab: Promise<Tab> | undefined;
+
+async function clientId(serviceWorker: string): Promise<string> {
+  if (!("serviceWorker" in navigator)) {
+    return crypto.randomUUID();
+  }
+  await navigator.serviceWorker.register(serviceWorker, { scope: "/" });
+  const { active } = await navigator.serviceWorker.ready;
+  return new Promise<string>((resolve) => {
+    const ask = (sw: ServiceWorker | null) => {
+      const { port1, port2 } = new MessageChannel();
+      port1.onmessage = ({ data }) => {
+        navigator.serviceWorker.removeEventListener(
+          "controllerchange",
+          onControllerChange,
+        );
+        resolve(data);
+      };
+      sw?.postMessage({ type: "client-id" }, [port2]);
+    };
+    const onControllerChange = () => ask(navigator.serviceWorker.controller);
+    navigator.serviceWorker.addEventListener(
+      "controllerchange",
+      onControllerChange,
+    );
+    ask(active);
+  });
+}
+
+async function openTab(serviceWorker: string): Promise<Tab> {
+  let serviceWorkerError: string | undefined;
+  const id = await clientId(serviceWorker).catch((err: unknown) => {
+    serviceWorkerError = String(err);
+    return crypto.randomUUID();
+  });
+  const ledgerPath = `/ledger-node/${id}/${crypto.randomUUID()}/`;
+  const worker = new Worker(new URL("../ledger.worker", import.meta.url));
+  const replies: Tab["replies"] = new Map();
+  worker.addEventListener(
+    "message",
+    ({ data }: { data: LedgerWorkerResponse }) => {
+      switch (data.type) {
+        case "download":
+          download(data.path, data.data as Uint8Array<ArrayBuffer>);
+          return;
+        case "reply": {
+          const reply = replies.get(data.id);
+          replies.delete(data.id);
+          if (data.error !== undefined) {
+            reply?.reject(new Error(data.error));
+          } else {
+            reply?.resolve(data.result);
+          }
+        }
+      }
+    },
+  );
+  let shared: SharedWorker | undefined;
+  try {
+    shared = new SharedWorker(new URL("../ledger.shared", import.meta.url));
+  } catch {
+    shared = undefined;
+  }
+  shared?.addEventListener("error", () => post(worker, { type: "hostError" }));
+  let host: MessagePort | undefined;
+  if (shared) {
+    const { port1, port2 } = new MessageChannel();
+    shared.port.postMessage(
+      { type: "connect", port: port2 } satisfies LedgerTabMessage,
+      [port2],
+    );
+    host = port1;
+  }
+  post(worker, { type: "init", path: ledgerPath, host }, host ? [host] : []);
+  window.addEventListener("pagehide", (e) => {
+    if (!e.persisted) {
+      shared?.port.postMessage({
+        type: "disconnect",
+      } satisfies LedgerTabMessage);
+    }
+  });
+  if ("serviceWorker" in navigator) {
+    const respond = (port: MessagePort, response: HttpResponse) =>
+      port.postMessage(response, [response.body]);
+    navigator.serviceWorker.addEventListener(
+      "message",
+      ({ data, ports: [port] }: MessageEvent) => {
+        if (data?.type !== "ledger-request" || !port) {
+          return;
+        }
+        port.postMessage({ ack: true });
+        if (!new URL(data.request.url).pathname.startsWith(ledgerPath)) {
+          respond(port, unavailable("the ledger at this URL was replaced"));
+          return;
+        }
+        const { port1, port2 } = new MessageChannel();
+        port1.onmessage = ({ data }) => respond(port, data);
+        post(worker, { type: "http", request: data.request, port: port2 }, [
+          port2,
+        ]);
+      },
+    );
+    navigator.serviceWorker.startMessages();
+  }
+  return { worker, serviceWorkerError, replies, nextId: 0 };
+}
+
 function Explorer() {
   const serviceWorker = useBaseUrl("/ledger-sw.js");
-  const [worker, setWorker] = useState<Worker>();
+  const [current, setCurrent] = useState<Tab>();
   const [info, setInfo] = useState<NodeInfo>();
   const [explorer, setExplorer] = useState<ExplorerMessage>();
-  const [files, setFiles] = useState<string[]>([]);
-  const [revisions, setRevisions] = useState<Record<string, number>>({});
-  const [libraries, setLibraries] = useState<string[]>([]);
+  const [wallets, setWallets] = useState<string[]>([]);
+  const [wallet, setWallet] = useState<string>();
   const [selection, setSelection] = useState<Selection>();
   const [panel, setPanel] = useState<Panel>("details");
   const [terminal, setTerminal] = useState(false);
@@ -74,117 +190,72 @@ function Explorer() {
   const [publishing, setPublishing] = useState(false);
   const [funding, setFunding] = useState(false);
   const [error, setError] = useState<string>();
-  const [preset, setPreset] = useState<Partial<NodeConfig>>();
-  const [ledgerPath, setLedgerPath] = useState<string>();
-  const replies = useRef(
-    new Map<number, { resolve(v: unknown): void; reject(e: Error): void }>(),
-  );
-  const nextId = useRef(0);
   const picker = useRef<HTMLInputElement>(null);
   const keyPicker = useRef<HTMLInputElement>(null);
+  const worker = current?.worker;
 
   useEffect(() => {
-    const clientId = async () => {
-      if (!("serviceWorker" in navigator)) {
-        return crypto.randomUUID();
-      }
-      await navigator.serviceWorker.register(serviceWorker, { scope: "/" });
-      const { active } = await navigator.serviceWorker.ready;
-      return new Promise<string>((resolve) => {
-        const ask = (sw: ServiceWorker | null) => {
-          const { port1, port2 } = new MessageChannel();
-          port1.onmessage = ({ data }) => {
-            navigator.serviceWorker.removeEventListener(
-              "controllerchange",
-              onControllerChange,
-            );
-            resolve(data);
-          };
-          sw?.postMessage({ type: "client-id" }, [port2]);
-        };
-        const onControllerChange = () =>
-          ask(navigator.serviceWorker.controller);
-        navigator.serviceWorker.addEventListener(
-          "controllerchange",
-          onControllerChange,
-        );
-        ask(active);
-      });
-    };
-    clientId()
-      .catch((err: unknown) => {
-        setError(`failed to register the service worker: ${String(err)}`);
-        return crypto.randomUUID();
-      })
-      .then((id) =>
-        setLedgerPath(`/ledger-node/${id}/${crypto.randomUUID()}/`),
-      );
-  }, [serviceWorker]);
-
-  useEffect(() => {
-    if (ledgerPath === undefined) {
-      return;
-    }
-    const w = new Worker(new URL("../ledger.worker", import.meta.url));
+    const reattach = tab !== undefined;
+    tab ??= openTab(serviceWorker);
     const onMessage = ({ data }: { data: LedgerWorkerResponse }) => {
       switch (data.type) {
-        case "download":
-          download(data.path, data.data as Uint8Array<ArrayBuffer>);
-          return;
         case "node":
           setInfo(data.info);
           if (!data.info.error) {
             setExplorer(undefined);
             setSelection(undefined);
+            setError(undefined);
           }
           return;
         case "explorer":
+          setWallets(data.wallets);
+          setWallet(data.wallet);
           setExplorer((explorer) =>
             explorer && data.state === undefined && data.error !== undefined
               ? { ...data, state: explorer.state }
               : data,
           );
+      }
+    };
+    let attached: Worker | undefined;
+    let unmounted = false;
+    void tab.then(
+      (t) => {
+        if (unmounted) {
           return;
-        case "files":
-          setFiles(data.paths);
-          setRevisions(data.revisions);
-          setLibraries(data.libraries);
-          return;
-        case "reply": {
-          const reply = replies.current.get(data.id);
-          replies.current.delete(data.id);
-          if (data.error !== undefined) {
-            reply?.reject(new Error(data.error));
-          } else {
-            reply?.resolve(data.result);
-          }
         }
-      }
-    };
-    w.addEventListener("message", onMessage);
-    post(w, { type: "init", path: ledgerPath });
-    setWorker(w);
+        attached = t.worker;
+        attached.addEventListener("message", onMessage);
+        setCurrent(t);
+        if (reattach) {
+          post(attached, { type: "sync" });
+        }
+      },
+      (err: unknown) => {
+        tab = undefined;
+        if (!unmounted) {
+          setError(err instanceof Error ? err.message : String(err));
+        }
+      },
+    );
     return () => {
-      w.terminate();
-      for (const { reject } of replies.current.values()) {
-        reject(new Error("the ledger page was closed"));
-      }
-      replies.current.clear();
+      unmounted = true;
+      attached?.removeEventListener("message", onMessage);
     };
-  }, [ledgerPath]);
+  }, [serviceWorker]);
 
   const call: Call = useCallback(
     (request) =>
       new Promise((resolve, reject) => {
-        if (!worker) {
+        if (!current) {
           reject(new Error("the ledger is not ready"));
           return;
         }
-        const id = nextId.current++;
-        replies.current.set(id, { resolve, reject });
-        post(worker, { type: "call", id, call: request });
+        const id = current.nextId++;
+        current.replies.set(id, { resolve, reject });
+        post(current.worker, { type: "call", id, call: request });
       }),
-    [worker],
+    [current],
   );
 
   const perform = (request: LedgerCall) => {
@@ -192,41 +263,6 @@ function Explorer() {
       setError(err instanceof Error ? err.message : String(err)),
     );
   };
-
-  useEffect(() => {
-    if (!worker || !ledgerPath || !("serviceWorker" in navigator)) {
-      return;
-    }
-    const pending = new Set<MessagePort>();
-    const respond = (port: MessagePort, response: HttpResponse) => {
-      pending.delete(port);
-      port.postMessage(response, [response.body]);
-    };
-    const onMessage = ({ data, ports: [port] }: MessageEvent) => {
-      if (data?.type !== "ledger-request" || !port) {
-        return;
-      }
-      port.postMessage({ ack: true });
-      if (!new URL(data.request.url).pathname.startsWith(ledgerPath)) {
-        respond(port, unavailable("the ledger at this URL was replaced"));
-        return;
-      }
-      pending.add(port);
-      const { port1, port2 } = new MessageChannel();
-      port1.onmessage = ({ data }) => respond(port, data);
-      post(worker, { type: "http", request: data.request, port: port2 }, [
-        port2,
-      ]);
-    };
-    navigator.serviceWorker.addEventListener("message", onMessage);
-    navigator.serviceWorker.startMessages();
-    return () => {
-      navigator.serviceWorker.removeEventListener("message", onMessage);
-      for (const port of pending) {
-        respond(port, unavailable("the ledger page was closed"));
-      }
-    };
-  }, [worker, ledgerPath]);
 
   useEffect(() => {
     if (!info?.running) {
@@ -287,11 +323,11 @@ function Explorer() {
     }
   };
 
-  const topUp = async () => {
+  const newWallet = async () => {
     setFunding(true);
     setError(undefined);
     try {
-      await call({ op: "fund", amount: WALLET_TOP_UP });
+      await call({ op: "newWallet" });
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
@@ -299,11 +335,11 @@ function Explorer() {
     }
   };
 
-  const uploadKey = async (file: File) => {
+  const importKey = async (file: File) => {
     setError(undefined);
     try {
       await call({
-        op: "wallet",
+        op: "importWallet",
         key: new Uint8Array(await file.arrayBuffer()),
       });
     } catch (err) {
@@ -312,8 +348,6 @@ function Explorer() {
   };
 
   const state = explorer?.state;
-  const wallet = explorer?.wallet;
-  const walletAccount = state?.accounts.find(({ key }) => key === wallet);
   const select = (s: Selection) => {
     setSelection(s);
     setPanel("details");
@@ -357,7 +391,7 @@ function Explorer() {
           onClick={() => setPanel("node")}
         >
           {info?.running
-            ? `${info.remote ? new URL(info.url).host : "in-browser"} · ${info.network} · block ${state ? String(state.height) : "…"}`
+            ? `${info.remote ? new URL(info.url).host : "in-browser"} · ${info.network} · height ${state ? String(state.height) : "…"}`
             : info?.error
               ? "failed"
               : info
@@ -365,52 +399,31 @@ function Explorer() {
                 : "starting…"}
         </button>
         <span className={styles.spacer} />
-        <span className={styles.wallet}>
-          {wallet ? (
-            <button
-              className={styles.link}
-              title={`Account ${wallet}, which signs what this page publishes and runs`}
-              onClick={() => select({ kind: "account", key: wallet })}
-            >
-              Wallet <code>{key(wallet)}</code>
-              <strong>{amount(walletAccount?.balance)}</strong>
-            </button>
-          ) : (
-            <span className={styles.hint}>No wallet yet</span>
-          )}
-          {info?.remote ? (
-            <>
-              <button
-                className="button button--sm button--secondary"
-                disabled={!info.running}
-                onClick={() => keyPicker.current?.click()}
-                title="Use the secret key of a funded account of the remote ledger as your wallet"
-              >
-                Upload key
-              </button>
-              <input
-                ref={keyPicker}
-                type="file"
-                hidden
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  e.target.value = "";
-                  if (file) {
-                    void uploadKey(file);
-                  }
-                }}
-              />
-            </>
-          ) : null}
-          <button
-            className="button button--sm button--secondary"
-            disabled={!info?.running || funding}
-            onClick={() => void topUp()}
-            title={`The ledger admin, signing with admin.key, credits ${amount(WALLET_TOP_UP)} to your wallet, creating it if needed`}
-          >
-            {wallet ? "Add funds" : "Create wallet"}
-          </button>
-        </span>
+        <WalletMenu
+          wallets={wallets}
+          wallet={wallet}
+          accounts={state?.accounts}
+          remote={info?.remote ?? false}
+          running={info?.running ?? false}
+          funding={funding}
+          onNew={() => void newWallet()}
+          onImport={() => keyPicker.current?.click()}
+          onUse={(key) => perform({ op: "useWallet", key })}
+          onExport={(key) => perform({ op: "exportWallet", key })}
+          onShow={(key) => select({ kind: "account", key })}
+        />
+        <input
+          ref={keyPicker}
+          type="file"
+          hidden
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            e.target.value = "";
+            if (file) {
+              void importKey(file);
+            }
+          }}
+        />
         <span className={styles.group}>
           <select
             className={styles.examples}
@@ -469,6 +482,11 @@ function Explorer() {
           <pre>{error}</pre>
         </div>
       ) : null}
+      {current?.serviceWorkerError ? (
+        <div className={`alert alert--warning ${styles.banner}`}>
+          failed to register the service worker: {current.serviceWorkerError}
+        </div>
+      ) : null}
       {explorer?.error ? (
         <div className={`alert alert--warning ${styles.banner}`}>
           failed to read the ledger: {explorer.error}
@@ -480,11 +498,10 @@ function Explorer() {
           {state ? (
             <Tables
               state={state}
+              wallets={wallets}
               wallet={wallet}
-              files={files}
               selection={selection}
               onSelect={select}
-              onDownload={(path) => post(worker, { type: "download", path })}
             />
           ) : (
             <div className={styles.empty}>
@@ -525,31 +542,24 @@ function Explorer() {
               <Details
                 selection={selection}
                 state={state}
-                wallet={wallet}
-                published={explorer?.published ?? {}}
+                wallets={wallets}
                 call={call}
                 perform={perform}
-                onGenesis={(genesisContract, genesisScript) => {
-                  setPreset({ genesisContract, genesisScript });
-                  setPanel("node");
-                }}
                 onSelect={select}
               />
             ) : null}
             <div hidden={panel !== "node"}>
               <NodeSettings
                 info={info}
-                preset={preset}
-                files={files.filter((path) => !libraries.includes(path))}
-                revisions={revisions}
-                call={call}
-                onStart={(config: NodeConfig) => {
-                  setPreset(undefined);
-                  post(worker, { type: "start", config });
-                }}
+                onStart={(config: NodeConfig) =>
+                  post(worker, { type: "start", config })
+                }
                 onStop={() => post(worker, { type: "stop" })}
                 onConnect={(url) => post(worker, { type: "connect", url })}
-                onDownload={(path) => post(worker, { type: "download", path })}
+                onLoad={(config, state) =>
+                  post(worker, { type: "start", config, state }, [state.buffer])
+                }
+                onExport={() => perform({ op: "exportState" })}
               />
             </div>
           </div>

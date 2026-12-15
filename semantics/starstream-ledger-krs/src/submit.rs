@@ -7,7 +7,7 @@ use crate::reference::{ReferenceError, SnapshotError, ValidDigest};
 use crate::snapshot::{Origin, Output, OutputSnapshot};
 use crate::transaction::{Published, PublishedTransaction, TransactionEvent};
 use crate::{OutputRef, Reference};
-use k::builtin::{Bool, Bytes, Int, KSequence, List, Map, Set, bytes, kequal, list, map, set, string};
+use k::builtin::{Bool, Bytes, Int, KSequence, List, Map, Set, kequal, list, map, set, string};
 
 k::sorts! {
     Submission: k::KItem;
@@ -72,8 +72,6 @@ pub struct LedgerSubmit {
     #[k::cell]
     pub signers: List<Bytes>,
     #[k::cell]
-    pub admin: Bytes,
-    #[k::cell]
     pub outcome: string::String,
     #[k::cell]
     pub reason: string::String,
@@ -89,9 +87,8 @@ impl LedgerSubmit {
         #[k::config_var(name = "ACCOUNT_NONCES", default = map::empty())] account_nonces: Map<Bytes, Int>,
         #[k::config_var(name = "BLOCKS", default = [])] blocks: List<LedgerAction>,
         #[k::config_var(name = "SIGNERS", default = [])] signers: List<Bytes>,
-        #[k::config_var(name = "ADMIN", default = bytes::empty())] admin: Bytes,
     ) -> Self {
-        Self { k: k::k![submission], published, live, tips, account_nonces, blocks, signers, admin, outcome: "pending", reason: "" }
+        Self { k: k::k![submission], published, live, tips, account_nonces, blocks, signers, outcome: "pending", reason: "" }
     }
 }
 
@@ -100,10 +97,10 @@ k::rules! {
 
     plan_submission: {
         k: [Transaction::Submit(digest, inputs, outputs, events, nonces, required_signers)],
-        published, live, tips, account_nonces, signers, admin,
+        published, live, tips, account_nonces, signers,
     } => {
         k: [Control::Apply(digest, Published::Contents(inputs, outputs, events, nonces, required_signers),
-            PlanSubmission(digest, inputs, outputs, nonces, required_signers, signers, admin,
+            PlanSubmission(digest, inputs, outputs, nonces, required_signers, signers,
                 published, live, tips, account_nonces))],
     };
 
@@ -140,7 +137,7 @@ pub fn rejected(
 pub fn PlanSubmission(
     digest: k::Term<Bytes>, inputs: k::Term<List<OutputRef>>, outputs: k::Term<List<OutputSnapshot>>,
     nonces: k::Term<Map<Bytes, Int>>, required_signers: k::Term<Set<Int>>,
-    signers: k::Term<List<Bytes>>, admin: k::Term<Bytes>, published: k::Term<Map<Bytes, PublishedTransaction>>,
+    signers: k::Term<List<Bytes>>, published: k::Term<Map<Bytes, PublishedTransaction>>,
     live: k::Term<Map<OutputRef, LiveOutput>>, tips: k::Term<Map<OutputRef, OutputRef>>,
     account_nonces: k::Term<Map<Bytes, Int>>,
 ) -> k::Term<SubmissionResult> {
@@ -163,8 +160,7 @@ pub fn PlanSubmission(
     } else if !string::eq(NonceFreshness(signers, nonces, account_nonces, 0), "") {
         Decision::Rejected(NonceFreshness(signers, nonces, account_nonces, 0))
     } else {
-        PlanOutputs(digest, outputs, 0, ResolveInputs(inputs, 0,
-            set::contains(admin, set::from_list(signers)), Spending::Resolved([], live, tips)))
+        PlanOutputs(digest, outputs, 0, ResolveInputs(inputs, 0, Spending::Resolved([], live, tips)))
     }
 }
 
@@ -238,16 +234,11 @@ k::equations! {
 
 #[k::function(partial, internal)]
 pub fn ResolveInputs(
-    inputs: k::Term<List<OutputRef>>, index: k::Term<Int>, admin: k::Term<Bool>, state: k::Term<SpendResult>,
+    inputs: k::Term<List<OutputRef>>, index: k::Term<Int>, state: k::Term<SpendResult>,
 ) -> k::Term<SpendResult>;
 
 #[k::function(partial, internal)]
-pub fn Spend(
-    reference: k::Term<OutputRef>, admin: k::Term<Bool>, state: k::Term<SpendResult>,
-) -> k::Term<SpendResult>;
-
-#[k::function(total, internal)]
-pub fn Authorized(reference: k::Term<OutputRef>, admin: k::Term<Bool>) -> k::Term<Bool>;
+pub fn Spend(reference: k::Term<OutputRef>, state: k::Term<SpendResult>) -> k::Term<SpendResult>;
 
 #[k::function(total, internal)]
 pub fn RemoveOutput(
@@ -256,31 +247,22 @@ pub fn RemoveOutput(
 
 k::equations! {
     for ResolveInputs;
-    rejected_input_plan: (_, _, _, Spending::Rejected(reason)) => Spending::Rejected(reason);
+    rejected_input_plan: (_, _, Spending::Rejected(reason)) => Spending::Rejected(reason);
     #[k::requires(index < list::size(inputs))]
-    next_input: (inputs, index, admin, Spending::Resolved(spent, live, tips)) =>
-        ResolveInputs(inputs, index + 1, admin, Spend(list::get(inputs, index), admin, Spending::Resolved(spent, live, tips)));
+    next_input: (inputs, index, Spending::Resolved(spent, live, tips)) =>
+        ResolveInputs(inputs, index + 1, Spend(list::get(inputs, index), Spending::Resolved(spent, live, tips)));
     #[k::requires(index == list::size(inputs))]
-    all_inputs: (inputs, index, _, Spending::Resolved(spent, live, tips)) => Spending::Resolved(spent, live, tips);
+    all_inputs: (inputs, index, Spending::Resolved(spent, live, tips)) => Spending::Resolved(spent, live, tips);
 }
 
 k::equations! {
     for Spend;
     #[k::requires(!map::in_keys(reference, live))]
-    absent_input: (reference, _, Spending::Resolved(_, live, _)) =>
+    absent_input: (reference, Spending::Resolved(_, live, _)) =>
         Spending::Rejected("input-not-found");
-    #[k::requires(map::in_keys(reference, live) && !Authorized(reference, admin))]
-    unauthorized_input: (reference, admin, Spending::Resolved(_, live, _)) =>
-        Spending::Rejected("input-unauthorized");
-    #[k::requires(map::in_keys(reference, live) && Authorized(reference, admin))]
-    live_input: (reference, admin, Spending::Resolved(spent, live, tips)) =>
+    #[k::requires(map::in_keys(reference, live))]
+    live_input: (reference, Spending::Resolved(spent, live, tips)) =>
         RemoveOutput(reference, map::get(live, reference), Spending::Resolved(spent, live, tips));
-}
-
-k::equations! {
-    for Authorized;
-    genesis: (Reference::Genesis(_), admin) => admin;
-    transaction: (Reference::Transaction(_, _), _) => true;
 }
 
 k::equations! {

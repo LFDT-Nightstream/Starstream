@@ -475,7 +475,7 @@ fn yield_preserves_other_utxos_abi_trace() -> Trace {
     trace
 }
 
-fn cases() -> [Case; 35] {
+fn cases() -> [Case; 38] {
     let accepted = constructor_trace([0, 1, 2, 3]);
     let query = |method, present: bool| Step::HasMethod {
         resource: ResourceHandle(0),
@@ -497,17 +497,37 @@ fn cases() -> [Case; 35] {
     let mut false_positive = queries.clone();
     false_positive.0[before_return + 1] = query(absent, true);
     let repeated_arguments = constructor_trace([7, 7, 7, 7]);
-    let full_root = StarstreamValue([0xffff_ffff_0000_0000, 1 << 50, (1 << 32) + 1, 0]);
+    // p - 1 and the two words around (p - 1) / 2, where Quint's centered
+    // representation changes sign: both models must use the same modulus.
+    let full_root = StarstreamValue([
+        0xffff_ffff_ffff_ffc4,
+        0x7fff_ffff_ffff_ffe2,
+        0x7fff_ffff_ffff_ffe3,
+        0,
+    ]);
     let full_result = method_call_result_trace(true, full_root.clone(), full_root.clone());
     let mut changed_high = full_root.clone();
     changed_high.0[3] = 1 << 32;
     let wrong_high = method_call_result_trace(true, full_root, changed_high);
+    let modulus_result = StarstreamValue([0xffff_ffff_ffff_ffc5, 0, 0, 0]);
+    let noncanonical_result =
+        method_call_result_trace(true, modulus_result.clone(), modulus_result);
     let mut noncanonical = constructor_trace([0; 4]);
     noncanonical.0[2] = Step::NewUtxo {
         constructor: CONSTRUCTOR,
-        arguments: StarstreamValue([0xffff_ffff_0000_0001, 0, 0, 0]),
+        arguments: StarstreamValue([0xffff_ffff_ffff_ffc5, 0, 0, 0]),
     };
     let minimal_constructor = minimal_constructor_trace([0, 1, 2, 3]);
+    // The entry script returns to the transaction context like any other
+    // callee, but the context runs no code: nothing receives that result.
+    let mut context_receives = minimal_constructor_trace([0, 1, 2, 3]);
+    let context_receive = context_receives.0.len();
+    context_receives.0.push(Step::ReceiveCallResult {
+        result: StarstreamValue::UNIT_VALUE.into(),
+    });
+    let entry_result = entered([Step::Return {
+        result: StarstreamValue::from(vec![1]).into(),
+    }]);
     let mut mismatched_arguments = constructor_trace([1, 2, 3, 4]);
     mismatched_arguments.0[3] = Step::EnterConstructor {
         constructor: CONSTRUCTOR,
@@ -658,9 +678,21 @@ fn cases() -> [Case; 35] {
             rejected_step: None,
         },
         Case {
-            name: "nonempty terminal call stack",
+            name: "execution ends before the entry script returns",
             trace: incomplete_constructor_trace([0, 1, 2, 3]),
             expected: Outcome::Reject,
+            rejected_step: None,
+        },
+        Case {
+            name: "transaction context receives the entry result",
+            trace: context_receives,
+            expected: Outcome::Reject,
+            rejected_step: Some(context_receive),
+        },
+        Case {
+            name: "entry script returns a result",
+            trace: entry_result,
+            expected: Outcome::Accept,
             rejected_step: None,
         },
         Case {
@@ -776,6 +808,12 @@ fn cases() -> [Case; 35] {
             trace: wrong_high,
             expected: Outcome::Reject,
             rejected_step: Some(10),
+        },
+        Case {
+            name: "noncanonical opaque result",
+            trace: noncanonical_result,
+            expected: Outcome::Reject,
+            rejected_step: Some(9),
         },
         Case {
             name: "noncanonical opaque root",
