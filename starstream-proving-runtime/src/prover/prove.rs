@@ -568,7 +568,8 @@ impl TransactionProver {
                     proof_wall += started.elapsed();
                 }
                 wasm_result
-            })?;
+            })
+            .inspect_err(|_| self.wasm.clear())?;
         }
         self.wasm
             .retain(|key, _| instances.iter().any(|instance| instance.uses_circuit(key)));

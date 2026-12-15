@@ -363,8 +363,9 @@ Each WASM instance and the interleaving have separate compressed proofs.
 Nightstream builds each DR-038 circuit from the application rows, geometry
 and program ROM. The verifier reconstructs the program and initial RAM
 from the expected inputs. Each proof binds the step count, final application
-state and four field elements committing to final RAM. The RAM contents
-stay with the prover.
+state and four field elements committing to final RAM. The proof omits
+the raw final RAM image. The commitment permits offline guesses and
+Nightstream proofs are not zero-knowledge.
 
 Use the trusted F′ package from the pinned checkout for both proving and
 verification. The same package supports every WASM size and interleaving
