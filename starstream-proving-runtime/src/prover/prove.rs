@@ -366,6 +366,7 @@ impl TransactionProver {
     fn interleaving(&mut self) -> wasmtime::Result<&InterleavingProver> {
         if self.interleaving.is_none() {
             let config = ProofConfig::for_limits(Limits::SMALL_DEFAULTS, BATCH_SIZE)?;
+            self.interleaving_verifier = None;
             let mut context = InterleavingProver::new(
                 config,
                 &package("PGL_LIVE_FPRIME")?,
@@ -647,21 +648,23 @@ impl TransactionProver {
         if roots.len() != proof.instances.len() {
             bail!("two instances claim the same coroutine");
         }
-        if self.interleaving_verifier.is_none() {
-            let config = ProofConfig::for_limits(Limits::SMALL_DEFAULTS, BATCH_SIZE)?;
-            self.interleaving_verifier = Some(
-                InterleavingVerifier::new(
-                    config,
-                    &package("PGL_LIVE_FPRIME")?,
-                    &package("PGL_LIVE_INTERLEAVING")?,
-                )
-                .map_err(wasmtime::Error::from_anyhow)?,
-            );
-        }
-        self.interleaving_verifier
-            .as_ref()
-            .expect("initialized above")
-            .verify(&proof.methods, &proof.interleaving, statement, &roots)
+        let result = if let Some(prover) = &self.interleaving {
+            prover.verify(&proof.methods, &proof.interleaving, statement, &roots)
+        } else {
+            let verifier = match &mut self.interleaving_verifier {
+                Some(verifier) => verifier,
+                slot @ None => slot.insert(
+                    InterleavingVerifier::new(
+                        ProofConfig::for_limits(Limits::SMALL_DEFAULTS, BATCH_SIZE)?,
+                        &package("PGL_LIVE_FPRIME")?,
+                        &package("PGL_LIVE_INTERLEAVING")?,
+                    )
+                    .map_err(wasmtime::Error::from_anyhow)?,
+                ),
+            };
+            verifier.verify(&proof.methods, &proof.interleaving, statement, &roots)
+        };
+        result
             .map_err(wasmtime::Error::from_anyhow)
             .context("the interleaving proof is invalid")?;
         Ok(())

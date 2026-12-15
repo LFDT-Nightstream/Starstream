@@ -69,6 +69,19 @@ impl InterleavingProver {
         Ok(self.context.require_metal()?)
     }
 
+    /// Verify against independently supplied methods, statement and coroutine roots
+    /// using the verifier already loaded with this prover.
+    pub fn verify(
+        &self,
+        methods: &[MethodHash],
+        proof: &CompressedInterleavingProof,
+        statement: &TransactionStatement,
+        roots: &TraceCommitments,
+    ) -> Result<()> {
+        self.application
+            .verify(self.context.verifier(), methods, proof, statement, roots)
+    }
+
     /// Prove a finished transaction trace against the caller's expected roots.
     pub fn prove(
         &self,
@@ -153,19 +166,30 @@ impl InterleavingVerifier {
         statement: &TransactionStatement,
         roots: &TraceCommitments,
     ) -> Result<()> {
-        let program = self.application.program(methods, statement)?;
-        let start = capture_inputs::run_start(
-            self.application.geometry(),
-            &program,
-            self.application.initial_words(methods),
-        )?;
+        self.application
+            .verify(&self.verifier, methods, proof, statement, roots)
+    }
+}
+
+impl LiveInterleaving {
+    fn verify(
+        &self,
+        verifier: &CreateVerifier,
+        methods: &[MethodHash],
+        proof: &CompressedInterleavingProof,
+        statement: &TransactionStatement,
+        roots: &TraceCommitments,
+    ) -> Result<()> {
+        let program = self.program(methods, statement)?;
+        let start =
+            capture_inputs::run_start(self.geometry(), &program, self.initial_words(methods))?;
         let proof = LiveProof {
             joint: proof.proof.clone(),
             runs: vec![proof.claim.clone().decode()?],
             standalone: vec![],
             timings: Default::default(),
         };
-        let verified = self.verifier.verify(&[], &start, &proof)?;
+        let verified = verifier.verify(&[], &start, &proof)?;
         let state = &verified.interleaving().claim().final_state;
         let commitment = transaction_commitment(statement, roots)?.map(pgl_runs::Fq::reduce);
         check_final_state(state, TerminalClaim::Transaction { commitment })?;

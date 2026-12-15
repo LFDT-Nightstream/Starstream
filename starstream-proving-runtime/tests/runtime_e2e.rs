@@ -1057,7 +1057,13 @@ mod proving {
         let (proof, _) = prover.prove(&registry, &execution)?;
         let verification =
             minted_payment_verification(&traced.wasm, proof.instances.iter().map(|p| p.size))?;
-        prover.verify(&proof, &verification, &execution.transaction.statement)
+        prover.verify(&proof, &verification, &execution.transaction.statement)?;
+        drop(prover);
+        TransactionProver::new(Engine::Optimized).verify(
+            &proof,
+            &verification,
+            &execution.transaction.statement,
+        )
     }
 
     #[tokio::test]
@@ -1220,6 +1226,22 @@ mod proving {
                 .verify(&methods, &proof, &transaction.statement, &other_commitments)
                 .is_err(),
             "a proof must not verify against other coroutine roots"
+        );
+        prover.verify(
+            &methods,
+            &proof,
+            &transaction.statement,
+            &execution.commitments,
+        )?;
+        assert!(
+            prover
+                .verify(&methods, &proof, &other_statement, &execution.commitments)
+                .is_err()
+        );
+        assert!(
+            prover
+                .verify(&methods, &proof, &transaction.statement, &other_commitments)
+                .is_err()
         );
         let decoded = CompressedInterleavingProof::from_bytes(&proof.to_bytes()?)?;
         verifier.verify(
