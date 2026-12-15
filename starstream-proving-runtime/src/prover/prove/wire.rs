@@ -1,5 +1,5 @@
+use super::super::verification::program_id;
 use minicbor::{Decode, Encode};
-use pgl_application::FieldOps;
 use pgl_wasm::{
     WasmCountdownState, WasmEventAbsorbState, WasmFrameMoveState, WasmHostEventState,
     WasmOutputState, WasmStepState,
@@ -25,7 +25,7 @@ struct EncodedInstance {
     #[n(1)]
     profile: u8,
     #[n(2)]
-    program: [u64; 4],
+    program: [u8; 32],
     #[n(3)]
     entry_fref: u32,
     #[n(4)]
@@ -52,7 +52,7 @@ impl TransactionProof {
                         WasmSize::Medium => 2,
                         WasmSize::Large => 3,
                     },
-                    program: i.program.d_init().map(|x| x.as_canonical_u64()),
+                    program: program_id(&i.program),
                     entry_fref: i.initial.host_callee_fref,
                     last: TerminalState::from(i.last),
                     proof: i.proof.to_bytes()?,

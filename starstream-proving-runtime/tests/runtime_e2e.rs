@@ -1017,7 +1017,7 @@ mod proving {
     use super::*;
 
     #[tokio::test]
-    #[ignore = "requires trusted Nightstream packages and a release build"]
+    #[ignore = "requires the trusted F′ package and a release build"]
     async fn multi_segment_counter_proves_and_verifies() -> wasmtime::Result<()> {
         use starstream_proving_runtime::{Engine, TransactionProver, decode_captured_execution};
         let source = STORAGE_COUNTER
@@ -1048,7 +1048,7 @@ mod proving {
     }
 
     #[tokio::test]
-    #[ignore = "requires trusted Nightstream packages; run with --release --features proof-tests -- --ignored"]
+    #[ignore = "requires the trusted F′ package; run with --release --features proof-tests -- --ignored"]
     async fn minted_payment_proof_round_trip() -> wasmtime::Result<()> {
         use starstream_proving_runtime::{Engine, TransactionProver, decode_captured_execution};
         let (traced, registry) =
@@ -1068,7 +1068,7 @@ mod proving {
     }
 
     #[tokio::test]
-    #[ignore = "requires trusted Nightstream packages; run with --release --features proof-tests -- --ignored"]
+    #[ignore = "requires the trusted F′ package; run with --release --features proof-tests -- --ignored"]
     async fn two_utxo_proofs_keep_order_and_bind_each_finalized_root() -> wasmtime::Result<()> {
         use starstream_proving_runtime::{Engine, TransactionProver, decode_captured_execution};
 
@@ -1132,14 +1132,14 @@ mod proving {
     }
 
     #[tokio::test]
-    #[ignore = "requires trusted Nightstream packages; run with --release --features proof-tests -- --ignored"]
+    #[ignore = "requires the trusted F′ package; run with --release --features proof-tests -- --ignored"]
     async fn minimal_method_call_transaction_proves_and_verifies() -> wasmtime::Result<()> {
         let execution = trace_coordination_script(MINIMAL_METHOD_CALL, "example").await?;
         prove_interleaving(&execution).map_err(wasmtime::Error::from_anyhow)
     }
 
     #[tokio::test]
-    #[ignore = "requires trusted Nightstream packages; run with --release --features proof-tests -- --ignored"]
+    #[ignore = "requires the trusted F′ package; run with --release --features proof-tests -- --ignored"]
     async fn minimal_method_call_wasm_and_interleaving_proofs_verify() -> wasmtime::Result<()> {
         let execution = trace_coordination_script(MINIMAL_METHOD_CALL, "example").await?;
         common::prove_wasm_instances(&execution)?;
@@ -1163,7 +1163,7 @@ mod proving {
             .ok()
             .map(|s| s.parse::<usize>())
             .transpose()?
-            .unwrap_or(8);
+            .unwrap_or(1);
         let config = if std::env::var_os("STARSTREAM_PROOF_TIGHT_MEMORY").is_some() {
             ProofConfig::for_trace_benchmark(
                 &transaction.trace,
@@ -1176,18 +1176,21 @@ mod proving {
                 .with_segment_batches(segment_batches)?
         };
         let fprime = std::path::PathBuf::from(std::env::var("PGL_LIVE_FPRIME")?);
-        let memory = std::path::PathBuf::from(std::env::var("PGL_LIVE_INTERLEAVING")?);
         eprintln!(
             "interleaving: {} rows, batch {batch_size}, {:?}",
             transaction.trace.0.len(),
             config.geometry
         );
-        let mut prover = InterleavingProver::new(config.clone(), &fprime, &memory)?;
-        if cfg!(feature = "metal") {
-            prover.require_metal()?;
-        }
-        let verifier = InterleavingVerifier::new(config, &fprime, &memory)?;
         let methods = method_dictionary(&transaction.trace);
+        let prover = InterleavingProver::new(
+            config.clone(),
+            &fprime,
+            &methods,
+            &transaction.statement,
+            cfg!(feature = "metal"),
+        )?;
+        let verifier =
+            InterleavingVerifier::new(config, &fprime, &methods, &transaction.statement)?;
         eprintln!("interleaving preprocessing: {:?}", start.elapsed());
         let start = std::time::Instant::now();
         let proof = prover
@@ -1308,7 +1311,7 @@ async fn minimal_method_call_runs_through_nebula() -> wasmtime::Result<()> {
         let mut run =
             pgl_application::nebula::Run::new(app, &program, instance.trace[0].state_before);
         for segment in size.segments(&instance.trace)? {
-            run.segment(&segment?)?;
+            run.steps(&segment?)?;
         }
         assert_eq!(*run.state(), instance.trace.last().unwrap().state_after);
     }

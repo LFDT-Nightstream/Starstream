@@ -3,10 +3,7 @@ use pgl_application::{
     application::Affine,
     nebula::{self, live as capture},
 };
-use pgl_runs::{
-    Form, Fq, MemoryGeometry, MemoryPlan, OpSlot, R1csRow, ScanSlot, Segment, Statement, StepTrace,
-    live::RunStart,
-};
+use pgl_starstream::{Form, Fq, MemoryGeometry, OpSlot, R1csRow, Run, Statement, live::RunStart};
 
 fn geometry(g: &nebula::Geometry) -> MemoryGeometry {
     MemoryGeometry {
@@ -27,8 +24,9 @@ pub fn run_start(
 ) -> anyhow::Result<RunStart> {
     let (rom, ram) = capture::program_images(program);
     Ok(RunStart {
-        plan: MemoryPlan::new(geometry(&g), rom.to_vec(), ram.to_vec())
-            .map_err(|error| anyhow::anyhow!("invalid PGL memory plan: {error:?}"))?,
+        geometry: geometry(&g),
+        rom: rom.to_vec(),
+        ram: ram.to_vec(),
         initial: words
             .into_iter()
             .map(|word| Fq::from_canonical(word).context("noncanonical initial state"))
@@ -36,7 +34,11 @@ pub fn run_start(
     })
 }
 
-pub fn template(g: &nebula::Geometry, circuit: capture::Circuit) -> anyhow::Result<Segment> {
+pub fn template(
+    g: &nebula::Geometry,
+    circuit: capture::Circuit,
+    rom: &[u32],
+) -> anyhow::Result<Run> {
     let width = |range: std::ops::Range<usize>| -> anyhow::Result<std::ops::Range<u32>> {
         Ok(u32::try_from(range.start)?..u32::try_from(range.end)?)
     };
@@ -59,14 +61,8 @@ pub fn template(g: &nebula::Geometry, circuit: capture::Circuit) -> anyhow::Resu
             })
         })
         .collect::<anyhow::Result<Vec<_>>>()?;
-    Ok(Segment {
+    Ok(Run {
         name: String::new(),
-        index: 0,
-        segments: 0,
-        carry_in: vec![],
-        carry_out: vec![],
-        state_in: [Fq::ZERO; 4],
-        state_out: [Fq::ZERO; 4],
         circuit_rows: rows.len(),
         variables: circuit.variables,
         rows,
@@ -80,102 +76,37 @@ pub fn template(g: &nebula::Geometry, circuit: capture::Circuit) -> anyhow::Resu
         geometry: geometry(g),
         op_words: circuit.op_words,
         op_fields: circuit.op_fields,
-        trace: vec![],
-        rom: vec![],
+        ops: vec![],
+        rom: rom.to_vec(),
         ram: vec![],
         statement: Statement {
             steps: 0,
-            segments: 0,
             final_ts: 0,
             final_root: [Fq::ZERO; 4],
         },
     })
 }
 
-pub fn segments(
-    template: &Segment,
-    g: &nebula::Geometry,
-    program: &nebula::Program,
-    source: Vec<Vec<capture::Step>>,
-    statement: capture::Statement,
-) -> anyhow::Result<Vec<Segment>> {
-    let (rom, ram) = capture::program_images(program);
-    let statement = Statement {
-        steps: statement.steps,
-        segments: statement.segments,
-        final_ts: statement.final_ts,
-        final_root: statement.final_root,
-    };
-    let segments = source.len();
-    source
+pub fn fill(run: &mut Run, steps: Vec<capture::Step>) {
+    run.statement.steps = steps.len() as u64;
+    (run.steps, run.ops) = steps
         .into_iter()
-        .enumerate()
-        .map(|(index, steps)| {
-            let first = steps.first().context("empty captured segment")?;
-            let last = steps.last().expect("first present");
-            let carry_in = first.carry_in.clone();
-            let carry_out = last.carry_out.clone();
-            let state_in = first.state_in;
-            let state_out = last.state_out;
-            let (steps, trace) = steps.into_iter().map(step_witness).unzip();
-            Ok(Segment {
-                name: String::new(),
-                index,
-                segments,
-                carry_in,
-                carry_out,
-                state_in,
-                state_out,
-                circuit_rows: template.circuit_rows,
-                variables: template.variables,
-                rows: vec![],
-                app_in: template.app_in.clone(),
-                app_out: template.app_out.clone(),
-                app_aux: template.app_aux.clone(),
-                op_slots: template.op_slots.clone(),
-                state: template.state.clone(),
-                declared_boolean: vec![],
-                steps,
-                geometry: geometry(g),
-                op_words: template.op_words,
-                op_fields: template.op_fields,
-                trace,
-                rom: rom.to_vec(),
-                ram: ram.to_vec(),
-                statement: statement.clone(),
-            })
+        .map(|step| {
+            (
+                step.values,
+                step.ops
+                    .into_iter()
+                    .map(|[pad, write, ram, addr, vr, vw, rt, _]| OpSlot {
+                        pad: pad == 1,
+                        is_write: write == 1,
+                        is_ram: ram == 1,
+                        addr,
+                        vr,
+                        vw,
+                        rt,
+                    })
+                    .collect(),
+            )
         })
-        .collect()
-}
-
-/// Convert one captured step into the application witness and its memory records.
-pub fn step_witness(step: capture::Step) -> (Vec<Fq>, StepTrace) {
-    (
-        step.values,
-        StepTrace {
-            ops: step
-                .ops
-                .into_iter()
-                .map(|[pad, write, ram, addr, vr, vw, rt, _]| OpSlot {
-                    pad: pad == 1,
-                    is_write: write == 1,
-                    is_ram: ram == 1,
-                    addr,
-                    vr,
-                    vw,
-                    rt,
-                })
-                .collect(),
-            initial: step
-                .initial
-                .into_iter()
-                .map(|[value, stamp]| ScanSlot { value, stamp })
-                .collect(),
-            final_: step
-                .final_
-                .into_iter()
-                .map(|[value, stamp]| ScanSlot { value, stamp })
-                .collect(),
-        },
-    )
+        .unzip();
 }

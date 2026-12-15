@@ -21,7 +21,7 @@ pub enum ProvingError {
     #[error(transparent)]
     Binding(#[from] nebula::CatalogBindingError),
     #[error(transparent)]
-    Capture(#[from] nebula::SegmentError),
+    Capture(#[from] nebula::RunError),
     #[error("cannot prove an empty trace")]
     EmptyTrace,
     #[error("trace requires {segments} segments, but the profile allows {max}")]
@@ -32,30 +32,7 @@ pub enum ProvingError {
     MethodDictionary,
 }
 
-/// Statistical security that the local profiles ask of the backend.
-const MINIMUM_SECURITY_BITS: u32 = 109;
-
-/// The most steps of one proof. One step is a batch of rows, so a
-/// transaction has at most `MAX_STEPS * batch_size` rows.
 const MAX_STEPS: usize = 64;
-
-/// The geometry with the most segments, halving from `limit`, that the
-/// backend accepts at [`MINIMUM_SECURITY_BITS`].
-///
-/// The backend charges the memory fingerprint term `2 * m_mem / q^2` once per
-/// segment, so the memory sizes and the slot count bound the segment count.
-fn secure_geometry(
-    r: usize,
-    mu: usize,
-    b_ops: usize,
-    n: usize,
-    limit: usize,
-) -> Option<nebula::Geometry> {
-    std::iter::successors(Some(limit), |s_max| Some(s_max / 2))
-        .take_while(|s_max| *s_max > 0)
-        .filter_map(|s_max| nebula::Geometry::new(r, mu, b_ops, n, s_max))
-        .find(|geometry| geometry.segments_security_bits() >= MINIMUM_SECURITY_BITS)
-}
 
 /// Verifier-owned circuit configuration.
 #[derive(Clone, Debug)]
@@ -138,7 +115,7 @@ impl ProofConfig {
             .max(2)
             .next_power_of_two()
             .ilog2() as usize;
-        let geometry = secure_geometry(
+        let geometry = nebula::Geometry::new(
             r,
             mu,
             slots.len(),
@@ -172,7 +149,7 @@ impl ProofConfig {
                 .sum::<usize>();
         self.slots = (0..ports).map(|rank| vec![rank]).collect();
         let g = self.geometry;
-        self.geometry = secure_geometry(g.r, g.mu, ports, g.n, MAX_STEPS / g.n).ok_or(
+        self.geometry = nebula::Geometry::new(g.r, g.mu, ports, g.n, MAX_STEPS / g.n).ok_or(
             ProvingError::Configuration("memory geometry exceeds backend limits"),
         )?;
         Ok(self)
@@ -183,13 +160,13 @@ impl ProofConfig {
         let g = self.geometry;
         self.geometry = MAX_STEPS
             .checked_div(segment_batches)
-            .and_then(|limit| secure_geometry(g.r, g.mu, g.b_ops, segment_batches, limit))
+            .and_then(|limit| nebula::Geometry::new(g.r, g.mu, g.b_ops, segment_batches, limit))
             .ok_or(ProvingError::Configuration("invalid segment length"))?;
         Ok(self)
     }
 
     /// Memories sized for transactions within `limits`; a transaction over
-    /// a limit has no proof. Each segment contains eight packed batches.
+    /// a limit has no proof. Each step covers one packed batch.
     pub fn for_limits(limits: Limits, batch_size: usize) -> Result<Self, ProvingError> {
         let batch = Batch::new(batch_size)?;
         let (regions, [rom_cells, ram_cells]) = nebula::pack_regions(
@@ -202,7 +179,7 @@ impl ProofConfig {
         let slots = planned_slots(batch_size)?;
         let r = rom_cells.max(2).next_power_of_two().ilog2() as usize;
         let mu = ram_cells.max(rom_cells).max(2).next_power_of_two().ilog2() as usize;
-        let geometry = secure_geometry(r, mu, slots.len(), 8, MAX_STEPS / 8).ok_or(
+        let geometry = nebula::Geometry::new(r, mu, slots.len(), 1, MAX_STEPS).ok_or(
             ProvingError::Configuration("memory geometry exceeds backend limits"),
         )?;
         Ok(Self {
@@ -359,11 +336,7 @@ fn prepare_transaction(
     Ok((program, packed))
 }
 
-type PreparedInterleaving = (
-    nebula::Program,
-    Vec<Vec<nebula::live::Step>>,
-    nebula::live::Statement,
-);
+type PreparedInterleaving = (nebula::Program, PackedWitness, Vec<u64>);
 
 struct LiveInterleaving {
     batch: Batch,
@@ -435,18 +408,7 @@ impl LiveInterleaving {
         let (program, packed) =
             prepare_transaction(&self.batch, &self.app, geometry, trace, statement, roots)?;
         let methods = method_dictionary(trace);
-        let mut run =
-            nebula::live::Run::new(self.app.clone(), &program, self.initial_words(&methods));
-        let segments = packed
-            .rows
-            .chunks(geometry.n * self.batch.size)
-            .map(|segment| {
-                run.segment(&step_inputs(&self.batch, segment)?)
-                    .map_err(Into::into)
-            })
-            .collect::<Result<_, ProvingError>>()?;
-        let statement = run.statement();
-        Ok((program, segments, statement))
+        Ok((program, packed, self.initial_words(&methods)))
     }
 }
 
@@ -566,6 +528,5 @@ fn check_final_state(
 mod tests;
 
 pub mod capture_inputs;
-mod encoded_run;
 mod standalone;
 pub use standalone::{CompressedInterleavingProof, InterleavingProver, InterleavingVerifier};

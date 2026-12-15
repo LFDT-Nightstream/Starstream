@@ -13,11 +13,9 @@ proof-tests = ["prover"]
 metal = ["prover", "protogalattice/metal", "starstream-interleaving-prover/metal"]
 prover = [
     "dep:minicbor",
-    "dep:lzma-rs",
-    "dep:serde_json",
     "dep:pgl-wasm",
     "dep:pgl-application",
-    "dep:pgl-runs",
+    "dep:pgl-starstream",
     "dep:protogalattice",
     "dep:rayon",
     "dep:starstream-interleaving-prover",
@@ -26,13 +24,11 @@ prover = [
 ]
 
 [dependencies]
-lzma-rs = { version = "0.3", optional = true }
-serde_json = { workspace = true, optional = true }
 rayon = { version = "1.12", optional = true }
 minicbor = { workspace = true, optional = true, features = ["derive", "std"] }
 pgl-wasm = { workspace = true, optional = true }
 pgl-application = { workspace = true, optional = true }
-pgl-runs = { workspace = true, optional = true }
+pgl-starstream = { workspace = true, optional = true }
 protogalattice = { workspace = true, optional = true }
 sha2 = { workspace = true }
 starstream-interleaving-spec = { path = "../starstream-interleaving-spec", default-features = false }

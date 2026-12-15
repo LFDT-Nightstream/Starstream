@@ -85,6 +85,12 @@ pub struct WasmInstanceProof {
     proof: WasmProof,
 }
 
+impl WasmInstanceProof {
+    fn uses_circuit(&self, (size, rom): &CircuitId) -> bool {
+        self.size == *size && nebula::live::program_images(&self.program).0 == rom
+    }
+}
+
 pub struct TransactionProof {
     pub instances: Vec<WasmInstanceProof>,
     pub interleaving: CompressedInterleavingProof,
@@ -181,6 +187,12 @@ impl ProofPhaseTimings {
     }
 }
 
+type CircuitId = (WasmSize, Vec<u32>);
+
+fn circuit_id(size: WasmSize, program: &nebula::Program) -> CircuitId {
+    (size, nebula::live::program_images(program).0.to_vec())
+}
+
 struct WasmInput {
     index: u32,
     size: WasmSize,
@@ -200,7 +212,7 @@ impl WasmInput {
     fn from_capture(
         index: u32,
         captured: &WasmtimeTraceState,
-        circuits: &BTreeMap<WasmSize, Arc<WasmProofContext>>,
+        circuits: &BTreeMap<CircuitId, Arc<WasmProofContext>>,
     ) -> wasmtime::Result<Self> {
         let artifacts = captured.artifacts();
         let trace = pgl_wasm::traces_from_wasmtime_steps_with_host_events(
@@ -251,7 +263,11 @@ impl WasmInput {
 
         let size = WasmSize::for_run(&preload, &trace)
             .map_err(|error| wasmtime::format_err!("instance {index}: {error}"))?;
-        let program = match circuits.get(&size) {
+        let program = match circuits
+            .iter()
+            .find(|((profile, _), _)| *profile == size)
+            .map(|(_, circuit)| circuit)
+        {
             Some(circuit) => circuit.application.program(&preload)?,
             None => size.application()?.program(&preload)?,
         };
@@ -290,7 +306,8 @@ impl WasmInput {
         drop(self.trace);
         timings.phases.proving = run.proving;
         let started = Instant::now();
-        let proof = circuit.compress(&run)?;
+        let preparation = run.preparation;
+        let proof = run.compress()?;
         timings.phases.compression = started.elapsed();
         Ok(ProvedInstance {
             proof: WasmInstanceProof {
@@ -302,7 +319,7 @@ impl WasmInput {
                 proof,
             },
             timings,
-            preparation: run.preparation,
+            preparation,
         })
     }
 }
@@ -316,10 +333,10 @@ fn join<T>(worker: ScopedJoinHandle<'_, T>) -> T {
 /// Reuse across transactions to amortize circuit compilation and key setup.
 pub struct TransactionProver {
     engine: Engine,
-    wasm: BTreeMap<WasmSize, Arc<WasmProofContext>>,
+    wasm: BTreeMap<CircuitId, Arc<WasmProofContext>>,
     interleaving: Option<Arc<InterleavingProver>>,
     interleaving_verifier: Option<InterleavingVerifier>,
-    wasm_verifiers: BTreeMap<WasmSize, wasm::WasmVerifier>,
+    wasm_verifiers: BTreeMap<CircuitId, pgl_starstream::live::RunVerifier>,
 }
 
 impl TransactionProver {
@@ -350,34 +367,44 @@ impl TransactionProver {
         }
     }
 
-    fn wasm_circuit(&mut self, size: WasmSize) -> wasmtime::Result<&Arc<WasmProofContext>> {
-        Ok(match self.wasm.entry(size) {
+    fn wasm_circuit(&mut self, input: &WasmInput) -> wasmtime::Result<&Arc<WasmProofContext>> {
+        let key = circuit_id(input.size, &input.program);
+        let shared = self
+            .wasm
+            .iter()
+            .find(|((size, _), _)| *size == input.size)
+            .map(|(_, circuit)| Arc::clone(circuit));
+        Ok(match self.wasm.entry(key) {
             std::collections::btree_map::Entry::Occupied(entry) => entry.into_mut(),
             std::collections::btree_map::Entry::Vacant(entry) => {
-                let mut context = WasmProofContext::new(size)?;
-                if self.engine == Engine::Metal {
-                    context.require_metal()?;
-                }
+                self.wasm_verifiers.remove(entry.key());
+                let context = WasmProofContext::load(
+                    input.size,
+                    &input.program,
+                    self.engine == Engine::Metal,
+                    shared.as_ref().map(|c| &c.prover),
+                )?;
                 entry.insert(Arc::new(context))
             }
         })
     }
 
-    fn interleaving(&mut self) -> wasmtime::Result<&InterleavingProver> {
+    fn interleaving(
+        &mut self,
+        methods: &[MethodHash],
+        statement: &TransactionStatement,
+    ) -> wasmtime::Result<&InterleavingProver> {
         if self.interleaving.is_none() {
             let config = ProofConfig::for_limits(Limits::SMALL_DEFAULTS, BATCH_SIZE)?;
             self.interleaving_verifier = None;
-            let mut context = InterleavingProver::new(
+            let context = InterleavingProver::new(
                 config,
                 &package("PGL_LIVE_FPRIME")?,
-                &package("PGL_LIVE_INTERLEAVING")?,
+                methods,
+                statement,
+                self.engine == Engine::Metal,
             )
             .map_err(wasmtime::Error::from_anyhow)?;
-            if self.engine == Engine::Metal {
-                context
-                    .require_metal()
-                    .map_err(wasmtime::Error::from_anyhow)?;
-            }
             self.interleaving = Some(Arc::new(context));
         }
         Ok(self.interleaving.as_deref().expect("initialized above"))
@@ -408,6 +435,16 @@ impl TransactionProver {
             captured.len(),
             coroutines.len()
         );
+        let methods = method_dictionary(&transaction.trace);
+        let started = Instant::now();
+        if let Some(context) = &self.interleaving
+            && !context
+                .matches(&methods, &transaction.statement)
+                .map_err(wasmtime::Error::from_anyhow)?
+        {
+            self.interleaving = None;
+        }
+        timings.interleaving.setup = started.elapsed();
         let cached = self
             .interleaving
             .as_ref()
@@ -472,9 +509,10 @@ impl TransactionProver {
                         .take(count)
                         .try_for_each(|((index, captured), coroutine)| {
                             let input = WasmInput::from_capture(index, captured, &self.wasm);
-                            let circuit_reused = input
-                                .as_ref()
-                                .is_ok_and(|input| self.wasm.contains_key(&input.size));
+                            let circuit_reused = input.as_ref().is_ok_and(|input| {
+                                self.wasm
+                                    .contains_key(&circuit_id(input.size, &input.program))
+                            });
                             if !circuit_reused {
                                 all_reused = false;
                                 while let Some(worker) = pending.pop_front() {
@@ -488,7 +526,7 @@ impl TransactionProver {
                             }
                             let input = input?;
                             let started = Instant::now();
-                            let circuit = Arc::clone(self.wasm_circuit(input.size)?);
+                            let circuit = Arc::clone(self.wasm_circuit(&input)?);
                             let timing = WasmProofTimings {
                                 coroutine,
                                 size: input.size,
@@ -532,11 +570,12 @@ impl TransactionProver {
                 wasm_result
             })?;
         }
-        let methods = method_dictionary(&transaction.trace);
+        self.wasm
+            .retain(|key, _| instances.iter().any(|instance| instance.uses_circuit(key)));
         timings.interleaving_circuit_reused = self.interleaving.is_some();
         let started = Instant::now();
-        let interleaving = self.interleaving()?;
-        timings.interleaving.setup = started.elapsed();
+        let interleaving = self.interleaving(&methods, &transaction.statement)?;
+        timings.interleaving.setup += started.elapsed();
 
         let result = match early_interleaving {
             Some(result) => {
@@ -620,6 +659,12 @@ impl TransactionProver {
                 == token_count,
             "missing or unexpected token instance"
         );
+        self.wasm_verifiers.retain(|key, _| {
+            proof
+                .instances
+                .iter()
+                .any(|instance| instance.uses_circuit(key))
+        });
         for (index, instance) in proof.instances.iter().enumerate() {
             let (program, initial) = expected.instance(
                 instance.coroutine,
@@ -631,33 +676,52 @@ impl TransactionProver {
                 instance.last.is_terminal() && !instance.last.trapped,
                 "instance {index} did not run to completion"
             );
-            let verifier = match self.wasm.get(&instance.size) {
-                Some(circuit) => &circuit.verifier,
-                None => match self.wasm_verifiers.entry(instance.size) {
+            let key = circuit_id(instance.size, program);
+            let verifier = match self.wasm.get(&key) {
+                Some(circuit) => circuit.prover.verifier(),
+                None => match self.wasm_verifiers.entry(key) {
                     std::collections::btree_map::Entry::Occupied(entry) => entry.into_mut(),
                     std::collections::btree_map::Entry::Vacant(entry) => {
-                        entry.insert(wasm::WasmVerifier::new(instance.size)?)
+                        entry.insert(wasm::verifier(instance.size, program)?)
                     }
                 },
             };
-            verifier
-                .verify(program, *initial, instance.last, &instance.proof)
-                .with_context(|| format!("instance {index} has an invalid proof"))?;
+            wasm::verify(
+                verifier,
+                instance.size,
+                program,
+                *initial,
+                instance.last,
+                &instance.proof,
+            )
+            .with_context(|| format!("instance {index} has an invalid proof"))?;
         }
         let roots = trace_commitments(&proof.instances);
         if roots.len() != proof.instances.len() {
             bail!("two instances claim the same coroutine");
         }
-        let result = if let Some(prover) = &self.interleaving {
+        let result = if let Some(prover) = &self.interleaving
+            && prover
+                .matches(&proof.methods, statement)
+                .map_err(wasmtime::Error::from_anyhow)?
+        {
             prover.verify(&proof.methods, &proof.interleaving, statement, &roots)
         } else {
+            if let Some(verifier) = &self.interleaving_verifier
+                && !verifier
+                    .matches(&proof.methods, statement)
+                    .map_err(wasmtime::Error::from_anyhow)?
+            {
+                self.interleaving_verifier = None;
+            }
             let verifier = match &mut self.interleaving_verifier {
                 Some(verifier) => verifier,
                 slot @ None => slot.insert(
                     InterleavingVerifier::new(
                         ProofConfig::for_limits(Limits::SMALL_DEFAULTS, BATCH_SIZE)?,
                         &package("PGL_LIVE_FPRIME")?,
-                        &package("PGL_LIVE_INTERLEAVING")?,
+                        &proof.methods,
+                        statement,
                     )
                     .map_err(wasmtime::Error::from_anyhow)?,
                 ),

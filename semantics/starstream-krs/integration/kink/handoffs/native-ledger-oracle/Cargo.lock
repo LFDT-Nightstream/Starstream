@@ -2216,7 +2216,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "pgl-runs"
+name = "pgl-starstream"
 version = "0.1.0"
 dependencies = [
  "lzma-rs",
@@ -2781,7 +2781,7 @@ dependencies = [
  "anyhow",
  "minicbor",
  "pgl-application",
- "pgl-runs",
+ "pgl-starstream",
  "protogalattice",
  "starstream-interleaving-spec",
  "thiserror 2.0.21",
@@ -2858,14 +2858,12 @@ dependencies = [
 name = "starstream-proving-runtime"
 version = "0.0.0"
 dependencies = [
- "lzma-rs",
  "minicbor",
  "pgl-application",
- "pgl-runs",
+ "pgl-starstream",
  "pgl-wasm",
  "protogalattice",
  "rayon",
- "serde_json",
  "sha2",
  "starstream-interleaving-prover",
  "starstream-interleaving-spec",

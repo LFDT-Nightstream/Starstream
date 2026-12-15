@@ -2,17 +2,16 @@
 //! coroutine roots to its independently verified WASM executions.
 use std::{path::Path, time::Duration};
 
-use anyhow::{Result, ensure};
-use minicbor::{Decode, Encode};
-use pgl_runs::{
-    Segment,
-    live::{CreateContext, CreateVerifier, LiveProof},
-};
-
 use super::{
     LiveInterleaving, PreparedInterleaving, ProofConfig, capture_inputs, check_final_state,
-    encoded_run::EncodedRun,
 };
+use anyhow::{Result, ensure};
+use minicbor::{Decode, Encode};
+use pgl_starstream::{
+    Fq, Run,
+    live::{RunProof, RunProver, RunVerifier},
+};
+use protogalattice::Cpu;
 
 use crate::{TraceCommitments, terminal::TerminalClaim, transaction_commitment};
 use starstream_interleaving_spec::{MethodHash, Trace, TransactionStatement};
@@ -21,8 +20,12 @@ use starstream_interleaving_spec::{MethodHash, Trace, TransactionStatement};
 #[derive(Encode, Decode)]
 pub struct CompressedInterleavingProof {
     #[n(0)]
-    pub(super) claim: EncodedRun,
-    #[cbor(n(1), with = "minicbor::bytes")]
+    pub(super) steps: u32,
+    #[n(1)]
+    pub(super) final_state: Vec<u64>,
+    #[n(2)]
+    pub(super) ram_commitment: [u64; 4],
+    #[cbor(n(3), with = "minicbor::bytes")]
     proof: Vec<u8>,
 }
 
@@ -42,19 +45,42 @@ impl CompressedInterleavingProof {
     }
 }
 
-/// A prover prepared with trusted F′ and interleaving packages.
+impl LiveInterleaving {
+    fn template(&self, methods: &[MethodHash], statement: &TransactionStatement) -> Result<Run> {
+        let program = self.program(methods, statement)?;
+        let (rom, _) = pgl_application::nebula::live::program_images(&program);
+        capture_inputs::template(&self.geometry(), self.circuit()?, rom)
+    }
+
+    fn matches(
+        &self,
+        rom: &[u32],
+        methods: &[MethodHash],
+        statement: &TransactionStatement,
+    ) -> Result<bool> {
+        let program = self.program(methods, statement)?;
+        Ok(pgl_application::nebula::live::program_images(&program).0 == rom)
+    }
+}
+
+/// Proves interleavings for one program ROM and circuit configuration.
 pub struct InterleavingProver {
     application: LiveInterleaving,
-    template: Segment,
-    context: CreateContext,
+    template: Run,
+    context: RunProver,
 }
 
 impl InterleavingProver {
-    pub fn new(config: ProofConfig, fprime: &Path, memory: &Path) -> Result<Self> {
+    pub fn new(
+        config: ProofConfig,
+        fprime: &Path,
+        methods: &[MethodHash],
+        statement: &TransactionStatement,
+        metal: bool,
+    ) -> Result<Self> {
         let application = LiveInterleaving::new(config)?;
-        let mut template =
-            capture_inputs::template(&application.geometry(), application.circuit()?)?;
-        let context = CreateContext::load_sizes(fprime, &[], memory, &template)?;
+        let mut template = application.template(methods, statement)?;
+        let context = RunProver::load(fprime, &template, metal, None)?;
         template.rows = Vec::new();
         template.declared_boolean = Vec::new();
         Ok(Self {
@@ -64,9 +90,13 @@ impl InterleavingProver {
         })
     }
 
-    /// Require Metal for every compressed proof produced by this context.
-    pub fn require_metal(&mut self) -> Result<()> {
-        Ok(self.context.require_metal()?)
+    pub fn matches(
+        &self,
+        methods: &[MethodHash],
+        statement: &TransactionStatement,
+    ) -> Result<bool> {
+        self.application
+            .matches(&self.template.rom, methods, statement)
     }
 
     /// Verify against independently supplied methods, statement and coroutine roots
@@ -117,44 +147,69 @@ impl InterleavingProver {
 
     fn prove_prepared(
         &self,
-        (program, steps, claim): PreparedInterleaving,
+        (program, packed, initial): PreparedInterleaving,
     ) -> Result<(CompressedInterleavingProof, Duration)> {
-        let segments = capture_inputs::segments(
-            &self.template,
-            &self.application.geometry(),
+        let geometry = self.application.geometry();
+        let mut run = pgl_application::nebula::live::Run::new(
+            self.application.app.clone(),
             &program,
-            steps,
-            claim,
-        )?;
-        let proof = self.context.prove(&[], &segments, false)?;
-        let [claim] = proof.runs.as_slice() else {
-            anyhow::bail!("expected one interleaving claim")
-        };
+            initial.clone(),
+        );
+        let start = capture_inputs::run_start(geometry, &program, initial)?;
+        let cpu = Cpu::default();
+        let mut fold = self.context.start(&cpu, &start)?;
+        let mut part = self.template.clone();
+        let batch = &self.application.batch;
+        for rows in packed.rows.chunks(geometry.n * batch.size) {
+            capture_inputs::fill(&mut part, run.steps(&super::step_inputs(batch, rows)?)?);
+            fold.push(&part)?;
+        }
+        let last = part.steps.last().ok_or(super::ProvingError::EmptyTrace)?;
+        let final_state = &last[part.app_out.start as usize..part.app_out.end as usize];
+        let started = std::time::Instant::now();
+        let proof = fold.compress(final_state)?;
         Ok((
             CompressedInterleavingProof {
-                claim: EncodedRun::from(claim),
-                proof: proof.joint,
+                steps: proof.steps,
+                final_state: proof.final_state.into_iter().map(Fq::get).collect(),
+                ram_commitment: proof.ram_commitment.map(Fq::get),
+                proof: proof.bytes,
             },
-            proof.timings.joint,
+            started.elapsed(),
         ))
     }
 }
 
-/// Independent verifier built from the expected circuit and trusted packages.
+/// Verifier built from the expected circuit, trusted F′ package and program ROM.
 pub struct InterleavingVerifier {
     application: LiveInterleaving,
-    verifier: CreateVerifier,
+    verifier: RunVerifier,
+    rom: Vec<u32>,
 }
 
 impl InterleavingVerifier {
-    pub fn new(config: ProofConfig, fprime: &Path, memory: &Path) -> Result<Self> {
+    pub fn new(
+        config: ProofConfig,
+        fprime: &Path,
+        methods: &[MethodHash],
+        statement: &TransactionStatement,
+    ) -> Result<Self> {
         let application = LiveInterleaving::new(config)?;
-        let template = capture_inputs::template(&application.geometry(), application.circuit()?)?;
-        let verifier = CreateVerifier::load_sizes(fprime, &[], memory, &template)?;
+        let template = application.template(methods, statement)?;
+        let verifier = RunVerifier::load(fprime, &template)?;
         Ok(Self {
             application,
             verifier,
+            rom: template.rom,
         })
+    }
+
+    pub fn matches(
+        &self,
+        methods: &[MethodHash],
+        statement: &TransactionStatement,
+    ) -> Result<bool> {
+        self.application.matches(&self.rom, methods, statement)
     }
 
     /// Supply the independently expected method dictionary, transaction statement, and
@@ -174,7 +229,7 @@ impl InterleavingVerifier {
 impl LiveInterleaving {
     fn verify(
         &self,
-        verifier: &CreateVerifier,
+        verifier: &RunVerifier,
         methods: &[MethodHash],
         proof: &CompressedInterleavingProof,
         statement: &TransactionStatement,
@@ -183,15 +238,25 @@ impl LiveInterleaving {
         let program = self.program(methods, statement)?;
         let start =
             capture_inputs::run_start(self.geometry(), &program, self.initial_words(methods))?;
-        let proof = LiveProof {
-            joint: proof.proof.clone(),
-            runs: vec![proof.claim.clone().decode()?],
-            standalone: vec![],
-            timings: Default::default(),
+        let field = |word| {
+            Fq::from_canonical(word)
+                .ok_or_else(|| anyhow::anyhow!("noncanonical interleaving field word"))
         };
-        let verified = verifier.verify(&[], &start, &proof)?;
-        let state = &verified.interleaving().claim().final_state;
-        let commitment = transaction_commitment(statement, roots)?.map(pgl_runs::Fq::reduce);
+        let [a, b, c, d] = proof.ram_commitment;
+        let proof = RunProof {
+            steps: proof.steps,
+            final_state: proof
+                .final_state
+                .iter()
+                .copied()
+                .map(field)
+                .collect::<Result<_>>()?,
+            ram_commitment: [field(a)?, field(b)?, field(c)?, field(d)?],
+            bytes: proof.proof.clone(),
+        };
+        verifier.verify(&start, &proof)?;
+        let state = &proof.final_state;
+        let commitment = transaction_commitment(statement, roots)?.map(Fq::reduce);
         check_final_state(state, TerminalClaim::Transaction { commitment })?;
         Ok(())
     }

@@ -83,11 +83,10 @@ fn transaction_claim_binds_statement_roots_and_finished_phase() {
 }
 
 #[test]
-#[ignore = "requires the trusted F′ and interleaving packages; run in release mode"]
+#[ignore = "requires the trusted F′ package; run in release mode"]
 fn transaction_proof_round_trip() -> anyhow::Result<()> {
-    use super::encoded_run::EncodedRun;
     use crate::ivc_state::CoroutineId::{Coord, Utxo};
-    use pgl_runs::{Fq, live::LiveError};
+    use pgl_starstream::live::LiveError;
     use starstream_interleaving_spec::Step;
     let (mut trace, mut statement) = crate::transaction::tests::fixture();
     trace.0.insert(4, Step::AssertSignedBy { key: 17 });
@@ -98,12 +97,12 @@ fn transaction_proof_round_trip() -> anyhow::Result<()> {
     );
     let config = ProofConfig::for_limits(Limits::SMALL_DEFAULTS, 3)?;
     let fprime = std::env::var("PGL_LIVE_FPRIME")?;
-    let memory = std::env::var("PGL_TEST_INTERLEAVING_BATCH3")?;
-    let prover = InterleavingProver::new(config.clone(), fprime.as_ref(), memory.as_ref())?;
+    let methods = method_dictionary(&trace);
+    let prover =
+        InterleavingProver::new(config.clone(), fprime.as_ref(), &methods, &statement, false)?;
     let proof = prover.prove(&trace, &statement, &roots)?;
     drop(prover);
-    let methods = method_dictionary(&trace);
-    let verifier = InterleavingVerifier::new(config, fprime.as_ref(), memory.as_ref())?;
+    let verifier = InterleavingVerifier::new(config, fprime.as_ref(), &methods, &statement)?;
     verifier.verify(&methods, &proof, &statement, &roots)?;
     let wire = proof.to_bytes()?;
     let mut decoded = CompressedInterleavingProof::from_bytes(&wire)?;
@@ -145,17 +144,28 @@ fn transaction_proof_round_trip() -> anyhow::Result<()> {
             .and_then(|p| verifier.verify(&methods, &p, &statement, &roots))
             .is_err()
     );
-    let mut claim = decoded.claim.decode()?;
-    claim.final_state[carried_index(COL_EFFECT_ARENA_LEN_AFTER)] += Fq::ONE;
-    claim.zn = protogalattice::state_digest(&claim.final_state, &claim.final_words);
-    decoded.claim = EncodedRun::from(&claim);
+    decoded.steps += 8;
+    assert!(
+        verifier
+            .verify(&methods, &decoded, &statement, &roots)
+            .is_err()
+    );
+    decoded.steps -= 8;
+    decoded.ram_commitment[0] ^= 1;
+    assert!(
+        verifier
+            .verify(&methods, &decoded, &statement, &roots)
+            .is_err()
+    );
+    decoded.ram_commitment[0] ^= 1;
+    decoded.final_state[carried_index(COL_EFFECT_ARENA_LEN_AFTER)] ^= 1;
     let rejected = verifier
         .verify(&methods, &decoded, &statement, &roots)
         .unwrap_err();
     assert!(
         matches!(
             rejected.downcast_ref::<LiveError>(),
-            Some(LiveError::Proof(_))
+            Some(LiveError::Standalone { .. })
         ),
         "{rejected:#}"
     );
@@ -249,6 +259,10 @@ fn nebula_native_run_preserves_state_and_binds_method_rom() {
     let normalized = normalize(&trace);
     for config in [
         ProofConfig::for_limits(Limits::SMALL_DEFAULTS, 3).unwrap(),
+        ProofConfig::for_limits(Limits::SMALL_DEFAULTS, 3)
+            .unwrap()
+            .with_segment_batches(8)
+            .unwrap(),
         ProofConfig::for_trace_benchmark(&trace, &statement, 3, 8).unwrap(),
     ] {
         let batch = Batch::new(config.batch_size).unwrap();
@@ -256,7 +270,10 @@ fn nebula_native_run_preserves_state_and_binds_method_rom() {
         let expected_final = final_state(&batch, &packed);
         let segment_size = config.geometry.n * batch.size;
         let original_rows = packed.rows.len();
-        assert!(!original_rows.is_multiple_of(segment_size));
+        assert_eq!(
+            original_rows.is_multiple_of(segment_size),
+            config.geometry.n == 1
+        );
         pad_to_segments(
             &batch,
             &mut packed,
@@ -292,7 +309,7 @@ fn nebula_native_run_preserves_state_and_binds_method_rom() {
             .map(|segment| step_inputs(&batch, segment).unwrap())
             .collect();
         for segment in &segments {
-            run.segment(segment).unwrap();
+            run.steps(segment).unwrap();
         }
         assert_eq!(*run.state(), state_words(&final_state(&batch, &packed)));
 
@@ -300,7 +317,7 @@ fn nebula_native_run_preserves_state_and_binds_method_rom() {
         let shorter = &normalized.method_table[1..];
         let mut wrong_length =
             nebula::Run::new(app.clone(), &program, state_words(&initial_state(shorter)));
-        assert!(wrong_length.segment(&segments[0]).is_err());
+        assert!(wrong_length.steps(&segments[0]).is_err());
 
         let mut other_methods = normalized.method_table.clone();
         other_methods[0].0[0] ^= 1;
@@ -312,7 +329,7 @@ fn nebula_native_run_preserves_state_and_binds_method_rom() {
             &other_program,
             state_words(&initial_state(&other_methods)),
         );
-        assert!(segments.iter().any(|segment| run.segment(segment).is_err()));
+        assert!(segments.iter().any(|segment| run.steps(segment).is_err()));
     }
 }
 
@@ -384,7 +401,7 @@ fn planned_slots_bind_and_run_like_one_slot_per_port() {
                 state_words(&initial_state(&normalized.method_table)),
             );
             for segment in packed.rows.chunks(config.geometry.n * size) {
-                run.segment(&step_inputs(&batch, segment).unwrap()).unwrap();
+                run.steps(&step_inputs(&batch, segment).unwrap()).unwrap();
             }
             finals.push(run.state().clone());
         }
@@ -408,9 +425,12 @@ fn initial_limits_cover_the_fixture() -> Result<(), ProvingError> {
     let app = application(&batch, &used)?;
     let methods = method_dictionary(&trace);
     statement.inputs.push(statement.inputs[0].clone());
-    let original = program(&app, &methods, &statement)?.d_init();
+    let original = program(&app, &methods, &statement)?;
     statement.input_tokens[2].owner = 1;
-    assert_ne!(original, program(&app, &methods, &statement)?.d_init());
+    assert_ne!(
+        nebula::live::program_images(&original),
+        nebula::live::program_images(&program(&app, &methods, &statement)?)
+    );
     let limits = ProofConfig::for_limits(Limits::SMALL_DEFAULTS, 3)?;
     for (id, region) in &used.regions {
         let (_, limit) = limits
@@ -430,7 +450,7 @@ fn initial_limits_cover_the_fixture() -> Result<(), ProvingError> {
 }
 
 #[test]
-#[ignore = "requires the trusted F′ and interleaving packages; run in release mode"]
+#[ignore = "requires the trusted F′ package; run in release mode"]
 fn transaction_proof_timings() -> anyhow::Result<()> {
     let (trace, statement, roots) = transaction_fixture();
     let batch_size = std::env::var("STARSTREAM_PROOF_BATCH_SIZE")
@@ -473,9 +493,9 @@ fn transaction_proof_timings() -> anyhow::Result<()> {
         config.geometry
     );
     let fprime = std::path::PathBuf::from(std::env::var("PGL_LIVE_FPRIME")?);
-    let memory = std::path::PathBuf::from(std::env::var("PGL_LIVE_INTERLEAVING")?);
+    let methods = method_dictionary(&trace);
     let start = std::time::Instant::now();
-    let prover = InterleavingProver::new(config.clone(), &fprime, &memory)?;
+    let prover = InterleavingProver::new(config.clone(), &fprime, &methods, &statement, false)?;
     eprintln!("prover setup: {:?}", start.elapsed());
     let start = std::time::Instant::now();
     let proof = prover.prove(&trace, &statement, &roots)?;
@@ -484,9 +504,8 @@ fn transaction_proof_timings() -> anyhow::Result<()> {
     eprintln!("compressed proof: {} bytes", bytes.len());
     drop(prover);
     let start = std::time::Instant::now();
-    let verifier = InterleavingVerifier::new(config, &fprime, &memory)?;
+    let verifier = InterleavingVerifier::new(config, &fprime, &methods, &statement)?;
     eprintln!("verifier setup: {:?}", start.elapsed());
-    let methods = method_dictionary(&trace);
     let start = std::time::Instant::now();
     verifier.verify(&methods, &proof, &statement, &roots)?;
     eprintln!("verification: {:?}", start.elapsed());

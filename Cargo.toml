@@ -105,7 +105,7 @@ zeroize = { version = "1.8.2", default-features = false }
 
 pgl-application = { path = ".deps/nightstream/frontend/pgl-application" }
 pgl-wasm = { path = ".deps/nightstream/frontend/pgl-wasm" }
-pgl-runs = { path = ".deps/nightstream/crates/pgl-runs" }
+pgl-starstream = { path = ".deps/nightstream/crates/pgl-starstream" }
 protogalattice = { path = ".deps/nightstream/crates/protogalattice" }
 k = { package = "krs", git = "https://github.com/midnightntwrk/k-rust", rev = "69d19e5b4ad58098c3338947be32229ab6a20e2c" }
 

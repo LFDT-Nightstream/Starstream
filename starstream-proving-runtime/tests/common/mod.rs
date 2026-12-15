@@ -675,13 +675,15 @@ pub fn prove_wasm_instances(execution: &TracedExecution) -> wasmtime::Result<()>
             instance.trace.len(),
             segments.len()
         );
-        let context = match compiled.entry(size) {
+        let context = match compiled.entry((
+            size,
+            pgl_application::nebula::live::program_images(&program)
+                .0
+                .to_vec(),
+        )) {
             std::collections::btree_map::Entry::Occupied(entry) => entry.into_mut(),
             std::collections::btree_map::Entry::Vacant(entry) => {
-                let mut context = WasmProofContext::new(size)?;
-                if cfg!(feature = "metal") {
-                    context.require_metal()?;
-                }
+                let context = WasmProofContext::new(size, &program, cfg!(feature = "metal"))?;
                 entry.insert(context)
             }
         };
@@ -693,6 +695,16 @@ pub fn prove_wasm_instances(execution: &TracedExecution) -> wasmtime::Result<()>
         );
         let proof = context.prove(&program, initial, final_state, segments.into_iter().map(Ok))?;
         context.verify(&program, initial, final_state, &proof)?;
+        let (rom, ram) = pgl_application::nebula::live::program_images(&program);
+        let mut changed_ram = ram.to_vec();
+        changed_ram[0] ^= 1;
+        let changed_program =
+            pgl_application::nebula::Program::new(size.geometry(), rom.to_vec(), changed_ram)?;
+        assert!(
+            context
+                .verify(&changed_program, initial, final_state, &proof)
+                .is_err()
+        );
         let mut changed = final_state;
         changed.comm_chain[0] ^= 1;
         assert!(context.verify(&program, initial, changed, &proof).is_err());
