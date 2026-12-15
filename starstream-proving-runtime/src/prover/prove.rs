@@ -149,6 +149,7 @@ impl TransactionProof {
 pub struct ProofPhaseTimings {
     /// Circuit and compression-key setup, including cache lookups.
     pub setup: Duration,
+    /// WASM proving excludes construction of the input segments on both cold and reused circuits.
     pub proving: Duration,
     pub compression: Duration,
 }
@@ -187,6 +188,12 @@ struct WasmInput {
     initial: WasmStepState,
     last: WasmStepState,
     trace: Vec<WasmVmStep>,
+}
+
+struct ProvedInstance {
+    proof: WasmInstanceProof,
+    timings: WasmProofTimings,
+    preparation: Duration,
 }
 
 impl WasmInput {
@@ -271,23 +278,22 @@ impl WasmInput {
         self,
         circuit: &WasmProofContext,
         mut timings: WasmProofTimings,
-        prebuilt: Option<Vec<Vec<WasmStep>>>,
-    ) -> wasmtime::Result<(WasmInstanceProof, WasmProofTimings)> {
-        let started = Instant::now();
-        let segments = match prebuilt {
-            Some(parts) => parts,
-            None => self.segments()?.collect::<wasmtime::Result<Vec<_>>>()?,
-        };
-        let (proof, compression) = circuit.prove_timed(
+    ) -> wasmtime::Result<ProvedInstance> {
+        let cpu = protogalattice::Cpu::default().with_threads(rayon::current_num_threads());
+        let run = circuit.fold(
+            &cpu,
             &self.program,
             self.initial,
             self.last,
-            segments.into_iter().map(Ok),
+            self.segments()?,
         )?;
-        timings.phases.proving = started.elapsed() - compression;
-        timings.phases.compression = compression;
-        Ok((
-            WasmInstanceProof {
+        drop(self.trace);
+        timings.phases.proving = run.proving;
+        let started = Instant::now();
+        let proof = circuit.compress(&run)?;
+        timings.phases.compression = started.elapsed();
+        Ok(ProvedInstance {
+            proof: WasmInstanceProof {
                 coroutine: timings.coroutine.encoded(),
                 size: self.size,
                 program: self.program,
@@ -296,7 +302,8 @@ impl WasmInput {
                 proof,
             },
             timings,
-        ))
+            preparation: run.preparation,
+        })
     }
 }
 
@@ -453,10 +460,10 @@ impl TransactionProver {
                 });
                 let mut overlap = early.is_some();
                 let mut pending: VecDeque<ScopedJoinHandle<'_, _>> = VecDeque::new();
-                let mut record = |(instance, timing): (WasmInstanceProof, WasmProofTimings)| {
-                    timings.total.accumulate(timing.phases);
-                    timings.wasm.push(timing);
-                    instances.push(instance);
+                let mut record = |instance: ProvedInstance| {
+                    timings.total.accumulate(instance.timings.phases);
+                    timings.wasm.push(instance.timings);
+                    instances.push(instance.proof);
                 };
                 let mut wasm_result =
                     inputs
@@ -479,11 +486,6 @@ impl TransactionProver {
                                 overlap = false;
                             }
                             let input = input?;
-                            let prebuilt = if overlap || (!tail && all_reused) {
-                                None
-                            } else {
-                                Some(input.segments()?.collect::<wasmtime::Result<Vec<_>>>()?)
-                            };
                             let started = Instant::now();
                             let circuit = Arc::clone(self.wasm_circuit(input.size)?);
                             let timing = WasmProofTimings {
@@ -495,7 +497,7 @@ impl TransactionProver {
                                     ..Default::default()
                                 },
                             };
-                            let job = move || input.prove(&circuit, timing, prebuilt);
+                            let job = move || input.prove(&circuit, timing);
                             if overlap {
                                 pending.push_back(workers.spawn(move || match pools {
                                     Some((pool, _)) => pool.install(job),
@@ -504,7 +506,12 @@ impl TransactionProver {
                             } else {
                                 let started = Instant::now();
                                 let result = job()?;
-                                proof_wall += started.elapsed();
+                                let elapsed = started.elapsed();
+                                proof_wall += if tail || !all_reused {
+                                    elapsed - result.preparation
+                                } else {
+                                    elapsed
+                                };
                                 record(result);
                             }
                             Ok(())

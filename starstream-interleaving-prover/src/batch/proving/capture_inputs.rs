@@ -117,39 +117,7 @@ pub fn segments(
             let carry_out = last.carry_out.clone();
             let state_in = first.state_in;
             let state_out = last.state_out;
-            let (steps, trace) = steps
-                .into_iter()
-                .map(|step| {
-                    (
-                        step.values,
-                        StepTrace {
-                            ops: step
-                                .ops
-                                .into_iter()
-                                .map(|[pad, write, ram, addr, vr, vw, rt, _]| OpSlot {
-                                    pad: pad == 1,
-                                    is_write: write == 1,
-                                    is_ram: ram == 1,
-                                    addr,
-                                    vr,
-                                    vw,
-                                    rt,
-                                })
-                                .collect(),
-                            initial: step
-                                .initial
-                                .into_iter()
-                                .map(|[value, stamp]| ScanSlot { value, stamp })
-                                .collect(),
-                            final_: step
-                                .final_
-                                .into_iter()
-                                .map(|[value, stamp]| ScanSlot { value, stamp })
-                                .collect(),
-                        },
-                    )
-                })
-                .unzip();
+            let (steps, trace) = steps.into_iter().map(step_witness).unzip();
             Ok(Segment {
                 name: String::new(),
                 index,
@@ -178,4 +146,36 @@ pub fn segments(
             })
         })
         .collect()
+}
+
+/// Convert one captured step into the application witness and its memory records.
+pub fn step_witness(step: capture::Step) -> (Vec<Fq>, StepTrace) {
+    (
+        step.values,
+        StepTrace {
+            ops: step
+                .ops
+                .into_iter()
+                .map(|[pad, write, ram, addr, vr, vw, rt, _]| OpSlot {
+                    pad: pad == 1,
+                    is_write: write == 1,
+                    is_ram: ram == 1,
+                    addr,
+                    vr,
+                    vw,
+                    rt,
+                })
+                .collect(),
+            initial: step
+                .initial
+                .into_iter()
+                .map(|[value, stamp]| ScanSlot { value, stamp })
+                .collect(),
+            final_: step
+                .final_
+                .into_iter()
+                .map(|[value, stamp]| ScanSlot { value, stamp })
+                .collect(),
+        },
+    )
 }

@@ -1016,6 +1016,37 @@ mod proving {
     use super::*;
 
     #[tokio::test]
+    #[ignore = "requires trusted Nightstream packages and a release build"]
+    async fn multi_segment_counter_proves_and_verifies() -> wasmtime::Result<()> {
+        use starstream_proving_runtime::{Engine, TransactionProver, decode_captured_execution};
+        let source = STORAGE_COUNTER
+            .replace(
+                "count = count + value;",
+                "let mut i = 0;
+             while (i < value) {
+                 count = count + 1;
+                 i = i + 1;
+             }",
+            )
+            .replace("counter.add(13)", "counter.add(90)");
+        let (traced, registry) =
+            common::trace_coordination_script_with_registry(&source, "example").await?;
+        let execution = decode_captured_execution(&registry, [])?;
+        let rows = traced.instances[1].trace.len();
+        eprintln!("counter rows={rows}");
+        let mut prover = TransactionProver::new(Engine::Optimized);
+        let (proof, timings) = prover.prove(&registry, &execution)?;
+        let size = proof.instances[1].size;
+        eprintln!(
+            "size={size:?} segments={} timings={timings:?}",
+            rows.div_ceil(size.segment_rows())
+        );
+        assert!(rows > size.segment_rows());
+        let verification = common::prepare_contract_verification(&traced.wasm, "example", &proof)?;
+        prover.verify(&proof, &verification, &execution.transaction.statement)
+    }
+
+    #[tokio::test]
     #[ignore = "requires trusted Nightstream packages; run with --release --features proof-tests -- --ignored"]
     async fn minted_payment_proof_round_trip() -> wasmtime::Result<()> {
         use starstream_proving_runtime::{Engine, TransactionProver, decode_captured_execution};

@@ -192,6 +192,14 @@ pub struct WasmProofContext {
     compression: ProverKey,
 }
 
+pub(super) struct FoldedWasm<'a> {
+    ivc: LaneIvc<'a>,
+    segments: u64,
+    final_words: [u64; 42],
+    pub(super) proving: Duration,
+    pub(super) preparation: Duration,
+}
+
 impl WasmProofContext {
     pub fn new(size: WasmSize) -> Result<Self> {
         let circuit = Circuit::load(size)?;
@@ -230,66 +238,78 @@ impl WasmProofContext {
         last: WasmStepState,
         segments: impl IntoIterator<Item = Result<Vec<WasmStep>>>,
     ) -> Result<WasmProof> {
-        Ok(self.prove_timed(program, initial, last, segments)?.0)
+        let cpu = Cpu::default().with_threads(rayon::current_num_threads());
+        let run = self.fold(&cpu, program, initial, last, segments)?;
+        self.compress(&run)
     }
 
-    pub(super) fn prove_timed(
-        &self,
+    pub(super) fn fold<'a>(
+        &'a self,
+        cpu: &'a Cpu,
         program: &Program,
         initial: WasmStepState,
         last: WasmStepState,
         segments: impl IntoIterator<Item = Result<Vec<WasmStep>>>,
-    ) -> Result<(WasmProof, Duration)> {
+    ) -> Result<FoldedWasm<'a>> {
+        let started = Instant::now();
         let mut captured = capture::Run::new(self.application.clone(), program, initial);
-        let steps = segments
-            .into_iter()
-            .map(|part| Ok(captured.segment(&part?)?))
-            .collect::<Result<Vec<_>>>()?;
         let geometry = self.verifier.size.geometry();
-        let segments = capture_inputs::segments(
-            &self.template,
-            &geometry,
-            program,
-            steps,
-            captured.statement(),
-        )
-        .map_err(wasmtime::Error::from_anyhow)?;
         let start = capture_inputs::run_start(geometry, program, state_words(initial))
             .map_err(wasmtime::Error::from_anyhow)?;
         let (mut memory, z0) =
             HonestRun::<Secret<Fq>>::start_with_state(&start.plan, &start.initial);
-        let cpu = Cpu::default().with_threads(rayon::current_num_threads());
-        let mut ivc = LaneIvc::start(&self.assembly, &self.setup, &cpu, &z0).map_err(error)?;
+        let mut ivc = LaneIvc::start(&self.assembly, &self.setup, cpu, &z0).map_err(error)?;
         let n = self.verifier.n;
-        for segment in &segments {
+        let mut proving = started.elapsed();
+        let mut preparation = Duration::ZERO;
+        let mut segments = segments.into_iter();
+        loop {
+            let started = Instant::now();
+            let Some(part) = segments.next() else { break };
+            let part = part?;
+            preparation += started.elapsed();
+            let started = Instant::now();
+            let mut segment = self.template.clone();
+            (segment.steps, segment.trace) = captured
+                .segment(&part)?
+                .into_iter()
+                .map(capture_inputs::step_witness)
+                .unzip();
             let words = segment.memory_words(&mut memory, n).map_err(error)?;
             for (i, block) in words.iter().enumerate() {
                 let inputs = self
                     .block
-                    .private_inputs(segment, i * n..(i + 1) * n, block);
+                    .private_inputs(&segment, i * n..(i + 1) * n, block);
                 ivc.step(&inputs).map_err(error)?;
             }
+            proving += started.elapsed();
         }
+        let started = Instant::now();
         let carry = memory.final_words();
         let final_state = canonical_state(last)?;
         ensure!(
             ivc.state() == state_digest(&final_state, &carry),
             "WASM run did not reach its expected final state"
         );
-        let started = Instant::now();
-        let argument = compress_lane_ivc(&self.compression, &[(&self.verifier.key, &ivc)])
+        Ok(FoldedWasm {
+            ivc,
+            segments: captured.statement().segments,
+            final_words: carry.map(Fq::get),
+            proving: proving + started.elapsed(),
+            preparation,
+        })
+    }
+
+    pub(super) fn compress(&self, run: &FoldedWasm<'_>) -> Result<WasmProof> {
+        let argument = compress_lane_ivc(&self.compression, &[(&self.verifier.key, &run.ivc)])
             .map_err(error)?
             .to_bytes();
-        let elapsed = started.elapsed();
-        Ok((
-            WasmProof {
-                steps: ivc.steps(),
-                segments: segments.len() as u64,
-                final_words: carry.map(Fq::get),
-                argument,
-            },
-            elapsed,
-        ))
+        Ok(WasmProof {
+            steps: run.ivc.steps(),
+            segments: run.segments,
+            final_words: run.final_words,
+            argument,
+        })
     }
 
     /// Check this instance's proof against the caller's authenticated program and expected states.
