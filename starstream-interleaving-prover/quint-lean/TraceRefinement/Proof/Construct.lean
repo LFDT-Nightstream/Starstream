@@ -47,33 +47,14 @@ theorem advanceConstructor {events : EventSet} (minting : Bool) {w m f s}
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
     (rep : Represents (registers (circuit.stateIn w)) m s) (available : RowAvailable events w) :
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.state.tx_signers = s.state.tx_signers := by
-  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextUtxo, _, resources, tokens⟩ := rep
+  have which : ExecutionRows.scriptCall (ExecutionRows.constructorCall minting) := by cases minting <;> decide
+  obtain ⟨txPhase, coord, allowed, _⟩ := scriptCallGuard which sel satisfied rep
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextUtxo, _, resources, tokens, _⟩ := rep
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextUtxo resources tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have methods := EffectDictionary.lengthPreserved satisfied
   have running := ExecutionRows.rowRunning sel satisfied
-  have txPhase : s.state.tx_phase = .Running := by
-    have eq := running.1.symm.trans tx
-    revert eq
-    cases s.state.tx_phase <;> decide
-  have nonempty : 0 < Quint.List.length s.state.call_stack := stack ▸ ExecutionRows.rowStackPositive sel satisfied
-  obtain ⟨phaseIn, phaseOut, depthOut, headOut⟩ := ExecutionRows.constructorPhase sel satisfied
-  have live : s.state.curr_cid_phase = .Executing ∨ s.state.curr_cid_phase = .EffectHandlerExecuting := by
-    change word w (CircuitRow.column "COL_CURR_PHASE_BEFORE") = _ at phase
-    change word w (CircuitRow.column "COL_CURR_PHASE_BEFORE") = 0 ∨ word w (CircuitRow.column "COL_CURR_PHASE_BEFORE") = 4 at phaseIn
-    simp only [phase] at phaseIn
-    revert phaseIn
-    cases s.state.curr_cid_phase <;> decide
-  change word w (CircuitRow.column "COL_CURR_BEFORE") = _ at curr
-  obtain ⟨index, code⟩ := ExecutionRows.constructorCaller sel satisfied
-  have isCoord : s.state.curr = .Coord index := by
-    apply coroutineCode_injective
-    rw [← curr, code]
-    change 4 * index = 4 * index + 0
-    omega
-  have turn := runningOfCode curr (ExecutionRows.rowCoroutinePositive sel satisfied)
-  have allowed : Allowed s .NewUtxo := by
-    rcases live with h | h <;> simp_all [Allowed, action_allowed, FieldRepresentation.get, getFrom]
+  obtain ⟨_, phaseOut, depthOut, headOut⟩ := ExecutionRows.scriptCallPhase which sel satisfied
   have target : word w (CircuitRow.column "COL_CALL_TARGET") = coroutineCode (constructorTarget s minting) := by
     cases minting
     · exact (ExecutionRows.newUtxoTarget sel satisfied).trans
@@ -85,7 +66,7 @@ theorem advanceConstructor {events : EventSet} (minting : Bool) {w m f s}
   have matched : MatchingStep events w s t := by
     refine matchingStepOfBranch (branch := .take_call_constructor) (ExecutionRows.constructorCall minting)
       sel.active (by cases minting <;> rfl) ?_
-    refine constructorStep s minting (Operands.eventIdentity w) (Operands.arguments w) allowed (Operands.validArguments w) (by rw [isCoord]; rfl) ?_
+    refine constructorStep s minting (Operands.eventIdentity w) (Operands.arguments w) allowed (Operands.validArguments w) coord ?_
     cases minting <;> exact available _ sel.active
   refine ⟨t, matched, ?_, rfl⟩
   have parents := BoundaryReplay.parentUnwritten sel (by cases minting <;> decide) replay
@@ -99,9 +80,9 @@ theorem advanceConstructor {events : EventSet} (minting : Bool) {w m f s}
       show ¬(s.state.call_stack.length : Int) < 0 by omega]
   constructor <;> try first | rw [registersOut] | rw [parents]
   · exact running.2.trans (running.1.symm.trans tx)
-  · exact (ExecutionRows.transferTarget
-      (Or.inr (Or.inr (Or.inr (Or.inr (by cases minting <;> decide))))) sel satisfied).trans target
-  · exact congrArg (fun x : F => (x.val : Int)) phaseOut
+  · exact (ExecutionRows.transferTarget (by cases minting <;> decide) sel satisfied).trans target
+  · rw [ite_eq_right (by cases minting <;> decide)] at phaseOut
+    exact congrArg (fun x : F => (x.val : Int)) phaseOut
   · change word w (CircuitRow.column "COL_CALL_SP_AFTER") = _
     simpa [t, afterConstructor, Quint.List.length] using (ExecutionRows.pushStack pushing sel satisfied).trans (congrArg (·+1) stack)
   · exact headOut.trans head
@@ -127,8 +108,9 @@ theorem advanceConstructor {events : EventSet} (minting : Bool) {w m f s}
     rw [top]
     obtain ⟨args, identity⟩ := ExecutionRows.constructorHandoff sel satisfied
     exact ⟨pendingArguments "_AFTER" args, congrArg some (pendingIdentity "_AFTER" identity)⟩
-  · exact resources.push sel satisfied replay txPhase target _ _
+  · exact resources.push (by cases minting <;> decide) sel satisfied replay txPhase target rfl rfl
   · exact tokens.allocate sel satisfied replay _ _
+  · exact fun h => by cases h
 
 /-- Entry checks the pending call against the top frame and starts the constructor body. -/
 theorem advanceEnterConstructor {events : EventSet} (minting : Bool) {w m f s}
@@ -136,7 +118,7 @@ theorem advanceEnterConstructor {events : EventSet} (minting : Bool) {w m f s}
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
     (rep : Represents (registers (circuit.stateIn w)) m s) (available : RowAvailable events w) :
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.state.tx_signers = s.state.tx_signers := by
-  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextUtxo, call, resources, tokens⟩ := rep
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextUtxo, call, resources, tokens, _⟩ := rep
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextUtxo call resources tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have running := ExecutionRows.rowRunning sel satisfied
@@ -177,7 +159,7 @@ theorem advanceEnterConstructor {events : EventSet} (minting : Bool) {w m f s}
       · exact matchingStepOfBranch .enterConstructor sel.active rfl
           (enterConstructorStep s _ _ allowed (by rw [utxo]; rfl) (Operands.validArguments w) kind
             arguments ctor (available _ sel.active))
-      · exact tokens.keep (by decide) sel satisfied replay rfl rfl
+      · exact tokens.keep (by decide) sel satisfied replay rfl rfl rfl
     · obtain ⟨i, code⟩ := ExecutionRows.enterMintToken sel satisfied
       have token : s.state.curr = .Token i := coroutineCode_injective (curr.symm.trans code)
       let id := word w ResourceRows.tokenTypeId
@@ -205,5 +187,6 @@ theorem advanceEnterConstructor {events : EventSet} (minting : Bool) {w m f s}
   · exact fun h => by cases h
   · exact resources.keep (by cases minting <;> decide) sel satisfied replay rfl rfl rfl
   · exact out
+  · exact fun h => by cases h
 
 end TraceRefinement.Proof

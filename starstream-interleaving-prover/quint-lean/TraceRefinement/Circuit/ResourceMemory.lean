@@ -8,13 +8,13 @@ namespace ResourceMemory
 
 set_option maxRecDepth 8192
 
-theorem stable {op w m f} (other : ¬instantiates op) (sel : Selected op w) (sat : circuit.Sat w)
+theorem stable {op w m f} (other : ¬pushesInstance op) (sel : Selected op w) (sat : circuit.Sat w)
     (replay : Replay m (circuit.events w) f) : f instances = m instances := by
   apply (EffectPorts.noWrite replay instances push _ (by decide)).1
   change ((circuit.env w push).val : Int) = 0
   rw [pushGate sel sat, ite_eq_right other]; rfl
 
-theorem writeInstance {op w m f} (pushing : instantiates op) (sel : Selected op w) (sat : circuit.Sat w)
+theorem writeInstance {op w m f} (pushing : pushesInstance op) (sel : Selected op w) (sat : circuit.Sat w)
     (replay : Replay m (circuit.events w) f) (a : Address) :
     f instances a = if a = [word w instanceDepthAfter] then some (word w (column "COL_CALL_TARGET")) else m instances a := by
   have on : EffectPorts.gate w push := by
@@ -39,15 +39,51 @@ private theorem inactive {op w} (sel : Selected op w) (sat : circuit.Sat w) :
   obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hc
   exact argumentOff sel sat ⟨i, List.mem_range.mp hi⟩
 
-theorem resolverStable {op w m f} (other : ¬binds op)
+private theorem resolverUnwritten {op w m f} (other : ¬binds op)
     (sel : Selected op w) (sat : circuit.Sat w) (replay : Replay m (circuit.events w) f) :
-    f resolver = m resolver := by
-  refine (EffectPorts.preserved replay resolver (bindHandle :: arguments) ?_ (by decide)).1
+    f resolver = m resolver ∧ ∀ a v, Event.read resolver a v ∈ circuit.events w → m resolver a = some v := by
+  refine EffectPorts.preserved replay resolver (bindHandle :: arguments) ?_ (by decide)
   intro c hc
   rcases List.mem_cons.mp hc with rfl | h
   · change ((circuit.env w bindHandle).val : Int) = 0
     rw [resolverGate sel sat, ite_eq_right other]; rfl
   · exact inactive sel sat c h
+
+theorem resolverStable {op w m f} (other : ¬binds op)
+    (sel : Selected op w) (sat : circuit.Sat w) (replay : Replay m (circuit.events w) f) :
+    f resolver = m resolver := (resolverUnwritten other sel sat replay).1
+
+/-- Both handles resolve in the caller's incoming memory. -/
+theorem attachReads {w m f} (sel : Selected .attach w) (sat : circuit.Sat w)
+    (replay : Replay m (circuit.events w) f) :
+    m resolver [word w holder, word w handle] = some (word w value) ∧
+    m resolver [word w holder, word w secondHandle] = some (word w secondValue) := by
+  have reads := (resolverUnwritten (by decide) sel sat replay).2
+  have on : EffectPorts.gate w primaryRead := by
+    change ((circuit.env w primaryRead).val : Int) = 1
+    rw [attachRead sel sat]; rfl
+  have second : EffectPorts.gate w secondRead := by
+    change ((circuit.env w secondRead).val : Int) = 1
+    rw [secondReadOn (by decide) sel sat]; rfl
+  exact ⟨reads _ _ (EffectPorts.readEvent (cs := [holder, handle]) (v := value) (by decide) on),
+    reads _ _ (EffectPorts.readEvent (cs := [holder, secondHandle]) (v := secondValue) (by decide) second)⟩
+
+/-- Among the supported rows, only Attach writes the token owner table. -/
+theorem ownersStable {op w m f} (other : op ≠ .attach) (sel : Selected op w)
+    (replay : Replay m (circuit.events w) f) : f tokenOwners = m tokenOwners :=
+  (EffectPorts.noWrite replay tokenOwners Opcode.attach.selector
+    (EffectPorts.off sel (Ne.symm other)) (by decide)).1
+
+/-- Only a detached token can be claimed. The checked write records the destination's ID. -/
+theorem claim {w m f} (sel : Selected .attach w) (sat : circuit.Sat w)
+    (replay : Replay m (circuit.events w) f) :
+    m tokenOwners [word w callTarget] = some 0 ∧
+    f tokenOwners = update m tokenOwners [word w callTarget] (word w secondValue) tokenOwners := by
+  obtain ⟨checked, out⟩ := EffectPorts.checkedWrite (id := tokenOwners) (cs := [callTarget])
+    (v := secondValue) (prior := some unbound) replay [] (by simp) (by decide) (by decide) (EffectPorts.on sel)
+  change m tokenOwners [word w callTarget] = some (word w unbound) at checked
+  rw [unboundZero sat] at checked
+  exact ⟨checked, out⟩
 
 /-- The holder-local handle was unbound. The active write binds it to the resolved value. -/
 theorem bindFresh {op w m f} (binding : binds op) (sel : Selected op w) (sat : circuit.Sat w)
@@ -69,7 +105,7 @@ theorem upcastSource {w m f} (sel : Selected .upcast w) (sat : circuit.Sat w)
     m resolver [word w holder, word w secondHandle] = some (word w secondValue) := by
   have on : EffectPorts.gate w secondRead := by
     change ((circuit.env w secondRead).val : Int) = 1
-    rw [upcastRead sel sat]; rfl
+    rw [secondReadOn (by decide) sel sat]; rfl
   have only := EffectPorts.onlyWrite (id := resolver) (cs := [holder, handle]) (v := value)
     (g := bindHandle) (prior := some unbound) arguments (inactive sel sat) (by decide)
   apply EffectPorts.readOther replay only

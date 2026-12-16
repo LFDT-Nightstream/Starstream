@@ -32,6 +32,7 @@ inductive Steps (step : circuit.Assignment → SpecState → SpecState → Prop)
   | cons {s t u w ws} : step w s t → Steps step t ws u → Steps step s (w :: ws) u
 
 def rowEvent (w : circuit.Assignment) : ExecutionRows.Opcode → lean_bridge.Event
+  | .attach => .AttachEvent { token := word w ResourceRows.handle, destination := word w ResourceRows.secondHandle }
   | .upcast => .UpcastEvent { source := word w ResourceRows.secondHandle, result := word w ResourceRows.handle }
   | .assertSignedBy => .AssertSignedByEvent (requestedSigner w)
   | .popEffectHandlerFrame => .PopEffectHandlerFrameEvent
@@ -60,7 +61,7 @@ def MatchesEvent (w : circuit.Assignment) (event : lean_bridge.Event) : Prop :=
   ∃ op : ExecutionRows.Opcode, circuit.env w op.selector = 1 ∧ rowEvent w op = event
 
 private def supportedOpcodes : List ExecutionRows.Opcode :=
-  [.assertSignedBy, .upcast, .popEffectHandlerFrame, .pushEffectHandlerFrame, .addEffectHandler,
+  [.assertSignedBy, .upcast, .attach, .popEffectHandlerFrame, .pushEffectHandlerFrame, .addEffectHandler,
    .raiseEffect, .skipEffectHandler, .enterEffectHandler, .exitEffectHandler, .resumeEffect,
    .receiveCallResult, .returnCall, .newUtxo, .enterConstructor, .mint, .enterMint, .receiveNewResourceHandle]
 
@@ -171,9 +172,9 @@ def registers (carried : List F) : Registers :=
   Registers.readFrom fun name i =>
     (carried[columns.idxOf (CircuitRow.column (name ++ "_BEFORE") i)]!).val
 
-/-- Relates a circuit boundary to a Quint state for signer checks, scope mutations and effect
-dispatch, from raise to resume, for returning and receiving a call result, and for creating a
-UTXO or token, entering its constructor, receiving its handle and upcasting it.
+/-- Relates the registers and memory at a circuit boundary to the Quint state.
+The relation covers signer checks, effect scopes and dispatch, calls and returns,
+resource handles and token ownership.
 
 Scope metadata describes allocated nodes. For each valid method slot, registration agrees with
 set membership, including at future node IDs where the effect is still unregistered. The frame
@@ -205,6 +206,9 @@ structure Represents (registers : Registers) (memory : MemoryState) (s : SpecSta
       some (Operands.decodeIdentity fun i => (registers.pendingIdentity[i]!).toNat)
   resources : Resources registers.instanceDepth memory s
   tokens : Tokens registers.nextToken memory s
+  /-- A token waiting for its attachment callback has the new owner's ID in the first pending word. -/
+  attachment : s.state.curr_cid_phase = .CallEnterPending → ∀ i, s.state.curr = .Token i →
+    registers.pending[0]? = some (coroutineCode (Quint.Map.get s.state.token_owners s.state.curr))
 
 def Supported (w : circuit.Assignment) : Prop :=
   ∃ op : ExecutionRows.Opcode, circuit.env w op.selector = 1

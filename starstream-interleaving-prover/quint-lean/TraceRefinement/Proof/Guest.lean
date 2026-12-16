@@ -116,7 +116,7 @@ theorem advance {events : EventSet} {w op m f s} (sel : ExecutionRows.GuestSelec
     ∃ t : SpecState, MatchingStep events w s t ∧
       Represents (registers (circuit.stateOut w)) f t ∧ t.state.tx_signers = s.state.tx_signers := by
   have allowed := guardOfBoundary sel satisfied rep wf
-  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextUtxo, _, resources, tokens⟩ := rep
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextUtxo, _, resources, tokens, _⟩ := rep
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextUtxo resources tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have methods := EffectDictionary.lengthPreserved satisfied
@@ -128,11 +128,11 @@ theorem advance {events : EventSet} {w op m f s} (sel : ExecutionRows.GuestSelec
     rw [phase] at bound
     refine ⟨?_, ?_, ?_, ?_⟩ <;> intro pending <;> rw [pending] at bound <;> contradiction
   have guest := live.1
-  have entering : s.state.curr_cid_phase ≠ .CtorEnterPending := by
+  have entering : Entered s.state.curr_cid_phase := by
     have bound := ExecutionRows.guestPhase sel satisfied
     change word w (CircuitRow.column "COL_CURR_PHASE_BEFORE") = _ at phase
     rw [phase] at bound
-    intro pending; rw [pending] at bound; contradiction
+    constructor <;> intro pending <;> rw [pending] at bound <;> contradiction
   have hn := (ExecutionRows.nextUtxoStable (by cases op <;> decide) sel satisfied).trans nextUtxo
   have hc : (rowRegisters w "_AFTER").curr = coroutineCode s.state.curr :=
     (ExecutionRows.currPreserved sel satisfied).trans curr
@@ -156,8 +156,9 @@ theorem advance {events : EventSet} {w op m f s} (sel : ExecutionRows.GuestSelec
     constructor <;> try first | rw [registersOut] | rw [parents]
     exacts [ht, hc, hp, hs, headEq.trans head, depthEq.trans depth, arena, parentMap,
       .cast methods (contextKeepGuest (by decide) (by decide) sel replay ctx rfl guest),
-      framesOut (by decide), fun h => (idle rfl h).elim, hn, fun h => (entering h).elim,
-      out, tokens.keep (by decide) sel satisfied replay rfl rfl]
+      framesOut (by decide), fun h => (idle rfl h).elim, hn, fun h => (entering.1 h).elim,
+      out, tokens.keep (by decide) sel satisfied replay rfl rfl rfl,
+      fun h => (entering.2 h).elim]
   | assertSignedBy =>
     obtain ⟨headEq, depthEq⟩ := ExecutionRows.guestScopeStable (by decide) sel satisfied
     have parents := BoundaryReplay.parentPreserved sel (by decide) replay
@@ -168,9 +169,10 @@ theorem advance {events : EventSet} {w op m f s} (sel : ExecutionRows.GuestSelec
     constructor <;> try first | rw [registersOut] | rw [parents]
     exacts [ht, hc, hp, hs, headEq.trans head, depthEq.trans depth, arena, parentMap,
       .cast methods (contextKeepGuest (by decide) (by decide) sel replay ctx rfl guest),
-      framesOut (by decide), fun h => (idle rfl h).elim, hn, fun h => (entering h).elim,
+      framesOut (by decide), fun h => (idle rfl h).elim, hn, fun h => (entering.1 h).elim,
       resources.keep (by decide) sel satisfied replay rfl rfl rfl,
-      tokens.keep (by decide) sel satisfied replay rfl rfl]
+      tokens.keep (by decide) sel satisfied replay rfl rfl rfl,
+      fun h => (entering.2 h).elim]
   | popEffectHandlerFrame =>
     have parents := BoundaryReplay.parentPreserved sel (by decide) replay
     have arena := (ExecutionRows.arenaStable (by decide) sel satisfied).trans arenaLength
@@ -196,9 +198,10 @@ theorem advance {events : EventSet} {w op m f s} (sel : ExecutionRows.GuestSelec
     constructor <;> try first | rw [registersOut] | rw [parents]
     exacts [ht, hc, hp, hs, parent, rfl, arena, parentMap,
       .cast methods (contextKeepGuest (by decide) (by decide) sel replay ctx rfl guest),
-      framesOut (by decide), fun h => (idle rfl h).elim, hn, fun h => (entering h).elim,
+      framesOut (by decide), fun h => (idle rfl h).elim, hn, fun h => (entering.1 h).elim,
       resources.keep (by decide) sel satisfied replay rfl rfl rfl,
-      tokens.keep (by decide) sel satisfied replay rfl rfl]
+      tokens.keep (by decide) sel satisfied replay rfl rfl rfl,
+      fun h => (entering.2 h).elim]
   | pushEffectHandlerFrame =>
     let id := Operands.effectFrameId w
     have bound := ExecutionRows.frameBound satisfied
@@ -252,9 +255,10 @@ theorem advance {events : EventSet} {w op m f s} (sel : ExecutionRows.GuestSelec
     · exact framesOut (by decide)
     · exact fun h => (idle rfl h).elim
     · exact hn
-    · exact fun h => (entering h).elim
+    · exact fun h => (entering.1 h).elim
     · exact resources.keep (by decide) sel satisfied replay rfl rfl rfl
-    · exact tokens.keep (by decide) sel satisfied replay rfl rfl
+    · exact tokens.keep (by decide) sel satisfied replay rfl rfl rfl
+    · exact fun h => (entering.2 h).elim
   | addEffectHandler =>
     have facts := ExecutionRows.addScope sel satisfied
     have pos : 0 < s.state.effect_local_depth := depth ▸ facts.1
@@ -293,8 +297,9 @@ theorem advance {events : EventSet} {w op m f s} (sel : ExecutionRows.GuestSelec
     · exact framesOut (by decide)
     · exact fun h => (idle rfl h).elim
     · exact hn
-    · exact fun h => (entering h).elim
+    · exact fun h => (entering.1 h).elim
     · exact resources.keep (by decide) sel satisfied replay rfl rfl rfl
-    · exact tokens.keep (by decide) sel satisfied replay rfl rfl
+    · exact tokens.keep (by decide) sel satisfied replay rfl rfl rfl
+    · exact fun h => (entering.2 h).elim
 
 end TraceRefinement.Proof

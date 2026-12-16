@@ -334,24 +334,31 @@ theorem Instances.pop {s t : SpecState} (nonempty : 0 < s.state.call_stack.lengt
   rw [stack]
   exact Nat.add_right_cancel ((callsBelow nonempty).trans count)
 
-/-- A key other than the transaction context does not register the context. -/
-theorem putFresh {ν : Type} {methods : Quint.Map CoroutineId ν} {k : CoroutineId} {v : ν} (other : k ≠ .Coord 0)
-    (member : CoroutineId.Coord 0 ∈ Quint.Map.put methods k v) : CoroutineId.Coord 0 ∈ methods := by
+/-- Only UTXOs can be targets of a method call. -/
+def MethodTargets (methods : Quint.Map CoroutineId (Quint.Set String)) : Prop :=
+  ∀ c, c ∈ methods → «starstream::is_utxo» c = true
+
+theorem MethodTargets.put {methods k v} (targets : MethodTargets methods)
+    (utxo : «starstream::is_utxo» k = true) : MethodTargets (Quint.Map.put methods k v) := by
+  intro c member
   rcases Std.ExtTreeMap.mem_insert.mp member with same | old
-  · exact absurd (Std.LawfulEqOrd.eq_of_compare same) other
-  · exact old
+  · exact Std.LawfulEqOrd.eq_of_compare same ▸ utxo
+  · exact targets c old
+
+/-- The owner lookup in `enter_attach` is defined for a token awaiting call entry. -/
+def PendingAttachment (s : SpecState) : Prop :=
+  s.state.curr_cid_phase = .CallEnterPending → ∀ i, s.state.curr = .Token i →
+    s.state.curr ∈ s.state.token_owners
 
 /-- `Coord(0)` is the transaction context and runs no code. Coordinators are allocated from one,
-so the context is never an instance, and it never registers a method. -/
+so the context is never an instance. -/
 structure ContextIdle (s : SpecState) : Prop where
   allocator : 1 ≤ s.state.next_coordinator_id
   instances : CoroutineId.Coord 0 ∉ s.state.instance_stack
-  methods : CoroutineId.Coord 0 ∉ s.state.enabled_methods
 
 theorem ContextIdle.same {s t : SpecState} (c : ContextIdle s)
     (allocator : t.state.next_coordinator_id = s.state.next_coordinator_id)
-    (instances : t.state.instance_stack = s.state.instance_stack)
-    (methods : t.state.enabled_methods = s.state.enabled_methods) : ContextIdle t :=
-  ⟨allocator ▸ c.allocator, instances ▸ c.instances, methods ▸ c.methods⟩
+    (instances : t.state.instance_stack = s.state.instance_stack) : ContextIdle t :=
+  ⟨allocator ▸ c.allocator, instances ▸ c.instances⟩
 
 end TraceRefinement

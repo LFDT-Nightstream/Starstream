@@ -49,7 +49,7 @@ private theorem Resolver.bind {m bindings key target} {f : MemoryState} (r : Res
     simpa [same, Quint.Map.get_put, Ne.symm same] using r k v cell
 
 theorem Resources.keep {op w m f s} {t : SpecState} (r : Resources (word w instanceDepthBefore) m s)
-    (ordinary : ¬instantiates op ∧ ¬pops op ∧ ¬binds op) (sel : Selected op w) (satisfied : circuit.Sat w)
+    (ordinary : ¬pushesInstance op ∧ ¬pops op ∧ ¬binds op) (sel : Selected op w) (satisfied : circuit.Sat w)
     (replay : Replay m (circuit.events w) f)
     (tx : t.state.tx_phase = s.state.tx_phase) (stack : t.state.instance_stack = s.state.instance_stack)
     (bindings : t.state.resource_resolver = s.state.resource_resolver) :
@@ -63,19 +63,24 @@ theorem Resources.keep {op w m f s} {t : SpecState} (r : Resources (word w insta
   · rw [stack]; unfold InstanceCells; rw [stable]; exact r.cells
   · rw [bindings]; unfold Resolver; rw [unchanged]; exact r.resolver
 
-theorem Resources.push {minting w m f s} (r : Resources (word w instanceDepthBefore) m s)
-    (sel : Selected (constructorCall minting) w) (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
-    (running : s.state.tx_phase = .Running)
-    (target : word w (column "COL_CALL_TARGET") = coroutineCode (constructorTarget s minting))
-    (ctor args) : Resources (word w instanceDepthAfter) f (afterConstructor s minting ctor args) := by
-  have pushing : instantiates (constructorCall minting) := by cases minting <;> decide
+/-- Constructors and program calls push the resolved callee without changing any handles. -/
+theorem Resources.push {op w m f s} {t : SpecState} {callee : CoroutineId}
+    (r : Resources (word w instanceDepthBefore) m s)
+    (pushing : pushesInstance op) (sel : Selected op w) (satisfied : circuit.Sat w)
+    (replay : Replay m (circuit.events w) f) (running : s.state.tx_phase = .Running)
+    (target : word w callTarget = coroutineCode callee)
+    (stack : t.state.instance_stack = s.state.instance_stack ++ [callee])
+    (bindings : t.state.resource_resolver = s.state.resource_resolver) :
+    Resources (word w instanceDepthAfter) f t := by
+  have noPop : ¬pops op := by cases op <;> first | exact absurd pushing (by decide) | decide
+  have noBind : ¬binds op := by cases op <;> first | exact absurd pushing (by decide) | decide
   have addr : word w instanceDepthAfter = s.state.instance_stack.length := by
-    rw [ResourceRows.depth sel satisfied, r.count running]; cases minting <;> simp [constructorCall, pops, instantiates]
+    rw [ResourceRows.depth sel satisfied, r.count running, ite_eq_left pushing, ite_eq_right noPop]; simp
   constructor
   · intro _
-    simp [afterConstructor, addr]
+    simp [stack, addr]
   · intro i c pos lookup v cell
-    change (s.state.instance_stack ++ [constructorTarget s minting])[i]? = some c at lookup
+    rw [stack] at lookup
     rw [ResourceMemory.writeInstance pushing sel satisfied replay, addr] at cell
     by_cases old : i < s.state.instance_stack.length
     · rw [List.getElem?_append_left old] at lookup
@@ -85,10 +90,11 @@ theorem Resources.push {minting w m f s} (r : Resources (word w instanceDepthBef
       have last : i = s.state.instance_stack.length := by omega
       subst i
       simp at lookup cell
-      rw [← lookup, ← cell, target]
-  · change Resolver f s.state.resource_resolver
+      rw [← lookup, ← cell]
+      exact target
+  · rw [bindings]
     unfold Resolver
-    rw [ResourceMemory.resolverStable (by cases minting <;> decide) sel satisfied replay]
+    rw [ResourceMemory.resolverStable noBind sel satisfied replay]
     exact r.resolver
 
 private theorem Resources.pop {op w m f s} (r : Resources (word w instanceDepthBefore) m s)
@@ -97,7 +103,7 @@ private theorem Resources.pop {op w m f s} (r : Resources (word w instanceDepthB
     0 < word w instanceDepthBefore ∧
     ((«utils::pop_last» s.state.instance_stack).length : Int) = word w instanceDepthAfter + 1 ∧
     InstanceCells f («utils::pop_last» s.state.instance_stack) := by
-  have other : ¬instantiates op := by rcases receives with rfl | rfl <;> decide
+  have other : ¬pushesInstance op := by rcases receives with rfl | rfl <;> decide
   have dec := ResourceRows.depth sel satisfied
   rw [ite_eq_right other, ite_eq_left receives] at dec
   have nonneg : 0 ≤ word w instanceDepthAfter := Int.natCast_nonneg _
@@ -175,5 +181,28 @@ theorem Resources.upcast {w m f s} (r : Resources (word w instanceDepthBefore) m
   · unfold InstanceCells
     rw [ResourceMemory.stable (by decide) sel satisfied replay]
     exact r.cells
+
+/-- The two nonzero reads establish both map memberships before either Quint lookup. -/
+theorem Resources.attach {w m f s} (r : Resources (word w instanceDepthBefore) m s)
+    (sel : Selected .attach w) (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
+    (curr : word w (column "COL_CURR_BEFORE") = coroutineCode s.state.curr) :
+    handleKey s (word w handle) ∈ s.state.resource_resolver ∧
+    handleKey s (word w secondHandle) ∈ s.state.resource_resolver ∧
+    word w callTarget = coroutineCode (resolved s (word w handle)) ∧
+    word w secondValue = coroutineCode (resolved s (word w secondHandle)) ∧
+    (∃ i, resolved s (word w handle) = .Token i) ∧
+    (∃ j, resolved s (word w secondHandle) = .Utxo j) := by
+  obtain ⟨who, same, _⟩ := attachBinding sel satisfied
+  obtain ⟨i, token⟩ := attachTarget sel satisfied
+  obtain ⟨j, owner⟩ := attachOwner sel satisfied
+  obtain ⟨first, second⟩ := ResourceMemory.attachReads sel satisfied replay
+  rw [who, curr, same] at first
+  rw [who, curr] at second
+  have src := r.resolver (handleKey s (word w handle)) _ first
+  have dst := r.resolver (handleKey s (word w secondHandle)) _ second
+  have a := src.1.mpr (by omega)
+  have b := dst.1.mpr (by omega)
+  exact ⟨a, b, src.2 a, dst.2 b, ⟨i, coroutineCode_injective ((src.2 a).symm.trans token)⟩,
+    ⟨j, coroutineCode_injective ((dst.2 b).symm.trans owner)⟩⟩
 
 end TraceRefinement

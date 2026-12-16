@@ -1,6 +1,6 @@
 import TraceRefinement.Circuit.ExecutionRows
 
-/-! Instance depth and the write gates of the holder-local resource resolver. -/
+/-! Instance depth, holder-local resolver accesses and token ownership. -/
 
 open StarstreamCircuit CircuitRow RangeRows PGLApplication ExecutionRows
 open ProtogaLattice ProtogaLattice.Exec.Circuit
@@ -23,13 +23,13 @@ def argumentWrite (i : Nat) := column "COL_CALL_HANDLE_WRITE" i
 
 private def k (v : F) : Lin Params.v1Modulus := ⟨v, []⟩
 
-/-- The opcodes that push a new instance onto the instance stack. -/
-def instantiates (op : Opcode) := op = .newUtxo ∨ op = .mint
-instance (op : Opcode) : Decidable (instantiates op) := by unfold instantiates; infer_instance
+/-- Calls that push onto the instance stack. -/
+def pushesInstance (op : Opcode) := op = .newUtxo ∨ op = .mint ∨ op = .attach
+instance (op : Opcode) : Decidable (pushesInstance op) := by unfold pushesInstance; infer_instance
 
 theorem pushGate {op w} (sel : Selected op w) (sat : circuit.Sat w) :
-    circuit.env w push = if instantiates op then 1 else 0 := by
-  let v : F := if instantiates op then 1 else 0
+    circuit.env w push = if pushesInstance op then 1 else 0 := by
+  let v : F := if pushesInstance op then 1 else 0
   have h : (⟨⟨v, [(push,-1)]⟩, k 1, k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) := by
     cases op <;> exact exported sel sat 3 rows3
   apply Eq.symm
@@ -60,13 +60,14 @@ theorem resolverGate {op w} (sel : Selected op w) (sat : circuit.Sat w) :
 
 def secondHandle := column "COL_RESOURCE_RESOLVER_SECOND_ADDR_HANDLE"
 def secondValue := column "COL_RESOLVER_SECOND_VALUE"
+def primaryRead := column "COL_RESOURCE_RESOLVER_READ"
 def secondRead := column "COL_RESOLVER_SECOND_READ"
 
-/-- Upcast reads its source through the second resolver port. -/
-theorem upcastRead {w} (sel : Selected .upcast w) (sat : circuit.Sat w) :
+/-- Upcast reads its source here, and Attach reads the destination. -/
+theorem secondReadOn {op w} (which : op = .upcast ∨ op = .attach) (sel : Selected op w) (sat : circuit.Sat w) :
     circuit.env w secondRead = 1 := by
-  have h : (⟨⟨-1, [(secondRead,1)]⟩, k 1, k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) :=
-    exported sel sat 1 rows1
+  have h : (⟨⟨-1, [(secondRead,1)]⟩, k 1, k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) := by
+    rcases which with rfl | rfl <;> exact exported sel sat 1 rows1
   apply sub_eq_zero.mp
   simpa [Row.holds_bilinear, Lin.eval, k, sub_eq_add_neg, add_comm] using h
 
@@ -88,28 +89,81 @@ theorem upcastDistinct {w} (sel : Selected .upcast w) (sat : circuit.Sat w) :
 private def secondTerms := termsFor rows48 "COL_RESOLVER_SECOND_VALUE" secondValue
 private def secondBit (i : Nat) := secondTerms[i]!.1
 
+private theorem secondKind {w} (sat : circuit.Sat w) :
+    (circuit.env w (secondBit 0) = 0 ∨ circuit.env w (secondBit 0) = 1) ∧
+    (circuit.env w (secondBit 1) = 0 ∨ circuit.env w (secondBit 1) = 1) ∧
+    ∃ q : Nat, (circuit.env w secondValue).val =
+      (circuit.env w (secondBit 0)).val + 2 * (circuit.env w (secondBit 1)).val + 4 * q := by
+  have bits (t) (ht : t ∈ secondTerms) := bit_of_row w sat t.1
+    (fromChunk _ rfl 48 rfl ((by decide : ∀ t ∈ secondTerms, bitRow t.1 ∈ rows48.map TaggedRow.row) t ht))
+  have mem : (⟨lc secondTerms, varLC one, varLC secondValue, 0⟩ : Row Params.v1Modulus) ∈
+      rows48.map TaggedRow.row := by decide
+  exact packedKind secondTerms bits (by decide) (by decide) (by decide) sat (sat.2 _ (fromChunk _ rfl 48 rfl mem))
+
 /-- The source has exactly one kind bit set, so it cannot be the unbound sentinel. -/
 theorem upcastBound {w} (sel : Selected .upcast w) (sat : circuit.Sat w) :
     word w secondValue ≠ 0 := by
   have h : (⟨k 1, ⟨-1, [(secondBit 0,1),(secondBit 1,1)]⟩, k 0, 0⟩ :
       Row Params.v1Modulus).Holds (circuit.env w) := exported sel sat 1 rows1
-  have bits (t) (ht : t ∈ secondTerms) := bit_of_row w sat t.1
-    (fromChunk _ rfl 48 rfl ((by decide : ∀ t ∈ secondTerms, bitRow t.1 ∈ rows48.map TaggedRow.row) t ht))
-  have mem : (⟨lc secondTerms, varLC one, varLC secondValue, 0⟩ : Row Params.v1Modulus) ∈
-      rows48.map TaggedRow.row := by decide
-  have eq := sat.2 _ (fromChunk _ rfl 48 rfl mem)
-  simp [Row.holds_bilinear, lc, varLC, Lin.eval, show circuit.env w one = 1 from sat.1] at eq
-  have sum := bitSum (circuit.env w) secondTerms bits (by decide)
-  rw [eq] at sum
-  have parts : secondTerms = (secondBit 0,1) :: (secondBit 1,2) :: secondTerms.drop 2 := by decide
-  rw [parts] at sum
-  simp only [List.map_cons, List.sum_cons, show (1 : F).val = 1 by rfl, show (2 : F).val = 2 by rfl] at sum
+  obtain ⟨_, _, q, sum⟩ := secondKind sat
   intro zero
   unfold word at zero
   have lo : circuit.env w (secondBit 0) = 0 := Fin.ext (by change _ = 0; omega)
   have hi : circuit.env w (secondBit 1) = 0 := Fin.ext (by change _ = 0; omega)
   simp [Row.holds_bilinear, k, Lin.eval, lo, hi] at h
   exact (by decide : Params.v1Modulus ≠ 1) h
+
+def callTarget := column "COL_CALL_TARGET"
+private def targetTerms := termsFor rows73 "COL_CALL_TARGET" callTarget
+private def targetBit (i : Nat) := targetTerms[i]!.1
+
+/-- The first resolver read supplies the token that receives the turn. -/
+theorem attachTarget {w} (sel : Selected .attach w) (sat : circuit.Sat w) :
+    ∃ i : Int, word w callTarget = 4 * i + 2 := by
+  have bits (t) (ht : t ∈ targetTerms) := bit_of_row w sat t.1 (by
+    have mem : ∀ t ∈ targetTerms, bitRow t.1 ∈ rows72.map TaggedRow.row ∨ bitRow t.1 ∈ rows73.map TaggedRow.row := by decide
+    rcases mem t ht with h | h
+    · exact fromChunk _ rfl 72 rfl h
+    · exact fromChunk _ rfl 73 rfl h)
+  have mem : (⟨lc targetTerms, varLC one, varLC callTarget, 0⟩ : Row Params.v1Modulus) ∈ rows73.map TaggedRow.row := by decide
+  obtain ⟨lo, hi, q, eq⟩ := packedKind (loBit := targetBit 0) (hiBit := targetBit 1) targetTerms bits
+    (by decide) (by decide) (by decide) sat (sat.2 _ (fromChunk _ rfl 73 rfl mem))
+  have gate : (⟨k 1, ⟨-2, [(targetBit 0,1),(targetBit 1,2)]⟩, k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) :=
+    exported sel sat 3 rows3
+  simp [Row.holds_bilinear, Lin.eval, k] at gate
+  refine ⟨q, ?_⟩
+  unfold word
+  rcases lo with l | l <;> rcases hi with h | h <;> rw [l, h] at gate eq <;>
+    first | exact absurd gate (by decide) | (simp only [Fin.val_zero, show (1 : F).val = 1 by rfl] at eq; omega)
+
+/-- The second resolver read supplies the UTXO that will own the token. -/
+theorem attachOwner {w} (sel : Selected .attach w) (sat : circuit.Sat w) :
+    ∃ i : Int, word w secondValue = 4 * i + 1 := by
+  have gate : (⟨k 1, ⟨-1, [(secondBit 0,1),(secondBit 1,2)]⟩, k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) :=
+    exported sel sat 3 rows3
+  obtain ⟨lo, hi, q, eq⟩ := secondKind sat
+  simp [Row.holds_bilinear, Lin.eval, k] at gate
+  refine ⟨q, ?_⟩
+  unfold word
+  rcases lo with l | l <;> rcases hi with h | h <;> rw [l, h] at gate eq <;>
+    first | exact absurd gate (by decide) | (simp only [Fin.val_zero, show (1 : F).val = 1 by rfl] at eq; omega)
+
+/-- Attach enables the primary resolver port for its token handle. -/
+theorem attachRead {w} (sel : Selected .attach w) (sat : circuit.Sat w) :
+    circuit.env w primaryRead = 1 := by
+  have h : (⟨⟨-1, [(primaryRead,1)]⟩, k 1, k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) :=
+    exported sel sat 1 rows1
+  apply sub_eq_zero.mp
+  simpa [Row.holds_bilinear, Lin.eval, k, sub_eq_add_neg, add_comm] using h
+
+/-- Both handles belong to the caller. The token becomes current and the callback receives the owner. -/
+theorem attachBinding {w} (sel : Selected .attach w) (sat : circuit.Sat w) :
+    word w holder = word w (column "COL_CURR_BEFORE") ∧ word w value = word w callTarget ∧
+    word w (column "COL_PENDING_VALUE_AFTER") = word w secondValue := by
+  refine ⟨wordEq _ _ (exported sel sat 3 rows3), wordEq _ _ (exported sel sat 3 rows3),
+    Eq.trans (b := word w (column "COL_ARGUMENT_ROOT")) ?_ (wordEq _ _ (exported sel sat 3 rows3))⟩
+  apply wordEq
+  exact exported sel sat 3 rows3
 
 theorem unboundZero {w} (sat : circuit.Sat w) : word w unbound = 0 := by
   have h := sat.2 _ (fromChunk _ rfl 0 (chunk := rows0) rfl
@@ -139,7 +193,7 @@ theorem argumentOff {op w} (sel : Selected op w) (sat : circuit.Sat w) (i : Fin 
 /-- Both depth registers are range checked. This excludes popping the entry coordinator
 (depth zero) as well as wrapping on a push. -/
 theorem depth {op w} (sel : Selected op w) (sat : circuit.Sat w) :
-    word w instanceDepthAfter = word w instanceDepthBefore + (if instantiates op then 1 else 0) - (if pops op then 1 else 0) := by
+    word w instanceDepthAfter = word w instanceDepthBefore + (if pushesInstance op then 1 else 0) - (if pops op then 1 else 0) := by
   have h := sat.2 _ (fromChunk _ rfl 3 (chunk := rows3) rfl
     (by decide : (⟨lc [(instanceDepthAfter,1),(instanceDepthBefore,-1),(push,-1),(pop,1)], varLC one, k 0, 0⟩ :
       Row Params.v1Modulus) ∈ rows3.map TaggedRow.row))

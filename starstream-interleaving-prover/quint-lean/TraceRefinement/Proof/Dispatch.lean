@@ -21,7 +21,7 @@ theorem advanceRaise {events : EventSet} {w m f s} (sel : ExecutionRows.Selected
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
     (rep : Represents (registers (circuit.stateIn w)) m s) (available : RowAvailable events w) :
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.state.tx_signers = s.state.tx_signers := by
-  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextUtxo, _, resources, tokens⟩ := rep
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextUtxo, _, resources, tokens, _⟩ := rep
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextUtxo resources tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have methods := EffectDictionary.lengthPreserved satisfied
@@ -53,7 +53,7 @@ theorem advanceRaise {events : EventSet} {w m f s} (sel : ExecutionRows.Selected
   have parents := BoundaryReplay.parentUnwritten sel (by decide) replay
   constructor <;> try first | rw [registersOut] | rw [parents]
   · exact running.2.trans (running.1.symm.trans tx)
-  · exact (ExecutionRows.transferTarget (Or.inl rfl) sel satisfied).trans ((ExecutionRows.raiseFrame sel satisfied).2.2.trans curr)
+  · exact (ExecutionRows.transferTarget (by decide) sel satisfied).trans ((ExecutionRows.raiseFrame sel satisfied).2.2.trans curr)
   · exact congrArg (fun x : F => (x.val : Int)) (ExecutionRows.raiseFrame sel satisfied).2.1
   · change word w (CircuitRow.column "COL_CALL_SP_AFTER") = _
     simpa [t, afterRaise, Quint.List.length] using (ExecutionRows.pushStack rfl sel satisfied).trans (congrArg (·+1) stack)
@@ -78,13 +78,14 @@ theorem advanceRaise {events : EventSet} {w m f s} (sel : ExecutionRows.Selected
   · exact (ExecutionRows.nextUtxoStable (by decide) sel satisfied).trans nextUtxo
   · exact fun h => by cases h
   · exact resources.keep (by decide) sel satisfied replay rfl rfl rfl
-  · exact tokens.keep (by decide) sel satisfied replay rfl rfl
+  · exact tokens.keep (by decide) sel satisfied replay rfl rfl rfl
+  · exact fun h => by cases h
 
 theorem advanceSearch {events : EventSet} {op w m f s}
     (which : op = .skipEffectHandler ∨ op = .enterEffectHandler) (sel : ExecutionRows.Selected op w)
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f) (rep : Represents (registers (circuit.stateIn w)) m s) (wf : WellFormed s) (available : RowAvailable events w) :
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.state.tx_signers = s.state.tx_signers := by
-  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextUtxo, _, resources, tokens⟩ := rep
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextUtxo, _, resources, tokens, _⟩ := rep
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextUtxo resources tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have methods := EffectDictionary.lengthPreserved satisfied
@@ -178,7 +179,8 @@ theorem advanceSearch {events : EventSet} {op w m f s}
       · exact hn
       · exact fun h => absurd (pending.symm.trans h) (by decide)
       · exact resources.keep (by decide) sel satisfied replay rfl rfl rfl
-      · exact tokens.keep (by decide) sel satisfied replay rfl rfl
+      · exact tokens.keep (by decide) sel satisfied replay rfl rfl rfl
+      · exact fun h => absurd (pending.symm.trans h) (by decide)
     · have allowed : Allowed s .EnterEffectHandler := by
         cases hc : s.state.curr <;> simp_all [Allowed, action_allowed, FieldRepresentation.get, getFrom]
       have present : Operands.eventIdentity w ∈ node.effects := member.mp (by decide)
@@ -207,7 +209,7 @@ theorem advanceSearch {events : EventSet} {op w m f s}
       constructor <;> try first | rw [registersOut] | rw [parents]
       · exact ht
       · change word w (CircuitRow.column "COL_CURR_AFTER") = coroutineCode (Quint.List.nth s.state.effect_arena i).owner
-        rw [nth]; exact (ExecutionRows.transferTarget (Or.inr (Or.inl rfl)) sel satisfied).trans owner
+        rw [nth]; exact (ExecutionRows.transferTarget (by decide) sel satisfied).trans owner
       · exact congrArg (fun x : F => (x.val : Int)) (ExecutionRows.enterScope sel satisfied).2.2.2.1
       · exact hs
       · exact parent
@@ -220,6 +222,7 @@ theorem advanceSearch {events : EventSet} {op w m f s}
       · exact hn
       · exact fun h => by cases h
       · exact resources.keep (by decide) sel satisfied replay rfl rfl rfl
-      · exact tokens.keep (by decide) sel satisfied replay rfl rfl
+      · exact tokens.keep (by decide) sel satisfied replay rfl rfl rfl
+      · exact fun h => by cases h
 
 end TraceRefinement.Proof

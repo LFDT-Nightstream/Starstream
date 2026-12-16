@@ -122,9 +122,15 @@ theorem witnessRepresented : Represents (registers witnessCarried) witnessMemory
       have empty : witnessState.state.resource_resolver = Quint.Map.empty := by rfl
       simp [empty, Quint.Map.empty]
   tokens := by
-    refine ⟨by decide, ?_⟩
-    intro c member
-    rw [show witnessState.state.token_type_ids = Quint.Map.empty by rfl] at member
-    simp [Quint.Map.empty] at member
+    refine ⟨by decide, ?_, ?_⟩
+    · intro c member
+      rw [show witnessState.state.token_type_ids = Quint.Map.empty by rfl] at member
+      simp [Quint.Map.empty] at member
+    · intro i v cell
+      simp +decide [witnessMemory] at cell
+      subst v
+      have empty : witnessState.state.token_owners = Quint.Map.empty := by rfl
+      simp [empty, Quint.Map.empty]
+  attachment := fun entering => absurd entering (by decide)
 
 end TraceRefinement.Proof

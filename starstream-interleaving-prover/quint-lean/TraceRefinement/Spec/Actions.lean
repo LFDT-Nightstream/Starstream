@@ -251,6 +251,43 @@ theorem receiveStep {events : EventSet} (s : SpecState) (result : List Int) (all
 def handleKey (s : SpecState) (handle : Int) : ResourceKey :=
   { holder := s.state.curr, handle := handle }
 
+def resolved (s : SpecState) (handle : Int) : CoroutineId :=
+  Quint.Map.get s.state.resource_resolver (handleKey s handle)
+
+/-- Claim the token for the destination UTXO and call its attachment callback. -/
+def afterAttach (s : SpecState) (token destination : Int) : SpecState :=
+  let target := resolved s token
+  { last_event := .AttachEvent { token, destination }, state := { s.state with
+      token_owners := Quint.Map.put s.state.token_owners target (resolved s destination)
+      curr := target
+      curr_cid_phase := .CallEnterPending
+      effect_local_depth := 0
+      instance_stack := s.state.instance_stack ++ [target]
+      call_stack := s.state.call_stack ++ [{
+        kind := .ProgramCall, caller := s.state.curr,
+        expected_arguments := «starstream::UNIT_VALUE», expected_result := «starstream::UNIT_VALUE»,
+        expected_identity := none, saved_phase := s.state.curr_cid_phase,
+        saved_effect_head := s.state.effect_head, saved_effect_depth := s.state.effect_local_depth }] } }
+
+theorem attachStep {events : EventSet} (s : SpecState) (token destination : Int)
+    (allowed : Allowed s .CallMethod) (coord : «starstream::is_coord» s.state.curr = true)
+    (receiver : handleKey s token ∈ s.state.resource_resolver)
+    (dest : handleKey s destination ∈ s.state.resource_resolver)
+    {i j : Int} (target : resolved s token = .Token i) (owner : resolved s destination = .Utxo j)
+    (detached : resolved s token ∉ s.state.token_owners)
+    (available : (.AttachEvent { token, destination } : lean_bridge.Event) ∈ events) :
+    BridgeStep events s .take_attach_34 (afterAttach s token destination) := by
+  simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_attach_34.ext.derived_eq,
+    take_attach_34.ext.tr]
+  refine ⟨.AttachEvent { token, destination }, available, rfl, allowed, coord, ?_, ?_, ?_, ?_, ?_, rfl⟩
+  · simpa [handleKey, FieldRepresentation.get, getFrom] using receiver
+  · simpa [handleKey, FieldRepresentation.get, getFrom] using dest
+  · change (match resolved s token with | .Token _ => true | _ => false) = true
+    rw [target]
+  · have h : «starstream::is_utxo» (resolved s destination) = true := by rw [owner]; rfl
+    exact h
+  · simpa [resolved, handleKey, FieldRepresentation.get, getFrom] using detached
+
 /-- Bind the result handle to the source’s instance and keep the original binding. -/
 def afterUpcast (s : SpecState) (source result : Int) : SpecState :=
   { last_event := .UpcastEvent { source, result }, state := { s.state with
