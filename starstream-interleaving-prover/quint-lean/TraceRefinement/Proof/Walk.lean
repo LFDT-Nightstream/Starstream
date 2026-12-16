@@ -37,6 +37,7 @@ private theorem advanceCovered {events : EventSet} {w m f s} (op : ExecutionRows
   | receiveCallResult => exact advanceReceive sel satisfied replay rep wf available
   | returnCall => exact advanceReturn sel satisfied replay rep wf available
   | newUtxo => exact advanceNewUtxo sel satisfied replay rep available
+  | enterConstructor => exact advanceEnterConstructor sel satisfied replay rep available
 
 theorem walk {events : EventSet} (rows : List circuit.Assignment)
     {input output : List F} {m final : MemoryState} {s : SpecState}

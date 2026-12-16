@@ -103,6 +103,24 @@ theorem newUtxoStep {events : EventSet} (s : SpecState) (ctor : String) (args : 
   refine ⟨.CallConstructorEvent { minting := false, constructor := ctor, arguments := args }, available, rfl, ?_⟩
   exact ⟨allowed, valid, coord, rfl⟩
 
+/-- The UTXO enters the constructor named by the caller. Only the phase changes. -/
+def afterEnterConstructor (s : SpecState) (ctor : String) (args : List Int) : SpecState :=
+  { last_event := .EnterConstructorEvent { constructor := ctor, arguments := args },
+    state := { s.state with curr_cid_phase := .ConstructorExecuting } }
+
+theorem enterConstructorStep {events : EventSet} (s : SpecState) (ctor : String) (args : List Int)
+    (allowed : Allowed s .EnterConstructor) (utxo : «starstream::is_utxo» s.state.curr = true)
+    (valid : «starstream::valid_value» args = true)
+    (kind : («utils::last» s.state.call_stack).kind = .ConstructorCall)
+    (arguments : («utils::last» s.state.call_stack).expected_arguments = args)
+    (identity : («utils::last» s.state.call_stack).expected_identity = some ctor)
+    (available : (.EnterConstructorEvent { constructor := ctor, arguments := args } : lean_bridge.Event) ∈ events) :
+    BridgeStep events s .take_enter_constructor (afterEnterConstructor s ctor args) := by
+  simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_enter_constructor.ext.derived_eq,
+    take_enter_constructor.ext.tr]
+  refine ⟨.EnterConstructorEvent { constructor := ctor, arguments := args }, available, rfl, ?_⟩
+  exact ⟨allowed, utxo, valid, kind, arguments, identity, rfl⟩
+
 def afterSkip (s : SpecState) (i : Int) : SpecState :=
   { last_event := .SkipEffectHandlerEvent, state := { s.state with
       effect_head := (Quint.List.nth s.state.effect_arena i).parent } }

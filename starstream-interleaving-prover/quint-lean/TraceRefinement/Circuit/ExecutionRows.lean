@@ -11,7 +11,7 @@ set_option maxHeartbeats 1500000
 
 inductive Opcode | assertSignedBy | popEffectHandlerFrame | pushEffectHandlerFrame | addEffectHandler
   | raiseEffect | skipEffectHandler | enterEffectHandler | exitEffectHandler | resumeEffect
-  | receiveCallResult | returnCall | newUtxo
+  | receiveCallResult | returnCall | newUtxo | enterConstructor
 deriving DecidableEq
 
 def Opcode.selector : Opcode → Nat
@@ -27,6 +27,7 @@ def Opcode.selector : Opcode → Nat
   | .receiveCallResult => column "COL_SEL_RECEIVE_CALL_RESULT"
   | .returnCall => column "COL_SEL_RETURN"
   | .newUtxo => column "COL_SEL_NEW_UTXO"
+  | .enterConstructor => column "COL_SEL_ENTER_CONSTRUCTOR"
 
 /-- The opcodes that push a call frame. -/
 def Opcode.pushes : Opcode → Bool
@@ -278,7 +279,7 @@ private def phaseBit (i : Nat) := (termsFor rows85 "COL_CURR_PHASE_BEFORE" phase
 private def middleBits := column "COL_PHASE_BEFORE_BITS_1_AND_2"
 
 private theorem rowGuestPhase {op w} (ok : op ≠ .raiseEffect ∧ op ≠ .skipEffectHandler ∧ op ≠ .enterEffectHandler ∧
-    op ≠ .exitEffectHandler ∧ op ≠ .resumeEffect ∧ op ≠ .receiveCallResult ∧ op ≠ .returnCall ∧ op ≠ .newUtxo) (sel : Selected op w) (sat : circuit.Sat w) : word w (column "COL_CURR_PHASE_BEFORE") < 6 := by
+    op ≠ .exitEffectHandler ∧ op ≠ .resumeEffect ∧ op ≠ .receiveCallResult ∧ op ≠ .returnCall ∧ op ≠ .newUtxo ∧ op ≠ .enterConstructor) (sel : Selected op w) (sat : circuit.Sat w) : word w (column "COL_CURR_PHASE_BEFORE") < 6 := by
   have product : (⟨varLC (phaseBit 1), varLC (phaseBit 2), varLC middleBits, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) := by
     cases op <;> (try solve | simp at ok) <;> exact exported sel sat 5 rows5
   have gate : (⟨k 1, lc [(phaseBit 3,1),(middleBits,1)], k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) := by
@@ -565,11 +566,11 @@ theorem lookupOn {op w} (which : op = .addEffectHandler ∨ op = .raiseEffect �
   simpa only [Row.holds_bilinear, mul_comm] using h
 
 /-- Which opcode drives each call-stack gate: raise and a constructor call push, a search step,
-handler exit or return peeks at the top frame, and a receiving opcode pops it. -/
+constructor entry, handler exit or return peeks at the top frame, and a receiving opcode pops it. -/
 theorem stackGates {op w} (sel : Selected op w) (sat : circuit.Sat w) :
     circuit.env w (column "COL_CALL_STACK_PUSH") = (if op.pushes then 1 else 0) ∧
     circuit.env w (column "COL_CALL_STACK_TOP") =
-      (if op = .skipEffectHandler ∨ op = .enterEffectHandler ∨ op = .exitEffectHandler ∨ op = .returnCall then 1
+      (if op = .skipEffectHandler ∨ op = .enterEffectHandler ∨ op = .exitEffectHandler ∨ op = .returnCall ∨ op = .enterConstructor then 1
         else 0) ∧
     circuit.env w (column "COL_CALL_STACK_POP") = (if op = .resumeEffect ∨ op = .receiveCallResult then 1 else 0) := by
   constructor
@@ -606,7 +607,7 @@ def Opcode.receives : Opcode → Bool
 /-- The opcodes that address the top frame of the call stack. -/
 def Opcode.readsFrame : Opcode → Bool
   | .skipEffectHandler | .enterEffectHandler | .exitEffectHandler | .resumeEffect | .receiveCallResult
-  | .returnCall => true
+  | .returnCall | .enterConstructor => true
   | _ => false
 
 theorem readFrameAddress {op w} (reads : op.readsFrame = true)
@@ -982,5 +983,36 @@ theorem newUtxoHandoff {w} (sel : Selected .newUtxo w) (sat : circuit.Sat w) :
     (∀ i : Fin 8, word w (column "COL_PENDING_METHOD_AFTER" i) = word w (column "COL_METHOD_HASH_VALUE" i)) := by
   constructor <;> intro i <;> apply preserved <;> fin_cases i <;>
     first | exact exported sel sat 3 rows3 | exact exported sel sat 4 rows4
+
+/-- Constructor entry checks the UTXO tag on the running coroutine. -/
+theorem enterConstructorUtxo {w} (sel : Selected .enterConstructor w) (sat : circuit.Sat w) :
+    ∃ i : Int, word w (column "COL_CURR_BEFORE") = 4 * i + 1 := by
+  have gate : (⟨k 1, ⟨-1, [(currBit 0,1),(currBit 1,2)]⟩, k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) :=
+    exported sel sat 2 rows2
+  obtain ⟨lo, hi, q, eq⟩ := currKind sat
+  simp [Row.holds_bilinear, Lin.eval, k] at gate
+  refine ⟨q, ?_⟩
+  change ((circuit.env w currBefore).val : Int) = 4 * q + 1
+  rcases lo with l | l <;> rcases hi with h | h <;> rw [l, h] at gate eq <;>
+    first | exact absurd gate (by decide) | (simp only [Fin.val_zero, show (1 : F).val = 1 by rfl] at eq; omega)
+
+/-- Entering a constructor changes the phase and keeps the effect context. -/
+theorem enterConstructorPhase {w} (sel : Selected .enterConstructor w) (sat : circuit.Sat w) :
+    circuit.env w (column "COL_CURR_PHASE_BEFORE") = 6 ∧
+    circuit.env w (column "COL_CURR_PHASE_AFTER") = 1 ∧
+    word w (column "COL_EFFECT_HEAD_AFTER") = word w (column "COL_EFFECT_HEAD_BEFORE") ∧
+    word w (column "COL_EFFECT_DEPTH_AFTER") = word w (column "COL_EFFECT_DEPTH_BEFORE") := by
+  exact ⟨fixedValue _ _ (exported sel sat 2 rows2), fixedValue _ _ (exported sel sat 2 rows2),
+    preserved _ _ (exported sel sat 5 rows5), preserved _ _ (exported sel sat 5 rows5)⟩
+
+theorem enterConstructorFrame {w} (sel : Selected .enterConstructor w) (sat : circuit.Sat w) :
+    circuit.env w constructorFlag = 1 :=
+  unitValue _ (exported sel sat 1 rows1)
+
+/-- Entry consumes the argument and identity registers supplied by the caller. -/
+theorem enterConstructorHandoff {w} (sel : Selected .enterConstructor w) (sat : circuit.Sat w) :
+    (∀ i : Fin 4, word w (column "COL_PENDING_VALUE_BEFORE" i) = word w (column "COL_ARGUMENT_ROOT" i)) ∧
+    (∀ i : Fin 8, word w (column "COL_PENDING_METHOD_BEFORE" i) = word w (column "COL_METHOD_HASH_VALUE" i)) := by
+  constructor <;> intro i <;> symm <;> apply preserved <;> fin_cases i <;> exact exported sel sat 5 rows5
 
 end ExecutionRows

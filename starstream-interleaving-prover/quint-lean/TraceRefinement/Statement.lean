@@ -44,6 +44,8 @@ def rowEvent (w : circuit.Assignment) : ExecutionRows.Opcode → lean_bridge.Eve
   | .returnCall => .ReturnEvent (Operands.result w)
   | .newUtxo => .CallConstructorEvent {
       minting := false, constructor := Operands.eventIdentity w, arguments := Operands.arguments w }
+  | .enterConstructor => .EnterConstructorEvent {
+      constructor := Operands.eventIdentity w, arguments := Operands.arguments w }
 
 def MatchesEvent (w : circuit.Assignment) (event : lean_bridge.Event) : Prop :=
   ∃ op : ExecutionRows.Opcode, circuit.env w op.selector = 1 ∧ rowEvent w op = event
@@ -51,7 +53,7 @@ def MatchesEvent (w : circuit.Assignment) (event : lean_bridge.Event) : Prop :=
 private def supportedOpcodes : List ExecutionRows.Opcode :=
   [.assertSignedBy, .popEffectHandlerFrame, .pushEffectHandlerFrame, .addEffectHandler,
    .raiseEffect, .skipEffectHandler, .enterEffectHandler, .exitEffectHandler, .resumeEffect,
-   .receiveCallResult, .returnCall, .newUtxo]
+   .receiveCallResult, .returnCall, .newUtxo, .enterConstructor]
 
 /-- The finite alphabet supplied once to the Quint module for the entire segment. -/
 def traceEvents (rows : List circuit.Assignment) : EventSet :=
@@ -147,7 +149,8 @@ def registers (carried : List F) : Registers :=
    (List.range 8).map (readAt "COL_PENDING_METHOD_BEFORE"), read "COL_NEXT_UTXO_ID_BEFORE"⟩
 
 /-- Relates a circuit boundary to a Quint state for signer checks, scope mutations and effect
-dispatch, from raise to resume, for returning and receiving a call result, and for creating a UTXO.
+dispatch, from raise to resume, for returning and receiving a call result, and for creating a
+UTXO and entering its constructor.
 
 Scope metadata describes allocated nodes. For each valid method slot, registration agrees with
 set membership, including at future node IDs where the effect is still unregistered. The frame

@@ -124,4 +124,14 @@ theorem returnReads {w m f} (sel : Selected .returnCall w) (sat : circuit.Sat w)
   · exact (EffectPorts.noWrite replay CallStackMemory.savedDepth push off (by decide)).2 _ _
       (EffectPorts.readEvent (cs := [frame]) (by decide : EffectPorts.hasRead CallStackMemory.savedDepth [frame] savedDepth Opcode.returnCall.selector = true) on)
 
+/-- Constructor entry reads the constructor flag of the top frame. -/
+theorem enterConstructorRead {w m f} (sel : Selected .enterConstructor w) (sat : circuit.Sat w)
+    (replay : Replay m (circuit.events w) f) :
+    m CallStackMemory.constructor [word w frame] = some (word w constructor) := by
+  have off := pushOff (by decide) sel sat
+  exact (EffectPorts.noWrite replay CallStackMemory.constructor push off (by decide)).2 _ _
+    (EffectPorts.readEvent (cs := [frame]) (by decide :
+      EffectPorts.hasRead CallStackMemory.constructor [frame] constructor Opcode.enterConstructor.selector = true)
+      (EffectPorts.on sel))
+
 end FrameMemory
