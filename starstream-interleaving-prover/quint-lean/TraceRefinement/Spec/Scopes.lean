@@ -1,4 +1,4 @@
-import TraceRefinement.Spec.EffectActions
+import TraceRefinement.Spec.Actions
 
 open lean_bridge
 

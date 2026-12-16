@@ -1,5 +1,5 @@
 import TraceRefinement.Circuit.EffectPorts
-import TraceRefinement.Bridge.EffectOperands
+import TraceRefinement.Bridge.Operands
 
 open StarstreamCircuit CircuitRow PGLApplication PGLApplication ProtogaLattice
 open PGLApplication ProtogaLattice ProtogaLattice.Exec.Circuit ProtogaLattice.Protocols.Memory.MemoryTrace
@@ -25,7 +25,7 @@ length are unconstrained: the ROM image pads them and no lookup reaches them. -/
 structure Dictionary (name : Int → String) (m : MemoryState) (len : Int) : Prop where
   unique : ∀ a b : Int, 0 ≤ a → a < len → 0 ≤ b → b < len → name a = name b → a = b
   decodes : ∀ (key : Int) (limbs : Nat → Nat), 0 ≤ key → key < len →
-    (∀ i : Fin 8, m MethodMemory.table [8*key+i] = some (limbs i : Int)) → name key = EffectOperands.identity limbs
+    (∀ i : Fin 8, m MethodMemory.table [8*key+i] = some (limbs i : Int)) → name key = Operands.decodeIdentity limbs
 
 theorem lengthPreserved {w} (satisfied : circuit.Sat w) :
     word w (column "COL_METHOD_DICTIONARY_LEN_AFTER") = length w := by
@@ -73,7 +73,7 @@ theorem keep {m f w name len} (replay : Replay m (circuit.events w) f) (d : Dict
   ⟨d.unique, by rw [(ReplayFrame.unwritten replay (noWrites w)).1]; exact d.decodes⟩
 
 theorem nameOfRow {m f w name} (replay : Replay m (circuit.events w) f) (d : Dictionary name m (length w))
-    (satisfied : circuit.Sat w) (on : circuit.env w lookup = 1) : name (slot w) = EffectOperands.effect w := by
+    (satisfied : circuit.Sat w) (on : circuit.env w lookup = 1) : name (slot w) = Operands.eventIdentity w := by
   apply d.decodes _ (fun i => (circuit.env w (value i)).val) (slotBound satisfied on).1 (slotBound satisfied on).2
   intro i
   let row (j : Fin 8) : Row Params.v1Modulus := ⟨varLC lookup, lc [(column "COL_METHOD_INDEX",8),(one, Fin.ofNat Params.v1Modulus j.val)], varLC (address j), 0⟩

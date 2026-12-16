@@ -2,7 +2,7 @@ import TraceRefinement.Bridge.EffectDictionary
 
 open StarstreamCircuit CircuitRow PGLApplication PGLApplication ProtogaLattice
 open PGLApplication ProtogaLattice ProtogaLattice.Exec.Circuit ProtogaLattice.Protocols.Memory.MemoryTrace
-open RangeRows ExecutionRows EffectOperands
+open RangeRows ExecutionRows Operands
 
 namespace EffectFrame
 
@@ -18,7 +18,7 @@ private def skipped := Opcode.skipEffectHandler.selector
 
 private def indices := [0,1,2,3,4,5,6,7]
 private def argsMem : MemorySpec := ⟨CallStackMemory.effectArgument, .ram, indices.flatMap fun j =>
-  [⟨[stride j], limb j, .write none, .when raised⟩, ⟨[stride j], limb j, .read, .when entered⟩]⟩
+  [⟨[stride j], argumentLimb j, .write none, .when raised⟩, ⟨[stride j], argumentLimb j, .read, .when entered⟩]⟩
 private def idxMem : MemorySpec := ⟨CallStackMemory.effectIndex, .ram,
   [⟨[frame],idx,.write none,.when raised⟩, ⟨[frame],idx,.read,.when entered⟩, ⟨[frame],idx,.read,.when skipped⟩]⟩
 
@@ -48,7 +48,7 @@ def Stored (m : MemoryState) (atFrame slot : Int) (limbs : Nat → Int) : Prop :
 
 theorem raiseStores {w m f} (sel : Selected .raiseEffect w) (satisfied : circuit.Sat w)
     (replay : Replay m (circuit.events w) f) :
-    Stored f (word w frame) (word w idx) (fun i => word w (limb i)) := by
+    Stored f (word w frame) (word w idx) (fun i => word w (argumentLimb i)) := by
   have bound : word w frame < 2^32 := by
     rw [show word w frame = _ from writeFrameAddress rfl sel satisfied]
     unfold word
@@ -87,14 +87,14 @@ theorem readIndex {op w m f} (which : op = .skipEffectHandler ∨ op = .enterEff
 
 theorem readArgs {w m f} (sel : Selected .enterEffectHandler w) (satisfied : circuit.Sat w)
     (replay : Replay m (circuit.events w) f) (i : Fin 8) :
-    m CallStackMemory.effectArgument [8*word w frame + i] = some (word w (limb i)) := by
+    m CallStackMemory.effectArgument [8*word w frame + i] = some (word w (argumentLimb i)) := by
   have off : circuit.memoryWitness w raised = 0 := EffectPorts.off sel (by decide : Opcode.raiseEffect ≠ .enterEffectHandler)
   have bound : word w frame < 2^32 := by
     rw [show word w frame = _ from readFrameAddress rfl sel satisfied]
     have h := stackBound satisfied
     unfold word
     omega
-  have port : ∀ j : Fin 8, EffectPorts.hasRead CallStackMemory.effectArgument [stride j] (limb j) entered = true := by decide
+  have port : ∀ j : Fin 8, EffectPorts.hasRead CallStackMemory.effectArgument [stride j] (argumentLimb j) entered = true := by decide
   rw [← strideEq satisfied bound i]
   exact (EffectPorts.noWrite replay CallStackMemory.effectArgument raised off (by decide)).2 _ _ (EffectPorts.readEvent (port i) (EffectPorts.on sel))
 

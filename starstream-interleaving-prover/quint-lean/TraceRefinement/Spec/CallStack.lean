@@ -1,4 +1,4 @@
-import TraceRefinement.Spec.EffectPath
+import TraceRefinement.Spec.Scopes
 import Mathlib.Data.List.Chain
 
 /-! The call stack as a Lean list: the top frame, the frame update of a handler exit and the pop

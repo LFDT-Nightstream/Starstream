@@ -182,10 +182,10 @@ theorem advance {events : EventSet} {w op m f s} (sel : ExecutionRows.GuestSelec
       .cast methods (contextKeepGuest (by decide) (by decide) sel replay ctx rfl guest),
       framesOut (by decide), fun h => (idle rfl h).elim, hn, fun h => (entering h).elim]
   | pushEffectHandlerFrame =>
-    let id := EffectOperands.frameId w
+    let id := Operands.effectFrameId w
     have bound := ExecutionRows.frameBound satisfied
     have range : «starstream::is_u32» id = true := by
-      simp [«starstream::is_u32», Quint.Int.pow, id, EffectOperands.frameId, word]
+      simp [«starstream::is_u32», Quint.Int.pow, id, Operands.effectFrameId, word]
       exact_mod_cast bound
     have written := EffectMemory.pushWrites sel replay (0 : Fin 3)
     change ∀ a, f ScopeMemory.parent a =
@@ -239,7 +239,7 @@ theorem advance {events : EventSet} {w op m f s} (sel : ExecutionRows.GuestSelec
     have facts := ExecutionRows.addScope sel satisfied
     have pos : 0 < s.state.effect_local_depth := depth ▸ facts.1
     obtain ⟨i, hi, valid⟩ := path.positive pos
-    let effect := EffectOperands.effect w
+    let effect := Operands.eventIdentity w
     have parents := BoundaryReplay.parentPreserved sel (by decide) replay
     have arena := (ExecutionRows.arenaStable (by decide) sel satisfied).trans arenaLength
     refine ⟨afterAdd s i effect, matchingStepOfBranch .addEffectHandler sel.active rfl

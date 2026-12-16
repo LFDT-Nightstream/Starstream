@@ -71,7 +71,7 @@ theorem advanceReturn {events : EventSet} {w m f s} (sel : ExecutionRows.Selecte
   have callerCode := cells.caller _ readCaller
   -- Where Quint requires the result the frame expects, the circuit requires the unit result.
   have unit : («utils::last» s.state.call_stack).kind = .ConstructorCall ∨ (∃ i, s.state.curr = .Token i) →
-      («utils::last» s.state.call_stack).expected_result = EffectOperands.result w := by
+      («utils::last» s.state.call_stack).expected_result = Operands.result w := by
     intro special
     have zeros := ExecutionRows.returnUnit sel satisfied (by
       rcases special with ctor | ⟨i, token⟩
@@ -85,8 +85,8 @@ theorem advanceReturn {events : EventSet} {w m f s} (sel : ExecutionRows.Selecte
   have outcome := ExecutionRows.returnPhase sel satisfied
   have stable := FrameMemory.stable (by decide) sel satisfied replay
   obtain ⟨name, dict, tables, _⟩ := ctx
-  refine ⟨afterReturn s (EffectOperands.result w), matchingStepOfBranch .returnCall sel.active rfl
-    (returnStep s _ allowed (EffectOperands.validResult w) kind balanced unit (available _ sel.active)), ?_, rfl⟩
+  refine ⟨afterReturn s (Operands.result w), matchingStepOfBranch .returnCall sel.active rfl
+    (returnStep s _ allowed (Operands.validResult w) kind balanced unit (available _ sel.active)), ?_, rfl⟩
   constructor <;> try first | rw [registersOut] | rw [parents]
   · exact ht
   · exact (ExecutionRows.transferTarget (Or.inr (Or.inr (Or.inr (Or.inl rfl)))) sel satisfied).trans callerCode

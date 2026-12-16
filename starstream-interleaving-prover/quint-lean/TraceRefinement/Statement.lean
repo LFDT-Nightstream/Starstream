@@ -1,6 +1,6 @@
 import StarstreamCircuit.Encoding
-import TraceRefinement.Spec.EffectActions
-import TraceRefinement.Spec.EffectPath
+import TraceRefinement.Spec.Actions
+import TraceRefinement.Spec.Scopes
 import TraceRefinement.Spec.Invariant
 import TraceRefinement.Bridge.SignerBridge
 import TraceRefinement.Bridge.DispatchContext
@@ -32,18 +32,18 @@ inductive Steps (step : circuit.Assignment → SpecState → SpecState → Prop)
 def rowEvent (w : circuit.Assignment) : ExecutionRows.Opcode → lean_bridge.Event
   | .assertSignedBy => .AssertSignedByEvent (requestedSigner w)
   | .popEffectHandlerFrame => .PopEffectHandlerFrameEvent
-  | .pushEffectHandlerFrame => .PushEffectHandlerFrameEvent (EffectOperands.frameId w)
-  | .addEffectHandler => .AddEffectHandlerEvent (EffectOperands.effect w)
-  | .raiseEffect => .RaiseEffectEvent { effect := EffectOperands.effect w, arguments := EffectOperands.arguments w }
+  | .pushEffectHandlerFrame => .PushEffectHandlerFrameEvent (Operands.effectFrameId w)
+  | .addEffectHandler => .AddEffectHandlerEvent (Operands.eventIdentity w)
+  | .raiseEffect => .RaiseEffectEvent { effect := Operands.eventIdentity w, arguments := Operands.arguments w }
   | .skipEffectHandler => .SkipEffectHandlerEvent
   | .enterEffectHandler => .EnterEffectHandlerEvent {
-      frame_id := EffectOperands.frameId w, effect := EffectOperands.effect w, arguments := EffectOperands.arguments w }
-  | .exitEffectHandler => .ExitEffectHandlerEvent (EffectOperands.result w)
-  | .resumeEffect => .ResumeEffectEvent (EffectOperands.result w)
-  | .receiveCallResult => .ReceiveCallResultEvent (EffectOperands.result w)
-  | .returnCall => .ReturnEvent (EffectOperands.result w)
+      frame_id := Operands.effectFrameId w, effect := Operands.eventIdentity w, arguments := Operands.arguments w }
+  | .exitEffectHandler => .ExitEffectHandlerEvent (Operands.result w)
+  | .resumeEffect => .ResumeEffectEvent (Operands.result w)
+  | .receiveCallResult => .ReceiveCallResultEvent (Operands.result w)
+  | .returnCall => .ReturnEvent (Operands.result w)
   | .newUtxo => .CallConstructorEvent {
-      minting := false, constructor := EffectOperands.effect w, arguments := EffectOperands.arguments w }
+      minting := false, constructor := Operands.eventIdentity w, arguments := Operands.arguments w }
 
 def MatchesEvent (w : circuit.Assignment) (event : lean_bridge.Event) : Prop :=
   ∃ op : ExecutionRows.Opcode, circuit.env w op.selector = 1 ∧ rowEvent w op = event
@@ -171,12 +171,12 @@ structure Represents (registers : Registers) (memory : MemoryState) (s : SpecSta
   dispatch : DispatchContext registers.methods memory s
   frames : CallFrames memory s.state.call_stack
   result : s.state.curr_cid_phase = .EffectResumePending ∨ s.state.curr_cid_phase = .CallResultPending →
-    («utils::last» s.state.call_stack).expected_result = registers.pending.map EffectOperands.centered
+    («utils::last» s.state.call_stack).expected_result = registers.pending.map Operands.centered
   nextUtxo : registers.nextUtxo = s.state.next_utxo_id
   call : s.state.curr_cid_phase = .CtorEnterPending →
-    («utils::last» s.state.call_stack).expected_arguments = registers.pending.map EffectOperands.centered ∧
+    («utils::last» s.state.call_stack).expected_arguments = registers.pending.map Operands.centered ∧
     («utils::last» s.state.call_stack).expected_identity =
-      some (EffectOperands.identity fun i => (registers.pendingIdentity[i]!).toNat)
+      some (Operands.decodeIdentity fun i => (registers.pendingIdentity[i]!).toNat)
 
 def Supported (w : circuit.Assignment) : Prop :=
   ∃ op : ExecutionRows.Opcode, circuit.env w op.selector = 1

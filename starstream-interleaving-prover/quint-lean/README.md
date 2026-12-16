@@ -255,10 +255,10 @@ range facts from the exported R1CS rows. [EffectFrame.lean](TraceRefinement/Brid
 ports to replay. [CallFrames.lean](TraceRefinement/Bridge/CallFrames.lean) relates the frame
 memories to the Quint call stack. [DispatchContext.lean](TraceRefinement/Bridge/DispatchContext.lean) carries the
 dictionary, scope tables, and pending frame across boundaries.
-[EffectPath.lean](TraceRefinement/Spec/EffectPath.lean) holds the arena invariants and
+[Scopes.lean](TraceRefinement/Spec/Scopes.lean) holds the scope and saved-frame invariants and
 [CallStack.lean](TraceRefinement/Spec/CallStack.lean) the list facts about the top frame.
-[EffectOperands.lean](TraceRefinement/Bridge/EffectOperands.lean) decodes Rust's hexadecimal effect
+[Operands.lean](TraceRefinement/Bridge/Operands.lean) decodes Rust's hexadecimal event
 identities and the four centered field words of an argument or result root. Its `fieldHalf`
 theorem ties Quint's `FIELD_HALF` to the exported field modulus, so the build fails if the
 specification and the circuit stop agreeing on the field.
-[EffectActions.lean](TraceRefinement/Spec/EffectActions.lean) proves the corresponding Veil transitions.
+[Actions.lean](TraceRefinement/Spec/Actions.lean) proves the corresponding Veil transitions.

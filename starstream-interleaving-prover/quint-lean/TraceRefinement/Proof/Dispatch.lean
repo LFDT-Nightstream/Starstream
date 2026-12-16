@@ -46,9 +46,9 @@ theorem advanceRaise {events : EventSet} {w m f s} (sel : ExecutionRows.Selected
   have allowed : Allowed s .RaiseEffect := by
     rcases live with h | h | h <;> cases hc : s.state.curr <;>
       simp_all [Allowed, action_allowed, FieldRepresentation.get, getFrom]
-  let t := afterRaise s (EffectOperands.effect w) (EffectOperands.arguments w)
+  let t := afterRaise s (Operands.eventIdentity w) (Operands.arguments w)
   refine ⟨t, matchingStepOfBranch .raiseEffect sel.active rfl
-      (raiseStep _ _ _ allowed (EffectOperands.validArguments w) (available _ sel.active)), ?_, rfl⟩
+      (raiseStep _ _ _ allowed (Operands.validArguments w) (available _ sel.active)), ?_, rfl⟩
   have stable := ExecutionRows.raiseHeadDepth sel satisfied
   have parents := BoundaryReplay.parentUnwritten sel (by decide) replay
   constructor <;> try first | rw [registersOut] | rw [parents]
@@ -155,7 +155,7 @@ theorem advanceSearch {events : EventSet} {op w m f s}
     rcases which with rfl | rfl
     · have allowed : Allowed s .SkipEffectHandler := by
         cases hc : s.state.curr <;> simp_all [Allowed, action_allowed, FieldRepresentation.get, getFrom]
-      have absent : EffectOperands.effect w ∉ node.effects := by simpa using member.symm
+      have absent : Operands.eventIdentity w ∉ node.effects := by simpa using member.symm
       refine ⟨afterSkip s i, matchingStepOfBranch .skipEffectHandler sel.active rfl
         (skipStep s i _ allowed kind identity visible (nth ▸ absent) (available _ sel.active)),
         ?_, rfl⟩
@@ -177,28 +177,28 @@ theorem advanceSearch {events : EventSet} {op w m f s}
       · exact fun h => absurd (pending.symm.trans h) (by decide)
     · have allowed : Allowed s .EnterEffectHandler := by
         cases hc : s.state.curr <;> simp_all [Allowed, action_allowed, FieldRepresentation.get, getFrom]
-      have present : EffectOperands.effect w ∈ node.effects := member.mp (by decide)
+      have present : Operands.eventIdentity w ∈ node.effects := member.mp (by decide)
       obtain ⟨ownerRead, frameRead⟩ := EffectMemory.enterReads sel replay
       change m ScopeMemory.owner [word w (CircuitRow.column "COL_EFFECT_HEAD_BEFORE")] = _ at ownerRead
       change m ScopeMemory.frameId [word w (CircuitRow.column "COL_EFFECT_HEAD_BEFORE")] = _ at frameRead
       obtain ⟨owners, ids⟩ := tables.metadata j node atNode
       have owner := owners _ (by simpa [ji, head, visible, headCode] using ownerRead)
       have frame := ids _ (by simpa [ji, head, visible, headCode] using frameRead)
-      have argLimb (n : Fin 8) : limbs n = word w (EffectOperands.limb n) := by
+      have argLimb (n : Fin 8) : limbs n = word w (Operands.argumentLimb n) := by
         have read := EffectFrame.readArgs sel satisfied replay n
         rw [frameAddr, stored.2] at read
         exact Option.some.inj read
-      have args : («utils::last» s.state.call_stack).expected_arguments = EffectOperands.arguments w := by
-        rw [arguments, EffectOperands.argumentsFromLimbs satisfied]
-        unfold EffectOperands.decodeArguments
+      have args : («utils::last» s.state.call_stack).expected_arguments = Operands.arguments w := by
+        rw [arguments, Operands.argumentsFromLimbs satisfied]
+        unfold Operands.decodeArguments
         apply List.map_congr_left
         intro n hn
         have bound := List.mem_range.mp hn
         rw [argLimb ⟨2*n, by omega⟩, argLimb ⟨2*n+1, by omega⟩]
-      let id := EffectOperands.frameId w
-      let t := afterEnter s i id (EffectOperands.effect w) (EffectOperands.arguments w)
+      let id := Operands.effectFrameId w
+      let t := afterEnter s i id (Operands.eventIdentity w) (Operands.arguments w)
       refine ⟨t, matchingStepOfBranch .enterEffectHandler sel.active rfl
-        (enterStep s i id _ _ allowed (EffectOperands.validArguments w) kind identity args visible
+        (enterStep s i id _ _ allowed (Operands.validArguments w) kind identity args visible
           (nth ▸ present) (nth ▸ frame.symm) (available _ sel.active)), ?_, rfl⟩
       constructor <;> try first | rw [registersOut] | rw [parents]
       · exact ht

@@ -1,5 +1,5 @@
 import StarstreamCircuit.Encoding
-import TraceRefinement.Spec.EffectActions
+import TraceRefinement.Spec.Actions
 
 /-! How the circuit encodes Quint values in registers and memory cells. The constants come from
 `StarstreamCircuit.Encoding`, which the Rust exporter generates. -/

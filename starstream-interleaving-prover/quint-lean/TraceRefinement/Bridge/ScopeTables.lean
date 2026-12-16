@@ -1,4 +1,4 @@
-import TraceRefinement.Spec.EffectActions
+import TraceRefinement.Spec.Actions
 import TraceRefinement.Circuit.EffectPorts
 import TraceRefinement.Bridge.Encoding
 

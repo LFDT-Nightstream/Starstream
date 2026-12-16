@@ -13,7 +13,7 @@ namespace TraceRefinement.Proof
 set_option maxRecDepth 8192
 
 private def witnessName (key : Int) : String :=
-  EffectOperands.identity fun i => if key = 1 ∧ i = 0 then 1 else 0
+  Operands.decodeIdentity fun i => if key = 1 ∧ i = 0 then 1 else 0
 
 private theorem witnessNode {i : Nat} {node : EffectScope}
     (lookup : witnessState.state.effect_arena[i]? = some node) : i = 0 ∧ node = witnessScope := by
@@ -84,7 +84,7 @@ theorem witnessRepresented : Represents (registers witnessCarried) witnessMemory
       · exact absurd same.symm apart
       · rfl
     · intro key limbs lo hi cells
-      apply EffectOperands.identity_congr
+      apply Operands.decodeIdentity_congr
       intro i
       have cell := cells i
       have bound := i.isLt

@@ -30,22 +30,22 @@ private theorem resumeAllowed {s : SpecState} (running : s.state.tx_phase = .Run
 /-- The result leaves the row in the pending-value registers. -/
 theorem resultHandedOver {op w} (which : op = .exitEffectHandler ∨ op = .returnCall)
     (sel : ExecutionRows.Selected op w) (satisfied : circuit.Sat w) :
-    EffectOperands.result w = (rowRegisters w "_AFTER").pending.map EffectOperands.centered := by
-  change _ = ((List.range 4).map fun i => word w (CircuitRow.column "COL_PENDING_VALUE_AFTER" i)).map EffectOperands.centered
+    Operands.result w = (rowRegisters w "_AFTER").pending.map Operands.centered := by
+  change _ = ((List.range 4).map fun i => word w (CircuitRow.column "COL_PENDING_VALUE_AFTER" i)).map Operands.centered
   rw [List.map_map]
   apply List.map_congr_left
   intro i hi
-  exact congrArg EffectOperands.centered (ExecutionRows.exitResult which sel satisfied ⟨i, List.mem_range.mp hi⟩).symm
+  exact congrArg Operands.centered (ExecutionRows.exitResult which sel satisfied ⟨i, List.mem_range.mp hi⟩).symm
 
 /-- A receiver reports the result it finds in the pending-value registers. -/
 private theorem resultTaken {op w} (receives : op.receives = true) (sel : ExecutionRows.Selected op w)
     (satisfied : circuit.Sat w) :
-    (rowRegisters w "_BEFORE").pending.map EffectOperands.centered = EffectOperands.result w := by
-  change ((List.range 4).map fun i => word w (CircuitRow.column "COL_PENDING_VALUE_BEFORE" i)).map EffectOperands.centered = _
+    (rowRegisters w "_BEFORE").pending.map Operands.centered = Operands.result w := by
+  change ((List.range 4).map fun i => word w (CircuitRow.column "COL_PENDING_VALUE_BEFORE" i)).map Operands.centered = _
   rw [List.map_map]
   apply List.map_congr_left
   intro i hi
-  exact congrArg EffectOperands.centered (ExecutionRows.receiveResult receives sel satisfied ⟨i, List.mem_range.mp hi⟩).symm
+  exact congrArg Operands.centered (ExecutionRows.receiveResult receives sel satisfied ⟨i, List.mem_range.mp hi⟩).symm
 
 /-- Exit restores the effect context the frame saved and records the handler's result. -/
 theorem advanceExit {events : EventSet} {w m f s} (sel : ExecutionRows.Selected .exitEffectHandler w)
@@ -86,8 +86,8 @@ theorem advanceExit {events : EventSet} {w m f s} (sel : ExecutionRows.Selected 
     depth.symm.trans (congrArg (fun x : F => (x.val : Int)) facts.2.2.1)
   have parents := BoundaryReplay.parentUnwritten sel (by decide) replay
   obtain ⟨name, dict, tables, _⟩ := ctx
-  refine ⟨afterExit s (EffectOperands.result w), matchingStepOfBranch .exitEffectHandler sel.active rfl
-    (exitStep s _ allowed (EffectOperands.validResult w) kind balanced (available _ sel.active)), ?_, rfl⟩
+  refine ⟨afterExit s (Operands.result w), matchingStepOfBranch .exitEffectHandler sel.active rfl
+    (exitStep s _ allowed (Operands.validResult w) kind balanced (available _ sel.active)), ?_, rfl⟩
   constructor <;> try first | rw [registersOut] | rw [parents]
   · exact ht
   · exact (ExecutionRows.rowCurrPreserved (by decide) sel satisfied).trans curr
@@ -146,8 +146,8 @@ theorem advanceResume {events : EventSet} {w m f s} (sel : ExecutionRows.Selecte
   have allowed := resumeAllowed txPhase nonempty (runningOfCode curr (ExecutionRows.rowCoroutinePositive sel satisfied)) (fun i hi => (token i hi).2 pending) pending
   have parents := BoundaryReplay.parentUnwritten sel (by decide) replay
   obtain ⟨name, dict, tables, _⟩ := ctx
-  refine ⟨afterResume s (EffectOperands.result w), matchingStepOfBranch .resumeEffect sel.active rfl
-    (resumeStep s _ allowed (EffectOperands.validResult w) kind (expected.trans (resultTaken rfl sel satisfied))
+  refine ⟨afterResume s (Operands.result w), matchingStepOfBranch .resumeEffect sel.active rfl
+    (resumeStep s _ allowed (Operands.validResult w) kind (expected.trans (resultTaken rfl sel satisfied))
       (available _ sel.active)), ?_, rfl⟩
   constructor <;> try first | rw [registersOut] | rw [parents]
   · exact ht
@@ -216,8 +216,8 @@ theorem advanceReceive {events : EventSet} {w m f s} (sel : ExecutionRows.Select
   have allowed := receiveAllowed txPhase nonempty (runningOfCode curr (ExecutionRows.rowCoroutinePositive sel satisfied)) nonToken pending
   have parents := BoundaryReplay.parentUnwritten sel (by decide) replay
   obtain ⟨name, dict, tables, _⟩ := ctx
-  refine ⟨afterReceive s (EffectOperands.result w), matchingStepOfBranch .receiveCallResult sel.active rfl
-    (receiveStep s _ allowed (EffectOperands.validResult w) caller (expected.trans (resultTaken rfl sel satisfied))
+  refine ⟨afterReceive s (Operands.result w), matchingStepOfBranch .receiveCallResult sel.active rfl
+    (receiveStep s _ allowed (Operands.validResult w) caller (expected.trans (resultTaken rfl sel satisfied))
       (available _ sel.active)), ?_, rfl⟩
   constructor <;> try first | rw [registersOut] | rw [parents]
   · exact ht

@@ -18,18 +18,18 @@ set_option maxRecDepth 8192
 
 /-- The arguments leave the row in the pending-value registers. -/
 private theorem argumentsHandedOver {w} (sel : ExecutionRows.Selected .newUtxo w) (satisfied : circuit.Sat w) :
-    EffectOperands.arguments w = (rowRegisters w "_AFTER").pending.map EffectOperands.centered := by
-  change _ = ((List.range 4).map fun i => word w (CircuitRow.column "COL_PENDING_VALUE_AFTER" i)).map EffectOperands.centered
+    Operands.arguments w = (rowRegisters w "_AFTER").pending.map Operands.centered := by
+  change _ = ((List.range 4).map fun i => word w (CircuitRow.column "COL_PENDING_VALUE_AFTER" i)).map Operands.centered
   rw [List.map_map]
   apply List.map_congr_left
   intro i hi
-  exact congrArg EffectOperands.centered ((ExecutionRows.newUtxoHandoff sel satisfied).1 ⟨i, List.mem_range.mp hi⟩).symm
+  exact congrArg Operands.centered ((ExecutionRows.newUtxoHandoff sel satisfied).1 ⟨i, List.mem_range.mp hi⟩).symm
 
 /-- The constructor identity leaves the row in the pending-identity registers. -/
 private theorem identityHandedOver {w} (sel : ExecutionRows.Selected .newUtxo w) (satisfied : circuit.Sat w) :
-    EffectOperands.effect w =
-      EffectOperands.identity fun i => ((rowRegisters w "_AFTER").pendingIdentity[i]!).toNat := by
-  apply EffectOperands.identity_congr
+    Operands.eventIdentity w =
+      Operands.decodeIdentity fun i => ((rowRegisters w "_AFTER").pendingIdentity[i]!).toNat := by
+  apply Operands.decodeIdentity_congr
   intro i
   have limb := (ExecutionRows.newUtxoHandoff sel satisfied).2 i
   have cell : ((List.range 8).map fun j => word w (CircuitRow.column "COL_PENDING_METHOD_AFTER" j))[i.val]! =
@@ -77,14 +77,14 @@ theorem advanceNewUtxo {events : EventSet} {w m f s} (sel : ExecutionRows.Select
   have turn := runningOfCode curr (ExecutionRows.rowCoroutinePositive sel satisfied)
   have allowed : Allowed s .NewUtxo := by
     rcases live with h | h <;> simp_all [Allowed, action_allowed, FieldRepresentation.get, getFrom]
-  let t := afterNewUtxo s (EffectOperands.effect w) (EffectOperands.arguments w)
+  let t := afterNewUtxo s (Operands.eventIdentity w) (Operands.arguments w)
   refine ⟨t, matchingStepOfBranch .newUtxo sel.active rfl
-      (newUtxoStep _ _ _ allowed (EffectOperands.validArguments w) (by rw [isCoord]; rfl) (available _ sel.active)), ?_, rfl⟩
+      (newUtxoStep _ _ _ allowed (Operands.validArguments w) (by rw [isCoord]; rfl) (available _ sel.active)), ?_, rfl⟩
   have parents := BoundaryReplay.parentUnwritten sel (by decide) replay
   have top : «utils::last» t.state.call_stack = {
       kind := .ConstructorCall, caller := s.state.curr,
-      expected_arguments := EffectOperands.arguments w, expected_result := «starstream::UNIT_VALUE»,
-      expected_identity := some (EffectOperands.effect w),
+      expected_arguments := Operands.arguments w, expected_result := «starstream::UNIT_VALUE»,
+      expected_identity := some (Operands.eventIdentity w),
       saved_phase := s.state.curr_cid_phase, saved_effect_head := s.state.effect_head,
       saved_effect_depth := s.state.effect_local_depth } := by
     simp [t, afterNewUtxo, «utils::last», Quint.List.nth, Quint.List.length, List.getD_eq_getElem?_getD,
