@@ -55,7 +55,7 @@ which are defined next to their lemmas in `Bridge/`.
 states a run starts in, and `Reachable`, the states it gets to. Its
 `WellFormed` collects `ArenaLinks`,
 `LocalScopes`, `TokenIdle`, `SavedFrames`, `Enabled`, `Instances`,
-`ContextIdle`, `MethodTargets`, `PendingAttachment` and `Anchored` from `Spec/`.
+`ContextIdle`, `MethodTargets`, `PendingAttachment`, `TokenTypes` and `Anchored` from `Spec/`.
 
 The rest is internal and sits under `TraceRefinement/`:
 
@@ -68,7 +68,7 @@ The rest is internal and sits under `TraceRefinement/`:
 
 - `traceRefinement` takes an accepted circuit run, an abstract starting state
   represented by its input columns and initial memory, and a signer preload
-  predicate on that memory. If every row selects one of the eighteen supported
+  predicate on that memory. If every row selects one of the nineteen supported
   opcodes, it constructs a sequence of Quint steps and proves that
   the final abstract state is represented by the output columns and final
   memory. The signer preload predicate also holds at the end.
@@ -79,7 +79,7 @@ The rest is internal and sits under `TraceRefinement/`:
   return `WellFormed` of the final state, so adjacent segments compose.
 - `wellFormedPreserved` proves that every step of the imported Quint system
   keeps the state well formed. It mentions no circuit. The bridge imports
-  every action of the specification, not only the eighteen the circuit proofs
+  every action of the specification, not only the nineteen the circuit proofs
   support: loading, `begin_execution`, the calls and their entries, method
   registration, resource handles and finalization. `wellFormedInitial` proves
   it for a fresh transaction, which is `new_tx` or `new_transaction` with any
@@ -101,7 +101,7 @@ The rest is internal and sits under `TraceRefinement/`:
   and operands against the circuit row. `branchRecordsEvent` proves that every
   branch of `take` leaves in `last_event` an event from that set with the
   branch's own constructor, so labelling a step by `last_event` loses nothing.
-  The axiom check on `segmentRefinement` covers all eighteen opcode proofs and
+  The axiom check on `segmentRefinement` covers all nineteen opcode proofs and
   the whole-run theorem.
 
 ### Boundary representation
@@ -126,15 +126,17 @@ dictionary length, next UTXO and token identifiers, and instance depth.
 and initialized token type IDs. For each key in Quint's `token_type_ids`,
 the corresponding RAM cell must agree with the map whenever readable.
 `EnterMint` establishes the binding. The relation leaves cells for absent
-keys unconstrained, since zero is also a valid token type ID.
+keys unconstrained, since zero is also a valid token type ID. At `EnterAttach`,
+`PendingAttachment` establishes membership before the proof uses the RAM read.
 
 The same file relates token owner RAM to Quint's `token_owners`. For each
 readable token owner cell, zero means detached and a nonzero value is the
 packed ID of the owner. The transaction preloads owners of input tokens.
 `Attach` checks that the previous value is zero before writing the destination
 UTXO. For a token in `CallEnterPending`, the first pending word holds
-its owner's packed ID. Quint records
-the owner in the map and puts unit arguments in the call frame.
+its owner's packed ID. Quint records the owner in the map and puts unit
+arguments in the call frame. `EnterAttach` binds a fresh handle in the
+token's resolver to that pending ID.
 
 [Resources.lean](TraceRefinement/Bridge/Resources.lean) relates the instance stack and
 resource resolver at every segment boundary. During execution, Quint's instance
@@ -222,8 +224,12 @@ show. Its fields capture the following facts.
   `Coord(0)`, and `Coord(0)` never appears on the instance stack.
 - `MethodTargets`: only UTXOs have keys in `enabled_methods`. This rules out
   both the transaction context and tokens as targets of `call_method`.
-- `PendingAttachment`: a token in `CallEnterPending` has an entry in
-  `token_owners`, so the owner lookup in `enter_attach` is well-defined.
+- `PendingAttachment` ensures that a token in `CallEnterPending` has a
+  type ID and a UTXO owner. The owner's packed ID is therefore nonzero.
+- [`TokenTypes`](TraceRefinement/Spec/TokenTypes.lean) tracks type IDs from
+  loaded inputs and minted tokens through resource arguments, resolver
+  bindings and the instance stack. Between `Mint` and `EnterMint` the
+  newly pushed token may still lack a type ID.
 - `Anchored`: the effect context agrees with the call stack. While the callee
   of a program or constructor frame runs, the head is exactly as many scopes
   above the head the frame saved as the local depth says. Once a callee is
@@ -240,7 +246,7 @@ against the frame's expected result.
 `Enabled` and `Instances` are about the embedding, not the circuit. Quint
 fails on a missing map key, an out-of-range list index or a slice past the
 end, where the Lean embedding returns a default. A Lean step could then exist
-where Quint has none. These are the partial operations in the eighteen
+where Quint has none. These are the partial operations in the nineteen
 supported actions and what makes each defined:
 
 | Operation | Where | Defined by |
@@ -250,6 +256,7 @@ supported actions and what makes each defined:
 | `instance_stack.pop_last()` | both receive actions | `Instances` and the positive instance depth |
 | `instance_stack.last()` | receive a new handle | The depth decrement and range checks put the top above the entry coordinator. |
 | `resource_resolver.get(key)` | upcast and attach | Each resolver read returns a nonzero ID, so `Resolver` establishes membership for the source or both attachment handles. |
+| `token_type_ids.get(curr)`, `token_owners.get(curr)` | enter attach | `PendingAttachment` establishes both memberships. |
 | `enabled_methods.get(curr)` | return by a UTXO | `Enabled` |
 
 `call_constructor` has no partial operation: it appends to both stacks and
@@ -298,6 +305,7 @@ remains separate work.
 | `ReceiveNewResourceHandle` | The current coroutine is the caller in the top frame. The handle is fresh for that caller and resolves to the popped instance. Both stacks pop and the caller resumes in its saved phase. |
 | `Upcast` | The current holder gets a fresh handle for the same instance as the source. Both handles remain bound. |
 | `Attach` | The coordinator resolves the token and destination UTXO, claims the detached token, pushes a program frame and the token instance, and gives the token the turn in `CallEnterPending` with local depth zero. |
+| `EnterAttach` | The token checks its type ID, binds a fresh local handle to the destination UTXO and enters `Executing` without changing the call or instance stack. |
 
 [ExecutionRows.lean](TraceRefinement/Circuit/ExecutionRows.lean) derives selector, phase, register and
 range facts from the exported R1CS rows. [EffectFrame.lean](TraceRefinement/Bridge/EffectFrame.lean),

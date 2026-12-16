@@ -160,7 +160,7 @@ theorem advanceEnterConstructor {events : EventSet} (minting : Bool) {w m f s}
           (enterConstructorStep s _ _ allowed (by rw [utxo]; rfl) (Operands.validArguments w) kind
             arguments ctor (available _ sel.active))
       · exact tokens.keep (by decide) sel satisfied replay rfl rfl rfl
-    · obtain ⟨i, code⟩ := ExecutionRows.enterMintToken sel satisfied
+    · obtain ⟨i, code⟩ := ExecutionRows.tokenEntry (Or.inl rfl) sel satisfied
       have token : s.state.curr = .Token i := coroutineCode_injective (curr.symm.trans code)
       let id := word w ResourceRows.tokenTypeId
       exact ⟨rowEvent w .enterMint, Quint.Map.put s.state.token_type_ids s.state.curr id,

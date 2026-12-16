@@ -47,7 +47,7 @@ private theorem popGate {op w} (sel : Selected op w) (sat : circuit.Sat w) :
   simpa [Row.holds_bilinear, Lin.eval, k, sub_eq_add_neg, add_comm] using h
 
 /-- Opcodes that bind a handle through the primary resolver write port. -/
-def binds (op : Opcode) := op = .receiveNewResourceHandle ∨ op = .upcast
+def binds (op : Opcode) := op = .receiveNewResourceHandle ∨ op = .upcast ∨ op = .enterAttach
 instance (op : Opcode) : Decidable (binds op) := by unfold binds; infer_instance
 
 theorem resolverGate {op w} (sel : Selected op w) (sat : circuit.Sat w) :
@@ -164,6 +164,14 @@ theorem attachBinding {w} (sel : Selected .attach w) (sat : circuit.Sat w) :
     Eq.trans (b := word w (column "COL_ARGUMENT_ROOT")) ?_ (wordEq _ _ (exported sel sat 3 rows3))⟩
   apply wordEq
   exact exported sel sat 3 rows3
+
+/-- The token receives a local handle for the owner supplied by Attach. -/
+theorem enterAttachBinding {w} (sel : Selected .enterAttach w) (sat : circuit.Sat w) :
+    word w holder = word w (column "COL_CURR_BEFORE") ∧
+    word w value = word w (column "COL_PENDING_VALUE_BEFORE") ∧
+    word w (column "COL_EVENT_OWNER") = word w (column "COL_CURR_BEFORE") :=
+  ⟨wordEq _ _ (exported sel sat 3 rows3), wordEq _ _ (exported sel sat 3 rows3),
+    wordEq _ _ (exported sel sat 1 rows1)⟩
 
 theorem unboundZero {w} (sat : circuit.Sat w) : word w unbound = 0 := by
   have h := sat.2 _ (fromChunk _ rfl 0 (chunk := rows0) rfl

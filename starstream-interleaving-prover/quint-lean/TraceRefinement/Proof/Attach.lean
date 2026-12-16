@@ -2,7 +2,7 @@ import TraceRefinement.Proof.Basic
 import TraceRefinement.Circuit.FrameMemory
 import TraceRefinement.Circuit.EffectMemory
 
-open StarstreamCircuit lean_bridge
+open Veil StarstreamCircuit lean_bridge
 open ProtogaLattice.Protocols.Memory.MemoryTrace (Replay)
 open CircuitRow (word)
 open PGLApplication (F)
@@ -70,5 +70,63 @@ theorem advanceAttach {events : EventSet} {w m f s} (sel : ExecutionRows.Selecte
       some (coroutineCode (Quint.Map.get t.state.token_owners t.state.curr))
     simpa [t, afterAttach, destination] using
       congrArg some ((ResourceRows.attachBinding sel satisfied).2.2.trans owner)
+
+/-- Enter the callback after checking the token type and binding the owner's handle. -/
+theorem advanceEnterAttach {events : EventSet} {w m f s} (sel : ExecutionRows.Selected .enterAttach w)
+    (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
+    (rep : Represents (registers (circuit.stateIn w)) m s) (wf : WellFormed s) (available : RowAvailable events w) :
+    ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧
+      t.state.tx_signers = s.state.tx_signers := by
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextUtxo, _, resources,
+    tokens, attachment⟩ := rep
+  rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextUtxo resources tokens attachment
+  replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
+  have running := ExecutionRows.rowRunning sel satisfied
+  have txPhase : s.state.tx_phase = .Running := by
+    have eq := running.1.symm.trans tx
+    revert eq; cases s.state.tx_phase <;> decide
+  obtain ⟨phaseIn, phaseOut, headOut, depthOut⟩ := ExecutionRows.enterAttachPhase sel satisfied
+  have entering : s.state.curr_cid_phase = .CallEnterPending := by
+    have eq : phaseCode s.state.curr_cid_phase = 7 :=
+      phase.symm.trans (congrArg (fun x : F => (x.val : Int)) phaseIn)
+    revert eq; cases s.state.curr_cid_phase <;> decide
+  obtain ⟨i, code⟩ := ExecutionRows.tokenEntry (Or.inr rfl) sel satisfied
+  have token : s.state.curr = .Token i := coroutineCode_injective (curr.symm.trans code)
+  have nonempty : 0 < Quint.List.length s.state.call_stack := stack ▸ ExecutionRows.rowStackPositive sel satisfied
+  have allowed : Allowed s .EnterCall := by
+    simp [Allowed, action_allowed, FieldRepresentation.get, getFrom, token, entering, txPhase, nonempty]
+  -- The owner lookup is totalized in Lean. Its domain still matters for Quint replay.
+  obtain ⟨_owned, typed, owner⟩ := wf.attachment entering i token
+  have read := ResourceMemory.readTokenType sel satisfied replay
+  change word w (CircuitRow.column "COL_CURR_BEFORE") = coroutineCode s.state.curr at curr
+  rw [curr] at read
+  have typeId := (tokens.tokenTypes _ typed _ read).symm
+  have pending : word w (CircuitRow.column "COL_PENDING_VALUE_BEFORE") =
+      coroutineCode (Quint.Map.get s.state.token_owners s.state.curr) :=
+    Option.some.inj (attachment entering i token)
+  obtain ⟨fresh, bindings⟩ := resources.enterAttach sel satisfied replay curr owner pending
+  let destination := word w ResourceRows.handle
+  let id := word w ResourceRows.tokenTypeId
+  refine ⟨afterEnterAttach s destination id, matchingStepOfBranch .enterAttach sel.active rfl
+    (enterAttachStep s destination id allowed token typeId fresh (available _ sel.active)), ?_, rfl⟩
+  have parents := BoundaryReplay.parentUnwritten sel (by decide) replay
+  constructor <;> try first | rw [registersOut] | rw [parents]
+  · exact running.2.trans (running.1.symm.trans tx)
+  · exact (ExecutionRows.rowCurrPreserved (by decide) sel satisfied).trans curr
+  · exact congrArg (fun x : F => (x.val : Int)) phaseOut
+  · exact (ExecutionRows.stackStable (by decide) sel satisfied).trans stack
+  · exact headOut.trans head
+  · exact depthOut.trans depth
+  · exact (ExecutionRows.arenaStable (by decide) sel satisfied).trans arenaLength
+  · exact parentMap
+  · exact .cast (EffectDictionary.lengthPreserved satisfied)
+      (contextKeepGuest (by decide) (by decide) sel replay ctx rfl (fun h => by cases h))
+  · exact frames.keep (FrameMemory.stable (by decide) sel satisfied replay)
+  · exact fun h => by rcases h with h | h <;> cases h
+  · exact (ExecutionRows.nextUtxoStable (by decide) sel satisfied).trans nextUtxo
+  · exact fun h => by cases h
+  · exact bindings
+  · exact tokens.keep (by decide) sel satisfied replay rfl rfl rfl
+  · exact fun h => by cases h
 
 end TraceRefinement.Proof

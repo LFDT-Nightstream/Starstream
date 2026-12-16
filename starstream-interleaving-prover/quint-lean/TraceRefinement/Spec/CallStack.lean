@@ -345,10 +345,11 @@ theorem MethodTargets.put {methods k v} (targets : MethodTargets methods)
   · exact Std.LawfulEqOrd.eq_of_compare same ▸ utxo
   · exact targets c old
 
-/-- The owner lookup in `enter_attach` is defined for a token awaiting call entry. -/
+/-- Both lookups in `enter_attach` are defined, and the destination is a UTXO. -/
 def PendingAttachment (s : SpecState) : Prop :=
   s.state.curr_cid_phase = .CallEnterPending → ∀ i, s.state.curr = .Token i →
-    s.state.curr ∈ s.state.token_owners
+    s.state.curr ∈ s.state.token_owners ∧ s.state.curr ∈ s.state.token_type_ids ∧
+    «starstream::is_utxo» (Quint.Map.get s.state.token_owners s.state.curr) = true
 
 /-- `Coord(0)` is the transaction context and runs no code. Coordinators are allocated from one,
 so the context is never an instance. -/

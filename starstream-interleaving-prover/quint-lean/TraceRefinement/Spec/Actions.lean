@@ -288,6 +288,26 @@ theorem attachStep {events : EventSet} (s : SpecState) (token destination : Int)
     exact h
   · simpa [resolved, handleKey, FieldRepresentation.get, getFrom] using detached
 
+/-- The token starts its callback with a local handle for the destination UTXO. -/
+def afterEnterAttach (s : SpecState) (destination tokenType : Int) : SpecState :=
+  { last_event := .EnterAttachEvent { destination, token_type_id := tokenType }, state := { s.state with
+      curr_cid_phase := .Executing
+      resource_resolver := Quint.Map.put s.state.resource_resolver (handleKey s destination)
+        (Quint.Map.get s.state.token_owners s.state.curr) } }
+
+theorem enterAttachStep {events : EventSet} (s : SpecState) (destination tokenType : Int)
+    (allowed : Allowed s .EnterCall) {i : Int} (token : s.state.curr = .Token i)
+    (typed : Quint.Map.get s.state.token_type_ids s.state.curr = tokenType)
+    (fresh : handleKey s destination ∉ s.state.resource_resolver)
+    (available : (.EnterAttachEvent { destination, token_type_id := tokenType } : lean_bridge.Event) ∈ events) :
+    BridgeStep events s .take_enter_attach_36 (afterEnterAttach s destination tokenType) := by
+  simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_enter_attach_36.ext.derived_eq,
+    take_enter_attach_36.ext.tr]
+  refine ⟨.EnterAttachEvent { destination, token_type_id := tokenType }, available, rfl, allowed, ?_, typed, ?_, rfl⟩
+  · change (match s.state.curr with | .Token _ => true | _ => false) = true
+    rw [token]
+  · simpa [handleKey, FieldRepresentation.get, getFrom] using fresh
+
 /-- Bind the result handle to the source’s instance and keep the original binding. -/
 def afterUpcast (s : SpecState) (source result : Int) : SpecState :=
   { last_event := .UpcastEvent { source, result }, state := { s.state with

@@ -11,7 +11,7 @@ set_option maxHeartbeats 1500000
 
 inductive Opcode | assertSignedBy | upcast | popEffectHandlerFrame | pushEffectHandlerFrame | addEffectHandler
   | raiseEffect | skipEffectHandler | enterEffectHandler | exitEffectHandler | resumeEffect
-  | receiveCallResult | returnCall | newUtxo | enterConstructor | receiveNewResourceHandle | mint | enterMint | attach
+  | receiveCallResult | returnCall | newUtxo | enterConstructor | receiveNewResourceHandle | mint | enterMint | attach | enterAttach
 deriving DecidableEq
 
 def Opcode.selector : Opcode → Nat
@@ -28,6 +28,7 @@ def Opcode.selector : Opcode → Nat
   | .receiveCallResult => column "COL_SEL_RECEIVE_CALL_RESULT"
   | .returnCall => column "COL_SEL_RETURN"
   | .receiveNewResourceHandle => column "COL_SEL_RECEIVE_NEW_RESOURCE_HANDLE"
+  | .enterAttach => column "COL_SEL_ENTER_ATTACH"
   | .attach => column "COL_SEL_ATTACH"
   | .mint => column "COL_SEL_MINT"
   | .enterMint => column "COL_SEL_ENTER_MINT"
@@ -585,7 +586,7 @@ constructor entry, handler exit or return peeks at the top frame, and a receivin
 theorem stackGates {op w} (sel : Selected op w) (sat : circuit.Sat w) :
     circuit.env w (column "COL_CALL_STACK_PUSH") = (if op.pushes then 1 else 0) ∧
     circuit.env w (column "COL_CALL_STACK_TOP") =
-      (if op = .skipEffectHandler ∨ op = .enterEffectHandler ∨ op = .exitEffectHandler ∨ op = .returnCall ∨ op = .enterConstructor ∨ op = .enterMint then 1
+      (if op = .skipEffectHandler ∨ op = .enterEffectHandler ∨ op = .exitEffectHandler ∨ op = .returnCall ∨ op = .enterConstructor ∨ op = .enterMint ∨ op = .enterAttach then 1
         else 0) ∧
     circuit.env w (column "COL_CALL_STACK_POP") = (if op = .resumeEffect ∨ op = .receiveCallResult ∨ op = .receiveNewResourceHandle then 1 else 0) := by
   constructor
@@ -626,7 +627,7 @@ def Opcode.receives : Opcode → Bool
 /-- The opcodes that address the top frame of the call stack. -/
 def Opcode.readsFrame : Opcode → Bool
   | .skipEffectHandler | .enterEffectHandler | .exitEffectHandler | .resumeEffect | .receiveCallResult
-  | .returnCall | .enterConstructor | .enterMint | .receiveNewResourceHandle => true
+  | .returnCall | .enterConstructor | .enterMint | .enterAttach | .receiveNewResourceHandle => true
   | _ => false
 
 theorem readFrameAddress {op w} (reads : op.readsFrame = true)
@@ -1096,11 +1097,13 @@ theorem enterConstructorUtxo {w} (sel : Selected .enterConstructor w) (sat : cir
   rcases lo with l | l <;> rcases hi with h | h <;> rw [l, h] at gate eq <;>
     first | exact absurd gate (by decide) | (simp only [Fin.val_zero, show (1 : F).val = 1 by rfl] at eq; omega)
 
-/-- Constructor entry checks the token tag on the running coroutine. -/
-theorem enterMintToken {w} (sel : Selected .enterMint w) (sat : circuit.Sat w) :
+/-- Both token entry points check the token tag on the running coroutine. -/
+theorem tokenEntry {op w} (entry : op = .enterMint ∨ op = .enterAttach) (sel : Selected op w) (sat : circuit.Sat w) :
     ∃ i : Int, word w (column "COL_CURR_BEFORE") = 4 * i + 2 := by
   have gate : (⟨k 1, ⟨-2, [(currBit 0,1),(currBit 1,2)]⟩, k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) :=
-    exported sel sat 2 rows2
+    by rcases entry with rfl | rfl
+       · exact exported sel sat 2 rows2
+       · exact exported sel sat 3 rows3
   obtain ⟨lo, hi, q, eq⟩ := currKind sat
   simp [Row.holds_bilinear, Lin.eval, k] at gate
   refine ⟨q, ?_⟩
@@ -1132,5 +1135,14 @@ theorem enterConstructorHandoff {minting w} (sel : Selected (constructorEntry mi
 theorem mintOwner {w} (sel : Selected .enterMint w) (sat : circuit.Sat w) :
     word w (column "COL_EVENT_OWNER") = word w (column "COL_CURR_BEFORE") :=
   wordEq _ _ (exported sel sat 1 rows1)
+
+/-- Entering the attachment callback starts execution with the same effect context. -/
+theorem enterAttachPhase {w} (sel : Selected .enterAttach w) (sat : circuit.Sat w) :
+    circuit.env w (column "COL_CURR_PHASE_BEFORE") = 7 ∧
+    circuit.env w (column "COL_CURR_PHASE_AFTER") = 0 ∧
+    word w (column "COL_EFFECT_HEAD_AFTER") = word w (column "COL_EFFECT_HEAD_BEFORE") ∧
+    word w (column "COL_EFFECT_DEPTH_AFTER") = word w (column "COL_EFFECT_DEPTH_BEFORE") :=
+  ⟨fixedValue _ _ (exported sel sat 3 rows3), fixedValue _ _ (exported sel sat 3 rows3),
+    wordEq _ _ (exported sel sat 5 rows5), wordEq _ _ (exported sel sat 5 rows5)⟩
 
 end ExecutionRows

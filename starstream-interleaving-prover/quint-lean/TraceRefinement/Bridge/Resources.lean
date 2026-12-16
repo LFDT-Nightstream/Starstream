@@ -182,6 +182,32 @@ theorem Resources.upcast {w m f s} (r : Resources (word w instanceDepthBefore) m
     rw [ResourceMemory.stable (by decide) sel satisfied replay]
     exact r.cells
 
+/-- The callback consumes the owner's packed ID and binds a fresh token-local handle. -/
+theorem Resources.enterAttach {w m f s} (r : Resources (word w instanceDepthBefore) m s)
+    (sel : Selected .enterAttach w) (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
+    (curr : word w (column "COL_CURR_BEFORE") = coroutineCode s.state.curr)
+    (owner : «starstream::is_utxo» (Quint.Map.get s.state.token_owners s.state.curr) = true)
+    (pending : word w (column "COL_PENDING_VALUE_BEFORE") =
+      coroutineCode (Quint.Map.get s.state.token_owners s.state.curr)) :
+    handleKey s (word w handle) ∉ s.state.resource_resolver ∧
+    Resources (word w instanceDepthAfter) f (afterEnterAttach s (word w handle) (word w tokenTypeId)) := by
+  obtain ⟨who, same, _⟩ := enterAttachBinding sel satisfied
+  have addr : [word w holder, word w handle] = resolverAddress (handleKey s (word w handle)) := by
+    rw [who, curr]; rfl
+  obtain ⟨zero, write⟩ := ResourceMemory.bindFresh (by decide) sel satisfied replay
+  rw [addr] at zero write
+  rw [same, pending] at write
+  have live : coroutineCode (Quint.Map.get s.state.token_owners s.state.curr) ≠ 0 := by
+    intro zero
+    rw [coroutineCode_injective (b := .Coord 0) zero] at owner
+    cases owner
+  refine ⟨fun mem => (r.resolver _ _ zero).1.mp mem rfl, ?_, ?_, r.resolver.bind live write⟩
+  · rw [ResourceRows.depth sel satisfied, ite_eq_right (by decide), ite_eq_right (by decide)]
+    simpa [afterEnterAttach] using r.count
+  · unfold InstanceCells
+    rw [ResourceMemory.stable (by decide) sel satisfied replay]
+    exact r.cells
+
 /-- The two nonzero reads establish both map memberships before either Quint lookup. -/
 theorem Resources.attach {w m f s} (r : Resources (word w instanceDepthBefore) m s)
     (sel : Selected .attach w) (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
