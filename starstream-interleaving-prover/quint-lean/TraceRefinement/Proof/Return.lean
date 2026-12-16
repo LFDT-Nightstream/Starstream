@@ -27,8 +27,8 @@ theorem advanceReturn {events : EventSet} {w m f s} (sel : ExecutionRows.Selecte
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
     (rep : Represents (registers (circuit.stateIn w)) m s) (wf : WellFormed s) (available : RowAvailable events w) :
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.state.tx_signers = s.state.tx_signers := by
-  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextUtxo, _⟩ := rep
-  rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextUtxo
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextUtxo, _, resources⟩ := rep
+  rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextUtxo resources
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have methods := EffectDictionary.lengthPreserved satisfied
   have running := ExecutionRows.rowRunning sel satisfied
@@ -117,5 +117,6 @@ theorem advanceReturn {events : EventSet} {w m f s} (sel : ExecutionRows.Selecte
     revert h
     simp only [afterReturn]
     split_ifs <;> intro h <;> cases h
+  · exact resources.keep (by decide) sel satisfied replay rfl rfl rfl
 
 end TraceRefinement.Proof

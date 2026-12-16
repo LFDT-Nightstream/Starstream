@@ -6,9 +6,10 @@ import TraceRefinement.Bridge.SignerBridge
 import TraceRefinement.Bridge.DispatchContext
 import TraceRefinement.Bridge.CallFrames
 import TraceRefinement.Bridge.Encoding
+import TraceRefinement.Bridge.Resources
 
 /-! The definitions the public theorems in `TraceRefinement.lean` are stated with. No proofs.
-`Represents` also refers to `DispatchContext`, `CallFrames` and `Preloaded`, which are defined next
+`Represents` also refers to `DispatchContext`, `CallFrames`, `Resources` and `Preloaded`, which are defined next
 to their lemmas under `Bridge/`. `WellFormed` is in `Spec/Invariant.lean`. -/
 
 open Veil StarstreamCircuit lean_bridge
@@ -40,6 +41,7 @@ def rowEvent (w : circuit.Assignment) : ExecutionRows.Opcode → lean_bridge.Eve
       frame_id := Operands.effectFrameId w, effect := Operands.eventIdentity w, arguments := Operands.arguments w }
   | .exitEffectHandler => .ExitEffectHandlerEvent (Operands.result w)
   | .resumeEffect => .ResumeEffectEvent (Operands.result w)
+  | .receiveNewResourceHandle => .ReceiveNewResourceHandleEvent (word w ResourceRows.handle)
   | .receiveCallResult => .ReceiveCallResultEvent (Operands.result w)
   | .returnCall => .ReturnEvent (Operands.result w)
   | .newUtxo => .CallConstructorEvent {
@@ -53,7 +55,7 @@ def MatchesEvent (w : circuit.Assignment) (event : lean_bridge.Event) : Prop :=
 private def supportedOpcodes : List ExecutionRows.Opcode :=
   [.assertSignedBy, .popEffectHandlerFrame, .pushEffectHandlerFrame, .addEffectHandler,
    .raiseEffect, .skipEffectHandler, .enterEffectHandler, .exitEffectHandler, .resumeEffect,
-   .receiveCallResult, .returnCall, .newUtxo, .enterConstructor]
+   .receiveCallResult, .returnCall, .newUtxo, .enterConstructor, .receiveNewResourceHandle]
 
 /-- The finite alphabet supplied once to the Quint module for the entire segment. -/
 def traceEvents (rows : List circuit.Assignment) : EventSet :=
@@ -138,6 +140,7 @@ structure Registers where
   /-- The eight limbs of the identity a call hands to its callee. -/
   pendingIdentity : List Int
   nextUtxo : Int
+  instanceDepth : Int
 
 def registers (carried : List F) : Registers :=
   let columns := (circuit.continuity.flatMap (·.links)).map Prod.snd
@@ -146,11 +149,12 @@ def registers (carried : List F) : Registers :=
   ⟨read "COL_TX_PHASE_BEFORE", read "COL_CURR_BEFORE", read "COL_CURR_PHASE_BEFORE",
    read "COL_CALL_SP_BEFORE", read "COL_EFFECT_HEAD_BEFORE", read "COL_EFFECT_DEPTH_BEFORE", read "COL_EFFECT_ARENA_LEN_BEFORE",
    read "COL_METHOD_DICTIONARY_LEN_BEFORE", (List.range 4).map (readAt "COL_PENDING_VALUE_BEFORE"),
-   (List.range 8).map (readAt "COL_PENDING_METHOD_BEFORE"), read "COL_NEXT_UTXO_ID_BEFORE"⟩
+   (List.range 8).map (readAt "COL_PENDING_METHOD_BEFORE"), read "COL_NEXT_UTXO_ID_BEFORE",
+   read "COL_INSTANCE_DEPTH_BEFORE"⟩
 
 /-- Relates a circuit boundary to a Quint state for signer checks, scope mutations and effect
 dispatch, from raise to resume, for returning and receiving a call result, and for creating a
-UTXO and entering its constructor.
+UTXO, entering its constructor and receiving its handle.
 
 Scope metadata describes allocated nodes. For each valid method slot, registration agrees with
 set membership, including at future node IDs where the effect is still unregistered. The frame
@@ -180,6 +184,7 @@ structure Represents (registers : Registers) (memory : MemoryState) (s : SpecSta
     («utils::last» s.state.call_stack).expected_arguments = registers.pending.map Operands.centered ∧
     («utils::last» s.state.call_stack).expected_identity =
       some (Operands.decodeIdentity fun i => (registers.pendingIdentity[i]!).toNat)
+  resources : Resources registers.instanceDepth memory s
 
 def Supported (w : circuit.Assignment) : Prop :=
   ∃ op : ExecutionRows.Opcode, circuit.env w op.selector = 1

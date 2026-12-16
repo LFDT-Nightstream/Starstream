@@ -4,7 +4,7 @@ import TraceRefinement.Circuit.FrameMemory
 
 /-! Results on their way back: the handler exit that restores the raiser's effect context and
 hands over the result, the resume that pops the effect frame, and the caller receiving a call
-result. -/
+result or a new resource handle. -/
 
 open Veil StarstreamCircuit lean_bridge
 open ProtogaLattice.Protocols.Memory.MemoryTrace (MemoryState Replay)
@@ -38,7 +38,7 @@ theorem resultHandedOver {op w} (which : op = .exitEffectHandler ∨ op = .retur
   exact congrArg Operands.centered (ExecutionRows.exitResult which sel satisfied ⟨i, List.mem_range.mp hi⟩).symm
 
 /-- A receiver reports the result it finds in the pending-value registers. -/
-private theorem resultTaken {op w} (receives : op.receives = true) (sel : ExecutionRows.Selected op w)
+private theorem resultTaken {op w} (receives : op.takesResult = true) (sel : ExecutionRows.Selected op w)
     (satisfied : circuit.Sat w) :
     (rowRegisters w "_BEFORE").pending.map Operands.centered = Operands.result w := by
   change ((List.range 4).map fun i => word w (CircuitRow.column "COL_PENDING_VALUE_BEFORE" i)).map Operands.centered = _
@@ -52,8 +52,8 @@ theorem advanceExit {events : EventSet} {w m f s} (sel : ExecutionRows.Selected 
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
     (rep : Represents (registers (circuit.stateIn w)) m s) (available : RowAvailable events w) :
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.state.tx_signers = s.state.tx_signers := by
-  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextUtxo, _⟩ := rep
-  rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextUtxo
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextUtxo, _, resources⟩ := rep
+  rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextUtxo resources
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have methods := EffectDictionary.lengthPreserved satisfied
   have running := ExecutionRows.rowRunning sel satisfied
@@ -108,16 +108,17 @@ theorem advanceExit {events : EventSet} {w m f s} (sel : ExecutionRows.Selected 
     exact resultHandedOver (Or.inl rfl) sel satisfied
   · exact (ExecutionRows.nextUtxoStable (by decide) sel satisfied).trans nextUtxo
   · exact fun h => by cases h
+  · exact resources.keep (by decide) sel satisfied replay rfl rfl rfl
 
 /-- Resume pops the effect frame, returning to its caller in the phase the frame saved. -/
 theorem advanceResume {events : EventSet} {w m f s} (sel : ExecutionRows.Selected .resumeEffect w)
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
     (rep : Represents (registers (circuit.stateIn w)) m s) (wf : WellFormed s) (available : RowAvailable events w) :
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.state.tx_signers = s.state.tx_signers := by
-  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, resume, nextUtxo, _⟩ := rep
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, resume, nextUtxo, _, resources⟩ := rep
   have token := wf.token
   have raised := wf.saved
-  rw [registersIn] at tx curr phase stack head depth arenaLength ctx resume nextUtxo
+  rw [registersIn] at tx curr phase stack head depth arenaLength ctx resume nextUtxo resources
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have methods := EffectDictionary.lengthPreserved satisfied
   have running := ExecutionRows.rowRunning sel satisfied
@@ -168,6 +169,7 @@ theorem advanceResume {events : EventSet} {w m f s} (sel : ExecutionRows.Selecte
   · exact fun h => h.elim (fun h => (resting.2.1 h).elim) (fun h => (resting.2.2.1 h).elim)
   · exact (ExecutionRows.nextUtxoStable (by decide) sel satisfied).trans nextUtxo
   · exact fun h => ((raised.entered len).1 h).elim
+  · exact resources.keep (by decide) sel satisfied replay rfl rfl rfl
 
 private theorem receiveAllowed {s : SpecState} (running : s.state.tx_phase = .Running)
     (nonempty : 0 < Quint.List.length s.state.call_stack) (turn : s.state.curr ≠ .Coord 0)
@@ -175,15 +177,22 @@ private theorem receiveAllowed {s : SpecState} (running : s.state.tx_phase = .Ru
     (phase : s.state.curr_cid_phase = .CallResultPending) : Allowed s .ReceiveCallResult := by
   cases hc : s.state.curr <;> simp_all [Allowed, action_allowed, FieldRepresentation.get, getFrom]
 
-/-- The caller receives the result its callee returned and pops the call frame, continuing in
-the phase the frame saved. -/
-theorem advanceReceive {events : EventSet} {w m f s} (sel : ExecutionRows.Selected .receiveCallResult w)
+private theorem handleAllowed {s : SpecState} (running : s.state.tx_phase = .Running)
+    (nonempty : 0 < Quint.List.length s.state.call_stack) (turn : s.state.curr ≠ .Coord 0)
+    (nonToken : ∀ i, s.state.curr ≠ .Token i)
+    (phase : s.state.curr_cid_phase = .NewResourceHandlePending) : Allowed s .ReceiveNewResourceHandle := by
+  cases hc : s.state.curr <;> simp_all [Allowed, action_allowed, FieldRepresentation.get, getFrom]
+
+/-- A result and a fresh handle take the same path back to the caller. Only the
+handle binds the instance being popped in the caller's resolver. -/
+theorem advanceReceive {events : EventSet} {op w m f s}
+    (which : op = .receiveCallResult ∨ op = .receiveNewResourceHandle) (sel : ExecutionRows.Selected op w)
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
     (rep : Represents (registers (circuit.stateIn w)) m s) (wf : WellFormed s) (available : RowAvailable events w) :
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.state.tx_signers = s.state.tx_signers := by
-  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, result, nextUtxo, _⟩ := rep
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, result, nextUtxo, _, resources⟩ := rep
   have saved := wf.saved
-  rw [registersIn] at tx curr phase stack head depth arenaLength ctx result nextUtxo
+  rw [registersIn] at tx curr phase stack head depth arenaLength ctx result nextUtxo resources
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have methods := EffectDictionary.lengthPreserved satisfied
   have running := ExecutionRows.rowRunning sel satisfied
@@ -191,52 +200,77 @@ theorem advanceReceive {events : EventSet} {w m f s} (sel : ExecutionRows.Select
   have txPhase : s.state.tx_phase = .Running := by
     have eq := running.1.symm.trans tx
     revert eq; cases s.state.tx_phase <;> decide
-  have facts := ExecutionRows.receiveFrame rfl sel satisfied
-  obtain ⟨phaseIn, target⟩ := ExecutionRows.receivePhase sel satisfied
-  have pending : s.state.curr_cid_phase = .CallResultPending := by
-    have eq := (congrArg (fun x : F => (x.val : Int)) phaseIn).symm.trans phase
-    revert eq; cases s.state.curr_cid_phase <;> decide
-  have expected := result (Or.inr pending)
+  have receives : op.receives = true := by rcases which with rfl | rfl <;> rfl
+  have facts := ExecutionRows.receiveFrame receives sel satisfied
+  have target : word w FrameMemory.callTarget = word w (CircuitRow.column "COL_CURR_BEFORE") := by
+    rcases which with rfl | rfl
+    · exact (ExecutionRows.receivePhase sel satisfied).2
+    · exact (ExecutionRows.handlePhase sel satisfied).2.1
   have nonToken (i : Int) (hc : s.state.curr = .Token i) : False := by
     rw [hc] at curr
-    exact ExecutionRows.eventOwnerNotToken (Or.inr (Or.inr (Or.inr rfl))) sel satisfied i curr
+    exact ExecutionRows.eventOwnerNotToken (Or.inr (Or.inr (Or.inr which))) sel satisfied i curr
   have nonempty : 0 < Quint.List.length s.state.call_stack := stack ▸ ExecutionRows.rowStackPositive sel satisfied
   have len : 0 < s.state.call_stack.length := by simpa [Quint.List.length] using nonempty
-  have frameAddr := ExecutionRows.readFrameAddress rfl sel satisfied
+  have frameAddr := ExecutionRows.readFrameAddress (by rcases which with rfl | rfl <;> rfl) sel satisfied
   change word w FrameMemory.frame = word w (CircuitRow.column "COL_CALL_SP_BEFORE") - 1 at frameAddr
   change word w (CircuitRow.column "COL_CALL_SP_BEFORE") = (s.state.call_stack.length : Int) at stack
   rw [stack] at frameAddr
-  obtain ⟨readCaller, readPhase⟩ := FrameMemory.receiveReads sel satisfied replay
+  obtain ⟨readCaller, readPhase⟩ := FrameMemory.receiveReads which sel satisfied replay
   rw [frameAddr] at readCaller readPhase
   have cells := frames.top len
   -- The frame was waiting for the coroutine that now has the turn.
   have caller : («utils::last» s.state.call_stack).caller = s.state.curr :=
     coroutineCode_injective ((cells.caller _ readCaller).symm.trans (target.trans curr))
   have resting := saved.resting len
-  have allowed := receiveAllowed txPhase nonempty (runningOfCode curr (ExecutionRows.rowCoroutinePositive sel satisfied)) nonToken pending
-  have parents := BoundaryReplay.parentUnwritten sel (by decide) replay
+  have turn := runningOfCode curr (ExecutionRows.rowCoroutinePositive sel satisfied)
+  have notPush : op ≠ .pushEffectHandlerFrame := by rcases which with rfl | rfl <;> decide
+  have notAdd : op ≠ .addEffectHandler := by rcases which with rfl | rfl <;> decide
+  have parents := BoundaryReplay.parentUnwritten sel notPush replay
+  have step : ∃ event owner resolver, owner = s.state.curr ∧
+      MatchingStep events w s (afterReceiving s event owner resolver) ∧
+      Resources (word w ResourceRows.instanceDepthAfter) f (afterReceiving s event owner resolver) := by
+    rcases which with rfl | rfl
+    · have pending : s.state.curr_cid_phase = .CallResultPending := by
+        have eq := (congrArg (fun x : F => (x.val : Int)) (ExecutionRows.receivePhase sel satisfied).1).symm.trans phase
+        revert eq; cases s.state.curr_cid_phase <;> decide
+      have allowed := receiveAllowed txPhase nonempty turn nonToken pending
+      exact ⟨.ReceiveCallResultEvent (Operands.result w), _, s.state.resource_resolver, caller,
+        matchingStepOfBranch .receiveCallResult sel.active rfl
+          (receiveStep s _ allowed (Operands.validResult w) caller
+            ((result (Or.inr pending)).trans (resultTaken rfl sel satisfied)) (available _ sel.active)),
+        resources.receive sel satisfied replay txPhase _⟩
+    · have pending : s.state.curr_cid_phase = .NewResourceHandlePending := by
+        have eq := (congrArg (fun x : F => (x.val : Int)) (ExecutionRows.handlePhase sel satisfied).1).symm.trans phase
+        revert eq; cases s.state.curr_cid_phase <;> decide
+      have allowed := handleAllowed txPhase nonempty turn nonToken pending
+      obtain ⟨fresh, out⟩ := resources.receiveHandle sel satisfied replay txPhase curr wf.context.instances
+      exact ⟨.ReceiveNewResourceHandleEvent (word w ResourceRows.handle), s.state.curr, _, rfl,
+        matchingStepOfBranch .receiveNewResourceHandle sel.active rfl
+          (receiveHandleStep s _ allowed caller fresh (available _ sel.active)), out⟩
+  obtain ⟨event, owner, resolver, same, matched, out⟩ := step
   obtain ⟨name, dict, tables, _⟩ := ctx
-  refine ⟨afterReceive s (Operands.result w), matchingStepOfBranch .receiveCallResult sel.active rfl
-    (receiveStep s _ allowed (Operands.validResult w) caller (expected.trans (resultTaken rfl sel satisfied))
-      (available _ sel.active)), ?_, rfl⟩
+  refine ⟨_, matched, ?_, rfl⟩
   constructor <;> try first | rw [registersOut] | rw [parents]
   · exact ht
-  · exact (ExecutionRows.rowCurrPreserved (by decide) sel satisfied).trans (curr.trans (congrArg coroutineCode caller.symm))
+  · exact (ExecutionRows.rowCurrPreserved (by rcases which with rfl | rfl <;> decide) sel satisfied).trans
+      (curr.trans (congrArg coroutineCode same.symm))
   · exact facts.1.trans (cells.savedPhase _ readPhase)
-  · change word w (CircuitRow.column "COL_CALL_SP_AFTER") = Quint.List.length (afterReceive s _).state.call_stack
-    rw [stackAfterReceive, ExecutionRows.receiveStack rfl sel satisfied, stack]
+  · change word w (CircuitRow.column "COL_CALL_SP_AFTER") = Quint.List.length («utils::pop_last» s.state.call_stack)
+    rw [popLast, ExecutionRows.receiveStack receives sel satisfied, stack]
     simp [Quint.List.length, List.length_take]
     omega
   · exact facts.2.1.trans head
   · exact facts.2.2.trans depth
-  · exact (ExecutionRows.arenaStable (by decide) sel satisfied).trans arenaLength
+  · exact (ExecutionRows.arenaStable notPush sel satisfied).trans arenaLength
   · exact parentMap
-  · exact .cast methods ⟨name, EffectDictionary.keep replay dict, tablesKeep (by decide) (by decide) sel replay tables,
+  · exact .cast methods ⟨name, EffectDictionary.keep replay dict, tablesKeep notPush notAdd sel replay tables,
       fun h => (resting.1 h).elim⟩
-  · rw [stackAfterReceive]
-    exact (frames.keep (FrameMemory.stable (by decide) sel satisfied replay)).pop _
+  · change CallFrames f («utils::pop_last» s.state.call_stack)
+    rw [popLast]
+    exact (frames.keep (FrameMemory.stable (by rcases which with rfl | rfl <;> decide) sel satisfied replay)).pop _
   · exact fun h => h.elim (fun h => (resting.2.1 h).elim) (fun h => (resting.2.2.1 h).elim)
-  · exact (ExecutionRows.nextUtxoStable (by decide) sel satisfied).trans nextUtxo
+  · exact (ExecutionRows.nextUtxoStable (by rcases which with rfl | rfl <;> decide) sel satisfied).trans nextUtxo
   · exact fun h => ((saved.entered len).1 h).elim
+  · exact out
 
 end TraceRefinement.Proof

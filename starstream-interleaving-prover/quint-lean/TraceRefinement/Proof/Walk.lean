@@ -34,7 +34,8 @@ private theorem advanceCovered {events : EventSet} {w m f s} (op : ExecutionRows
   | raiseEffect => exact advanceRaise sel satisfied replay rep available
   | exitEffectHandler => exact advanceExit sel satisfied replay rep available
   | resumeEffect => exact advanceResume sel satisfied replay rep wf available
-  | receiveCallResult => exact advanceReceive sel satisfied replay rep wf available
+  | receiveCallResult => exact advanceReceive (Or.inl rfl) sel satisfied replay rep wf available
+  | receiveNewResourceHandle => exact advanceReceive (Or.inr rfl) sel satisfied replay rep wf available
   | returnCall => exact advanceReturn sel satisfied replay rep wf available
   | newUtxo => exact advanceNewUtxo sel satisfied replay rep available
   | enterConstructor => exact advanceEnterConstructor sel satisfied replay rep available

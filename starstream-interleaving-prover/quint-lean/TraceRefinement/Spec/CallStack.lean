@@ -47,7 +47,7 @@ theorem stackAfterResume (s : SpecState) (result : List Int) :
 theorem stackAfterReceive (s : SpecState) (result : List Int) :
     (afterReceive s result).state.call_stack = s.state.call_stack.take (s.state.call_stack.length - 1) := by
   have idx : ((s.state.call_stack.length : Int) - 1).toNat = s.state.call_stack.length - 1 := by omega
-  simp [afterReceive, «utils::pop_last», Quint.List.slice, Quint.List.length, idx]
+  simp [afterReceive, afterReceiving, «utils::pop_last», Quint.List.slice, Quint.List.length, idx]
 
 theorem SavedFrames.resting {arena stack} (saved : SavedFrames arena stack) (nonempty : 0 < stack.length) :
     Resting («utils::last» stack).saved_phase :=
@@ -302,11 +302,6 @@ theorem callsBelow {stack : List CallFrame} (nonempty : 0 < stack.length) :
   conv_rhs => rw [← snoc nonempty]
   exact (calls_snoc _ _).symm
 
-theorem instancesAfterReceive (s : SpecState) (result : List Int) :
-    (afterReceive s result).state.instance_stack.length = s.state.instance_stack.length - 1 := by
-  have idx : ((s.state.instance_stack.length : Int) - 1).toNat = s.state.instance_stack.length - 1 := by omega
-  simp [afterReceive, «utils::pop_last», Quint.List.slice, Quint.List.length, idx]
-
 /-- The instance stack has exactly as many entries as there are program and constructor
 frames. A pending call result or resource handle requires such a frame on top, so receiving
 it can safely pop both stacks. -/
@@ -338,5 +333,25 @@ theorem Instances.pop {s t : SpecState} (nonempty : 0 < s.state.call_stack.lengt
   refine ⟨?_, fun waiting => (waiting.elim phase.2.2.1 phase.2.2.2).elim⟩
   rw [stack]
   exact Nat.add_right_cancel ((callsBelow nonempty).trans count)
+
+/-- A key other than the transaction context does not register the context. -/
+theorem putFresh {ν : Type} {methods : Quint.Map CoroutineId ν} {k : CoroutineId} {v : ν} (other : k ≠ .Coord 0)
+    (member : CoroutineId.Coord 0 ∈ Quint.Map.put methods k v) : CoroutineId.Coord 0 ∈ methods := by
+  rcases Std.ExtTreeMap.mem_insert.mp member with same | old
+  · exact absurd (Std.LawfulEqOrd.eq_of_compare same) other
+  · exact old
+
+/-- `Coord(0)` is the transaction context and runs no code. Coordinators are allocated from one,
+so the context is never an instance, and it never registers a method. -/
+structure ContextIdle (s : SpecState) : Prop where
+  allocator : 1 ≤ s.state.next_coordinator_id
+  instances : CoroutineId.Coord 0 ∉ s.state.instance_stack
+  methods : CoroutineId.Coord 0 ∉ s.state.enabled_methods
+
+theorem ContextIdle.same {s t : SpecState} (c : ContextIdle s)
+    (allocator : t.state.next_coordinator_id = s.state.next_coordinator_id)
+    (instances : t.state.instance_stack = s.state.instance_stack)
+    (methods : t.state.enabled_methods = s.state.enabled_methods) : ContextIdle t :=
+  ⟨allocator ▸ c.allocator, instances ▸ c.instances, methods ▸ c.methods⟩
 
 end TraceRefinement

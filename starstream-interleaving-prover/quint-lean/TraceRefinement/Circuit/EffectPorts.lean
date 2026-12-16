@@ -56,120 +56,100 @@ theorem noWrite {w m f} (replay : Replay m (circuit.events w) f) (id c : Nat)
     f id = m id ∧ ∀ a v, Event.read id a v ∈ circuit.events w → m id a = some v :=
   preserved replay id [c] (by intro _ hc; rwa [List.mem_singleton.mp hc]) ports
 
-/-- Memory `id` is written only through the port `(cs, v)` gated by `g`. -/
-def soleWriter (id : Nat) (cs : List Nat) (v g : Nat) : Bool := circuit.catalog.all fun m =>
-  m.memoryId != id || m.ports.all fun p => match p.portKind, p.activation with
-    | .read, _ => true
-    | .write none, .when c => c == g && p.addressColumns == cs && p.valueColumn == v
-    | _, _ => false
-
-def hasWrite (id : Nat) (cs : List Nat) (v g : Nat) : Bool := circuit.catalog.any fun m =>
-  m.memoryId == id && m.ports.any fun p => match p.portKind, p.activation with
-    | .write none, .when c => c == g && p.addressColumns == cs && p.valueColumn == v
-    | _, _ => false
-
-private theorem foldSole {id : Nat} {a addr : Address} {x : Int} (es : List Event)
-    (benign : ∀ e ∈ es, ReplayFrame.Keeps id e ∨ e = .write id addr x none) (v : Option Int) :
-    (a ≠ addr → es.foldl (ReplayFrame.cellAfter id a) v = v) ∧
-    (a = addr → es.foldl (ReplayFrame.cellAfter id a) (some x) = some x) ∧
-    (a = addr → Event.write id addr x none ∈ es → es.foldl (ReplayFrame.cellAfter id a) v = some x) := by
-  induction es generalizing v with
-  | nil => simp
-  | cons e es ih =>
-    have tail := fun v => ih (fun z hz => benign z (List.mem_cons_of_mem _ hz)) v
-    have step : ReplayFrame.cellAfter id a v e = v ∨
-        (e = .write id addr x none ∧ a = addr ∧ ReplayFrame.cellAfter id a v e = some x) := by
-      rcases benign e List.mem_cons_self with keeps | rfl
-      · left
-        cases e with
+/-- Replay through one active write port. A checked prior value describes the initial
+cell, since no other port writes this memory. -/
+private theorem replayWrite {id addr v prior m es f} (replay : Replay m es f)
+    (only : ∀ e ∈ es, ReplayFrame.Keeps id e ∨ e = .write id addr v prior)
+    (member : Event.write id addr v prior ∈ es) :
+    priorMatches m id addr prior ∧ f id = update m id addr v id := by
+  induction replay with
+  | nil => cases member
+  | @cons m mid f e es step tail ih =>
+    have rest := fun x hx => only x (List.mem_cons_of_mem _ hx)
+    by_cases hit : e = .write id addr v prior
+    · subst e
+      cases step with
+      | write checked =>
+        refine ⟨checked, ?_⟩
+        by_cases more : Event.write id addr v prior ∈ es
+        · rw [(ih rest more).2]
+          funext a; by_cases eq : a = addr <;> simp [update, eq]
+        · exact (ReplayFrame.unwritten tail (fun x hx =>
+            (rest x hx).resolve_right (fun eq => more (eq ▸ hx)))).1
+    · have same : mid id = m id := by
+        have keep := (only _ List.mem_cons_self).resolve_right hit
+        cases step with
         | read => rfl
-        | write m' _ _ _ => simp [ReplayFrame.Keeps] at keeps; simp [ReplayFrame.cellAfter, Ne.symm keeps]
-      · by_cases same : a = addr
-        · right; exact ⟨rfl, same, by simp [ReplayFrame.cellAfter, same]⟩
-        · left; simp [ReplayFrame.cellAfter, same]
-    have keepSome : a = addr → ReplayFrame.cellAfter id a (some x) e = some x := by
-      intro same
-      rcases benign e List.mem_cons_self with keeps | rfl
-      · cases e with
-        | read => rfl
-        | write m' _ _ _ => simp [ReplayFrame.Keeps] at keeps; simp [ReplayFrame.cellAfter, Ne.symm keeps]
-      · simp [ReplayFrame.cellAfter, same]
-    refine ⟨?_, ?_, ?_⟩
-    · intro other
-      rcases step with h | ⟨_, same, _⟩
-      · rw [List.foldl_cons, h]; exact (tail v).1 other
-      · exact absurd same other
-    · intro same
-      rw [List.foldl_cons, keepSome same]; exact (tail none).2.1 same
-    · intro same member
-      rw [List.foldl_cons]
-      rcases List.mem_cons.mp member with eq | rest
-      · have stored : ReplayFrame.cellAfter id a v e = some x := by
-          rw [← eq]; simp [ReplayFrame.cellAfter, same]
-        rw [stored]; exact (tail none).2.1 same
-      · rcases step with h | ⟨_, _, h⟩
-        · rw [h]; exact (tail v).2.2 same rest
-        · rw [h]; exact (tail none).2.1 same
+        | write =>
+          simp only [ReplayFrame.Keeps] at keep
+          funext a; simp [update, Ne.symm keep]
+      obtain ⟨check, out⟩ := ih rest ((List.mem_cons.mp member).resolve_left (Ne.symm hit))
+      constructor
+      · cases prior <;> simp_all only [priorMatches]
+      · rw [out]; funext a; simp [update, same]
+
+def writePort (cs : List Nat) (v g : Nat) (prior : Option Nat) : PortSpec :=
+  ⟨cs, v, .write prior, .when g⟩
+
+def matchesWrite (cs : List Nat) (v g : Nat) (prior : Option Nat) (p : PortSpec) : Bool :=
+  match p.portKind, p.activation with
+  | .write old, .when c => old == prior && c == g && p.addressColumns == cs && p.valueColumn == v
+  | _, _ => false
+
+private theorem portEq {cs v g prior p} (h : matchesWrite cs v g prior p = true) :
+    p = writePort cs v g prior := by
+  obtain ⟨a, b, kind, act⟩ := p
+  cases kind <;> cases act <;> simp [matchesWrite] at h
+  obtain ⟨⟨⟨rfl, rfl⟩, rfl⟩, rfl⟩ := h
+  rfl
+
+def hasWrite (id : Nat) (cs : List Nat) (v g : Nat) (prior : Option Nat) :=
+  circuit.catalog.any fun m => m.memoryId == id && m.ports.any (matchesWrite cs v g prior)
+
+theorem checkedWrite {w m f id cs v g prior} (replay : Replay m (circuit.events w) f)
+    (off : List Nat) (inactive : ∀ c ∈ off, circuit.memoryWitness w c = 0)
+    (sole : ∀ mem ∈ circuit.catalog, mem.memoryId = id → ∀ p ∈ mem.ports,
+      ReplayFrame.quiet off p = true ∨ matchesWrite cs v g prior p = true)
+    (has : hasWrite id cs v g prior = true)
+    (on : gate w g) :
+    priorMatches m id (cs.map (word w)) (prior.map (word w)) ∧
+    f id = update m id (cs.map (word w)) (word w v) id := by
+  have activeGate : circuit.memoryWitness w g = 1 := on
+  apply replayWrite replay
+  · intro e he
+    obtain ⟨mem, hm, he⟩ := List.mem_flatMap.mp he
+    obtain ⟨p, hp, he⟩ := List.mem_flatMap.mp he
+    by_cases act : active (circuit.memoryWitness w) p.activation
+    · cases hk : p.portKind with
+      | read => simp [portEvent, act, hk] at he; subst e; left; trivial
+      | write old =>
+        simp [portEvent, act, hk] at he
+        subst e
+        by_cases same : mem.memoryId = id
+        · rcases sole mem hm same p hp with quiet | shape
+          · cases ha : p.activation with
+            | always | «unless» => simp [ReplayFrame.quiet, hk, ha] at quiet
+            | when c =>
+              have hc : c ∈ off := by simpa [ReplayFrame.quiet, hk, ha] using quiet
+              simp [active, ha, inactive c hc] at act
+          · rw [portEq shape] at hk ⊢; right; rw [same]; cases hk; rfl
+        · exact Or.inl same
+    · simp [portEvent, act] at he
+  · simp only [hasWrite, List.any_eq_true, Bool.and_eq_true, beq_iff_eq] at has
+    obtain ⟨mem, hm, same, p, hp, shape⟩ := has
+    rw [portEq shape] at hp
+    refine List.mem_flatMap.mpr ⟨mem, hm, List.mem_flatMap.mpr ⟨_, hp, ?_⟩⟩
+    simp only [writePort, portEvent, active, activeGate, beq_self_eq_true, ite_true, same]
+    exact List.mem_cons_self
 
 /-- An active sole writer stores its value at its address and leaves every other cell. -/
 theorem written {w m f id cs v g} (replay : Replay m (circuit.events w) f)
-    (sole : soleWriter id cs v g = true) (has : hasWrite id cs v g = true) (on : gate w g) (a : Address) :
+    (sole : ∀ mem ∈ circuit.catalog, mem.memoryId = id → ∀ p ∈ mem.ports,
+      ReplayFrame.quiet [] p = true ∨ matchesWrite cs v g none p = true)
+    (has : hasWrite id cs v g none = true)
+    (on : gate w g) (a : Address) :
     f id a = if a = cs.map (word w) then some (word w v) else m id a := by
-  rw [ReplayFrame.replayCell replay id a]
-  have benign : ∀ e ∈ circuit.events w, ReplayFrame.Keeps id e ∨
-      e = .write id (cs.map (word w)) (word w v) none := by
-    intro e he
-    obtain ⟨mem, hm, he⟩ := List.mem_flatMap.mp he
-    obtain ⟨p, hp, he⟩ := List.mem_flatMap.mp he
-    have port := List.all_eq_true.mp sole mem hm
-    by_cases act : active (circuit.memoryWitness w) p.activation
-    · by_cases same : mem.memoryId = id
-      · simp only [same, bne_self_eq_false, Bool.false_or] at port
-        have shape := List.all_eq_true.mp port p hp
-        cases hk : p.portKind with
-        | read => simp [portEvent, act, hk] at he; subst e; left; trivial
-        | write prior =>
-          cases prior with
-          | some _ => simp [hk] at shape
-          | none =>
-            cases ha : p.activation with
-            | always => simp [hk, ha] at shape
-            | «unless» c => simp [hk, ha] at shape
-            | when c =>
-              simp [hk, ha] at shape
-              obtain ⟨⟨_, addr⟩, val⟩ := shape
-              simp [portEvent, act, hk, same, addr, val] at he
-              subst e; right; rfl
-      · cases hk : p.portKind with
-        | read => simp [portEvent, act, hk] at he; subst e; left; trivial
-        | write prior => simp [portEvent, act, hk] at he; subst e; left; exact same
-    · simp [portEvent, act] at he
-  have member : Event.write id (cs.map (word w)) (word w v) none ∈ circuit.events w := by
-    obtain ⟨mem, hm, hp⟩ := List.any_eq_true.mp has
-    simp only [Bool.and_eq_true, beq_iff_eq, List.any_eq_true] at hp
-    obtain ⟨mid, p, pm, shape⟩ := hp
-    cases hk : p.portKind with
-    | read => simp [hk] at shape
-    | write prior =>
-      cases prior with
-      | some _ => simp [hk] at shape
-      | none =>
-        cases ha : p.activation with
-        | always => simp [hk, ha] at shape
-        | «unless» c => simp [hk, ha] at shape
-        | when c =>
-          simp [hk, ha] at shape
-          obtain ⟨⟨gateEq, addr⟩, val⟩ := shape
-          apply List.mem_flatMap.mpr
-          refine ⟨mem, hm, List.mem_flatMap.mpr ⟨p, pm, ?_⟩⟩
-          have gOn : circuit.memoryWitness w g = 1 := on
-          simp only [portEvent, active, hk, ha, gateEq, gOn, beq_self_eq_true, ite_true, mid, addr, val]
-          exact List.mem_cons_self
-  have fold := foldSole (a := a) (circuit.events w) benign (m id a)
-  by_cases same : a = cs.map (word w)
-  · simp only [same, ↓reduceIte]
-    exact same ▸ fold.2.2 same member
-  · simp only [same, ↓reduceIte]
-    exact fold.1 same
+  rw [(checkedWrite replay [] (by simp) sole has on).2]
+  simp [update]
 
 end EffectPorts

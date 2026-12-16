@@ -11,7 +11,7 @@ set_option maxHeartbeats 1500000
 
 inductive Opcode | assertSignedBy | popEffectHandlerFrame | pushEffectHandlerFrame | addEffectHandler
   | raiseEffect | skipEffectHandler | enterEffectHandler | exitEffectHandler | resumeEffect
-  | receiveCallResult | returnCall | newUtxo | enterConstructor
+  | receiveCallResult | returnCall | newUtxo | enterConstructor | receiveNewResourceHandle
 deriving DecidableEq
 
 def Opcode.selector : Opcode → Nat
@@ -26,6 +26,7 @@ def Opcode.selector : Opcode → Nat
   | .resumeEffect => column "COL_SEL_RESUME_EFFECT"
   | .receiveCallResult => column "COL_SEL_RECEIVE_CALL_RESULT"
   | .returnCall => column "COL_SEL_RETURN"
+  | .receiveNewResourceHandle => column "COL_SEL_RECEIVE_NEW_RESOURCE_HANDLE"
   | .newUtxo => column "COL_SEL_NEW_UTXO"
   | .enterConstructor => column "COL_SEL_ENTER_CONSTRUCTOR"
 
@@ -174,7 +175,7 @@ private theorem preserved {w : circuit.Assignment} (a b : Nat)
 
 /-- A row written out here holds once it is found in the named export chunk,
 after substituting the opcode's selectors and the constant column. -/
-local macro "exported" sel:term:max sat:term:max n:num chunk:term:max : term =>
+scoped macro "exported" sel:term:max sat:term:max n:num chunk:term:max : term =>
   `(specialized $sel $sat $n _ rfl (chunk := $chunk) rfl (by decide))
 
 private def plusOne (c : Nat) := (⟨1, [(c,-1)]⟩ : Lin Params.v1Modulus)
@@ -279,7 +280,8 @@ private def phaseBit (i : Nat) := (termsFor rows85 "COL_CURR_PHASE_BEFORE" phase
 private def middleBits := column "COL_PHASE_BEFORE_BITS_1_AND_2"
 
 private theorem rowGuestPhase {op w} (ok : op ≠ .raiseEffect ∧ op ≠ .skipEffectHandler ∧ op ≠ .enterEffectHandler ∧
-    op ≠ .exitEffectHandler ∧ op ≠ .resumeEffect ∧ op ≠ .receiveCallResult ∧ op ≠ .returnCall ∧ op ≠ .newUtxo ∧ op ≠ .enterConstructor) (sel : Selected op w) (sat : circuit.Sat w) : word w (column "COL_CURR_PHASE_BEFORE") < 6 := by
+    op ≠ .exitEffectHandler ∧ op ≠ .resumeEffect ∧ op ≠ .receiveCallResult ∧ op ≠ .returnCall ∧ op ≠ .newUtxo ∧ op ≠ .enterConstructor ∧
+    op ≠ .receiveNewResourceHandle) (sel : Selected op w) (sat : circuit.Sat w) : word w (column "COL_CURR_PHASE_BEFORE") < 6 := by
   have product : (⟨varLC (phaseBit 1), varLC (phaseBit 2), varLC middleBits, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) := by
     cases op <;> (try solve | simp at ok) <;> exact exported sel sat 5 rows5
   have gate : (⟨k 1, lc [(phaseBit 3,1),(middleBits,1)], k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) := by
@@ -492,17 +494,18 @@ private theorem ownerNotToken {w} (sat : circuit.Sat w) (hi : circuit.env w (own
     simp only [show (1 : F).val = 1 by rfl, Fin.val_zero, Nat.one_mul, Nat.zero_add] at bv <;> rw [hq] at bv <;> omega
 
 theorem eventOwnerNotToken {op w}
-    (which : op = .pushEffectHandlerFrame ∨ op = .raiseEffect ∨ op = .exitEffectHandler ∨ op = .receiveCallResult)
+    (which : op = .pushEffectHandlerFrame ∨ op = .raiseEffect ∨ op = .exitEffectHandler ∨ op = .receiveCallResult ∨
+      op = .receiveNewResourceHandle)
     (sel : Selected op w) (sat : circuit.Sat w) :
     ∀ i : Int, word w (column "COL_CURR_BEFORE") ≠ 4*i+2 := by
   have ownerEq : word w owner = word w (column "COL_CURR_BEFORE") :=
-    preserved _ _ (by rcases which with rfl | rfl | rfl | rfl <;> exact exported sel sat 1 rows1)
+    preserved _ _ (by rcases which with rfl | rfl | rfl | rfl | rfl <;> exact exported sel sat 1 rows1)
   rw [← ownerEq]
   apply ownerNotToken sat
   let e := circuit.env w
-  have active : e (column "COL_EVENT_ACTIVE") = 1 := flagValue _ _ (by rcases which with rfl | rfl | rfl | rfl <;> exact exported sel sat 0 rows0)
+  have active : e (column "COL_EVENT_ACTIVE") = 1 := flagValue _ _ (by rcases which with rfl | rfl | rfl | rfl | rfl <;> exact exported sel sat 0 rows0)
   have loads : (⟨lc [(column "COL_TOKEN_LOAD",-1),(column "COL_UTXO_LOAD",-1)], k 1, k 0, 0⟩ : Row Params.v1Modulus).Holds e :=
-    by rcases which with rfl | rfl | rfl | rfl <;> exact exported sel sat 1 rows1
+    by rcases which with rfl | rfl | rfl | rfl | rfl <;> exact exported sel sat 1 rows1
   have boolLoad (c : Nat) (h : bitRow c ∈ rows49.map TaggedRow.row) := bit_of_row w sat c (fromChunk _ rfl 49 rfl h)
   have tl := boolLoad (column "COL_TOKEN_LOAD") (by decide)
   have ul := boolLoad (column "COL_UTXO_LOAD") (by decide)
@@ -513,9 +516,9 @@ theorem eventOwnerNotToken {op w}
     · exfalso
       rcases ul with u | u <;> simp [Row.holds_bilinear, lc, k, Lin.eval, t, u] at loads <;> revert loads <;> decide
   have forbid : (⟨varLC (column "COL_TOKEN_EVENT"), ⟨1, [(column "COL_TOKEN_LOAD",-1)]⟩, k 0, 0⟩ : Row Params.v1Modulus).Holds e :=
-    by rcases which with rfl | rfl | rfl | rfl <;> exact exported sel sat 2 rows2
+    by rcases which with rfl | rfl | rfl | rfl | rfl <;> exact exported sel sat 2 rows2
   have tag : (⟨varLC (column "COL_EVENT_ACTIVE"), varLC (ownerBit 1), varLC (column "COL_TOKEN_EVENT"), 0⟩ : Row Params.v1Modulus).Holds e :=
-    by rcases which with rfl | rfl | rfl | rfl <;> exact exported sel sat 2 rows2
+    by rcases which with rfl | rfl | rfl | rfl | rfl <;> exact exported sel sat 2 rows2
   simp [Row.holds_bilinear, varLC, lc, k, Lin.eval, off] at forbid
   simpa [Row.holds_bilinear, varLC, lc, Lin.eval, active, forbid] using tag
 
@@ -572,7 +575,7 @@ theorem stackGates {op w} (sel : Selected op w) (sat : circuit.Sat w) :
     circuit.env w (column "COL_CALL_STACK_TOP") =
       (if op = .skipEffectHandler ∨ op = .enterEffectHandler ∨ op = .exitEffectHandler ∨ op = .returnCall ∨ op = .enterConstructor then 1
         else 0) ∧
-    circuit.env w (column "COL_CALL_STACK_POP") = (if op = .resumeEffect ∨ op = .receiveCallResult then 1 else 0) := by
+    circuit.env w (column "COL_CALL_STACK_POP") = (if op = .resumeEffect ∨ op = .receiveCallResult ∨ op = .receiveNewResourceHandle then 1 else 0) := by
   constructor
   · apply flagValue; cases op <;> exact exported sel sat 2 rows2
   constructor
@@ -600,14 +603,18 @@ theorem writeFrameAddress {op w} (pushes : op.pushes = true) (sel : Selected op 
   exact congrArg (fun x : F => (x.val : Int)) res
 
 /-- The two opcodes that receive a result and pop the frame it was waiting in. -/
-def Opcode.receives : Opcode → Bool
+def Opcode.takesResult : Opcode → Bool
   | .resumeEffect | .receiveCallResult => true
+  | _ => false
+
+def Opcode.receives : Opcode → Bool
+  | .resumeEffect | .receiveCallResult | .receiveNewResourceHandle => true
   | _ => false
 
 /-- The opcodes that address the top frame of the call stack. -/
 def Opcode.readsFrame : Opcode → Bool
   | .skipEffectHandler | .enterEffectHandler | .exitEffectHandler | .resumeEffect | .receiveCallResult
-  | .returnCall | .enterConstructor => true
+  | .returnCall | .enterConstructor | .receiveNewResourceHandle => true
   | _ => false
 
 theorem readFrameAddress {op w} (reads : op.readsFrame = true)
@@ -707,6 +714,12 @@ theorem receivePhase {w} (sel : Selected .receiveCallResult w) (sat : circuit.Sa
   refine ⟨fixedValue _ _ ?_, preserved _ _ ?_⟩ <;>
     exact exported sel sat 3 rows3
 
+theorem handlePhase {w} (sel : Selected .receiveNewResourceHandle w) (sat : circuit.Sat w) :
+    circuit.env w (column "COL_CURR_PHASE_BEFORE") = 9 ∧
+    word w (column "COL_CALL_TARGET") = word w (column "COL_CURR_BEFORE") ∧
+    word w (column "COL_RESOURCE_RESOLVER_ADDR_CID") = word w (column "COL_CURR_BEFORE") := by
+  refine ⟨fixedValue _ _ ?_, preserved _ _ ?_, preserved _ _ ?_⟩ <;> exact exported sel sat 2 rows2
+
 /-- Receiving restores the saved phase and keeps the effect context. -/
 theorem receiveFrame {op w} (receives : op.receives = true) (sel : Selected op w) (sat : circuit.Sat w) :
     word w (column "COL_CURR_PHASE_AFTER") = word w (column "COL_CALL_FRAME_SAVED_PHASE") ∧
@@ -714,7 +727,7 @@ theorem receiveFrame {op w} (receives : op.receives = true) (sel : Selected op w
     word w (column "COL_EFFECT_DEPTH_AFTER") = word w (column "COL_EFFECT_DEPTH_BEFORE") := by
   refine ⟨preserved _ _ ?_, preserved _ _ ?_, preserved _ _ ?_⟩ <;>
     cases op <;> first | exact absurd receives (by decide) | exact exported sel sat 3 rows3 |
-      exact exported sel sat 5 rows5
+      exact exported sel sat 2 rows2 | exact exported sel sat 5 rows5
 
 theorem receiveStack {op w} (receives : op.receives = true) (sel : Selected op w) (sat : circuit.Sat w) :
     word w (column "COL_CALL_SP_AFTER") = word w (column "COL_CALL_SP_BEFORE") - 1 := by
@@ -739,7 +752,7 @@ theorem exitResult {op w} (which : op = .exitEffectHandler ∨ op = .returnCall)
     first | exact exported sel sat 3 rows3 | exact exported sel sat 4 rows4
 
 /-- The receiver must report the result left in the pending-value registers. -/
-theorem receiveResult {op w} (receives : op.receives = true) (sel : Selected op w) (sat : circuit.Sat w) (i : Fin 4) :
+theorem receiveResult {op w} (receives : op.takesResult = true) (sel : Selected op w) (sat : circuit.Sat w) (i : Fin 4) :
     word w (column "COL_RESULT_ROOT" i) = word w (column "COL_PENDING_VALUE_BEFORE" i) := by
   apply preserved
   cases op <;> first | exact absurd receives (by decide) |

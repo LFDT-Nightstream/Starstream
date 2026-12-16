@@ -199,13 +199,17 @@ theorem resumeStep {events : EventSet} (s : SpecState) (result : List Int) (allo
   refine ⟨.ResumeEffectEvent result, available, rfl, ?_⟩
   exact ⟨allowed, valid, kind, expected, rfl⟩
 
-def afterReceive (s : SpecState) (result : List Int) : SpecState :=
-  let frame := «utils::last» s.state.call_stack
-  { last_event := .ReceiveCallResultEvent result, state := { s.state with
+/-- Both receive actions pop the instance and the call frame and restore the saved phase. -/
+def afterReceiving (s : SpecState) (event : lean_bridge.Event) (curr : CoroutineId)
+    (resolver : Quint.Map ResourceKey CoroutineId) : SpecState :=
+  { last_event := event, state := { s.state with
       instance_stack := «utils::pop_last» s.state.instance_stack
       call_stack := «utils::pop_last» s.state.call_stack
-      curr := frame.caller
-      curr_cid_phase := frame.saved_phase } }
+      curr := curr, resource_resolver := resolver
+      curr_cid_phase := («utils::last» s.state.call_stack).saved_phase } }
+
+def afterReceive (s : SpecState) (result : List Int) : SpecState :=
+  afterReceiving s (.ReceiveCallResultEvent result) («utils::last» s.state.call_stack).caller s.state.resource_resolver
 
 theorem receiveStep {events : EventSet} (s : SpecState) (result : List Int) (allowed : Allowed s .ReceiveCallResult)
     (valid : «starstream::valid_value» result = true)
@@ -217,6 +221,24 @@ theorem receiveStep {events : EventSet} (s : SpecState) (result : List Int) (all
     take_receive_call_result.ext.derived_eq, take_receive_call_result.ext.tr]
   refine ⟨.ReceiveCallResultEvent result, available, rfl, ?_⟩
   exact ⟨allowed, valid, caller, expected, rfl⟩
+
+def handleKey (s : SpecState) (handle : Int) : ResourceKey :=
+  { holder := s.state.curr, handle := handle }
+
+def afterReceiveHandle (s : SpecState) (handle : Int) : SpecState :=
+  afterReceiving s (.ReceiveNewResourceHandleEvent handle) s.state.curr
+    (Quint.Map.put s.state.resource_resolver (handleKey s handle) («utils::last» s.state.instance_stack))
+
+theorem receiveHandleStep {events : EventSet} (s : SpecState) (handle : Int)
+    (allowed : Allowed s .ReceiveNewResourceHandle)
+    (caller : («utils::last» s.state.call_stack).caller = s.state.curr)
+    (fresh : handleKey s handle ∉ s.state.resource_resolver)
+    (available : (.ReceiveNewResourceHandleEvent handle : lean_bridge.Event) ∈ events) :
+    BridgeStep events s .take_receive_new_resource_handle (afterReceiveHandle s handle) := by
+  simp only [BridgeStep, relationalTransitionSystem, Next, NextAct,
+    take_receive_new_resource_handle.ext.derived_eq, take_receive_new_resource_handle.ext.tr]
+  refine ⟨.ReceiveNewResourceHandleEvent handle, available, rfl, allowed, caller, ?_, rfl⟩
+  simpa [handleKey, FieldRepresentation.get, getFrom] using fresh
 
 def afterReturn (s : SpecState) (result : List Int) : SpecState :=
   let frame := «utils::last» s.state.call_stack

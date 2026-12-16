@@ -41,3 +41,10 @@ namespace MethodMemory
 def table := idOf "method_table"
 
 end MethodMemory
+
+namespace ResourceMemory
+
+def instances := idOf "instance_stack"
+def resolver := idOf "resource_resolver"
+
+end ResourceMemory

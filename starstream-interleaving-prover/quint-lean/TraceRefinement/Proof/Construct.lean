@@ -46,8 +46,8 @@ theorem advanceNewUtxo {events : EventSet} {w m f s} (sel : ExecutionRows.Select
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
     (rep : Represents (registers (circuit.stateIn w)) m s) (available : RowAvailable events w) :
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.state.tx_signers = s.state.tx_signers := by
-  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextUtxo, _⟩ := rep
-  rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextUtxo
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextUtxo, _, resources⟩ := rep
+  rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextUtxo resources
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have methods := EffectDictionary.lengthPreserved satisfied
   have running := ExecutionRows.rowRunning sel satisfied
@@ -124,14 +124,15 @@ theorem advanceNewUtxo {events : EventSet} {w m f s} (sel : ExecutionRows.Select
     rw [top]
     obtain ⟨args, identity⟩ := ExecutionRows.newUtxoHandoff sel satisfied
     exact ⟨pendingArguments "_AFTER" args, congrArg some (pendingIdentity "_AFTER" identity)⟩
+  · exact resources.push sel satisfied replay txPhase nextUtxo _ _
 
 /-- Entry checks the pending call against the top frame and starts the constructor body. -/
 theorem advanceEnterConstructor {events : EventSet} {w m f s} (sel : ExecutionRows.Selected .enterConstructor w)
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
     (rep : Represents (registers (circuit.stateIn w)) m s) (available : RowAvailable events w) :
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.state.tx_signers = s.state.tx_signers := by
-  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextUtxo, call⟩ := rep
-  rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextUtxo call
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextUtxo, call, resources⟩ := rep
+  rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextUtxo call resources
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have running := ExecutionRows.rowRunning sel satisfied
   have txPhase : s.state.tx_phase = .Running := by
@@ -179,5 +180,6 @@ theorem advanceEnterConstructor {events : EventSet} {w m f s} (sel : ExecutionRo
   · exact fun h => by rcases h with h | h <;> cases h
   · exact (ExecutionRows.nextUtxoStable (by decide) sel satisfied).trans nextUtxo
   · exact fun h => by cases h
+  · exact resources.keep (by decide) sel satisfied replay rfl rfl rfl
 
 end TraceRefinement.Proof

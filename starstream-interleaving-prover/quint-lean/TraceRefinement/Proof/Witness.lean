@@ -110,5 +110,16 @@ theorem witnessRepresented : Represents (registers witnessCarried) witnessMemory
   result := fun waiting => by rcases waiting with h | h <;> exact absurd h (by decide)
   nextUtxo := by decide
   call := fun entering => absurd entering (by decide)
+  resources := by
+    refine ⟨fun _ => by decide, ?_, ?_⟩
+    · intro i c pos lookup
+      have bound := (List.getElem?_eq_some_iff.mp lookup).choose
+      rw [show witnessState.state.instance_stack.length = 1 by decide] at bound
+      omega
+    · intro key v cell
+      simp +decide [witnessMemory] at cell
+      subst v
+      have empty : witnessState.state.resource_resolver = Quint.Map.empty := by rfl
+      simp [empty, Quint.Map.empty]
 
 end TraceRefinement.Proof

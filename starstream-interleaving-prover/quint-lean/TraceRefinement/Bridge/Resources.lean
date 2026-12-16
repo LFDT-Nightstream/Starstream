@@ -1,0 +1,155 @@
+import TraceRefinement.Circuit.ResourceMemory
+import TraceRefinement.Bridge.Encoding
+import TraceRefinement.Spec.CallStack
+
+open StarstreamCircuit lean_bridge CircuitRow ExecutionRows ResourceRows
+open ProtogaLattice.Protocols.Memory.MemoryTrace (MemoryState Replay update)
+
+namespace TraceRefinement
+
+set_option maxRecDepth 8192
+
+/-- Index zero is the entry coordinator, which has no instance RAM slot. Nested
+instances are stored at their Quint indices, starting at one. -/
+def InstanceCells (m : MemoryState) (stack : List CoroutineId) : Prop :=
+  ∀ (i : Nat) (c : CoroutineId), 0 < i → stack[i]? = some c →
+    ∀ v, m ResourceMemory.instances [i] = some v → v = coroutineCode c
+
+def resolverAddress (key : ResourceKey) := [coroutineCode key.holder, key.handle]
+
+/-- Each readable resolver cell agrees with both membership and the bound instance. -/
+def Resolver (m : MemoryState) (bindings : Quint.Map ResourceKey CoroutineId) : Prop :=
+  ∀ key v, m ResourceMemory.resolver (resolverAddress key) = some v →
+    (key ∈ bindings ↔ v ≠ 0) ∧ (key ∈ bindings → v = coroutineCode (Quint.Map.get bindings key))
+
+structure Resources (depth : Int) (m : MemoryState) (s : SpecState) : Prop where
+  count : s.state.tx_phase = .Running → (s.state.instance_stack.length : Int) = depth + 1
+  cells : InstanceCells m s.state.instance_stack
+  resolver : Resolver m s.state.resource_resolver
+
+private theorem Resolver.bind {m bindings key target} {f : MemoryState} (r : Resolver m bindings)
+    (live : coroutineCode target ≠ 0)
+    (write : f ResourceMemory.resolver =
+      update m ResourceMemory.resolver (resolverAddress key) (coroutineCode target) ResourceMemory.resolver) :
+    Resolver f (Quint.Map.put bindings key target) := by
+  intro k v cell
+  rw [write] at cell
+  by_cases same : k = key
+  · subst k
+    simp [update] at cell
+    subst v
+    simp [live]
+  · have other : resolverAddress k ≠ resolverAddress key := by
+      intro eq
+      simp only [resolverAddress, List.cons.injEq, and_true] at eq
+      have holder := coroutineCode_injective eq.1
+      have handle := eq.2
+      cases k; cases key; simp_all
+    simp [update, other] at cell
+    simpa [same, Quint.Map.get_put, Ne.symm same] using r k v cell
+
+theorem Resources.keep {op w m f s} {t : SpecState} (r : Resources (word w instanceDepthBefore) m s)
+    (ordinary : op ≠ .newUtxo ∧ ¬pops op) (sel : Selected op w) (satisfied : circuit.Sat w)
+    (replay : Replay m (circuit.events w) f)
+    (tx : t.state.tx_phase = s.state.tx_phase) (stack : t.state.instance_stack = s.state.instance_stack)
+    (bindings : t.state.resource_resolver = s.state.resource_resolver) :
+    Resources (word w instanceDepthAfter) f t := by
+  have stable := ResourceMemory.stable ordinary.1 sel satisfied replay
+  have unchanged := ResourceMemory.resolverStable (show op ≠ .receiveNewResourceHandle from
+    fun h => ordinary.2 (Or.inr h)) sel satisfied replay
+  constructor
+  · rw [stack, tx, ResourceRows.depth sel satisfied, ite_eq_right ordinary.1, ite_eq_right ordinary.2]
+    simpa using r.count
+  · rw [stack]; unfold InstanceCells; rw [stable]; exact r.cells
+  · rw [bindings]; unfold Resolver; rw [unchanged]; exact r.resolver
+
+theorem Resources.push {w m f s} (r : Resources (word w instanceDepthBefore) m s)
+    (sel : Selected .newUtxo w) (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
+    (running : s.state.tx_phase = .Running)
+    (next : word w (column "COL_NEXT_UTXO_ID_BEFORE") = s.state.next_utxo_id)
+    (ctor args) : Resources (word w instanceDepthAfter) f (afterNewUtxo s ctor args) := by
+  have addr : word w instanceDepthAfter = s.state.instance_stack.length := by
+    rw [ResourceRows.depth sel satisfied, r.count running]; simp [pops]
+  have target : word w (column "COL_CALL_TARGET") = coroutineCode (.Utxo s.state.next_utxo_id) := by
+    rw [newUtxoTarget sel satisfied, next]; rfl
+  constructor
+  · intro _
+    simp [afterNewUtxo, addr]
+  · intro i c pos lookup v cell
+    change (s.state.instance_stack ++ [CoroutineId.Utxo s.state.next_utxo_id])[i]? = some c at lookup
+    rw [ResourceMemory.writeInstance sel satisfied replay, addr] at cell
+    by_cases old : i < s.state.instance_stack.length
+    · rw [List.getElem?_append_left old] at lookup
+      exact r.cells i c pos lookup v (by simpa [Nat.ne_of_lt old] using cell)
+    · have bound := (List.getElem?_eq_some_iff.mp lookup).choose
+      simp at bound
+      have last : i = s.state.instance_stack.length := by omega
+      subst i
+      simp at lookup cell
+      rw [← lookup, ← cell, target]
+  · change Resolver f s.state.resource_resolver
+    unfold Resolver
+    rw [ResourceMemory.resolverStable (by decide) sel satisfied replay]
+    exact r.resolver
+
+private theorem Resources.pop {op w m f s} (r : Resources (word w instanceDepthBefore) m s)
+    (receives : pops op) (sel : Selected op w) (satisfied : circuit.Sat w)
+    (replay : Replay m (circuit.events w) f) (running : s.state.tx_phase = .Running) :
+    0 < word w instanceDepthBefore ∧
+    ((«utils::pop_last» s.state.instance_stack).length : Int) = word w instanceDepthAfter + 1 ∧
+    InstanceCells f («utils::pop_last» s.state.instance_stack) := by
+  have other : op ≠ .newUtxo := by rcases receives with rfl | rfl <;> decide
+  have dec := ResourceRows.depth sel satisfied
+  rw [ite_eq_right other, ite_eq_left receives] at dec
+  have nonneg : 0 ≤ word w instanceDepthAfter := Int.natCast_nonneg _
+  have count := r.count running
+  rw [popLast, List.length_take]
+  refine ⟨by omega, by omega, ?_⟩
+  unfold InstanceCells
+  rw [ResourceMemory.stable other sel satisfied replay]
+  intro i c pos lookup
+  rw [List.getElem?_take] at lookup
+  split at lookup
+  · exact r.cells i c pos lookup
+  · cases lookup
+
+theorem Resources.receive {w m f s} (r : Resources (word w instanceDepthBefore) m s)
+    (sel : Selected .receiveCallResult w) (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
+    (running : s.state.tx_phase = .Running) (result) :
+    Resources (word w instanceDepthAfter) f (afterReceive s result) := by
+  obtain ⟨_, count, cells⟩ := r.pop (Or.inl rfl) sel satisfied replay running
+  refine ⟨fun _ => count, cells, ?_⟩
+  unfold Resolver
+  rw [ResourceMemory.resolverStable (by decide) sel satisfied replay]
+  exact r.resolver
+
+theorem Resources.receiveHandle {w m f s} (r : Resources (word w instanceDepthBefore) m s)
+    (sel : Selected .receiveNewResourceHandle w) (satisfied : circuit.Sat w)
+    (replay : Replay m (circuit.events w) f) (running : s.state.tx_phase = .Running)
+    (curr : word w (column "COL_CURR_BEFORE") = coroutineCode s.state.curr)
+    (idle : CoroutineId.Coord 0 ∉ s.state.instance_stack) :
+    handleKey s (word w handle) ∉ s.state.resource_resolver ∧
+    Resources (word w instanceDepthAfter) f (afterReceiveHandle s (word w handle)) := by
+  obtain ⟨pos, count, cells⟩ := r.pop (Or.inr rfl) sel satisfied replay running
+  have len := r.count running
+  have index : ((s.state.instance_stack.length - 1 : Nat) : Int) = word w instanceDepthBefore := by omega
+  have last : s.state.instance_stack[s.state.instance_stack.length - 1]? =
+      some («utils::last» s.state.instance_stack) := by
+    have idx : ((s.state.instance_stack.length : Int) - 1).toNat = s.state.instance_stack.length - 1 := by omega
+    simp [«utils::last», Quint.List.nth, Quint.List.length, idx, List.getD_eq_getElem?_getD,
+      show ¬(s.state.instance_stack.length : Int) - 1 < 0 by omega]
+    rw [List.getElem?_eq_getElem (by omega)]; rfl
+  have id := r.cells _ _ (by omega : 0 < s.state.instance_stack.length - 1) last _
+    (by rw [index]; exact ResourceMemory.readInstance sel satisfied replay)
+  -- Zero means unbound, and only the transaction context, which is never an instance, packs to zero.
+  have live : coroutineCode («utils::last» s.state.instance_stack) ≠ 0 := fun zero =>
+    idle (coroutineCode_injective (b := .Coord 0) zero ▸ List.mem_of_getElem? last)
+  have addr : [word w holder, word w handle] = resolverAddress (handleKey s (word w handle)) := by
+    unfold holder
+    rw [(handlePhase sel satisfied).2.2, curr]; rfl
+  obtain ⟨zero, write⟩ := ResourceMemory.bindFresh sel satisfied replay
+  rw [addr] at zero write
+  rw [id] at write
+  exact ⟨fun mem => (r.resolver _ _ zero).1.mp mem rfl, fun _ => count, cells, r.resolver.bind live write⟩
+
+end TraceRefinement

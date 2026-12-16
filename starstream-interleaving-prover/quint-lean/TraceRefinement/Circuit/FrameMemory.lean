@@ -91,19 +91,18 @@ theorem resumeReads {w m f} (sel : Selected .resumeEffect w) (sat : circuit.Sat 
   · exact (EffectPorts.noWrite replay CallStackMemory.savedPhase push off (by decide)).2 _ _
       (EffectPorts.readEvent (cs := [frame]) (by decide : EffectPorts.hasRead CallStackMemory.savedPhase [frame] savedPhase Opcode.resumeEffect.selector = true) on)
 
-/-- Receiving a call result reads the caller and the saved phase of the frame it pops. -/
-theorem receiveReads {w m f} (sel : Selected .receiveCallResult w) (sat : circuit.Sat w)
+/-- Receiving a call result or a resource handle reads the caller and the saved phase of the frame it pops. -/
+theorem receiveReads {op w m f} (which : op = .receiveCallResult ∨ op = .receiveNewResourceHandle)
+    (sel : Selected op w) (sat : circuit.Sat w)
     (replay : Replay m (circuit.events w) f) :
     m CallStackMemory.caller [word w frame] = some (word w callTarget) ∧
     m CallStackMemory.savedPhase [word w frame] = some (word w savedPhase) := by
-  have off := pushOff (by decide) sel sat
-  have on := EffectPorts.on sel
-  have popOn : EffectPorts.gate w pop := gateOf (stackGates sel sat).2.2
-  refine ⟨?_, ?_⟩
-  · exact (EffectPorts.noWrite replay CallStackMemory.caller push off (by decide)).2 _ _
-      (EffectPorts.readEvent (cs := [frame]) (by decide : EffectPorts.hasRead CallStackMemory.caller [frame] callTarget pop = true) popOn)
-  · exact (EffectPorts.noWrite replay CallStackMemory.savedPhase push off (by decide)).2 _ _
-      (EffectPorts.readEvent (cs := [frame]) (by decide : EffectPorts.hasRead CallStackMemory.savedPhase [frame] savedPhase Opcode.receiveCallResult.selector = true) on)
+  rcases which with rfl | rfl <;>
+    exact ⟨(EffectPorts.noWrite replay CallStackMemory.caller push (pushOff (by decide) sel sat) (by decide)).2 _ _
+      (EffectPorts.readEvent (cs := [frame]) (v := callTarget) (g := pop) (by decide)
+        (gateOf (stackGates sel sat).2.2)),
+      (EffectPorts.noWrite replay CallStackMemory.savedPhase push (pushOff (by decide) sel sat) (by decide)).2 _ _
+        (EffectPorts.readEvent (cs := [frame]) (v := savedPhase) (on := EffectPorts.on sel) (by decide))⟩
 
 /-- A return reads the caller, both frame flags and the saved local depth of the top frame. -/
 theorem returnReads {w m f} (sel : Selected .returnCall w) (sat : circuit.Sat w)
