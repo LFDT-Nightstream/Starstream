@@ -1,8 +1,8 @@
 # Quint on the circuit's Lean 4.36 toolchain
 
 This experiment checks segments containing signer checks, effect-scope updates, handler dispatch,
-returns, UTXO creation, token minting, constructor entry, handle receipt, upcasts and token
-attachment against the imported Quint actions and the Rust circuit export. It uses the
+returns, UTXO creation, registration resets, token minting, constructor entry, handle receipt,
+upcasts and token attachment against the imported Quint actions and the Rust circuit export. It uses the
 Quint CLI pinned by the specification, so install that once and run the check
 from the repository root:
 
@@ -49,7 +49,7 @@ The public theorems are in [TraceRefinement.lean](TraceRefinement.lean):
 `witnessConsistent`. Their statements are built from the definitions in
 [Statement.lean](TraceRefinement/Statement.lean), which contains no proofs:
 `Represents`, `MatchingStep`, `eventSystem` and `traceEvents`.
-`Represents` in turn refers to `DispatchContext`, `CallFrames`, `Resources`, `Tokens` and `Preloaded`,
+`Represents` in turn refers to `DispatchContext`, `CallFrames`, `Resources`, `MethodCounts`, `Tokens` and `Preloaded`,
 which are defined next to their lemmas in `Bridge/`.
 [Invariant.lean](TraceRefinement/Spec/Invariant.lean) defines `Fresh`, the
 states a run starts in, and `Reachable`, the states it gets to. Its
@@ -68,7 +68,7 @@ The rest is internal and sits under `TraceRefinement/`:
 
 - `traceRefinement` takes an accepted circuit run, an abstract starting state
   represented by its input columns and initial memory, and a signer preload
-  predicate on that memory. If every row selects one of the nineteen supported
+  predicate on that memory. If every row selects one of the twenty supported
   opcodes, it constructs a sequence of Quint steps and proves that
   the final abstract state is represented by the output columns and final
   memory. The signer preload predicate also holds at the end.
@@ -79,7 +79,7 @@ The rest is internal and sits under `TraceRefinement/`:
   return `WellFormed` of the final state, so adjacent segments compose.
 - `wellFormedPreserved` proves that every step of the imported Quint system
   keeps the state well formed. It mentions no circuit. The bridge imports
-  every action of the specification, not only the nineteen the circuit proofs
+  every action of the specification, not only the twenty the circuit proofs
   support: loading, `begin_execution`, the calls and their entries, method
   registration, resource handles and finalization. `wellFormedInitial` proves
   it for a fresh transaction, which is `new_tx` or `new_transaction` with any
@@ -101,7 +101,7 @@ The rest is internal and sits under `TraceRefinement/`:
   and operands against the circuit row. `branchRecordsEvent` proves that every
   branch of `take` leaves in `last_event` an event from that set with the
   branch's own constructor, so labelling a step by `last_event` loses nothing.
-  The axiom check on `segmentRefinement` covers all nineteen opcode proofs and
+  The axiom check on `segmentRefinement` covers all twenty opcode proofs and
   the whole-run theorem.
 
 ### Boundary representation
@@ -121,6 +121,14 @@ after-column. Consecutive rows share a boundary by `ValidRun` continuity.
 The representation relates the transaction phase, current coroutine and phase,
 call-stack length, effect arena length, visible head, local depth, method
 dictionary length, next UTXO and token identifiers, and instance depth.
+
+[`MethodCounts`](TraceRefinement/Bridge/MethodCounts.lean) relates each readable
+ABI count cell to Quint's `abi_method_count` when the UTXO has an entry.
+The count includes duplicate registrations. Cells at or above `next_utxo_id`
+must read zero because `NewUtxo` initializes the count in Quint without
+writing RAM. `YieldBegin` clears the current UTXO's count. Quint also clears
+its enabled methods and ordered registrations. The relation does not yet
+connect those collections to the circuit's ABI generation and method tables.
 
 [Tokens.lean](TraceRefinement/Bridge/Tokens.lean) relates the token allocator
 and initialized token type IDs. For each key in Quint's `token_type_ids`,
@@ -246,7 +254,7 @@ against the frame's expected result.
 `Enabled` and `Instances` are about the embedding, not the circuit. Quint
 fails on a missing map key, an out-of-range list index or a slice past the
 end, where the Lean embedding returns a default. A Lean step could then exist
-where Quint has none. These are the partial operations in the nineteen
+where Quint has none. These are the partial operations in the twenty
 supported actions and what makes each defined:
 
 | Operation | Where | Defined by |
@@ -306,6 +314,7 @@ remains separate work.
 | `Upcast` | The current holder gets a fresh handle for the same instance as the source. Both handles remain bound. |
 | `Attach` | The coordinator resolves the token and destination UTXO, claims the detached token, pushes a program frame and the token instance, and gives the token the turn in `CallEnterPending` with local depth zero. |
 | `EnterAttach` | The token checks its type ID, binds a fresh local handle to the destination UTXO and enters `Executing` without changing the call or instance stack. |
+| `YieldBegin` | An executing UTXO with no open local scopes clears its ABI method count and enters `Registering`. The count write uses the UTXO index decoded from the current coroutine ID. |
 
 [ExecutionRows.lean](TraceRefinement/Circuit/ExecutionRows.lean) derives selector, phase, register and
 range facts from the exported R1CS rows. [EffectFrame.lean](TraceRefinement/Bridge/EffectFrame.lean),

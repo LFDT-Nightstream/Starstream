@@ -8,9 +8,10 @@ import TraceRefinement.Bridge.CallFrames
 import TraceRefinement.Bridge.Encoding
 import TraceRefinement.Bridge.Resources
 import TraceRefinement.Bridge.Tokens
+import TraceRefinement.Bridge.MethodCounts
 
 /-! The definitions the public theorems in `TraceRefinement.lean` are stated with. No proofs.
-`Represents` also refers to `DispatchContext`, `CallFrames`, `Resources`, `Tokens` and `Preloaded`, which are defined next
+`Represents` also refers to `DispatchContext`, `CallFrames`, `Resources`, `MethodCounts`, `Tokens` and `Preloaded`, which are defined next
 to their lemmas under `Bridge/`. `WellFormed` is in `Spec/Invariant.lean`. -/
 
 open Veil StarstreamCircuit lean_bridge
@@ -35,6 +36,7 @@ def rowEvent (w : circuit.Assignment) : ExecutionRows.Opcode → lean_bridge.Eve
   | .attach => .AttachEvent { token := word w ResourceRows.handle, destination := word w ResourceRows.secondHandle }
   | .enterAttach => .EnterAttachEvent {
       destination := word w ResourceRows.handle, token_type_id := word w ResourceRows.tokenTypeId }
+  | .yieldBegin => .YieldBeginEvent
   | .upcast => .UpcastEvent { source := word w ResourceRows.secondHandle, result := word w ResourceRows.handle }
   | .assertSignedBy => .AssertSignedByEvent (requestedSigner w)
   | .popEffectHandlerFrame => .PopEffectHandlerFrameEvent
@@ -63,7 +65,7 @@ def MatchesEvent (w : circuit.Assignment) (event : lean_bridge.Event) : Prop :=
   ∃ op : ExecutionRows.Opcode, circuit.env w op.selector = 1 ∧ rowEvent w op = event
 
 private def supportedOpcodes : List ExecutionRows.Opcode :=
-  [.assertSignedBy, .upcast, .attach, .enterAttach, .popEffectHandlerFrame, .pushEffectHandlerFrame, .addEffectHandler,
+  [.assertSignedBy, .upcast, .attach, .enterAttach, .yieldBegin, .popEffectHandlerFrame, .pushEffectHandlerFrame, .addEffectHandler,
    .raiseEffect, .skipEffectHandler, .enterEffectHandler, .exitEffectHandler, .resumeEffect,
    .receiveCallResult, .returnCall, .newUtxo, .enterConstructor, .mint, .enterMint, .receiveNewResourceHandle]
 
@@ -207,6 +209,7 @@ structure Represents (registers : Registers) (memory : MemoryState) (s : SpecSta
     («utils::last» s.state.call_stack).expected_identity =
       some (Operands.decodeIdentity fun i => (registers.pendingIdentity[i]!).toNat)
   resources : Resources registers.instanceDepth memory s
+  methodCounts : MethodCounts memory s
   tokens : Tokens registers.nextToken memory s
   /-- A token waiting for its attachment callback has the new owner's ID in the first pending word. -/
   attachment : s.state.curr_cid_phase = .CallEnterPending → ∀ i, s.state.curr = .Token i →

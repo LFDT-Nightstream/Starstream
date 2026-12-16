@@ -15,6 +15,22 @@ abbrev EventSet := Quint.Set lean_bridge.Event
 
 abbrev BridgeStep (events : EventSet) := (relationalTransitionSystem events).tr ⟨⟩
 
+/-- Start a fresh registration set for the current UTXO. -/
+def afterYieldBegin (s : SpecState) : SpecState :=
+  { last_event := .YieldBeginEvent, state := { s.state with
+      curr_cid_phase := .Registering
+      abi_method_count := Quint.Map.put s.state.abi_method_count s.state.curr 0
+      abi_registrations := Quint.Map.put s.state.abi_registrations s.state.curr []
+      enabled_methods := Quint.Map.put s.state.enabled_methods s.state.curr (Quint.Set.ofList []) } }
+
+theorem yieldBeginStep {events : EventSet} (s : SpecState) (allowed : Allowed s .YieldBegin)
+    (balanced : s.state.effect_local_depth = 0) (utxo : «starstream::is_utxo» s.state.curr = true)
+    (available : lean_bridge.Event.YieldBeginEvent ∈ events) :
+    BridgeStep events s .take_yield_begin (afterYieldBegin s) := by
+  simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_yield_begin.ext.derived_eq,
+    take_yield_begin.ext.tr]
+  exact ⟨.YieldBeginEvent, available, rfl, allowed, balanced, utxo, rfl⟩
+
 def afterPush (s : SpecState) (id : Int) : SpecState :=
   { last_event := .PushEffectHandlerFrameEvent id, state := { s.state with
       effect_arena := s.state.effect_arena ++ [{

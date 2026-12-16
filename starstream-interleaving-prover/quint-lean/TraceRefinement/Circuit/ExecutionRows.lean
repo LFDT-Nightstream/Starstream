@@ -12,6 +12,7 @@ set_option maxHeartbeats 1500000
 inductive Opcode | assertSignedBy | upcast | popEffectHandlerFrame | pushEffectHandlerFrame | addEffectHandler
   | raiseEffect | skipEffectHandler | enterEffectHandler | exitEffectHandler | resumeEffect
   | receiveCallResult | returnCall | newUtxo | enterConstructor | receiveNewResourceHandle | mint | enterMint | attach | enterAttach
+  | yieldBegin
 deriving DecidableEq
 
 def Opcode.selector : Opcode → Nat
@@ -28,6 +29,7 @@ def Opcode.selector : Opcode → Nat
   | .receiveCallResult => column "COL_SEL_RECEIVE_CALL_RESULT"
   | .returnCall => column "COL_SEL_RETURN"
   | .receiveNewResourceHandle => column "COL_SEL_RECEIVE_NEW_RESOURCE_HANDLE"
+  | .yieldBegin => column "COL_SEL_YIELD_BEGIN"
   | .enterAttach => column "COL_SEL_ENTER_ATTACH"
   | .attach => column "COL_SEL_ATTACH"
   | .mint => column "COL_SEL_MINT"
@@ -319,7 +321,7 @@ theorem guestPhase {op w} (sel : GuestSelected op w) (sat : circuit.Sat w) : wor
 
 
 /-- The exported linear equation fixes a column after selector specialization. -/
-private theorem fixedValue {w : circuit.Assignment} (c : Nat) (v : F)
+theorem fixedValue {w : circuit.Assignment} (c : Nat) (v : F)
     (h : (⟨k 1, ⟨-v, [(c, 1)]⟩, k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w)) :
     circuit.env w c = v := by
   apply sub_eq_zero.mp
@@ -986,7 +988,7 @@ theorem mintAllocates {w} (sel : Selected .mint w) (sat : circuit.Sat w) :
   apply sub_eq_zero.mp
   simpa [Row.holds_bilinear, k, Lin.eval, (loadsOff sel sat).2, sub_eq_add_neg, add_comm, add_left_comm, add_assoc] using h
 
-private theorem solveTarget (t n tag : ZMod Params.v1Modulus) (h : -tag + (t + -(4 * n)) = 0) : t = 4 * n + tag :=
+theorem solveTarget (t n tag : ZMod Params.v1Modulus) (h : -tag + (t + -(4 * n)) = 0) : t = 4 * n + tag :=
   calc t = (-tag + (t + -(4 * n))) + (4 * n + tag) := by ring
     _ = 4 * n + tag := by rw [h, zero_add]
 
@@ -1144,5 +1146,16 @@ theorem enterAttachPhase {w} (sel : Selected .enterAttach w) (sat : circuit.Sat 
     word w (column "COL_EFFECT_DEPTH_AFTER") = word w (column "COL_EFFECT_DEPTH_BEFORE") :=
   ⟨fixedValue _ _ (exported sel sat 3 rows3), fixedValue _ _ (exported sel sat 3 rows3),
     wordEq _ _ (exported sel sat 5 rows5), wordEq _ _ (exported sel sat 5 rows5)⟩
+
+/-- Yield starts registration only in the executing phase, with no local scopes open. -/
+theorem yieldPhase {w} (sel : Selected .yieldBegin w) (sat : circuit.Sat w) :
+    circuit.env w (column "COL_CURR_PHASE_BEFORE") = 0 ∧
+    circuit.env w (column "COL_CURR_PHASE_AFTER") = 3 ∧
+    circuit.env w (column "COL_EFFECT_DEPTH_BEFORE") = 0 ∧
+    word w (column "COL_EFFECT_HEAD_AFTER") = word w (column "COL_EFFECT_HEAD_BEFORE") ∧
+    word w (column "COL_EFFECT_DEPTH_AFTER") = word w (column "COL_EFFECT_DEPTH_BEFORE") :=
+  ⟨fixedValue _ _ (exported sel sat 2 rows2), fixedValue _ _ (exported sel sat 2 rows2),
+    zeroValue _ (exported sel sat 5 rows5), wordEq _ _ (exported sel sat 5 rows5),
+    wordEq _ _ (exported sel sat 5 rows5)⟩
 
 end ExecutionRows

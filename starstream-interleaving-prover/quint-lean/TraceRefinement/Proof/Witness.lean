@@ -121,6 +121,11 @@ theorem witnessRepresented : Represents (registers witnessCarried) witnessMemory
       subst v
       have empty : witnessState.state.resource_resolver = Quint.Map.empty := by rfl
       simp [empty, Quint.Map.empty]
+  methodCounts := by
+    intro i v cell
+    simp +decide [witnessMemory] at cell
+    have empty : witnessState.state.abi_method_count = Quint.Map.empty := by rfl
+    simp [empty, Quint.Map.empty, ← cell]
   tokens := by
     refine ⟨by decide, ?_, ?_⟩
     · intro c member

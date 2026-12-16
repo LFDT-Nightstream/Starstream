@@ -19,7 +19,7 @@ theorem advanceAttach {events : EventSet} {w m f s} (sel : ExecutionRows.Selecte
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧
       t.state.tx_signers = s.state.tx_signers := by
   obtain ⟨running, coord, _, allowed⟩ := scriptCallGuard (by decide) sel satisfied rep
-  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextUtxo, _, resources, tokens, _⟩ := rep
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextUtxo, _, resources, counts, tokens, _⟩ := rep
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextUtxo resources tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   obtain ⟨receiver, dest, target, owner, ⟨i, isToken⟩, ⟨j, isUtxo⟩⟩ :=
@@ -64,6 +64,7 @@ theorem advanceAttach {events : EventSet} {w m f s} (sel : ExecutionRows.Selecte
   · exact (ExecutionRows.nextUtxoStable (by decide) sel satisfied).trans nextUtxo
   · exact fun h => by cases h
   · exact resources.push (by decide) sel satisfied replay running target rfl rfl
+  · exact counts.keep (by decide) sel satisfied replay rfl rfl
   · exact owned
   · intro _ _ _
     change some (word w (CircuitRow.column "COL_PENDING_VALUE_AFTER")) =
@@ -77,7 +78,7 @@ theorem advanceEnterAttach {events : EventSet} {w m f s} (sel : ExecutionRows.Se
     (rep : Represents (registers (circuit.stateIn w)) m s) (wf : WellFormed s) (available : RowAvailable events w) :
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧
       t.state.tx_signers = s.state.tx_signers := by
-  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextUtxo, _, resources,
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextUtxo, _, resources, counts,
     tokens, attachment⟩ := rep
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextUtxo resources tokens attachment
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
@@ -126,6 +127,7 @@ theorem advanceEnterAttach {events : EventSet} {w m f s} (sel : ExecutionRows.Se
   · exact (ExecutionRows.nextUtxoStable (by decide) sel satisfied).trans nextUtxo
   · exact fun h => by cases h
   · exact bindings
+  · exact counts.keep (by decide) sel satisfied replay rfl rfl
   · exact tokens.keep (by decide) sel satisfied replay rfl rfl rfl
   · exact fun h => by cases h
 

@@ -39,6 +39,7 @@ end CallStackMemory
 namespace MethodMemory
 
 def table := idOf "method_table"
+def count := idOf "abi_method_count"
 
 end MethodMemory
 

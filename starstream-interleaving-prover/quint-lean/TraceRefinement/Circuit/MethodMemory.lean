@@ -1,0 +1,78 @@
+import TraceRefinement.Circuit.EffectPorts
+
+/-! The current ABI registration count is addressed by the UTXO index without its tag. -/
+
+open StarstreamCircuit CircuitRow RangeRows PGLApplication ExecutionRows
+open ProtogaLattice ProtogaLattice.Exec.Circuit
+open ProtogaLattice.Protocols.Memory.MemoryTrace
+
+namespace MethodMemory
+
+set_option maxRecDepth 8192
+set_option maxHeartbeats 1500000
+
+private def index := column "COL_ABI_UTXO_INDEX"
+private def addr := column "COL_ABI_METHOD_COUNT_ADDR"
+private def before := column "COL_ABI_METHOD_COUNT_BEFORE"
+private def after := column "COL_ABI_METHOD_COUNT_AFTER"
+private def write := column "COL_ABI_METHOD_COUNT_WRITE"
+private def k (v : F) : Lin Params.v1Modulus := ⟨v, []⟩
+
+private theorem indexBound {w} (sat : circuit.Sat w) : (circuit.env w index).val < 2^32 := by
+  let ts := termsFor rows75 "COL_ABI_UTXO_INDEX" index
+  apply bounded w sat index 32 ts (fromChunk _ rfl 75 (chunk := rows75) rfl (by decide))
+  · have bits : ∀ t ∈ ts, bitRow t.1 ∈ rows74.map TaggedRow.row ∨ bitRow t.1 ∈ rows75.map TaggedRow.row := by decide
+    intro t ht
+    rcases bits t ht with h | h
+    · exact fromChunk _ rfl 74 rfl h
+    · exact fromChunk _ rfl 75 rfl h
+  · decide
+
+/-- The same constraint identifies the running UTXO and the index of its ABI. -/
+private theorem yieldUtxo {w} (sel : Selected .yieldBegin w) (sat : circuit.Sat w) :
+    word w (column "COL_CURR_BEFORE") = 4 * word w index + 1 := by
+  have h : (⟨k 1, ⟨-1, [(column "COL_CURR_BEFORE",1),(index,-4)]⟩, k 0, 0⟩ :
+      Row Params.v1Modulus).Holds (circuit.env w) := exported sel sat 2 rows2
+  simp [Row.holds_bilinear, k, Lin.eval] at h
+  have eqn : circuit.env w (column "COL_CURR_BEFORE") = 4 * circuit.env w index + 1 :=
+    solveTarget _ _ 1 h
+  have bound := indexBound sat
+  unfold word
+  rw [eqn]
+  simp only [Fin.val_add, Fin.val_mul]
+  change ((((4 * _) % Params.v1Modulus + 1) % Params.v1Modulus : Nat) : Int) = _
+  unfold Params.v1Modulus
+  omega
+
+private theorem writeGate {op w} (sel : Selected op w) (sat : circuit.Sat w) :
+    circuit.env w write = if op = .yieldBegin then 1 else 0 := by
+  let v : F := if op = .yieldBegin then 1 else 0
+  have h : (⟨⟨v, [(write,-1)]⟩, k 1, k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) := by
+    cases op <;> exact exported sel sat 0 rows0
+  apply Eq.symm
+  apply sub_eq_zero.mp
+  simpa [Row.holds_bilinear, k, Lin.eval, sub_eq_add_neg, v] using h
+
+/-- Of the supported opcodes, only YieldBegin writes the count table. -/
+theorem stable {op w m f} (other : op ≠ .yieldBegin) (sel : Selected op w) (sat : circuit.Sat w)
+    (replay : Replay m (circuit.events w) f) : f count = m count := by
+  apply (EffectPorts.noWrite replay count write _ (by decide)).1
+  change ((circuit.env w write).val : Int) = 0
+  rw [writeGate sel sat, ite_eq_right other]; rfl
+
+/-- Yield clears exactly the running UTXO's method count. -/
+theorem reset {w m f} (sel : Selected .yieldBegin w) (sat : circuit.Sat w)
+    (replay : Replay m (circuit.events w) f) :
+    ∃ i, word w (column "COL_CURR_BEFORE") = 4 * i + 1 ∧ f count = update m count [i] 0 count := by
+  have on : EffectPorts.gate w write := by
+    change ((circuit.env w write).val : Int) = 1
+    rw [writeGate sel sat, ite_eq_left rfl]; rfl
+  have cell := (EffectPorts.checkedWrite (id := count) (cs := [addr]) (v := after)
+    (prior := some before) replay [] (by simp) (by decide) (by decide) on).2
+  have address : word w addr = word w index := wordEq _ _ (exported sel sat 1 rows1)
+  have cleared : circuit.env w after = 0 := fixedValue _ _ (exported sel sat 1 rows1)
+  change f count = update m count [word w addr] (word w after) count at cell
+  rw [address, show word w after = 0 from congrArg (fun x : F => (x.val : Int)) cleared] at cell
+  exact ⟨_, yieldUtxo sel sat, cell⟩
+
+end MethodMemory
