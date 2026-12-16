@@ -161,7 +161,7 @@ module starstream {
     abi_registrations: CoroutineId -> List[MethodSelector],
     abi_read_remaining: int,
     abi_read_ordinal: int,
-    token_interfaces: CoroutineId -> int,
+    token_type_ids: CoroutineId -> int,
     token_owners: CoroutineId -> CoroutineId,
     // Each handle is local to its holder. Multiple handles can resolve to the same coroutine.
     resource_resolver: ResourceKey -> CoroutineId,
@@ -303,7 +303,7 @@ module starstream {
     abi_registrations: Map(),
     abi_read_remaining: 0,
     abi_read_ordinal: 0,
-    token_interfaces: Map(),
+    token_type_ids: Map(),
     token_owners: Map(),
     resource_resolver: Map(),
   }
@@ -338,7 +338,7 @@ module starstream {
     }
   }
 
-  action set_token_storage(storage: StarstreamValue, interface_id: int): bool = all {
+  action set_token_storage(storage: StarstreamValue, token_type_id: int): bool = all {
     state.tx_phase == Loading,
     valid_value(storage),
     match state.tx_entry {
@@ -349,7 +349,7 @@ module starstream {
     all {
       state' = {
         next_token_id: state.next_token_id + 1,
-        token_interfaces: state.token_interfaces.put(Token(state.next_token_id), interface_id),
+        token_type_ids: state.token_type_ids.put(Token(state.next_token_id), token_type_id),
         token_owners: match state.tx_entry {
           | None => state.token_owners
           | Some(_) => state.token_owners.put(Token(state.next_token_id), Utxo(state.input_tokens[state.next_token_id].owner))
@@ -410,7 +410,7 @@ module starstream {
       abi_read_remaining: state.abi_method_count.get(Utxo(state.output_cursor)), abi_read_ordinal: 0, ...state }
   }
 
-  action get_token_storage(interface_id: int, storage: Output[StarstreamValue]): bool = all {
+  action get_token_storage(token_type_id: int, storage: Output[StarstreamValue]): bool = all {
     finalization_allowed,
     state.abi_read_remaining == 0,
     val i = state.output_cursor - state.next_utxo_id
@@ -418,7 +418,7 @@ module starstream {
       state.output_tokens.indices().contains(i),
       i < state.next_token_id,
       state.output_tokens[i].token == i,
-      state.token_interfaces.get(Token(i)) == interface_id,
+      state.token_type_ids.get(Token(i)) == token_type_id,
       state.token_owners.keys().contains(Token(i)),
       state.token_owners.get(Token(i)) == Utxo(state.output_tokens[i].owner),
       valid_value(storage.value),
@@ -636,7 +636,7 @@ module starstream {
   action mint(constructor: ConstructorIdentity, arguments: StarstreamValue): bool =
     call_constructor(true, constructor, arguments)
 
-  action enter_mint(constructor: ConstructorIdentity, arguments: StarstreamValue, interface_id: int): bool = all {
+  action enter_mint(constructor: ConstructorIdentity, arguments: StarstreamValue, token_type_id: int): bool = all {
     action_allowed(EnterConstructor),
     match state.curr { | Token(_) => true | _ => false },
     valid_value(arguments),
@@ -644,7 +644,7 @@ module starstream {
     state.call_stack.last().expected_arguments == arguments,
     state.call_stack.last().expected_identity == Some(constructor),
     state' = { curr_cid_phase: ConstructorExecuting,
-      token_interfaces: state.token_interfaces.put(state.curr, interface_id), ...state }
+      token_type_ids: state.token_type_ids.put(state.curr, token_type_id), ...state }
   }
 
   action enter_constructor(constructor: ConstructorIdentity, arguments: StarstreamValue): bool = all {
@@ -866,12 +866,12 @@ module starstream {
     }
   }
 
-  action enter_attach(destination: ResourceHandle, interface_id: int): bool = {
+  action enter_attach(destination: ResourceHandle, token_type_id: int): bool = {
     val key = {holder: state.curr, handle: destination}
     all {
       action_allowed(EnterCall),
       match state.curr { | Token(_) => true | _ => false },
-      state.token_interfaces.get(state.curr) == interface_id,
+      state.token_type_ids.get(state.curr) == token_type_id,
       not(state.resource_resolver.keys().contains(key)),
       state' = {
         curr_cid_phase: Executing,

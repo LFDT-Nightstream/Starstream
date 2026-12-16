@@ -211,7 +211,7 @@ pub(crate) fn classify_export(
             .iter()
             .position(|name| name == instance)
         {
-            let interface = u32::try_from(index).expect("component interface index fits u32");
+            let token_type_id = u32::try_from(index).expect("token type ID fits u32");
             if let Some(name) = item.strip_prefix("[static]token.") {
                 let Some(signature) = abis
                     .constructor_exports
@@ -230,16 +230,16 @@ pub(crate) fn classify_export(
                         &export.params,
                         Some(*signature),
                     )?,
-                    interface,
+                    token_type_id,
                 ));
             }
             if item == "[method]token.attach" {
-                return Ok(ExportKind::EnterAttach(interface));
+                return Ok(ExportKind::EnterAttach(token_type_id));
             }
             if let Some(method) = item.strip_prefix("[method]token.") {
                 return Ok(ExportKind::Method(method_hash_from_segment(method)?));
             }
-            StorageKind::Token { interface }
+            StorageKind::Token { token_type_id }
         } else {
             StorageKind::Utxo
         };

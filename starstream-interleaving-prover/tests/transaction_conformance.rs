@@ -945,7 +945,7 @@ fn signer_and_token_statement_matches_quint() {
     trace.0.insert(
         2,
         Step::SetStorage {
-            kind: starstream_interleaving_spec::StorageKind::Token { interface: 0 },
+            kind: starstream_interleaving_spec::StorageKind::Token { token_type_id: 0 },
             storage,
             entry_handle: ResourceHandle(8),
         },
@@ -953,7 +953,7 @@ fn signer_and_token_statement_matches_quint() {
     trace.0.insert(
         trace.0.len() - 2,
         Step::GetTokenStorage {
-            interface: 0,
+            token_type_id: 0,
             storage: statement.output_tokens[0].storage.clone().into(),
         },
     );

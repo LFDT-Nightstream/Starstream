@@ -123,10 +123,10 @@ call-stack length, effect arena length, visible head, local depth, method
 dictionary length, next UTXO and token identifiers, and instance depth.
 
 [Tokens.lean](TraceRefinement/Bridge/Tokens.lean) relates the token allocator
-and initialized token interfaces. For each key in Quint's `token_interfaces`,
+and initialized token type IDs. For each key in Quint's `token_type_ids`,
 the corresponding RAM cell must agree with the map whenever readable.
 `EnterMint` establishes the binding. The relation leaves cells for absent
-keys unconstrained, since zero is also a valid interface ID.
+keys unconstrained, since zero is also a valid token type ID.
 
 [Resources.lean](TraceRefinement/Bridge/Resources.lean) relates the instance stack and
 resource resolver at every segment boundary. During execution, Quint's instance
@@ -278,7 +278,7 @@ remains separate work.
 | `NewUtxo` | The caller is a coordination script in `Executing` or `EffectHandlerExecuting`. The callee is the UTXO with the next identifier, and the allocator advances by one over the integers. The new frame is a constructor frame that saves the caller's phase, head and depth. The callee gets the turn in `CtorEnterPending` with local depth zero, and the arguments and constructor identity go to the pending registers and into the Quint frame. The Quint action is `call_constructor` with `minting` false. |
 | `EnterConstructor` | The current UTXO moves from `CtorEnterPending` to `ConstructorExecuting`. The row reads the constructor flag from the top frame. Its arguments and constructor identity match the pending registers and therefore the values the Quint frame expects. The constructor frame stays on the stack. |
 | `Mint` | A coordination script calls a token constructor. The callee is the next token. Its allocator advances by one and the UTXO allocator stays unchanged. The frame, instance and pending operands follow the same rules as `NewUtxo`. |
-| `EnterMint` | The current token enters the constructor named by the top frame with the expected arguments. The interface ID in the event is written to token interface RAM at the current token’s packed ID and recorded in Quint. |
+| `EnterMint` | The current token enters the constructor named by the top frame with the expected arguments. The token type ID in the event is written to token type RAM at the current token’s packed ID and recorded in Quint. |
 | `ReceiveNewResourceHandle` | The current coroutine is the caller in the top frame. The handle is fresh for that caller and resolves to the popped instance. Both stacks pop and the caller resumes in its saved phase. |
 
 [ExecutionRows.lean](TraceRefinement/Circuit/ExecutionRows.lean) derives selector, phase, register and

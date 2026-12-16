@@ -63,20 +63,20 @@ theorem bindFresh {w m f} (sel : Selected .receiveNewResourceHandle w) (sat : ci
   rw [unboundZero sat] at checked
   exact ⟨checked, out⟩
 
-theorem interfacesStable {op w m f} (other : op ≠ .enterMint) (sel : Selected op w) (sat : circuit.Sat w)
-    (replay : Replay m (circuit.events w) f) : f tokenInterface = m tokenInterface := by
-  apply (EffectPorts.noWrite replay tokenInterface interfaceWrite _ (by decide)).1
-  change ((circuit.env w interfaceWrite).val : Int) = 0
-  rw [interfaceGate sel sat, ite_eq_right other]; rfl
+theorem tokenTypesStable {op w m f} (other : op ≠ .enterMint) (sel : Selected op w) (sat : circuit.Sat w)
+    (replay : Replay m (circuit.events w) f) : f tokenTypeIds = m tokenTypeIds := by
+  apply (EffectPorts.noWrite replay tokenTypeIds tokenTypeWrite _ (by decide)).1
+  change ((circuit.env w tokenTypeWrite).val : Int) = 0
+  rw [tokenTypeGate sel sat, ite_eq_right other]; rfl
 
-theorem writeInterface {w m f} (sel : Selected .enterMint w) (sat : circuit.Sat w)
+theorem writeTokenType {w m f} (sel : Selected .enterMint w) (sat : circuit.Sat w)
     (replay : Replay m (circuit.events w) f) (a : Address) :
-    f tokenInterface a = if a = [word w (column "COL_CURR_BEFORE")] then some (word w interfaceId)
-      else m tokenInterface a := by
-  have on : EffectPorts.gate w interfaceWrite := by
-    change ((circuit.env w interfaceWrite).val : Int) = 1
-    rw [interfaceGate sel sat, ite_eq_left rfl]; rfl
+    f tokenTypeIds a = if a = [word w (column "COL_CURR_BEFORE")] then some (word w tokenTypeId)
+      else m tokenTypeIds a := by
+  have on : EffectPorts.gate w tokenTypeWrite := by
+    change ((circuit.env w tokenTypeWrite).val : Int) = 1
+    rw [tokenTypeGate sel sat, ite_eq_left rfl]; rfl
   rw [← mintOwner sel sat]
-  exact EffectPorts.written (cs := [column "COL_EVENT_OWNER"]) (v := interfaceId) replay (by decide) (by decide) on a
+  exact EffectPorts.written (cs := [column "COL_EVENT_OWNER"]) (v := tokenTypeId) replay (by decide) (by decide) on a
 
 end ResourceMemory

@@ -124,7 +124,7 @@ theorem witnessRepresented : Represents (registers witnessCarried) witnessMemory
   tokens := by
     refine ⟨by decide, ?_⟩
     intro c member
-    rw [show witnessState.state.token_interfaces = Quint.Map.empty by rfl] at member
+    rw [show witnessState.state.token_type_ids = Quint.Map.empty by rfl] at member
     simp [Quint.Map.empty] at member
 
 end TraceRefinement.Proof

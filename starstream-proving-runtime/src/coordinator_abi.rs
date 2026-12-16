@@ -46,6 +46,7 @@ pub(crate) struct CoordinatorAbis {
     /// Constructor parameter signatures keyed by the core interface and field names.
     pub constructor_imports: ConstructorSignatures,
     pub constructor_exports: ConstructorSignatures,
+    /// The position of each exported Wasm interface name is its token type ID.
     pub token_interfaces: BTreeSet<String>,
     pub is_component: bool,
     /// Digest of this contract for its `starstream:self` constructors.

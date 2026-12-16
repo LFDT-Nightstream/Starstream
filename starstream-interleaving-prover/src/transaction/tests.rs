@@ -703,15 +703,15 @@ fn token_output_scan_binds_the_getter_owner_and_final_root() {
             },
         ])
     };
-    let token = |handle, interface| {
+    let token = |handle, token_type_id| {
         Trace::new([
             Step::SetStorage {
-                kind: StorageKind::Token { interface },
+                kind: StorageKind::Token { token_type_id },
                 storage: unit.clone(),
                 entry_handle: ResourceHandle(handle),
             },
             Step::GetTokenStorage {
-                interface,
+                token_type_id,
                 storage: output.clone().into(),
             },
         ])
@@ -809,8 +809,8 @@ fn token_output_scan_binds_the_getter_owner_and_final_root() {
     assert!(verify(&changed, &tx.statement, &roots).is_err());
     let mut changed = tx.trace;
     changed.0.swap(first, first + 1);
-    // Supply the event roots for the swapped getters as well. The interface RAM
-    // still requires each token to use its own setter's interface.
+    // Supply the event roots for the swapped getters as well. The token type RAM
+    // still requires each token to use its own setter's type ID.
     let wrong_roots = crate::commitment::tests::expected(&changed, &owners);
     assert!(verify(&changed, &tx.statement, &wrong_roots).is_err());
 }

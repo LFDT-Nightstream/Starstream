@@ -143,10 +143,10 @@ impl From<Vec<u32>> for StarstreamValue {
 #[serde(rename_all = "snake_case")]
 pub enum StorageKind {
     Utxo,
-    /// Index of the token interface in this component's sorted token exports.
+    /// Component-local token type ID, assigned by sorting exported token interface names.
     /// Binds callbacks to the type restored by this setter.
     Token {
-        interface: u32,
+        token_type_id: u32,
     },
 }
 
@@ -177,7 +177,7 @@ pub enum Step {
         storage: Out<StarstreamValue>,
     },
     GetTokenStorage {
-        interface: u32,
+        token_type_id: u32,
         storage: Out<StarstreamValue>,
     },
     /// Host-synthesized enumeration of the last exported UTXO's ABI; no program event.
@@ -217,7 +217,7 @@ pub enum Step {
     EnterMint {
         constructor: ConstructorIdentity,
         arguments: StarstreamValue,
-        interface: u32,
+        token_type_id: u32,
     },
     ReceiveNewResourceHandle {
         resource: Out<ResourceHandle>,
@@ -250,7 +250,7 @@ pub enum Step {
     },
     /// The destination handle as lowered in the token callback's instance.
     EnterAttach {
-        interface: u32,
+        token_type_id: u32,
         destination: ResourceHandle,
     },
     CallMethod {

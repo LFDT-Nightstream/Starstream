@@ -165,28 +165,28 @@ theorem advanceEnterConstructor {events : EventSet} (minting : Bool) {w m f s}
   have parents := BoundaryReplay.parentUnwritten sel (by cases minting <;> decide) replay
   have arguments := expectedArgs.trans (pendingArguments "_BEFORE" args).symm
   have ctor := expectedIdentity.trans (congrArg some (pendingIdentity "_BEFORE" identity).symm)
-  let entered (event : lean_bridge.Event) (interfaces : Quint.Map CoroutineId Int) : SpecState :=
+  let entered (event : lean_bridge.Event) (tokenTypes : Quint.Map CoroutineId Int) : SpecState :=
     { last_event := event, state := { s.state with
-        curr_cid_phase := .ConstructorExecuting, token_interfaces := interfaces } }
-  have step : ∃ event interfaces, MatchingStep events w s (entered event interfaces) ∧
-      Tokens (word w (CircuitRow.column "COL_NEXT_TOKEN_ID_AFTER")) f (entered event interfaces) := by
+        curr_cid_phase := .ConstructorExecuting, token_type_ids := tokenTypes } }
+  have step : ∃ event tokenTypes, MatchingStep events w s (entered event tokenTypes) ∧
+      Tokens (word w (CircuitRow.column "COL_NEXT_TOKEN_ID_AFTER")) f (entered event tokenTypes) := by
     cases minting
     · obtain ⟨i, code⟩ := ExecutionRows.enterConstructorUtxo sel satisfied
       have utxo : s.state.curr = .Utxo i := coroutineCode_injective (curr.symm.trans code)
-      refine ⟨rowEvent w .enterConstructor, s.state.token_interfaces, ?_, ?_⟩
+      refine ⟨rowEvent w .enterConstructor, s.state.token_type_ids, ?_, ?_⟩
       · exact matchingStepOfBranch .enterConstructor sel.active rfl
           (enterConstructorStep s _ _ allowed (by rw [utxo]; rfl) (Operands.validArguments w) kind
             arguments ctor (available _ sel.active))
       · exact tokens.keep (by decide) sel satisfied replay rfl rfl
     · obtain ⟨i, code⟩ := ExecutionRows.enterMintToken sel satisfied
       have token : s.state.curr = .Token i := coroutineCode_injective (curr.symm.trans code)
-      let id := word w ResourceRows.interfaceId
-      exact ⟨rowEvent w .enterMint, Quint.Map.put s.state.token_interfaces s.state.curr id,
+      let id := word w ResourceRows.tokenTypeId
+      exact ⟨rowEvent w .enterMint, Quint.Map.put s.state.token_type_ids s.state.curr id,
         matchingStepOfBranch .enterMint sel.active rfl
           (enterMintStep s _ _ id allowed token (Operands.validArguments w) kind arguments ctor
             (available _ sel.active)),
         tokens.enterMint sel satisfied replay curr (Operands.eventIdentity w) (Operands.arguments w)⟩
-  obtain ⟨event, interfaces, matched, out⟩ := step
+  obtain ⟨event, tokenTypes, matched, out⟩ := step
   refine ⟨_, matched, ?_, rfl⟩
   constructor <;> try first | rw [registersOut] | rw [parents]
   · exact running.2.trans (running.1.symm.trans tx)

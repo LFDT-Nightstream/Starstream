@@ -18,7 +18,7 @@ type Construction = {
 type UtxoHistory = Construction & { checkpoint: Checkpoint; methods?: Capabilities };
 type TokenHistory = Construction & {
   state: TokenState["Declared"];
-  interface: number;
+  token_type_id: number;
   mintReturned: boolean;
   initialStorage?: Root;
   attachment?: { caller: History; destination: number; result?: Root };
@@ -55,7 +55,7 @@ export function projectTokenReplay(
   const histories = [root];
   const utxos = new Map<number, UtxoHistory>();
   const tokens = new Map<number, TokenHistory>();
-  const interfaces = new Map<string, number>();
+  const tokenTypeIds = new Map<string, number>();
   const inputUtxos: number[] = [];
   const inputMethods: ReturnType<typeof methods>[] = [];
   const inputTokenOwners: number[] = [];
@@ -92,9 +92,9 @@ export function projectTokenReplay(
       throw new Error(`Invalid allocation of token ${id}`);
     }
     const type = JSON.stringify(state.declaration);
-    const interfaceId = interfaces.get(type) ?? interfaces.size;
-    interfaces.set(type, interfaceId);
-    const token = { ...newConstruction(caller), state, interface: interfaceId, mintReturned: false };
+    const tokenTypeId = tokenTypeIds.get(type) ?? tokenTypeIds.size;
+    tokenTypeIds.set(type, tokenTypeId);
+    const token = { ...newConstruction(caller), state, token_type_id: tokenTypeId, mintReturned: false };
     tokens.set(id, token);
     return token;
   }
@@ -135,7 +135,7 @@ export function projectTokenReplay(
       token.initialStorage = scalarStorage(storage);
       token.history.steps.push({
         event: "set_storage",
-        kind: { token: { interface: token.interface } },
+        kind: { token: { token_type_id: token.token_type_id } },
         storage: token.initialStorage,
         entry_handle: bindAlias(root, `token:${id}`),
       });
@@ -168,7 +168,7 @@ export function projectTokenReplay(
       const identity = encoding.target(target);
       const args = encoding.arguments(target, values);
       const step: Step = "Token" in process
-        ? { event: "enter_mint", constructor: identity, arguments: args, interface: tokenHistory(process.Token.id).interface }
+        ? { event: "enter_mint", constructor: identity, arguments: args, token_type_id: tokenHistory(process.Token.id).token_type_id }
         : "Utxo" in process
           ? { event: "enter_constructor", constructor: identity, arguments: args }
           : { event: "enter_call", method: identity, arguments: args };
@@ -222,7 +222,7 @@ export function projectTokenReplay(
       }
       token.attachment = { caller, destination: utxo };
       caller.steps.push({ event: "attach", token: source, destination });
-      token.history.steps.push({ event: "enter_attach", interface: token.interface, destination: bindAlias(token.history, `utxo:${utxo}`) });
+      token.history.steps.push({ event: "enter_attach", token_type_id: token.token_type_id, destination: bindAlias(token.history, `utxo:${utxo}`) });
     } else if ("Return" in event) {
       const { process, ty, value } = event.Return;
       const result = encoding.result(ty, value);
@@ -283,7 +283,7 @@ export function projectTokenReplay(
     }
     const storage = scalarStorage(state.storage);
     if (boundary === "transaction") {
-      history.steps.push({ event: "get_token_storage", interface: token.interface, storage });
+      history.steps.push({ event: "get_token_storage", token_type_id: token.token_type_id, storage });
     }
     attachments.push({
       initial: token.initialStorage?.[0],

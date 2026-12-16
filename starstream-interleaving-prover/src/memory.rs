@@ -60,7 +60,7 @@ pub enum MemoryId {
     SignerPresent,
     ResourceResolver,
     TokenOwner,
-    TokenInterface,
+    TokenTypeId,
     TokenTraceCommitments,
     UtxoTraceCommitments,
     CoordTraceCommitments,
@@ -274,29 +274,29 @@ pub fn build_memory_layout() -> MemoryCatalog<MemoryId> {
     });
 
     memories.push(resource_resolver_layout());
-    // The mint or setter establishes the interface for subsequent token events.
-    use crate::ccs::layout::{COL_EVENT_OWNER, COL_TOKEN_INTERFACE, COL_TOKEN_INTERFACE_WRITE};
+    // The mint or setter establishes the token type ID for subsequent token events.
+    use crate::ccs::layout::{COL_EVENT_OWNER, COL_TOKEN_TYPE_ID, COL_TOKEN_TYPE_ID_WRITE};
     memories.push(MemorySpec {
-        id: MemoryId::TokenInterface,
+        id: MemoryId::TokenTypeId,
         kind: MemoryKind::Ram,
         ports: vec![
             MemoryPortSpec {
                 address_columns: vec![COL_EVENT_OWNER],
-                value_column: COL_TOKEN_INTERFACE,
+                value_column: COL_TOKEN_TYPE_ID,
                 kind: MemoryPortKind::Write {
                     value_before_column: None,
                 },
-                activation: MemoryPortActivation::When(COL_TOKEN_INTERFACE_WRITE),
+                activation: MemoryPortActivation::When(COL_TOKEN_TYPE_ID_WRITE),
             },
             MemoryPortSpec {
                 address_columns: vec![COL_EVENT_OWNER],
-                value_column: COL_TOKEN_INTERFACE,
+                value_column: COL_TOKEN_TYPE_ID,
                 kind: MemoryPortKind::Read,
                 activation: MemoryPortActivation::When(Opcode::EnterAttach.selector()),
             },
             MemoryPortSpec {
                 address_columns: vec![COL_EVENT_OWNER],
-                value_column: COL_TOKEN_INTERFACE,
+                value_column: COL_TOKEN_TYPE_ID,
                 kind: MemoryPortKind::Read,
                 activation: MemoryPortActivation::When(Opcode::GetTokenStorage.selector()),
             },
@@ -828,7 +828,7 @@ pub(crate) fn sanity_checking_policy(
             (MethodMembership, RamInitialization::Zero),
             (AbiMethodByOrdinal, RamInitialization::Zero),
             (ResourceResolver, RamInitialization::Zero),
-            (TokenInterface, RamInitialization::Zero),
+            (TokenTypeId, RamInitialization::Zero),
             (TokenOwner, RamInitialization::Zero),
             (TokenTraceCommitments, RamInitialization::Zero),
             (UtxoTraceCommitments, RamInitialization::Zero),
@@ -922,7 +922,7 @@ impl MemoryId {
             MemoryId::MethodMembership => "method_membership",
             MemoryId::SignerKey => "signer_key",
             MemoryId::SignerPresent => "signer_present",
-            MemoryId::TokenInterface => "token_interface",
+            MemoryId::TokenTypeId => "token_type_id",
             MemoryId::TokenOwner => "token_owner",
             MemoryId::ResourceResolver => "resource_resolver",
             MemoryId::TokenTraceCommitments => "token_trace_commitments",

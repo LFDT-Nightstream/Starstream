@@ -125,25 +125,25 @@ theorem enterConstructorStep {events : EventSet} (s : SpecState) (ctor : String)
   refine ⟨.EnterConstructorEvent { constructor := ctor, arguments := args }, available, rfl, ?_⟩
   exact ⟨allowed, utxo, valid, kind, arguments, identity, rfl⟩
 
-/-- Mint entry records the interface of the new token. -/
-def afterEnterMint (s : SpecState) (ctor : String) (args : List Int) (interfaceId : Int) : SpecState :=
-  { last_event := .EnterMintEvent { constructor := ctor, arguments := args, interface_id := interfaceId },
+/-- Mint entry records the type ID of the new token. -/
+def afterEnterMint (s : SpecState) (ctor : String) (args : List Int) (tokenTypeId : Int) : SpecState :=
+  { last_event := .EnterMintEvent { constructor := ctor, arguments := args, token_type_id := tokenTypeId },
     state := { s.state with
       curr_cid_phase := .ConstructorExecuting
-      token_interfaces := Quint.Map.put s.state.token_interfaces s.state.curr interfaceId } }
+      token_type_ids := Quint.Map.put s.state.token_type_ids s.state.curr tokenTypeId } }
 
-theorem enterMintStep {events : EventSet} (s : SpecState) (ctor : String) (args : List Int) (interfaceId : Int)
+theorem enterMintStep {events : EventSet} (s : SpecState) (ctor : String) (args : List Int) (tokenTypeId : Int)
     (allowed : Allowed s .EnterConstructor) {i : Int} (token : s.state.curr = .Token i)
     (valid : «starstream::valid_value» args = true)
     (kind : («utils::last» s.state.call_stack).kind = .ConstructorCall)
     (arguments : («utils::last» s.state.call_stack).expected_arguments = args)
     (identity : («utils::last» s.state.call_stack).expected_identity = some ctor)
-    (available : (.EnterMintEvent { constructor := ctor, arguments := args, interface_id := interfaceId } :
+    (available : (.EnterMintEvent { constructor := ctor, arguments := args, token_type_id := tokenTypeId } :
       lean_bridge.Event) ∈ events) :
-    BridgeStep events s .take_enter_mint_25 (afterEnterMint s ctor args interfaceId) := by
+    BridgeStep events s .take_enter_mint_25 (afterEnterMint s ctor args tokenTypeId) := by
   simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_enter_mint_25.ext.derived_eq,
     take_enter_mint_25.ext.tr]
-  refine ⟨.EnterMintEvent { constructor := ctor, arguments := args, interface_id := interfaceId },
+  refine ⟨.EnterMintEvent { constructor := ctor, arguments := args, token_type_id := tokenTypeId },
     available, rfl, allowed, ?_, valid, kind, arguments, identity, rfl⟩
   simp [FieldRepresentation.get, getFrom, token]
 

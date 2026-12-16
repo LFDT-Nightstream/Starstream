@@ -49,7 +49,7 @@ def rowEvent (w : circuit.Assignment) : ExecutionRows.Opcode → lean_bridge.Eve
       minting := true, constructor := Operands.eventIdentity w, arguments := Operands.arguments w }
   | .enterMint => .EnterMintEvent {
       constructor := Operands.eventIdentity w, arguments := Operands.arguments w,
-      interface_id := word w ResourceRows.interfaceId }
+      token_type_id := word w ResourceRows.tokenTypeId }
   | .newUtxo => .CallConstructorEvent {
       minting := false, constructor := Operands.eventIdentity w, arguments := Operands.arguments w }
   | .enterConstructor => .EnterConstructorEvent {
@@ -149,15 +149,26 @@ structure Registers where
   instanceDepth : Int
   nextToken : Int
 
+def Registers.readFrom (readAt : String → Nat → Int) : Registers :=
+  let read (name : String) : Int := readAt name 0
+  { txPhase := read "COL_TX_PHASE"
+    curr := read "COL_CURR"
+    currPhase := read "COL_CURR_PHASE"
+    stackLength := read "COL_CALL_SP"
+    head := read "COL_EFFECT_HEAD"
+    depth := read "COL_EFFECT_DEPTH"
+    arenaLength := read "COL_EFFECT_ARENA_LEN"
+    methods := read "COL_METHOD_DICTIONARY_LEN"
+    pending := (List.range 4).map (readAt "COL_PENDING_VALUE")
+    pendingIdentity := (List.range 8).map (readAt "COL_PENDING_METHOD")
+    nextUtxo := read "COL_NEXT_UTXO_ID"
+    instanceDepth := read "COL_INSTANCE_DEPTH"
+    nextToken := read "COL_NEXT_TOKEN_ID" }
+
 def registers (carried : List F) : Registers :=
   let columns := (circuit.continuity.flatMap (·.links)).map Prod.snd
-  let readAt (name : String) (i : Nat) : Int := (carried[columns.idxOf (CircuitRow.column name i)]!).val
-  let read (name : String) : Int := readAt name 0
-  ⟨read "COL_TX_PHASE_BEFORE", read "COL_CURR_BEFORE", read "COL_CURR_PHASE_BEFORE",
-   read "COL_CALL_SP_BEFORE", read "COL_EFFECT_HEAD_BEFORE", read "COL_EFFECT_DEPTH_BEFORE", read "COL_EFFECT_ARENA_LEN_BEFORE",
-   read "COL_METHOD_DICTIONARY_LEN_BEFORE", (List.range 4).map (readAt "COL_PENDING_VALUE_BEFORE"),
-   (List.range 8).map (readAt "COL_PENDING_METHOD_BEFORE"), read "COL_NEXT_UTXO_ID_BEFORE",
-   read "COL_INSTANCE_DEPTH_BEFORE", read "COL_NEXT_TOKEN_ID_BEFORE"⟩
+  Registers.readFrom fun name i =>
+    (carried[columns.idxOf (CircuitRow.column (name ++ "_BEFORE") i)]!).val
 
 /-- Relates a circuit boundary to a Quint state for signer checks, scope mutations and effect
 dispatch, from raise to resume, for returning and receiving a call result, and for creating a

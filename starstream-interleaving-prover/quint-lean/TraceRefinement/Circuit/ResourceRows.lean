@@ -111,13 +111,13 @@ theorem depth {op w} (sel : Selected op w) (sat : circuit.Sat w) :
   split_ifs at * <;> simp only [Fin.val_add, Fin.val_zero, show (1 : F).val = 1 by rfl,
     Params.v1Modulus] at vals <;> omega
 
-def interfaceWrite := column "COL_TOKEN_INTERFACE_WRITE"
-def interfaceId := column "COL_TOKEN_INTERFACE"
+def tokenTypeWrite := column "COL_TOKEN_TYPE_ID_WRITE"
+def tokenTypeId := column "COL_TOKEN_TYPE_ID"
 
-/-- Storage loads are inactive during execution. Only mint entry sets the token interface. -/
-theorem interfaceGate {op w} (sel : Selected op w) (sat : circuit.Sat w) :
-    circuit.env w interfaceWrite = if op = .enterMint then 1 else 0 := by
-  have h : (⟨⟨-(if op = .enterMint then 1 else 0), [(interfaceWrite,1),(column "COL_TOKEN_LOAD",-1)]⟩,
+/-- Storage loads are inactive during execution. Only mint entry sets the token type ID. -/
+theorem tokenTypeGate {op w} (sel : Selected op w) (sat : circuit.Sat w) :
+    circuit.env w tokenTypeWrite = if op = .enterMint then 1 else 0 := by
+  have h : (⟨⟨-(if op = .enterMint then 1 else 0), [(tokenTypeWrite,1),(column "COL_TOKEN_LOAD",-1)]⟩,
       k 1, k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) := by
     cases op <;> exact exported sel sat 1 rows1
   apply sub_eq_zero.mp

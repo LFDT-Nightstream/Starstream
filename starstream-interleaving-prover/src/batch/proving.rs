@@ -265,7 +265,7 @@ impl Limits {
             MemoryId::MethodMembership => vec![bits(self.utxos), bits(self.methods)],
             MemoryId::MethodTable => vec![bits(self.methods) + 3],
             MemoryId::ResourceResolver => vec![packed_id, bits(self.handles_per_holder)],
-            MemoryId::TokenOwner | MemoryId::TokenInterface => vec![bits(self.tokens) + 2],
+            MemoryId::TokenOwner | MemoryId::TokenTypeId => vec![bits(self.tokens) + 2],
             MemoryId::TokenTraceCommitments => vec![bits(self.tokens) + 3],
             MemoryId::UtxoTraceCommitments => vec![bits(self.utxos) + 3],
             MemoryId::CoordTraceCommitments => vec![bits(self.coordinators) + 3],

@@ -682,13 +682,16 @@ impl fmt::Display for Qnt<&Step> {
                 crate::StorageKind::Utxo => {
                     write!(f, "set_storage({})", Qnt(storage))
                 }
-                crate::StorageKind::Token { interface } => {
-                    write!(f, "set_token_storage({}, {})", Qnt(storage), interface)
+                crate::StorageKind::Token { token_type_id } => {
+                    write!(f, "set_token_storage({}, {})", Qnt(storage), token_type_id)
                 }
             },
             Step::PreloadMethod { method } => write!(f, "preload_method({})", Qnt(method)),
-            Step::GetTokenStorage { interface, storage } => {
-                write!(f, "get_token_storage({}, {})", interface, Qnt(storage))
+            Step::GetTokenStorage {
+                token_type_id,
+                storage,
+            } => {
+                write!(f, "get_token_storage({}, {})", token_type_id, Qnt(storage))
             }
             Step::GetStorage { storage } => write!(f, "get_storage({})", Qnt(storage)),
             Step::SkipConsumed => f.write_str("skip_consumed"),
@@ -702,13 +705,13 @@ impl fmt::Display for Qnt<&Step> {
             Step::EnterMint {
                 constructor,
                 arguments,
-                interface,
+                token_type_id,
             } => write!(
                 f,
                 "enter_mint({}, {}, {})",
                 Qnt(constructor),
                 Qnt(arguments),
-                interface
+                token_type_id
             ),
             Step::NewUtxo {
                 constructor,
@@ -745,8 +748,8 @@ impl fmt::Display for Qnt<&Step> {
             }
             Step::EnterAttach {
                 destination,
-                interface,
-            } => write!(f, "enter_attach({}, {})", Qnt(destination), interface),
+                token_type_id,
+            } => write!(f, "enter_attach({}, {})", Qnt(destination), token_type_id),
             Step::YieldBegin => f.write_str("yield_begin"),
             Step::RegisterMethod { method } => write!(f, "register_method({})", Qnt(method)),
             Step::Return { result } => write!(f, "return({})", Qnt(result)),

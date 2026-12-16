@@ -638,28 +638,28 @@ fn build_export_events(
                 exit: return_exit_events(Root::unit())?,
             })
         }
-        ExportKind::Mint(constructor, interface) => {
+        ExportKind::Mint(constructor, token_type_id) => {
             let mut entry = Sequence::op(EventKind::EnterMint);
             for word in constructor.0 {
                 entry = entry.constant_i32(word)?;
             }
             let entry = entry
                 .root(entry_arguments_root(export, &mut inputs, 0)?)?
-                .constant_i32(interface)?
+                .constant_i32(token_type_id)?
                 .finish()?;
             Ok(ExportEvents {
                 entry,
                 exit: return_exit_events(Root::unit())?,
             })
         }
-        ExportKind::EnterAttach(interface) => {
+        ExportKind::EnterAttach(token_type_id) => {
             if export.params.as_ref() != [ValType::I32, ValType::I32] || !export.results.is_empty()
             {
                 return Err(TemplateBuildError::InvalidAttachExport(export.name.clone()));
             }
             let input = inputs.take(1, export)?;
             let mut entry = Sequence::op(EventKind::EnterAttach)
-                .constant_i32(interface)?
+                .constant_i32(token_type_id)?
                 .map(1, |b| b.input_local_i32(input, 1))?
                 .finish()?;
             entry.extend(bootstrap_receiver(export, &mut inputs)?);
@@ -716,9 +716,9 @@ fn build_export_events(
             let root = get_storage_root(export, &record)?;
             let exit = match storage_kind {
                 StorageKind::Utxo => Sequence::op(EventKind::GetStorage).root(root)?,
-                StorageKind::Token { interface } => Sequence::op(EventKind::GetTokenStorage)
+                StorageKind::Token { token_type_id } => Sequence::op(EventKind::GetTokenStorage)
                     .root(root)?
-                    .constant_i32(interface)?,
+                    .constant_i32(token_type_id)?,
             };
             Ok(ExportEvents {
                 entry,
@@ -736,7 +736,7 @@ fn build_export_events(
             let mut entry = entry
                 .constant_i32(u32::from(matches!(storage_kind, StorageKind::Token { .. })))?
                 .constant_i32(match storage_kind {
-                    StorageKind::Token { interface } => interface,
+                    StorageKind::Token { token_type_id } => token_type_id,
                     StorageKind::Utxo => 0,
                 })?
                 .finish()?;
