@@ -2,7 +2,7 @@ import TraceRefinement.Proof.Basic
 import TraceRefinement.Circuit.EffectMemory
 import TraceRefinement.Circuit.FrameMemory
 
-/-! Signer checks and scope mutations: the opcodes a guest runs outside a handler search. -/
+/-! Signer checks, upcasts and scope mutations: the opcodes a guest runs outside a handler search. -/
 
 open Veil StarstreamCircuit lean_bridge
 open ProtogaLattice.Protocols.Memory.MemoryTrace (MemoryState Replay)
@@ -54,6 +54,7 @@ private theorem popEffectHandlerFrameStep {events : EventSet} (w : circuit.Assig
 
 private def quintOpcode : ExecutionRows.GuestOpcode → Opcode
   | .assertSignedBy => .AssertSignedBy
+  | .upcast => .Upcast
   | .popEffectHandlerFrame => .PopEffectHandlerFrame
   | .pushEffectHandlerFrame => .PushEffectHandlerFrame
   | .addEffectHandler => .AddEffectHandler
@@ -144,15 +145,28 @@ theorem advance {events : EventSet} {w op m f s} (sel : ExecutionRows.GuestSelec
     waiting.elim (fun h => live.2.1 (same ▸ h)) (fun h => live.2.2.1 (same ▸ h))
   have path := wf.localScopes guest
   cases op with
+  | upcast =>
+    have parents := BoundaryReplay.parentPreserved sel (by decide) replay
+    have arena := (ExecutionRows.arenaStable (by decide) sel satisfied).trans arenaLength
+    obtain ⟨headEq, depthEq⟩ := ExecutionRows.guestScopeStable (by decide) sel satisfied
+    obtain ⟨bound, fresh, out⟩ := resources.upcast sel satisfied replay curr
+    refine ⟨afterUpcast s (word w ResourceRows.secondHandle) (word w ResourceRows.handle),
+      matchingStepOfBranch .upcast sel.active rfl
+        (upcastStep s _ _ allowed bound fresh (available _ sel.active)), ?_, rfl⟩
+    constructor <;> try first | rw [registersOut] | rw [parents]
+    exacts [ht, hc, hp, hs, headEq.trans head, depthEq.trans depth, arena, parentMap,
+      .cast methods (contextKeepGuest (by decide) (by decide) sel replay ctx rfl guest),
+      framesOut (by decide), fun h => (idle rfl h).elim, hn, fun h => (entering h).elim,
+      out, tokens.keep (by decide) sel satisfied replay rfl rfl]
   | assertSignedBy =>
+    obtain ⟨headEq, depthEq⟩ := ExecutionRows.guestScopeStable (by decide) sel satisfied
     have parents := BoundaryReplay.parentPreserved sel (by decide) replay
     have arena := (ExecutionRows.arenaStable (by decide) sel satisfied).trans arenaLength
     refine ⟨{ s with last_event := .AssertSignedByEvent (requestedSigner w) },
       matchingStepOfBranch .assertSignedBy sel.active rfl
         (assertSignedByStep s allowed (membership rfl) (available _ sel.active)), ?_, rfl⟩
     constructor <;> try first | rw [registersOut] | rw [parents]
-    exacts [ht, hc, hp, hs, (ExecutionRows.signerHead sel satisfied).trans head,
-      (ExecutionRows.signerDepth sel satisfied).trans depth, arena, parentMap,
+    exacts [ht, hc, hp, hs, headEq.trans head, depthEq.trans depth, arena, parentMap,
       .cast methods (contextKeepGuest (by decide) (by decide) sel replay ctx rfl guest),
       framesOut (by decide), fun h => (idle rfl h).elim, hn, fun h => (entering h).elim,
       resources.keep (by decide) sel satisfied replay rfl rfl rfl,

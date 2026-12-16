@@ -9,12 +9,13 @@ namespace ExecutionRows
 set_option maxRecDepth 8192
 set_option maxHeartbeats 1500000
 
-inductive Opcode | assertSignedBy | popEffectHandlerFrame | pushEffectHandlerFrame | addEffectHandler
+inductive Opcode | assertSignedBy | upcast | popEffectHandlerFrame | pushEffectHandlerFrame | addEffectHandler
   | raiseEffect | skipEffectHandler | enterEffectHandler | exitEffectHandler | resumeEffect
   | receiveCallResult | returnCall | newUtxo | enterConstructor | receiveNewResourceHandle | mint | enterMint
 deriving DecidableEq
 
 def Opcode.selector : Opcode → Nat
+  | .upcast => column "COL_SEL_UPCAST"
   | .assertSignedBy => SignerROM.assertSignedBySelector
   | .popEffectHandlerFrame => PopEffectHandlerFrame.popEffectHandlerFrameSelector
   | .pushEffectHandlerFrame => column "COL_SEL_PUSH_EFFECT_HANDLER_FRAME"
@@ -41,10 +42,11 @@ def Opcode.pushes : Opcode → Bool
   | _ => false
 
 -- These operations share a live guest phase and preserve the current coroutine and call stack.
-inductive GuestOpcode | assertSignedBy | popEffectHandlerFrame | pushEffectHandlerFrame | addEffectHandler
+inductive GuestOpcode | assertSignedBy | upcast | popEffectHandlerFrame | pushEffectHandlerFrame | addEffectHandler
 deriving DecidableEq
 
 def GuestOpcode.rowOpcode : GuestOpcode → Opcode
+  | .upcast => .upcast
   | .assertSignedBy => .assertSignedBy
   | .popEffectHandlerFrame => .popEffectHandlerFrame
   | .pushEffectHandlerFrame => .pushEffectHandlerFrame
@@ -170,7 +172,8 @@ private theorem specialized {op w} (sel : Selected op w) (sat : circuit.Sat w)
 private def k (v : F) : Lin Params.v1Modulus := ⟨v, []⟩
 private def delta (a b : Nat) := lc [(a,1),(b,-1)]
 
-private theorem preserved {w : circuit.Assignment} (a b : Nat)
+/-- A selected equality constraint identifies the integer values of its two columns. -/
+theorem wordEq {w : circuit.Assignment} (a b : Nat)
     (h : (⟨k 1, delta a b, k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w)) :
     word w a = word w b := by
   have eq : circuit.env w a = circuit.env w b := by
@@ -189,27 +192,29 @@ abbrev GuestSelected (op : GuestOpcode) := Selected op.rowOpcode
 
 theorem phasePreserved {op w} (sel : GuestSelected op w) (sat : circuit.Sat w) :
     word w (column "COL_CURR_PHASE_AFTER") = word w (column "COL_CURR_PHASE_BEFORE") := by
-  apply preserved
+  apply wordEq
   cases op <;> exact exported sel sat 5 rows5
 
 theorem stackPreserved {op w} (sel : GuestSelected op w) (sat : circuit.Sat w) :
     word w (column "COL_CALL_SP_AFTER") = word w (column "COL_CALL_SP_BEFORE") := by
-  apply preserved
+  apply wordEq
   cases op <;> exact exported sel sat 2 rows2
 
-theorem signerHead {w} (sel : GuestSelected .assertSignedBy w) (sat : circuit.Sat w) :
-    word w (column "COL_EFFECT_HEAD_AFTER") = word w (column "COL_EFFECT_HEAD_BEFORE") := by
-  apply preserved
-  exact exported sel sat 5 rows5
+/-- Guest instructions that leave the effect scopes and their registrations alone. -/
+def GuestOpcode.keepsScopes : GuestOpcode → Bool
+  | .assertSignedBy | .upcast => true
+  | _ => false
 
-theorem signerDepth {w} (sel : GuestSelected .assertSignedBy w) (sat : circuit.Sat w) :
+theorem guestScopeStable {op : GuestOpcode} {w} (keeps : op.keepsScopes = true)
+    (sel : GuestSelected op w) (sat : circuit.Sat w) :
+    word w (column "COL_EFFECT_HEAD_AFTER") = word w (column "COL_EFFECT_HEAD_BEFORE") ∧
     word w (column "COL_EFFECT_DEPTH_AFTER") = word w (column "COL_EFFECT_DEPTH_BEFORE") := by
-  apply preserved
-  exact exported sel sat 5 rows5
+  constructor <;> apply wordEq <;> cases op <;>
+    first | exact absurd keeps (by decide) | exact exported sel sat 5 rows5
 
 theorem addDepth {w} (sel : GuestSelected .addEffectHandler w) (sat : circuit.Sat w) :
     word w (column "COL_EFFECT_DEPTH_AFTER") = word w (column "COL_EFFECT_DEPTH_BEFORE") := by
-  apply preserved
+  apply wordEq
   exact exported sel sat 5 rows5
 
 theorem rowCurrPreserved {op w} (ok : op ≠ .raiseEffect ∧ op ≠ .enterEffectHandler ∧ op ≠ .resumeEffect ∧ op ≠ .returnCall ∧ op ≠ .newUtxo ∧ op ≠ .mint) (sel : Selected op w) (sat : circuit.Sat w) :
@@ -326,21 +331,21 @@ private theorem flagValue {w : circuit.Assignment} (c : Nat) (v : F)
 
 theorem pushHead {w} (sel : Selected .pushEffectHandlerFrame w) (sat : circuit.Sat w) :
     word w (column "COL_EFFECT_HEAD_AFTER") = word w (column "COL_EFFECT_ARENA_LEN_AFTER") := by
-  apply preserved
+  apply wordEq
   exact exported sel sat 5 rows5
 
 theorem addScope {w} (sel : Selected .addEffectHandler w) (sat : circuit.Sat w) :
     0 < word w (column "COL_EFFECT_DEPTH_BEFORE") ∧
     circuit.env w (column "COL_EFFECT_REGISTERED") = 1 ∧
     word w (column "COL_EFFECT_HEAD_AFTER") = word w (column "COL_EFFECT_HEAD_BEFORE") := by
-  refine ⟨nonzero (inv := column "COL_EFFECT_DEPTH_INVERSE") ?_, flagValue _ _ ?_, preserved _ _ ?_⟩
+  refine ⟨nonzero (inv := column "COL_EFFECT_DEPTH_INVERSE") ?_, flagValue _ _ ?_, wordEq _ _ ?_⟩
   all_goals exact exported sel sat 5 rows5
 
 theorem raiseFrame {w} (sel : Selected .raiseEffect w) (sat : circuit.Sat w) :
     circuit.env w (column "COL_CALL_STACK_PUSH") = 1 ∧
     circuit.env w (column "COL_CURR_PHASE_AFTER") = 14 ∧
     word w (column "COL_CALL_TARGET") = word w (column "COL_CURR_BEFORE") := by
-  refine ⟨flagValue _ _ ?_, fixedValue _ _ ?_, preserved _ _ ?_⟩
+  refine ⟨flagValue _ _ ?_, fixedValue _ _ ?_, wordEq _ _ ?_⟩
   · exact exported sel sat 2 rows2
   · exact exported sel sat 3 rows3
   · exact exported sel sat 3 rows3
@@ -446,8 +451,8 @@ theorem pushStack {op w} (pushes : op.pushes = true) (sel : Selected op w) (sat 
   apply incWord (stackBound sat) (incEq ?_)
   cases op <;> first | exact absurd pushes (by decide) | exact exported sel sat 2 rows2
 
--- Integer evaluation agrees with field evaluation for these short binary decompositions.
-private theorem bitSum (env : Nat → F) (ts : List (Nat × F))
+/-- Integer evaluation agrees with field evaluation for these short binary decompositions. -/
+theorem bitSum (env : Nat → F) (ts : List (Nat × F))
     (bits : ∀ t ∈ ts, env t.1 = 0 ∨ env t.1 = 1)
     (small : (ts.map (fun t => t.2.val)).sum < Params.v1Modulus) :
     ((ts.map (fun t => t.2 * env t.1)).sum : F).val = (ts.map (fun t => t.2.val * (env t.1).val)).sum := by
@@ -504,7 +509,7 @@ theorem eventOwnerNotToken {op w}
     (sel : Selected op w) (sat : circuit.Sat w) :
     ∀ i : Int, word w (column "COL_CURR_BEFORE") ≠ 4*i+2 := by
   have ownerEq : word w owner = word w (column "COL_CURR_BEFORE") :=
-    preserved _ _ (by rcases which with rfl | rfl | rfl | rfl | rfl <;> exact exported sel sat 1 rows1)
+    wordEq _ _ (by rcases which with rfl | rfl | rfl | rfl | rfl <;> exact exported sel sat 1 rows1)
   rw [← ownerEq]
   apply ownerNotToken sat
   let e := circuit.env w
@@ -529,7 +534,7 @@ theorem eventOwnerNotToken {op w}
 
 theorem arenaStable {op w} (other : op ≠ .pushEffectHandlerFrame) (sel : Selected op w) (sat : circuit.Sat w) :
     word w (column "COL_EFFECT_ARENA_LEN_AFTER") = word w (column "COL_EFFECT_ARENA_LEN_BEFORE") := by
-  apply preserved
+  apply wordEq
   have h : (⟨delta (column "COL_EFFECT_ARENA_LEN_AFTER") (column "COL_EFFECT_ARENA_LEN_BEFORE"), k 1, k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) := by
     cases op <;> (try contradiction) <;> exact exported sel sat 5 rows5
   simpa only [Row.holds_bilinear, mul_comm] using h
@@ -564,7 +569,7 @@ theorem transferTarget {op w}
 theorem raiseHeadDepth {w} (sel : Selected .raiseEffect w) (sat : circuit.Sat w) :
     word w (column "COL_EFFECT_HEAD_AFTER") = word w (column "COL_EFFECT_HEAD_BEFORE") ∧
     word w (column "COL_EFFECT_DEPTH_AFTER") = word w (column "COL_EFFECT_DEPTH_BEFORE") := by
-  constructor <;> apply preserved <;> exact exported sel sat 5 rows5
+  constructor <;> apply wordEq <;> exact exported sel sat 5 rows5
 
 theorem lookupOn {op w} (which : op = .addEffectHandler ∨ op = .raiseEffect ∨ op = .enterEffectHandler ∨ op = .skipEffectHandler)
     (sel : Selected op w) (sat : circuit.Sat w) : circuit.env w (column "COL_METHOD_LOOKUP") = 1 := by
@@ -647,7 +652,7 @@ theorem readFrameAddress {op w} (reads : op.readsFrame = true)
 theorem stackStable {op w} (which : op.pushes = false ∧ op.receives = false)
     (sel : Selected op w) (sat : circuit.Sat w) :
     word w (column "COL_CALL_SP_AFTER") = word w (column "COL_CALL_SP_BEFORE") := by
-  apply preserved
+  apply wordEq
   cases op <;> (try solve | simp [Opcode.receives, Opcode.pushes] at which) <;> exact exported sel sat 2 rows2
 
 /-- A search step inspects an allocated candidate: the encoded head is nonzero. -/
@@ -658,7 +663,7 @@ theorem searchHeadPositive {op w} (which : op = .skipEffectHandler ∨ op = .ent
 
 theorem skipDepth {w} (sel : Selected .skipEffectHandler w) (sat : circuit.Sat w) :
     word w (column "COL_EFFECT_DEPTH_AFTER") = word w (column "COL_EFFECT_DEPTH_BEFORE") := by
-  apply preserved; exact exported sel sat 5 rows5
+  apply wordEq; exact exported sel sat 5 rows5
 
 private theorem unitValue {w : circuit.Assignment} (c : Nat)
     (h : (⟨k 1, varLC c, k 1, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w)) : circuit.env w c = 1 := by
@@ -683,7 +688,7 @@ theorem raisePlain {w} (sel : Selected .raiseEffect w) (sat : circuit.Sat w) :
 
 private theorem gated {w : circuit.Assignment} (g a b : Nat) (on : circuit.env w g = 1)
     (h : (⟨varLC g, delta a b, k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w)) : word w a = word w b := by
-  apply preserved
+  apply wordEq
   simpa [Row.holds_bilinear, varLC, lc, k, delta, Lin.eval, on] using h
 
 /-- A push saves the caller's phase and effect context in the new frame. -/
@@ -702,7 +707,7 @@ theorem exitScope {w} (sel : Selected .exitEffectHandler w) (sat : circuit.Sat w
     circuit.env w (column "COL_EFFECT_DEPTH_BEFORE") = 0 ∧
     word w (column "COL_EFFECT_HEAD_AFTER") = word w (column "COL_CALL_FRAME_SAVED_EFFECT_HEAD") ∧
     word w (column "COL_EFFECT_DEPTH_AFTER") = word w (column "COL_CALL_FRAME_SAVED_EFFECT_DEPTH") := by
-  refine ⟨fixedValue _ _ ?_, fixedValue _ _ ?_, zeroValue _ ?_, preserved _ _ ?_, preserved _ _ ?_⟩
+  refine ⟨fixedValue _ _ ?_, fixedValue _ _ ?_, zeroValue _ ?_, wordEq _ _ ?_, wordEq _ _ ?_⟩
   · exact exported sel sat 3 rows3
   · exact exported sel sat 3 rows3
   all_goals exact exported sel sat 5 rows5
@@ -716,21 +721,21 @@ theorem resumePhase {w} (sel : Selected .resumeEffect w) (sat : circuit.Sat w) :
 theorem receivePhase {w} (sel : Selected .receiveCallResult w) (sat : circuit.Sat w) :
     circuit.env w (column "COL_CURR_PHASE_BEFORE") = 8 ∧
     word w (column "COL_CALL_TARGET") = word w (column "COL_CURR_BEFORE") := by
-  refine ⟨fixedValue _ _ ?_, preserved _ _ ?_⟩ <;>
+  refine ⟨fixedValue _ _ ?_, wordEq _ _ ?_⟩ <;>
     exact exported sel sat 3 rows3
 
 theorem handlePhase {w} (sel : Selected .receiveNewResourceHandle w) (sat : circuit.Sat w) :
     circuit.env w (column "COL_CURR_PHASE_BEFORE") = 9 ∧
     word w (column "COL_CALL_TARGET") = word w (column "COL_CURR_BEFORE") ∧
     word w (column "COL_RESOURCE_RESOLVER_ADDR_CID") = word w (column "COL_CURR_BEFORE") := by
-  refine ⟨fixedValue _ _ ?_, preserved _ _ ?_, preserved _ _ ?_⟩ <;> exact exported sel sat 2 rows2
+  refine ⟨fixedValue _ _ ?_, wordEq _ _ ?_, wordEq _ _ ?_⟩ <;> exact exported sel sat 2 rows2
 
 /-- Receiving restores the saved phase and keeps the effect context. -/
 theorem receiveFrame {op w} (receives : op.receives = true) (sel : Selected op w) (sat : circuit.Sat w) :
     word w (column "COL_CURR_PHASE_AFTER") = word w (column "COL_CALL_FRAME_SAVED_PHASE") ∧
     word w (column "COL_EFFECT_HEAD_AFTER") = word w (column "COL_EFFECT_HEAD_BEFORE") ∧
     word w (column "COL_EFFECT_DEPTH_AFTER") = word w (column "COL_EFFECT_DEPTH_BEFORE") := by
-  refine ⟨preserved _ _ ?_, preserved _ _ ?_, preserved _ _ ?_⟩ <;>
+  refine ⟨wordEq _ _ ?_, wordEq _ _ ?_, wordEq _ _ ?_⟩ <;>
     cases op <;> first | exact absurd receives (by decide) | exact exported sel sat 3 rows3 |
       exact exported sel sat 2 rows2 | exact exported sel sat 5 rows5
 
@@ -752,14 +757,14 @@ theorem receiveStack {op w} (receives : op.receives = true) (sel : Selected op w
 theorem exitResult {op w} (which : op = .exitEffectHandler ∨ op = .returnCall) (sel : Selected op w)
     (sat : circuit.Sat w) (i : Fin 4) :
     word w (column "COL_PENDING_VALUE_AFTER" i) = word w (column "COL_RESULT_ROOT" i) := by
-  apply preserved
+  apply wordEq
   rcases which with rfl | rfl <;> fin_cases i <;>
     first | exact exported sel sat 3 rows3 | exact exported sel sat 4 rows4
 
 /-- The receiver must report the result left in the pending-value registers. -/
 theorem receiveResult {op w} (receives : op.takesResult = true) (sel : Selected op w) (sat : circuit.Sat w) (i : Fin 4) :
     word w (column "COL_RESULT_ROOT" i) = word w (column "COL_PENDING_VALUE_BEFORE" i) := by
-  apply preserved
+  apply wordEq
   cases op <;> first | exact absurd receives (by decide) |
     (fin_cases i <;> exact exported sel sat 5 rows5)
 
@@ -847,7 +852,7 @@ theorem returnScope {w} (sel : Selected .returnCall w) (sat : circuit.Sat w) :
 theorem returnContext {w} (sel : Selected .returnCall w) (sat : circuit.Sat w) :
     word w (column "COL_EFFECT_HEAD_AFTER") = word w (column "COL_EFFECT_HEAD_BEFORE") ∧
     word w (column "COL_EFFECT_DEPTH_AFTER") = word w (column "COL_CALL_FRAME_SAVED_EFFECT_DEPTH") := by
-  refine ⟨preserved _ _ ?_, preserved _ _ ?_⟩ <;> exact exported sel sat 5 rows5
+  refine ⟨wordEq _ _ ?_, wordEq _ _ ?_⟩ <;> exact exported sel sat 5 rows5
 
 /-- A return from a constructor or from a token carries the unit result. -/
 theorem returnUnit {w} (sel : Selected .returnCall w) (sat : circuit.Sat w)
@@ -1025,7 +1030,7 @@ theorem constructorPhase {minting w} (sel : Selected (constructorCall minting) w
     word w (column "COL_EFFECT_HEAD_AFTER") = word w (column "COL_EFFECT_HEAD_BEFORE") := by
   cases minting <;> (
     refine ⟨?_, fixedValue _ _ (exported sel sat 2 rows2), zeroValue _ (exported sel sat 5 rows5),
-      preserved _ _ (exported sel sat 5 rows5)⟩
+      wordEq _ _ (exported sel sat 5 rows5)⟩
     have gate : (⟨k 1, lc [(phaseBit 0,1),(phaseBit 1,1),(phaseBit 3,1)], k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) :=
       exported sel sat 2 rows2
     have packed : (⟨lc [(phaseBit 0,1),(phaseBit 1,2),(phaseBit 2,4),(phaseBit 3,8)], k 1, varLC phaseBefore, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) :=
@@ -1052,7 +1057,7 @@ theorem constructorHandoff {minting w} (sel : Selected (constructorCall minting)
     (∀ i : Fin 4, word w (column "COL_PENDING_VALUE_AFTER" i) = word w (column "COL_ARGUMENT_ROOT" i)) ∧
     (∀ i : Fin 8, word w (column "COL_PENDING_METHOD_AFTER" i) = word w (column "COL_METHOD_HASH_VALUE" i)) := by
   cases minting <;> (
-    constructor <;> intro i <;> apply preserved <;> fin_cases i <;>
+    constructor <;> intro i <;> apply wordEq <;> fin_cases i <;>
       first | exact exported sel sat 3 rows3 | exact exported sel sat 4 rows4)
 
 /-- Constructor entry checks the UTXO tag on the running coroutine. -/
@@ -1087,7 +1092,7 @@ theorem enterConstructorPhase {minting w} (sel : Selected (constructorEntry mint
     word w (column "COL_EFFECT_DEPTH_AFTER") = word w (column "COL_EFFECT_DEPTH_BEFORE") := by
   cases minting <;> (
     exact ⟨fixedValue _ _ (exported sel sat 2 rows2), fixedValue _ _ (exported sel sat 2 rows2),
-      preserved _ _ (exported sel sat 5 rows5), preserved _ _ (exported sel sat 5 rows5)⟩)
+      wordEq _ _ (exported sel sat 5 rows5), wordEq _ _ (exported sel sat 5 rows5)⟩)
 
 theorem enterConstructorFrame {minting w} (sel : Selected (constructorEntry minting) w) (sat : circuit.Sat w) :
     circuit.env w constructorFlag = 1 := by
@@ -1098,10 +1103,10 @@ theorem enterConstructorHandoff {minting w} (sel : Selected (constructorEntry mi
     (∀ i : Fin 4, word w (column "COL_PENDING_VALUE_BEFORE" i) = word w (column "COL_ARGUMENT_ROOT" i)) ∧
     (∀ i : Fin 8, word w (column "COL_PENDING_METHOD_BEFORE" i) = word w (column "COL_METHOD_HASH_VALUE" i)) := by
   cases minting <;> (
-    constructor <;> intro i <;> symm <;> apply preserved <;> fin_cases i <;> exact exported sel sat 5 rows5)
+    constructor <;> intro i <;> symm <;> apply wordEq <;> fin_cases i <;> exact exported sel sat 5 rows5)
 
 theorem mintOwner {w} (sel : Selected .enterMint w) (sat : circuit.Sat w) :
     word w (column "COL_EVENT_OWNER") = word w (column "COL_CURR_BEFORE") :=
-  preserved _ _ (exported sel sat 1 rows1)
+  wordEq _ _ (exported sel sat 1 rows1)
 
 end ExecutionRows

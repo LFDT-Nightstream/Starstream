@@ -49,16 +49,16 @@ private theorem Resolver.bind {m bindings key target} {f : MemoryState} (r : Res
     simpa [same, Quint.Map.get_put, Ne.symm same] using r k v cell
 
 theorem Resources.keep {op w m f s} {t : SpecState} (r : Resources (word w instanceDepthBefore) m s)
-    (ordinary : ¬instantiates op ∧ ¬pops op) (sel : Selected op w) (satisfied : circuit.Sat w)
+    (ordinary : ¬instantiates op ∧ ¬pops op ∧ ¬binds op) (sel : Selected op w) (satisfied : circuit.Sat w)
     (replay : Replay m (circuit.events w) f)
     (tx : t.state.tx_phase = s.state.tx_phase) (stack : t.state.instance_stack = s.state.instance_stack)
     (bindings : t.state.resource_resolver = s.state.resource_resolver) :
     Resources (word w instanceDepthAfter) f t := by
-  have stable := ResourceMemory.stable ordinary.1 sel satisfied replay
-  have unchanged := ResourceMemory.resolverStable (show op ≠ .receiveNewResourceHandle from
-    fun h => ordinary.2 (Or.inr h)) sel satisfied replay
+  obtain ⟨noPush, noPop, noBind⟩ := ordinary
+  have stable := ResourceMemory.stable noPush sel satisfied replay
+  have unchanged := ResourceMemory.resolverStable noBind sel satisfied replay
   constructor
-  · rw [stack, tx, ResourceRows.depth sel satisfied, ite_eq_right ordinary.1, ite_eq_right ordinary.2]
+  · rw [stack, tx, ResourceRows.depth sel satisfied, ite_eq_right noPush, ite_eq_right noPop]
     simpa using r.count
   · rw [stack]; unfold InstanceCells; rw [stable]; exact r.cells
   · rw [bindings]; unfold Resolver; rw [unchanged]; exact r.resolver
@@ -146,9 +146,34 @@ theorem Resources.receiveHandle {w m f s} (r : Resources (word w instanceDepthBe
   have addr : [word w holder, word w handle] = resolverAddress (handleKey s (word w handle)) := by
     unfold holder
     rw [(handlePhase sel satisfied).2.2, curr]; rfl
-  obtain ⟨zero, write⟩ := ResourceMemory.bindFresh sel satisfied replay
+  obtain ⟨zero, write⟩ := ResourceMemory.bindFresh (by decide) sel satisfied replay
   rw [addr] at zero write
   rw [id] at write
   exact ⟨fun mem => (r.resolver _ _ zero).1.mp mem rfl, fun _ => count, cells, r.resolver.bind live write⟩
+
+/-- The source read justifies Quint's map lookup. The fresh handle aliases the same instance. -/
+theorem Resources.upcast {w m f s} (r : Resources (word w instanceDepthBefore) m s)
+    (sel : Selected .upcast w) (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
+    (curr : word w (column "COL_CURR_BEFORE") = coroutineCode s.state.curr) :
+    handleKey s (word w secondHandle) ∈ s.state.resource_resolver ∧
+    handleKey s (word w handle) ∉ s.state.resource_resolver ∧
+    Resources (word w instanceDepthAfter) f (afterUpcast s (word w secondHandle) (word w handle)) := by
+  obtain ⟨who, same⟩ := upcastBinding sel satisfied
+  have addr (c) : [word w holder, word w c] = resolverAddress (handleKey s (word w c)) := by
+    rw [who, curr]; rfl
+  have read := ResourceMemory.upcastSource sel satisfied replay
+  obtain ⟨zero, write⟩ := ResourceMemory.bindFresh (by decide) sel satisfied replay
+  rw [addr] at read zero write
+  have live := upcastBound sel satisfied
+  have src := r.resolver _ _ read
+  have bound := src.1.mpr live
+  have target := src.2 bound
+  rw [same, target] at write
+  refine ⟨bound, fun mem => (r.resolver _ _ zero).1.mp mem rfl, ?_, ?_, r.resolver.bind (target ▸ live) write⟩
+  · rw [ResourceRows.depth sel satisfied, ite_eq_right (by decide), ite_eq_right (by decide)]
+    simpa [afterUpcast] using r.count
+  · unfold InstanceCells
+    rw [ResourceMemory.stable (by decide) sel satisfied replay]
+    exact r.cells
 
 end TraceRefinement

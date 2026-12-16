@@ -106,6 +106,54 @@ private theorem portEq {cs v g prior p} (h : matchesWrite cs v g prior p = true)
 def hasWrite (id : Nat) (cs : List Nat) (v g : Nat) (prior : Option Nat) :=
   circuit.catalog.any fun m => m.memoryId == id && m.ports.any (matchesWrite cs v g prior)
 
+/-- Every write to this memory must match the designated port. The port may be inactive. -/
+theorem onlyWrite {w : circuit.Assignment} {id cs v g prior}
+    (off : List Nat) (inactive : ∀ c ∈ off, circuit.memoryWitness w c = 0)
+    (sole : ∀ mem ∈ circuit.catalog, mem.memoryId = id → ∀ p ∈ mem.ports,
+      ReplayFrame.quiet off p = true ∨ matchesWrite cs v g prior p = true) :
+    ∀ e ∈ circuit.events w, ReplayFrame.Keeps id e ∨
+      e = .write id (cs.map (word w)) (word w v) (prior.map (word w)) := by
+  intro e he
+  obtain ⟨mem, hm, he⟩ := List.mem_flatMap.mp he
+  obtain ⟨p, hp, he⟩ := List.mem_flatMap.mp he
+  by_cases act : active (circuit.memoryWitness w) p.activation
+  · cases hk : p.portKind with
+    | read => simp [portEvent, act, hk] at he; subst e; left; trivial
+    | write old =>
+      simp [portEvent, act, hk] at he
+      subst e
+      by_cases same : mem.memoryId = id
+      · rcases sole mem hm same p hp with quiet | shape
+        · cases ha : p.activation with
+          | always | «unless» => simp [ReplayFrame.quiet, hk, ha] at quiet
+          | when c =>
+            have hc : c ∈ off := by simpa [ReplayFrame.quiet, hk, ha] using quiet
+            simp [active, ha, inactive c hc] at act
+        · rw [portEq shape] at hk ⊢; right; rw [same]; cases hk; rfl
+      · exact Or.inl same
+  · simp [portEvent, act] at he
+
+/-- A read away from the only write address sees the incoming memory, in either port order. -/
+theorem readOther {id addr v prior m es f a x} (replay : Replay m es f)
+    (only : ∀ e ∈ es, ReplayFrame.Keeps id e ∨ e = .write id addr v prior)
+    (different : a ≠ addr) (read : Event.read id a x ∈ es) : m id a = some x := by
+  induction replay with
+  | nil => cases read
+  | @cons m mid f e es step tail ih =>
+    rcases List.mem_cons.mp read with eq | mem
+    · subst e; cases step; assumption
+    have same : mid id a = m id a := by
+      have h := only e List.mem_cons_self
+      cases step with
+      | read => rfl
+      | write =>
+        rcases h with keep | eq
+        · simp only [ReplayFrame.Keeps] at keep
+          simp [update, Ne.symm keep]
+        · cases eq; simp [update, different]
+    rw [← same]
+    exact ih (fun e he => only e (List.mem_cons_of_mem _ he)) mem
+
 theorem checkedWrite {w m f id cs v g prior} (replay : Replay m (circuit.events w) f)
     (off : List Nat) (inactive : ∀ c ∈ off, circuit.memoryWitness w c = 0)
     (sole : ∀ mem ∈ circuit.catalog, mem.memoryId = id → ∀ p ∈ mem.ports,
@@ -116,25 +164,7 @@ theorem checkedWrite {w m f id cs v g prior} (replay : Replay m (circuit.events 
     f id = update m id (cs.map (word w)) (word w v) id := by
   have activeGate : circuit.memoryWitness w g = 1 := on
   apply replayWrite replay
-  · intro e he
-    obtain ⟨mem, hm, he⟩ := List.mem_flatMap.mp he
-    obtain ⟨p, hp, he⟩ := List.mem_flatMap.mp he
-    by_cases act : active (circuit.memoryWitness w) p.activation
-    · cases hk : p.portKind with
-      | read => simp [portEvent, act, hk] at he; subst e; left; trivial
-      | write old =>
-        simp [portEvent, act, hk] at he
-        subst e
-        by_cases same : mem.memoryId = id
-        · rcases sole mem hm same p hp with quiet | shape
-          · cases ha : p.activation with
-            | always | «unless» => simp [ReplayFrame.quiet, hk, ha] at quiet
-            | when c =>
-              have hc : c ∈ off := by simpa [ReplayFrame.quiet, hk, ha] using quiet
-              simp [active, ha, inactive c hc] at act
-          · rw [portEq shape] at hk ⊢; right; rw [same]; cases hk; rfl
-        · exact Or.inl same
-    · simp [portEvent, act] at he
+  · exact onlyWrite off inactive sole
   · simp only [hasWrite, List.any_eq_true, Bool.and_eq_true, beq_iff_eq] at has
     obtain ⟨mem, hm, same, p, hp, shape⟩ := has
     rw [portEq shape] at hp

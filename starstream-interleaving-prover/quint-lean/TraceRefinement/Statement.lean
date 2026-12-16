@@ -32,6 +32,7 @@ inductive Steps (step : circuit.Assignment → SpecState → SpecState → Prop)
   | cons {s t u w ws} : step w s t → Steps step t ws u → Steps step s (w :: ws) u
 
 def rowEvent (w : circuit.Assignment) : ExecutionRows.Opcode → lean_bridge.Event
+  | .upcast => .UpcastEvent { source := word w ResourceRows.secondHandle, result := word w ResourceRows.handle }
   | .assertSignedBy => .AssertSignedByEvent (requestedSigner w)
   | .popEffectHandlerFrame => .PopEffectHandlerFrameEvent
   | .pushEffectHandlerFrame => .PushEffectHandlerFrameEvent (Operands.effectFrameId w)
@@ -59,7 +60,7 @@ def MatchesEvent (w : circuit.Assignment) (event : lean_bridge.Event) : Prop :=
   ∃ op : ExecutionRows.Opcode, circuit.env w op.selector = 1 ∧ rowEvent w op = event
 
 private def supportedOpcodes : List ExecutionRows.Opcode :=
-  [.assertSignedBy, .popEffectHandlerFrame, .pushEffectHandlerFrame, .addEffectHandler,
+  [.assertSignedBy, .upcast, .popEffectHandlerFrame, .pushEffectHandlerFrame, .addEffectHandler,
    .raiseEffect, .skipEffectHandler, .enterEffectHandler, .exitEffectHandler, .resumeEffect,
    .receiveCallResult, .returnCall, .newUtxo, .enterConstructor, .mint, .enterMint, .receiveNewResourceHandle]
 
@@ -172,7 +173,7 @@ def registers (carried : List F) : Registers :=
 
 /-- Relates a circuit boundary to a Quint state for signer checks, scope mutations and effect
 dispatch, from raise to resume, for returning and receiving a call result, and for creating a
-UTXO or token, entering its constructor and receiving its handle.
+UTXO or token, entering its constructor, receiving its handle and upcasting it.
 
 Scope metadata describes allocated nodes. For each valid method slot, registration agrees with
 set membership, including at future node IDs where the effect is still unregistered. The frame

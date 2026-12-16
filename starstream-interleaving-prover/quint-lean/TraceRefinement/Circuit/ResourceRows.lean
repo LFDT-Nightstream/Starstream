@@ -46,13 +46,70 @@ private theorem popGate {op w} (sel : Selected op w) (sat : circuit.Sat w) :
   apply sub_eq_zero.mp
   simpa [Row.holds_bilinear, Lin.eval, k, sub_eq_add_neg, add_comm] using h
 
+/-- Opcodes that bind a handle through the primary resolver write port. -/
+def binds (op : Opcode) := op = .receiveNewResourceHandle ∨ op = .upcast
+instance (op : Opcode) : Decidable (binds op) := by unfold binds; infer_instance
+
 theorem resolverGate {op w} (sel : Selected op w) (sat : circuit.Sat w) :
-    circuit.env w bindHandle = if op = .receiveNewResourceHandle then 1 else 0 := by
-  have h : (⟨⟨-(if op = .receiveNewResourceHandle then 1 else 0), [(bindHandle,1)]⟩, k 1, k 0, 0⟩ :
+    circuit.env w bindHandle = if binds op then 1 else 0 := by
+  have h : (⟨⟨-(if binds op then 1 else 0), [(bindHandle,1)]⟩, k 1, k 0, 0⟩ :
       Row Params.v1Modulus).Holds (circuit.env w) := by
     cases op <;> exact exported sel sat 1 rows1
   apply sub_eq_zero.mp
   simpa [Row.holds_bilinear, Lin.eval, k, sub_eq_add_neg, add_comm] using h
+
+def secondHandle := column "COL_RESOURCE_RESOLVER_SECOND_ADDR_HANDLE"
+def secondValue := column "COL_RESOLVER_SECOND_VALUE"
+def secondRead := column "COL_RESOLVER_SECOND_READ"
+
+/-- Upcast reads its source through the second resolver port. -/
+theorem upcastRead {w} (sel : Selected .upcast w) (sat : circuit.Sat w) :
+    circuit.env w secondRead = 1 := by
+  have h : (⟨⟨-1, [(secondRead,1)]⟩, k 1, k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) :=
+    exported sel sat 1 rows1
+  apply sub_eq_zero.mp
+  simpa [Row.holds_bilinear, Lin.eval, k, sub_eq_add_neg, add_comm] using h
+
+/-- The current holder receives the same packed ID that the source read returns. -/
+theorem upcastBinding {w} (sel : Selected .upcast w) (sat : circuit.Sat w) :
+    word w holder = word w (column "COL_CURR_BEFORE") ∧ word w value = word w secondValue := by
+  constructor <;> apply ExecutionRows.wordEq <;> exact exported sel sat 1 rows1
+
+/-- The inverse constraint forces the source and result handles to differ. -/
+theorem upcastDistinct {w} (sel : Selected .upcast w) (sat : circuit.Sat w) :
+    word w secondHandle ≠ word w handle := by
+  have h : (⟨lc [(handle,1),(secondHandle,-1)], varLC (column "COL_UPCAST_HANDLE_DIFF_INVERSE"),
+      k 1, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) := exported sel sat 1 rows1
+  intro same
+  have eq : circuit.env w secondHandle = circuit.env w handle := Fin.ext (Int.ofNat_inj.mp same)
+  simp [Row.holds_bilinear, lc, Lin.eval, k, eq] at h
+  exact (by decide : Params.v1Modulus ≠ 1) h
+
+private def secondTerms := termsFor rows48 "COL_RESOLVER_SECOND_VALUE" secondValue
+private def secondBit (i : Nat) := secondTerms[i]!.1
+
+/-- The source has exactly one kind bit set, so it cannot be the unbound sentinel. -/
+theorem upcastBound {w} (sel : Selected .upcast w) (sat : circuit.Sat w) :
+    word w secondValue ≠ 0 := by
+  have h : (⟨k 1, ⟨-1, [(secondBit 0,1),(secondBit 1,1)]⟩, k 0, 0⟩ :
+      Row Params.v1Modulus).Holds (circuit.env w) := exported sel sat 1 rows1
+  have bits (t) (ht : t ∈ secondTerms) := bit_of_row w sat t.1
+    (fromChunk _ rfl 48 rfl ((by decide : ∀ t ∈ secondTerms, bitRow t.1 ∈ rows48.map TaggedRow.row) t ht))
+  have mem : (⟨lc secondTerms, varLC one, varLC secondValue, 0⟩ : Row Params.v1Modulus) ∈
+      rows48.map TaggedRow.row := by decide
+  have eq := sat.2 _ (fromChunk _ rfl 48 rfl mem)
+  simp [Row.holds_bilinear, lc, varLC, Lin.eval, show circuit.env w one = 1 from sat.1] at eq
+  have sum := bitSum (circuit.env w) secondTerms bits (by decide)
+  rw [eq] at sum
+  have parts : secondTerms = (secondBit 0,1) :: (secondBit 1,2) :: secondTerms.drop 2 := by decide
+  rw [parts] at sum
+  simp only [List.map_cons, List.sum_cons, show (1 : F).val = 1 by rfl, show (2 : F).val = 2 by rfl] at sum
+  intro zero
+  unfold word at zero
+  have lo : circuit.env w (secondBit 0) = 0 := Fin.ext (by change _ = 0; omega)
+  have hi : circuit.env w (secondBit 1) = 0 := Fin.ext (by change _ = 0; omega)
+  simp [Row.holds_bilinear, k, Lin.eval, lo, hi] at h
+  exact (by decide : Params.v1Modulus ≠ 1) h
 
 theorem unboundZero {w} (sat : circuit.Sat w) : word w unbound = 0 := by
   have h := sat.2 _ (fromChunk _ rfl 0 (chunk := rows0) rfl

@@ -39,7 +39,7 @@ private theorem inactive {op w} (sel : Selected op w) (sat : circuit.Sat w) :
   obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hc
   exact argumentOff sel sat ⟨i, List.mem_range.mp hi⟩
 
-theorem resolverStable {op w m f} (other : op ≠ .receiveNewResourceHandle)
+theorem resolverStable {op w m f} (other : ¬binds op)
     (sel : Selected op w) (sat : circuit.Sat w) (replay : Replay m (circuit.events w) f) :
     f resolver = m resolver := by
   refine (EffectPorts.preserved replay resolver (bindHandle :: arguments) ?_ (by decide)).1
@@ -49,19 +49,32 @@ theorem resolverStable {op w m f} (other : op ≠ .receiveNewResourceHandle)
     rw [resolverGate sel sat, ite_eq_right other]; rfl
   · exact inactive sel sat c h
 
-/-- The holder-local handle was unbound. Its new binding is the instance read by this row. -/
-theorem bindFresh {w m f} (sel : Selected .receiveNewResourceHandle w) (sat : circuit.Sat w)
+/-- The holder-local handle was unbound. The active write binds it to the resolved value. -/
+theorem bindFresh {op w m f} (binding : binds op) (sel : Selected op w) (sat : circuit.Sat w)
     (replay : Replay m (circuit.events w) f) :
     m resolver [word w holder, word w handle] = some 0 ∧
     f resolver = update m resolver [word w holder, word w handle] (word w value) resolver := by
   have on : EffectPorts.gate w bindHandle := by
     change ((circuit.env w bindHandle).val : Int) = 1
-    rw [resolverGate sel sat, ite_eq_left rfl]; rfl
+    rw [resolverGate sel sat, ite_eq_left binding]; rfl
   obtain ⟨checked, out⟩ := EffectPorts.checkedWrite (id := resolver) (cs := [holder, handle])
     (v := value) (prior := some unbound) replay arguments (inactive sel sat) (by decide) (by decide) on
   change m resolver [word w holder, word w handle] = some (word w unbound) at checked
   rw [unboundZero sat] at checked
   exact ⟨checked, out⟩
+
+/-- The result write is at a distinct address, so the source read witnesses the incoming binding. -/
+theorem upcastSource {w m f} (sel : Selected .upcast w) (sat : circuit.Sat w)
+    (replay : Replay m (circuit.events w) f) :
+    m resolver [word w holder, word w secondHandle] = some (word w secondValue) := by
+  have on : EffectPorts.gate w secondRead := by
+    change ((circuit.env w secondRead).val : Int) = 1
+    rw [upcastRead sel sat]; rfl
+  have only := EffectPorts.onlyWrite (id := resolver) (cs := [holder, handle]) (v := value)
+    (g := bindHandle) (prior := some unbound) arguments (inactive sel sat) (by decide)
+  apply EffectPorts.readOther replay only
+  · simpa using upcastDistinct sel sat
+  · exact EffectPorts.readEvent (cs := [holder, secondHandle]) (by decide) on
 
 theorem tokenTypesStable {op w m f} (other : op ≠ .enterMint) (sel : Selected op w) (sat : circuit.Sat w)
     (replay : Replay m (circuit.events w) f) : f tokenTypeIds = m tokenTypeIds := by

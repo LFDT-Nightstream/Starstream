@@ -251,6 +251,24 @@ theorem receiveStep {events : EventSet} (s : SpecState) (result : List Int) (all
 def handleKey (s : SpecState) (handle : Int) : ResourceKey :=
   { holder := s.state.curr, handle := handle }
 
+/-- Bind the result handle to the source’s instance and keep the original binding. -/
+def afterUpcast (s : SpecState) (source result : Int) : SpecState :=
+  { last_event := .UpcastEvent { source, result }, state := { s.state with
+      resource_resolver := Quint.Map.put s.state.resource_resolver (handleKey s result)
+        (Quint.Map.get s.state.resource_resolver (handleKey s source)) } }
+
+theorem upcastStep {events : EventSet} (s : SpecState) (source result : Int)
+    (allowed : Allowed s .Upcast)
+    (bound : handleKey s source ∈ s.state.resource_resolver)
+    (fresh : handleKey s result ∉ s.state.resource_resolver)
+    (available : (.UpcastEvent { source, result } : lean_bridge.Event) ∈ events) :
+    BridgeStep events s .take_upcast (afterUpcast s source result) := by
+  simp only [BridgeStep, relationalTransitionSystem, Next, NextAct,
+    take_upcast.ext.derived_eq, take_upcast.ext.tr]
+  refine ⟨.UpcastEvent { source, result }, available, rfl, allowed, ?_, ?_, rfl⟩
+  · simpa [handleKey, FieldRepresentation.get, getFrom] using bound
+  · simpa [handleKey, FieldRepresentation.get, getFrom] using fresh
+
 def afterReceiveHandle (s : SpecState) (handle : Int) : SpecState :=
   afterReceiving s (.ReceiveNewResourceHandleEvent handle) s.state.curr
     (Quint.Map.put s.state.resource_resolver (handleKey s handle) («utils::last» s.state.instance_stack))

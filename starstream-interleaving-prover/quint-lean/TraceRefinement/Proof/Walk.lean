@@ -26,6 +26,7 @@ private theorem advanceCovered {events : EventSet} {w m f s} (op : ExecutionRows
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.state.tx_signers = s.state.tx_signers := by
   cases op with
   | assertSignedBy => exact advance (op := .assertSignedBy) sel satisfied replay rep wf available (fun _ => member sel.active)
+  | upcast => exact advance (op := .upcast) sel satisfied replay rep wf available (by simp)
   | popEffectHandlerFrame => exact advance (op := .popEffectHandlerFrame) sel satisfied replay rep wf available (by simp)
   | pushEffectHandlerFrame => exact advance (op := .pushEffectHandlerFrame) sel satisfied replay rep wf available (by simp)
   | addEffectHandler => exact advance (op := .addEffectHandler) sel satisfied replay rep wf available (by simp)

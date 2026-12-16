@@ -1,7 +1,7 @@
 # Quint on the circuit's Lean 4.36 toolchain
 
 This experiment checks segments containing signer checks, effect-scope updates, handler dispatch,
-returns, UTXO creation, token minting, constructor entry and handle receipt against the imported
+returns, UTXO creation, token minting, constructor entry, handle receipt and upcasts against the imported
 Quint actions and the Rust circuit export. It uses the
 Quint CLI pinned by the specification, so install that once and run the check
 from the repository root:
@@ -68,7 +68,7 @@ The rest is internal and sits under `TraceRefinement/`:
 
 - `traceRefinement` takes an accepted circuit run, an abstract starting state
   represented by its input columns and initial memory, and a signer preload
-  predicate on that memory. If every row selects one of the sixteen supported
+  predicate on that memory. If every row selects one of the seventeen supported
   opcodes, it constructs a sequence of Quint steps and proves that
   the final abstract state is represented by the output columns and final
   memory. The signer preload predicate also holds at the end.
@@ -79,7 +79,7 @@ The rest is internal and sits under `TraceRefinement/`:
   return `WellFormed` of the final state, so adjacent segments compose.
 - `wellFormedPreserved` proves that every step of the imported Quint system
   keeps the state well formed. It mentions no circuit. The bridge imports
-  every action of the specification, not only the sixteen the circuit proofs
+  every action of the specification, not only the seventeen the circuit proofs
   support: loading, `begin_execution`, the calls and their entries, method
   registration, resource handles and finalization. `wellFormedInitial` proves
   it for a fresh transaction, which is `new_tx` or `new_transaction` with any
@@ -101,7 +101,7 @@ The rest is internal and sits under `TraceRefinement/`:
   and operands against the circuit row. `branchRecordsEvent` proves that every
   branch of `take` leaves in `last_event` an event from that set with the
   branch's own constructor, so labelling a step by `last_event` loses nothing.
-  The axiom check on `segmentRefinement` covers all sixteen opcode proofs and
+  The axiom check on `segmentRefinement` covers all seventeen opcode proofs and
   the whole-run theorem.
 
 ### Boundary representation
@@ -143,6 +143,11 @@ write port's prior-value check to establish freshness. The instance read and
 resolver write share the same value column. The bound ID is nonzero because
 only `Coord(0)` packs to zero and `ContextIdle` keeps it off the instance
 stack.
+
+On `Upcast`, the circuit requires distinct source and result handles. The
+source read therefore sees the incoming binding even if the write happens
+first. The source has a UTXO or token kind bit set, and the result cell
+must be zero before the row writes that same packed ID.
 
 Parent cells encode the Quint parents of allocated scopes. For every valid
 method slot, a registration bit of one means the corresponding node registers
@@ -225,7 +230,7 @@ against the frame's expected result.
 `Enabled` and `Instances` are about the embedding, not the circuit. Quint
 fails on a missing map key, an out-of-range list index or a slice past the
 end, where the Lean embedding returns a default. A Lean step could then exist
-where Quint has none. These are the partial operations in the sixteen
+where Quint has none. These are the partial operations in the seventeen
 supported actions and what makes each defined:
 
 | Operation | Where | Defined by |
@@ -234,6 +239,7 @@ supported actions and what makes each defined:
 | `call_stack.last()`, `replaceAt` at the top, `pop_last` | skip, handler entry, both constructor entries, exit, resume, both receive actions, return | `action_allowed` requires a nonempty call stack |
 | `instance_stack.pop_last()` | both receive actions | `Instances` and the positive instance depth |
 | `instance_stack.last()` | receive a new handle | The depth decrement and range checks put the top above the entry coordinator. |
+| `resource_resolver.get(src)` | upcast | The source read returns a nonzero ID, so `Resolver` establishes membership. |
 | `enabled_methods.get(curr)` | return by a UTXO | `Enabled` |
 
 `call_constructor` has no partial operation: it appends to both stacks and
@@ -280,6 +286,7 @@ remains separate work.
 | `Mint` | A coordination script calls a token constructor. The callee is the next token. Its allocator advances by one and the UTXO allocator stays unchanged. The frame, instance and pending operands follow the same rules as `NewUtxo`. |
 | `EnterMint` | The current token enters the constructor named by the top frame with the expected arguments. The token type ID in the event is written to token type RAM at the current token’s packed ID and recorded in Quint. |
 | `ReceiveNewResourceHandle` | The current coroutine is the caller in the top frame. The handle is fresh for that caller and resolves to the popped instance. Both stacks pop and the caller resumes in its saved phase. |
+| `Upcast` | The current holder gets a fresh handle for the same instance as the source. Both handles remain bound. |
 
 [ExecutionRows.lean](TraceRefinement/Circuit/ExecutionRows.lean) derives selector, phase, register and
 range facts from the exported R1CS rows. [EffectFrame.lean](TraceRefinement/Bridge/EffectFrame.lean),
