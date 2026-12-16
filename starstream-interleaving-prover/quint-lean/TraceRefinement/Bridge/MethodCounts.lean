@@ -1,5 +1,6 @@
 import TraceRefinement.Circuit.MethodMemory
 import TraceRefinement.Bridge.Encoding
+import TraceRefinement.Spec.Invariant
 
 open StarstreamCircuit CircuitRow ExecutionRows lean_bridge
 open ProtogaLattice.Protocols.Memory.MemoryTrace (MemoryState Replay update)
@@ -14,7 +15,7 @@ def MethodCounts (m : MemoryState) (s : SpecState) : Prop :=
     (s.state.next_utxo_id ≤ i → v = 0)
 
 theorem MethodCounts.keep {op w m f s} {t : SpecState} (counts : MethodCounts m s)
-    (other : op ≠ .yieldBegin) (sel : Selected op w) (satisfied : circuit.Sat w)
+    (other : ¬MethodMemory.changesCount op) (sel : Selected op w) (satisfied : circuit.Sat w)
     (replay : Replay m (circuit.events w) f)
     (same : t.state.abi_method_count = s.state.abi_method_count)
     (next : t.state.next_utxo_id = s.state.next_utxo_id) : MethodCounts f t := by
@@ -52,6 +53,32 @@ theorem MethodCounts.reset {w m f s} (counts : MethodCounts m s)
   simp only [afterYieldBegin, utxo]
   by_cases same : i = j
   · subst i; simp [update] at cell; simp [← cell]
+  · simp [update, same] at cell
+    simpa [Quint.Map.get_put, same, Ne.symm same] using counts i v cell
+
+/-- The checked count read establishes room for another registration. The current
+UTXO is allocated, so the write leaves every future UTXO's count at zero. -/
+theorem MethodCounts.register {w m f s} (counts : MethodCounts m s) (wf : WellFormed s)
+    (sel : Selected .registerMethod w) (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
+    (curr : word w (column "COL_CURR_BEFORE") = coroutineCode s.state.curr) (method : String) :
+    (∃ j, s.state.curr = .Utxo j) ∧ Quint.Map.get s.state.abi_method_count s.state.curr < 255 ∧
+      MethodCounts f (afterRegisterMethod s method) := by
+  obtain ⟨j, n, code, read, room, write⟩ := MethodMemory.increment sel satisfied replay
+  have utxo : s.state.curr = .Utxo j := coroutineCode_injective (curr.symm.trans code)
+  have enabled := wf.enabled.curr j utxo
+  obtain ⟨⟨k, same, allocated⟩, present, _registrations⟩ := wf.targets _ enabled
+  rw [utxo] at same present
+  have indices := CoroutineId.Utxo.inj same
+  subst k
+  have eq := (counts j n read).1 present
+  refine ⟨⟨j, utxo⟩, by rw [utxo, ← eq]; exact room, ?_⟩
+  intro i v cell
+  rw [write] at cell
+  simp only [afterRegisterMethod, Quint.Map.setBy, utxo]
+  by_cases same : i = j
+  · subst i
+    simp [update] at cell
+    simp [← cell, eq, Int.not_le.mpr allocated]
   · simp [update, same] at cell
     simpa [Quint.Map.get_put, same, Ne.symm same] using counts i v cell
 

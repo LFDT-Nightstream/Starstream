@@ -334,16 +334,37 @@ theorem Instances.pop {s t : SpecState} (nonempty : 0 < s.state.call_stack.lengt
   rw [stack]
   exact Nat.add_right_cancel ((callsBelow nonempty).trans count)
 
-/-- Only UTXOs can be targets of a method call. -/
-def MethodTargets (methods : Quint.Map CoroutineId (Quint.Set String)) : Prop :=
-  ∀ c, c ∈ methods → «starstream::is_utxo» c = true
+/-- Every enabled-method key is a UTXO below the allocator with a count and registration list. -/
+def MethodTargets (methods : Quint.Map CoroutineId (Quint.Set String))
+    (counts : Quint.Map CoroutineId Int) (registrations : Quint.Map CoroutineId (List String)) (next : Int) : Prop :=
+  ∀ c, c ∈ methods → (∃ i, c = .Utxo i ∧ i < next) ∧ c ∈ counts ∧ c ∈ registrations
 
-theorem MethodTargets.put {methods k v} (targets : MethodTargets methods)
-    (utxo : «starstream::is_utxo» k = true) : MethodTargets (Quint.Map.put methods k v) := by
+theorem MethodTargets.put {methods counts registrations next limit k v n xs}
+    (targets : MethodTargets methods counts registrations next) (mono : next ≤ limit)
+    (allocated : ∃ i, k = .Utxo i ∧ i < limit) :
+    MethodTargets (Quint.Map.put methods k v) (Quint.Map.put counts k n)
+      (Quint.Map.put registrations k xs) limit := by
   intro c member
-  rcases Std.ExtTreeMap.mem_insert.mp member with same | old
-  · exact Std.LawfulEqOrd.eq_of_compare same ▸ utxo
-  · exact targets c old
+  rcases (Quint.Map.mem_put ..).mp member with same | old
+  · subst c; exact ⟨allocated, Std.ExtTreeMap.mem_insert_self, Std.ExtTreeMap.mem_insert_self⟩
+  · obtain ⟨⟨i, eq, lt⟩, count, regs⟩ := targets c old
+    exact ⟨⟨i, eq, Int.lt_of_lt_of_le lt mono⟩, putKeeps count, putKeeps regs⟩
+
+theorem MethodTargets.allocate {methods counts registrations next v n xs}
+    (targets : MethodTargets methods counts registrations next) :
+    MethodTargets (Quint.Map.put methods (.Utxo next) v) (Quint.Map.put counts (.Utxo next) n)
+      (Quint.Map.put registrations (.Utxo next) xs) (next + 1) :=
+  targets.put (Int.le_add_one (Int.le_refl _)) ⟨_, rfl, by omega⟩
+
+theorem MethodTargets.preload {methods counts registrations next v n xs}
+    (targets : MethodTargets methods counts registrations next) :
+    MethodTargets (Quint.Map.put methods (.Utxo (next - 1)) v) (Quint.Map.put counts (.Utxo (next - 1)) n)
+      (Quint.Map.put registrations (.Utxo (next - 1)) xs) next :=
+  targets.put (Int.le_refl _) ⟨_, rfl, by omega⟩
+
+/-- Together with `Enabled`, this supplies the three map entries used by `register_method`. -/
+abbrev AbiInitialized (s : SpecState) :=
+  MethodTargets s.state.enabled_methods s.state.abi_method_count s.state.abi_registrations s.state.next_utxo_id
 
 /-- Both lookups in `enter_attach` are defined, and the destination is a UTXO. -/
 def PendingAttachment (s : SpecState) : Prop :=

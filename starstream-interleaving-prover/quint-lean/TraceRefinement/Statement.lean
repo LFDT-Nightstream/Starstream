@@ -37,6 +37,7 @@ def rowEvent (w : circuit.Assignment) : ExecutionRows.Opcode → lean_bridge.Eve
   | .enterAttach => .EnterAttachEvent {
       destination := word w ResourceRows.handle, token_type_id := word w ResourceRows.tokenTypeId }
   | .yieldBegin => .YieldBeginEvent
+  | .registerMethod => .RegisterMethodEvent (Operands.eventIdentity w)
   | .upcast => .UpcastEvent { source := word w ResourceRows.secondHandle, result := word w ResourceRows.handle }
   | .assertSignedBy => .AssertSignedByEvent (requestedSigner w)
   | .popEffectHandlerFrame => .PopEffectHandlerFrameEvent
@@ -65,7 +66,8 @@ def MatchesEvent (w : circuit.Assignment) (event : lean_bridge.Event) : Prop :=
   ∃ op : ExecutionRows.Opcode, circuit.env w op.selector = 1 ∧ rowEvent w op = event
 
 private def supportedOpcodes : List ExecutionRows.Opcode :=
-  [.assertSignedBy, .upcast, .attach, .enterAttach, .yieldBegin, .popEffectHandlerFrame, .pushEffectHandlerFrame, .addEffectHandler,
+  [.assertSignedBy, .upcast, .attach, .enterAttach, .yieldBegin, .registerMethod,
+   .popEffectHandlerFrame, .pushEffectHandlerFrame, .addEffectHandler,
    .raiseEffect, .skipEffectHandler, .enterEffectHandler, .exitEffectHandler, .resumeEffect,
    .receiveCallResult, .returnCall, .newUtxo, .enterConstructor, .mint, .enterMint, .receiveNewResourceHandle]
 

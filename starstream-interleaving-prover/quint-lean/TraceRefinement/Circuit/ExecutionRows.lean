@@ -12,7 +12,7 @@ set_option maxHeartbeats 1500000
 inductive Opcode | assertSignedBy | upcast | popEffectHandlerFrame | pushEffectHandlerFrame | addEffectHandler
   | raiseEffect | skipEffectHandler | enterEffectHandler | exitEffectHandler | resumeEffect
   | receiveCallResult | returnCall | newUtxo | enterConstructor | receiveNewResourceHandle | mint | enterMint | attach | enterAttach
-  | yieldBegin
+  | yieldBegin | registerMethod
 deriving DecidableEq
 
 def Opcode.selector : Opcode → Nat
@@ -29,6 +29,7 @@ def Opcode.selector : Opcode → Nat
   | .receiveCallResult => column "COL_SEL_RECEIVE_CALL_RESULT"
   | .returnCall => column "COL_SEL_RETURN"
   | .receiveNewResourceHandle => column "COL_SEL_RECEIVE_NEW_RESOURCE_HANDLE"
+  | .registerMethod => column "COL_SEL_REGISTER_METHOD"
   | .yieldBegin => column "COL_SEL_YIELD_BEGIN"
   | .enterAttach => column "COL_SEL_ENTER_ATTACH"
   | .attach => column "COL_SEL_ATTACH"
@@ -422,7 +423,7 @@ theorem frameBound {w} (sat : circuit.Sat w) : (circuit.env w (column "COL_EFFEC
     exact fromChunk _ rfl 53 rfl (bits t ht)
   · decide
 
-private theorem incWord {w : circuit.Assignment} {a b : Nat}
+theorem incWord {w : circuit.Assignment} {a b : Nat}
     (bound : (circuit.env w b).val < 2^32) (eqn : circuit.env w a = circuit.env w b + 1) :
     word w a = word w b + 1 := by
   unfold word
@@ -432,7 +433,7 @@ private theorem incWord {w : circuit.Assignment} {a b : Nat}
   unfold Params.v1Modulus
   omega
 
-private theorem incEq {w : circuit.Assignment} {a b : Nat}
+theorem incEq {w : circuit.Assignment} {a b : Nat}
     (h : (⟨k 1, ⟨-1, [(a,1),(b,-1)]⟩, k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w)) :
     circuit.env w a = circuit.env w b + 1 := by
   apply sub_eq_zero.mp
@@ -844,16 +845,15 @@ theorem constructorBit {w} (sat : circuit.Sat w) :
     circuit.env w constructorFlag = 0 ∨ circuit.env w constructorFlag = 1 :=
   bit_of_row w sat _ (fromChunk _ rfl 53 rfl (by decide))
 
-/-- A return runs in a phase with phase bits 2 and 3 clear, with no scope of its own open, on a
-frame that is not an effect frame. -/
-theorem returnScope {w} (sel : Selected .returnCall w) (sat : circuit.Sat w) :
-    word w phaseBefore < 4 ∧ circuit.env w (column "COL_EFFECT_DEPTH_BEFORE") = 0 ∧
-    circuit.env w (column "COL_CALL_FRAME_IS_EFFECT") = 0 := by
-  refine ⟨?_, zeroValue _ (exported sel sat 5 rows5), zeroValue _ (exported sel sat 1 rows1)⟩
+/-- Return and registration both require the high two phase bits to be clear. -/
+private theorem lowPhase {op w} (which : op = .returnCall ∨ op = .registerMethod)
+    (sel : Selected op w) (sat : circuit.Sat w) :
+    word w phaseBefore < 4 ∧ (circuit.env w (phaseBit 0) = 1 →
+      word w phaseBefore = 1 ∨ word w phaseBefore = 3) := by
   have gate : (⟨k 1, lc [(phaseBit 2,1),(phaseBit 3,1)], k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) :=
-    exported sel sat 2 rows2
+    by rcases which with rfl | rfl <;> exact exported sel sat 2 rows2
   have packed : (⟨lc [(phaseBit 0,1),(phaseBit 1,2),(phaseBit 2,4),(phaseBit 3,8)], k 1, varLC phaseBefore, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) :=
-    exported sel sat 85 rows85
+    by rcases which with rfl | rfl <;> exact exported sel sat 85 rows85
   simp [Row.holds_bilinear, lc, k, varLC, Lin.eval] at gate packed
   unfold word
   rw [← packed]
@@ -863,7 +863,25 @@ theorem returnScope {w} (sel : Selected .returnCall w) (sat : circuit.Sat w) :
     rcases bit 1 (by decide) with h₁ | h₁ <;>
     rcases bit 2 (by decide) with h₂ | h₂ <;>
     rcases bit 3 (by decide) with h₃ | h₃ <;>
-    rw [h₀,h₁,h₂,h₃] <;> rw [h₂,h₃] at gate <;> revert gate <;> decide
+    simp only [h₀,h₁,h₂,h₃] <;> rw [h₂,h₃] at gate <;> revert gate <;> decide
+
+/-- A return runs in a phase with phase bits 2 and 3 clear, with no scope of its own open, on a
+frame that is not an effect frame. -/
+theorem returnScope {w} (sel : Selected .returnCall w) (sat : circuit.Sat w) :
+    word w phaseBefore < 4 ∧ circuit.env w (column "COL_EFFECT_DEPTH_BEFORE") = 0 ∧
+    circuit.env w (column "COL_CALL_FRAME_IS_EFFECT") = 0 := by
+  exact ⟨(lowPhase (Or.inl rfl) sel sat).1, zeroValue _ (exported sel sat 5 rows5),
+    zeroValue _ (exported sel sat 1 rows1)⟩
+
+/-- Registration starts in a constructor or continues a registration sequence. -/
+theorem registerPhase {w} (sel : Selected .registerMethod w) (sat : circuit.Sat w) :
+    (word w phaseBefore = 1 ∨ word w phaseBefore = 3) ∧
+    circuit.env w (column "COL_CURR_PHASE_AFTER") = 3 ∧
+    word w (column "COL_EFFECT_HEAD_AFTER") = word w (column "COL_EFFECT_HEAD_BEFORE") ∧
+    word w (column "COL_EFFECT_DEPTH_AFTER") = word w (column "COL_EFFECT_DEPTH_BEFORE") :=
+  ⟨(lowPhase (Or.inr rfl) sel sat).2 (fixedValue _ _ (exported sel sat 2 rows2)),
+    fixedValue _ _ (exported sel sat 2 rows2), wordEq _ _ (exported sel sat 5 rows5),
+    wordEq _ _ (exported sel sat 5 rows5)⟩
 
 /-- A return keeps the head and restores the local depth the frame saved. -/
 theorem returnContext {w} (sel : Selected .returnCall w) (sat : circuit.Sat w) :

@@ -21,7 +21,7 @@ structure WellFormed (s : SpecState) : Prop where
   enabled : Enabled s
   instances : Instances s
   context : ContextIdle s
-  targets : MethodTargets s.state.enabled_methods
+  targets : AbiInitialized s
   attachment : PendingAttachment s
   types : TokenTypes s
   anchored : Anchored s
@@ -61,7 +61,7 @@ theorem WellFormed.initial {s : SpecState} (fresh : Fresh s) : WellFormed s := b
   · rw [start]; intro _ top member; cases member
   · rw [start]; exact Int.le_refl 1
   · rw [start]; intro member; cases member
-  · rw [start]; intro _ member; cases member
+  · unfold AbiInitialized; rw [start]; intro _ member; cases member
   · unfold PendingAttachment; rw [start]; exact fun h => nomatch h
   · constructor
     · rw [start]; intro _ i lo hi; exact absurd hi (Int.not_lt.mpr lo)
@@ -180,7 +180,7 @@ theorem WellFormed.keep {s t : SpecState} (wf : WellFormed s)
     (instances : t.state.instance_stack = s.state.instance_stack)
     (methods : ∀ c, c ∈ s.state.enabled_methods → c ∈ t.state.enabled_methods)
     (allocator : t.state.next_coordinator_id = s.state.next_coordinator_id)
-    (targets : MethodTargets t.state.enabled_methods)
+    (targets : AbiInitialized t)
     (attachment : PendingAttachment t) (types : TokenTypes t)
     (phase : t.state.curr_cid_phase = s.state.curr_cid_phase ∨
       (Resting s.state.curr_cid_phase ∧ Resting t.state.curr_cid_phase))
@@ -240,7 +240,7 @@ theorem WellFormed.call {s t : SpecState} (wf : WellFormed s) (frame : CallFrame
     (methods : ∀ c, c ∈ s.state.enabled_methods → c ∈ t.state.enabled_methods)
     (live : target ≠ .Coord 0)
     (allocator : s.state.next_coordinator_id ≤ t.state.next_coordinator_id)
-    (targets : MethodTargets t.state.enabled_methods)
+    (targets : AbiInitialized t)
     (registered : Registered t.state.enabled_methods target)
     (entry : PendingAttachment t) (types : TokenTypes t)
     (phase : Resting t.state.curr_cid_phase) (started : t.state.tx_phase ≠ .Loading) : WellFormed t := by
@@ -297,6 +297,7 @@ theorem WellFormed.received {s t : SpecState} (wf : WellFormed s) (nonempty : 0 
     (started : t.state.tx_phase ≠ .Loading)
     (types : t.state.token_type_ids = s.state.token_type_ids)
     (args : t.state.pending_resources = s.state.pending_resources)
+    (targets : AbiInitialized t)
     (resolver : TypedBindings s.state.token_type_ids t.state.resource_resolver) : WellFormed t := by
   have resting : Resting t.state.curr_cid_phase := phase ▸ wf.saved.resting nonempty
   obtain ⟨savedHead, savedDepth⟩ := wf.anchored.returned (Or.inr pending) _ (lastOption nonempty)
@@ -304,7 +305,7 @@ theorem WellFormed.received {s t : SpecState} (wf : WellFormed s) (nonempty : 0 
     fun i turn => (nonToken i (curr.symm.trans turn)).elim, by rw [arena, stack]; exact wf.saved.pop _,
     .move methods (curr ▸ wf.enabled.curr) (stack ▸ wf.enabled.pop _) (arena ▸ wf.enabled.owners), ?_,
     ⟨allocator ▸ wf.context.allocator, fun member => wf.context.instances (List.mem_of_mem_take (instances ▸ member))⟩,
-    methods ▸ wf.targets, fun _ i turn => (nonToken i (curr.symm.trans turn)).elim,
+    targets, fun _ i turn => (nonToken i (curr.symm.trans turn)).elim,
     ⟨fun l => (started l).elim, types ▸ resolver, by rw [types, args]; exact wf.types.arguments,
       fun c mem => Or.inl (types ▸ wf.types.ready (by rcases pending with p | p <;> rw [p] <;> decide) c
         (List.mem_of_mem_take (instances ▸ mem)))⟩,
@@ -453,7 +454,7 @@ theorem WellFormed.receive {s : SpecState} (wf : WellFormed s) (result : List In
     WellFormed (afterReceive s result) := by
   obtain ⟨nonToken, nonempty, pending⟩ := receiverAllowed (Or.inr (Or.inl ⟨rfl, rfl⟩)) allowed
   exact wf.received nonempty (Or.inl pending) nonToken rfl rfl rfl caller (stackAfterReceive s result)
-    (popLast _) rfl rfl rfl (started (s := s) allowed) rfl rfl wf.types.bindings
+    (popLast _) rfl rfl rfl (started (s := s) allowed) rfl rfl wf.targets wf.types.bindings
 
 /-- A return hands the turn back with the local depth the frame saved. The head needs no
 restoring: with no scope of its own left open, the callee sees the head it was called with. -/
@@ -499,13 +500,21 @@ private theorem tokenLive {c : CoroutineId}
   rintro rfl; cases token
 
 /-- Method calls can neither invoke the transaction context nor start a token callback. -/
-private theorem methodTarget {c : CoroutineId} (utxo : «starstream::is_utxo» c = true) :
+private theorem methodTarget {c : CoroutineId} {next : Int} (utxo : ∃ i, c = .Utxo i ∧ i < next) :
     c ≠ .Coord 0 ∧ ∀ i, c ≠ .Token i := by
-  cases c <;> simp_all [«starstream::is_utxo»]
+  obtain ⟨i, rfl, _⟩ := utxo
+  exact ⟨by simp, by simp⟩
 
 /-- Coordinators are allocated from one. -/
 private theorem freshLive {n : Int} (allocated : 1 ≤ n) : CoroutineId.Coord n ≠ .Coord 0 := by
   intro h; injection h with h; omega
+
+private theorem WellFormed.currentUtxo {s : SpecState} (wf : WellFormed s)
+    (utxo : «starstream::is_utxo» s.state.curr = true) :
+    ∃ i, s.state.curr = .Utxo i ∧ i < s.state.next_utxo_id := by
+  cases eq : s.state.curr <;> rw [eq] at utxo <;> try contradiction
+  rw [← eq]
+  exact (wf.targets _ (wf.enabled.curr _ eq)).1
 
 /-- An arm that preserves the phase and stacks and may extend either table. -/
 local macro "unchanged" wf:ident h:ident : tactic =>
@@ -520,7 +529,8 @@ local macro "unchanged" wf:ident h:ident : tactic =>
       | exact fun _ member => putKeeps member
     · first
       | exact ($wf).targets
-      | exact ($wf).targets.put rfl
+      | exact ($wf).targets.allocate
+      | exact ($wf).targets.preload
     · first
       | exact ($wf).attachment
       | have loading := ($wf).loading guards.1
@@ -551,7 +561,7 @@ local macro "moved" wf:ident rest:ident resting:ident run:ident : tactic =>
       | exact fun _ member => putKeeps member
     · first
       | exact ($wf).targets
-      | exact ($wf).targets.put (by assumption)
+      | exact ($wf).targets.put (Int.le_refl _) (($wf).currentUtxo (by assumption))
     case phase => refine ⟨?_, ?_, ?_, ?_⟩ <;> exact fun h => nomatch h))
 
 /-- An arm that pushes a call frame: leave the callee-specific obligations to the branch. -/
@@ -573,7 +583,7 @@ local macro "called" wf:ident rest:ident resting:ident entered:ident : tactic =>
     case targets =>
       first
       | exact ($wf).targets
-      | exact ($wf).targets.put rfl
+      | exact ($wf).targets.allocate
     case phase => refine ⟨?_, ?_, ?_, ?_⟩ <;> exact fun h => nomatch h))
 
 /-- Every transition of the imported module preserves well-formedness. -/
@@ -877,7 +887,7 @@ theorem WellFormed.step {events : EventSet} {s t : SpecState} {branch : Label ev
     obtain ⟨x, -, -, allowed, -, -, rfl⟩ := h
     obtain ⟨nonToken, nonempty, pending⟩ := receiverAllowed (Or.inr (Or.inr ⟨rfl, rfl⟩)) allowed
     exact wf.received nonempty (Or.inr pending) nonToken rfl rfl rfl rfl (popLast _)
-      (popLast _) rfl rfl rfl (started (s := s) allowed) rfl rfl
+      (popLast _) rfl rfl rfl (started (s := s) allowed) rfl rfl wf.targets
       (wf.types.bindings.put (wf.types.top (pastCtor (by decide) allowed)))
   case take_call_method =>
     simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_call_method.ext.derived_eq, take_call_method.ext.tr] at h
@@ -886,7 +896,7 @@ theorem WellFormed.step {events : EventSet} {s t : SpecState} {branch : Label ev
     have run := started allowed
     have entered := enteredAllowed (Or.inr (Or.inr (Or.inl rfl))) allowed
     have registered := registeredOfMethod enabled
-    obtain ⟨live, nonToken⟩ := methodTarget (wf.targets _ registered)
+    obtain ⟨live, nonToken⟩ := methodTarget (wf.targets _ registered).1
     called wf rest resting entered
     case live => exact live
     case entry => exact fun _ i h => (nonToken i h).elim

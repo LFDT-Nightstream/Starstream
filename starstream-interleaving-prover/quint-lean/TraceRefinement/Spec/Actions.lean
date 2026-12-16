@@ -31,6 +31,24 @@ theorem yieldBeginStep {events : EventSet} (s : SpecState) (allowed : Allowed s 
     take_yield_begin.ext.tr]
   exact ⟨.YieldBeginEvent, available, rfl, allowed, balanced, utxo, rfl⟩
 
+/-- The ABI preserves order and duplicates, while method dispatch uses a set. -/
+def afterRegisterMethod (s : SpecState) (method : String) : SpecState :=
+  { last_event := .RegisterMethodEvent method, state := { s.state with
+      curr_cid_phase := .Registering
+      abi_method_count := Quint.Map.setBy s.state.abi_method_count s.state.curr (· + 1)
+      abi_registrations := Quint.Map.setBy s.state.abi_registrations s.state.curr (· ++ [method])
+      enabled_methods := Quint.Map.setBy s.state.enabled_methods s.state.curr
+        (fun prev => «utils::insert» prev method) } }
+
+theorem registerMethodStep {events : EventSet} (s : SpecState) (method : String)
+    (allowed : Allowed s .RegisterMethod) (utxo : «starstream::is_utxo» s.state.curr = true)
+    (room : Quint.Map.get s.state.abi_method_count s.state.curr < 255)
+    (available : lean_bridge.Event.RegisterMethodEvent method ∈ events) :
+    BridgeStep events s .take_register_method (afterRegisterMethod s method) := by
+  simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_register_method.ext.derived_eq,
+    take_register_method.ext.tr]
+  exact ⟨.RegisterMethodEvent method, available, rfl, allowed, utxo, room, rfl⟩
+
 def afterPush (s : SpecState) (id : Int) : SpecState :=
   { last_event := .PushEffectHandlerFrameEvent id, state := { s.state with
       effect_arena := s.state.effect_arena ++ [{

@@ -29,7 +29,8 @@ private theorem advanceCovered {events : EventSet} {w m f s} (op : ExecutionRows
   cases op with
   | assertSignedBy => exact advance (op := .assertSignedBy) sel satisfied replay rep wf available (fun _ => member sel.active)
   | enterAttach => exact advanceEnterAttach sel satisfied replay rep wf available
-  | yieldBegin => exact advanceYieldBegin sel satisfied replay rep available
+  | yieldBegin => exact advanceRegistration (Or.inl rfl) sel satisfied replay rep wf available
+  | registerMethod => exact advanceRegistration (Or.inr rfl) sel satisfied replay rep wf available
   | attach => exact advanceAttach sel satisfied replay rep available
   | upcast => exact advance (op := .upcast) sel satisfied replay rep wf available (by simp)
   | popEffectHandlerFrame => exact advance (op := .popEffectHandlerFrame) sel satisfied replay rep wf available (by simp)
