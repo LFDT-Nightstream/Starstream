@@ -115,8 +115,8 @@ theorem advance {events : EventSet} {w op m f s} (sel : ExecutionRows.GuestSelec
     ∃ t : SpecState, MatchingStep events w s t ∧
       Represents (registers (circuit.stateOut w)) f t ∧ t.state.tx_signers = s.state.tx_signers := by
   have allowed := guardOfBoundary sel satisfied rep wf
-  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextUtxo, _, resources⟩ := rep
-  rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextUtxo resources
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextUtxo, _, resources, tokens⟩ := rep
+  rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextUtxo resources tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have methods := EffectDictionary.lengthPreserved satisfied
   have running := ExecutionRows.running sel satisfied
@@ -155,7 +155,8 @@ theorem advance {events : EventSet} {w op m f s} (sel : ExecutionRows.GuestSelec
       (ExecutionRows.signerDepth sel satisfied).trans depth, arena, parentMap,
       .cast methods (contextKeepGuest (by decide) (by decide) sel replay ctx rfl guest),
       framesOut (by decide), fun h => (idle rfl h).elim, hn, fun h => (entering h).elim,
-      resources.keep (by decide) sel satisfied replay rfl rfl rfl]
+      resources.keep (by decide) sel satisfied replay rfl rfl rfl,
+      tokens.keep (by decide) sel satisfied replay rfl rfl]
   | popEffectHandlerFrame =>
     have parents := BoundaryReplay.parentPreserved sel (by decide) replay
     have arena := (ExecutionRows.arenaStable (by decide) sel satisfied).trans arenaLength
@@ -182,7 +183,8 @@ theorem advance {events : EventSet} {w op m f s} (sel : ExecutionRows.GuestSelec
     exacts [ht, hc, hp, hs, parent, rfl, arena, parentMap,
       .cast methods (contextKeepGuest (by decide) (by decide) sel replay ctx rfl guest),
       framesOut (by decide), fun h => (idle rfl h).elim, hn, fun h => (entering h).elim,
-      resources.keep (by decide) sel satisfied replay rfl rfl rfl]
+      resources.keep (by decide) sel satisfied replay rfl rfl rfl,
+      tokens.keep (by decide) sel satisfied replay rfl rfl]
   | pushEffectHandlerFrame =>
     let id := Operands.effectFrameId w
     have bound := ExecutionRows.frameBound satisfied
@@ -238,6 +240,7 @@ theorem advance {events : EventSet} {w op m f s} (sel : ExecutionRows.GuestSelec
     · exact hn
     · exact fun h => (entering h).elim
     · exact resources.keep (by decide) sel satisfied replay rfl rfl rfl
+    · exact tokens.keep (by decide) sel satisfied replay rfl rfl
   | addEffectHandler =>
     have facts := ExecutionRows.addScope sel satisfied
     have pos : 0 < s.state.effect_local_depth := depth ▸ facts.1
@@ -278,5 +281,6 @@ theorem advance {events : EventSet} {w op m f s} (sel : ExecutionRows.GuestSelec
     · exact hn
     · exact fun h => (entering h).elim
     · exact resources.keep (by decide) sel satisfied replay rfl rfl rfl
+    · exact tokens.keep (by decide) sel satisfied replay rfl rfl
 
 end TraceRefinement.Proof

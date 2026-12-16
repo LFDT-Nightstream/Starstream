@@ -23,9 +23,13 @@ def argumentWrite (i : Nat) := column "COL_CALL_HANDLE_WRITE" i
 
 private def k (v : F) : Lin Params.v1Modulus := ⟨v, []⟩
 
+/-- The opcodes that push a new instance onto the instance stack. -/
+def instantiates (op : Opcode) := op = .newUtxo ∨ op = .mint
+instance (op : Opcode) : Decidable (instantiates op) := by unfold instantiates; infer_instance
+
 theorem pushGate {op w} (sel : Selected op w) (sat : circuit.Sat w) :
-    circuit.env w push = if op = .newUtxo then 1 else 0 := by
-  let v : F := if op = .newUtxo then 1 else 0
+    circuit.env w push = if instantiates op then 1 else 0 := by
+  let v : F := if instantiates op then 1 else 0
   have h : (⟨⟨v, [(push,-1)]⟩, k 1, k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) := by
     cases op <;> exact exported sel sat 3 rows3
   apply Eq.symm
@@ -78,7 +82,7 @@ theorem argumentOff {op w} (sel : Selected op w) (sat : circuit.Sat w) (i : Fin 
 /-- Both depth registers are range checked. This excludes popping the entry coordinator
 (depth zero) as well as wrapping on a push. -/
 theorem depth {op w} (sel : Selected op w) (sat : circuit.Sat w) :
-    word w instanceDepthAfter = word w instanceDepthBefore + (if op = .newUtxo then 1 else 0) - (if pops op then 1 else 0) := by
+    word w instanceDepthAfter = word w instanceDepthBefore + (if instantiates op then 1 else 0) - (if pops op then 1 else 0) := by
   have h := sat.2 _ (fromChunk _ rfl 3 (chunk := rows3) rfl
     (by decide : (⟨lc [(instanceDepthAfter,1),(instanceDepthBefore,-1),(push,-1),(pop,1)], varLC one, k 0, 0⟩ :
       Row Params.v1Modulus) ∈ rows3.map TaggedRow.row))
@@ -106,5 +110,17 @@ theorem depth {op w} (sel : Selected op w) (sat : circuit.Sat w) :
   unfold word
   split_ifs at * <;> simp only [Fin.val_add, Fin.val_zero, show (1 : F).val = 1 by rfl,
     Params.v1Modulus] at vals <;> omega
+
+def interfaceWrite := column "COL_TOKEN_INTERFACE_WRITE"
+def interfaceId := column "COL_TOKEN_INTERFACE"
+
+/-- Storage loads are inactive during execution. Only mint entry sets the token interface. -/
+theorem interfaceGate {op w} (sel : Selected op w) (sat : circuit.Sat w) :
+    circuit.env w interfaceWrite = if op = .enterMint then 1 else 0 := by
+  have h : (⟨⟨-(if op = .enterMint then 1 else 0), [(interfaceWrite,1),(column "COL_TOKEN_LOAD",-1)]⟩,
+      k 1, k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) := by
+    cases op <;> exact exported sel sat 1 rows1
+  apply sub_eq_zero.mp
+  simpa [Row.holds_bilinear, Lin.eval, k, sub_eq_add_neg, add_comm, (loadsOff sel sat).2] using h
 
 end ResourceRows

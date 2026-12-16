@@ -8,18 +8,18 @@ namespace ResourceMemory
 
 set_option maxRecDepth 8192
 
-theorem stable {op w m f} (other : op ≠ .newUtxo) (sel : Selected op w) (sat : circuit.Sat w)
+theorem stable {op w m f} (other : ¬instantiates op) (sel : Selected op w) (sat : circuit.Sat w)
     (replay : Replay m (circuit.events w) f) : f instances = m instances := by
   apply (EffectPorts.noWrite replay instances push _ (by decide)).1
   change ((circuit.env w push).val : Int) = 0
   rw [pushGate sel sat, ite_eq_right other]; rfl
 
-theorem writeInstance {w m f} (sel : Selected .newUtxo w) (sat : circuit.Sat w)
+theorem writeInstance {op w m f} (pushing : instantiates op) (sel : Selected op w) (sat : circuit.Sat w)
     (replay : Replay m (circuit.events w) f) (a : Address) :
     f instances a = if a = [word w instanceDepthAfter] then some (word w (column "COL_CALL_TARGET")) else m instances a := by
   have on : EffectPorts.gate w push := by
     change ((circuit.env w push).val : Int) = 1
-    rw [pushGate sel sat, ite_eq_left rfl]; rfl
+    rw [pushGate sel sat, ite_eq_left pushing]; rfl
   exact EffectPorts.written (cs := [instanceDepthAfter]) (v := column "COL_CALL_TARGET") replay (by decide) (by decide) on a
 
 theorem readInstance {w m f} (sel : Selected .receiveNewResourceHandle w) (sat : circuit.Sat w)
@@ -62,5 +62,21 @@ theorem bindFresh {w m f} (sel : Selected .receiveNewResourceHandle w) (sat : ci
   change m resolver [word w holder, word w handle] = some (word w unbound) at checked
   rw [unboundZero sat] at checked
   exact ⟨checked, out⟩
+
+theorem interfacesStable {op w m f} (other : op ≠ .enterMint) (sel : Selected op w) (sat : circuit.Sat w)
+    (replay : Replay m (circuit.events w) f) : f tokenInterface = m tokenInterface := by
+  apply (EffectPorts.noWrite replay tokenInterface interfaceWrite _ (by decide)).1
+  change ((circuit.env w interfaceWrite).val : Int) = 0
+  rw [interfaceGate sel sat, ite_eq_right other]; rfl
+
+theorem writeInterface {w m f} (sel : Selected .enterMint w) (sat : circuit.Sat w)
+    (replay : Replay m (circuit.events w) f) (a : Address) :
+    f tokenInterface a = if a = [word w (column "COL_CURR_BEFORE")] then some (word w interfaceId)
+      else m tokenInterface a := by
+  have on : EffectPorts.gate w interfaceWrite := by
+    change ((circuit.env w interfaceWrite).val : Int) = 1
+    rw [interfaceGate sel sat, ite_eq_left rfl]; rfl
+  rw [← mintOwner sel sat]
+  exact EffectPorts.written (cs := [column "COL_EVENT_OWNER"]) (v := interfaceId) replay (by decide) (by decide) on a
 
 end ResourceMemory

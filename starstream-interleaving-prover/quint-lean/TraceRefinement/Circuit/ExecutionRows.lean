@@ -11,7 +11,7 @@ set_option maxHeartbeats 1500000
 
 inductive Opcode | assertSignedBy | popEffectHandlerFrame | pushEffectHandlerFrame | addEffectHandler
   | raiseEffect | skipEffectHandler | enterEffectHandler | exitEffectHandler | resumeEffect
-  | receiveCallResult | returnCall | newUtxo | enterConstructor | receiveNewResourceHandle
+  | receiveCallResult | returnCall | newUtxo | enterConstructor | receiveNewResourceHandle | mint | enterMint
 deriving DecidableEq
 
 def Opcode.selector : Opcode → Nat
@@ -27,12 +27,17 @@ def Opcode.selector : Opcode → Nat
   | .receiveCallResult => column "COL_SEL_RECEIVE_CALL_RESULT"
   | .returnCall => column "COL_SEL_RETURN"
   | .receiveNewResourceHandle => column "COL_SEL_RECEIVE_NEW_RESOURCE_HANDLE"
+  | .mint => column "COL_SEL_MINT"
+  | .enterMint => column "COL_SEL_ENTER_MINT"
   | .newUtxo => column "COL_SEL_NEW_UTXO"
   | .enterConstructor => column "COL_SEL_ENTER_CONSTRUCTOR"
 
+def constructorCall (minting : Bool) : Opcode := if minting then .mint else .newUtxo
+def constructorEntry (minting : Bool) : Opcode := if minting then .enterMint else .enterConstructor
+
 /-- The opcodes that push a call frame. -/
 def Opcode.pushes : Opcode → Bool
-  | .raiseEffect | .newUtxo => true
+  | .raiseEffect | .newUtxo | .mint => true
   | _ => false
 
 -- These operations share a live guest phase and preserve the current coroutine and call stack.
@@ -207,7 +212,7 @@ theorem addDepth {w} (sel : GuestSelected .addEffectHandler w) (sat : circuit.Sa
   apply preserved
   exact exported sel sat 5 rows5
 
-theorem rowCurrPreserved {op w} (ok : op ≠ .raiseEffect ∧ op ≠ .enterEffectHandler ∧ op ≠ .resumeEffect ∧ op ≠ .returnCall ∧ op ≠ .newUtxo) (sel : Selected op w) (sat : circuit.Sat w) :
+theorem rowCurrPreserved {op w} (ok : op ≠ .raiseEffect ∧ op ≠ .enterEffectHandler ∧ op ≠ .resumeEffect ∧ op ≠ .returnCall ∧ op ≠ .newUtxo ∧ op ≠ .mint) (sel : Selected op w) (sat : circuit.Sat w) :
     word w (column "COL_CURR_AFTER") = word w (column "COL_CURR_BEFORE") := by
   have h : (⟨k 0, delta (column "COL_CALL_TARGET") (column "COL_CURR_BEFORE"), delta (column "COL_CURR_AFTER") (column "COL_CURR_BEFORE"), 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) := by
     cases op <;> (try solve | simp at ok) <;> exact exported sel sat 1 rows1
@@ -281,7 +286,7 @@ private def middleBits := column "COL_PHASE_BEFORE_BITS_1_AND_2"
 
 private theorem rowGuestPhase {op w} (ok : op ≠ .raiseEffect ∧ op ≠ .skipEffectHandler ∧ op ≠ .enterEffectHandler ∧
     op ≠ .exitEffectHandler ∧ op ≠ .resumeEffect ∧ op ≠ .receiveCallResult ∧ op ≠ .returnCall ∧ op ≠ .newUtxo ∧ op ≠ .enterConstructor ∧
-    op ≠ .receiveNewResourceHandle) (sel : Selected op w) (sat : circuit.Sat w) : word w (column "COL_CURR_PHASE_BEFORE") < 6 := by
+    op ≠ .receiveNewResourceHandle ∧ op ≠ .mint ∧ op ≠ .enterMint) (sel : Selected op w) (sat : circuit.Sat w) : word w (column "COL_CURR_PHASE_BEFORE") < 6 := by
   have product : (⟨varLC (phaseBit 1), varLC (phaseBit 2), varLC middleBits, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) := by
     cases op <;> (try solve | simp at ok) <;> exact exported sel sat 5 rows5
   have gate : (⟨k 1, lc [(phaseBit 3,1),(middleBits,1)], k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) := by
@@ -547,12 +552,12 @@ theorem raisePhase {w} (sel : Selected .raiseEffect w) (sat : circuit.Sat w) :
     rw [h₀,h₁,h₂,h₃] <;> rw [h₁,h₃] at gate <;> revert gate <;> decide
 
 theorem transferTarget {op w}
-    (which : op = .raiseEffect ∨ op = .enterEffectHandler ∨ op = .resumeEffect ∨ op = .returnCall ∨ op = .newUtxo)
+    (which : op = .raiseEffect ∨ op = .enterEffectHandler ∨ op = .resumeEffect ∨ op = .returnCall ∨ op = .newUtxo ∨ op = .mint)
     (sel : Selected op w) (sat : circuit.Sat w) :
     word w (column "COL_CURR_AFTER") = word w (column "COL_CALL_TARGET") := by
   have h : (⟨k 1, delta (column "COL_CALL_TARGET") (column "COL_CURR_BEFORE"),
       delta (column "COL_CURR_AFTER") (column "COL_CURR_BEFORE"), 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) := by
-    rcases which with rfl | rfl | rfl | rfl | rfl <;> exact exported sel sat 1 rows1
+    rcases which with rfl | rfl | rfl | rfl | rfl | rfl <;> exact exported sel sat 1 rows1
   simp [Row.holds_bilinear, delta, lc, k, Lin.eval] at h
   exact congrArg (fun x : F => (x.val : Int)) h.symm
 
@@ -573,7 +578,7 @@ constructor entry, handler exit or return peeks at the top frame, and a receivin
 theorem stackGates {op w} (sel : Selected op w) (sat : circuit.Sat w) :
     circuit.env w (column "COL_CALL_STACK_PUSH") = (if op.pushes then 1 else 0) ∧
     circuit.env w (column "COL_CALL_STACK_TOP") =
-      (if op = .skipEffectHandler ∨ op = .enterEffectHandler ∨ op = .exitEffectHandler ∨ op = .returnCall ∨ op = .enterConstructor then 1
+      (if op = .skipEffectHandler ∨ op = .enterEffectHandler ∨ op = .exitEffectHandler ∨ op = .returnCall ∨ op = .enterConstructor ∨ op = .enterMint then 1
         else 0) ∧
     circuit.env w (column "COL_CALL_STACK_POP") = (if op = .resumeEffect ∨ op = .receiveCallResult ∨ op = .receiveNewResourceHandle then 1 else 0) := by
   constructor
@@ -614,7 +619,7 @@ def Opcode.receives : Opcode → Bool
 /-- The opcodes that address the top frame of the call stack. -/
 def Opcode.readsFrame : Opcode → Bool
   | .skipEffectHandler | .enterEffectHandler | .exitEffectHandler | .resumeEffect | .receiveCallResult
-  | .returnCall | .enterConstructor | .receiveNewResourceHandle => true
+  | .returnCall | .enterConstructor | .enterMint | .receiveNewResourceHandle => true
   | _ => false
 
 theorem readFrameAddress {op w} (reads : op.readsFrame = true)
@@ -882,8 +887,8 @@ theorem returnPhase {w} (sel : Selected .returnCall w) (sat : circuit.Sat w) :
     solvePhase _ _ phaseRow
   constructor <;> intro flag <;> rw [flag] at phase <;> unfold word <;> rw [phase] <;> rfl
 
-private theorem utxoLoadOff {op w} (sel : Selected op w) (sat : circuit.Sat w) :
-    circuit.env w (column "COL_UTXO_LOAD") = 0 := by
+theorem loadsOff {op w} (sel : Selected op w) (sat : circuit.Sat w) :
+    circuit.env w (column "COL_UTXO_LOAD") = 0 ∧ circuit.env w (column "COL_TOKEN_LOAD") = 0 := by
   let e := circuit.env w
   have loads : (⟨lc [(column "COL_TOKEN_LOAD",-1),(column "COL_UTXO_LOAD",-1)], k 1, k 0, 0⟩ : Row Params.v1Modulus).Holds e := by
     cases op <;> exact exported sel sat 1 rows1
@@ -891,10 +896,13 @@ private theorem utxoLoadOff {op w} (sel : Selected op w) (sat : circuit.Sat w) :
   have tl := boolLoad (column "COL_TOKEN_LOAD") (by decide)
   have ul := boolLoad (column "COL_UTXO_LOAD") (by decide)
   change e _ = 0 ∨ e _ = 1 at tl ul
-  rcases ul with u | u
-  · exact u
-  · exfalso
-    rcases tl with t | t <;> simp [Row.holds_bilinear, lc, k, Lin.eval, t, u] at loads <;> revert loads <;> decide
+  rcases ul with u | u <;> rcases tl with t | t
+  · exact ⟨u,t⟩
+  all_goals
+    exfalso
+    simp [Row.holds_bilinear, lc, k, Lin.eval, t, u] at loads
+    revert loads
+    decide
 
 private theorem nextUtxoBound {w} (sat : circuit.Sat w) : (circuit.env w (column "COL_NEXT_UTXO_ID_BEFORE")).val < 2^32 := by
   let c := column "COL_NEXT_UTXO_ID_BEFORE"
@@ -915,7 +923,7 @@ theorem nextUtxoStable {op w} (other : op ≠ .newUtxo) (sel : Selected op w) (s
     cases op <;> (try contradiction) <;> exact exported sel sat 1 rows1
   have eq : circuit.env w (column "COL_NEXT_UTXO_ID_AFTER") = circuit.env w (column "COL_NEXT_UTXO_ID_BEFORE") := by
     apply sub_eq_zero.mp
-    simpa [Row.holds_bilinear, lc, k, Lin.eval, utxoLoadOff sel sat, sub_eq_add_neg] using h
+    simpa [Row.holds_bilinear, lc, k, Lin.eval, (loadsOff sel sat).1, sub_eq_add_neg] using h
   exact congrArg (fun x : F => (x.val : Int)) eq
 
 /-- A constructor call for a UTXO takes the next identifier and advances the allocator. -/
@@ -925,11 +933,42 @@ theorem newUtxoAllocates {w} (sel : Selected .newUtxo w) (sat : circuit.Sat w) :
       k 1, k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) := exported sel sat 1 rows1
   apply incWord (nextUtxoBound sat)
   apply sub_eq_zero.mp
-  simpa [Row.holds_bilinear, k, Lin.eval, utxoLoadOff sel sat, sub_eq_add_neg, add_comm, add_left_comm, add_assoc] using h
+  simpa [Row.holds_bilinear, k, Lin.eval, (loadsOff sel sat).1, sub_eq_add_neg, add_comm, add_left_comm, add_assoc] using h
 
-private theorem solveTarget (t n : ZMod Params.v1Modulus) (h : -1 + (t + -(4 * n)) = 0) : t = 4 * n + 1 :=
-  calc t = (-1 + (t + -(4 * n))) + (4 * n + 1) := by ring
-    _ = 4 * n + 1 := by rw [h, zero_add]
+private theorem nextTokenBound {w} (sat : circuit.Sat w) : (circuit.env w (column "COL_NEXT_TOKEN_ID_BEFORE")).val < 2^32 := by
+  let c := column "COL_NEXT_TOKEN_ID_BEFORE"
+  let ts := termsFor rows87 "COL_NEXT_TOKEN_ID_BEFORE" c
+  apply bounded w sat c 32 ts (fromChunk _ rfl 87 (chunk := rows87) rfl (by decide))
+  · have bits : ∀ t ∈ ts, bitRow t.1 ∈ rows86.map TaggedRow.row ∨ bitRow t.1 ∈ rows87.map TaggedRow.row := by decide
+    intro t ht
+    rcases bits t ht with h | h
+    · exact fromChunk _ rfl 86 rfl h
+    · exact fromChunk _ rfl 87 rfl h
+  · decide
+
+/-- Only a constructor call for a token moves the token allocator among the supported opcodes. -/
+theorem nextTokenStable {op w} (other : op ≠ .mint) (sel : Selected op w) (sat : circuit.Sat w) :
+    word w (column "COL_NEXT_TOKEN_ID_AFTER") = word w (column "COL_NEXT_TOKEN_ID_BEFORE") := by
+  have h : (⟨lc [(column "COL_NEXT_TOKEN_ID_AFTER",1),(column "COL_NEXT_TOKEN_ID_BEFORE",-1),(column "COL_TOKEN_LOAD",-1)],
+      k 1, k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) := by
+    cases op <;> (try contradiction) <;> exact exported sel sat 1 rows1
+  have eq : circuit.env w (column "COL_NEXT_TOKEN_ID_AFTER") = circuit.env w (column "COL_NEXT_TOKEN_ID_BEFORE") := by
+    apply sub_eq_zero.mp
+    simpa [Row.holds_bilinear, lc, k, Lin.eval, (loadsOff sel sat).2, sub_eq_add_neg] using h
+  exact congrArg (fun x : F => (x.val : Int)) eq
+
+/-- A constructor call for a token takes the next identifier and advances the allocator. -/
+theorem mintAllocates {w} (sel : Selected .mint w) (sat : circuit.Sat w) :
+    word w (column "COL_NEXT_TOKEN_ID_AFTER") = word w (column "COL_NEXT_TOKEN_ID_BEFORE") + 1 := by
+  have h : (⟨⟨-1, [(column "COL_NEXT_TOKEN_ID_AFTER",1),(column "COL_NEXT_TOKEN_ID_BEFORE",-1),(column "COL_TOKEN_LOAD",-1)]⟩,
+      k 1, k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) := exported sel sat 1 rows1
+  apply incWord (nextTokenBound sat)
+  apply sub_eq_zero.mp
+  simpa [Row.holds_bilinear, k, Lin.eval, (loadsOff sel sat).2, sub_eq_add_neg, add_comm, add_left_comm, add_assoc] using h
+
+private theorem solveTarget (t n tag : ZMod Params.v1Modulus) (h : -tag + (t + -(4 * n)) = 0) : t = 4 * n + tag :=
+  calc t = (-tag + (t + -(4 * n))) + (4 * n + tag) := by ring
+    _ = 4 * n + tag := by rw [h, zero_add]
 
 /-- The callee is the UTXO with the next identifier: tag one, in the packing of `coroutineCode`. -/
 theorem newUtxoTarget {w} (sel : Selected .newUtxo w) (sat : circuit.Sat w) :
@@ -938,7 +977,7 @@ theorem newUtxoTarget {w} (sel : Selected .newUtxo w) (sat : circuit.Sat w) :
       Row Params.v1Modulus).Holds (circuit.env w) := exported sel sat 2 rows2
   simp [Row.holds_bilinear, k, Lin.eval] at h
   have eqn : circuit.env w (column "COL_CALL_TARGET") = 4 * circuit.env w (column "COL_NEXT_UTXO_ID_BEFORE") + 1 :=
-    solveTarget _ _ h
+    solveTarget _ _ 1 h
   have bound := nextUtxoBound sat
   unfold word
   rw [eqn]
@@ -947,55 +986,74 @@ theorem newUtxoTarget {w} (sel : Selected .newUtxo w) (sat : circuit.Sat w) :
   unfold Params.v1Modulus
   omega
 
+/-- The callee is the token with the next identifier: tag two, in the packing of `coroutineCode`. -/
+theorem mintTarget {w} (sel : Selected .mint w) (sat : circuit.Sat w) :
+    word w (column "COL_CALL_TARGET") = 4 * word w (column "COL_NEXT_TOKEN_ID_BEFORE") + 2 := by
+  have h : (⟨k 1, ⟨-2, [(column "COL_CALL_TARGET",1),(column "COL_NEXT_TOKEN_ID_BEFORE",-4)]⟩, k 0, 0⟩ :
+      Row Params.v1Modulus).Holds (circuit.env w) := exported sel sat 2 rows2
+  simp [Row.holds_bilinear, k, Lin.eval] at h
+  have eqn : circuit.env w (column "COL_CALL_TARGET") = 4 * circuit.env w (column "COL_NEXT_TOKEN_ID_BEFORE") + 2 :=
+    solveTarget _ _ 2 h
+  have bound := nextTokenBound sat
+  unfold word
+  rw [eqn]
+  simp only [Fin.val_add, Fin.val_mul]
+  change ((((4 * _) % Params.v1Modulus + 2) % Params.v1Modulus : Nat) : Int) = _
+  unfold Params.v1Modulus
+  omega
+
 /-- A constructor call is made by a coordination script: both kind bits of the current coroutine
 are clear. -/
-theorem newUtxoCaller {w} (sel : Selected .newUtxo w) (sat : circuit.Sat w) :
+theorem constructorCaller {minting w} (sel : Selected (constructorCall minting) w) (sat : circuit.Sat w) :
     ∃ i : Int, word w (column "COL_CURR_BEFORE") = 4 * i := by
-  have gate : (⟨k 1, lc [(currBit 0,1),(currBit 1,2)], k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) :=
-    exported sel sat 2 rows2
-  obtain ⟨lo, hi, q, eq⟩ := currKind sat
-  simp [Row.holds_bilinear, lc, k, Lin.eval] at gate
-  refine ⟨q, ?_⟩
-  change ((circuit.env w currBefore).val : Int) = 4 * q
-  rcases lo with l | l <;> rcases hi with h | h <;> rw [l, h] at gate eq <;>
-    first | exact absurd gate (by decide) | (simp only [Fin.val_zero] at eq; omega)
+  cases minting <;> (
+    have gate : (⟨k 1, lc [(currBit 0,1),(currBit 1,2)], k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) :=
+      exported sel sat 2 rows2
+    obtain ⟨lo, hi, q, eq⟩ := currKind sat
+    simp [Row.holds_bilinear, lc, k, Lin.eval] at gate
+    refine ⟨q, ?_⟩
+    change ((circuit.env w currBefore).val : Int) = 4 * q
+    rcases lo with l | l <;> rcases hi with h | h <;> rw [l, h] at gate eq <;>
+      first | exact absurd gate (by decide) | (simp only [Fin.val_zero] at eq; omega))
 
 /-- A constructor call runs in a script body or a handler body, leaves the callee waiting to
 enter with no scope of its own, and keeps the head. -/
-theorem newUtxoPhase {w} (sel : Selected .newUtxo w) (sat : circuit.Sat w) :
+theorem constructorPhase {minting w} (sel : Selected (constructorCall minting) w) (sat : circuit.Sat w) :
     (word w phaseBefore = 0 ∨ word w phaseBefore = 4) ∧
     circuit.env w (column "COL_CURR_PHASE_AFTER") = 6 ∧
     circuit.env w (column "COL_EFFECT_DEPTH_AFTER") = 0 ∧
     word w (column "COL_EFFECT_HEAD_AFTER") = word w (column "COL_EFFECT_HEAD_BEFORE") := by
-  refine ⟨?_, fixedValue _ _ (exported sel sat 2 rows2), zeroValue _ (exported sel sat 5 rows5),
-    preserved _ _ (exported sel sat 5 rows5)⟩
-  have gate : (⟨k 1, lc [(phaseBit 0,1),(phaseBit 1,1),(phaseBit 3,1)], k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) :=
-    exported sel sat 2 rows2
-  have packed : (⟨lc [(phaseBit 0,1),(phaseBit 1,2),(phaseBit 2,4),(phaseBit 3,8)], k 1, varLC phaseBefore, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) :=
-    exported sel sat 85 rows85
-  simp [Row.holds_bilinear, lc, k, varLC, Lin.eval] at gate packed
-  unfold word
-  rw [← packed]
-  have bit (i : Nat) (h : bitRow (phaseBit i) ∈ rows85.map TaggedRow.row) :=
-    bit_of_row w sat _ (fromChunk _ rfl 85 rfl h)
-  rcases bit 0 (by decide) with h₀ | h₀ <;>
-    rcases bit 1 (by decide) with h₁ | h₁ <;>
-    rcases bit 2 (by decide) with h₂ | h₂ <;>
-    rcases bit 3 (by decide) with h₃ | h₃ <;>
-    rw [h₀,h₁,h₂,h₃] <;> rw [h₀,h₁,h₃] at gate <;> revert gate <;> decide
+  cases minting <;> (
+    refine ⟨?_, fixedValue _ _ (exported sel sat 2 rows2), zeroValue _ (exported sel sat 5 rows5),
+      preserved _ _ (exported sel sat 5 rows5)⟩
+    have gate : (⟨k 1, lc [(phaseBit 0,1),(phaseBit 1,1),(phaseBit 3,1)], k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) :=
+      exported sel sat 2 rows2
+    have packed : (⟨lc [(phaseBit 0,1),(phaseBit 1,2),(phaseBit 2,4),(phaseBit 3,8)], k 1, varLC phaseBefore, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) :=
+      exported sel sat 85 rows85
+    simp [Row.holds_bilinear, lc, k, varLC, Lin.eval] at gate packed
+    unfold word
+    rw [← packed]
+    have bit (i : Nat) (h : bitRow (phaseBit i) ∈ rows85.map TaggedRow.row) :=
+      bit_of_row w sat _ (fromChunk _ rfl 85 rfl h)
+    rcases bit 0 (by decide) with h₀ | h₀ <;>
+      rcases bit 1 (by decide) with h₁ | h₁ <;>
+      rcases bit 2 (by decide) with h₂ | h₂ <;>
+      rcases bit 3 (by decide) with h₃ | h₃ <;>
+      rw [h₀,h₁,h₂,h₃] <;> rw [h₀,h₁,h₃] at gate <;> revert gate <;> decide)
 
 /-- The frame a constructor call pushes is a constructor frame and not an effect frame. -/
-theorem newUtxoFrame {w} (sel : Selected .newUtxo w) (sat : circuit.Sat w) :
-    circuit.env w (column "COL_CALL_FRAME_IS_EFFECT") = 0 ∧ circuit.env w constructorFlag = 1 :=
-  ⟨zeroValue _ (exported sel sat 1 rows1), unitValue _ (exported sel sat 1 rows1)⟩
+theorem constructorFrame {minting w} (sel : Selected (constructorCall minting) w) (sat : circuit.Sat w) :
+    circuit.env w (column "COL_CALL_FRAME_IS_EFFECT") = 0 ∧ circuit.env w constructorFlag = 1 := by
+  cases minting <;> (exact ⟨zeroValue _ (exported sel sat 1 rows1), unitValue _ (exported sel sat 1 rows1)⟩)
 
 /-- A constructor call hands its arguments and the constructor identity to the callee in the
 pending registers. -/
-theorem newUtxoHandoff {w} (sel : Selected .newUtxo w) (sat : circuit.Sat w) :
+theorem constructorHandoff {minting w} (sel : Selected (constructorCall minting) w) (sat : circuit.Sat w) :
     (∀ i : Fin 4, word w (column "COL_PENDING_VALUE_AFTER" i) = word w (column "COL_ARGUMENT_ROOT" i)) ∧
     (∀ i : Fin 8, word w (column "COL_PENDING_METHOD_AFTER" i) = word w (column "COL_METHOD_HASH_VALUE" i)) := by
-  constructor <;> intro i <;> apply preserved <;> fin_cases i <;>
-    first | exact exported sel sat 3 rows3 | exact exported sel sat 4 rows4
+  cases minting <;> (
+    constructor <;> intro i <;> apply preserved <;> fin_cases i <;>
+      first | exact exported sel sat 3 rows3 | exact exported sel sat 4 rows4)
 
 /-- Constructor entry checks the UTXO tag on the running coroutine. -/
 theorem enterConstructorUtxo {w} (sel : Selected .enterConstructor w) (sat : circuit.Sat w) :
@@ -1009,23 +1067,41 @@ theorem enterConstructorUtxo {w} (sel : Selected .enterConstructor w) (sat : cir
   rcases lo with l | l <;> rcases hi with h | h <;> rw [l, h] at gate eq <;>
     first | exact absurd gate (by decide) | (simp only [Fin.val_zero, show (1 : F).val = 1 by rfl] at eq; omega)
 
+/-- Constructor entry checks the token tag on the running coroutine. -/
+theorem enterMintToken {w} (sel : Selected .enterMint w) (sat : circuit.Sat w) :
+    ∃ i : Int, word w (column "COL_CURR_BEFORE") = 4 * i + 2 := by
+  have gate : (⟨k 1, ⟨-2, [(currBit 0,1),(currBit 1,2)]⟩, k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) :=
+    exported sel sat 2 rows2
+  obtain ⟨lo, hi, q, eq⟩ := currKind sat
+  simp [Row.holds_bilinear, Lin.eval, k] at gate
+  refine ⟨q, ?_⟩
+  change ((circuit.env w currBefore).val : Int) = 4 * q + 2
+  rcases lo with l | l <;> rcases hi with h | h <;> rw [l, h] at gate eq <;>
+    first | exact absurd gate (by decide) | (simp only [Fin.val_zero, show (1 : F).val = 1 by rfl] at eq; omega)
+
 /-- Entering a constructor changes the phase and keeps the effect context. -/
-theorem enterConstructorPhase {w} (sel : Selected .enterConstructor w) (sat : circuit.Sat w) :
+theorem enterConstructorPhase {minting w} (sel : Selected (constructorEntry minting) w) (sat : circuit.Sat w) :
     circuit.env w (column "COL_CURR_PHASE_BEFORE") = 6 ∧
     circuit.env w (column "COL_CURR_PHASE_AFTER") = 1 ∧
     word w (column "COL_EFFECT_HEAD_AFTER") = word w (column "COL_EFFECT_HEAD_BEFORE") ∧
     word w (column "COL_EFFECT_DEPTH_AFTER") = word w (column "COL_EFFECT_DEPTH_BEFORE") := by
-  exact ⟨fixedValue _ _ (exported sel sat 2 rows2), fixedValue _ _ (exported sel sat 2 rows2),
-    preserved _ _ (exported sel sat 5 rows5), preserved _ _ (exported sel sat 5 rows5)⟩
+  cases minting <;> (
+    exact ⟨fixedValue _ _ (exported sel sat 2 rows2), fixedValue _ _ (exported sel sat 2 rows2),
+      preserved _ _ (exported sel sat 5 rows5), preserved _ _ (exported sel sat 5 rows5)⟩)
 
-theorem enterConstructorFrame {w} (sel : Selected .enterConstructor w) (sat : circuit.Sat w) :
-    circuit.env w constructorFlag = 1 :=
-  unitValue _ (exported sel sat 1 rows1)
+theorem enterConstructorFrame {minting w} (sel : Selected (constructorEntry minting) w) (sat : circuit.Sat w) :
+    circuit.env w constructorFlag = 1 := by
+  cases minting <;> (exact unitValue _ (exported sel sat 1 rows1))
 
 /-- Entry consumes the argument and identity registers supplied by the caller. -/
-theorem enterConstructorHandoff {w} (sel : Selected .enterConstructor w) (sat : circuit.Sat w) :
+theorem enterConstructorHandoff {minting w} (sel : Selected (constructorEntry minting) w) (sat : circuit.Sat w) :
     (∀ i : Fin 4, word w (column "COL_PENDING_VALUE_BEFORE" i) = word w (column "COL_ARGUMENT_ROOT" i)) ∧
     (∀ i : Fin 8, word w (column "COL_PENDING_METHOD_BEFORE" i) = word w (column "COL_METHOD_HASH_VALUE" i)) := by
-  constructor <;> intro i <;> symm <;> apply preserved <;> fin_cases i <;> exact exported sel sat 5 rows5
+  cases minting <;> (
+    constructor <;> intro i <;> symm <;> apply preserved <;> fin_cases i <;> exact exported sel sat 5 rows5)
+
+theorem mintOwner {w} (sel : Selected .enterMint w) (sat : circuit.Sat w) :
+    word w (column "COL_EVENT_OWNER") = word w (column "COL_CURR_BEFORE") :=
+  preserved _ _ (exported sel sat 1 rows1)
 
 end ExecutionRows

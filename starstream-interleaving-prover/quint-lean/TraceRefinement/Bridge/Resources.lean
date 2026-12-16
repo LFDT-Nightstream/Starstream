@@ -49,7 +49,7 @@ private theorem Resolver.bind {m bindings key target} {f : MemoryState} (r : Res
     simpa [same, Quint.Map.get_put, Ne.symm same] using r k v cell
 
 theorem Resources.keep {op w m f s} {t : SpecState} (r : Resources (word w instanceDepthBefore) m s)
-    (ordinary : op ≠ .newUtxo ∧ ¬pops op) (sel : Selected op w) (satisfied : circuit.Sat w)
+    (ordinary : ¬instantiates op ∧ ¬pops op) (sel : Selected op w) (satisfied : circuit.Sat w)
     (replay : Replay m (circuit.events w) f)
     (tx : t.state.tx_phase = s.state.tx_phase) (stack : t.state.instance_stack = s.state.instance_stack)
     (bindings : t.state.resource_resolver = s.state.resource_resolver) :
@@ -63,21 +63,20 @@ theorem Resources.keep {op w m f s} {t : SpecState} (r : Resources (word w insta
   · rw [stack]; unfold InstanceCells; rw [stable]; exact r.cells
   · rw [bindings]; unfold Resolver; rw [unchanged]; exact r.resolver
 
-theorem Resources.push {w m f s} (r : Resources (word w instanceDepthBefore) m s)
-    (sel : Selected .newUtxo w) (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
+theorem Resources.push {minting w m f s} (r : Resources (word w instanceDepthBefore) m s)
+    (sel : Selected (constructorCall minting) w) (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
     (running : s.state.tx_phase = .Running)
-    (next : word w (column "COL_NEXT_UTXO_ID_BEFORE") = s.state.next_utxo_id)
-    (ctor args) : Resources (word w instanceDepthAfter) f (afterNewUtxo s ctor args) := by
+    (target : word w (column "COL_CALL_TARGET") = coroutineCode (constructorTarget s minting))
+    (ctor args) : Resources (word w instanceDepthAfter) f (afterConstructor s minting ctor args) := by
+  have pushing : instantiates (constructorCall minting) := by cases minting <;> decide
   have addr : word w instanceDepthAfter = s.state.instance_stack.length := by
-    rw [ResourceRows.depth sel satisfied, r.count running]; simp [pops]
-  have target : word w (column "COL_CALL_TARGET") = coroutineCode (.Utxo s.state.next_utxo_id) := by
-    rw [newUtxoTarget sel satisfied, next]; rfl
+    rw [ResourceRows.depth sel satisfied, r.count running]; cases minting <;> simp [constructorCall, pops, instantiates]
   constructor
   · intro _
-    simp [afterNewUtxo, addr]
+    simp [afterConstructor, addr]
   · intro i c pos lookup v cell
-    change (s.state.instance_stack ++ [CoroutineId.Utxo s.state.next_utxo_id])[i]? = some c at lookup
-    rw [ResourceMemory.writeInstance sel satisfied replay, addr] at cell
+    change (s.state.instance_stack ++ [constructorTarget s minting])[i]? = some c at lookup
+    rw [ResourceMemory.writeInstance pushing sel satisfied replay, addr] at cell
     by_cases old : i < s.state.instance_stack.length
     · rw [List.getElem?_append_left old] at lookup
       exact r.cells i c pos lookup v (by simpa [Nat.ne_of_lt old] using cell)
@@ -89,7 +88,7 @@ theorem Resources.push {w m f s} (r : Resources (word w instanceDepthBefore) m s
       rw [← lookup, ← cell, target]
   · change Resolver f s.state.resource_resolver
     unfold Resolver
-    rw [ResourceMemory.resolverStable (by decide) sel satisfied replay]
+    rw [ResourceMemory.resolverStable (by cases minting <;> decide) sel satisfied replay]
     exact r.resolver
 
 private theorem Resources.pop {op w m f s} (r : Resources (word w instanceDepthBefore) m s)
@@ -98,7 +97,7 @@ private theorem Resources.pop {op w m f s} (r : Resources (word w instanceDepthB
     0 < word w instanceDepthBefore ∧
     ((«utils::pop_last» s.state.instance_stack).length : Int) = word w instanceDepthAfter + 1 ∧
     InstanceCells f («utils::pop_last» s.state.instance_stack) := by
-  have other : op ≠ .newUtxo := by rcases receives with rfl | rfl <;> decide
+  have other : ¬instantiates op := by rcases receives with rfl | rfl <;> decide
   have dec := ResourceRows.depth sel satisfied
   rw [ite_eq_right other, ite_eq_left receives] at dec
   have nonneg : 0 ≤ word w instanceDepthAfter := Int.natCast_nonneg _

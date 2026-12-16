@@ -73,17 +73,21 @@ theorem raiseStep {events : EventSet} (s : SpecState) (effect : String) (args : 
   refine ⟨.RaiseEffectEvent { effect := effect, arguments := args }, available, rfl, ?_⟩
   exact ⟨allowed, valid, rfl⟩
 
-/-- `call_constructor` with `minting` false, which is `new_utxo`: allocate the next UTXO, push its
-constructor frame and instance, and hand it the turn until it enters. -/
-def afterNewUtxo (s : SpecState) (ctor : String) (args : List Int) : SpecState :=
-  let target : CoroutineId := .Utxo s.state.next_utxo_id
-  { last_event := .CallConstructorEvent { minting := false, constructor := ctor, arguments := args },
+def constructorTarget (s : SpecState) (minting : Bool) : CoroutineId :=
+  if minting then .Token s.state.next_token_id else .Utxo s.state.next_utxo_id
+
+/-- Both forms of `call_constructor` allocate an instance and push a constructor frame.
+Only a UTXO gets lifecycle and method-registration entries. -/
+def afterConstructor (s : SpecState) (minting : Bool) (ctor : String) (args : List Int) : SpecState :=
+  let target := constructorTarget s minting
+  { last_event := .CallConstructorEvent { minting, constructor := ctor, arguments := args },
     state := { s.state with
-      utxo_lifecycle := Quint.Map.put s.state.utxo_lifecycle target .Live
-      next_utxo_id := s.state.next_utxo_id + 1
-      enabled_methods := Quint.Map.put s.state.enabled_methods target (Quint.Set.ofList [])
-      abi_method_count := Quint.Map.put s.state.abi_method_count target 0
-      abi_registrations := Quint.Map.put s.state.abi_registrations target []
+      next_token_id := if minting then s.state.next_token_id + 1 else s.state.next_token_id
+      next_utxo_id := if minting then s.state.next_utxo_id else s.state.next_utxo_id + 1
+      utxo_lifecycle := if minting then s.state.utxo_lifecycle else Quint.Map.put s.state.utxo_lifecycle target .Live
+      enabled_methods := if minting then s.state.enabled_methods else Quint.Map.put s.state.enabled_methods target (Quint.Set.ofList [])
+      abi_method_count := if minting then s.state.abi_method_count else Quint.Map.put s.state.abi_method_count target 0
+      abi_registrations := if minting then s.state.abi_registrations else Quint.Map.put s.state.abi_registrations target []
       curr := target
       effect_local_depth := 0
       instance_stack := s.state.instance_stack ++ [target]
@@ -94,14 +98,14 @@ def afterNewUtxo (s : SpecState) (ctor : String) (args : List Int) : SpecState :
         saved_effect_depth := s.state.effect_local_depth }]
       curr_cid_phase := .CtorEnterPending } }
 
-theorem newUtxoStep {events : EventSet} (s : SpecState) (ctor : String) (args : List Int) (allowed : Allowed s .NewUtxo)
+theorem constructorStep {events : EventSet} (s : SpecState) (minting : Bool) (ctor : String) (args : List Int) (allowed : Allowed s .NewUtxo)
     (valid : «starstream::valid_value» args = true) (coord : «starstream::is_coord» s.state.curr = true)
-    (available : (.CallConstructorEvent { minting := false, constructor := ctor, arguments := args } : lean_bridge.Event) ∈ events) :
-    BridgeStep events s .take_call_constructor (afterNewUtxo s ctor args) := by
+    (available : (.CallConstructorEvent { minting, constructor := ctor, arguments := args } : lean_bridge.Event) ∈ events) :
+    BridgeStep events s .take_call_constructor (afterConstructor s minting ctor args) := by
   simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_call_constructor.ext.derived_eq,
     take_call_constructor.ext.tr]
-  refine ⟨.CallConstructorEvent { minting := false, constructor := ctor, arguments := args }, available, rfl, ?_⟩
-  exact ⟨allowed, valid, coord, rfl⟩
+  refine ⟨.CallConstructorEvent { minting, constructor := ctor, arguments := args }, available, rfl, ?_⟩
+  cases minting <;> exact ⟨allowed, valid, coord, rfl⟩
 
 /-- The UTXO enters the constructor named by the caller. Only the phase changes. -/
 def afterEnterConstructor (s : SpecState) (ctor : String) (args : List Int) : SpecState :=
@@ -120,6 +124,28 @@ theorem enterConstructorStep {events : EventSet} (s : SpecState) (ctor : String)
     take_enter_constructor.ext.tr]
   refine ⟨.EnterConstructorEvent { constructor := ctor, arguments := args }, available, rfl, ?_⟩
   exact ⟨allowed, utxo, valid, kind, arguments, identity, rfl⟩
+
+/-- Mint entry records the interface of the new token. -/
+def afterEnterMint (s : SpecState) (ctor : String) (args : List Int) (interfaceId : Int) : SpecState :=
+  { last_event := .EnterMintEvent { constructor := ctor, arguments := args, interface_id := interfaceId },
+    state := { s.state with
+      curr_cid_phase := .ConstructorExecuting
+      token_interfaces := Quint.Map.put s.state.token_interfaces s.state.curr interfaceId } }
+
+theorem enterMintStep {events : EventSet} (s : SpecState) (ctor : String) (args : List Int) (interfaceId : Int)
+    (allowed : Allowed s .EnterConstructor) {i : Int} (token : s.state.curr = .Token i)
+    (valid : «starstream::valid_value» args = true)
+    (kind : («utils::last» s.state.call_stack).kind = .ConstructorCall)
+    (arguments : («utils::last» s.state.call_stack).expected_arguments = args)
+    (identity : («utils::last» s.state.call_stack).expected_identity = some ctor)
+    (available : (.EnterMintEvent { constructor := ctor, arguments := args, interface_id := interfaceId } :
+      lean_bridge.Event) ∈ events) :
+    BridgeStep events s .take_enter_mint_25 (afterEnterMint s ctor args interfaceId) := by
+  simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_enter_mint_25.ext.derived_eq,
+    take_enter_mint_25.ext.tr]
+  refine ⟨.EnterMintEvent { constructor := ctor, arguments := args, interface_id := interfaceId },
+    available, rfl, allowed, ?_, valid, kind, arguments, identity, rfl⟩
+  simp [FieldRepresentation.get, getFrom, token]
 
 def afterSkip (s : SpecState) (i : Int) : SpecState :=
   { last_event := .SkipEffectHandlerEvent, state := { s.state with
