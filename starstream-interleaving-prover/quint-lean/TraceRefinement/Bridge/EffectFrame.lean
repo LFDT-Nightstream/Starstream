@@ -50,7 +50,7 @@ theorem raiseStores {w m f} (sel : Selected .raiseEffect w) (satisfied : circuit
     (replay : Replay m (circuit.events w) f) :
     Stored f (word w frame) (word w idx) (fun i => word w (limb i)) := by
   have bound : word w frame < 2^32 := by
-    rw [show word w frame = _ from writeFrameAddress sel satisfied]
+    rw [show word w frame = _ from writeFrameAddress rfl sel satisfied]
     unfold word
     exact_mod_cast stackBound satisfied
   have hot : circuit.memoryWitness w raised = 1 := EffectPorts.on sel

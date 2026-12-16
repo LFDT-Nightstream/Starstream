@@ -108,5 +108,7 @@ theorem witnessRepresented : Represents (registers witnessCarried) witnessMemory
     obtain ⟨rfl, rfl⟩ := witnessFrame lookup
     constructor <;> intro v cell <;> simp +decide [witnessMemory] at cell <;> subst v <;> decide
   result := fun waiting => by rcases waiting with h | h <;> exact absurd h (by decide)
+  nextUtxo := by decide
+  call := fun entering => absurd entering (by decide)
 
 end TraceRefinement.Proof

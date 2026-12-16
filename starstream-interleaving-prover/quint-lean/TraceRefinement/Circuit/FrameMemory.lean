@@ -23,8 +23,8 @@ def savedDepth := column "COL_CALL_FRAME_SAVED_EFFECT_DEPTH"
 private theorem gateOf {w : circuit.Assignment} {c : Nat} {v : F} (h : circuit.env w c = v) :
     circuit.memoryWitness w c = v.val := congrArg (fun x : F => (x.val : Int)) h
 
-/-- Raise fills every field of the frame it pushes and touches no other frame. -/
-theorem raiseWrites {w m f} (sel : Selected .raiseEffect w) (sat : circuit.Sat w)
+/-- A push fills every field of its frame and touches no other frame. -/
+theorem pushWrites {op w m f} (pushes : op.pushes = true) (sel : Selected op w) (sat : circuit.Sat w)
     (replay : Replay m (circuit.events w) f) (a : Address) :
     (f CallStackMemory.caller a = if a = [word w frame] then some (word w (column "COL_CURR_BEFORE")) else m CallStackMemory.caller a) ∧
     (f CallStackMemory.isEffect a = if a = [word w frame] then some (word w isEffect) else m CallStackMemory.isEffect a) ∧
@@ -32,7 +32,7 @@ theorem raiseWrites {w m f} (sel : Selected .raiseEffect w) (sat : circuit.Sat w
     (f CallStackMemory.savedPhase a = if a = [word w frame] then some (word w savedPhase) else m CallStackMemory.savedPhase a) ∧
     (f CallStackMemory.savedHead a = if a = [word w frame] then some (word w savedHead) else m CallStackMemory.savedHead a) ∧
     (f CallStackMemory.savedDepth a = if a = [word w frame] then some (word w savedDepth) else m CallStackMemory.savedDepth a) := by
-  have on : EffectPorts.gate w push := gateOf (stackGates sel sat).1
+  have on : EffectPorts.gate w push := gateOf (pushGate pushes sel sat)
   exact ⟨EffectPorts.written (cs := [frame]) replay (by decide) (by decide) on a,
     EffectPorts.written (cs := [frame]) replay (by decide) (by decide) on a,
     EffectPorts.written (cs := [frame]) replay (by decide) (by decide) on a,
@@ -40,14 +40,14 @@ theorem raiseWrites {w m f} (sel : Selected .raiseEffect w) (sat : circuit.Sat w
     EffectPorts.written (cs := [frame]) replay (by decide) (by decide) on a,
     EffectPorts.written (cs := [frame]) replay (by decide) (by decide) on a⟩
 
-private theorem pushOff {op w} (other : op ≠ .raiseEffect) (sel : Selected op w) (sat : circuit.Sat w) :
+private theorem pushOff {op w} (other : op.pushes = false) (sel : Selected op w) (sat : circuit.Sat w) :
     circuit.memoryWitness w push = 0 := by
   have h := (stackGates sel sat).1
-  simp only [other, ↓reduceIte] at h
+  simp only [other, Bool.false_eq_true, ↓reduceIte] at h
   exact gateOf h
 
-/-- No other supported opcode pushes, so the frame memories are unchanged. -/
-theorem stable {op w m f} (other : op ≠ .raiseEffect) (sel : Selected op w) (sat : circuit.Sat w)
+/-- An opcode that does not push leaves the frame memories unchanged. -/
+theorem stable {op w m f} (other : op.pushes = false) (sel : Selected op w) (sat : circuit.Sat w)
     (replay : Replay m (circuit.events w) f) :
     f CallStackMemory.caller = m CallStackMemory.caller ∧ f CallStackMemory.isEffect = m CallStackMemory.isEffect ∧
     f CallStackMemory.constructor = m CallStackMemory.constructor ∧

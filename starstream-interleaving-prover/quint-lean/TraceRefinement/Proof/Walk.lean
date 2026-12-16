@@ -2,6 +2,7 @@ import TraceRefinement.Proof.Guest
 import TraceRefinement.Proof.Dispatch
 import TraceRefinement.Proof.Resume
 import TraceRefinement.Proof.Return
+import TraceRefinement.Proof.Construct
 
 /-! The dispatch over all supported opcodes and the induction over rows. -/
 
@@ -35,6 +36,7 @@ private theorem advanceCovered {events : EventSet} {w m f s} (op : ExecutionRows
   | resumeEffect => exact advanceResume sel satisfied replay rep wf available
   | receiveCallResult => exact advanceReceive sel satisfied replay rep wf available
   | returnCall => exact advanceReturn sel satisfied replay rep wf available
+  | newUtxo => exact advanceNewUtxo sel satisfied replay rep available
 
 theorem walk {events : EventSet} (rows : List circuit.Assignment)
     {input output : List F} {m final : MemoryState} {s : SpecState}

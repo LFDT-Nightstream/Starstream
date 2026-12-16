@@ -73,6 +73,36 @@ theorem raiseStep {events : EventSet} (s : SpecState) (effect : String) (args : 
   refine ⟨.RaiseEffectEvent { effect := effect, arguments := args }, available, rfl, ?_⟩
   exact ⟨allowed, valid, rfl⟩
 
+/-- `call_constructor` with `minting` false, which is `new_utxo`: allocate the next UTXO, push its
+constructor frame and instance, and hand it the turn until it enters. -/
+def afterNewUtxo (s : SpecState) (ctor : String) (args : List Int) : SpecState :=
+  let target : CoroutineId := .Utxo s.state.next_utxo_id
+  { last_event := .CallConstructorEvent { minting := false, constructor := ctor, arguments := args },
+    state := { s.state with
+      utxo_lifecycle := Quint.Map.put s.state.utxo_lifecycle target .Live
+      next_utxo_id := s.state.next_utxo_id + 1
+      enabled_methods := Quint.Map.put s.state.enabled_methods target (Quint.Set.ofList [])
+      abi_method_count := Quint.Map.put s.state.abi_method_count target 0
+      abi_registrations := Quint.Map.put s.state.abi_registrations target []
+      curr := target
+      effect_local_depth := 0
+      instance_stack := s.state.instance_stack ++ [target]
+      call_stack := s.state.call_stack ++ [{
+        kind := .ConstructorCall, caller := s.state.curr,
+        expected_arguments := args, expected_result := «starstream::UNIT_VALUE», expected_identity := some ctor,
+        saved_phase := s.state.curr_cid_phase, saved_effect_head := s.state.effect_head,
+        saved_effect_depth := s.state.effect_local_depth }]
+      curr_cid_phase := .CtorEnterPending } }
+
+theorem newUtxoStep {events : EventSet} (s : SpecState) (ctor : String) (args : List Int) (allowed : Allowed s .NewUtxo)
+    (valid : «starstream::valid_value» args = true) (coord : «starstream::is_coord» s.state.curr = true)
+    (available : (.CallConstructorEvent { minting := false, constructor := ctor, arguments := args } : lean_bridge.Event) ∈ events) :
+    BridgeStep events s .take_call_constructor (afterNewUtxo s ctor args) := by
+  simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_call_constructor.ext.derived_eq,
+    take_call_constructor.ext.tr]
+  refine ⟨.CallConstructorEvent { minting := false, constructor := ctor, arguments := args }, available, rfl, ?_⟩
+  exact ⟨allowed, valid, coord, rfl⟩
+
 def afterSkip (s : SpecState) (i : Int) : SpecState :=
   { last_event := .SkipEffectHandlerEvent, state := { s.state with
       effect_head := (Quint.List.nth s.state.effect_arena i).parent } }

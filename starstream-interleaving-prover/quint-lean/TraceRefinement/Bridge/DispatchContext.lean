@@ -80,7 +80,7 @@ theorem contextRaise {m f s w} (sel : Selected .raiseEffect w) (satisfied : circ
   refine ⟨name, EffectDictionary.keep replay d, tablesKeep (by decide) (by decide) sel replay tables, fun _ =>
     ⟨nonToken, EffectDictionary.slot w, fun i => word w (EffectOperands.limb i), ?_, ?_, ?_, ?_⟩⟩
   · have stored := EffectFrame.raiseStores sel satisfied replay
-    rw [show word w EffectFrame.frame = _ from (writeFrameAddress sel satisfied).trans stack] at stored
+    rw [show word w EffectFrame.frame = _ from (writeFrameAddress rfl sel satisfied).trans stack] at stored
     simpa [afterRaise, Quint.List.length, EffectFrame.idx, EffectDictionary.slot] using stored
   all_goals
     simp [afterRaise, «utils::last», Quint.List.nth, Quint.List.length, List.getD_eq_getElem?_getD,

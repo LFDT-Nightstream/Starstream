@@ -31,7 +31,8 @@ def rowRegisters (w : circuit.Assignment) (side : String) : Registers :=
   let read (name : String) := readAt name 0
   ⟨read "COL_TX_PHASE", read "COL_CURR", read "COL_CURR_PHASE", read "COL_CALL_SP",
    read "COL_EFFECT_HEAD", read "COL_EFFECT_DEPTH", read "COL_EFFECT_ARENA_LEN",
-   read "COL_METHOD_DICTIONARY_LEN", (List.range 4).map (readAt "COL_PENDING_VALUE")⟩
+   read "COL_METHOD_DICTIONARY_LEN", (List.range 4).map (readAt "COL_PENDING_VALUE"),
+   (List.range 8).map (readAt "COL_PENDING_METHOD"), read "COL_NEXT_UTXO_ID"⟩
 
 theorem registersIn (w : circuit.Assignment) :
     registers (circuit.stateIn w) = rowRegisters w "_BEFORE" := rfl

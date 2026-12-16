@@ -52,8 +52,8 @@ theorem advanceExit {events : EventSet} {w m f s} (sel : ExecutionRows.Selected 
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
     (rep : Represents (registers (circuit.stateIn w)) m s) (available : RowAvailable events w) :
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.state.tx_signers = s.state.tx_signers := by
-  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _⟩ := rep
-  rw [registersIn] at tx curr phase stack head depth arenaLength ctx
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextUtxo, _⟩ := rep
+  rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextUtxo
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have methods := EffectDictionary.lengthPreserved satisfied
   have running := ExecutionRows.rowRunning sel satisfied
@@ -106,16 +106,18 @@ theorem advanceExit {events : EventSet} {w m f s} (sel : ExecutionRows.Selected 
   · intro _
     rw [lastAfterExit s _ len]
     exact resultHandedOver (Or.inl rfl) sel satisfied
+  · exact (ExecutionRows.nextUtxoStable (by decide) sel satisfied).trans nextUtxo
+  · exact fun h => by cases h
 
 /-- Resume pops the effect frame, returning to its caller in the phase the frame saved. -/
 theorem advanceResume {events : EventSet} {w m f s} (sel : ExecutionRows.Selected .resumeEffect w)
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
     (rep : Represents (registers (circuit.stateIn w)) m s) (wf : WellFormed s) (available : RowAvailable events w) :
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.state.tx_signers = s.state.tx_signers := by
-  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, resume⟩ := rep
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, resume, nextUtxo, _⟩ := rep
   have token := wf.token
   have raised := wf.saved
-  rw [registersIn] at tx curr phase stack head depth arenaLength ctx resume
+  rw [registersIn] at tx curr phase stack head depth arenaLength ctx resume nextUtxo
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have methods := EffectDictionary.lengthPreserved satisfied
   have running := ExecutionRows.rowRunning sel satisfied
@@ -164,6 +166,8 @@ theorem advanceResume {events : EventSet} {w m f s} (sel : ExecutionRows.Selecte
   · rw [stackAfterResume]
     exact (frames.keep (FrameMemory.stable (by decide) sel satisfied replay)).pop _
   · exact fun h => h.elim (fun h => (resting.2.1 h).elim) (fun h => (resting.2.2.1 h).elim)
+  · exact (ExecutionRows.nextUtxoStable (by decide) sel satisfied).trans nextUtxo
+  · exact fun h => ((raised.entered len).1 h).elim
 
 private theorem receiveAllowed {s : SpecState} (running : s.state.tx_phase = .Running)
     (nonempty : 0 < Quint.List.length s.state.call_stack) (turn : s.state.curr ≠ .Coord 0)
@@ -177,9 +181,9 @@ theorem advanceReceive {events : EventSet} {w m f s} (sel : ExecutionRows.Select
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
     (rep : Represents (registers (circuit.stateIn w)) m s) (wf : WellFormed s) (available : RowAvailable events w) :
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.state.tx_signers = s.state.tx_signers := by
-  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, result⟩ := rep
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, result, nextUtxo, _⟩ := rep
   have saved := wf.saved
-  rw [registersIn] at tx curr phase stack head depth arenaLength ctx result
+  rw [registersIn] at tx curr phase stack head depth arenaLength ctx result nextUtxo
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have methods := EffectDictionary.lengthPreserved satisfied
   have running := ExecutionRows.rowRunning sel satisfied
@@ -232,5 +236,7 @@ theorem advanceReceive {events : EventSet} {w m f s} (sel : ExecutionRows.Select
   · rw [stackAfterReceive]
     exact (frames.keep (FrameMemory.stable (by decide) sel satisfied replay)).pop _
   · exact fun h => h.elim (fun h => (resting.2.1 h).elim) (fun h => (resting.2.2.1 h).elim)
+  · exact (ExecutionRows.nextUtxoStable (by decide) sel satisfied).trans nextUtxo
+  · exact fun h => ((saved.entered len).1 h).elim
 
 end TraceRefinement.Proof

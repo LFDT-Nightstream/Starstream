@@ -51,7 +51,11 @@ theorem stackAfterReceive (s : SpecState) (result : List Int) :
 
 theorem SavedFrames.resting {arena stack} (saved : SavedFrames arena stack) (nonempty : 0 < stack.length) :
     Resting («utils::last» stack).saved_phase :=
-  (saved _ (lastFrame_mem nonempty)).1
+  (saved _ (lastFrame_mem nonempty)).1.1
+
+theorem SavedFrames.entered {arena stack} (saved : SavedFrames arena stack) (nonempty : 0 < stack.length) :
+    Entered («utils::last» stack).saved_phase :=
+  (saved _ (lastFrame_mem nonempty)).1.2
 
 theorem SavedFrames.top {arena stack} (saved : SavedFrames arena stack) (nonempty : 0 < stack.length) :
     SavedContext arena («utils::last» stack) :=
@@ -67,7 +71,7 @@ theorem SavedFrames.result {arena stack} (saved : SavedFrames arena stack) (resu
       | nil => simp at member
       | cons => simp
     obtain ⟨caller, head, scopes⟩ := saved.top nonempty
-    exact ⟨saved.resting nonempty, caller, head, scopes⟩
+    exact ⟨⟨saved.resting nonempty, saved.entered nonempty⟩, caller, head, scopes⟩
 
 theorem SavedFrames.pop {arena stack} (saved : SavedFrames arena stack) (n : Nat) :
     SavedFrames arena (stack.take n) :=

@@ -1,7 +1,7 @@
 # Quint on the circuit's Lean 4.36 toolchain
 
-This experiment checks segments containing signer checks, effect-scope updates, and handler dispatch
-against the imported Quint actions and the Rust circuit export. It uses the
+This experiment checks segments containing signer checks, effect-scope updates, handler dispatch,
+returns and UTXO constructor calls against the imported Quint actions and the Rust circuit export. It uses the
 Quint CLI pinned by the specification, so install that once and run the check
 from the repository root:
 
@@ -67,7 +67,7 @@ The rest is internal and sits under `TraceRefinement/`:
 
 - `traceRefinement` takes an accepted circuit run, an abstract starting state
   represented by its input columns and initial memory, and a signer preload
-  predicate on that memory. If every row selects one of the eleven supported
+  predicate on that memory. If every row selects one of the twelve supported
   opcodes, it constructs a sequence of Quint steps and proves that
   the final abstract state is represented by the output columns and final
   memory. The signer preload predicate also holds at the end.
@@ -78,7 +78,7 @@ The rest is internal and sits under `TraceRefinement/`:
   return `WellFormed` of the final state, so adjacent segments compose.
 - `wellFormedPreserved` proves that every step of the imported Quint system
   keeps the state well formed. It mentions no circuit. The bridge imports
-  every action of the specification, not only the eleven the circuit proofs
+  every action of the specification, not only the twelve the circuit proofs
   support: loading, `begin_execution`, the calls and their entries, method
   registration, resource handles and finalization. `wellFormedInitial` proves
   it for a fresh transaction, which is `new_tx` or `new_transaction` with any
@@ -100,7 +100,7 @@ The rest is internal and sits under `TraceRefinement/`:
   and operands against the circuit row. `branchRecordsEvent` proves that every
   branch of `take` leaves in `last_event` an event from that set with the
   branch's own constructor, so labelling a step by `last_event` loses nothing.
-  The axiom check on `segmentRefinement` covers all eleven opcode proofs and
+  The axiom check on `segmentRefinement` covers all twelve opcode proofs and
   the whole-run theorem.
 
 ### Boundary representation
@@ -118,8 +118,8 @@ that reading the output vector at that position yields the corresponding
 after-column. Consecutive rows share a boundary by `ValidRun` continuity.
 
 The representation relates the transaction phase, current coroutine and phase,
-call-stack length, effect arena length, visible head, local depth and method
-dictionary length.
+call-stack length, effect arena length, visible head, local depth, method
+dictionary length and the next UTXO identifier.
 
 Parent cells encode the Quint parents of allocated scopes. For every valid
 method slot, a registration bit of one means the corresponding node registers
@@ -148,7 +148,10 @@ receive read them back from the top frame.
 A result on its way to its receiver waits in the pending-value registers. While
 a resume or a call result is pending, the relation requires that the top
 frame's expected result is that value. A handler exit and a return put it
-there. Between a handler's exit and the
+there. A constructor call uses the same registers for its arguments, and the
+pending-identity registers for the constructor it names: while the new UTXO or
+token has not entered, the relation requires that the top frame expects those
+arguments and that identity. Between a handler's exit and the
 raiser's resume, the handler keeps the turn on both sides, as the raiser does
 during the search; resume then reads the caller from the frame and hands the
 turn back.
@@ -168,7 +171,8 @@ show. It has eight parts:
 - `TokenIdle`: while a token has the turn, local depth is zero and no resume is
   pending.
 - `SavedFrames`: every frame saved a phase that is not itself waiting for a
-  handler search, a resume, a call result or a resource handle. Its saved head
+  handler search, a resume, a call result or a resource handle, nor for a
+  callee to enter. Its saved head
   and depth are still valid in the arena, and the depth is zero if the caller
   is a token.
 - `Enabled`: every UTXO that has or can get the turn has an entry in
@@ -193,7 +197,7 @@ against the frame's expected result.
 `Enabled` and `Instances` are about the embedding, not the circuit. Quint
 fails on a missing map key, an out-of-range list index or a slice past the
 end, where the Lean embedding returns a default. A Lean step could then exist
-where Quint has none. These are the partial operations in the eleven
+where Quint has none. These are the partial operations in the twelve
 supported actions and what makes each defined:
 
 | Operation | Where | Defined by |
@@ -202,6 +206,9 @@ supported actions and what makes each defined:
 | `call_stack.last()`, `replaceAt` at the top, `pop_last` | skip, enter, exit, resume, receive, return | `action_allowed` requires a nonempty call stack |
 | `instance_stack.pop_last()` | receive | `Instances` |
 | `enabled_methods.get(curr)` | return by a UTXO | `Enabled` |
+
+`call_constructor` has no partial operation: it appends to both stacks and
+puts entries in maps.
 
 The opcode proofs read these facts from the state before a row. They do not
 re-establish them afterwards: the row's Quint step does, by
@@ -239,6 +246,7 @@ remains separate work.
 | `ReceiveCallResult` | The caller has the turn: the frame's caller cell equals the current coroutine. The reported result equals the pending value, which is the frame's expected result. The frame is popped and its saved phase becomes current. |
 | `Return` | The phase is `Executing`, `ConstructorExecuting` or `Registering`, the local depth is zero, and the top frame is not an effect frame. The turn goes to the frame's caller with the saved local depth, and the head is kept. The frame stays, with the result recorded in it and in the pending value, and the caller waits in `CallResultPending`, or `NewResourceHandlePending` for a constructor frame. The result is unit on a return from a constructor or from a token. |
 | `ResumeEffect` | The reported result equals the pending value, which is the frame's expected result. The frame is popped, and its caller and saved phase, read from frame RAM, become current. |
+| `NewUtxo` | The caller is a coordination script in `Executing` or `EffectHandlerExecuting`. The callee is the UTXO with the next identifier, and the allocator advances by one over the integers. The new frame is a constructor frame that saves the caller's phase, head and depth. The callee gets the turn in `CtorEnterPending` with local depth zero, and the arguments and constructor identity go to the pending registers and into the Quint frame. The Quint action is `call_constructor` with `minting` false. |
 
 [ExecutionRows.lean](TraceRefinement/Circuit/ExecutionRows.lean) derives selector, phase, register and
 range facts from the exported R1CS rows. [EffectFrame.lean](TraceRefinement/Bridge/EffectFrame.lean),

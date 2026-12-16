@@ -27,8 +27,8 @@ theorem advanceReturn {events : EventSet} {w m f s} (sel : ExecutionRows.Selecte
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
     (rep : Represents (registers (circuit.stateIn w)) m s) (wf : WellFormed s) (available : RowAvailable events w) :
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.state.tx_signers = s.state.tx_signers := by
-  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _⟩ := rep
-  rw [registersIn] at tx curr phase stack head depth arenaLength ctx
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextUtxo, _⟩ := rep
+  rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextUtxo
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have methods := EffectDictionary.lengthPreserved satisfied
   have running := ExecutionRows.rowRunning sel satisfied
@@ -89,7 +89,7 @@ theorem advanceReturn {events : EventSet} {w m f s} (sel : ExecutionRows.Selecte
     (returnStep s _ allowed (EffectOperands.validResult w) kind balanced unit (available _ sel.active)), ?_, rfl⟩
   constructor <;> try first | rw [registersOut] | rw [parents]
   · exact ht
-  · exact (ExecutionRows.transferTarget (Or.inr (Or.inr (Or.inr rfl))) sel satisfied).trans callerCode
+  · exact (ExecutionRows.transferTarget (Or.inr (Or.inr (Or.inr (Or.inl rfl)))) sel satisfied).trans callerCode
   · change word w (CircuitRow.column "COL_CURR_PHASE_AFTER") = phaseCode (afterReturn s _).state.curr_cid_phase
     by_cases ctor : («utils::last» s.state.call_stack).kind = .ConstructorCall
     · simp only [afterReturn, ctor, ↓reduceIte]
@@ -112,5 +112,10 @@ theorem advanceReturn {events : EventSet} {w m f s} (sel : ExecutionRows.Selecte
   · intro _
     rw [lastAfterReturn s _ len]
     exact resultHandedOver (Or.inr rfl) sel satisfied
+  · exact (ExecutionRows.nextUtxoStable (by decide) sel satisfied).trans nextUtxo
+  · intro h
+    revert h
+    simp only [afterReturn]
+    split_ifs <;> intro h <;> cases h
 
 end TraceRefinement.Proof

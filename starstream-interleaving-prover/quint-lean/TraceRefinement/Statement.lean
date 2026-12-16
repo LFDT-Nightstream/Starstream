@@ -42,6 +42,8 @@ def rowEvent (w : circuit.Assignment) : ExecutionRows.Opcode → lean_bridge.Eve
   | .resumeEffect => .ResumeEffectEvent (EffectOperands.result w)
   | .receiveCallResult => .ReceiveCallResultEvent (EffectOperands.result w)
   | .returnCall => .ReturnEvent (EffectOperands.result w)
+  | .newUtxo => .CallConstructorEvent {
+      minting := false, constructor := EffectOperands.effect w, arguments := EffectOperands.arguments w }
 
 def MatchesEvent (w : circuit.Assignment) (event : lean_bridge.Event) : Prop :=
   ∃ op : ExecutionRows.Opcode, circuit.env w op.selector = 1 ∧ rowEvent w op = event
@@ -49,7 +51,7 @@ def MatchesEvent (w : circuit.Assignment) (event : lean_bridge.Event) : Prop :=
 private def supportedOpcodes : List ExecutionRows.Opcode :=
   [.assertSignedBy, .popEffectHandlerFrame, .pushEffectHandlerFrame, .addEffectHandler,
    .raiseEffect, .skipEffectHandler, .enterEffectHandler, .exitEffectHandler, .resumeEffect,
-   .receiveCallResult, .returnCall]
+   .receiveCallResult, .returnCall, .newUtxo]
 
 /-- The finite alphabet supplied once to the Quint module for the entire segment. -/
 def traceEvents (rows : List circuit.Assignment) : EventSet :=
@@ -128,8 +130,12 @@ structure Registers where
   depth : Int
   arenaLength : Int
   methods : Int
-  /-- The value handed from one step to the next: here, a result on its way to its receiver. -/
+  /-- The value handed from one step to the next: a result on its way to its receiver, or the
+  arguments of a call on their way to the callee. -/
   pending : List Int
+  /-- The eight limbs of the identity a call hands to its callee. -/
+  pendingIdentity : List Int
+  nextUtxo : Int
 
 def registers (carried : List F) : Registers :=
   let columns := (circuit.continuity.flatMap (·.links)).map Prod.snd
@@ -137,10 +143,11 @@ def registers (carried : List F) : Registers :=
   let read (name : String) : Int := readAt name 0
   ⟨read "COL_TX_PHASE_BEFORE", read "COL_CURR_BEFORE", read "COL_CURR_PHASE_BEFORE",
    read "COL_CALL_SP_BEFORE", read "COL_EFFECT_HEAD_BEFORE", read "COL_EFFECT_DEPTH_BEFORE", read "COL_EFFECT_ARENA_LEN_BEFORE",
-   read "COL_METHOD_DICTIONARY_LEN_BEFORE", (List.range 4).map (readAt "COL_PENDING_VALUE_BEFORE")⟩
+   read "COL_METHOD_DICTIONARY_LEN_BEFORE", (List.range 4).map (readAt "COL_PENDING_VALUE_BEFORE"),
+   (List.range 8).map (readAt "COL_PENDING_METHOD_BEFORE"), read "COL_NEXT_UTXO_ID_BEFORE"⟩
 
 /-- Relates a circuit boundary to a Quint state for signer checks, scope mutations and effect
-dispatch, from raise to resume, and for returning and receiving a call result.
+dispatch, from raise to resume, for returning and receiving a call result, and for creating a UTXO.
 
 Scope metadata describes allocated nodes. For each valid method slot, registration agrees with
 set membership, including at future node IDs where the effect is still unregistered. The frame
@@ -148,7 +155,9 @@ memories describe every frame of the call stack.
 
 A result on its way to its receiver waits in the pending-value registers, which is what
 `result` records: a handler's result until the raiser resumes, a returned call's until the caller
-receives it. -/
+receives it. The same registers and the pending-identity registers carry a constructor call to
+its callee, which is what `call` records: until the new UTXO or token enters, the top frame expects
+the arguments and the constructor identity held there. -/
 structure Represents (registers : Registers) (memory : MemoryState) (s : SpecState) : Prop where
   txPhase : registers.txPhase = txPhaseCode s.state.tx_phase
   curr : registers.curr = coroutineCode s.state.curr
@@ -163,6 +172,11 @@ structure Represents (registers : Registers) (memory : MemoryState) (s : SpecSta
   frames : CallFrames memory s.state.call_stack
   result : s.state.curr_cid_phase = .EffectResumePending ∨ s.state.curr_cid_phase = .CallResultPending →
     («utils::last» s.state.call_stack).expected_result = registers.pending.map EffectOperands.centered
+  nextUtxo : registers.nextUtxo = s.state.next_utxo_id
+  call : s.state.curr_cid_phase = .CtorEnterPending →
+    («utils::last» s.state.call_stack).expected_arguments = registers.pending.map EffectOperands.centered ∧
+    («utils::last» s.state.call_stack).expected_identity =
+      some (EffectOperands.identity fun i => (registers.pendingIdentity[i]!).toNat)
 
 def Supported (w : circuit.Assignment) : Prop :=
   ∃ op : ExecutionRows.Opcode, circuit.env w op.selector = 1

@@ -175,6 +175,12 @@ def Resting (phase : CurrPhase) : Prop :=
   phase ≠ .EffectHandlerPending ∧ phase ≠ .EffectResumePending ∧ phase ≠ .CallResultPending ∧
     phase ≠ .NewResourceHandlePending
 
+/-- A phase in which the coroutine has entered its body. A frame is pushed from such a phase, so a
+frame never saves `CtorEnterPending` or `CallEnterPending`: those hold only between a call and
+the callee's entry. -/
+def Entered (phase : CurrPhase) : Prop :=
+  phase ≠ .CtorEnterPending ∧ phase ≠ .CallEnterPending
+
 theorem Resting.running {phase : CurrPhase} (resting : Resting phase) : ¬Returned phase :=
   fun returned => returned.elim resting.2.1 fun h => h.elim resting.2.2.1 resting.2.2.2
 
@@ -185,9 +191,10 @@ structure SavedContext (arena : List EffectScope) (frame : CallFrame) : Prop whe
   head : ∀ i, frame.saved_effect_head = some i → 0 ≤ i ∧ i < (arena.length : Int)
   scopes : LocalScopes arena frame.saved_effect_head frame.saved_effect_depth
 
-/-- Every frame on the call stack saved a resting phase and a valid context. -/
+/-- Every frame on the call stack saved a resting phase of an entered coroutine, and a valid
+context. -/
 def SavedFrames (arena : List EffectScope) (stack : List CallFrame) : Prop :=
-  ∀ frame ∈ stack, Resting frame.saved_phase ∧ SavedContext arena frame
+  ∀ frame ∈ stack, (Resting frame.saved_phase ∧ Entered frame.saved_phase) ∧ SavedContext arena frame
 
 theorem SavedFrames.transport {a b : List EffectScope} {stack} (saved : SavedFrames a stack)
     (grows : a.length ≤ b.length)
@@ -209,11 +216,11 @@ theorem SavedFrames.register {s : SpecState} (i : Nat) (effect : String)
   saved.transport (by simp [afterAdd, Quint.List.replaceAt]) (addKeeps s i effect)
 
 theorem SavedFrames.raise {arena stack} (saved : SavedFrames arena stack) (frame : CallFrame)
-    (resting : Resting frame.saved_phase) (context : SavedContext arena frame) :
-    SavedFrames arena (stack ++ [frame]) := by
+    (resting : Resting frame.saved_phase) (entered : Entered frame.saved_phase)
+    (context : SavedContext arena frame) : SavedFrames arena (stack ++ [frame]) := by
   intro f member
   rcases List.mem_append.mp member with old | new
   · exact saved f old
-  · rw [List.mem_singleton.mp new]; exact ⟨resting, context⟩
+  · rw [List.mem_singleton.mp new]; exact ⟨⟨resting, entered⟩, context⟩
 
 end TraceRefinement

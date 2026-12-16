@@ -15,7 +15,7 @@ open PopEffectHandlerFrame (popEffectHandlerFrameSelector effectDepthBefore effe
 
 namespace TraceRefinement
 
-/-- Forward simulation for any supported sequence of signer and effect rows, from a represented
+/-- Forward simulation for any sequence of rows of the supported opcodes, from a represented
 input and transaction signer preload to a represented output. The caller supplies
 neither abstract intermediate states nor per-row semantic guards. -/
 theorem traceRefinement {input output initial final rows} (s : SpecState)

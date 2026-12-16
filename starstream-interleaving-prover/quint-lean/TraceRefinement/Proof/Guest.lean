@@ -115,8 +115,8 @@ theorem advance {events : EventSet} {w op m f s} (sel : ExecutionRows.GuestSelec
     ∃ t : SpecState, MatchingStep events w s t ∧
       Represents (registers (circuit.stateOut w)) f t ∧ t.state.tx_signers = s.state.tx_signers := by
   have allowed := guardOfBoundary sel satisfied rep wf
-  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _⟩ := rep
-  rw [registersIn] at tx curr phase stack head depth arenaLength ctx
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextUtxo, _⟩ := rep
+  rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextUtxo
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have methods := EffectDictionary.lengthPreserved satisfied
   have running := ExecutionRows.running sel satisfied
@@ -127,11 +127,17 @@ theorem advance {events : EventSet} {w op m f s} (sel : ExecutionRows.GuestSelec
     rw [phase] at bound
     refine ⟨?_, ?_, ?_, ?_⟩ <;> intro pending <;> rw [pending] at bound <;> contradiction
   have guest := live.1
+  have entering : s.state.curr_cid_phase ≠ .CtorEnterPending := by
+    have bound := ExecutionRows.guestPhase sel satisfied
+    change word w (CircuitRow.column "COL_CURR_PHASE_BEFORE") = _ at phase
+    rw [phase] at bound
+    intro pending; rw [pending] at bound; contradiction
+  have hn := (ExecutionRows.nextUtxoStable (by cases op <;> decide) sel satisfied).trans nextUtxo
   have hc : (rowRegisters w "_AFTER").curr = coroutineCode s.state.curr :=
     (ExecutionRows.currPreserved sel satisfied).trans curr
   have hp := (ExecutionRows.phasePreserved sel satisfied).trans phase
   have hs := (ExecutionRows.stackPreserved sel satisfied).trans stack
-  have framesOut (other : op.rowOpcode ≠ .raiseEffect) : CallFrames f s.state.call_stack :=
+  have framesOut (other : op.rowOpcode.pushes = false) : CallFrames f s.state.call_stack :=
     frames.keep (FrameMemory.stable other sel satisfied replay)
   have idle {t : SpecState} (same : t.state.curr_cid_phase = s.state.curr_cid_phase)
       (waiting : t.state.curr_cid_phase = .EffectResumePending ∨ t.state.curr_cid_phase = .CallResultPending) : False :=
@@ -148,7 +154,7 @@ theorem advance {events : EventSet} {w op m f s} (sel : ExecutionRows.GuestSelec
     exacts [ht, hc, hp, hs, (ExecutionRows.signerHead sel satisfied).trans head,
       (ExecutionRows.signerDepth sel satisfied).trans depth, arena, parentMap,
       .cast methods (contextKeepGuest (by decide) (by decide) sel replay ctx rfl guest),
-      framesOut (by decide), fun h => (idle rfl h).elim]
+      framesOut (by decide), fun h => (idle rfl h).elim, hn, fun h => (entering h).elim]
   | popEffectHandlerFrame =>
     have parents := BoundaryReplay.parentPreserved sel (by decide) replay
     have arena := (ExecutionRows.arenaStable (by decide) sel satisfied).trans arenaLength
@@ -174,7 +180,7 @@ theorem advance {events : EventSet} {w op m f s} (sel : ExecutionRows.GuestSelec
     constructor <;> try first | rw [registersOut] | rw [parents]
     exacts [ht, hc, hp, hs, parent, rfl, arena, parentMap,
       .cast methods (contextKeepGuest (by decide) (by decide) sel replay ctx rfl guest),
-      framesOut (by decide), fun h => (idle rfl h).elim]
+      framesOut (by decide), fun h => (idle rfl h).elim, hn, fun h => (entering h).elim]
   | pushEffectHandlerFrame =>
     let id := EffectOperands.frameId w
     have bound := ExecutionRows.frameBound satisfied
@@ -227,6 +233,8 @@ theorem advance {events : EventSet} {w op m f s} (sel : ExecutionRows.GuestSelec
     · exact .cast methods (contextPush sel replay ctx guest alloc curr)
     · exact framesOut (by decide)
     · exact fun h => (idle rfl h).elim
+    · exact hn
+    · exact fun h => (entering h).elim
   | addEffectHandler =>
     have facts := ExecutionRows.addScope sel satisfied
     have pos : 0 < s.state.effect_local_depth := depth ▸ facts.1
@@ -264,5 +272,7 @@ theorem advance {events : EventSet} {w op m f s} (sel : ExecutionRows.GuestSelec
       exact .cast methods (contextAdd sel satisfied replay ctx guest i valid (by simpa only [hi, headCode] using head))
     · exact framesOut (by decide)
     · exact fun h => (idle rfl h).elim
+    · exact hn
+    · exact fun h => (entering h).elim
 
 end TraceRefinement.Proof

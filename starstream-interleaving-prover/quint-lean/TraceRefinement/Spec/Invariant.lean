@@ -79,6 +79,14 @@ private theorem restingAllowed {s : SpecState} {op : Opcode}
     cases hp : s.state.curr_cid_phase <;>
     simp_all [Allowed, action_allowed, Resting, FieldRepresentation.get, getFrom]
 
+/-- An opcode that pushes a frame runs in a coroutine that has entered its body. -/
+private theorem enteredAllowed {s : SpecState} {op : Opcode}
+    (which : op = .NewUtxo ∨ op = .CallCoordinator ∨ op = .CallMethod ∨ op = .RaiseEffect)
+    (allowed : Allowed s op) : Entered s.state.curr_cid_phase := by
+  rcases which with rfl | rfl | rfl | rfl <;> cases hc : s.state.curr <;>
+    cases hp : s.state.curr_cid_phase <;>
+    simp_all [Allowed, action_allowed, Entered, FieldRepresentation.get, getFrom]
+
 /-- What `action_allowed` grants an opcode that tokens cannot run. -/
 private theorem guestAllowed {s : SpecState} {op : Opcode}
     (which : op = .PushEffectHandlerFrame ∨ op = .AddEffectHandler ∨ op = .PopEffectHandlerFrame)
@@ -187,7 +195,7 @@ theorem WellFormed.keep {s t : SpecState} (wf : WellFormed s)
 /-- A call pushes a program or constructor frame that saves the caller's phase and effect
 context, with an instance for the callee, and gives the callee the turn with no scope of its own. -/
 theorem WellFormed.call {s t : SpecState} (wf : WellFormed s) (frame : CallFrame) (target : CoroutineId)
-    (resting : Resting s.state.curr_cid_phase)
+    (resting : Resting s.state.curr_cid_phase) (entered : Entered s.state.curr_cid_phase)
     (kind : frame.kind ≠ .EffectCall) (caller : frame.caller = s.state.curr)
     (savedPhase : frame.saved_phase = s.state.curr_cid_phase)
     (savedHead : frame.saved_effect_head = s.state.effect_head)
@@ -203,7 +211,7 @@ theorem WellFormed.call {s t : SpecState} (wf : WellFormed s) (frame : CallFrame
   refine ⟨fun l => (started l).elim, by rw [arena, head]; exact wf.links,
     fun _ => by rw [depth]; exact .base _ _, fun _ _ => ⟨depth, phase.2.1⟩, ?_, ?_, ?_, ?_⟩
   · rw [arena, stack]
-    refine wf.saved.raise frame (savedPhase ▸ resting) ⟨fun i token => ?_, ?_, ?_⟩
+    refine wf.saved.raise frame (savedPhase ▸ resting) (savedPhase ▸ entered) ⟨fun i token => ?_, ?_, ?_⟩
     · rw [savedDepth]; exact (wf.token i (caller.symm.trans token)).1
     · rw [savedHead]; exact wf.links.visible
     · rw [savedHead, savedDepth]; exact wf.localScopes resting.1
@@ -309,7 +317,7 @@ theorem WellFormed.raise {s : SpecState} (wf : WellFormed s) (effect : String) (
     (allowed : Allowed s .RaiseEffect) : WellFormed (afterRaise s effect args) := by
   obtain ⟨nonToken, resting⟩ := raiseAllowed allowed
   refine ⟨fun l => (started allowed l).elim, wf.links, fun h => (h rfl).elim, fun i hi => (nonToken i hi).elim,
-    wf.saved.raise _ resting ⟨fun i hi => (nonToken i hi).elim, wf.links.visible,
+    wf.saved.raise _ resting (enteredAllowed (Or.inr (Or.inr (Or.inr rfl))) allowed) ⟨fun i hi => (nonToken i hi).elim, wf.links.visible,
       wf.localScopes resting.1⟩,
     .move rfl wf.enabled.curr (fun frame member => by
       rcases List.mem_append.mp member with old | new
@@ -447,11 +455,11 @@ local macro "moved" wf:ident rest:ident resting:ident run:ident : tactic =>
     · refine ⟨?_, ?_, ?_, ?_⟩ <;> exact fun h => nomatch h))
 
 /-- An arm that pushes a call frame: everything but the callee's registration. -/
-local macro "called" wf:ident rest:ident resting:ident : tactic =>
+local macro "called" wf:ident rest:ident resting:ident entered:ident : tactic =>
   `(tactic| (
     repeat (replace $rest := And.right $rest)
     subst $rest
-    refine WellFormed.call $wf _ _ $resting ?kind rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl ?methods ?registered
+    refine WellFormed.call $wf _ _ $resting $entered ?kind rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl ?methods ?registered
       ?phase ?started
     case kind => exact fun h => nomatch h
     case methods =>
@@ -621,7 +629,9 @@ theorem WellFormed.step {events : EventSet} {s t : SpecState} {branch : Label ev
     obtain ⟨x, -, -, -, loading, rest⟩ := h
     have resting : Resting s.state.curr_cid_phase := by
       rw [wf.loading loading]; refine ⟨?_, ?_, ?_, ?_⟩ <;> exact fun h => nomatch h
-    called wf rest resting
+    have entered : Entered s.state.curr_cid_phase := by
+      rw [wf.loading loading]; exact ⟨fun h => (nomatch h), fun h => (nomatch h)⟩
+    called wf rest resting entered
     case registered => exact fun i h => nomatch h
     case started => exact fun l => nomatch l
   case take_begin_execution_resources_22 =>
@@ -629,7 +639,9 @@ theorem WellFormed.step {events : EventSet} {s t : SpecState} {branch : Label ev
     obtain ⟨x, -, -, -, loading, rest⟩ := h
     have resting : Resting s.state.curr_cid_phase := by
       rw [wf.loading loading]; refine ⟨?_, ?_, ?_, ?_⟩ <;> exact fun h => nomatch h
-    called wf rest resting
+    have entered : Entered s.state.curr_cid_phase := by
+      rw [wf.loading loading]; exact ⟨fun h => (nomatch h), fun h => (nomatch h)⟩
+    called wf rest resting entered
     case registered => exact fun i h => nomatch h
     case started => exact fun l => nomatch l
   case take_call_coordinator_resources =>
@@ -637,7 +649,8 @@ theorem WellFormed.step {events : EventSet} {s t : SpecState} {branch : Label ev
     obtain ⟨x, -, -, -, -, allowed, rest⟩ := h
     have resting := restingAllowed (Or.inr (Or.inl rfl)) allowed
     have run := started allowed
-    called wf rest resting
+    have entered := enteredAllowed (Or.inr (Or.inl rfl)) allowed
+    called wf rest resting entered
     case registered => exact fun i h => nomatch h
     case started => exact run
   case take_call_constructor =>
@@ -645,13 +658,14 @@ theorem WellFormed.step {events : EventSet} {s t : SpecState} {branch : Label ev
     obtain ⟨x, -, kind, allowed, rest⟩ := h
     have resting := restingAllowed (Or.inl rfl) allowed
     have run := started allowed
+    have entered := enteredAllowed (Or.inl rfl) allowed
     cases x <;> try contradiction
     rename_i e
     cases minting : e.minting <;> simp only [minting, Bool.false_eq_true, ↓reduceIte] at rest
-    · called wf rest resting
+    · called wf rest resting entered
       case registered => exact fun _ _ => Std.ExtTreeMap.mem_insert_self
       case started => exact run
-    · called wf rest resting
+    · called wf rest resting entered
       case registered => exact fun i h => nomatch h
       case started => exact run
   case take_enter_mint_25 =>
@@ -704,7 +718,8 @@ theorem WellFormed.step {events : EventSet} {s t : SpecState} {branch : Label ev
     obtain ⟨x, -, -, allowed, -, -, -, enabled, rest⟩ := h
     have resting := restingAllowed (Or.inr (Or.inr (Or.inl rfl))) allowed
     have run := started allowed
-    called wf rest resting
+    have entered := enteredAllowed (Or.inr (Or.inr (Or.inl rfl))) allowed
+    called wf rest resting entered
     case registered => exact fun _ _ => registeredOfMethod enabled
     case started => exact run
   case take_attach_34 =>
@@ -712,7 +727,8 @@ theorem WellFormed.step {events : EventSet} {s t : SpecState} {branch : Label ev
     obtain ⟨x, -, -, allowed, -, -, -, token, rest⟩ := h
     have resting := restingAllowed (Or.inr (Or.inr (Or.inl rfl))) allowed
     have run := started allowed
-    called wf rest resting
+    have entered := enteredAllowed (Or.inr (Or.inr (Or.inl rfl))) allowed
+    called wf rest resting entered
     case registered => exact fun i utxo => (tokenTarget token i utxo).elim
     case started => exact run
 

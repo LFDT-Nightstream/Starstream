@@ -21,8 +21,8 @@ theorem advanceRaise {events : EventSet} {w m f s} (sel : ExecutionRows.Selected
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
     (rep : Represents (registers (circuit.stateIn w)) m s) (available : RowAvailable events w) :
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.state.tx_signers = s.state.tx_signers := by
-  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _⟩ := rep
-  rw [registersIn] at tx curr phase stack head depth arenaLength ctx
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextUtxo, _⟩ := rep
+  rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextUtxo
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have methods := EffectDictionary.lengthPreserved satisfied
   have running := ExecutionRows.rowRunning sel satisfied
@@ -56,16 +56,16 @@ theorem advanceRaise {events : EventSet} {w m f s} (sel : ExecutionRows.Selected
   · exact (ExecutionRows.transferTarget (Or.inl rfl) sel satisfied).trans ((ExecutionRows.raiseFrame sel satisfied).2.2.trans curr)
   · exact congrArg (fun x : F => (x.val : Int)) (ExecutionRows.raiseFrame sel satisfied).2.1
   · change word w (CircuitRow.column "COL_CALL_SP_AFTER") = _
-    simpa [t, afterRaise, Quint.List.length] using (ExecutionRows.raiseStack sel satisfied).trans (congrArg (·+1) stack)
+    simpa [t, afterRaise, Quint.List.length] using (ExecutionRows.pushStack rfl sel satisfied).trans (congrArg (·+1) stack)
   · exact stable.1.trans head
   · exact stable.2.trans depth
   · exact (ExecutionRows.arenaStable (by decide) sel satisfied).trans arenaLength
   · exact parentMap
   · exact .cast methods (contextRaise sel satisfied replay ctx nonToken stack)
-  · have saves := ExecutionRows.raiseSaves sel satisfied
+  · have saves := ExecutionRows.pushSaves rfl sel satisfied
     have address : word w FrameMemory.frame = (s.state.call_stack.length : Int) :=
-      (ExecutionRows.writeFrameAddress sel satisfied).trans stack
-    have writes := FrameMemory.raiseWrites sel satisfied replay
+      (ExecutionRows.writeFrameAddress rfl sel satisfied).trans stack
+    have writes := FrameMemory.pushWrites rfl sel satisfied replay
     rw [address] at writes
     have plain : word w FrameMemory.constructor = 0 :=
       congrArg (fun x : F => (x.val : Int)) (ExecutionRows.raisePlain sel satisfied)
@@ -75,13 +75,15 @@ theorem advanceRaise {events : EventSet} {w m f s} (sel : ExecutionRows.Selected
       congrArg (fun x : F => (x.val : Int)) (ExecutionRows.effectFrame (Or.inl rfl) sel satisfied)
     exact ⟨fun _ => rfl, fun _ => flag⟩
   · exact fun h => by rcases h with h | h <;> cases h
+  · exact (ExecutionRows.nextUtxoStable (by decide) sel satisfied).trans nextUtxo
+  · exact fun h => by cases h
 
 theorem advanceSearch {events : EventSet} {op w m f s}
     (which : op = .skipEffectHandler ∨ op = .enterEffectHandler) (sel : ExecutionRows.Selected op w)
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f) (rep : Represents (registers (circuit.stateIn w)) m s) (wf : WellFormed s) (available : RowAvailable events w) :
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.state.tx_signers = s.state.tx_signers := by
-  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _⟩ := rep
-  rw [registersIn] at tx curr phase stack head depth arenaLength ctx
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextUtxo, _⟩ := rep
+  rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextUtxo
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have methods := EffectDictionary.lengthPreserved satisfied
   have running := ExecutionRows.rowRunning sel satisfied
@@ -104,6 +106,7 @@ theorem advanceSearch {events : EventSet} {op w m f s}
   obtain ⟨name, dict, tables, pre⟩ := ctx
   obtain ⟨nonToken, slot, limbs, stored, kind, identity, arguments⟩ := pre pending
   have hs := (ExecutionRows.stackStable (by rcases which with rfl | rfl <;> decide) sel satisfied).trans stack
+  have hn := (ExecutionRows.nextUtxoStable (by rcases which with rfl | rfl <;> decide) sel satisfied).trans nextUtxo
   have parents := BoundaryReplay.parentUnwritten sel (by rcases which with rfl | rfl <;> decide) replay
   have arena := (ExecutionRows.arenaStable (by rcases which with rfl | rfl <;> decide) sel satisfied).trans arenaLength
   have tablesOut := tablesKeep (by rcases which with rfl | rfl <;> decide)
@@ -170,6 +173,8 @@ theorem advanceSearch {events : EventSet} {op w m f s}
           EffectFrame.keep (by decide) sel replay stored, kind, nameEq ▸ identity, arguments⟩⟩
       · exact framesOut
       · exact fun h => by rcases h with h | h <;> exact absurd (pending.symm.trans h) (by decide)
+      · exact hn
+      · exact fun h => absurd (pending.symm.trans h) (by decide)
     · have allowed : Allowed s .EnterEffectHandler := by
         cases hc : s.state.curr <;> simp_all [Allowed, action_allowed, FieldRepresentation.get, getFrom]
       have present : EffectOperands.effect w ∈ node.effects := member.mp (by decide)
@@ -208,5 +213,7 @@ theorem advanceSearch {events : EventSet} {op w m f s}
       · exact .cast methods ⟨name, dictOut, tablesOut, fun h => by cases h⟩
       · exact framesOut
       · exact fun h => by rcases h with h | h <;> cases h
+      · exact hn
+      · exact fun h => by cases h
 
 end TraceRefinement.Proof
