@@ -179,22 +179,133 @@ theorem unboundZero {w} (sat : circuit.Sat w) : word w unbound = 0 := by
     simpa [Row.holds_bilinear, varLC, lc, Lin.eval, k, show circuit.env w one = 1 from sat.1] using h
   unfold word; rw [eq]; rfl
 
-/-- Only EnterCall can write through the four resource argument ports. -/
-theorem argumentOff {op w} (sel : Selected op w) (sat : circuit.Sat w) (i : Fin 4) :
+/-- A method call forwards no resource IDs. -/
+theorem methodResources {w} (sel : Selected .callMethod w) (sat : circuit.Sat w) (i : Fin 4) :
+    word w (column "COL_PENDING_RESOURCES_AFTER" i) = 0 := by
+  have empty : circuit.env w (column "COL_PENDING_RESOURCES_AFTER" i) = 0 := by
+    apply zeroValue
+    fin_cases i <;> first | exact exported sel sat 4 rows4 | exact exported sel sat 5 rows5
+  unfold word; rw [empty]; rfl
+
+private def resourceId (i : Fin 4) := column "COL_CALL_RESOURCE_ID" i
+private def idTerms (i : Fin 4) :=
+  termsFor (rows45 ++ rows46 ++ rows47) "COL_CALL_RESOURCE_ID" (resourceId i)
+private def tag (i : Fin 4) (n : Nat) := (idTerms i)[n]!.1
+
+private theorem zeroTags {w} (sat : circuit.Sat w) (i : Fin 4) (zero : word w (resourceId i) = 0) :
+    circuit.env w (tag i 0) = 0 ∧ circuit.env w (tag i 1) = 0 := by
+  have mem {r : Row Params.v1Modulus} (h : r ∈ (rows45 ++ rows46 ++ rows47).map TaggedRow.row) :
+      r ∈ rows := by
+    simp only [List.map_append, List.mem_append] at h
+    rcases h with (h | h) | h
+    · exact fromChunk _ rfl 45 rfl h
+    · exact fromChunk _ rfl 46 rfl h
+    · exact fromChunk _ rfl 47 rfl h
+  have bits : ∀ t ∈ idTerms i, bitRow t.1 ∈ (rows45 ++ rows46 ++ rows47).map TaggedRow.row := by
+    fin_cases i <;> decide
+  obtain ⟨_, _, q, sum⟩ := packedKind (c := resourceId i) (loBit := tag i 0) (hiBit := tag i 1)
+    (idTerms i) (fun t ht => bit_of_row w sat t.1 (mem (bits t ht)))
+    (by fin_cases i <;> decide) (by fin_cases i <;> decide) (by fin_cases i <;> decide)
+    sat (sat.2 _ (mem (by fin_cases i <;> decide)))
+  unfold word at zero
+  constructor <;> apply Fin.ext <;> change _ = 0 <;> omega
+
+private def kindBit (i : Fin 4) (n : Nat) :=
+  (termsFor rows43 "COL_CALL_RESOURCE_KINDS" (column "COL_CALL_RESOURCE_KINDS"))[2*i.val+n]!.1
+
+/-- A write would force the kind bits to match the zero ID, disabling the write. -/
+private theorem emptyArgument {w} (sel : Selected .enterCall w) (sat : circuit.Sat w) (i : Fin 4)
+    (empty : word w (column "COL_PENDING_RESOURCES_BEFORE" i) = 0) :
+    circuit.env w (argumentWrite i) = 0 := by
+  have transfer : word w (resourceId i) = word w (column "COL_PENDING_RESOURCES_BEFORE" i) := by
+    apply wordEq
+    fin_cases i <;> first | exact exported sel sat 4 rows4 | exact exported sel sat 5 rows5
+  obtain ⟨lo, hi⟩ := zeroTags sat i (transfer.trans empty)
+  let read := column "COL_CALL_HANDLE_READ" i
+  let active := lc [(kindBit i 0,1),(kindBit i 1,1)]
+  have rd : (⟨active, k 0, varLC read, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) := by
+    fin_cases i <;> exact exported sel sat 4 rows4
+  have wr : (⟨active, k 1, varLC (argumentWrite i), 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) := by
+    fin_cases i <;> exact exported sel sat 4 rows4
+  have off : circuit.env w read = 0 := by
+    symm; simpa [Row.holds_bilinear, k, varLC, Lin.eval, lc] using rd
+  by_contra on
+  have same (n : Fin 2) : circuit.env w (kindBit i n) = circuit.env w (tag i n) := by
+    have gate : (⟨lc [(read,1),(argumentWrite i,1)], lc [(tag i n,1),(kindBit i n,-1)], k 0, 0⟩ :
+        Row Params.v1Modulus).Holds (circuit.env w) := by
+      fin_cases i <;> fin_cases n <;> exact exported sel sat 4 rows4
+    symm
+    apply sub_eq_zero.mp
+    apply scaledZero on
+    simpa [Row.holds_bilinear, lc, Lin.eval, k, off, sub_eq_add_neg] using gate
+  apply on
+  symm
+  have low : circuit.env w (kindBit i 0) = 0 := (same 0).trans lo
+  have high : circuit.env w (kindBit i 1) = 0 := (same 1).trans hi
+  simpa [Row.holds_bilinear, active, lc, Lin.eval, k, varLC, low, high] using wr
+
+def NoArguments (op : Opcode) (w : circuit.Assignment) : Prop :=
+  op = .enterCall → ∀ i : Fin 4, word w (column "COL_PENDING_RESOURCES_BEFORE" i) = 0
+
+/-- With the argument port disabled, the two mutually exclusive bits and the handle
+are all zero. This also checks the resource operands observed in the event. -/
+private theorem emptyLane {w} (sel : Selected .enterCall w) (sat : circuit.Sat w)
+    (empty : NoArguments .enterCall w) (i : Fin 4) :
+    circuit.env w (kindBit i 0) = 0 ∧ circuit.env w (kindBit i 1) = 0 ∧
+    word w (column "COL_CALL_HANDLE" i) = 0 := by
+  let lo := kindBit i 0
+  let hi := kindBit i 1
+  have excl : (⟨varLC lo, varLC hi, k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) := by
+    fin_cases i <;> exact exported sel sat 4 rows4
+  have wr : (⟨lc [(lo,1),(hi,1)], k 1, varLC (argumentWrite i), 0⟩ :
+      Row Params.v1Modulus).Holds (circuit.env w) := by
+    fin_cases i <;> exact exported sel sat 4 rows4
+  have dest : (⟨⟨1, [(lo,-1),(hi,-1)]⟩, varLC (column "COL_CALL_HANDLE" i), k 0, 0⟩ :
+      Row Params.v1Modulus).Holds (circuit.env w) := by
+    fin_cases i <;> exact exported sel sat 4 rows4
+  simp [Row.holds_bilinear, varLC, lc, Lin.eval, k, emptyArgument sel sat i (empty rfl i)] at wr
+  have low : circuit.env w lo = 0 := by
+    by_contra h
+    have high := scaledZero (x := circuit.env w hi) h (by
+      simpa [Row.holds_bilinear, varLC, lc, Lin.eval, k] using excl)
+    exact h (by simpa [high] using wr)
+  have high : circuit.env w hi = 0 := by simpa [low] using wr
+  have handle : circuit.env w (column "COL_CALL_HANDLE" i) = 0 := by
+    simpa [Row.holds_bilinear, varLC, lc, Lin.eval, k, low, high] using dest
+  exact ⟨low, high, by unfold word; rw [handle]; rfl⟩
+
+theorem methodOperands {w} (sel : Selected .enterCall w) (sat : circuit.Sat w)
+    (empty : NoArguments .enterCall w) :
+    word w (column "COL_CALL_RESOURCE_KINDS") = 0 ∧
+    ∀ i : Fin 4, word w (column "COL_CALL_HANDLE" i) = 0 := by
+  have lane := emptyLane sel sat empty
+  refine ⟨?_, fun i => (lane i).2.2⟩
+  have packed : (⟨lc [(kindBit 0 0,1),(kindBit 0 1,2),(kindBit 1 0,4),(kindBit 1 1,8),
+      (kindBit 2 0,16),(kindBit 2 1,32),(kindBit 3 0,64),(kindBit 3 1,128)],
+      k 1, varLC (column "COL_CALL_RESOURCE_KINDS"), 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) :=
+    exported sel sat 43 rows43
+  have zero : circuit.env w (column "COL_CALL_RESOURCE_KINDS") = 0 := by
+    symm
+    simpa [Row.holds_bilinear, varLC, lc, Lin.eval, k, (lane 0).1, (lane 0).2.1,
+      (lane 1).1, (lane 1).2.1, (lane 2).1, (lane 2).2.1, (lane 3).1, (lane 3).2.1] using packed
+  unfold word; rw [zero]; rfl
+
+/-- Only EnterCall with resource arguments can write through the argument ports. -/
+theorem argumentOff {op w} (empty : NoArguments op w) (sel : Selected op w) (sat : circuit.Sat w) (i : Fin 4) :
     circuit.memoryWitness w (argumentWrite i) = 0 := by
+  change ((circuit.env w (argumentWrite i)).val : Int) = 0
+  by_cases entry : op = .enterCall
+  · subst op; rw [emptyArgument sel sat i (empty rfl i)]; rfl
+  let active := lc [(kindBit i 0,1),(kindBit i 1,1)]
   let enter := column "COL_SEL_ENTER_CALL"
-  let bits := termsFor rows43 "COL_CALL_RESOURCE_KINDS" (column "COL_CALL_RESOURCE_KINDS")
-  let active := lc [(bits[2*i.val]!.1,1),(bits[2*i.val+1]!.1,1)]
   have h : (⟨active, varLC enter, varLC (argumentWrite i), 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) := by
     apply sat.2
     apply fromChunk _ rfl 4 (chunk := rows4) rfl
-    unfold active; fin_cases i <;> decide
+    fin_cases i <;> decide
   have off : circuit.env w enter = 0 := by
-    rw [sel enter (by decide)]; cases op <;> decide
+    rw [sel enter (by decide)]; cases op <;> first | exact absurd rfl entry | decide
   have eq : circuit.env w (argumentWrite i) = 0 := by
-    symm
-    simpa [Row.holds_bilinear, varLC, lc, Lin.eval, off] using h
-  change ((circuit.env w (argumentWrite i)).val : Int) = 0
+    symm; simpa [Row.holds_bilinear, varLC, lc, Lin.eval, off] using h
   rw [eq]; rfl
 
 /-- Both depth registers are range checked. This excludes popping the entry coordinator

@@ -39,6 +39,11 @@ def rowEvent (w : circuit.Assignment) : ExecutionRows.Opcode → lean_bridge.Eve
       destination := word w ResourceRows.handle, token_type_id := word w ResourceRows.tokenTypeId }
   | .yieldBegin => .YieldBeginEvent
   | .registerMethod => .RegisterMethodEvent (Operands.eventIdentity w)
+  | .enterCall => .EnterCallEvent {
+      identity := Operands.eventIdentity w, arguments := Operands.arguments w,
+      resources := (List.range 4).map fun i => {
+        kind := word w (CircuitRow.column "COL_CALL_RESOURCE_KINDS") / 4 ^ i % 4,
+        handle := word w (CircuitRow.column "COL_CALL_HANDLE" i) } }
   | .callMethod => .CallMethodEvent {
       resource := word w ResourceRows.handle, method := Operands.eventIdentity w, arguments := Operands.arguments w }
   | .hasMethod => .HasMethodEvent {
@@ -71,7 +76,7 @@ def MatchesEvent (w : circuit.Assignment) (event : lean_bridge.Event) : Prop :=
   ∃ op : ExecutionRows.Opcode, circuit.env w op.selector = 1 ∧ rowEvent w op = event
 
 private def supportedOpcodes : List ExecutionRows.Opcode :=
-  [.assertSignedBy, .hasMethod, .callMethod, .upcast, .attach, .enterAttach, .yieldBegin, .registerMethod,
+  [.assertSignedBy, .hasMethod, .callMethod, .enterCall, .upcast, .attach, .enterAttach, .yieldBegin, .registerMethod,
    .popEffectHandlerFrame, .pushEffectHandlerFrame, .addEffectHandler,
    .raiseEffect, .skipEffectHandler, .enterEffectHandler, .exitEffectHandler, .resumeEffect,
    .receiveCallResult, .returnCall, .newUtxo, .enterConstructor, .mint, .enterMint, .receiveNewResourceHandle]
@@ -158,6 +163,7 @@ structure Registers where
   pending : List Int
   /-- The eight limbs of the identity a call hands to its callee. -/
   pendingIdentity : List Int
+  pendingResources : List Int
   nextUtxo : Int
   instanceDepth : Int
   nextToken : Int
@@ -174,6 +180,7 @@ def Registers.readFrom (readAt : String → Nat → Int) : Registers :=
     methods := read "COL_METHOD_DICTIONARY_LEN"
     pending := (List.range 4).map (readAt "COL_PENDING_VALUE")
     pendingIdentity := (List.range 8).map (readAt "COL_PENDING_METHOD")
+    pendingResources := (List.range 4).map (readAt "COL_PENDING_RESOURCES")
     nextUtxo := read "COL_NEXT_UTXO_ID"
     instanceDepth := read "COL_INSTANCE_DEPTH"
     nextToken := read "COL_NEXT_TOKEN_ID" }
@@ -225,12 +232,16 @@ structure Represents (registers : Registers) (memory : MemoryState) (s : SpecSta
   Coordinator entry is outside the supported opcodes. -/
   programCall : s.state.curr_cid_phase = .CallEnterPending →
     match s.state.curr with
-    | .Utxo _ => PendingCall registers s
+    | .Utxo _ => PendingCall registers s ∧ registers.pendingResources = List.replicate 4 0
     | .Token _ => registers.pending[0]? = some (coroutineCode (Quint.Map.get s.state.token_owners s.state.curr))
     | .Coord _ => True
 
+/-- The EnterCall selector is shared with coordinator entry. Only UTXO methods are covered. -/
+def MethodEntry (w : circuit.Assignment) : Prop :=
+  ∃ i, word w (CircuitRow.column "COL_CURR_BEFORE") = coroutineCode (.Utxo i)
+
 def Supported (w : circuit.Assignment) : Prop :=
-  ∃ op : ExecutionRows.Opcode, circuit.env w op.selector = 1
+  ∃ op : ExecutionRows.Opcode, circuit.env w op.selector = 1 ∧ (op = .enterCall → MethodEntry w)
 
 /-! The consistency witness is a state of a specification run, not a hand-built one: from
 `new_tx`, begin execution, enter the entry script, and open one scope. -/

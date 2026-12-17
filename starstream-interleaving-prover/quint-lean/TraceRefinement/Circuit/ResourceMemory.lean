@@ -72,13 +72,13 @@ theorem release {op w m f} (receives : pops op) (sel : Selected op w)
 
 private def arguments := (List.range 4).map argumentWrite
 
-private theorem inactive {op w} (sel : Selected op w) (sat : circuit.Sat w) :
+private theorem inactive {op w} (empty : NoArguments op w) (sel : Selected op w) (sat : circuit.Sat w) :
     ∀ c ∈ arguments, circuit.memoryWitness w c = 0 := by
   intro c hc
   obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hc
-  exact argumentOff sel sat ⟨i, List.mem_range.mp hi⟩
+  exact argumentOff empty sel sat ⟨i, List.mem_range.mp hi⟩
 
-private theorem resolverUnwritten {op w m f} (other : ¬binds op)
+private theorem resolverUnwritten {op w m f} (other : ¬binds op) (empty : NoArguments op w)
     (sel : Selected op w) (sat : circuit.Sat w) (replay : Replay m (circuit.events w) f) :
     f resolver = m resolver ∧ ∀ a v, Event.read resolver a v ∈ circuit.events w → m resolver a = some v := by
   refine EffectPorts.preserved replay resolver (bindHandle :: arguments) ?_ (by decide)
@@ -86,17 +86,18 @@ private theorem resolverUnwritten {op w m f} (other : ¬binds op)
   rcases List.mem_cons.mp hc with rfl | h
   · change ((circuit.env w bindHandle).val : Int) = 0
     rw [resolverGate sel sat, ite_eq_right other]; rfl
-  · exact inactive sel sat c h
+  · exact inactive empty sel sat c h
 
-theorem resolverStable {op w m f} (other : ¬binds op)
+theorem resolverStable {op w m f} (other : ¬binds op) (empty : NoArguments op w)
     (sel : Selected op w) (sat : circuit.Sat w) (replay : Replay m (circuit.events w) f) :
-    f resolver = m resolver := (resolverUnwritten other sel sat replay).1
+    f resolver = m resolver := (resolverUnwritten other empty sel sat replay).1
 
 theorem methodTarget {op w m f} (which : op = .hasMethod ∨ op = .callMethod)
     (sel : Selected op w) (sat : circuit.Sat w)
     (replay : Replay m (circuit.events w) f) :
     m resolver [word w holder, word w handle] = some (word w value) := by
-  have reads := (resolverUnwritten (by rcases which with rfl | rfl <;> decide) sel sat replay).2
+  have reads := (resolverUnwritten (by rcases which with rfl | rfl <;> decide)
+    (by intro h; subst op; cases which <;> contradiction) sel sat replay).2
   have on : EffectPorts.gate w primaryRead := by
     change ((circuit.env w primaryRead).val : Int) = 1
     rw [primaryReadOn (Or.inr which) sel sat]; rfl
@@ -107,7 +108,7 @@ theorem attachReads {w m f} (sel : Selected .attach w) (sat : circuit.Sat w)
     (replay : Replay m (circuit.events w) f) :
     m resolver [word w holder, word w handle] = some (word w value) ∧
     m resolver [word w holder, word w secondHandle] = some (word w secondValue) := by
-  have reads := (resolverUnwritten (by decide) sel sat replay).2
+  have reads := (resolverUnwritten (by decide) (by intro h; cases h) sel sat replay).2
   have on : EffectPorts.gate w primaryRead := by
     change ((circuit.env w primaryRead).val : Int) = 1
     rw [primaryReadOn (by decide) sel sat]; rfl
@@ -143,7 +144,7 @@ theorem bindFresh {op w m f} (binding : binds op) (sel : Selected op w) (sat : c
     change ((circuit.env w bindHandle).val : Int) = 1
     rw [resolverGate sel sat, ite_eq_left binding]; rfl
   obtain ⟨checked, out⟩ := EffectPorts.checkedWrite (id := resolver) (cs := [holder, handle])
-    (v := value) (prior := some unbound) replay arguments (inactive sel sat) (by decide) (by decide) on
+    (v := value) (prior := some unbound) replay arguments (inactive (by intro h; subst op; exact absurd binding (by decide)) sel sat) (by decide) (by decide) on
   change m resolver [word w holder, word w handle] = some (word w unbound) at checked
   rw [unboundZero sat] at checked
   exact ⟨checked, out⟩
@@ -156,7 +157,7 @@ theorem upcastSource {w m f} (sel : Selected .upcast w) (sat : circuit.Sat w)
     change ((circuit.env w secondRead).val : Int) = 1
     rw [secondReadOn (by decide) sel sat]; rfl
   have only := EffectPorts.onlyWrite (id := resolver) (cs := [holder, handle]) (v := value)
-    (g := bindHandle) (prior := some unbound) arguments (inactive sel sat) (by decide)
+    (g := bindHandle) (prior := some unbound) arguments (inactive (by intro h; cases h) sel sat) (by decide)
   apply EffectPorts.readOther replay only
   · simpa using upcastDistinct sel sat
   · exact EffectPorts.readEvent (cs := [holder, secondHandle]) (by decide) on

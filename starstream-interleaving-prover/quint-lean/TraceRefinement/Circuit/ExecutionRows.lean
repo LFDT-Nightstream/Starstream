@@ -12,7 +12,7 @@ set_option maxHeartbeats 1500000
 inductive Opcode | assertSignedBy | upcast | hasMethod | popEffectHandlerFrame | pushEffectHandlerFrame | addEffectHandler
   | raiseEffect | skipEffectHandler | enterEffectHandler | exitEffectHandler | resumeEffect
   | receiveCallResult | returnCall | newUtxo | enterConstructor | receiveNewResourceHandle | mint | enterMint | attach | enterAttach
-  | yieldBegin | registerMethod | callMethod
+  | yieldBegin | registerMethod | callMethod | enterCall
 deriving DecidableEq
 
 def Opcode.selector : Opcode → Nat
@@ -33,6 +33,7 @@ def Opcode.selector : Opcode → Nat
   | .registerMethod => column "COL_SEL_REGISTER_METHOD"
   | .yieldBegin => column "COL_SEL_YIELD_BEGIN"
   | .enterAttach => column "COL_SEL_ENTER_ATTACH"
+  | .enterCall => column "COL_SEL_ENTER_CALL"
   | .callMethod => column "COL_SEL_CALL_METHOD"
   | .attach => column "COL_SEL_ATTACH"
   | .mint => column "COL_SEL_MINT"
@@ -592,7 +593,7 @@ constructor entry, handler exit or return peeks at the top frame, and a receivin
 theorem stackGates {op w} (sel : Selected op w) (sat : circuit.Sat w) :
     circuit.env w (column "COL_CALL_STACK_PUSH") = (if op.pushes then 1 else 0) ∧
     circuit.env w (column "COL_CALL_STACK_TOP") =
-      (if op = .skipEffectHandler ∨ op = .enterEffectHandler ∨ op = .exitEffectHandler ∨ op = .returnCall ∨ op = .enterConstructor ∨ op = .enterMint ∨ op = .enterAttach then 1
+      (if op = .skipEffectHandler ∨ op = .enterEffectHandler ∨ op = .exitEffectHandler ∨ op = .returnCall ∨ op = .enterConstructor ∨ op = .enterMint ∨ op = .enterAttach ∨ op = .enterCall then 1
         else 0) ∧
     circuit.env w (column "COL_CALL_STACK_POP") = (if op = .resumeEffect ∨ op = .receiveCallResult ∨ op = .receiveNewResourceHandle then 1 else 0) := by
   constructor
@@ -633,7 +634,7 @@ def Opcode.receives : Opcode → Bool
 /-- The opcodes that address the top frame of the call stack. -/
 def Opcode.readsFrame : Opcode → Bool
   | .skipEffectHandler | .enterEffectHandler | .exitEffectHandler | .resumeEffect | .receiveCallResult
-  | .returnCall | .enterConstructor | .enterMint | .enterAttach | .receiveNewResourceHandle => true
+  | .returnCall | .enterConstructor | .enterMint | .enterAttach | .enterCall | .receiveNewResourceHandle => true
   | _ => false
 
 theorem readFrameAddress {op w} (reads : op.readsFrame = true)
@@ -678,7 +679,7 @@ private theorem unitValue {w : circuit.Assignment} (c : Nat)
     (h : (⟨k 1, varLC c, k 1, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w)) : circuit.env w c = 1 := by
   simpa [Row.holds_bilinear, varLC, lc, k, Lin.eval] using h
 
-private theorem zeroValue {w : circuit.Assignment} (c : Nat)
+theorem zeroValue {w : circuit.Assignment} (c : Nat)
     (h : (⟨k 1, varLC c, k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w)) : circuit.env w c = 0 := by
   simpa [Row.holds_bilinear, varLC, lc, k, Lin.eval] using h
 
@@ -836,7 +837,7 @@ private theorem tokenBit {w} (sat : circuit.Sat w) {i : Int} (token : word w cur
       simp only [show (1 : F).val = 1 by rfl, Fin.val_zero] at eq <;> omega
   · exact h
 
-private theorem scaledZero {c x : F} (nonzero : c ≠ 0) (h : c * x = 0) : x = 0 := by
+theorem scaledZero {c x : F} (nonzero : c ≠ 0) (h : c * x = 0) : x = 0 := by
   let : Fact (Nat.Prime Params.v1Modulus) := ⟨Params.v1_prime⟩
   have split (c x : ZMod Params.v1Modulus) (nz : c ≠ 0) (hx : c * x = 0) : x = 0 :=
     (mul_eq_zero.mp hx).resolve_left nz
@@ -1150,24 +1151,31 @@ theorem enterConstructorFrame {minting w} (sel : Selected (constructorEntry mint
   cases minting <;> (exact unitValue _ (exported sel sat 1 rows1))
 
 /-- Entry consumes the argument and identity registers supplied by the caller. -/
-theorem enterConstructorHandoff {minting w} (sel : Selected (constructorEntry minting) w) (sat : circuit.Sat w) :
+theorem entryHandoff {op w} (entry : op = .enterConstructor ∨ op = .enterMint ∨ op = .enterCall)
+    (sel : Selected op w) (sat : circuit.Sat w) :
     (∀ i : Fin 4, word w (column "COL_PENDING_VALUE_BEFORE" i) = word w (column "COL_ARGUMENT_ROOT" i)) ∧
     (∀ i : Fin 8, word w (column "COL_PENDING_METHOD_BEFORE" i) = word w (column "COL_METHOD_HASH_VALUE" i)) := by
-  cases minting <;> (
+  rcases entry with rfl | rfl | rfl <;> (
     constructor <;> intro i <;> symm <;> apply wordEq <;> fin_cases i <;> exact exported sel sat 5 rows5)
 
 theorem mintOwner {w} (sel : Selected .enterMint w) (sat : circuit.Sat w) :
     word w (column "COL_EVENT_OWNER") = word w (column "COL_CURR_BEFORE") :=
   wordEq _ _ (exported sel sat 1 rows1)
 
-/-- Entering the attachment callback starts execution with the same effect context. -/
-theorem enterAttachPhase {w} (sel : Selected .enterAttach w) (sat : circuit.Sat w) :
+/-- Entering a method or attachment callback starts execution with the same effect context. -/
+theorem programEntryPhase {op w} (entry : op = .enterAttach ∨ op = .enterCall)
+    (sel : Selected op w) (sat : circuit.Sat w) :
     circuit.env w (column "COL_CURR_PHASE_BEFORE") = 7 ∧
     circuit.env w (column "COL_CURR_PHASE_AFTER") = 0 ∧
     word w (column "COL_EFFECT_HEAD_AFTER") = word w (column "COL_EFFECT_HEAD_BEFORE") ∧
-    word w (column "COL_EFFECT_DEPTH_AFTER") = word w (column "COL_EFFECT_DEPTH_BEFORE") :=
-  ⟨fixedValue _ _ (exported sel sat 3 rows3), fixedValue _ _ (exported sel sat 3 rows3),
-    wordEq _ _ (exported sel sat 5 rows5), wordEq _ _ (exported sel sat 5 rows5)⟩
+    word w (column "COL_EFFECT_DEPTH_AFTER") = word w (column "COL_EFFECT_DEPTH_BEFORE") := by
+  rcases entry with rfl | rfl <;>
+    exact ⟨fixedValue _ _ (exported sel sat 3 rows3), fixedValue _ _ (exported sel sat 3 rows3),
+      wordEq _ _ (exported sel sat 5 rows5), wordEq _ _ (exported sel sat 5 rows5)⟩
+
+theorem enterCallFrame {w} (sel : Selected .enterCall w) (sat : circuit.Sat w) :
+    circuit.env w (column "COL_CALL_FRAME_IS_EFFECT") = 0 ∧ circuit.env w constructorFlag = 0 :=
+  ⟨zeroValue _ (exported sel sat 1 rows1), zeroValue _ (exported sel sat 1 rows1)⟩
 
 /-- Yield starts registration only in the executing phase, with no local scopes open. -/
 theorem yieldPhase {w} (sel : Selected .yieldBegin w) (sat : circuit.Sat w) :

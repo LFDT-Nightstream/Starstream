@@ -100,11 +100,12 @@ theorem Resources.keep {op w m f s} {t : SpecState} (r : Resources (word w insta
     (ordinary : ¬pushesInstance op ∧ ¬pops op ∧ ¬binds op) (sel : Selected op w) (satisfied : circuit.Sat w)
     (replay : Replay m (circuit.events w) f)
     (tx : t.state.tx_phase = s.state.tx_phase) (stack : t.state.instance_stack = s.state.instance_stack)
-    (bindings : t.state.resource_resolver = s.state.resource_resolver) :
+    (bindings : t.state.resource_resolver = s.state.resource_resolver)
+    (empty : NoArguments op w := by intro h; cases h) :
     Resources (word w instanceDepthAfter) f t := by
   obtain ⟨noPush, noPop, noBind⟩ := ordinary
   have stable := ResourceMemory.stable noPush sel satisfied replay
-  have unchanged := ResourceMemory.resolverStable noBind sel satisfied replay
+  have unchanged := ResourceMemory.resolverStable noBind empty sel satisfied replay
   constructor
   · rw [stack, tx, ResourceRows.depth sel satisfied, ite_eq_right noPush, ite_eq_right noPop]
     simpa using r.count
@@ -143,7 +144,7 @@ theorem Resources.push {op w m f s} {t : SpecState} {callee : CoroutineId}
       exact target
   · rw [bindings]
     unfold Resolver
-    rw [ResourceMemory.resolverStable noBind sel satisfied replay]
+    rw [ResourceMemory.resolverStable noBind (by intro h; subst op; exact absurd pushing (by decide)) sel satisfied replay]
     exact r.resolver
   · rw [stack]
     have write := (ResourceMemory.activate pushing sel satisfied replay).2
@@ -198,7 +199,7 @@ theorem Resources.receive {w m f s} (r : Resources (word w instanceDepthBefore) 
   obtain ⟨_, _, active, count, cells⟩ := r.pop (Or.inl rfl) sel satisfied replay running unique
   refine ⟨fun _ => count, cells, ?_, active⟩
   unfold Resolver
-  rw [ResourceMemory.resolverStable (by decide) sel satisfied replay]
+  rw [ResourceMemory.resolverStable (by decide) (by intro h; cases h) sel satisfied replay]
   exact r.resolver
 
 theorem Resources.receiveHandle {w m f s} (r : Resources (word w instanceDepthBefore) m s)

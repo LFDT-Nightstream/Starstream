@@ -33,4 +33,31 @@ theorem callMethodStep {events : EventSet} (s : SpecState) (resource : Int) (met
     coord, ?_, enabled, fun h => idle ((inInstanceSet _ _).mp h), live, rfl⟩
   simpa [handleKey, FieldRepresentation.get, getFrom] using bound
 
+/-- Methods never receive resource arguments. -/
+def enterMethodEvent (method : String) (arguments : List Int) : lean_bridge.Event :=
+  .EnterCallEvent { identity := method, arguments, resources := List.replicate 4 { kind := 0, handle := 0 } }
+
+def afterEnterMethod (s : SpecState) (method : String) (arguments : List Int) : SpecState :=
+  { last_event := enterMethodEvent method arguments, state := { s.state with
+      curr_cid_phase := .Executing
+      pending_resources := «starstream::empty_pending_resources» } }
+
+theorem enterMethodStep {events : EventSet} (s : SpecState) (method : String) (arguments : List Int)
+    (allowed : Allowed s .EnterCall) (valid : «starstream::valid_value» arguments = true)
+    (kind : («utils::last» s.state.call_stack).kind = .ProgramCall)
+    (args : («utils::last» s.state.call_stack).expected_arguments = arguments)
+    (identity : («utils::last» s.state.call_stack).expected_identity = some method)
+    (empty : s.state.pending_resources = «starstream::empty_pending_resources»)
+    (available : enterMethodEvent method arguments ∈ events) :
+    BridgeStep events s .take_enter_call_resources (afterEnterMethod s method arguments) := by
+  simp only [BridgeStep, relationalTransitionSystem, Next, NextAct,
+    take_enter_call_resources.ext.derived_eq, take_enter_call_resources.ext.tr]
+  refine ⟨enterMethodEvent method arguments, available, rfl, valid, by simp only [enterMethodEvent]; decide, allowed, kind, args, identity, ?_, ?_⟩
+  · simp only [FieldRepresentation.get, getFrom, id, empty, enterMethodEvent]
+    intro i hi
+    simp at hi
+    obtain rfl | rfl | rfl | rfl : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 := by omega
+    all_goals exact ⟨rfl, fun h => (h rfl).elim⟩
+  · simp only [FieldRepresentation.get, getFrom, id, empty]; rfl
+
 end TraceRefinement

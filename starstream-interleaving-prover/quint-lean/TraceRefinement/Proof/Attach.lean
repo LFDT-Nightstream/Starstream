@@ -80,7 +80,7 @@ theorem advanceEnterAttach {events : EventSet} {w m f s} (sel : ExecutionRows.Se
   have txPhase : s.state.tx_phase = .Running := by
     have eq := running.1.symm.trans tx
     revert eq; cases s.state.tx_phase <;> decide
-  obtain ⟨phaseIn, phaseOut, headOut, depthOut⟩ := ExecutionRows.enterAttachPhase sel satisfied
+  obtain ⟨phaseIn, phaseOut, headOut, depthOut⟩ := ExecutionRows.programEntryPhase (by decide) sel satisfied
   have entering : s.state.curr_cid_phase = .CallEnterPending := by
     have eq : phaseCode s.state.curr_cid_phase = 7 :=
       phase.symm.trans (congrArg (fun x : F => (x.val : Int)) phaseIn)

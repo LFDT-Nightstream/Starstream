@@ -123,6 +123,19 @@ theorem returnReads {w m f} (sel : Selected .returnCall w) (sat : circuit.Sat w)
   · exact (EffectPorts.noWrite replay CallStackMemory.savedDepth push off (by decide)).2 _ _
       (EffectPorts.readEvent (cs := [frame]) (by decide : EffectPorts.hasRead CallStackMemory.savedDepth [frame] savedDepth Opcode.returnCall.selector = true) on)
 
+/-- Program entry checks both flags of the top frame. -/
+theorem enterCallReads {w m f} (sel : Selected .enterCall w) (sat : circuit.Sat w)
+    (replay : Replay m (circuit.events w) f) :
+    m CallStackMemory.isEffect [word w frame] = some (word w isEffect) ∧
+    m CallStackMemory.constructor [word w frame] = some (word w constructor) := by
+  have off := pushOff (by decide) sel sat
+  have on := EffectPorts.on sel
+  refine ⟨?_, ?_⟩
+  · exact (EffectPorts.noWrite replay CallStackMemory.isEffect push off (by decide)).2 _ _
+      (EffectPorts.readEvent (cs := [frame]) (by decide : EffectPorts.hasRead CallStackMemory.isEffect [frame] isEffect Opcode.enterCall.selector = true) on)
+  · exact (EffectPorts.noWrite replay CallStackMemory.constructor push off (by decide)).2 _ _
+      (EffectPorts.readEvent (cs := [frame]) (by decide : EffectPorts.hasRead CallStackMemory.constructor [frame] constructor Opcode.enterCall.selector = true) on)
+
 /-- Constructor entry reads the constructor flag of the top frame. -/
 theorem enterConstructorRead {minting w m f} (sel : Selected (constructorEntry minting) w) (sat : circuit.Sat w)
     (replay : Replay m (circuit.events w) f) :

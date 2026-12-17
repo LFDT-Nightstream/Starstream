@@ -120,7 +120,7 @@ theorem advanceEnterConstructor {events : EventSet} (minting : Bool) {w m f s}
     rw [addr] at read
     exact ((frames.top len).constructor _ read).mp
       (congrArg (fun x : F => (x.val : Int)) (ExecutionRows.enterConstructorFrame sel satisfied))
-  obtain ⟨args, identity⟩ := ExecutionRows.enterConstructorHandoff sel satisfied
+  obtain ⟨args, identity⟩ := ExecutionRows.entryHandoff (by cases minting <;> decide) sel satisfied
   obtain ⟨expectedArgs, expectedIdentity⟩ := call entering
   have parents := BoundaryReplay.parentUnwritten sel (by cases minting <;> decide) replay
   have arguments := expectedArgs.trans (pendingArguments "_BEFORE" args).symm
@@ -164,6 +164,7 @@ theorem advanceEnterConstructor {events : EventSet} (minting : Bool) {w m f s}
   · exact (ExecutionRows.nextUtxoStable (by cases minting <;> decide) sel satisfied).trans nextUtxo
   · exact fun h => by cases h
   · exact resources.keep (by cases minting <;> decide) sel satisfied replay rfl rfl rfl
+      (by cases minting <;> intro h <;> cases h)
   · exact counts.keep (by cases minting <;> decide) sel satisfied replay rfl rfl
   · exact stamps.keep (by cases minting <;> decide) sel satisfied replay rfl rfl
   · exact out

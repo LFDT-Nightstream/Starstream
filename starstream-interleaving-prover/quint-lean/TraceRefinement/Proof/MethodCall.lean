@@ -70,10 +70,101 @@ theorem advanceCallMethod {events : EventSet} {w m f s} (sel : ExecutionRows.Sel
         saved_effect_depth := s.state.effect_local_depth } := by
       simp [t, afterCallMethod, «utils::last», Quint.List.nth, Quint.List.length, List.getD_eq_getElem?_getD,
         show ¬(s.state.call_stack.length : Int) < 0 by omega]
-    change PendingCall (rowRegisters w "_AFTER") t
+    refine And.intro ?_ ?clearedSlots
+    case clearedSlots =>
+      have cleared := ResourceRows.methodResources sel satisfied
+      exact congrArg₂ List.cons (cleared 0) (congrArg₂ List.cons (cleared 1)
+        (congrArg₂ List.cons (cleared 2) (congrArg₂ List.cons (cleared 3) rfl)))
     unfold PendingCall
     rw [top]
     obtain ⟨args, identity⟩ := ExecutionRows.callHandoff (by decide) sel satisfied
     exact ⟨pendingArguments "_AFTER" args, congrArg some (pendingIdentity "_AFTER" identity)⟩
+
+/-- Enter a UTXO method on the program frame supplied by CallMethod. -/
+theorem advanceEnterMethod {events : EventSet} {w m f s} (scope : MethodEntry w)
+    (sel : ExecutionRows.Selected .enterCall w)
+    (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
+    (rep : Represents (registers (circuit.stateIn w)) m s) (wf : WellFormed s) (available : RowAvailable events w) :
+    ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧
+      t.state.tx_signers = s.state.tx_signers := by
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextUtxo, _, resources, counts, stamps,
+    tokens, call⟩ := rep
+  rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextUtxo resources stamps tokens call
+  replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
+  have running := ExecutionRows.rowRunning sel satisfied
+  have txPhase : s.state.tx_phase = .Running := by
+    have eq := running.1.symm.trans tx
+    revert eq; cases s.state.tx_phase <;> decide
+  obtain ⟨phaseIn, phaseOut, headOut, depthOut⟩ := ExecutionRows.programEntryPhase (by decide) sel satisfied
+  have entering : s.state.curr_cid_phase = .CallEnterPending := by
+    have eq : phaseCode s.state.curr_cid_phase = 7 :=
+      phase.symm.trans (congrArg (fun x : F => (x.val : Int)) phaseIn)
+    revert eq; cases s.state.curr_cid_phase <;> decide
+  obtain ⟨i, code⟩ := scope
+  have utxo : s.state.curr = .Utxo i := coroutineCode_injective (curr.symm.trans code)
+  have nonempty : 0 < Quint.List.length s.state.call_stack := stack ▸ ExecutionRows.rowStackPositive sel satisfied
+  have allowed : Allowed s .EnterCall := by
+    simp [Allowed, action_allowed, FieldRepresentation.get, getFrom, utxo, entering, txPhase, nonempty]
+  have kind : («utils::last» s.state.call_stack).kind = .ProgramCall := by
+    have len : 0 < s.state.call_stack.length := by simpa [Quint.List.length] using nonempty
+    have addr : word w FrameMemory.frame = (s.state.call_stack.length : Int) - 1 :=
+      (ExecutionRows.readFrameAddress rfl sel satisfied).trans (congrArg (· - 1) stack)
+    obtain ⟨effect, ctor⟩ := FrameMemory.enterCallReads sel satisfied replay
+    rw [addr] at effect ctor
+    obtain ⟨noEffect, noCtor⟩ := ExecutionRows.enterCallFrame sel satisfied
+    have plain := (frames.top len).isEffect _ effect
+    have regular := (frames.top len).constructor _ ctor
+    have e : word w FrameMemory.isEffect = 0 := congrArg (fun x : F => (x.val : Int)) noEffect
+    have c : word w FrameMemory.constructor = 0 := congrArg (fun x : F => (x.val : Int)) noCtor
+    rw [e] at plain
+    rw [c] at regular
+    cases h : («utils::last» s.state.call_stack).kind <;>
+      first | rfl | exact absurd (plain.mpr h) (by decide) | exact absurd (regular.mpr h) (by decide)
+  have pending := call entering
+  rw [utxo] at pending
+  obtain ⟨⟨expectedArgs, expectedIdentity⟩, cleared⟩ := pending
+  obtain ⟨args, identity⟩ := ExecutionRows.entryHandoff (by decide) sel satisfied
+  have arguments := expectedArgs.trans (pendingArguments "_BEFORE" args).symm
+  have method := expectedIdentity.trans (congrArg some (pendingIdentity "_BEFORE" identity).symm)
+  have empty := Or.resolve_right wf.pending (by
+    rintro ⟨_, _, coord⟩
+    cases utxo.symm.trans coord)
+  have noArgs : ResourceRows.NoArguments .enterCall w := by
+    intro _ j
+    have zero := congrArg (fun xs : List Int => xs[j.val]!) cleared
+    fin_cases j <;> exact zero
+  have observed : rowEvent w .enterCall = enterMethodEvent (Operands.eventIdentity w) (Operands.arguments w) := by
+    obtain ⟨kinds, handles⟩ := ResourceRows.methodOperands sel satisfied noArgs
+    have handle (n : Nat) (h : n < 4) : word w (CircuitRow.column "COL_CALL_HANDLE" n) = 0 :=
+      handles ⟨n, h⟩
+    simp only [rowEvent, kinds, show List.range 4 = [0, 1, 2, 3] by rfl, List.map_cons, List.map_nil,
+      handle 0 (by decide), handle 1 (by decide), handle 2 (by decide), handle 3 (by decide)]
+    rfl
+  refine ⟨afterEnterMethod s (Operands.eventIdentity w) (Operands.arguments w),
+    matchingStepOfBranch .enterCall sel.active observed
+      (enterMethodStep s _ _ allowed (Operands.validArguments w) kind arguments method empty
+        (observed ▸ available .enterCall sel.active)),
+    ?_, rfl⟩
+  have parents := BoundaryReplay.parentUnwritten sel (by decide) replay
+  constructor <;> try first | rw [registersOut] | rw [parents]
+  · exact running.2.trans (running.1.symm.trans tx)
+  · exact (ExecutionRows.rowCurrPreserved (by decide) sel satisfied).trans curr
+  · exact congrArg (fun x : F => (x.val : Int)) phaseOut
+  · exact (ExecutionRows.stackStable (by decide) sel satisfied).trans stack
+  · exact headOut.trans head
+  · exact depthOut.trans depth
+  · exact (ExecutionRows.arenaStable (by decide) sel satisfied).trans arenaLength
+  · exact parentMap
+  · exact .cast (EffectDictionary.lengthPreserved satisfied)
+      (contextKeepGuest (by decide) (by decide) sel replay ctx rfl (fun h => by cases h))
+  · exact frames.keep (FrameMemory.stable (by decide) sel satisfied replay)
+  · exact fun h => by rcases h with h | h <;> cases h
+  · exact (ExecutionRows.nextUtxoStable (by decide) sel satisfied).trans nextUtxo
+  · exact fun h => by cases h
+  · exact resources.keep (by decide) sel satisfied replay rfl rfl rfl noArgs
+  · exact counts.keep (by decide) sel satisfied replay rfl rfl
+  · exact stamps.keep (by decide) sel satisfied replay rfl rfl
+  · exact tokens.keep (by decide) sel satisfied replay rfl rfl rfl
+  · exact fun h => by cases h
 
 end TraceRefinement.Proof
