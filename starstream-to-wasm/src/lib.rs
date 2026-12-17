@@ -1716,12 +1716,20 @@ impl Compiler {
         // Build an internal function for the body of this specific handler.
         let mut locals = HashMap::<String, Var>::new();
         let mut params = Vec::with_capacity(16);
-        // TODO: obey handler patterns instead of ignoring them.
-        for p in &handler.ty.params {
-            locals.insert(
-                p.name.name.clone(),
-                Var::Local(u32::try_from(params.len()).unwrap()),
-            );
+        for (p, pat) in handler.ty.params.iter().zip(&handler.params) {
+            let local_idx = u32::try_from(params.len()).unwrap();
+            match pat {
+                TypedPattern::Binding(ident) => {
+                    locals.insert(ident.name.clone(), Var::Local(local_idx));
+                }
+                TypedPattern::Wildcard => {}
+                _ => {
+                    self.push_error(
+                        span,
+                        "effect handler parameters must be variable names or `_`",
+                    );
+                }
+            }
             _ = self.star_to_core_types(p.name.span_or(span), &mut params, &p.ty);
         }
         let mut results = Vec::with_capacity(1);

@@ -1406,14 +1406,30 @@ impl Inferencer {
         let body_result = (|| -> Result<(Vec<TypedUtxoPart>, Vec<InferenceTree>), TypeError> {
             let mut parts = Vec::with_capacity(def.parts.len());
             let mut traces = Vec::with_capacity(def.parts.len());
+            let mut seen_storage: HashMap<&str, Span> = HashMap::new();
 
             for part in &def.parts {
                 parts.push(match part {
-                    UtxoPart::Storage(vars) => TypedUtxoPart::Storage(
-                        vars.iter()
-                            .map(|var| self.infer_utxo_global(env, var))
-                            .collect::<Result<Vec<_>, _>>()?,
-                    ),
+                    UtxoPart::Storage(vars) => {
+                        let mut typed_vars = Vec::with_capacity(vars.len());
+                        for var in vars {
+                            if let Some(&first_span) = seen_storage.get(var.name.as_str()) {
+                                return Err(TypeError::new(
+                                    TypeErrorKind::DuplicateStorageField {
+                                        owner_kind: "utxo",
+                                        owner_name: def.name.to_string(),
+                                        field_name: var.name.to_string(),
+                                    },
+                                    var.name.span(),
+                                )
+                                .with_primary_message("duplicate storage field")
+                                .with_secondary(first_span, "first declared here"));
+                            }
+                            seen_storage.insert(var.name.as_str(), var.name.span());
+                            typed_vars.push(self.infer_utxo_global(env, var)?);
+                        }
+                        TypedUtxoPart::Storage(typed_vars)
+                    }
                     UtxoPart::Function(function) => {
                         let is_main =
                             function.export == Some(starstream_types::FunctionExport::UtxoMain);
@@ -1534,14 +1550,30 @@ impl Inferencer {
         let body_result = (|| -> Result<(Vec<TypedTokenPart>, Vec<InferenceTree>), TypeError> {
             let mut parts = Vec::with_capacity(def.parts.len());
             let mut traces = Vec::with_capacity(def.parts.len());
+            let mut seen_storage: HashMap<&str, Span> = HashMap::new();
 
             for part in &def.parts {
                 parts.push(match part {
-                    TokenPart::Storage(vars) => TypedTokenPart::Storage(
-                        vars.iter()
-                            .map(|var| self.infer_token_global(env, var))
-                            .collect::<Result<Vec<_>, _>>()?,
-                    ),
+                    TokenPart::Storage(vars) => {
+                        let mut typed_vars = Vec::with_capacity(vars.len());
+                        for var in vars {
+                            if let Some(&first_span) = seen_storage.get(var.name.as_str()) {
+                                return Err(TypeError::new(
+                                    TypeErrorKind::DuplicateStorageField {
+                                        owner_kind: "token",
+                                        owner_name: def.name.to_string(),
+                                        field_name: var.name.to_string(),
+                                    },
+                                    var.name.span(),
+                                )
+                                .with_primary_message("duplicate storage field")
+                                .with_secondary(first_span, "first declared here"));
+                            }
+                            seen_storage.insert(var.name.as_str(), var.name.span());
+                            typed_vars.push(self.infer_token_global(env, var)?);
+                        }
+                        TypedTokenPart::Storage(typed_vars)
+                    }
                     TokenPart::Function(function) => {
                         // `mint fn`s implicitly return unit — the caller-facing
                         // result (a handle to the minted token) is supplied by the
@@ -1675,7 +1707,7 @@ impl Inferencer {
                         ),
                     ));
                 }
-                // And that the parameter types match
+                // And that the parameter types and `pub` modifiers match
                 for (i, (abi_param, impl_param)) in abi_method
                     .ty
                     .params
@@ -1683,6 +1715,29 @@ impl Inferencer {
                     .zip(impl_method.ty.params.iter())
                     .enumerate()
                 {
+                    if abi_param.public != impl_param.public {
+                        let primary_msg = if abi_param.public {
+                            "missing `pub` modifier"
+                        } else {
+                            "unexpected `pub` modifier"
+                        };
+                        let secondary_msg = if abi_param.public {
+                            "declared `pub` here"
+                        } else {
+                            "declared private (without `pub`) here"
+                        };
+                        return Err(TypeError::new(
+                            TypeErrorKind::AbiParamVisibilityMismatch {
+                                abi_name: abi_name.to_string(),
+                                method_name: impl_method.name.to_string(),
+                                param_name: impl_param.name.to_string(),
+                                expected_public: abi_param.public,
+                            },
+                            impl_param.name.span(),
+                        )
+                        .with_primary_message(primary_msg)
+                        .with_secondary(abi_param.name.span(), secondary_msg));
+                    }
                     if abi_param.ty != impl_param.ty {
                         return Err(TypeError::new(
                             TypeErrorKind::ArgumentTypeMismatch {

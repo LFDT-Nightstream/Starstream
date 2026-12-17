@@ -37,7 +37,7 @@ Every comma-separated list accepts an optional trailing comma, spelled `","?`
 in the rules below.
 
 ```ebnf
-program ::= definition*
+program ::= shebang? definition*
 
 (* Definitions *)
 
@@ -77,22 +77,23 @@ function ::=
 
 function_parameter ::= ("pub")? identifier ":" type_annotation
 
-parameter ::= identifier ":" type_annotation
+event_parameter ::= "pub" identifier ":" type_annotation
 
 struct_definition ::=
-  "struct" identifier "{" ( struct_field ( "," struct_field )* ","? )? "}"
+  "struct" identifier "{" struct_field ( "," struct_field )* ","? "}"
 
 struct_field ::= identifier ":" type_annotation
 
 enum_definition ::=
-  "enum" identifier "{" ( enum_variant ( "," enum_variant )* ","? )? "}"
+  "enum" identifier "{" enum_variant ( "," enum_variant )* ","? "}"
 
 enum_variant ::= identifier ( enum_variant_tuple_payload | enum_variant_struct_payload )?
 
-enum_variant_tuple_payload ::= "(" ( type_annotation ( "," type_annotation )* ","? )? ")"
+enum_variant_tuple_payload ::= "(" type_annotation ( "," type_annotation )* ","? ")"
 
-enum_variant_struct_payload ::= "{" ( struct_field ( "," struct_field )* ","? )? "}"
+enum_variant_struct_payload ::= "{" struct_field ( "," struct_field )* ","? "}"
 
+(* At most one `storage` block is permitted per `utxo`, and storage field names must be unique. *)
 utxo_definition ::=
   "utxo" identifier "{" utxo_part* "}"
 
@@ -114,6 +115,7 @@ impl_part ::=
 
 fn_impl_part ::= function
 
+(* At most one `storage` block is permitted per `token`, and storage field names must be unique. *)
 token_definition ::=
   "token" identifier "{" token_part* "}"
 
@@ -139,13 +141,14 @@ abi_part ::=
   | abi_fn_declaration
 
 event_definition ::=
-  "event" identifier "(" ( parameter ( "," parameter )* ","? )? ")" ";"
+  "event" identifier "(" ( event_parameter ( "," event_parameter )* ","? )? ")" ";"
 
 effect_definition ::=
-  "effect" identifier "(" ( parameter ( "," parameter )* ","? )? ")" ( "->" type_annotation )? ";"
+  "effect" identifier "(" ( function_parameter ( "," function_parameter )* ","? )? ")" ( "->" type_annotation )? ";"
 
+(* Implementors in `impl Abi { ... }` must match `pub` modifiers with this declaration. *)
 abi_fn_declaration ::=
-  "fn" identifier "(" ( parameter ( "," parameter )* ","? )? ")" ( "->" type_annotation )? ";"
+  "fn" identifier "(" ( function_parameter ( "," function_parameter )* ","? )? ")" ( "->" type_annotation )? ";"
 
 test_definition ::=
   "test" ( string_literal )? block
@@ -183,7 +186,11 @@ return_statement ::= "return" ( expression )? ";"
 
 resume_statement ::= "resume" ";"
 
-try_with_statement ::= "try" block ( "with" tuple_pattern block )*
+try_with_statement ::=
+  "try" block
+  ( "with" scoped_name "(" ( effect_handler_param ( "," effect_handler_param )* ","? )? ")" block )*
+
+effect_handler_param ::= identifier | "_"
 
 expression_statement ::= expression ";"
 
@@ -204,7 +211,9 @@ expression ::=
   | logical_and_expression
   | logical_or_expression
 
-(* Postfix expressions: function calls and field access *)
+(* Postfix expressions: function calls and field access.
+   The callee of a call (after peeling grouping parentheses) must be a
+   `scoped_name` or a `field_access`. *)
 postfix_expression ::= primary_expression ( arguments | field_access )*
 
 arguments ::= "(" ( expression ( "," expression )* ","? )? ")"
@@ -242,11 +251,11 @@ struct_field_initializer ::= identifier ":" expression
 
 disclose_expression ::= "disclose" "(" expression ")"
 
-emit_expression ::= "emit" primary_expression arguments
+emit_expression ::= "emit" scoped_name arguments
 
-raise_expression ::= "raise" primary_expression arguments
+raise_expression ::= "raise" scoped_name arguments
 
-runtime_expression ::= "runtime" primary_expression arguments
+runtime_expression ::= "runtime" scoped_name arguments
 
 error_expression ::= "error"
 
@@ -258,6 +267,9 @@ if_condition ::=
   | "(" expression ")"
   | identifier "is" identifier
 
+(* Bare struct constructors are disallowed at the top level of a `match`
+   scrutinee so `match x {}` parses as an empty match; parenthesize struct
+   literals as `match (MyStruct { x: 1 }) { ... }`. *)
 match_expression ::= "match" expression "{" ( match_arm ( "," match_arm )* ","? )? "}"
 
 match_arm ::= pattern "=>" block
@@ -308,7 +320,10 @@ logical_or_expression ::= expression "||" expression
 
 (* Literals and other terminals *)
 
-identifier ::= [a-zA-Z_][a-zA-Z0-9_]*
+(* Standalone `_` is reserved as a wildcard token and is not a valid identifier.
+   Names starting with `_` followed by more characters (e.g. `_0`, `_foo`, `__`)
+   are valid identifiers. *)
+identifier ::= [a-zA-Z][a-zA-Z0-9_]* | "_" [a-zA-Z0-9_]+
 
 (* Prefixed forms take precedence over the decimal form. *)
 integer_literal ::=
@@ -365,6 +380,7 @@ The following reserved words may not be used as identifiers:
 - `yield`
 - `try`
 - `with`
+- `_` (reserved as a wildcard in patterns and effect handler parameter lists)
 
 The other words in the grammar are contextual keywords: `burn`, `contract`,
 `effect`, `event`, `impl`, `indexed`, `main`, `mint`, `script`, `storage`,
@@ -383,11 +399,15 @@ body, so they are still valid identifiers elsewhere.
 
 Comments and whitespace may appear between terminal tokens.
 
+- A shebang (`#!...`) is permitted only at byte offset 0 of a source file and
+  must end with a line feed (`\n`, U+000A).
 - `/*` starts a comment that ends at the first `*/` (no nesting).
-- `//` starts a comment that ends at a new line.
-- `///` starts a doc comment that ends at a new line. Multiple consecutive `///`
-  lines form a single doc block. Doc comments attach to the definition
-  immediately following them and are displayed in IDE hover information.
+- `//` starts a comment that ends strictly at a line feed (`\n`, U+000A) or EOF
+  (not bare `\r` or Unicode line separators such as U+2028/U+2029).
+- `///` starts a doc comment that ends strictly at a line feed (`\n`, U+000A) or
+  EOF. Multiple consecutive `///` lines form a single doc block. Doc comments
+  attach to the definition immediately following them and are displayed in IDE
+  hover information.
 - `#!` at the start of a program starts a comment that ends at a new line.
 
 ### Doc comments

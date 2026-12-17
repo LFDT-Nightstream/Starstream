@@ -22,16 +22,16 @@ Program {
                                 },
                                 params: [
                                     FunctionParam {
-                                        public: false,
+                                        public: true,
                                         name: Identifier {
                                             name: "chips",
-                                            span: 30..35,
+                                            span: 34..39,
                                         },
                                         ty: Named {
                                             name: [
                                                 Identifier {
                                                     name: "u64",
-                                                    span: 37..40,
+                                                    span: 41..44,
                                                 },
                                             ],
                                             generics: [],
@@ -39,27 +39,27 @@ Program {
                                     },
                                 ],
                                 return_type: None,
-                                span: 16..42,
+                                span: 16..46,
                             },
                         ),
                         FnDecl(
                             AbiMethodDecl {
                                 name: Identifier {
                                     name: "plus_mult",
-                                    span: 50..59,
+                                    span: 54..63,
                                 },
                                 params: [
                                     FunctionParam {
-                                        public: false,
+                                        public: true,
                                         name: Identifier {
                                             name: "mult",
-                                            span: 60..64,
+                                            span: 68..72,
                                         },
                                         ty: Named {
                                             name: [
                                                 Identifier {
                                                     name: "u64",
-                                                    span: 66..69,
+                                                    span: 74..77,
                                                 },
                                             ],
                                             generics: [],
@@ -67,27 +67,27 @@ Program {
                                     },
                                 ],
                                 return_type: None,
-                                span: 47..71,
+                                span: 51..79,
                             },
                         ),
                         FnDecl(
                             AbiMethodDecl {
                                 name: Identifier {
                                     name: "mult_mult",
-                                    span: 79..88,
+                                    span: 87..96,
                                 },
                                 params: [
                                     FunctionParam {
-                                        public: false,
+                                        public: true,
                                         name: Identifier {
                                             name: "mult_pct",
-                                            span: 89..97,
+                                            span: 101..109,
                                         },
                                         ty: Named {
                                             name: [
                                                 Identifier {
                                                     name: "u64",
-                                                    span: 99..102,
+                                                    span: 111..114,
                                                 },
                                             ],
                                             generics: [],
@@ -95,58 +95,58 @@ Program {
                                     },
                                 ],
                                 return_type: None,
-                                span: 76..104,
+                                span: 84..116,
                             },
                         ),
                         FnDecl(
                             AbiMethodDecl {
                                 name: Identifier {
                                     name: "finish",
-                                    span: 112..118,
+                                    span: 124..130,
                                 },
                                 params: [],
                                 return_type: None,
-                                span: 109..121,
+                                span: 121..133,
                             },
                         ),
                         Event(
                             EventDef {
                                 name: Identifier {
                                     name: "Finish",
-                                    span: 132..138,
+                                    span: 144..150,
                                 },
                                 params: [
                                     FunctionParam {
                                         public: true,
                                         name: Identifier {
                                             name: "total",
-                                            span: 143..148,
+                                            span: 155..160,
                                         },
                                         ty: Named {
                                             name: [
                                                 Identifier {
                                                     name: "u64",
-                                                    span: 150..153,
+                                                    span: 162..165,
                                                 },
                                             ],
                                             generics: [],
                                         },
                                     },
                                 ],
-                                span: 126..155,
+                                span: 138..167,
                             },
                         ),
                     ],
                 },
             ),
-            span: 0..157,
+            span: 0..169,
         },
         Spanned {
             node: Utxo(
                 UtxoDef {
                     name: Identifier {
                         name: "ScoreProgress",
-                        span: 164..177,
+                        span: 176..189,
                     },
                     parts: [
                         Storage(
@@ -154,13 +154,13 @@ Program {
                                 UtxoGlobal {
                                     name: Identifier {
                                         name: "chips",
-                                        span: 210..215,
+                                        span: 222..227,
                                     },
                                     ty: Named {
                                         name: [
                                             Identifier {
                                                 name: "u64",
-                                                span: 217..220,
+                                                span: 229..232,
                                             },
                                         ],
                                         generics: [],
@@ -169,13 +169,13 @@ Program {
                                 UtxoGlobal {
                                     name: Identifier {
                                         name: "mult",
-                                        span: 238..242,
+                                        span: 250..254,
                                     },
                                     ty: Named {
                                         name: [
                                             Identifier {
                                                 name: "u64",
-                                                span: 244..247,
+                                                span: 256..259,
                                             },
                                         ],
                                         generics: [],
@@ -190,7 +190,7 @@ Program {
                                 ),
                                 name: Identifier {
                                     name: "new",
-                                    span: 268..271,
+                                    span: 280..283,
                                 },
                                 params: [],
                                 return_type: None,
@@ -203,14 +203,14 @@ Program {
                                                         abis: [
                                                             Identifier {
                                                                 name: "Score",
-                                                                span: 290..295,
+                                                                span: 302..307,
                                                             },
                                                         ],
                                                     },
-                                                    span: 284..296,
+                                                    span: 296..308,
                                                 },
                                             ),
-                                            span: 284..297,
+                                            span: 296..309,
                                         },
                                         Spanned {
                                             node: Expression(
@@ -221,11 +221,11 @@ Program {
                                                                 [
                                                                     Identifier {
                                                                         name: "Finish",
-                                                                        span: 311..317,
+                                                                        span: 323..329,
                                                                     },
                                                                 ],
                                                             ),
-                                                            span: 311..317,
+                                                            span: 323..329,
                                                         },
                                                         args: [
                                                             Spanned {
@@ -236,63 +236,63 @@ Program {
                                                                             [
                                                                                 Identifier {
                                                                                     name: "chips",
-                                                                                    span: 318..323,
+                                                                                    span: 330..335,
                                                                                 },
                                                                             ],
                                                                         ),
-                                                                        span: 318..323,
+                                                                        span: 330..335,
                                                                     },
                                                                     right: Spanned {
                                                                         node: ScopedName(
                                                                             [
                                                                                 Identifier {
                                                                                     name: "mult",
-                                                                                    span: 326..330,
+                                                                                    span: 338..342,
                                                                                 },
                                                                             ],
                                                                         ),
-                                                                        span: 326..330,
+                                                                        span: 338..342,
                                                                     },
                                                                 },
-                                                                span: 318..330,
+                                                                span: 330..342,
                                                             },
                                                         ],
                                                     },
-                                                    span: 306..331,
+                                                    span: 318..343,
                                                 },
                                             ),
-                                            span: 306..332,
+                                            span: 318..344,
                                         },
                                     ],
                                     tail_expression: None,
-                                    span: 274..338,
+                                    span: 286..350,
                                 },
                             },
                         ),
                         AbiImpl {
                             abi: Identifier {
                                 name: "Score",
-                                span: 349..354,
+                                span: 361..366,
                             },
                             parts: [
                                 FunctionDef {
                                     export: None,
                                     name: Identifier {
                                         name: "plus_chips",
-                                        span: 368..378,
+                                        span: 380..390,
                                     },
                                     params: [
                                         FunctionParam {
                                             public: true,
                                             name: Identifier {
                                                 name: "chips2",
-                                                span: 383..389,
+                                                span: 395..401,
                                             },
                                             ty: Named {
                                                 name: [
                                                     Identifier {
                                                         name: "u64",
-                                                        span: 391..394,
+                                                        span: 403..406,
                                                     },
                                                 ],
                                                 generics: [],
@@ -306,7 +306,7 @@ Program {
                                                 node: Assignment {
                                                     target: Identifier {
                                                         name: "chips",
-                                                        span: 410..415,
+                                                        span: 422..427,
                                                     },
                                                     value: Spanned {
                                                         node: Binary {
@@ -316,52 +316,52 @@ Program {
                                                                     [
                                                                         Identifier {
                                                                             name: "chips",
-                                                                            span: 418..423,
+                                                                            span: 430..435,
                                                                         },
                                                                     ],
                                                                 ),
-                                                                span: 418..423,
+                                                                span: 430..435,
                                                             },
                                                             right: Spanned {
                                                                 node: ScopedName(
                                                                     [
                                                                         Identifier {
                                                                             name: "chips2",
-                                                                            span: 426..432,
+                                                                            span: 438..444,
                                                                         },
                                                                     ],
                                                                 ),
-                                                                span: 426..432,
+                                                                span: 438..444,
                                                             },
                                                         },
-                                                        span: 418..432,
+                                                        span: 430..444,
                                                     },
                                                 },
-                                                span: 410..433,
+                                                span: 422..445,
                                             },
                                         ],
                                         tail_expression: None,
-                                        span: 396..443,
+                                        span: 408..455,
                                     },
                                 },
                                 FunctionDef {
                                     export: None,
                                     name: Identifier {
                                         name: "plus_mult",
-                                        span: 455..464,
+                                        span: 467..476,
                                     },
                                     params: [
                                         FunctionParam {
                                             public: true,
                                             name: Identifier {
                                                 name: "mult2",
-                                                span: 469..474,
+                                                span: 481..486,
                                             },
                                             ty: Named {
                                                 name: [
                                                     Identifier {
                                                         name: "u64",
-                                                        span: 476..479,
+                                                        span: 488..491,
                                                     },
                                                 ],
                                                 generics: [],
@@ -375,7 +375,7 @@ Program {
                                                 node: Assignment {
                                                     target: Identifier {
                                                         name: "mult",
-                                                        span: 495..499,
+                                                        span: 507..511,
                                                     },
                                                     value: Spanned {
                                                         node: Binary {
@@ -385,52 +385,52 @@ Program {
                                                                     [
                                                                         Identifier {
                                                                             name: "mult",
-                                                                            span: 502..506,
+                                                                            span: 514..518,
                                                                         },
                                                                     ],
                                                                 ),
-                                                                span: 502..506,
+                                                                span: 514..518,
                                                             },
                                                             right: Spanned {
                                                                 node: ScopedName(
                                                                     [
                                                                         Identifier {
                                                                             name: "mult2",
-                                                                            span: 509..514,
+                                                                            span: 521..526,
                                                                         },
                                                                     ],
                                                                 ),
-                                                                span: 509..514,
+                                                                span: 521..526,
                                                             },
                                                         },
-                                                        span: 502..514,
+                                                        span: 514..526,
                                                     },
                                                 },
-                                                span: 495..515,
+                                                span: 507..527,
                                             },
                                         ],
                                         tail_expression: None,
-                                        span: 481..525,
+                                        span: 493..537,
                                     },
                                 },
                                 FunctionDef {
                                     export: None,
                                     name: Identifier {
                                         name: "mult_mult",
-                                        span: 537..546,
+                                        span: 549..558,
                                     },
                                     params: [
                                         FunctionParam {
                                             public: true,
                                             name: Identifier {
                                                 name: "mult_pct",
-                                                span: 551..559,
+                                                span: 563..571,
                                             },
                                             ty: Named {
                                                 name: [
                                                     Identifier {
                                                         name: "u64",
-                                                        span: 561..564,
+                                                        span: 573..576,
                                                     },
                                                 ],
                                                 generics: [],
@@ -444,7 +444,7 @@ Program {
                                                 node: Assignment {
                                                     target: Identifier {
                                                         name: "mult",
-                                                        span: 580..584,
+                                                        span: 592..596,
                                                     },
                                                     value: Spanned {
                                                         node: Binary {
@@ -457,25 +457,25 @@ Program {
                                                                             [
                                                                                 Identifier {
                                                                                     name: "mult",
-                                                                                    span: 587..591,
+                                                                                    span: 599..603,
                                                                                 },
                                                                             ],
                                                                         ),
-                                                                        span: 587..591,
+                                                                        span: 599..603,
                                                                     },
                                                                     right: Spanned {
                                                                         node: ScopedName(
                                                                             [
                                                                                 Identifier {
                                                                                     name: "mult_pct",
-                                                                                    span: 594..602,
+                                                                                    span: 606..614,
                                                                                 },
                                                                             ],
                                                                         ),
-                                                                        span: 594..602,
+                                                                        span: 606..614,
                                                                     },
                                                                 },
-                                                                span: 587..602,
+                                                                span: 599..614,
                                                             },
                                                             right: Spanned {
                                                                 node: Literal(
@@ -486,24 +486,24 @@ Program {
                                                                         },
                                                                     ),
                                                                 ),
-                                                                span: 605..608,
+                                                                span: 617..620,
                                                             },
                                                         },
-                                                        span: 587..608,
+                                                        span: 599..620,
                                                     },
                                                 },
-                                                span: 580..609,
+                                                span: 592..621,
                                             },
                                         ],
                                         tail_expression: None,
-                                        span: 566..619,
+                                        span: 578..631,
                                     },
                                 },
                                 FunctionDef {
                                     export: None,
                                     name: Identifier {
                                         name: "finish",
-                                        span: 631..637,
+                                        span: 643..649,
                                     },
                                     params: [],
                                     return_type: None,
@@ -511,13 +511,13 @@ Program {
                                         statements: [
                                             Spanned {
                                                 node: Resume {
-                                                    span: 654..660,
+                                                    span: 666..672,
                                                 },
-                                                span: 654..661,
+                                                span: 666..673,
                                             },
                                         ],
                                         tail_expression: None,
-                                        span: 640..671,
+                                        span: 652..683,
                                     },
                                 },
                             ],
@@ -525,7 +525,7 @@ Program {
                     ],
                 },
             ),
-            span: 159..679,
+            span: 171..691,
         },
         Spanned {
             node: Function(
@@ -535,7 +535,7 @@ Program {
                     ),
                     name: Identifier {
                         name: "example",
-                        span: 691..698,
+                        span: 703..710,
                     },
                     params: [],
                     return_type: None,
@@ -549,7 +549,7 @@ Program {
                                         [
                                             Identifier {
                                                 name: "prog",
-                                                span: 711..715,
+                                                span: 723..727,
                                             },
                                         ],
                                     ),
@@ -561,23 +561,23 @@ Program {
                                                     [
                                                         Identifier {
                                                             name: "ScoreProgress",
-                                                            span: 718..731,
+                                                            span: 730..743,
                                                         },
                                                         Identifier {
                                                             name: "new",
-                                                            span: 733..736,
+                                                            span: 745..748,
                                                         },
                                                     ],
                                                 ),
-                                                span: 718..736,
+                                                span: 730..748,
                                             },
                                             args: [],
                                         },
-                                        span: 718..738,
+                                        span: 730..750,
                                     },
                                     else_branch: None,
                                 },
-                                span: 707..739,
+                                span: 719..751,
                             },
                             Spanned {
                                 node: Expression(
@@ -590,18 +590,18 @@ Program {
                                                             [
                                                                 Identifier {
                                                                     name: "prog",
-                                                                    span: 744..748,
+                                                                    span: 756..760,
                                                                 },
                                                             ],
                                                         ),
-                                                        span: 744..748,
+                                                        span: 756..760,
                                                     },
                                                     field: Identifier {
                                                         name: "plus_chips",
-                                                        span: 749..759,
+                                                        span: 761..771,
                                                     },
                                                 },
-                                                span: 744..759,
+                                                span: 756..771,
                                             },
                                             args: [
                                                 Spanned {
@@ -613,22 +613,22 @@ Program {
                                                             },
                                                         ),
                                                     ),
-                                                    span: 760..762,
+                                                    span: 772..774,
                                                 },
                                             ],
                                         },
-                                        span: 744..763,
+                                        span: 756..775,
                                     },
                                 ),
-                                span: 744..764,
+                                span: 756..776,
                             },
                         ],
                         tail_expression: None,
-                        span: 701..766,
+                        span: 713..778,
                     },
                 },
             ),
-            span: 681..766,
+            span: 693..778,
         },
         Spanned {
             node: Test(
@@ -636,7 +636,7 @@ Program {
                     description: Some(
                         StringLiteral {
                             value: "A Simple Example",
-                            span: 773..791,
+                            span: 785..803,
                         },
                     ),
                     body: Block {
@@ -650,26 +650,26 @@ Program {
                                                     [
                                                         Identifier {
                                                             name: "example",
-                                                            span: 798..805,
+                                                            span: 810..817,
                                                         },
                                                     ],
                                                 ),
-                                                span: 798..805,
+                                                span: 810..817,
                                             },
                                             args: [],
                                         },
-                                        span: 798..807,
+                                        span: 810..819,
                                     },
                                 ),
-                                span: 798..808,
+                                span: 810..820,
                             },
                         ],
                         tail_expression: None,
-                        span: 792..810,
+                        span: 804..822,
                     },
                 },
             ),
-            span: 768..810,
+            span: 780..822,
         },
     ],
 }
@@ -752,15 +752,15 @@ TypedProgram {
                                 name_span: 19..29,
                                 params: [
                                     TypedFunctionParam {
-                                        public: false,
+                                        public: true,
                                         name: Identifier {
                                             name: "chips",
-                                            span: 30..35,
+                                            span: 34..39,
                                         },
                                         ty: Int(
                                             U64,
                                         ),
-                                        ty_span: 37..40,
+                                        ty_span: 41..44,
                                     },
                                 ],
                                 result: Unit,
@@ -774,23 +774,23 @@ TypedProgram {
                         TypedAbiMethodDecl {
                             name: Identifier {
                                 name: "plus_mult",
-                                span: 50..59,
+                                span: 54..63,
                             },
                             id: NameId(5),
                             ty: FunctionType {
                                 kind: Normal,
-                                name_span: 50..59,
+                                name_span: 54..63,
                                 params: [
                                     TypedFunctionParam {
-                                        public: false,
+                                        public: true,
                                         name: Identifier {
                                             name: "mult",
-                                            span: 60..64,
+                                            span: 68..72,
                                         },
                                         ty: Int(
                                             U64,
                                         ),
-                                        ty_span: 66..69,
+                                        ty_span: 74..77,
                                     },
                                 ],
                                 result: Unit,
@@ -804,23 +804,23 @@ TypedProgram {
                         TypedAbiMethodDecl {
                             name: Identifier {
                                 name: "mult_mult",
-                                span: 79..88,
+                                span: 87..96,
                             },
                             id: NameId(6),
                             ty: FunctionType {
                                 kind: Normal,
-                                name_span: 79..88,
+                                name_span: 87..96,
                                 params: [
                                     TypedFunctionParam {
-                                        public: false,
+                                        public: true,
                                         name: Identifier {
                                             name: "mult_pct",
-                                            span: 89..97,
+                                            span: 101..109,
                                         },
                                         ty: Int(
                                             U64,
                                         ),
-                                        ty_span: 99..102,
+                                        ty_span: 111..114,
                                     },
                                 ],
                                 result: Unit,
@@ -834,12 +834,12 @@ TypedProgram {
                         TypedAbiMethodDecl {
                             name: Identifier {
                                 name: "finish",
-                                span: 112..118,
+                                span: 124..130,
                             },
                             id: NameId(7),
                             ty: FunctionType {
                                 kind: Normal,
-                                name_span: 112..118,
+                                name_span: 124..130,
                                 params: [],
                                 result: Unit,
                                 callee: Some(
@@ -863,15 +863,15 @@ TypedProgram {
                             name_span: 19..29,
                             params: [
                                 TypedFunctionParam {
-                                    public: false,
+                                    public: true,
                                     name: Identifier {
                                         name: "chips",
-                                        span: 30..35,
+                                        span: 34..39,
                                     },
                                     ty: Int(
                                         U64,
                                     ),
-                                    ty_span: 37..40,
+                                    ty_span: 41..44,
                                 },
                             ],
                             result: Unit,
@@ -885,23 +885,23 @@ TypedProgram {
                     TypedAbiMethodDecl {
                         name: Identifier {
                             name: "plus_mult",
-                            span: 50..59,
+                            span: 54..63,
                         },
                         id: NameId(5),
                         ty: FunctionType {
                             kind: Normal,
-                            name_span: 50..59,
+                            name_span: 54..63,
                             params: [
                                 TypedFunctionParam {
-                                    public: false,
+                                    public: true,
                                     name: Identifier {
                                         name: "mult",
-                                        span: 60..64,
+                                        span: 68..72,
                                     },
                                     ty: Int(
                                         U64,
                                     ),
-                                    ty_span: 66..69,
+                                    ty_span: 74..77,
                                 },
                             ],
                             result: Unit,
@@ -915,23 +915,23 @@ TypedProgram {
                     TypedAbiMethodDecl {
                         name: Identifier {
                             name: "mult_mult",
-                            span: 79..88,
+                            span: 87..96,
                         },
                         id: NameId(6),
                         ty: FunctionType {
                             kind: Normal,
-                            name_span: 79..88,
+                            name_span: 87..96,
                             params: [
                                 TypedFunctionParam {
-                                    public: false,
+                                    public: true,
                                     name: Identifier {
                                         name: "mult_pct",
-                                        span: 89..97,
+                                        span: 101..109,
                                     },
                                     ty: Int(
                                         U64,
                                     ),
-                                    ty_span: 99..102,
+                                    ty_span: 111..114,
                                 },
                             ],
                             result: Unit,
@@ -945,12 +945,12 @@ TypedProgram {
                     TypedAbiMethodDecl {
                         name: Identifier {
                             name: "finish",
-                            span: 112..118,
+                            span: 124..130,
                         },
                         id: NameId(7),
                         ty: FunctionType {
                             kind: Normal,
-                            name_span: 112..118,
+                            name_span: 124..130,
                             params: [],
                             result: Unit,
                             callee: Some(
@@ -963,23 +963,23 @@ TypedProgram {
                     TypedAbiMethodDecl {
                         name: Identifier {
                             name: "Finish",
-                            span: 132..138,
+                            span: 144..150,
                         },
                         id: NameId(8),
                         ty: FunctionType {
                             kind: Emit,
-                            name_span: 132..138,
+                            name_span: 144..150,
                             params: [
                                 TypedFunctionParam {
                                     public: true,
                                     name: Identifier {
                                         name: "total",
-                                        span: 143..148,
+                                        span: 155..160,
                                     },
                                     ty: Int(
                                         U64,
                                     ),
-                                    ty_span: 150..153,
+                                    ty_span: 162..165,
                                 },
                             ],
                             result: Unit,
@@ -997,7 +997,7 @@ TypedProgram {
             TypedUtxoDef {
                 name: Identifier {
                     name: "ScoreProgress",
-                    span: 164..177,
+                    span: 176..189,
                 },
                 parts: [
                     Storage(
@@ -1005,7 +1005,7 @@ TypedProgram {
                             TypedUtxoGlobal {
                                 name: Identifier {
                                     name: "chips",
-                                    span: 210..215,
+                                    span: 222..227,
                                 },
                                 ty: Int(
                                     U64,
@@ -1014,7 +1014,7 @@ TypedProgram {
                             TypedUtxoGlobal {
                                 name: Identifier {
                                     name: "mult",
-                                    span: 238..242,
+                                    span: 250..254,
                                 },
                                 ty: Int(
                                     U64,
@@ -1029,12 +1029,12 @@ TypedProgram {
                             ),
                             name: Identifier {
                                 name: "new",
-                                span: 268..271,
+                                span: 280..283,
                             },
                             id: NameId(10),
                             ty: FunctionType {
                                 kind: Normal,
-                                name_span: 268..271,
+                                name_span: 280..283,
                                 params: [],
                                 result: Unit,
                                 callee: Some(
@@ -1068,15 +1068,15 @@ TypedProgram {
                                                                         name_span: 19..29,
                                                                         params: [
                                                                             TypedFunctionParam {
-                                                                                public: false,
+                                                                                public: true,
                                                                                 name: Identifier {
                                                                                     name: "chips",
-                                                                                    span: 30..35,
+                                                                                    span: 34..39,
                                                                                 },
                                                                                 ty: Int(
                                                                                     U64,
                                                                                 ),
-                                                                                ty_span: 37..40,
+                                                                                ty_span: 41..44,
                                                                             },
                                                                         ],
                                                                         result: Unit,
@@ -1090,23 +1090,23 @@ TypedProgram {
                                                                 TypedAbiMethodDecl {
                                                                     name: Identifier {
                                                                         name: "plus_mult",
-                                                                        span: 50..59,
+                                                                        span: 54..63,
                                                                     },
                                                                     id: NameId(5),
                                                                     ty: FunctionType {
                                                                         kind: Normal,
-                                                                        name_span: 50..59,
+                                                                        name_span: 54..63,
                                                                         params: [
                                                                             TypedFunctionParam {
-                                                                                public: false,
+                                                                                public: true,
                                                                                 name: Identifier {
                                                                                     name: "mult",
-                                                                                    span: 60..64,
+                                                                                    span: 68..72,
                                                                                 },
                                                                                 ty: Int(
                                                                                     U64,
                                                                                 ),
-                                                                                ty_span: 66..69,
+                                                                                ty_span: 74..77,
                                                                             },
                                                                         ],
                                                                         result: Unit,
@@ -1120,23 +1120,23 @@ TypedProgram {
                                                                 TypedAbiMethodDecl {
                                                                     name: Identifier {
                                                                         name: "mult_mult",
-                                                                        span: 79..88,
+                                                                        span: 87..96,
                                                                     },
                                                                     id: NameId(6),
                                                                     ty: FunctionType {
                                                                         kind: Normal,
-                                                                        name_span: 79..88,
+                                                                        name_span: 87..96,
                                                                         params: [
                                                                             TypedFunctionParam {
-                                                                                public: false,
+                                                                                public: true,
                                                                                 name: Identifier {
                                                                                     name: "mult_pct",
-                                                                                    span: 89..97,
+                                                                                    span: 101..109,
                                                                                 },
                                                                                 ty: Int(
                                                                                     U64,
                                                                                 ),
-                                                                                ty_span: 99..102,
+                                                                                ty_span: 111..114,
                                                                             },
                                                                         ],
                                                                         result: Unit,
@@ -1150,12 +1150,12 @@ TypedProgram {
                                                                 TypedAbiMethodDecl {
                                                                     name: Identifier {
                                                                         name: "finish",
-                                                                        span: 112..118,
+                                                                        span: 124..130,
                                                                     },
                                                                     id: NameId(7),
                                                                     ty: FunctionType {
                                                                         kind: Normal,
-                                                                        name_span: 112..118,
+                                                                        name_span: 124..130,
                                                                         params: [],
                                                                         result: Unit,
                                                                         callee: Some(
@@ -1170,7 +1170,7 @@ TypedProgram {
                                                     ],
                                                 },
                                             },
-                                            span: 284..296,
+                                            span: 296..308,
                                         },
                                     ),
                                     Expression(
@@ -1183,18 +1183,18 @@ TypedProgram {
                                                             ty: Function(
                                                                 FunctionType {
                                                                     kind: Emit,
-                                                                    name_span: 132..138,
+                                                                    name_span: 144..150,
                                                                     params: [
                                                                         TypedFunctionParam {
                                                                             public: true,
                                                                             name: Identifier {
                                                                                 name: "total",
-                                                                                span: 143..148,
+                                                                                span: 155..160,
                                                                             },
                                                                             ty: Int(
                                                                                 U64,
                                                                             ),
-                                                                            ty_span: 150..153,
+                                                                            ty_span: 162..165,
                                                                         },
                                                                     ],
                                                                     result: Unit,
@@ -1209,7 +1209,7 @@ TypedProgram {
                                                                 name: [
                                                                     Identifier {
                                                                         name: "Finish",
-                                                                        span: 311..317,
+                                                                        span: 323..329,
                                                                     },
                                                                 ],
                                                                 constant: Some(
@@ -1217,7 +1217,7 @@ TypedProgram {
                                                                 ),
                                                             },
                                                         },
-                                                        span: 311..317,
+                                                        span: 323..329,
                                                     },
                                                     args: [
                                                         Spanned {
@@ -1236,13 +1236,13 @@ TypedProgram {
                                                                                 name: [
                                                                                     Identifier {
                                                                                         name: "chips",
-                                                                                        span: 318..323,
+                                                                                        span: 330..335,
                                                                                     },
                                                                                 ],
                                                                                 constant: None,
                                                                             },
                                                                         },
-                                                                        span: 318..323,
+                                                                        span: 330..335,
                                                                     },
                                                                     right: Spanned {
                                                                         node: TypedExpr {
@@ -1253,22 +1253,22 @@ TypedProgram {
                                                                                 name: [
                                                                                     Identifier {
                                                                                         name: "mult",
-                                                                                        span: 326..330,
+                                                                                        span: 338..342,
                                                                                     },
                                                                                 ],
                                                                                 constant: None,
                                                                             },
                                                                         },
-                                                                        span: 326..330,
+                                                                        span: 338..342,
                                                                     },
                                                                 },
                                                             },
-                                                            span: 318..330,
+                                                            span: 330..342,
                                                         },
                                                     ],
                                                 },
                                             },
-                                            span: 311..317,
+                                            span: 323..329,
                                         },
                                     ),
                                 ],
@@ -1277,7 +1277,7 @@ TypedProgram {
                         },
                     ),
                     AbiImpl {
-                        span: 349..354,
+                        span: 361..366,
                         abi: AbiType {
                             name: Identifier {
                                 name: "Score",
@@ -1295,15 +1295,15 @@ TypedProgram {
                                         name_span: 19..29,
                                         params: [
                                             TypedFunctionParam {
-                                                public: false,
+                                                public: true,
                                                 name: Identifier {
                                                     name: "chips",
-                                                    span: 30..35,
+                                                    span: 34..39,
                                                 },
                                                 ty: Int(
                                                     U64,
                                                 ),
-                                                ty_span: 37..40,
+                                                ty_span: 41..44,
                                             },
                                         ],
                                         result: Unit,
@@ -1317,23 +1317,23 @@ TypedProgram {
                                 TypedAbiMethodDecl {
                                     name: Identifier {
                                         name: "plus_mult",
-                                        span: 50..59,
+                                        span: 54..63,
                                     },
                                     id: NameId(5),
                                     ty: FunctionType {
                                         kind: Normal,
-                                        name_span: 50..59,
+                                        name_span: 54..63,
                                         params: [
                                             TypedFunctionParam {
-                                                public: false,
+                                                public: true,
                                                 name: Identifier {
                                                     name: "mult",
-                                                    span: 60..64,
+                                                    span: 68..72,
                                                 },
                                                 ty: Int(
                                                     U64,
                                                 ),
-                                                ty_span: 66..69,
+                                                ty_span: 74..77,
                                             },
                                         ],
                                         result: Unit,
@@ -1347,23 +1347,23 @@ TypedProgram {
                                 TypedAbiMethodDecl {
                                     name: Identifier {
                                         name: "mult_mult",
-                                        span: 79..88,
+                                        span: 87..96,
                                     },
                                     id: NameId(6),
                                     ty: FunctionType {
                                         kind: Normal,
-                                        name_span: 79..88,
+                                        name_span: 87..96,
                                         params: [
                                             TypedFunctionParam {
-                                                public: false,
+                                                public: true,
                                                 name: Identifier {
                                                     name: "mult_pct",
-                                                    span: 89..97,
+                                                    span: 101..109,
                                                 },
                                                 ty: Int(
                                                     U64,
                                                 ),
-                                                ty_span: 99..102,
+                                                ty_span: 111..114,
                                             },
                                         ],
                                         result: Unit,
@@ -1377,12 +1377,12 @@ TypedProgram {
                                 TypedAbiMethodDecl {
                                     name: Identifier {
                                         name: "finish",
-                                        span: 112..118,
+                                        span: 124..130,
                                     },
                                     id: NameId(7),
                                     ty: FunctionType {
                                         kind: Normal,
-                                        name_span: 112..118,
+                                        name_span: 124..130,
                                         params: [],
                                         result: Unit,
                                         callee: Some(
@@ -1399,23 +1399,23 @@ TypedProgram {
                                 export: None,
                                 name: Identifier {
                                     name: "plus_chips",
-                                    span: 368..378,
+                                    span: 380..390,
                                 },
                                 id: NameId(12),
                                 ty: FunctionType {
                                     kind: Normal,
-                                    name_span: 368..378,
+                                    name_span: 380..390,
                                     params: [
                                         TypedFunctionParam {
                                             public: true,
                                             name: Identifier {
                                                 name: "chips2",
-                                                span: 383..389,
+                                                span: 395..401,
                                             },
                                             ty: Int(
                                                 U64,
                                             ),
-                                            ty_span: 391..394,
+                                            ty_span: 403..406,
                                         },
                                     ],
                                     result: Unit,
@@ -1430,7 +1430,7 @@ TypedProgram {
                                         Assignment {
                                             target: Identifier {
                                                 name: "chips",
-                                                span: 410..415,
+                                                span: 422..427,
                                             },
                                             value: Spanned {
                                                 node: TypedExpr {
@@ -1448,13 +1448,13 @@ TypedProgram {
                                                                     name: [
                                                                         Identifier {
                                                                             name: "chips",
-                                                                            span: 418..423,
+                                                                            span: 430..435,
                                                                         },
                                                                     ],
                                                                     constant: None,
                                                                 },
                                                             },
-                                                            span: 418..423,
+                                                            span: 430..435,
                                                         },
                                                         right: Spanned {
                                                             node: TypedExpr {
@@ -1465,17 +1465,17 @@ TypedProgram {
                                                                     name: [
                                                                         Identifier {
                                                                             name: "chips2",
-                                                                            span: 426..432,
+                                                                            span: 438..444,
                                                                         },
                                                                     ],
                                                                     constant: None,
                                                                 },
                                                             },
-                                                            span: 426..432,
+                                                            span: 438..444,
                                                         },
                                                     },
                                                 },
-                                                span: 418..432,
+                                                span: 430..444,
                                             },
                                         },
                                     ],
@@ -1486,23 +1486,23 @@ TypedProgram {
                                 export: None,
                                 name: Identifier {
                                     name: "plus_mult",
-                                    span: 455..464,
+                                    span: 467..476,
                                 },
                                 id: NameId(13),
                                 ty: FunctionType {
                                     kind: Normal,
-                                    name_span: 455..464,
+                                    name_span: 467..476,
                                     params: [
                                         TypedFunctionParam {
                                             public: true,
                                             name: Identifier {
                                                 name: "mult2",
-                                                span: 469..474,
+                                                span: 481..486,
                                             },
                                             ty: Int(
                                                 U64,
                                             ),
-                                            ty_span: 476..479,
+                                            ty_span: 488..491,
                                         },
                                     ],
                                     result: Unit,
@@ -1517,7 +1517,7 @@ TypedProgram {
                                         Assignment {
                                             target: Identifier {
                                                 name: "mult",
-                                                span: 495..499,
+                                                span: 507..511,
                                             },
                                             value: Spanned {
                                                 node: TypedExpr {
@@ -1535,13 +1535,13 @@ TypedProgram {
                                                                     name: [
                                                                         Identifier {
                                                                             name: "mult",
-                                                                            span: 502..506,
+                                                                            span: 514..518,
                                                                         },
                                                                     ],
                                                                     constant: None,
                                                                 },
                                                             },
-                                                            span: 502..506,
+                                                            span: 514..518,
                                                         },
                                                         right: Spanned {
                                                             node: TypedExpr {
@@ -1552,17 +1552,17 @@ TypedProgram {
                                                                     name: [
                                                                         Identifier {
                                                                             name: "mult2",
-                                                                            span: 509..514,
+                                                                            span: 521..526,
                                                                         },
                                                                     ],
                                                                     constant: None,
                                                                 },
                                                             },
-                                                            span: 509..514,
+                                                            span: 521..526,
                                                         },
                                                     },
                                                 },
-                                                span: 502..514,
+                                                span: 514..526,
                                             },
                                         },
                                     ],
@@ -1573,23 +1573,23 @@ TypedProgram {
                                 export: None,
                                 name: Identifier {
                                     name: "mult_mult",
-                                    span: 537..546,
+                                    span: 549..558,
                                 },
                                 id: NameId(14),
                                 ty: FunctionType {
                                     kind: Normal,
-                                    name_span: 537..546,
+                                    name_span: 549..558,
                                     params: [
                                         TypedFunctionParam {
                                             public: true,
                                             name: Identifier {
                                                 name: "mult_pct",
-                                                span: 551..559,
+                                                span: 563..571,
                                             },
                                             ty: Int(
                                                 U64,
                                             ),
-                                            ty_span: 561..564,
+                                            ty_span: 573..576,
                                         },
                                     ],
                                     result: Unit,
@@ -1604,7 +1604,7 @@ TypedProgram {
                                         Assignment {
                                             target: Identifier {
                                                 name: "mult",
-                                                span: 580..584,
+                                                span: 592..596,
                                             },
                                             value: Spanned {
                                                 node: TypedExpr {
@@ -1629,13 +1629,13 @@ TypedProgram {
                                                                                 name: [
                                                                                     Identifier {
                                                                                         name: "mult",
-                                                                                        span: 587..591,
+                                                                                        span: 599..603,
                                                                                     },
                                                                                 ],
                                                                                 constant: None,
                                                                             },
                                                                         },
-                                                                        span: 587..591,
+                                                                        span: 599..603,
                                                                     },
                                                                     right: Spanned {
                                                                         node: TypedExpr {
@@ -1646,17 +1646,17 @@ TypedProgram {
                                                                                 name: [
                                                                                     Identifier {
                                                                                         name: "mult_pct",
-                                                                                        span: 594..602,
+                                                                                        span: 606..614,
                                                                                     },
                                                                                 ],
                                                                                 constant: None,
                                                                             },
                                                                         },
-                                                                        span: 594..602,
+                                                                        span: 606..614,
                                                                     },
                                                                 },
                                                             },
-                                                            span: 587..602,
+                                                            span: 599..614,
                                                         },
                                                         right: Spanned {
                                                             node: TypedExpr {
@@ -1672,11 +1672,11 @@ TypedProgram {
                                                                     ),
                                                                 ),
                                                             },
-                                                            span: 605..608,
+                                                            span: 617..620,
                                                         },
                                                     },
                                                 },
-                                                span: 587..608,
+                                                span: 599..620,
                                             },
                                         },
                                     ],
@@ -1687,12 +1687,12 @@ TypedProgram {
                                 export: None,
                                 name: Identifier {
                                     name: "finish",
-                                    span: 631..637,
+                                    span: 643..649,
                                 },
                                 id: NameId(15),
                                 ty: FunctionType {
                                     kind: Normal,
-                                    name_span: 631..637,
+                                    name_span: 643..649,
                                     params: [],
                                     result: Unit,
                                     callee: Some(
@@ -1733,15 +1733,15 @@ TypedProgram {
                                         name_span: 19..29,
                                         params: [
                                             TypedFunctionParam {
-                                                public: false,
+                                                public: true,
                                                 name: Identifier {
                                                     name: "chips",
-                                                    span: 30..35,
+                                                    span: 34..39,
                                                 },
                                                 ty: Int(
                                                     U64,
                                                 ),
-                                                ty_span: 37..40,
+                                                ty_span: 41..44,
                                             },
                                         ],
                                         result: Unit,
@@ -1755,23 +1755,23 @@ TypedProgram {
                                 TypedAbiMethodDecl {
                                     name: Identifier {
                                         name: "plus_mult",
-                                        span: 50..59,
+                                        span: 54..63,
                                     },
                                     id: NameId(5),
                                     ty: FunctionType {
                                         kind: Normal,
-                                        name_span: 50..59,
+                                        name_span: 54..63,
                                         params: [
                                             TypedFunctionParam {
-                                                public: false,
+                                                public: true,
                                                 name: Identifier {
                                                     name: "mult",
-                                                    span: 60..64,
+                                                    span: 68..72,
                                                 },
                                                 ty: Int(
                                                     U64,
                                                 ),
-                                                ty_span: 66..69,
+                                                ty_span: 74..77,
                                             },
                                         ],
                                         result: Unit,
@@ -1785,23 +1785,23 @@ TypedProgram {
                                 TypedAbiMethodDecl {
                                     name: Identifier {
                                         name: "mult_mult",
-                                        span: 79..88,
+                                        span: 87..96,
                                     },
                                     id: NameId(6),
                                     ty: FunctionType {
                                         kind: Normal,
-                                        name_span: 79..88,
+                                        name_span: 87..96,
                                         params: [
                                             TypedFunctionParam {
-                                                public: false,
+                                                public: true,
                                                 name: Identifier {
                                                     name: "mult_pct",
-                                                    span: 89..97,
+                                                    span: 101..109,
                                                 },
                                                 ty: Int(
                                                     U64,
                                                 ),
-                                                ty_span: 99..102,
+                                                ty_span: 111..114,
                                             },
                                         ],
                                         result: Unit,
@@ -1815,12 +1815,12 @@ TypedProgram {
                                 TypedAbiMethodDecl {
                                     name: Identifier {
                                         name: "finish",
-                                        span: 112..118,
+                                        span: 124..130,
                                     },
                                     id: NameId(7),
                                     ty: FunctionType {
                                         kind: Normal,
-                                        name_span: 112..118,
+                                        name_span: 124..130,
                                         params: [],
                                         result: Unit,
                                         callee: Some(
@@ -1851,15 +1851,15 @@ TypedProgram {
                                         name_span: 19..29,
                                         params: [
                                             TypedFunctionParam {
-                                                public: false,
+                                                public: true,
                                                 name: Identifier {
                                                     name: "chips",
-                                                    span: 30..35,
+                                                    span: 34..39,
                                                 },
                                                 ty: Int(
                                                     U64,
                                                 ),
-                                                ty_span: 37..40,
+                                                ty_span: 41..44,
                                             },
                                         ],
                                         result: Unit,
@@ -1873,23 +1873,23 @@ TypedProgram {
                                 TypedAbiMethodDecl {
                                     name: Identifier {
                                         name: "plus_mult",
-                                        span: 50..59,
+                                        span: 54..63,
                                     },
                                     id: NameId(5),
                                     ty: FunctionType {
                                         kind: Normal,
-                                        name_span: 50..59,
+                                        name_span: 54..63,
                                         params: [
                                             TypedFunctionParam {
-                                                public: false,
+                                                public: true,
                                                 name: Identifier {
                                                     name: "mult",
-                                                    span: 60..64,
+                                                    span: 68..72,
                                                 },
                                                 ty: Int(
                                                     U64,
                                                 ),
-                                                ty_span: 66..69,
+                                                ty_span: 74..77,
                                             },
                                         ],
                                         result: Unit,
@@ -1903,23 +1903,23 @@ TypedProgram {
                                 TypedAbiMethodDecl {
                                     name: Identifier {
                                         name: "mult_mult",
-                                        span: 79..88,
+                                        span: 87..96,
                                     },
                                     id: NameId(6),
                                     ty: FunctionType {
                                         kind: Normal,
-                                        name_span: 79..88,
+                                        name_span: 87..96,
                                         params: [
                                             TypedFunctionParam {
-                                                public: false,
+                                                public: true,
                                                 name: Identifier {
                                                     name: "mult_pct",
-                                                    span: 89..97,
+                                                    span: 101..109,
                                                 },
                                                 ty: Int(
                                                     U64,
                                                 ),
-                                                ty_span: 99..102,
+                                                ty_span: 111..114,
                                             },
                                         ],
                                         result: Unit,
@@ -1933,12 +1933,12 @@ TypedProgram {
                                 TypedAbiMethodDecl {
                                     name: Identifier {
                                         name: "finish",
-                                        span: 112..118,
+                                        span: 124..130,
                                     },
                                     id: NameId(7),
                                     ty: FunctionType {
                                         kind: Normal,
-                                        name_span: 112..118,
+                                        name_span: 124..130,
                                         params: [],
                                         result: Unit,
                                         callee: Some(
@@ -1961,12 +1961,12 @@ TypedProgram {
                 ),
                 name: Identifier {
                     name: "example",
-                    span: 691..698,
+                    span: 703..710,
                 },
                 id: NameId(11),
                 ty: FunctionType {
                     kind: Normal,
-                    name_span: 691..698,
+                    name_span: 703..710,
                     params: [],
                     result: Unit,
                     callee: Some(
@@ -1983,7 +1983,7 @@ TypedProgram {
                             pattern: Binding(
                                 Identifier {
                                     name: "prog",
-                                    span: 711..715,
+                                    span: 723..727,
                                 },
                             ),
                             value: Spanned {
@@ -2011,15 +2011,15 @@ TypedProgram {
                                                                 name_span: 19..29,
                                                                 params: [
                                                                     TypedFunctionParam {
-                                                                        public: false,
+                                                                        public: true,
                                                                         name: Identifier {
                                                                             name: "chips",
-                                                                            span: 30..35,
+                                                                            span: 34..39,
                                                                         },
                                                                         ty: Int(
                                                                             U64,
                                                                         ),
-                                                                        ty_span: 37..40,
+                                                                        ty_span: 41..44,
                                                                     },
                                                                 ],
                                                                 result: Unit,
@@ -2033,23 +2033,23 @@ TypedProgram {
                                                         TypedAbiMethodDecl {
                                                             name: Identifier {
                                                                 name: "plus_mult",
-                                                                span: 50..59,
+                                                                span: 54..63,
                                                             },
                                                             id: NameId(5),
                                                             ty: FunctionType {
                                                                 kind: Normal,
-                                                                name_span: 50..59,
+                                                                name_span: 54..63,
                                                                 params: [
                                                                     TypedFunctionParam {
-                                                                        public: false,
+                                                                        public: true,
                                                                         name: Identifier {
                                                                             name: "mult",
-                                                                            span: 60..64,
+                                                                            span: 68..72,
                                                                         },
                                                                         ty: Int(
                                                                             U64,
                                                                         ),
-                                                                        ty_span: 66..69,
+                                                                        ty_span: 74..77,
                                                                     },
                                                                 ],
                                                                 result: Unit,
@@ -2063,23 +2063,23 @@ TypedProgram {
                                                         TypedAbiMethodDecl {
                                                             name: Identifier {
                                                                 name: "mult_mult",
-                                                                span: 79..88,
+                                                                span: 87..96,
                                                             },
                                                             id: NameId(6),
                                                             ty: FunctionType {
                                                                 kind: Normal,
-                                                                name_span: 79..88,
+                                                                name_span: 87..96,
                                                                 params: [
                                                                     TypedFunctionParam {
-                                                                        public: false,
+                                                                        public: true,
                                                                         name: Identifier {
                                                                             name: "mult_pct",
-                                                                            span: 89..97,
+                                                                            span: 101..109,
                                                                         },
                                                                         ty: Int(
                                                                             U64,
                                                                         ),
-                                                                        ty_span: 99..102,
+                                                                        ty_span: 111..114,
                                                                     },
                                                                 ],
                                                                 result: Unit,
@@ -2093,12 +2093,12 @@ TypedProgram {
                                                         TypedAbiMethodDecl {
                                                             name: Identifier {
                                                                 name: "finish",
-                                                                span: 112..118,
+                                                                span: 124..130,
                                                             },
                                                             id: NameId(7),
                                                             ty: FunctionType {
                                                                 kind: Normal,
-                                                                name_span: 112..118,
+                                                                name_span: 124..130,
                                                                 params: [],
                                                                 result: Unit,
                                                                 callee: Some(
@@ -2129,15 +2129,15 @@ TypedProgram {
                                                                 name_span: 19..29,
                                                                 params: [
                                                                     TypedFunctionParam {
-                                                                        public: false,
+                                                                        public: true,
                                                                         name: Identifier {
                                                                             name: "chips",
-                                                                            span: 30..35,
+                                                                            span: 34..39,
                                                                         },
                                                                         ty: Int(
                                                                             U64,
                                                                         ),
-                                                                        ty_span: 37..40,
+                                                                        ty_span: 41..44,
                                                                     },
                                                                 ],
                                                                 result: Unit,
@@ -2151,23 +2151,23 @@ TypedProgram {
                                                         TypedAbiMethodDecl {
                                                             name: Identifier {
                                                                 name: "plus_mult",
-                                                                span: 50..59,
+                                                                span: 54..63,
                                                             },
                                                             id: NameId(5),
                                                             ty: FunctionType {
                                                                 kind: Normal,
-                                                                name_span: 50..59,
+                                                                name_span: 54..63,
                                                                 params: [
                                                                     TypedFunctionParam {
-                                                                        public: false,
+                                                                        public: true,
                                                                         name: Identifier {
                                                                             name: "mult",
-                                                                            span: 60..64,
+                                                                            span: 68..72,
                                                                         },
                                                                         ty: Int(
                                                                             U64,
                                                                         ),
-                                                                        ty_span: 66..69,
+                                                                        ty_span: 74..77,
                                                                     },
                                                                 ],
                                                                 result: Unit,
@@ -2181,23 +2181,23 @@ TypedProgram {
                                                         TypedAbiMethodDecl {
                                                             name: Identifier {
                                                                 name: "mult_mult",
-                                                                span: 79..88,
+                                                                span: 87..96,
                                                             },
                                                             id: NameId(6),
                                                             ty: FunctionType {
                                                                 kind: Normal,
-                                                                name_span: 79..88,
+                                                                name_span: 87..96,
                                                                 params: [
                                                                     TypedFunctionParam {
-                                                                        public: false,
+                                                                        public: true,
                                                                         name: Identifier {
                                                                             name: "mult_pct",
-                                                                            span: 89..97,
+                                                                            span: 101..109,
                                                                         },
                                                                         ty: Int(
                                                                             U64,
                                                                         ),
-                                                                        ty_span: 99..102,
+                                                                        ty_span: 111..114,
                                                                     },
                                                                 ],
                                                                 result: Unit,
@@ -2211,12 +2211,12 @@ TypedProgram {
                                                         TypedAbiMethodDecl {
                                                             name: Identifier {
                                                                 name: "finish",
-                                                                span: 112..118,
+                                                                span: 124..130,
                                                             },
                                                             id: NameId(7),
                                                             ty: FunctionType {
                                                                 kind: Normal,
-                                                                name_span: 112..118,
+                                                                name_span: 124..130,
                                                                 params: [],
                                                                 result: Unit,
                                                                 callee: Some(
@@ -2237,7 +2237,7 @@ TypedProgram {
                                                 ty: Function(
                                                     FunctionType {
                                                         kind: Normal,
-                                                        name_span: 268..271,
+                                                        name_span: 280..283,
                                                         params: [],
                                                         result: Utxo(
                                                             UtxoType {
@@ -2262,15 +2262,15 @@ TypedProgram {
                                                                                     name_span: 19..29,
                                                                                     params: [
                                                                                         TypedFunctionParam {
-                                                                                            public: false,
+                                                                                            public: true,
                                                                                             name: Identifier {
                                                                                                 name: "chips",
-                                                                                                span: 30..35,
+                                                                                                span: 34..39,
                                                                                             },
                                                                                             ty: Int(
                                                                                                 U64,
                                                                                             ),
-                                                                                            ty_span: 37..40,
+                                                                                            ty_span: 41..44,
                                                                                         },
                                                                                     ],
                                                                                     result: Unit,
@@ -2284,23 +2284,23 @@ TypedProgram {
                                                                             TypedAbiMethodDecl {
                                                                                 name: Identifier {
                                                                                     name: "plus_mult",
-                                                                                    span: 50..59,
+                                                                                    span: 54..63,
                                                                                 },
                                                                                 id: NameId(5),
                                                                                 ty: FunctionType {
                                                                                     kind: Normal,
-                                                                                    name_span: 50..59,
+                                                                                    name_span: 54..63,
                                                                                     params: [
                                                                                         TypedFunctionParam {
-                                                                                            public: false,
+                                                                                            public: true,
                                                                                             name: Identifier {
                                                                                                 name: "mult",
-                                                                                                span: 60..64,
+                                                                                                span: 68..72,
                                                                                             },
                                                                                             ty: Int(
                                                                                                 U64,
                                                                                             ),
-                                                                                            ty_span: 66..69,
+                                                                                            ty_span: 74..77,
                                                                                         },
                                                                                     ],
                                                                                     result: Unit,
@@ -2314,23 +2314,23 @@ TypedProgram {
                                                                             TypedAbiMethodDecl {
                                                                                 name: Identifier {
                                                                                     name: "mult_mult",
-                                                                                    span: 79..88,
+                                                                                    span: 87..96,
                                                                                 },
                                                                                 id: NameId(6),
                                                                                 ty: FunctionType {
                                                                                     kind: Normal,
-                                                                                    name_span: 79..88,
+                                                                                    name_span: 87..96,
                                                                                     params: [
                                                                                         TypedFunctionParam {
-                                                                                            public: false,
+                                                                                            public: true,
                                                                                             name: Identifier {
                                                                                                 name: "mult_pct",
-                                                                                                span: 89..97,
+                                                                                                span: 101..109,
                                                                                             },
                                                                                             ty: Int(
                                                                                                 U64,
                                                                                             ),
-                                                                                            ty_span: 99..102,
+                                                                                            ty_span: 111..114,
                                                                                         },
                                                                                     ],
                                                                                     result: Unit,
@@ -2344,12 +2344,12 @@ TypedProgram {
                                                                             TypedAbiMethodDecl {
                                                                                 name: Identifier {
                                                                                     name: "finish",
-                                                                                    span: 112..118,
+                                                                                    span: 124..130,
                                                                                 },
                                                                                 id: NameId(7),
                                                                                 ty: FunctionType {
                                                                                     kind: Normal,
-                                                                                    name_span: 112..118,
+                                                                                    name_span: 124..130,
                                                                                     params: [],
                                                                                     result: Unit,
                                                                                     callee: Some(
@@ -2380,15 +2380,15 @@ TypedProgram {
                                                                                     name_span: 19..29,
                                                                                     params: [
                                                                                         TypedFunctionParam {
-                                                                                            public: false,
+                                                                                            public: true,
                                                                                             name: Identifier {
                                                                                                 name: "chips",
-                                                                                                span: 30..35,
+                                                                                                span: 34..39,
                                                                                             },
                                                                                             ty: Int(
                                                                                                 U64,
                                                                                             ),
-                                                                                            ty_span: 37..40,
+                                                                                            ty_span: 41..44,
                                                                                         },
                                                                                     ],
                                                                                     result: Unit,
@@ -2402,23 +2402,23 @@ TypedProgram {
                                                                             TypedAbiMethodDecl {
                                                                                 name: Identifier {
                                                                                     name: "plus_mult",
-                                                                                    span: 50..59,
+                                                                                    span: 54..63,
                                                                                 },
                                                                                 id: NameId(5),
                                                                                 ty: FunctionType {
                                                                                     kind: Normal,
-                                                                                    name_span: 50..59,
+                                                                                    name_span: 54..63,
                                                                                     params: [
                                                                                         TypedFunctionParam {
-                                                                                            public: false,
+                                                                                            public: true,
                                                                                             name: Identifier {
                                                                                                 name: "mult",
-                                                                                                span: 60..64,
+                                                                                                span: 68..72,
                                                                                             },
                                                                                             ty: Int(
                                                                                                 U64,
                                                                                             ),
-                                                                                            ty_span: 66..69,
+                                                                                            ty_span: 74..77,
                                                                                         },
                                                                                     ],
                                                                                     result: Unit,
@@ -2432,23 +2432,23 @@ TypedProgram {
                                                                             TypedAbiMethodDecl {
                                                                                 name: Identifier {
                                                                                     name: "mult_mult",
-                                                                                    span: 79..88,
+                                                                                    span: 87..96,
                                                                                 },
                                                                                 id: NameId(6),
                                                                                 ty: FunctionType {
                                                                                     kind: Normal,
-                                                                                    name_span: 79..88,
+                                                                                    name_span: 87..96,
                                                                                     params: [
                                                                                         TypedFunctionParam {
-                                                                                            public: false,
+                                                                                            public: true,
                                                                                             name: Identifier {
                                                                                                 name: "mult_pct",
-                                                                                                span: 89..97,
+                                                                                                span: 101..109,
                                                                                             },
                                                                                             ty: Int(
                                                                                                 U64,
                                                                                             ),
-                                                                                            ty_span: 99..102,
+                                                                                            ty_span: 111..114,
                                                                                         },
                                                                                     ],
                                                                                     result: Unit,
@@ -2462,12 +2462,12 @@ TypedProgram {
                                                                             TypedAbiMethodDecl {
                                                                                 name: Identifier {
                                                                                     name: "finish",
-                                                                                    span: 112..118,
+                                                                                    span: 124..130,
                                                                                 },
                                                                                 id: NameId(7),
                                                                                 ty: FunctionType {
                                                                                     kind: Normal,
-                                                                                    name_span: 112..118,
+                                                                                    name_span: 124..130,
                                                                                     params: [],
                                                                                     result: Unit,
                                                                                     callee: Some(
@@ -2493,11 +2493,11 @@ TypedProgram {
                                                     name: [
                                                         Identifier {
                                                             name: "ScoreProgress",
-                                                            span: 718..731,
+                                                            span: 730..743,
                                                         },
                                                         Identifier {
                                                             name: "new",
-                                                            span: 733..736,
+                                                            span: 745..748,
                                                         },
                                                     ],
                                                     constant: Some(
@@ -2505,12 +2505,12 @@ TypedProgram {
                                                     ),
                                                 },
                                             },
-                                            span: 718..736,
+                                            span: 730..748,
                                         },
                                         args: [],
                                     },
                                 },
-                                span: 718..736,
+                                span: 730..748,
                             },
                             else_branch: None,
                         },
@@ -2527,15 +2527,15 @@ TypedProgram {
                                                         name_span: 19..29,
                                                         params: [
                                                             TypedFunctionParam {
-                                                                public: false,
+                                                                public: true,
                                                                 name: Identifier {
                                                                     name: "chips",
-                                                                    span: 30..35,
+                                                                    span: 34..39,
                                                                 },
                                                                 ty: Int(
                                                                     U64,
                                                                 ),
-                                                                ty_span: 37..40,
+                                                                ty_span: 41..44,
                                                             },
                                                         ],
                                                         result: Unit,
@@ -2572,15 +2572,15 @@ TypedProgram {
                                                                                         name_span: 19..29,
                                                                                         params: [
                                                                                             TypedFunctionParam {
-                                                                                                public: false,
+                                                                                                public: true,
                                                                                                 name: Identifier {
                                                                                                     name: "chips",
-                                                                                                    span: 30..35,
+                                                                                                    span: 34..39,
                                                                                                 },
                                                                                                 ty: Int(
                                                                                                     U64,
                                                                                                 ),
-                                                                                                ty_span: 37..40,
+                                                                                                ty_span: 41..44,
                                                                                             },
                                                                                         ],
                                                                                         result: Unit,
@@ -2594,23 +2594,23 @@ TypedProgram {
                                                                                 TypedAbiMethodDecl {
                                                                                     name: Identifier {
                                                                                         name: "plus_mult",
-                                                                                        span: 50..59,
+                                                                                        span: 54..63,
                                                                                     },
                                                                                     id: NameId(5),
                                                                                     ty: FunctionType {
                                                                                         kind: Normal,
-                                                                                        name_span: 50..59,
+                                                                                        name_span: 54..63,
                                                                                         params: [
                                                                                             TypedFunctionParam {
-                                                                                                public: false,
+                                                                                                public: true,
                                                                                                 name: Identifier {
                                                                                                     name: "mult",
-                                                                                                    span: 60..64,
+                                                                                                    span: 68..72,
                                                                                                 },
                                                                                                 ty: Int(
                                                                                                     U64,
                                                                                                 ),
-                                                                                                ty_span: 66..69,
+                                                                                                ty_span: 74..77,
                                                                                             },
                                                                                         ],
                                                                                         result: Unit,
@@ -2624,23 +2624,23 @@ TypedProgram {
                                                                                 TypedAbiMethodDecl {
                                                                                     name: Identifier {
                                                                                         name: "mult_mult",
-                                                                                        span: 79..88,
+                                                                                        span: 87..96,
                                                                                     },
                                                                                     id: NameId(6),
                                                                                     ty: FunctionType {
                                                                                         kind: Normal,
-                                                                                        name_span: 79..88,
+                                                                                        name_span: 87..96,
                                                                                         params: [
                                                                                             TypedFunctionParam {
-                                                                                                public: false,
+                                                                                                public: true,
                                                                                                 name: Identifier {
                                                                                                     name: "mult_pct",
-                                                                                                    span: 89..97,
+                                                                                                    span: 101..109,
                                                                                                 },
                                                                                                 ty: Int(
                                                                                                     U64,
                                                                                                 ),
-                                                                                                ty_span: 99..102,
+                                                                                                ty_span: 111..114,
                                                                                             },
                                                                                         ],
                                                                                         result: Unit,
@@ -2654,12 +2654,12 @@ TypedProgram {
                                                                                 TypedAbiMethodDecl {
                                                                                     name: Identifier {
                                                                                         name: "finish",
-                                                                                        span: 112..118,
+                                                                                        span: 124..130,
                                                                                     },
                                                                                     id: NameId(7),
                                                                                     ty: FunctionType {
                                                                                         kind: Normal,
-                                                                                        name_span: 112..118,
+                                                                                        name_span: 124..130,
                                                                                         params: [],
                                                                                         result: Unit,
                                                                                         callee: Some(
@@ -2690,15 +2690,15 @@ TypedProgram {
                                                                                         name_span: 19..29,
                                                                                         params: [
                                                                                             TypedFunctionParam {
-                                                                                                public: false,
+                                                                                                public: true,
                                                                                                 name: Identifier {
                                                                                                     name: "chips",
-                                                                                                    span: 30..35,
+                                                                                                    span: 34..39,
                                                                                                 },
                                                                                                 ty: Int(
                                                                                                     U64,
                                                                                                 ),
-                                                                                                ty_span: 37..40,
+                                                                                                ty_span: 41..44,
                                                                                             },
                                                                                         ],
                                                                                         result: Unit,
@@ -2712,23 +2712,23 @@ TypedProgram {
                                                                                 TypedAbiMethodDecl {
                                                                                     name: Identifier {
                                                                                         name: "plus_mult",
-                                                                                        span: 50..59,
+                                                                                        span: 54..63,
                                                                                     },
                                                                                     id: NameId(5),
                                                                                     ty: FunctionType {
                                                                                         kind: Normal,
-                                                                                        name_span: 50..59,
+                                                                                        name_span: 54..63,
                                                                                         params: [
                                                                                             TypedFunctionParam {
-                                                                                                public: false,
+                                                                                                public: true,
                                                                                                 name: Identifier {
                                                                                                     name: "mult",
-                                                                                                    span: 60..64,
+                                                                                                    span: 68..72,
                                                                                                 },
                                                                                                 ty: Int(
                                                                                                     U64,
                                                                                                 ),
-                                                                                                ty_span: 66..69,
+                                                                                                ty_span: 74..77,
                                                                                             },
                                                                                         ],
                                                                                         result: Unit,
@@ -2742,23 +2742,23 @@ TypedProgram {
                                                                                 TypedAbiMethodDecl {
                                                                                     name: Identifier {
                                                                                         name: "mult_mult",
-                                                                                        span: 79..88,
+                                                                                        span: 87..96,
                                                                                     },
                                                                                     id: NameId(6),
                                                                                     ty: FunctionType {
                                                                                         kind: Normal,
-                                                                                        name_span: 79..88,
+                                                                                        name_span: 87..96,
                                                                                         params: [
                                                                                             TypedFunctionParam {
-                                                                                                public: false,
+                                                                                                public: true,
                                                                                                 name: Identifier {
                                                                                                     name: "mult_pct",
-                                                                                                    span: 89..97,
+                                                                                                    span: 101..109,
                                                                                                 },
                                                                                                 ty: Int(
                                                                                                     U64,
                                                                                                 ),
-                                                                                                ty_span: 99..102,
+                                                                                                ty_span: 111..114,
                                                                                             },
                                                                                         ],
                                                                                         result: Unit,
@@ -2772,12 +2772,12 @@ TypedProgram {
                                                                                 TypedAbiMethodDecl {
                                                                                     name: Identifier {
                                                                                         name: "finish",
-                                                                                        span: 112..118,
+                                                                                        span: 124..130,
                                                                                     },
                                                                                     id: NameId(7),
                                                                                     ty: FunctionType {
                                                                                         kind: Normal,
-                                                                                        name_span: 112..118,
+                                                                                        name_span: 124..130,
                                                                                         params: [],
                                                                                         result: Unit,
                                                                                         callee: Some(
@@ -2796,21 +2796,21 @@ TypedProgram {
                                                                 name: [
                                                                     Identifier {
                                                                         name: "prog",
-                                                                        span: 744..748,
+                                                                        span: 756..760,
                                                                     },
                                                                 ],
                                                                 constant: None,
                                                             },
                                                         },
-                                                        span: 744..748,
+                                                        span: 756..760,
                                                     },
                                                     field: Identifier {
                                                         name: "plus_chips",
-                                                        span: 749..759,
+                                                        span: 761..771,
                                                     },
                                                 },
                                             },
-                                            span: 744..759,
+                                            span: 756..771,
                                         },
                                         args: [
                                             Spanned {
@@ -2827,12 +2827,12 @@ TypedProgram {
                                                         ),
                                                     ),
                                                 },
-                                                span: 760..762,
+                                                span: 772..774,
                                             },
                                         ],
                                     },
                                 },
-                                span: 744..759,
+                                span: 756..771,
                             },
                         ),
                     ],
@@ -2845,7 +2845,7 @@ TypedProgram {
                 description: Some(
                     StringLiteral {
                         value: "A Simple Example",
-                        span: 773..791,
+                        span: 785..803,
                     },
                 ),
                 body: TypedBlock {
@@ -2860,7 +2860,7 @@ TypedProgram {
                                                 ty: Function(
                                                     FunctionType {
                                                         kind: Normal,
-                                                        name_span: 691..698,
+                                                        name_span: 703..710,
                                                         params: [],
                                                         result: Unit,
                                                         callee: Some(
@@ -2874,18 +2874,18 @@ TypedProgram {
                                                     name: [
                                                         Identifier {
                                                             name: "example",
-                                                            span: 798..805,
+                                                            span: 810..817,
                                                         },
                                                     ],
                                                     constant: None,
                                                 },
                                             },
-                                            span: 798..805,
+                                            span: 810..817,
                                         },
                                         args: [],
                                     },
                                 },
-                                span: 798..805,
+                                span: 810..817,
                             },
                         ),
                     ],

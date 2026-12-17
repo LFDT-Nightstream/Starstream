@@ -161,3 +161,48 @@ fn is_odd(n: i64) -> i64 {
     assert_eq!(eval_i64(&wasm, "is-even", &[6]).unwrap(), 1);
     assert_eq!(eval_i64(&wasm, "is-even", &[7]).unwrap(), 0);
 }
+
+#[path = "../../starstream-runtime/tests/common/mod.rs"]
+pub mod common;
+
+#[test]
+fn test_b12_effect_handler_renamed_and_wildcard_binders() {
+    use starstream_runtime::Contract;
+    use wasmtime::component::{Component, Val as ComponentVal};
+
+    let source = r"
+abi Effects {
+    effect Ask(input: i64, ignored: i64) -> i64;
+}
+
+script fn run() -> i64 {
+    let mut out = 0;
+    try {
+        out = raise Ask(32, 999);
+    } with Ask(value, _) {
+        value + 10
+    }
+    out
+}
+";
+    let component_wasm = common::compile_contract(source).expect("compile component");
+    let component = Component::new(&common::ENGINE, &component_wasm).expect("load component");
+    let contract = Contract::<common::Ctx>::new(&component, "test-b12", common::NoopContractLookup)
+        .expect("contract");
+    let script = contract
+        .get_coordination_script("run")
+        .expect("coordination script `run`");
+
+    let rt = tokio::runtime::Runtime::new().unwrap();
+    let result = rt.block_on(async {
+        let mut store = Store::new(&common::ENGINE, common::Ctx::default());
+        let instance = contract.instantiate(&mut store).await.expect("instantiate");
+        let mut results = [ComponentVal::S64(0)];
+        instance
+            .call_coordination_script(&mut store, &script, &[], &mut results)
+            .await
+            .expect("call `run`");
+        results[0].clone()
+    });
+    assert_eq!(result, ComponentVal::S64(42));
+}

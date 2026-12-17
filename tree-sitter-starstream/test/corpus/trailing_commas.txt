@@ -18,7 +18,7 @@ enum Shape {
 }
 
 abi MyAbi {
-    event Moved(x: i64, y: i64,);
+    event Moved(pub x: i64, pub y: i64,);
     effect Pause(ms: i64,) -> i64;
     fn poke(times: i64,);
 }
@@ -87,19 +87,19 @@ utxo Foo {
     (identifier)
     (event_definition
       (identifier)
-      (parameter
+      (event_parameter
         (identifier)
         (type_annotation
           (scoped_name
             (identifier))))
-      (parameter
+      (event_parameter
         (identifier)
         (type_annotation
           (scoped_name
             (identifier)))))
     (effect_definition
       (identifier)
-      (parameter
+      (function_parameter
         (identifier)
         (type_annotation
           (scoped_name
@@ -109,7 +109,7 @@ utxo Foo {
           (identifier))))
     (abi_fn_declaration
       (identifier)
-      (parameter
+      (function_parameter
         (identifier)
         (type_annotation
           (scoped_name

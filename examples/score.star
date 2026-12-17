@@ -1,9 +1,9 @@
 abi Score {
     fn get_chips() -> u64;
     fn get_mult() -> u64;
-    fn plus_chips(chips: u64);
-    fn plus_mult(mult: u64);
-    fn mult_mult(mult_pct: u64);
+    fn plus_chips(pub chips: u64);
+    fn plus_mult(pub mult: u64);
+    fn mult_mult(pub mult_pct: u64);
     fn finish();
     event Finish(pub total: u64);
 }
