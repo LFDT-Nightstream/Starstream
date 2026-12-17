@@ -9,13 +9,14 @@ namespace ExecutionRows
 set_option maxRecDepth 8192
 set_option maxHeartbeats 1500000
 
-inductive Opcode | assertSignedBy | upcast | popEffectHandlerFrame | pushEffectHandlerFrame | addEffectHandler
+inductive Opcode | assertSignedBy | upcast | hasMethod | popEffectHandlerFrame | pushEffectHandlerFrame | addEffectHandler
   | raiseEffect | skipEffectHandler | enterEffectHandler | exitEffectHandler | resumeEffect
   | receiveCallResult | returnCall | newUtxo | enterConstructor | receiveNewResourceHandle | mint | enterMint | attach | enterAttach
   | yieldBegin | registerMethod
 deriving DecidableEq
 
 def Opcode.selector : Opcode → Nat
+  | .hasMethod => column "COL_SEL_HAS_METHOD"
   | .upcast => column "COL_SEL_UPCAST"
   | .assertSignedBy => SignerROM.assertSignedBySelector
   | .popEffectHandlerFrame => PopEffectHandlerFrame.popEffectHandlerFrameSelector
@@ -47,10 +48,11 @@ def Opcode.pushes : Opcode → Bool
   | _ => false
 
 -- These operations share a live guest phase and preserve the current coroutine and call stack.
-inductive GuestOpcode | assertSignedBy | upcast | popEffectHandlerFrame | pushEffectHandlerFrame | addEffectHandler
+inductive GuestOpcode | assertSignedBy | upcast | hasMethod | popEffectHandlerFrame | pushEffectHandlerFrame | addEffectHandler
 deriving DecidableEq
 
 def GuestOpcode.rowOpcode : GuestOpcode → Opcode
+  | .hasMethod => .hasMethod
   | .upcast => .upcast
   | .assertSignedBy => .assertSignedBy
   | .popEffectHandlerFrame => .popEffectHandlerFrame
@@ -207,7 +209,7 @@ theorem stackPreserved {op w} (sel : GuestSelected op w) (sat : circuit.Sat w) :
 
 /-- Guest instructions that leave the effect scopes and their registrations alone. -/
 def GuestOpcode.keepsScopes : GuestOpcode → Bool
-  | .assertSignedBy | .upcast => true
+  | .assertSignedBy | .upcast | .hasMethod => true
   | _ => false
 
 theorem guestScopeStable {op : GuestOpcode} {w} (keeps : op.keepsScopes = true)

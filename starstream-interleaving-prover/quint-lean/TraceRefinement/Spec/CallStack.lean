@@ -370,7 +370,8 @@ abbrev AbiInitialized (s : SpecState) :=
 def PendingAttachment (s : SpecState) : Prop :=
   s.state.curr_cid_phase = .CallEnterPending → ∀ i, s.state.curr = .Token i →
     s.state.curr ∈ s.state.token_owners ∧ s.state.curr ∈ s.state.token_type_ids ∧
-    «starstream::is_utxo» (Quint.Map.get s.state.token_owners s.state.curr) = true
+    «starstream::is_utxo» (Quint.Map.get s.state.token_owners s.state.curr) = true ∧
+    Quint.Map.get s.state.token_owners s.state.curr ∈ s.state.enabled_methods
 
 /-- `Coord(0)` is the transaction context and runs no code. Coordinators are allocated from one,
 so the context is never an instance. -/

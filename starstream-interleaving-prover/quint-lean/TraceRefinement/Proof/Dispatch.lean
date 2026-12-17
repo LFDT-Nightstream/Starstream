@@ -21,8 +21,8 @@ theorem advanceRaise {events : EventSet} {w m f s} (sel : ExecutionRows.Selected
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
     (rep : Represents (registers (circuit.stateIn w)) m s) (available : RowAvailable events w) :
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.state.tx_signers = s.state.tx_signers := by
-  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextUtxo, _, resources, counts, tokens, _⟩ := rep
-  rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextUtxo resources tokens
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextUtxo, _, resources, counts, stamps, tokens, _⟩ := rep
+  rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextUtxo resources stamps tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have methods := EffectDictionary.lengthPreserved satisfied
   have running := ExecutionRows.rowRunning sel satisfied
@@ -79,6 +79,7 @@ theorem advanceRaise {events : EventSet} {w m f s} (sel : ExecutionRows.Selected
   · exact fun h => by cases h
   · exact resources.keep (by decide) sel satisfied replay rfl rfl rfl
   · exact counts.keep (by decide) sel satisfied replay rfl rfl
+  · exact stamps.keep (by decide) sel satisfied replay rfl rfl
   · exact tokens.keep (by decide) sel satisfied replay rfl rfl rfl
   · exact fun h => by cases h
 
@@ -86,8 +87,8 @@ theorem advanceSearch {events : EventSet} {op w m f s}
     (which : op = .skipEffectHandler ∨ op = .enterEffectHandler) (sel : ExecutionRows.Selected op w)
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f) (rep : Represents (registers (circuit.stateIn w)) m s) (wf : WellFormed s) (available : RowAvailable events w) :
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.state.tx_signers = s.state.tx_signers := by
-  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextUtxo, _, resources, counts, tokens, _⟩ := rep
-  rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextUtxo resources tokens
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextUtxo, _, resources, counts, stamps, tokens, _⟩ := rep
+  rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextUtxo resources stamps tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have methods := EffectDictionary.lengthPreserved satisfied
   have running := ExecutionRows.rowRunning sel satisfied
@@ -181,6 +182,7 @@ theorem advanceSearch {events : EventSet} {op w m f s}
       · exact fun h => absurd (pending.symm.trans h) (by decide)
       · exact resources.keep (by decide) sel satisfied replay rfl rfl rfl
       · exact counts.keep (by decide) sel satisfied replay rfl rfl
+      · exact stamps.keep (by decide) sel satisfied replay rfl rfl
       · exact tokens.keep (by decide) sel satisfied replay rfl rfl rfl
       · exact fun h => absurd (pending.symm.trans h) (by decide)
     · have allowed : Allowed s .EnterEffectHandler := by
@@ -225,6 +227,7 @@ theorem advanceSearch {events : EventSet} {op w m f s}
       · exact fun h => by cases h
       · exact resources.keep (by decide) sel satisfied replay rfl rfl rfl
       · exact counts.keep (by decide) sel satisfied replay rfl rfl
+      · exact stamps.keep (by decide) sel satisfied replay rfl rfl
       · exact tokens.keep (by decide) sel satisfied replay rfl rfl rfl
       · exact fun h => by cases h
 

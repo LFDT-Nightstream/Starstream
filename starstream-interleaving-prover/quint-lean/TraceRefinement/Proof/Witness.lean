@@ -58,6 +58,25 @@ theorem witnessReachable : Reachable witnessState :=
 row can run. -/
 theorem witnessAllowed : Allowed witnessState .PushEffectHandlerFrame := by decide
 
+private theorem witnessDictionary : EffectDictionary.Dictionary witnessName witnessMemory 2 := by
+  constructor
+  · intro a b la ha lb hb same
+    have apart : witnessName 0 ≠ witnessName 1 := by decide
+    have ca : a = 0 ∨ a = 1 := by omega
+    have cb : b = 0 ∨ b = 1 := by omega
+    rcases ca with rfl | rfl <;> rcases cb with rfl | rfl
+    · rfl
+    · exact absurd same apart
+    · exact absurd same.symm apart
+    · rfl
+  · intro key limbs lo hi cells
+    apply Operands.decodeIdentity_congr
+    intro i
+    have cell := cells i
+    have bound := i.isLt
+    have ck : key = 0 ∨ key = 1 := by omega
+    rcases ck with rfl | rfl <;> simp +decide [witnessMemory] at cell ⊢ <;> split at cell <;> simp_all <;> omega
+
 theorem witnessRepresented : Represents (registers witnessCarried) witnessMemory witnessState where
   txPhase := by decide
   curr := by decide
@@ -73,23 +92,7 @@ theorem witnessRepresented : Represents (registers witnessCarried) witnessMemory
     simp [← cell, witnessScope, headCode]
   dispatch := by
     rw [show (registers witnessCarried).methods = 2 by decide]
-    refine ⟨witnessName, ⟨?_, ?_⟩, ⟨?_, ?_⟩, ?_⟩
-    · intro a b la ha lb hb same
-      have apart : witnessName 0 ≠ witnessName 1 := by decide
-      have ca : a = 0 ∨ a = 1 := by omega
-      have cb : b = 0 ∨ b = 1 := by omega
-      rcases ca with rfl | rfl <;> rcases cb with rfl | rfl
-      · rfl
-      · exact absurd same apart
-      · exact absurd same.symm apart
-      · rfl
-    · intro key limbs lo hi cells
-      apply Operands.decodeIdentity_congr
-      intro i
-      have cell := cells i
-      have bound := i.isLt
-      have ck : key = 0 ∨ key = 1 := by omega
-      rcases ck with rfl | rfl <;> simp +decide [witnessMemory] at cell ⊢ <;> split at cell <;> simp_all <;> omega
+    refine ⟨witnessName, witnessDictionary, ⟨?_, ?_⟩, ?_⟩
     · intro i node lookup
       obtain ⟨rfl, rfl⟩ := witnessNode lookup
       constructor <;> intro v cell <;> simp +decide [witnessMemory] at cell <;> subst v <;> decide
@@ -126,6 +129,19 @@ theorem witnessRepresented : Represents (registers witnessCarried) witnessMemory
     simp +decide [witnessMemory] at cell
     have empty : witnessState.state.abi_method_count = Quint.Map.empty := by rfl
     simp [empty, Quint.Map.empty, ← cell]
+  membership := by
+    rw [show (registers witnessCarried).methods = 2 by decide]
+    refine ⟨witnessName, witnessDictionary, ?_, ?_, ?_⟩
+    · intro i g gen _
+      simp +decide [witnessMemory] at gen
+      exact gen.symm
+    · intro i k v _ _ cell _
+      simp +decide [witnessMemory] at cell
+      exact cell.symm
+    · intro i g gen k lo hi v cell
+      simp +decide [witnessMemory] at gen cell
+      have empty : witnessState.state.enabled_methods = Quint.Map.empty := by rfl
+      simp [empty, Quint.Map.empty, ← gen, ← cell]
   tokens := by
     refine ⟨by decide, ?_, ?_⟩
     · intro c member

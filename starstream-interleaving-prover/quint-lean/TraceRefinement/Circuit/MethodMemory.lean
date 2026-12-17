@@ -11,7 +11,7 @@ namespace MethodMemory
 set_option maxRecDepth 8192
 set_option maxHeartbeats 1500000
 
-private def index := column "COL_ABI_UTXO_INDEX"
+def index := column "COL_ABI_UTXO_INDEX"
 private def addr := column "COL_ABI_METHOD_COUNT_ADDR"
 private def before := column "COL_ABI_METHOD_COUNT_BEFORE"
 private def after := column "COL_ABI_METHOD_COUNT_AFTER"
@@ -32,14 +32,13 @@ private theorem indexBound {w} (sat : circuit.Sat w) : (circuit.env w index).val
 def changesCount (op : Opcode) := op = .yieldBegin ∨ op = .registerMethod
 instance (op : Opcode) : Decidable (changesCount op) := by unfold changesCount; infer_instance
 
-/-- The same constraint identifies the running UTXO and the index of its ABI. -/
-private theorem currentUtxo {op w} (which : changesCount op) (sel : Selected op w) (sat : circuit.Sat w) :
-    word w (column "COL_CURR_BEFORE") = 4 * word w index + 1 := by
-  have h : (⟨k 1, ⟨-1, [(column "COL_CURR_BEFORE",1),(index,-4)]⟩, k 0, 0⟩ :
-      Row Params.v1Modulus).Holds (circuit.env w) := by
-    rcases which with rfl | rfl <;> exact exported sel sat 2 rows2
+/-- Both the current coroutine and a resolved target use the same packed UTXO encoding. -/
+theorem utxoIndex {w} (sat : circuit.Sat w) (cid : Nat)
+    (h : (⟨k 1, ⟨-1, [(cid,1),(index,-4)]⟩, k 0, 0⟩ :
+      Row Params.v1Modulus).Holds (circuit.env w)) :
+    word w cid = 4 * word w index + 1 := by
   simp [Row.holds_bilinear, k, Lin.eval] at h
-  have eqn : circuit.env w (column "COL_CURR_BEFORE") = 4 * circuit.env w index + 1 :=
+  have eqn : circuit.env w cid = 4 * circuit.env w index + 1 :=
     solveTarget _ _ 1 h
   have bound := indexBound sat
   unfold word
@@ -48,6 +47,12 @@ private theorem currentUtxo {op w} (which : changesCount op) (sel : Selected op 
   change ((((4 * _) % Params.v1Modulus + 1) % Params.v1Modulus : Nat) : Int) = _
   unfold Params.v1Modulus
   omega
+
+/-- The same constraint identifies the running UTXO and the index of its ABI. -/
+theorem currentUtxo {op w} (which : changesCount op) (sel : Selected op w) (sat : circuit.Sat w) :
+    word w (column "COL_CURR_BEFORE") = 4 * word w index + 1 := by
+  apply utxoIndex sat
+  rcases which with rfl | rfl <;> exact exported sel sat 2 rows2
 
 private theorem writeGate {op w} (sel : Selected op w) (sat : circuit.Sat w) :
     circuit.env w write = if changesCount op then 1 else 0 := by

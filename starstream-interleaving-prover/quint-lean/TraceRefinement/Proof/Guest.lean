@@ -2,7 +2,7 @@ import TraceRefinement.Proof.Basic
 import TraceRefinement.Circuit.EffectMemory
 import TraceRefinement.Circuit.FrameMemory
 
-/-! Signer checks, upcasts and scope mutations: the opcodes a guest runs outside a handler search. -/
+/-! Signer checks, method queries, upcasts and scope mutations: the opcodes a guest runs outside a handler search. -/
 
 open Veil StarstreamCircuit lean_bridge
 open ProtogaLattice.Protocols.Memory.MemoryTrace (MemoryState Replay)
@@ -25,6 +25,22 @@ private theorem assertSignedByStep {events : EventSet} {w : circuit.Assignment}
   simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_assert_signed_by.ext.derived_eq,
     take_assert_signed_by.ext.tr]
   exact ⟨.AssertSignedByEvent (requestedSigner w), available, rfl, allowed, hk, rfl⟩
+
+/-- HasMethod records the answer and leaves the abstract state unchanged. -/
+private theorem hasMethodStep {events : EventSet} (s : SpecState) (resource : Int) (method : String)
+    (present : Bool) (allowed : Allowed s .HasMethod)
+    (bound : handleKey s resource ∈ s.state.resource_resolver)
+    (utxo : «starstream::is_utxo» (Quint.Map.get s.state.resource_resolver (handleKey s resource)) = true)
+    (answer : method ∈ Quint.Map.get s.state.enabled_methods
+      (Quint.Map.get s.state.resource_resolver (handleKey s resource)) ↔ present = true)
+    (available : (.HasMethodEvent { resource, method, present } : lean_bridge.Event) ∈ events) :
+    BridgeStep events s .take_has_method { s with last_event := .HasMethodEvent { resource, method, present } } := by
+  simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_has_method.ext.derived_eq,
+    take_has_method.ext.tr]
+  refine ⟨.HasMethodEvent { resource, method, present }, available, rfl, allowed, ?_, utxo, ?_, rfl⟩
+  · simpa [handleKey, FieldRepresentation.get, getFrom] using bound
+  · apply Bool.eq_iff_iff.mpr
+    simpa [handleKey, FieldRepresentation.get, getFrom] using answer
 
 private def afterPop (w : circuit.Assignment) (s : SpecState) (head : Int) : SpecState :=
   { last_event := .PopEffectHandlerFrameEvent, state := { s.state with
@@ -54,6 +70,7 @@ private theorem popEffectHandlerFrameStep {events : EventSet} (w : circuit.Assig
 
 private def quintOpcode : ExecutionRows.GuestOpcode → Opcode
   | .assertSignedBy => .AssertSignedBy
+  | .hasMethod => .HasMethod
   | .upcast => .Upcast
   | .popEffectHandlerFrame => .PopEffectHandlerFrame
   | .pushEffectHandlerFrame => .PushEffectHandlerFrame
@@ -116,8 +133,8 @@ theorem advance {events : EventSet} {w op m f s} (sel : ExecutionRows.GuestSelec
     ∃ t : SpecState, MatchingStep events w s t ∧
       Represents (registers (circuit.stateOut w)) f t ∧ t.state.tx_signers = s.state.tx_signers := by
   have allowed := guardOfBoundary sel satisfied rep wf
-  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextUtxo, _, resources, counts, tokens, _⟩ := rep
-  rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextUtxo resources tokens
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextUtxo, _, resources, counts, stamps, tokens, _⟩ := rep
+  rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextUtxo resources stamps tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have methods := EffectDictionary.lengthPreserved satisfied
   have running := ExecutionRows.running sel satisfied
@@ -143,6 +160,21 @@ theorem advance {events : EventSet} {w op m f s} (sel : ExecutionRows.GuestSelec
   have idle {t : SpecState} (same : t.state.curr_cid_phase = s.state.curr_cid_phase)
       (waiting : t.state.curr_cid_phase = .EffectResumePending ∨ t.state.curr_cid_phase = .CallResultPending) : False :=
     waiting.elim (fun h => live.2.1 (same ▸ h)) (fun h => live.2.2.1 (same ▸ h))
+  have readOnly (which : op = .assertSignedBy ∨ op = .hasMethod) (event : lean_bridge.Event) :
+      Represents (registers (circuit.stateOut w)) f { s with last_event := event } := by
+    rcases which with rfl | rfl <;> (
+      obtain ⟨headEq, depthEq⟩ := ExecutionRows.guestScopeStable (by decide) sel satisfied
+      have parents := BoundaryReplay.parentPreserved sel (by decide) replay
+      have arena := (ExecutionRows.arenaStable (by decide) sel satisfied).trans arenaLength
+      constructor <;> try first | rw [registersOut] | rw [parents]
+      exacts [ht, hc, hp, hs, headEq.trans head, depthEq.trans depth, arena, parentMap,
+        .cast methods (contextKeepGuest (by decide) (by decide) sel replay ctx rfl guest),
+        framesOut (by decide), fun h => (idle rfl h).elim, hn, fun h => (entering.1 h).elim,
+        resources.keep (by decide) sel satisfied replay rfl rfl rfl,
+        counts.keep (by decide) sel satisfied replay rfl rfl,
+        stamps.keep (by decide) sel satisfied replay rfl rfl,
+        tokens.keep (by decide) sel satisfied replay rfl rfl rfl,
+        fun h => (entering.2 h).elim])
   have path := wf.localScopes guest
   cases op with
   | upcast =>
@@ -158,23 +190,18 @@ theorem advance {events : EventSet} {w op m f s} (sel : ExecutionRows.GuestSelec
       .cast methods (contextKeepGuest (by decide) (by decide) sel replay ctx rfl guest),
       framesOut (by decide), fun h => (idle rfl h).elim, hn, fun h => (entering.1 h).elim,
       out, counts.keep (by decide) sel satisfied replay rfl rfl,
+      stamps.keep (by decide) sel satisfied replay rfl rfl,
       tokens.keep (by decide) sel satisfied replay rfl rfl rfl,
       fun h => (entering.2 h).elim]
+  | hasMethod =>
+    obtain ⟨bound, utxo, answer⟩ := stamps.query resources.resolver wf sel satisfied replay curr
+    refine ⟨{ s with last_event := rowEvent w .hasMethod },
+      matchingStepOfBranch .hasMethod sel.active rfl
+        (hasMethodStep s _ _ _ allowed bound utxo answer (available _ sel.active)), readOnly (Or.inr rfl) _, rfl⟩
   | assertSignedBy =>
-    obtain ⟨headEq, depthEq⟩ := ExecutionRows.guestScopeStable (by decide) sel satisfied
-    have parents := BoundaryReplay.parentPreserved sel (by decide) replay
-    have arena := (ExecutionRows.arenaStable (by decide) sel satisfied).trans arenaLength
     refine ⟨{ s with last_event := .AssertSignedByEvent (requestedSigner w) },
       matchingStepOfBranch .assertSignedBy sel.active rfl
-        (assertSignedByStep s allowed (membership rfl) (available _ sel.active)), ?_, rfl⟩
-    constructor <;> try first | rw [registersOut] | rw [parents]
-    exacts [ht, hc, hp, hs, headEq.trans head, depthEq.trans depth, arena, parentMap,
-      .cast methods (contextKeepGuest (by decide) (by decide) sel replay ctx rfl guest),
-      framesOut (by decide), fun h => (idle rfl h).elim, hn, fun h => (entering.1 h).elim,
-      resources.keep (by decide) sel satisfied replay rfl rfl rfl,
-      counts.keep (by decide) sel satisfied replay rfl rfl,
-      tokens.keep (by decide) sel satisfied replay rfl rfl rfl,
-      fun h => (entering.2 h).elim]
+        (assertSignedByStep s allowed (membership rfl) (available _ sel.active)), readOnly (Or.inl rfl) _, rfl⟩
   | popEffectHandlerFrame =>
     have parents := BoundaryReplay.parentPreserved sel (by decide) replay
     have arena := (ExecutionRows.arenaStable (by decide) sel satisfied).trans arenaLength
@@ -203,6 +230,7 @@ theorem advance {events : EventSet} {w op m f s} (sel : ExecutionRows.GuestSelec
       framesOut (by decide), fun h => (idle rfl h).elim, hn, fun h => (entering.1 h).elim,
       resources.keep (by decide) sel satisfied replay rfl rfl rfl,
       counts.keep (by decide) sel satisfied replay rfl rfl,
+      stamps.keep (by decide) sel satisfied replay rfl rfl,
       tokens.keep (by decide) sel satisfied replay rfl rfl rfl,
       fun h => (entering.2 h).elim]
   | pushEffectHandlerFrame =>
@@ -261,6 +289,7 @@ theorem advance {events : EventSet} {w op m f s} (sel : ExecutionRows.GuestSelec
     · exact fun h => (entering.1 h).elim
     · exact resources.keep (by decide) sel satisfied replay rfl rfl rfl
     · exact counts.keep (by decide) sel satisfied replay rfl rfl
+    · exact stamps.keep (by decide) sel satisfied replay rfl rfl
     · exact tokens.keep (by decide) sel satisfied replay rfl rfl rfl
     · exact fun h => (entering.2 h).elim
   | addEffectHandler =>
@@ -304,6 +333,7 @@ theorem advance {events : EventSet} {w op m f s} (sel : ExecutionRows.GuestSelec
     · exact fun h => (entering.1 h).elim
     · exact resources.keep (by decide) sel satisfied replay rfl rfl rfl
     · exact counts.keep (by decide) sel satisfied replay rfl rfl
+    · exact stamps.keep (by decide) sel satisfied replay rfl rfl
     · exact tokens.keep (by decide) sel satisfied replay rfl rfl rfl
     · exact fun h => (entering.2 h).elim
 

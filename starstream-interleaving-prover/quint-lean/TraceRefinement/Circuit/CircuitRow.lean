@@ -40,6 +40,8 @@ namespace MethodMemory
 
 def table := idOf "method_table"
 def count := idOf "abi_method_count"
+def generation := idOf "abi_generation"
+def membership := idOf "method_membership"
 
 end MethodMemory
 

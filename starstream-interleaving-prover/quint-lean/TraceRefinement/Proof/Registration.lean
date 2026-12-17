@@ -20,8 +20,8 @@ theorem advanceRegistration {events : EventSet} {op w m f s} (which : MethodMemo
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧
       t.state.tx_signers = s.state.tx_signers := by
   obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextUtxo, _,
-    resources, counts, tokens, _⟩ := rep
-  rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextUtxo resources tokens
+    resources, counts, stamps, tokens, _⟩ := rep
+  rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextUtxo resources stamps tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have running := ExecutionRows.rowRunning sel satisfied
   have txPhase : s.state.tx_phase = .Running := by
@@ -30,6 +30,7 @@ theorem advanceRegistration {events : EventSet} {op w m f s} (which : MethodMemo
   have nonempty : 0 < Quint.List.length s.state.call_stack := stack ▸ ExecutionRows.rowStackPositive sel satisfied
   let t := if op = .yieldBegin then afterYieldBegin s else afterRegisterMethod s (Operands.eventIdentity w)
   have step : MatchingStep events w s t ∧ MethodCounts f t ∧
+      MethodMembership (word w (CircuitRow.column "COL_METHOD_DICTIONARY_LEN_AFTER")) f t ∧
       circuit.env w (CircuitRow.column "COL_CURR_PHASE_AFTER") = 3 ∧
       word w (CircuitRow.column "COL_EFFECT_HEAD_AFTER") = word w (CircuitRow.column "COL_EFFECT_HEAD_BEFORE") ∧
       word w (CircuitRow.column "COL_EFFECT_DEPTH_AFTER") = word w (CircuitRow.column "COL_EFFECT_DEPTH_BEFORE") := by
@@ -45,7 +46,8 @@ theorem advanceRegistration {events : EventSet} {op w m f s} (which : MethodMemo
       have allowed : Allowed s .YieldBegin := by
         simp [Allowed, action_allowed, FieldRepresentation.get, getFrom, txPhase, utxo, executing, nonempty]
       exact ⟨matchingStepOfBranch .yieldBegin sel.active rfl
-        (yieldBeginStep s allowed balanced (by rw [utxo]; rfl) (available _ sel.active)), reset, phaseOut, headOut, depthOut⟩
+        (yieldBeginStep s allowed balanced (by rw [utxo]; rfl) (available _ sel.active)), reset,
+        stamps.reset wf sel satisfied replay curr, phaseOut, headOut, depthOut⟩
     · obtain ⟨phaseIn, phaseOut, headOut, depthOut⟩ := ExecutionRows.registerPhase sel satisfied
       have registering : s.state.curr_cid_phase = .ConstructorExecuting ∨ s.state.curr_cid_phase = .Registering := by
         have code : phaseCode s.state.curr_cid_phase = 1 ∨ phaseCode s.state.curr_cid_phase = 3 := by
@@ -57,8 +59,8 @@ theorem advanceRegistration {events : EventSet} {op w m f s} (which : MethodMemo
           simp [Allowed, action_allowed, FieldRepresentation.get, getFrom, txPhase, utxo, h, nonempty]
       exact ⟨matchingStepOfBranch .registerMethod sel.active rfl
         (registerMethodStep s _ allowed (by rw [utxo]; rfl) room (available _ sel.active)),
-        updated, phaseOut, headOut, depthOut⟩
-  obtain ⟨matched, countsOut, phaseOut, headOut, depthOut⟩ := step
+        updated, stamps.register wf sel satisfied replay curr, phaseOut, headOut, depthOut⟩
+  obtain ⟨matched, countsOut, stampsOut, phaseOut, headOut, depthOut⟩ := step
   refine ⟨t, matched, ?_, by rcases which with rfl | rfl <;> rfl⟩
   have parents := BoundaryReplay.parentUnwritten sel (by rcases which with rfl | rfl <;> decide) replay
   rcases which with rfl | rfl <;> (
@@ -77,7 +79,7 @@ theorem advanceRegistration {events : EventSet} {op w m f s} (which : MethodMemo
       (ExecutionRows.nextUtxoStable (by decide) sel satisfied).trans nextUtxo,
       fun h => (by cases h),
       resources.keep (by decide) sel satisfied replay rfl rfl rfl,
-      countsOut, tokens.keep (by decide) sel satisfied replay rfl rfl rfl,
+      countsOut, stampsOut, tokens.keep (by decide) sel satisfied replay rfl rfl rfl,
       fun h => (by cases h)])
 
 end TraceRefinement.Proof

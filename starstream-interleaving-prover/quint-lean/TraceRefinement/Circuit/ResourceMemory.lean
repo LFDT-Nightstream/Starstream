@@ -53,6 +53,15 @@ theorem resolverStable {op w m f} (other : ¬binds op)
     (sel : Selected op w) (sat : circuit.Sat w) (replay : Replay m (circuit.events w) f) :
     f resolver = m resolver := (resolverUnwritten other sel sat replay).1
 
+theorem methodTarget {w m f} (sel : Selected .hasMethod w) (sat : circuit.Sat w)
+    (replay : Replay m (circuit.events w) f) :
+    m resolver [word w holder, word w handle] = some (word w value) := by
+  have reads := (resolverUnwritten (by decide) sel sat replay).2
+  have on : EffectPorts.gate w primaryRead := by
+    change ((circuit.env w primaryRead).val : Int) = 1
+    rw [primaryReadOn (by decide) sel sat]; rfl
+  exact reads _ _ (EffectPorts.readEvent (cs := [holder, handle]) (v := value) (by decide) on)
+
 /-- Both handles resolve in the caller's incoming memory. -/
 theorem attachReads {w m f} (sel : Selected .attach w) (sat : circuit.Sat w)
     (replay : Replay m (circuit.events w) f) :
@@ -61,7 +70,7 @@ theorem attachReads {w m f} (sel : Selected .attach w) (sat : circuit.Sat w)
   have reads := (resolverUnwritten (by decide) sel sat replay).2
   have on : EffectPorts.gate w primaryRead := by
     change ((circuit.env w primaryRead).val : Int) = 1
-    rw [attachRead sel sat]; rfl
+    rw [primaryReadOn (by decide) sel sat]; rfl
   have second : EffectPorts.gate w secondRead := by
     change ((circuit.env w secondRead).val : Int) = 1
     rw [secondReadOn (by decide) sel sat]; rfl

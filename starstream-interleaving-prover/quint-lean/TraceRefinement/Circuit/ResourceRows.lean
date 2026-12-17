@@ -149,10 +149,10 @@ theorem attachOwner {w} (sel : Selected .attach w) (sat : circuit.Sat w) :
     first | exact absurd gate (by decide) | (simp only [Fin.val_zero, show (1 : F).val = 1 by rfl] at eq; omega)
 
 /-- Attach enables the primary resolver port for its token handle. -/
-theorem attachRead {w} (sel : Selected .attach w) (sat : circuit.Sat w) :
+theorem primaryReadOn {op w} (which : op = .attach ∨ op = .hasMethod) (sel : Selected op w) (sat : circuit.Sat w) :
     circuit.env w primaryRead = 1 := by
-  have h : (⟨⟨-1, [(primaryRead,1)]⟩, k 1, k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) :=
-    exported sel sat 1 rows1
+  have h : (⟨⟨-1, [(primaryRead,1)]⟩, k 1, k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) := by
+    rcases which with rfl | rfl <;> exact exported sel sat 1 rows1
   apply sub_eq_zero.mp
   simpa [Row.holds_bilinear, Lin.eval, k, sub_eq_add_neg, add_comm] using h
 

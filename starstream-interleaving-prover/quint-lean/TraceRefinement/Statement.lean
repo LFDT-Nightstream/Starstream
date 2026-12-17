@@ -9,9 +9,10 @@ import TraceRefinement.Bridge.Encoding
 import TraceRefinement.Bridge.Resources
 import TraceRefinement.Bridge.Tokens
 import TraceRefinement.Bridge.MethodCounts
+import TraceRefinement.Bridge.MethodMembership
 
 /-! The definitions the public theorems in `TraceRefinement.lean` are stated with. No proofs.
-`Represents` also refers to `DispatchContext`, `CallFrames`, `Resources`, `MethodCounts`, `Tokens` and `Preloaded`, which are defined next
+`Represents` also refers to `DispatchContext`, `CallFrames`, `Resources`, `MethodCounts`, `MethodMembership`, `Tokens` and `Preloaded`, which are defined next
 to their lemmas under `Bridge/`. `WellFormed` is in `Spec/Invariant.lean`. -/
 
 open Veil StarstreamCircuit lean_bridge
@@ -38,6 +39,8 @@ def rowEvent (w : circuit.Assignment) : ExecutionRows.Opcode → lean_bridge.Eve
       destination := word w ResourceRows.handle, token_type_id := word w ResourceRows.tokenTypeId }
   | .yieldBegin => .YieldBeginEvent
   | .registerMethod => .RegisterMethodEvent (Operands.eventIdentity w)
+  | .hasMethod => .HasMethodEvent {
+      resource := word w ResourceRows.handle, method := Operands.eventIdentity w, present := MethodMemory.result w }
   | .upcast => .UpcastEvent { source := word w ResourceRows.secondHandle, result := word w ResourceRows.handle }
   | .assertSignedBy => .AssertSignedByEvent (requestedSigner w)
   | .popEffectHandlerFrame => .PopEffectHandlerFrameEvent
@@ -66,7 +69,7 @@ def MatchesEvent (w : circuit.Assignment) (event : lean_bridge.Event) : Prop :=
   ∃ op : ExecutionRows.Opcode, circuit.env w op.selector = 1 ∧ rowEvent w op = event
 
 private def supportedOpcodes : List ExecutionRows.Opcode :=
-  [.assertSignedBy, .upcast, .attach, .enterAttach, .yieldBegin, .registerMethod,
+  [.assertSignedBy, .hasMethod, .upcast, .attach, .enterAttach, .yieldBegin, .registerMethod,
    .popEffectHandlerFrame, .pushEffectHandlerFrame, .addEffectHandler,
    .raiseEffect, .skipEffectHandler, .enterEffectHandler, .exitEffectHandler, .resumeEffect,
    .receiveCallResult, .returnCall, .newUtxo, .enterConstructor, .mint, .enterMint, .receiveNewResourceHandle]
@@ -180,7 +183,7 @@ def registers (carried : List F) : Registers :=
 
 /-- Relates the registers and memory at a circuit boundary to the Quint state.
 The relation covers signer checks, effect scopes and dispatch, calls and returns,
-resource handles and token ownership.
+resource handles, token ownership and ABI method counts and membership.
 
 Scope metadata describes allocated nodes. For each valid method slot, registration agrees with
 set membership, including at future node IDs where the effect is still unregistered. The frame
@@ -212,6 +215,7 @@ structure Represents (registers : Registers) (memory : MemoryState) (s : SpecSta
       some (Operands.decodeIdentity fun i => (registers.pendingIdentity[i]!).toNat)
   resources : Resources registers.instanceDepth memory s
   methodCounts : MethodCounts memory s
+  membership : MethodMembership registers.methods memory s
   tokens : Tokens registers.nextToken memory s
   /-- A token waiting for its attachment callback has the new owner's ID in the first pending word. -/
   attachment : s.state.curr_cid_phase = .CallEnterPending → ∀ i, s.state.curr = .Token i →
