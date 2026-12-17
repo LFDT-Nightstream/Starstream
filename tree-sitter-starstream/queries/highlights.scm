@@ -4,7 +4,7 @@
 ; Fallback identifier - FIRST so more specific rules below override it
 (identifier) @variable
 
-; Strict keywords that cannot be identifiers (see parser/primitives.rs)
+; Strict keywords that cannot be identifiers (see parser/token.rs)
 [
   "let"
   "pub"
@@ -71,8 +71,10 @@
 (fn_utxo_part (identifier) @function.definition)
 (function_export "script" @keyword)
 (function_parameter (identifier) @parameter)
-(parameter (identifier) @parameter)
-(parameter ":" @operator)
+(function_parameter ":" @operator)
+(event_parameter (identifier) @parameter)
+(event_parameter ":" @operator)
+(effect_handler_param (identifier) @parameter)
 (variable_declaration (pattern (scoped_name (identifier) @variable.declaration)))
 (assignment (identifier) @variable.modification)
 (struct_definition (identifier) @type.definition)

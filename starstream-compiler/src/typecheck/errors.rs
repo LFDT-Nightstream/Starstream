@@ -268,6 +268,19 @@ pub enum TypeErrorKind {
         event: String,
         param: String,
     },
+    /// A `utxo` or `token` `storage` block declares the same field name more than once.
+    DuplicateStorageField {
+        owner_kind: &'static str,
+        owner_name: String,
+        field_name: String,
+    },
+    /// An `impl Abi` method parameter's `pub` modifier does not match the ABI declaration.
+    AbiParamVisibilityMismatch {
+        abi_name: String,
+        method_name: String,
+        param_name: String,
+        expected_public: bool,
+    },
     ImportWasm {
         path: PathBuf,
         inner: ImportWasmError,
@@ -341,6 +354,8 @@ impl TypeErrorKind {
             TypeErrorKind::IfWithoutElseValue => error_code!(E0062),
             TypeErrorKind::NamespaceAlreadyDefined { .. } => error_code!(E0063),
             TypeErrorKind::EventHandleParam { .. } => error_code!(E0065),
+            TypeErrorKind::DuplicateStorageField { .. } => error_code!(E0066),
+            TypeErrorKind::AbiParamVisibilityMismatch { .. } => error_code!(E0067),
         }
     }
 }
@@ -767,6 +782,34 @@ impl fmt::Display for TypeErrorKind {
                     f,
                     "event `{event}` cannot carry a handle, but parameter `{param}` holds one"
                 )
+            }
+            TypeErrorKind::DuplicateStorageField {
+                owner_kind,
+                owner_name,
+                field_name,
+            } => {
+                write!(
+                    f,
+                    "storage field `{field_name}` appears multiple times in {owner_kind} `{owner_name}`"
+                )
+            }
+            TypeErrorKind::AbiParamVisibilityMismatch {
+                abi_name,
+                method_name,
+                param_name,
+                expected_public,
+            } => {
+                if *expected_public {
+                    write!(
+                        f,
+                        "parameter `{param_name}` of `{abi_name}::{method_name}` must be marked `pub` to match the ABI declaration"
+                    )
+                } else {
+                    write!(
+                        f,
+                        "parameter `{param_name}` of `{abi_name}::{method_name}` must not be marked `pub` because it is private in the ABI declaration"
+                    )
+                }
             }
             TypeErrorKind::ImportWasm { path, .. } => {
                 write!(f, "error importing {path:?}")

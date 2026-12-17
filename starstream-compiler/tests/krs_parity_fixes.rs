@@ -263,3 +263,150 @@ utxo Bad {
         "expected resume-outside-method error, got: {messages:?}"
     );
 }
+
+#[test]
+fn d6_duplicate_storage_field_rejected_in_utxo_and_token() {
+    let utxo_src = r"
+utxo Counter {
+    storage {
+        let mut count: i64;
+        let mut count: bool;
+    }
+    main fn new() { yield(); }
+}
+";
+    let parsed = parse_program(utxo_src);
+    assert!(parsed.errors().is_empty(), "{:?}", parsed.errors());
+    let err = typecheck_program(
+        parsed.program().unwrap(),
+        TypecheckOptions {
+            capture_traces: false,
+        },
+    )
+    .expect_err("expected duplicate utxo storage field to fail typechecking");
+    assert!(
+        err.errors.iter().any(|e| format!("{e}")
+            .contains("storage field `count` appears multiple times in utxo `Counter`")),
+        "unexpected errors: {:?}",
+        err.errors
+    );
+
+    let token_src = r"
+token Coin {
+    storage {
+        indexed let mut amount: u64;
+        let mut amount: u64;
+    }
+    mint fn create() {}
+    impl Token {
+        fn attach(to: Utxo) {}
+        fn detach(source: Utxo) {}
+    }
+}
+";
+    let parsed = parse_program(token_src);
+    assert!(parsed.errors().is_empty(), "{:?}", parsed.errors());
+    let err = typecheck_program(
+        parsed.program().unwrap(),
+        TypecheckOptions {
+            capture_traces: false,
+        },
+    )
+    .expect_err("expected duplicate token storage field to fail typechecking");
+    assert!(
+        err.errors.iter().any(|e| format!("{e}")
+            .contains("storage field `amount` appears multiple times in token `Coin`")),
+        "unexpected errors: {:?}",
+        err.errors
+    );
+}
+
+#[test]
+fn d11_abi_impl_param_pub_must_match_declaration() {
+    // Matching `pub` and private parameters succeed.
+    let ok_src = r"
+abi Score {
+    fn add(pub delta: i64, secret: i64) -> i64;
+}
+
+utxo Game {
+    storage {
+        let mut total: i64;
+    }
+    main fn new() { yield(Score); }
+    impl Score {
+        fn add(pub delta: i64, secret: i64) -> i64 {
+            total = total + delta;
+            secret
+        }
+    }
+}
+";
+    let parsed = parse_program(ok_src);
+    assert!(parsed.errors().is_empty(), "{:?}", parsed.errors());
+    typecheck_program(
+        parsed.program().unwrap(),
+        TypecheckOptions {
+            capture_traces: false,
+        },
+    )
+    .expect("matching ABI pub modifiers should typecheck");
+
+    // Missing `pub` in impl is rejected.
+    let missing_pub = r"
+abi Score {
+    fn add(pub delta: i64);
+}
+utxo Game {
+    main fn new() { yield(Score); }
+    impl Score {
+        fn add(delta: i64) {}
+    }
+}
+";
+    let parsed = parse_program(missing_pub);
+    assert!(parsed.errors().is_empty(), "{:?}", parsed.errors());
+    let err = typecheck_program(
+        parsed.program().unwrap(),
+        TypecheckOptions {
+            capture_traces: false,
+        },
+    )
+    .expect_err("expected missing pub in impl to fail");
+    assert!(
+        err.errors
+            .iter()
+            .any(|e| format!("{e}").contains("must be marked `pub`")),
+        "unexpected errors: {:?}",
+        err.errors
+    );
+
+    // Unexpected `pub` in impl is rejected.
+    let unexpected_pub = r"
+abi Score {
+    fn add(delta: i64);
+}
+utxo Game {
+    main fn new() { yield(Score); }
+    impl Score {
+        fn add(pub delta: i64) {}
+    }
+}
+";
+    let parsed = parse_program(unexpected_pub);
+    assert!(parsed.errors().is_empty(), "{:?}", parsed.errors());
+    let err = typecheck_program(
+        parsed.program().unwrap(),
+        TypecheckOptions {
+            capture_traces: false,
+        },
+    )
+    .expect_err("expected unexpected pub in impl to fail");
+    assert!(
+        err.errors
+            .iter()
+            .any(|e| format!("{e}").contains("must not be marked `pub`")),
+        "unexpected errors: {:?}",
+        err.errors
+    );
+}

@@ -98,14 +98,15 @@ module.exports = grammar({
 
     function_parameter: ($) =>
       seq(optional("pub"), $.identifier, ":", $.type_annotation),
-    parameter: ($) => seq($.identifier, ":", $.type_annotation),
+    event_parameter: ($) => seq("pub", $.identifier, ":", $.type_annotation),
 
     struct_definition: ($) =>
       seq(
         "struct",
         $.identifier,
         "{",
-        optional(seq($.struct_field, repeat(seq(",", $.struct_field)))),
+        $.struct_field,
+        repeat(seq(",", $.struct_field)),
         optional(","),
         "}",
       ),
@@ -117,7 +118,8 @@ module.exports = grammar({
         "enum",
         $.identifier,
         "{",
-        optional(seq($.enum_variant, repeat(seq(",", $.enum_variant)))),
+        $.enum_variant,
+        repeat(seq(",", $.enum_variant)),
         optional(","),
         "}",
       ),
@@ -133,7 +135,8 @@ module.exports = grammar({
     enum_variant_tuple_payload: ($) =>
       seq(
         "(",
-        optional(seq($.type_annotation, repeat(seq(",", $.type_annotation)))),
+        $.type_annotation,
+        repeat(seq(",", $.type_annotation)),
         optional(","),
         ")",
       ),
@@ -141,7 +144,8 @@ module.exports = grammar({
     enum_variant_struct_payload: ($) =>
       seq(
         "{",
-        optional(seq($.struct_field, repeat(seq(",", $.struct_field)))),
+        $.struct_field,
+        repeat(seq(",", $.struct_field)),
         optional(","),
         "}",
       ),
@@ -175,7 +179,7 @@ module.exports = grammar({
         "event",
         $.identifier,
         "(",
-        optional(seq($.parameter, repeat(seq(",", $.parameter)))),
+        optional(seq($.event_parameter, repeat(seq(",", $.event_parameter)))),
         optional(","),
         ")",
         ";",
@@ -186,7 +190,9 @@ module.exports = grammar({
         "effect",
         $.identifier,
         "(",
-        optional(seq($.parameter, repeat(seq(",", $.parameter)))),
+        optional(
+          seq($.function_parameter, repeat(seq(",", $.function_parameter))),
+        ),
         optional(","),
         ")",
         optional(seq("->", $.type_annotation)),
@@ -198,7 +204,9 @@ module.exports = grammar({
         "fn",
         $.identifier,
         "(",
-        optional(seq($.parameter, repeat(seq(",", $.parameter)))),
+        optional(
+          seq($.function_parameter, repeat(seq(",", $.function_parameter))),
+        ),
         optional(","),
         ")",
         optional(seq("->", $.type_annotation)),
@@ -275,7 +283,25 @@ module.exports = grammar({
     resume_statement: ($) => seq("resume", ";"),
 
     try_with_statement: ($) =>
-      seq("try", $.block, repeat(seq("with", $.tuple_pattern, $.block))),
+      seq("try", $.block, repeat($.effect_handler)),
+
+    effect_handler: ($) =>
+      seq(
+        "with",
+        $.scoped_name,
+        "(",
+        optional(
+          seq(
+            $.effect_handler_param,
+            repeat(seq(",", $.effect_handler_param)),
+          ),
+        ),
+        optional(","),
+        ")",
+        $.block,
+      ),
+
+    effect_handler_param: ($) => choice($.identifier, $.wildcard_pattern),
 
     _expression_statement: ($) => seq($.expression, ";"),
 
@@ -497,7 +523,8 @@ module.exports = grammar({
       ),
 
     // Literals and other terminals
-    identifier: ($) => /[a-zA-Z_][a-zA-Z0-9_]*/,
+    // Standalone `_` is reserved as wildcard_pattern, not an identifier.
+    identifier: ($) => /([a-zA-Z][a-zA-Z0-9_]*|_[a-zA-Z0-9_]+)/,
     integer_literal: ($) =>
       choice(/0x[0-9a-fA-F]+/, /0o[0-7]+/, /0b[01]+/, /[0-9]+/),
     boolean_literal: ($) => choice("true", "false"),

@@ -1,0 +1,82 @@
+==================
+ABI pub parameters and effect handlers
+==================
+
+abi Effects {
+    event Logged(pub amount: i64);
+    effect Ask(input: i64, ignored: i64) -> i64;
+    fn step(pub delta: i64, secret: i64);
+}
+
+fn run() {
+    try {
+        raise Ask(1, 2);
+    } with Ask(value, _) {
+        value
+    }
+}
+
+---
+
+(program
+  (abi_definition
+    (identifier)
+    (event_definition
+      (identifier)
+      (event_parameter
+        (identifier)
+        (type_annotation
+          (scoped_name
+            (identifier)))))
+    (effect_definition
+      (identifier)
+      (function_parameter
+        (identifier)
+        (type_annotation
+          (scoped_name
+            (identifier))))
+      (function_parameter
+        (identifier)
+        (type_annotation
+          (scoped_name
+            (identifier))))
+      (type_annotation
+        (scoped_name
+          (identifier))))
+    (abi_fn_declaration
+      (identifier)
+      (function_parameter
+        (identifier)
+        (type_annotation
+          (scoped_name
+            (identifier))))
+      (function_parameter
+        (identifier)
+        (type_annotation
+          (scoped_name
+            (identifier))))))
+  (function_definition
+    (identifier)
+    (block
+      (try_with_statement
+        (block
+          (expression
+            (raise_expression
+              (scoped_name
+                (identifier))
+              (arguments
+                (expression
+                  (integer_literal))
+                (expression
+                  (integer_literal))))))
+        (effect_handler
+          (scoped_name
+            (identifier))
+          (effect_handler_param
+            (identifier))
+          (effect_handler_param
+            (wildcard_pattern))
+          (block
+            (expression
+              (scoped_name
+                (identifier)))))))))

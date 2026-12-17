@@ -35,11 +35,11 @@
       "required": true,
       "types": [
         {
-          "type": "identifier",
+          "type": "function_parameter",
           "named": true
         },
         {
-          "type": "parameter",
+          "type": "identifier",
           "named": true
         },
         {
@@ -191,15 +191,57 @@
       "required": true,
       "types": [
         {
+          "type": "function_parameter",
+          "named": true
+        },
+        {
           "type": "identifier",
           "named": true
         },
         {
-          "type": "parameter",
+          "type": "type_annotation",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "effect_handler",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "block",
           "named": true
         },
         {
-          "type": "type_annotation",
+          "type": "effect_handler_param",
+          "named": true
+        },
+        {
+          "type": "scoped_name",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "effect_handler_param",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "wildcard_pattern",
           "named": true
         }
       ]
@@ -347,7 +389,7 @@
     "fields": {},
     "children": {
       "multiple": true,
-      "required": false,
+      "required": true,
       "types": [
         {
           "type": "struct_field",
@@ -362,7 +404,7 @@
     "fields": {},
     "children": {
       "multiple": true,
-      "required": false,
+      "required": true,
       "types": [
         {
           "type": "type_annotation",
@@ -385,11 +427,30 @@
       "required": true,
       "types": [
         {
+          "type": "event_parameter",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "event_parameter",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
           "type": "identifier",
           "named": true
         },
         {
-          "type": "parameter",
+          "type": "type_annotation",
           "named": true
         }
       ]
@@ -850,25 +911,6 @@
         },
         {
           "type": "match_arm",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "parameter",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": true,
-      "types": [
-        {
-          "type": "identifier",
-          "named": true
-        },
-        {
-          "type": "type_annotation",
           "named": true
         }
       ]
@@ -1345,7 +1387,7 @@
           "named": true
         },
         {
-          "type": "tuple_pattern",
+          "type": "effect_handler",
           "named": true
         }
       ]
