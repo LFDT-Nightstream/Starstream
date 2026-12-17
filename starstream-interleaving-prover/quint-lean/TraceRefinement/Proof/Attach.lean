@@ -19,6 +19,7 @@ theorem advanceAttach {events : EventSet} {w m f s} (sel : ExecutionRows.Selecte
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧
       t.state.tx_signers = s.state.tx_signers := by
   obtain ⟨running, coord, _, allowed⟩ := scriptCallGuard (by decide) sel satisfied rep
+  have saved := programFrames (by decide) sel satisfied replay rep «starstream::UNIT_VALUE» none
   obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextUtxo, _, resources, counts, stamps, tokens, _⟩ := rep
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextUtxo resources stamps tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
@@ -48,18 +49,7 @@ theorem advanceAttach {events : EventSet} {w m f s} (sel : ExecutionRows.Selecte
   · exact parentMap
   · exact .cast (EffectDictionary.lengthPreserved satisfied)
       (contextKeepGuest (by decide) (by decide) sel replay ctx rfl (fun h => by cases h))
-  · have saves := ExecutionRows.pushSaves pushing sel satisfied
-    have address : word w FrameMemory.frame = (s.state.call_stack.length : Int) :=
-      (ExecutionRows.writeFrameAddress pushing sel satisfied).trans stack
-    have writes := FrameMemory.pushWrites pushing sel satisfied replay
-    rw [address] at writes
-    obtain ⟨plain, flag⟩ := ExecutionRows.attachFrame sel satisfied
-    have effectCell : word w FrameMemory.isEffect = 0 := congrArg (fun x : F => (x.val : Int)) plain
-    have ctorCell : word w FrameMemory.constructor = 0 := congrArg (fun x : F => (x.val : Int)) flag
-    exact frames.push _ writes ⟨curr,
-      ⟨fun on => (by rw [effectCell] at on; cases on), fun kind => (by cases kind)⟩,
-      ⟨fun on => (by rw [ctorCell] at on; cases on), fun kind => (by cases kind)⟩,
-      saves.1.trans phase, saves.2.1.trans head, saves.2.2.trans depth⟩
+  · exact saved
   · exact fun h => by rcases h with h | h <;> cases h
   · exact (ExecutionRows.nextUtxoStable (by decide) sel satisfied).trans nextUtxo
   · exact fun h => by cases h
@@ -67,9 +57,12 @@ theorem advanceAttach {events : EventSet} {w m f s} (sel : ExecutionRows.Selecte
   · exact counts.keep (by decide) sel satisfied replay rfl rfl
   · exact stamps.keep (by decide) sel satisfied replay rfl rfl
   · exact owned
-  · intro _ _ _
+  · intro _
+    have tokenTurn : t.state.curr = .Token i := isToken
+    rw [tokenTurn]
     change some (word w (CircuitRow.column "COL_PENDING_VALUE_AFTER")) =
-      some (coroutineCode (Quint.Map.get t.state.token_owners t.state.curr))
+      some (coroutineCode (Quint.Map.get t.state.token_owners (.Token i)))
+    rw [← tokenTurn]
     simpa [t, afterAttach, destination] using
       congrArg some ((ResourceRows.attachBinding sel satisfied).2.2.trans owner)
 
@@ -105,7 +98,10 @@ theorem advanceEnterAttach {events : EventSet} {w m f s} (sel : ExecutionRows.Se
   have typeId := (tokens.tokenTypes _ typed _ read).symm
   have pending : word w (CircuitRow.column "COL_PENDING_VALUE_BEFORE") =
       coroutineCode (Quint.Map.get s.state.token_owners s.state.curr) :=
-    Option.some.inj (attachment entering i token)
+    by
+      have pending := attachment entering
+      rw [token] at pending ⊢
+      exact Option.some.inj pending
   obtain ⟨fresh, bindings⟩ := resources.enterAttach sel satisfied replay curr owner pending
   let destination := word w ResourceRows.handle
   let id := word w ResourceRows.tokenTypeId

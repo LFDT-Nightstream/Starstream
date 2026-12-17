@@ -1,4 +1,5 @@
 import TraceRefinement.Statement
+import TraceRefinement.Circuit.FrameMemory
 
 open Veil StarstreamCircuit lean_bridge
 open ProtogaLattice.Protocols.Memory.MemoryTrace (MemoryState Replay)
@@ -35,7 +36,32 @@ theorem registersIn (w : circuit.Assignment) :
 theorem registersOut (w : circuit.Assignment) :
     registers (circuit.stateOut w) = rowRegisters w "_AFTER" := rfl
 
-/-- Both constructor calls and attachments require a running coordinator in a script or handler body. -/
+/-- Decode either side of the call handoff with the same operand functions. -/
+theorem pendingArguments {w} (side : String)
+    (same : ∀ i : Fin 4, word w (CircuitRow.column ("COL_PENDING_VALUE" ++ side) i) =
+      word w (CircuitRow.column "COL_ARGUMENT_ROOT" i)) :
+    Operands.arguments w = (rowRegisters w side).pending.map Operands.centered := by
+  change _ = ((List.range 4).map fun i => word w (CircuitRow.column ("COL_PENDING_VALUE" ++ side) i)).map Operands.centered
+  rw [List.map_map]
+  apply List.map_congr_left
+  intro i hi
+  exact congrArg Operands.centered (same ⟨i, List.mem_range.mp hi⟩).symm
+
+theorem pendingIdentity {w} (side : String)
+    (same : ∀ i : Fin 8, word w (CircuitRow.column ("COL_PENDING_METHOD" ++ side) i) =
+      word w (CircuitRow.column "COL_METHOD_HASH_VALUE" i)) :
+    Operands.eventIdentity w =
+      Operands.decodeIdentity fun i => ((rowRegisters w side).pendingIdentity[i]!).toNat := by
+  apply Operands.decodeIdentity_congr
+  intro i
+  have limb := same i
+  have cell : ((List.range 8).map fun j => word w (CircuitRow.column ("COL_PENDING_METHOD" ++ side) j))[i.val]! =
+      word w (CircuitRow.column ("COL_PENDING_METHOD" ++ side) i) := by fin_cases i <;> rfl
+  change _ = (((List.range 8).map fun j => word w (CircuitRow.column ("COL_PENDING_METHOD" ++ side) j))[i.val]!).toNat
+  rw [cell, limb]
+  rfl
+
+/-- Constructor calls, method calls and attachments require a running coordinator in a script or handler body. -/
 theorem scriptCallGuard {op w m s} (which : ExecutionRows.scriptCall op)
     (sel : ExecutionRows.Selected op w) (satisfied : circuit.Sat w)
     (rep : Represents (registers (circuit.stateIn w)) m s) :
@@ -69,5 +95,31 @@ theorem scriptCallGuard {op w m s} (which : ExecutionRows.scriptCall op)
   have turn := runningOfCode curr (ExecutionRows.rowCoroutinePositive sel satisfied)
   refine ⟨txPhase, by rw [isCoord]; rfl, ?_⟩
   rcases live with h | h <;> simp_all [Allowed, action_allowed, FieldRepresentation.get, getFrom]
+
+/-- Method calls and attachments save the coordinator in a plain program frame. -/
+theorem programFrames {op : ExecutionRows.Opcode} {w m f s} (which : op = .attach ∨ op = .callMethod)
+    (sel : ExecutionRows.Selected op w) (satisfied : circuit.Sat w)
+    (replay : Replay m (circuit.events w) f)
+    (rep : Represents (registers (circuit.stateIn w)) m s) (args : List Int) (identity : Option String) :
+    CallFrames f (s.state.call_stack ++ [{
+      kind := .ProgramCall, caller := s.state.curr,
+      expected_arguments := args, expected_result := «starstream::UNIT_VALUE»,
+      expected_identity := identity, saved_phase := s.state.curr_cid_phase,
+      saved_effect_head := s.state.effect_head, saved_effect_depth := s.state.effect_local_depth }]) := by
+  have pushing : op.pushes = true := by rcases which with rfl | rfl <;> rfl
+  have stack := rep.stack
+  rw [registersIn] at stack
+  have saves := ExecutionRows.pushSaves pushing sel satisfied
+  have address : word w FrameMemory.frame = (s.state.call_stack.length : Int) :=
+    (ExecutionRows.writeFrameAddress pushing sel satisfied).trans stack
+  have writes := FrameMemory.pushWrites pushing sel satisfied replay
+  rw [address] at writes
+  obtain ⟨plain, flag⟩ := ExecutionRows.programFrame which sel satisfied
+  have effectCell : word w FrameMemory.isEffect = 0 := congrArg (fun x : F => (x.val : Int)) plain
+  have ctorCell : word w FrameMemory.constructor = 0 := congrArg (fun x : F => (x.val : Int)) flag
+  exact rep.frames.push _ writes ⟨rep.curr,
+    ⟨fun on => (by rw [effectCell] at on; cases on), fun kind => (by cases kind)⟩,
+    ⟨fun on => (by rw [ctorCell] at on; cases on), fun kind => (by cases kind)⟩,
+    saves.1.trans rep.currPhase, saves.2.1.trans rep.head, saves.2.2.trans rep.depth⟩
 
 end TraceRefinement.Proof

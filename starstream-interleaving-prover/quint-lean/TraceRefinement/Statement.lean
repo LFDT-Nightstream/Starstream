@@ -39,6 +39,8 @@ def rowEvent (w : circuit.Assignment) : ExecutionRows.Opcode → lean_bridge.Eve
       destination := word w ResourceRows.handle, token_type_id := word w ResourceRows.tokenTypeId }
   | .yieldBegin => .YieldBeginEvent
   | .registerMethod => .RegisterMethodEvent (Operands.eventIdentity w)
+  | .callMethod => .CallMethodEvent {
+      resource := word w ResourceRows.handle, method := Operands.eventIdentity w, arguments := Operands.arguments w }
   | .hasMethod => .HasMethodEvent {
       resource := word w ResourceRows.handle, method := Operands.eventIdentity w, present := MethodMemory.result w }
   | .upcast => .UpcastEvent { source := word w ResourceRows.secondHandle, result := word w ResourceRows.handle }
@@ -69,7 +71,7 @@ def MatchesEvent (w : circuit.Assignment) (event : lean_bridge.Event) : Prop :=
   ∃ op : ExecutionRows.Opcode, circuit.env w op.selector = 1 ∧ rowEvent w op = event
 
 private def supportedOpcodes : List ExecutionRows.Opcode :=
-  [.assertSignedBy, .hasMethod, .upcast, .attach, .enterAttach, .yieldBegin, .registerMethod,
+  [.assertSignedBy, .hasMethod, .callMethod, .upcast, .attach, .enterAttach, .yieldBegin, .registerMethod,
    .popEffectHandlerFrame, .pushEffectHandlerFrame, .addEffectHandler,
    .raiseEffect, .skipEffectHandler, .enterEffectHandler, .exitEffectHandler, .resumeEffect,
    .receiveCallResult, .returnCall, .newUtxo, .enterConstructor, .mint, .enterMint, .receiveNewResourceHandle]
@@ -181,6 +183,12 @@ def registers (carried : List F) : Registers :=
   Registers.readFrom fun name i =>
     (carried[columns.idxOf (CircuitRow.column (name ++ "_BEFORE") i)]!).val
 
+/-- The callee sees the arguments and identity saved in the top frame. -/
+def PendingCall (registers : Registers) (s : SpecState) : Prop :=
+    («utils::last» s.state.call_stack).expected_arguments = registers.pending.map Operands.centered ∧
+    («utils::last» s.state.call_stack).expected_identity =
+      some (Operands.decodeIdentity fun i => (registers.pendingIdentity[i]!).toNat)
+
 /-- Relates the registers and memory at a circuit boundary to the Quint state.
 The relation covers signer checks, effect scopes and dispatch, calls and returns,
 resource handles, token ownership and ABI method counts and membership.
@@ -191,9 +199,8 @@ memories describe every frame of the call stack.
 
 A result on its way to its receiver waits in the pending-value registers, which is what
 `result` records: a handler's result until the raiser resumes, a returned call's until the caller
-receives it. The same registers and the pending-identity registers carry a constructor call to
-its callee, which is what `call` records: until the new UTXO or token enters, the top frame expects
-the arguments and the constructor identity held there. -/
+receives it. The pending-value and pending-identity registers carry arguments and
+the expected identity to a constructor or UTXO method until the callee enters. -/
 structure Represents (registers : Registers) (memory : MemoryState) (s : SpecState) : Prop where
   txPhase : registers.txPhase = txPhaseCode s.state.tx_phase
   curr : registers.curr = coroutineCode s.state.curr
@@ -209,17 +216,18 @@ structure Represents (registers : Registers) (memory : MemoryState) (s : SpecSta
   result : s.state.curr_cid_phase = .EffectResumePending ∨ s.state.curr_cid_phase = .CallResultPending →
     («utils::last» s.state.call_stack).expected_result = registers.pending.map Operands.centered
   nextUtxo : registers.nextUtxo = s.state.next_utxo_id
-  call : s.state.curr_cid_phase = .CtorEnterPending →
-    («utils::last» s.state.call_stack).expected_arguments = registers.pending.map Operands.centered ∧
-    («utils::last» s.state.call_stack).expected_identity =
-      some (Operands.decodeIdentity fun i => (registers.pendingIdentity[i]!).toNat)
+  constructorCall : s.state.curr_cid_phase = .CtorEnterPending → PendingCall registers s
   resources : Resources registers.instanceDepth memory s
   methodCounts : MethodCounts memory s
   membership : MethodMembership registers.methods memory s
   tokens : Tokens registers.nextToken memory s
-  /-- A token waiting for its attachment callback has the new owner's ID in the first pending word. -/
-  attachment : s.state.curr_cid_phase = .CallEnterPending → ∀ i, s.state.curr = .Token i →
-    registers.pending[0]? = some (coroutineCode (Quint.Map.get s.state.token_owners s.state.curr))
+  /-- UTXO methods receive a named call. An attachment passes the owner to the token.
+  Coordinator entry is outside the supported opcodes. -/
+  programCall : s.state.curr_cid_phase = .CallEnterPending →
+    match s.state.curr with
+    | .Utxo _ => PendingCall registers s
+    | .Token _ => registers.pending[0]? = some (coroutineCode (Quint.Map.get s.state.token_owners s.state.curr))
+    | .Coord _ => True
 
 def Supported (w : circuit.Assignment) : Prop :=
   ∃ op : ExecutionRows.Opcode, circuit.env w op.selector = 1

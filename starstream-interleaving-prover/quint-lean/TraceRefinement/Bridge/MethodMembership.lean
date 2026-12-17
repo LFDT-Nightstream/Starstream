@@ -149,17 +149,17 @@ theorem MethodMembership.register {w m f s} (h : MethodMembership (length w) m s
         cells i g gen k lo hi v cell
 
 /-- Resolve the caller's handle and compare the current stamp at the selected slot. -/
-theorem MethodMembership.query {w m f s} (h : MethodMembership (length w) m s)
+theorem MethodMembership.query {op w m f s} (which : op = .hasMethod ∨ op = .callMethod) (h : MethodMembership (length w) m s)
     (resolver : Resolver m s.state.resource_resolver) (wf : WellFormed s)
-    (sel : Selected .hasMethod w) (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
+    (sel : Selected op w) (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
     (curr : word w (column "COL_CURR_BEFORE") = coroutineCode s.state.curr) :
     let key := handleKey s (word w ResourceRows.handle)
     let target := Quint.Map.get s.state.resource_resolver key
-    key ∈ s.state.resource_resolver ∧ «starstream::is_utxo» target = true ∧
-      (Operands.eventIdentity w ∈ Quint.Map.get s.state.enabled_methods target ↔ MethodMemory.result w = true) := by
+    key ∈ s.state.resource_resolver ∧ target = .Utxo (word w MethodMemory.index) ∧
+      (Operands.eventIdentity w ∈ Quint.Map.get s.state.enabled_methods target ↔ op = .callMethod ∨ MethodMemory.result w = true) := by
   obtain ⟨name, dict, _, _, cells⟩ := h
-  obtain ⟨holder, code⟩ := MethodMemory.resolved sel satisfied
-  have read := ResourceMemory.methodTarget sel satisfied replay
+  obtain ⟨holder, code⟩ := MethodMemory.resolved which sel satisfied
+  have read := ResourceMemory.methodTarget which sel satisfied replay
   rw [holder, curr, code] at read
   let key := handleKey s (word w ResourceRows.handle)
   obtain ⟨bound, value⟩ := resolver key _ read
@@ -168,12 +168,11 @@ theorem MethodMembership.query {w m f s} (h : MethodMembership (length w) m s)
     coroutineCode_injective (value mem).symm
   have enabled := (wf.types.bindings key mem).utxo _ target
   rw [target] at enabled
-  obtain ⟨g, v, gen, stamp, answer⟩ := MethodMemory.query sel satisfied replay
-  have on := MethodMemory.lookup (by decide) sel satisfied
+  obtain ⟨g, v, gen, stamp, answer⟩ := MethodMemory.query which sel satisfied replay
+  have on := MethodMemory.lookup (Or.inr which) sel satisfied
   have valid := EffectDictionary.slotBound satisfied on
-  refine ⟨mem, ?_, ?_⟩
-  · rw [target]; rfl
-  · rw [target, ← EffectDictionary.nameOfRow replay dict satisfied on, answer]
-    exact (cells _ g gen _ valid.1 valid.2 v stamp).2 enabled
+  refine ⟨mem, target, ?_⟩
+  rw [target, ← EffectDictionary.nameOfRow replay dict satisfied on, answer]
+  exact (cells _ g gen _ valid.1 valid.2 v stamp).2 enabled
 
 end TraceRefinement

@@ -16,31 +16,6 @@ namespace TraceRefinement.Proof
 
 set_option maxRecDepth 8192
 
-/-- Decode either side of the constructor handoff with the same operand functions. -/
-private theorem pendingArguments {w} (side : String)
-    (same : ∀ i : Fin 4, word w (CircuitRow.column ("COL_PENDING_VALUE" ++ side) i) =
-      word w (CircuitRow.column "COL_ARGUMENT_ROOT" i)) :
-    Operands.arguments w = (rowRegisters w side).pending.map Operands.centered := by
-  change _ = ((List.range 4).map fun i => word w (CircuitRow.column ("COL_PENDING_VALUE" ++ side) i)).map Operands.centered
-  rw [List.map_map]
-  apply List.map_congr_left
-  intro i hi
-  exact congrArg Operands.centered (same ⟨i, List.mem_range.mp hi⟩).symm
-
-private theorem pendingIdentity {w} (side : String)
-    (same : ∀ i : Fin 8, word w (CircuitRow.column ("COL_PENDING_METHOD" ++ side) i) =
-      word w (CircuitRow.column "COL_METHOD_HASH_VALUE" i)) :
-    Operands.eventIdentity w =
-      Operands.decodeIdentity fun i => ((rowRegisters w side).pendingIdentity[i]!).toNat := by
-  apply Operands.decodeIdentity_congr
-  intro i
-  have limb := same i
-  have cell : ((List.range 8).map fun j => word w (CircuitRow.column ("COL_PENDING_METHOD" ++ side) j))[i.val]! =
-      word w (CircuitRow.column ("COL_PENDING_METHOD" ++ side) i) := by fin_cases i <;> rfl
-  change _ = (((List.range 8).map fun j => word w (CircuitRow.column ("COL_PENDING_METHOD" ++ side) j))[i.val]!).toNat
-  rw [cell, limb]
-  rfl
-
 /-- A constructor call allocates the next UTXO or token, pushes its constructor frame and gives it the turn. -/
 theorem advanceConstructor {events : EventSet} (minting : Bool) {w m f s}
     (sel : ExecutionRows.Selected (ExecutionRows.constructorCall minting) w)
@@ -105,8 +80,9 @@ theorem advanceConstructor {events : EventSet} (minting : Bool) {w m f s}
     · exact (ExecutionRows.newUtxoAllocates sel satisfied).trans (congrArg (·+1) nextUtxo)
     · exact (ExecutionRows.nextUtxoStable (by decide) sel satisfied).trans nextUtxo
   · intro _
+    unfold PendingCall
     rw [top]
-    obtain ⟨args, identity⟩ := ExecutionRows.constructorHandoff sel satisfied
+    obtain ⟨args, identity⟩ := ExecutionRows.callHandoff (by cases minting <;> decide) sel satisfied
     exact ⟨pendingArguments "_AFTER" args, congrArg some (pendingIdentity "_AFTER" identity)⟩
   · exact resources.push (by cases minting <;> decide) sel satisfied replay txPhase target rfl rfl
   · exact counts.allocate sel satisfied replay _ _

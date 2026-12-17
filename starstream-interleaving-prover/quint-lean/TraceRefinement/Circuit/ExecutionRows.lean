@@ -12,7 +12,7 @@ set_option maxHeartbeats 1500000
 inductive Opcode | assertSignedBy | upcast | hasMethod | popEffectHandlerFrame | pushEffectHandlerFrame | addEffectHandler
   | raiseEffect | skipEffectHandler | enterEffectHandler | exitEffectHandler | resumeEffect
   | receiveCallResult | returnCall | newUtxo | enterConstructor | receiveNewResourceHandle | mint | enterMint | attach | enterAttach
-  | yieldBegin | registerMethod
+  | yieldBegin | registerMethod | callMethod
 deriving DecidableEq
 
 def Opcode.selector : Opcode → Nat
@@ -33,6 +33,7 @@ def Opcode.selector : Opcode → Nat
   | .registerMethod => column "COL_SEL_REGISTER_METHOD"
   | .yieldBegin => column "COL_SEL_YIELD_BEGIN"
   | .enterAttach => column "COL_SEL_ENTER_ATTACH"
+  | .callMethod => column "COL_SEL_CALL_METHOD"
   | .attach => column "COL_SEL_ATTACH"
   | .mint => column "COL_SEL_MINT"
   | .enterMint => column "COL_SEL_ENTER_MINT"
@@ -44,7 +45,7 @@ def constructorEntry (minting : Bool) : Opcode := if minting then .enterMint els
 
 /-- The opcodes that push a call frame. -/
 def Opcode.pushes : Opcode → Bool
-  | .raiseEffect | .newUtxo | .mint | .attach => true
+  | .raiseEffect | .newUtxo | .mint | .attach | .callMethod => true
   | _ => false
 
 -- These operations share a live guest phase and preserve the current coroutine and call stack.
@@ -226,7 +227,7 @@ theorem addDepth {w} (sel : GuestSelected .addEffectHandler w) (sat : circuit.Sa
 
 /-- These rows transfer the turn to the call target. -/
 def Opcode.transfers : Opcode → Bool
-  | .raiseEffect | .enterEffectHandler | .resumeEffect | .returnCall | .newUtxo | .mint | .attach => true
+  | .raiseEffect | .enterEffectHandler | .resumeEffect | .returnCall | .newUtxo | .mint | .attach | .callMethod => true
   | _ => false
 
 theorem rowCurrPreserved {op w} (ok : Opcode.transfers op = false) (sel : Selected op w) (sat : circuit.Sat w) :
@@ -1044,17 +1045,18 @@ theorem mintTarget {w} (sel : Selected .mint w) (sat : circuit.Sat w) :
   unfold Params.v1Modulus
   omega
 
-/-- A script initiates a constructor call or attaches a token. -/
-def scriptCall (op : Opcode) := op = .newUtxo ∨ op = .mint ∨ op = .attach
+/-- A script initiates a constructor, attachment or method call. -/
+def scriptCall (op : Opcode) := op = .newUtxo ∨ op = .mint ∨ op = .attach ∨ op = .callMethod
 instance (op : Opcode) : Decidable (scriptCall op) := by unfold scriptCall; infer_instance
 
-/-- A constructor or attachment caller has both coroutine kind bits clear. -/
+/-- A script caller has both coroutine kind bits clear. -/
 theorem scriptCaller {op w} (which : scriptCall op) (sel : Selected op w) (sat : circuit.Sat w) :
     ∃ i : Int, word w (column "COL_CURR_BEFORE") = 4 * i := by
   have gate : (⟨k 1, lc [(currBit 0,1),(currBit 1,2)], k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) := by
-    rcases which with rfl | rfl | rfl
+    rcases which with rfl | rfl | rfl | rfl
     · exact exported sel sat 2 rows2
     · exact exported sel sat 2 rows2
+    · exact exported sel sat 3 rows3
     · exact exported sel sat 3 rows3
   obtain ⟨lo, hi, q, eq⟩ := currKind sat
   simp [Row.holds_bilinear, lc, k, Lin.eval] at gate
@@ -1064,13 +1066,13 @@ theorem scriptCaller {op w} (which : scriptCall op) (sel : Selected op w) (sat :
     first | exact absurd gate (by decide) | (simp only [Fin.val_zero] at eq; omega)
 
 /-- The coordinator can call from a script or handler body. The callee starts with the same
-scope head and zero local depth, waiting for constructor or callback entry. -/
+scope head and zero local depth, waiting for constructor or program entry. -/
 theorem scriptCallPhase {op w} (which : scriptCall op) (sel : Selected op w) (sat : circuit.Sat w) :
     (word w phaseBefore = 0 ∨ word w phaseBefore = 4) ∧
-    circuit.env w (column "COL_CURR_PHASE_AFTER") = (if op = .attach then 7 else 6) ∧
+    circuit.env w (column "COL_CURR_PHASE_AFTER") = (if op = .attach ∨ op = .callMethod then 7 else 6) ∧
     circuit.env w (column "COL_EFFECT_DEPTH_AFTER") = 0 ∧
     word w (column "COL_EFFECT_HEAD_AFTER") = word w (column "COL_EFFECT_HEAD_BEFORE") := by
-  rcases which with rfl | rfl | rfl <;> (
+  rcases which with rfl | rfl | rfl | rfl <;> (
     refine ⟨?_, fixedValue _ _ (by first | exact exported sel sat 2 rows2 | exact exported sel sat 3 rows3), zeroValue _ (exported sel sat 5 rows5),
       wordEq _ _ (exported sel sat 5 rows5)⟩
     have gate : (⟨k 1, lc [(phaseBit 0,1),(phaseBit 1,1),(phaseBit 3,1)], k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) :=
@@ -1093,17 +1095,17 @@ theorem constructorFrame {minting w} (sel : Selected (constructorCall minting) w
     circuit.env w (column "COL_CALL_FRAME_IS_EFFECT") = 0 ∧ circuit.env w constructorFlag = 1 := by
   cases minting <;> (exact ⟨zeroValue _ (exported sel sat 1 rows1), unitValue _ (exported sel sat 1 rows1)⟩)
 
-/-- Attach pushes a regular program call. -/
-theorem attachFrame {w} (sel : Selected .attach w) (sat : circuit.Sat w) :
-    circuit.env w (column "COL_CALL_FRAME_IS_EFFECT") = 0 ∧ circuit.env w constructorFlag = 0 :=
-  ⟨zeroValue _ (exported sel sat 1 rows1), zeroValue _ (exported sel sat 1 rows1)⟩
+/-- Attach and CallMethod push regular program frames. -/
+theorem programFrame {op w} (which : op = .attach ∨ op = .callMethod) (sel : Selected op w) (sat : circuit.Sat w) :
+    circuit.env w (column "COL_CALL_FRAME_IS_EFFECT") = 0 ∧ circuit.env w constructorFlag = 0 := by
+  rcases which with rfl | rfl <;> exact ⟨zeroValue _ (exported sel sat 1 rows1), zeroValue _ (exported sel sat 1 rows1)⟩
 
-/-- A constructor call hands its arguments and the constructor identity to the callee in the
+/-- A method or constructor call hands its arguments and identity to the callee in the
 pending registers. -/
-theorem constructorHandoff {minting w} (sel : Selected (constructorCall minting) w) (sat : circuit.Sat w) :
+theorem callHandoff {op w} (which : op = .newUtxo ∨ op = .mint ∨ op = .callMethod) (sel : Selected op w) (sat : circuit.Sat w) :
     (∀ i : Fin 4, word w (column "COL_PENDING_VALUE_AFTER" i) = word w (column "COL_ARGUMENT_ROOT" i)) ∧
     (∀ i : Fin 8, word w (column "COL_PENDING_METHOD_AFTER" i) = word w (column "COL_METHOD_HASH_VALUE" i)) := by
-  cases minting <;> (
+  rcases which with rfl | rfl | rfl <;> (
     constructor <;> intro i <;> apply wordEq <;> fin_cases i <;>
       first | exact exported sel sat 3 rows3 | exact exported sel sat 4 rows4)
 

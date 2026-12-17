@@ -30,12 +30,12 @@ private theorem genBound {w} (sat : circuit.Sat w) : (circuit.env w gen).val < 2
       ((by decide : ∀ t ∈ ts, bitRow t.1 ∈ rows75.map TaggedRow.row) t ht)
   · decide
 
-theorem lookup {op w} (which : op = .registerMethod ∨ op = .hasMethod)
+theorem lookup {op w} (which : op = .registerMethod ∨ op = .hasMethod ∨ op = .callMethod)
     (sel : Selected op w) (sat : circuit.Sat w) : circuit.env w (column "COL_METHOD_LOOKUP") = 1 := by
   apply fixedValue
   have h : (⟨⟨-1, [(column "COL_METHOD_LOOKUP",1)]⟩, constant 1, constant 0, 0⟩ :
       Row Params.v1Modulus).Holds (circuit.env w) := by
-    rcases which with rfl | rfl <;> exact exported sel sat 1 rows1
+    rcases which with rfl | rfl | rfl <;> exact exported sel sat 1 rows1
   rw [Row.holds_bilinear] at h ⊢; exact (mul_comm _ _).trans h
 
 private theorem appendEq {op w} (sel : Selected op w) (sat : circuit.Sat w) :
@@ -58,14 +58,14 @@ theorem membershipStable {op w m f} (other : op ≠ .registerMethod) (sel : Sele
   change ((circuit.env w appendGate).val : Int) = 0
   rw [appendEq sel sat, ite_eq_right other]; rfl
 
-private theorem generationRead {op w m f} (which : op = .registerMethod ∨ op = .hasMethod)
+private theorem generationRead {op w m f} (which : op = .registerMethod ∨ op = .hasMethod ∨ op = .callMethod)
     (sel : Selected op w) (sat : circuit.Sat w) (replay : Replay m (circuit.events w) f) :
     m generation [word w index] = some (word w gen) := by
   have h : (⟨⟨-1, [(readGen,1)]⟩, constant 1, constant 0, 0⟩ :
       Row Params.v1Modulus).Holds (circuit.env w) := by
-    rcases which with rfl | rfl <;> exact exported sel sat 1 rows1
+    rcases which with rfl | rfl | rfl <;> exact exported sel sat 1 rows1
   have on : circuit.env w readGen = 1 := fixedValue _ _ (by rw [Row.holds_bilinear] at h ⊢; exact (mul_comm _ _).trans h)
-  have off := EffectPorts.off (other := .yieldBegin) sel (by rcases which with rfl | rfl <;> decide)
+  have off := EffectPorts.off (other := .yieldBegin) sel (by rcases which with rfl | rfl | rfl <;> decide)
   exact (EffectPorts.noWrite replay generation _ off (by decide)).2 _ _
     (EffectPorts.readEvent (cs := [index]) (v := gen) (g := readGen) (by decide)
       (congrArg (fun x : F => (x.val : Int)) on))
@@ -116,17 +116,26 @@ theorem stamp {w m f} (sel : Selected .registerMethod w) (sat : circuit.Sat w)
   rw [eq] at write
   exact ⟨_, generationRead (by decide) sel sat replay, write⟩
 
-/-- The two inverse-gadget rows force both answers, including for stale stamps. -/
-theorem query {w m f} (sel : Selected .hasMethod w) (sat : circuit.Sat w)
-    (replay : Replay m (circuit.events w) f) :
+/-- A query reports whether the stamp is current. A call requires a current stamp. -/
+theorem query {op w m f} (which : op = .hasMethod ∨ op = .callMethod)
+    (sel : Selected op w) (sat : circuit.Sat w) (replay : Replay m (circuit.events w) f) :
     ∃ g v, m generation [word w index] = some g ∧ m membership [word w index, word w slot] = some v ∧
-      (result w = true ↔ v = g+1) := by
+      (op = .callMethod ∨ result w = true ↔ v = g+1) := by
   have off : circuit.memoryWitness w appendGate = 0 := by
     change ((circuit.env w appendGate).val : Int) = 0
-    rw [appendEq sel sat, ite_eq_right (by decide)]; rfl
+    rw [appendEq sel sat, ite_eq_right (by rcases which with rfl | rfl <;> decide)]; rfl
+  have port : EffectPorts.hasRead membership [index,slot] version op.selector = true := by
+    rcases which with rfl | rfl <;> decide
   have read := (EffectPorts.noWrite replay membership appendGate off (by decide)).2 _ _
-    (EffectPorts.readEvent (cs := [index,slot]) (v := version) (on := EffectPorts.on sel) (by decide))
-  refine ⟨_, _, generationRead (by decide) sel sat replay, read, ?_⟩
+    (EffectPorts.readEvent port (EffectPorts.on sel))
+  refine ⟨_, _, generationRead (Or.inr which) sel sat replay, read, ?_⟩
+  rcases which with rfl | rfl
+  case inr =>
+    have gate : (⟨constant 1, difference, constant 0, 0⟩ :
+        Row Params.v1Modulus).Holds (circuit.env w) := exported sel sat 3 rows3
+    exact iff_of_true (Or.inl rfl) ((versionEq sat).mp (by
+      simpa [Row.holds_bilinear, constant, Lin.eval] using gate))
+  rw [or_iff_right (by decide : Opcode.hasMethod ≠ .callMethod)]
   have zero : (⟨difference, varLC present, constant 0, 0⟩ :
       Row Params.v1Modulus).Holds (circuit.env w) := exported sel sat 3 rows3
   have inv : (⟨difference, varLC inverse, ⟨1, [(present,-1)]⟩, 0⟩ :
@@ -146,9 +155,18 @@ theorem query {w m f} (sel : Selected .hasMethod w) (sat : circuit.Sat w)
       simpa [sub_eq_add_neg] using inv.symm
     unfold word; rw [one]; rfl
 
-theorem resolved {w} (sel : Selected .hasMethod w) (sat : circuit.Sat w) :
+/-- A method call transfers to the same instance that the resolver returned. -/
+theorem callTarget {w} (sel : Selected .callMethod w) (sat : circuit.Sat w) :
+    word w ResourceRows.value = word w ResourceRows.callTarget :=
+  wordEq _ _ (exported sel sat 3 rows3)
+
+theorem resolved {op w} (which : op = .hasMethod ∨ op = .callMethod)
+    (sel : Selected op w) (sat : circuit.Sat w) :
     word w ResourceRows.holder = word w (column "COL_CURR_BEFORE") ∧
     word w ResourceRows.value = 4 * word w index + 1 := by
-  exact ⟨wordEq _ _ (exported sel sat 3 rows3), utxoIndex sat _ (exported sel sat 3 rows3)⟩
+  rcases which with rfl | rfl
+  · exact ⟨wordEq _ _ (exported sel sat 3 rows3), utxoIndex sat _ (exported sel sat 3 rows3)⟩
+  · exact ⟨wordEq _ _ (exported sel sat 3 rows3),
+      (callTarget sel sat).trans (utxoIndex sat _ (exported sel sat 3 rows3))⟩
 
 end MethodMemory

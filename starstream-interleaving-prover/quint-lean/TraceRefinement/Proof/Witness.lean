@@ -112,7 +112,7 @@ theorem witnessRepresented : Represents (registers witnessCarried) witnessMemory
     constructor <;> intro v cell <;> simp +decide [witnessMemory] at cell <;> subst v <;> decide
   result := fun waiting => by rcases waiting with h | h <;> exact absurd h (by decide)
   nextUtxo := by decide
-  call := fun entering => absurd entering (by decide)
+  constructorCall := fun entering => absurd entering (by decide)
   resources := by
     refine ⟨fun _ => by decide, ?_, ?_⟩
     · intro i c pos lookup
@@ -152,6 +152,6 @@ theorem witnessRepresented : Represents (registers witnessCarried) witnessMemory
       subst v
       have empty : witnessState.state.token_owners = Quint.Map.empty := by rfl
       simp [empty, Quint.Map.empty]
-  attachment := fun entering => absurd entering (by decide)
+  programCall := fun entering => absurd entering (by decide)
 
 end TraceRefinement.Proof

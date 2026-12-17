@@ -194,10 +194,11 @@ theorem advance {events : EventSet} {w op m f s} (sel : ExecutionRows.GuestSelec
       tokens.keep (by decide) sel satisfied replay rfl rfl rfl,
       fun h => (entering.2 h).elim]
   | hasMethod =>
-    obtain ⟨bound, utxo, answer⟩ := stamps.query resources.resolver wf sel satisfied replay curr
+    obtain ⟨bound, target, answer⟩ := stamps.query (by decide) resources.resolver wf sel satisfied replay curr
+    simp only [ExecutionRows.GuestOpcode.rowOpcode, reduceCtorEq, false_or] at answer
     refine ⟨{ s with last_event := rowEvent w .hasMethod },
       matchingStepOfBranch .hasMethod sel.active rfl
-        (hasMethodStep s _ _ _ allowed bound utxo answer (available _ sel.active)), readOnly (Or.inr rfl) _, rfl⟩
+        (hasMethodStep s _ _ _ allowed bound (by rw [target]; rfl) answer (available _ sel.active)), readOnly (Or.inr rfl) _, rfl⟩
   | assertSignedBy =>
     refine ⟨{ s with last_event := .AssertSignedByEvent (requestedSigner w) },
       matchingStepOfBranch .assertSignedBy sel.active rfl

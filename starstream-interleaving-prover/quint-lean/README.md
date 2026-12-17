@@ -1,7 +1,7 @@
 # Quint on the circuit's Lean 4.36 toolchain
 
 This experiment checks segments containing signer checks, effect-scope updates, handler dispatch,
-returns, UTXO creation, method registration and queries, token minting, constructor entry, handle receipt,
+returns, UTXO creation, method registration, queries and calls, token minting, constructor entry, handle receipt,
 upcasts and token attachment against the imported Quint actions and the Rust circuit export. It uses the
 Quint CLI pinned by the specification, so install that once and run the check
 from the repository root:
@@ -56,7 +56,7 @@ which are defined next to their lemmas in `Bridge/`.
 states a run starts in, and `Reachable`, the states it gets to. Its
 `WellFormed` collects `ArenaLinks`,
 `LocalScopes`, `TokenIdle`, `SavedFrames`, `Enabled`, `Instances`,
-`ContextIdle`, `MethodTargets`, `PendingAttachment`, `ResourceTypes` and `Anchored` from `Spec/`.
+`ContextIdle`, `MethodTargets`, `MethodLifecycle`, `PendingAttachment`, `ResourceTypes` and `Anchored` from `Spec/`.
 
 The rest is internal and sits under `TraceRefinement/`:
 
@@ -69,7 +69,7 @@ The rest is internal and sits under `TraceRefinement/`:
 
 - `traceRefinement` takes an accepted circuit run, an abstract starting state
   represented by its input columns and initial memory, and a signer preload
-  predicate on that memory. If every row selects one of the twenty-two supported
+  predicate on that memory. If every row selects one of the twenty-three supported
   opcodes, it constructs a sequence of Quint steps and proves that
   the final abstract state is represented by the output columns and final
   memory. The signer preload predicate also holds at the end.
@@ -80,7 +80,7 @@ The rest is internal and sits under `TraceRefinement/`:
   return `WellFormed` of the final state, so adjacent segments compose.
 - `wellFormedPreserved` proves that every step of the imported Quint system
   keeps the state well formed. It mentions no circuit. The bridge imports
-  every action of the specification, not only the twenty-two the circuit proofs
+  every action of the specification, not only the twenty-three the circuit proofs
   support: loading, `begin_execution`, the calls and their entries, method
   registration, resource handles and finalization. `wellFormedInitial` proves
   it for a fresh transaction, which is `new_tx` or `new_transaction` with any
@@ -102,7 +102,7 @@ The rest is internal and sits under `TraceRefinement/`:
   and operands against the circuit row. `branchRecordsEvent` proves that every
   branch of `take` leaves in `last_event` an event from that set with the
   branch's own constructor, so labelling a step by `last_event` loses nothing.
-  The axiom check on `segmentRefinement` covers all twenty-two opcode proofs and
+  The axiom check on `segmentRefinement` covers all twenty-three opcode proofs and
   the whole-run theorem.
 
 ### Boundary representation
@@ -143,7 +143,8 @@ every old registration. For a future UTXO both the generation and every
 slot still read zero, so `NewUtxo` starts with the empty set without a write. `RegisterMethod` writes the current stamp even for a duplicate.
 `HasMethod` resolves the handle to a UTXO and checks the stamp at the
 selected dictionary slot. The two inverse gadget constraints enforce both
-the positive and negative answers.
+the positive and negative answers. `CallMethod` uses the same resolver
+and membership reads and requires the current stamp.
 
 [Tokens.lean](TraceRefinement/Bridge/Tokens.lean) relates the token allocator
 and initialized token type IDs. For each key in Quint's `token_type_ids`,
@@ -203,16 +204,18 @@ writes.
 
 The frame memories describe every frame of the call stack: its caller, whether
 it is an effect frame, whether it is a constructor call, and the phase, head
-and local depth it saved. `RaiseEffect`, `NewUtxo`, `Mint` and `Attach` write them.
+and local depth it saved. `RaiseEffect`, `NewUtxo`, `Mint`, `Attach` and `CallMethod` write them.
 Constructor entry, exit, resume, return and receive read them back from the top frame.
 
 A result on its way to its receiver waits in the pending-value registers. While
 a resume or a call result is pending, the relation requires that the top
 frame's expected result is that value. A handler exit and a return put it
-there. A constructor call uses the same registers for its arguments, and the
-pending-identity registers for the constructor it names: while the new UTXO or
-token has not entered, the relation requires that the top frame expects those
-arguments and that identity. Between a handler's exit and the
+there. A constructor or UTXO method call uses the same registers for its
+arguments. Until entry, `PendingCall` relates the top frame's expected
+arguments and identity to the pending-value and pending-identity registers.
+In `CallEnterPending`, `programCall` distinguishes a UTXO method from a
+token attachment by the current coroutine's kind. Coordinator entry remains
+outside the relation. Between a handler's exit and the
 raiser's resume, the handler keeps the turn on both sides, as the raiser does
 during the search; resume then reads the caller from the frame and hands the
 turn back.
@@ -249,6 +252,14 @@ show. Its fields capture the following facts.
   below `next_utxo_id`, with entries in both `abi_method_count` and
   `abi_registrations`. Together with `Enabled` this makes all three lookups
   in `register_method` defined.
+- [`MethodLifecycle`](TraceRefinement/Spec/MethodLifecycle.lean) gives each
+  method-table key a lifecycle entry. A UTXO with an enabled method is
+  live whenever a call can start. Registration needs an exception to
+  Quint's `consumed_utxos_have_no_methods`. An effect handler can re-enter
+  the same UTXO and consume it by returning with an empty ABI. The outer
+  invocation can then resume and register a method while the lifecycle
+  still says `Consumed`. Only the registering UTXO can be in this state.
+  Its return updates the lifecycle before another method call can start.
 - `PendingAttachment` ensures that a token in `CallEnterPending` has a
   type ID and a UTXO owner with an enabled-method set. This lets
   `EnterAttach` bind a handle to the owner.
@@ -272,7 +283,7 @@ against the frame's expected result.
 `Enabled` and `Instances` are about the embedding, not the circuit. Quint
 fails on a missing map key, an out-of-range list index or a slice past the
 end, where the Lean embedding returns a default. A Lean step could then exist
-where Quint has none. These are the partial operations in the twenty-two
+where Quint has none. These are the partial operations in the twenty-three
 supported actions and what makes each defined:
 
 | Operation | Where | Defined by |
@@ -281,9 +292,10 @@ supported actions and what makes each defined:
 | `call_stack.last()`, `replaceAt` at the top, `pop_last` | skip, handler entry, both constructor entries, exit, resume, both receive actions, return | `action_allowed` requires a nonempty call stack |
 | `instance_stack.pop_last()` | both receive actions | `Instances` and the positive instance depth |
 | `instance_stack.last()` | receive a new handle | The depth decrement and range checks put the top above the entry coordinator. |
-| `resource_resolver.get(key)` | upcast, attach and has method | Each resolver read returns a nonzero ID, so `Resolver` establishes membership for every handle read. |
-| `enabled_methods.get(target)` | has method | `ResourceTypes` gives every bound UTXO a method-table entry, even if the answer is false. |
+| `resource_resolver.get(key)` | upcast, attach, has method and call method | Each resolver read returns a nonzero ID, so `Resolver` establishes membership for every handle read. |
+| `enabled_methods.get(target)` | has method and call method | `ResourceTypes` gives every bound UTXO a method-table entry, even if the answer is false. |
 | `token_type_ids.get(curr)`, `token_owners.get(curr)` | enter attach | `PendingAttachment` establishes both memberships. |
+| `utxo_lifecycle.get(target)` | call method | `MethodLifecycle` establishes both membership and liveness for the enabled target. |
 | `enabled_methods.get(curr)` | return by a UTXO | `Enabled` |
 | `abi_method_count.get(curr)` and the three `setBy` updates | register method | `Enabled` and `MethodTargets` establish membership in the count, registration list and enabled method maps. |
 
@@ -337,6 +349,7 @@ remains separate work.
 | `YieldBegin` | An executing UTXO with no open local scopes clears its ABI method count, advances its generation and enters `Registering`. The count write uses the UTXO index decoded from the current coroutine ID. |
 | `RegisterMethod` | A UTXO in `ConstructorExecuting` or `Registering` registers the method decoded from the row's hash limbs, stamps the selected slot, increments its ABI count and continues in `Registering`. |
 | `HasMethod` | The caller’s handle resolves to a UTXO. The result is true exactly when the method decoded from the row belongs to that UTXO’s enabled set. The Quint state is unchanged. |
+| `CallMethod` | A coordinator resolves a handle to a live UTXO with the requested method enabled. It pushes a program frame and the target instance. The UTXO gets the turn in `CallEnterPending` with the method identity and arguments in the pending registers. |
 
 [ExecutionRows.lean](TraceRefinement/Circuit/ExecutionRows.lean) derives selector, phase, register and
 range facts from the exported R1CS rows. [EffectFrame.lean](TraceRefinement/Bridge/EffectFrame.lean),
