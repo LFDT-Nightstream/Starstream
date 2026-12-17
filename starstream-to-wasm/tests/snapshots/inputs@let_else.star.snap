@@ -156,8 +156,8 @@ T-Fn: unwrap_or_zero => i64
     T-Return: {unwrap_or_zero: fn(value: Option<i64>) -> i64, value: Option<i64>} ⊢ return 0; ⇒ i64
       T-Int: {unwrap_or_zero: fn(value: Option<i64>) -> i64, value: Option<i64>} ⊢ 0 ⇒ i64
       Unify-Var: i64 ~ i64 => {i64/t3}
-    Unify-Enum: Option<i64> ~ Option => {i64/t0}
-      Unify-Var: i64 ~ t0 => {i64/t0}
+    Unify-Enum: Option<i64> ~ Option => {i64/t4}
+      Unify-Var: i64 ~ t4 => {i64/t4}
   T-ReturnTail: inner => i64
     T-Var: {inner: i64, unwrap_or_zero: fn(value: Option<i64>) -> i64, value: Option<i64>} ⊢ inner ⇒ i64
     Unify-Const: i64 ~ i64 => {}

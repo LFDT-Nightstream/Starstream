@@ -306,6 +306,56 @@ pub fn typecheck_modules(
         warnings.extend(inferencer.warnings.drain(..).map(|w| (module_id, w)));
     }
 
+    // B14: Reject duplicate `utxo` definitions with the same name within a
+    // single contract (spanning its entry module and any non-`contract;`
+    // helper modules reachable from it). Separate `contract;` entries are
+    // distinct contracts and may each define a UTXO with the same name.
+    let contract_entry_set: BTreeSet<ModuleId> = graph.contract_entries().iter().copied().collect();
+    let mut reported_utxo_dups: HashSet<(ModuleId, Span)> = HashSet::new();
+    for &entry in graph.contract_entries() {
+        let mut reachable = BTreeSet::new();
+        reachable.insert(entry);
+        let mut stack = vec![entry];
+        while let Some(id) = stack.pop() {
+            for edge in graph.edges_of(id) {
+                if !contract_entry_set.contains(&edge.target) && reachable.insert(edge.target) {
+                    stack.push(edge.target);
+                }
+            }
+        }
+
+        let mut seen_utxos: HashMap<&str, Span> = HashMap::new();
+        for &mod_id in graph.topo_order() {
+            if !reachable.contains(&mod_id) {
+                continue;
+            }
+            let Some(TypedModuleContents::Starstream(program)) = typed_modules.get(&mod_id) else {
+                continue;
+            };
+            for def in &program.definitions {
+                if let TypedDefinition::Utxo(utxo) = def {
+                    if let Some(&first_span) = seen_utxos.get(utxo.name.as_str()) {
+                        if reported_utxo_dups.insert((mod_id, utxo.name.span())) {
+                            all_errors.push((
+                                mod_id,
+                                TypeError::new(
+                                    TypeErrorKind::TypeAlreadyDefined {
+                                        name: utxo.name.to_string(),
+                                    },
+                                    utxo.name.span(),
+                                )
+                                .with_primary_message("duplicate `utxo` in the same contract")
+                                .with_secondary(first_span, "first defined in this contract here"),
+                            ));
+                        }
+                    } else {
+                        seen_utxos.insert(utxo.name.as_str(), utxo.name.span());
+                    }
+                }
+            }
+        }
+    }
+
     // A label can point into a different module than the one its diagnostic
     // is reported in, such as an imported function's parameter. Give those
     // labels their own module's source so they render against the right file.
@@ -467,8 +517,9 @@ struct Inferencer {
     function_names: PointerMap<NameId>,
     typed_definitions: PointerMap<TypedDefinition>,
 
-    /// Stack of linearity trackers for `if x is Abi` blocks (supports nesting).
-    abi_call_trackers: Vec<AbiCallTracker>,
+    /// Linear single-call trackers for `if x is Abi` narrowed handles, keyed by narrow ID.
+    next_abi_narrow_id: u64,
+    abi_call_trackers: HashMap<u64, AbiCallTracker>,
 }
 
 /// Tracks linearity of method calls on a narrowed ABI variable.
@@ -476,6 +527,7 @@ struct AbiCallTracker {
     var_name: String,
     abi_name: String,
     decl_span: Span,
+    loop_depth: usize,
     first_call_span: Option<Span>,
 }
 
@@ -487,6 +539,14 @@ struct FunctionCtx {
     is_coroutine: bool,
     /// Declared inside a `utxo`, where `resume` is allowed.
     in_utxo: bool,
+    /// Name of the owning `utxo`, if inside one.
+    owner_utxo: Option<String>,
+    /// Scope depth at which this function's own parameter/local scopes begin.
+    fn_scope_depth: usize,
+    /// Nesting depth of enclosing `while` loops inside this function.
+    loop_depth: usize,
+    /// Locals live at `yield` points, re-checked after body inference once type vars settle.
+    yield_live_locals: Vec<(String, Span, Type, Span)>,
 }
 
 impl Inferencer {
@@ -505,6 +565,7 @@ impl Inferencer {
             function_names: Default::default(),
             typed_definitions: Default::default(),
             warnings: Default::default(),
+            next_abi_narrow_id: 0,
             abi_call_trackers: Default::default(),
         }
     }
@@ -724,7 +785,7 @@ impl Inferencer {
                     }
                     Err(e) => errors.push(e),
                 },
-                Definition::Function(def) => match self.infer_function(env, def, false) {
+                Definition::Function(def) => match self.infer_function(env, def, false, None) {
                     Ok((def2, trace)) => {
                         self.typed_definitions
                             .insert(&definition.node, TypedDefinition::Function(def2));
@@ -970,6 +1031,11 @@ impl Inferencer {
                 AbiPart::Event(event) => functions.push(self.register_event(env, event)?),
                 AbiPart::Effect(effect) => functions.push(self.register_effect(env, effect)?),
                 AbiPart::FnDecl(method) => {
+                    Self::check_unique_params(
+                        "ABI method",
+                        &format!("{}::{}", def.name, method.name),
+                        &method.params,
+                    )?;
                     let return_type = match &method.return_type {
                         Some(ann) => self.type_from_annotation(env, ann)?,
                         None => Type::Unit,
@@ -1020,6 +1086,7 @@ impl Inferencer {
         env: &mut TypeEnv,
         event: &EventDef,
     ) -> Result<TypedAbiMethodDecl, TypeError> {
+        Self::check_unique_params("event", event.name.as_str(), &event.params)?;
         let mut params = Vec::with_capacity(event.params.len());
         for param in &event.params {
             let ty = self.type_from_annotation(env, &param.ty)?;
@@ -1065,6 +1132,7 @@ impl Inferencer {
         env: &mut TypeEnv,
         effect: &EffectDef,
     ) -> Result<TypedAbiMethodDecl, TypeError> {
+        Self::check_unique_params("effect", effect.name.as_str(), &effect.params)?;
         let mut params = Vec::with_capacity(effect.params.len());
         for param in &effect.params {
             params.push(TypedFunctionParam {
@@ -1426,7 +1494,7 @@ impl Inferencer {
                                 .with_secondary(first_span, "first declared here"));
                             }
                             seen_storage.insert(var.name.as_str(), var.name.span());
-                            typed_vars.push(self.infer_utxo_global(env, var)?);
+                            typed_vars.push(self.infer_utxo_global(env, def.name.as_str(), var)?);
                         }
                         TypedUtxoPart::Storage(typed_vars)
                     }
@@ -1439,7 +1507,8 @@ impl Inferencer {
                                 function.name.span(),
                             ));
                         }
-                        let (func, trace) = self.infer_function(env, function, !is_main)?;
+                        let (func, trace) =
+                            self.infer_function(env, function, !is_main, Some(def.name.as_str()))?;
                         traces.push(trace);
                         TypedUtxoPart::Function(func.into())
                     }
@@ -1449,7 +1518,12 @@ impl Inferencer {
                         let parts = parts
                             .iter()
                             .map(|function| {
-                                let (func, trace) = self.infer_function(env, function, true)?;
+                                let (func, trace) = self.infer_function(
+                                    env,
+                                    function,
+                                    true,
+                                    Some(def.name.as_str()),
+                                )?;
                                 traces.push(trace);
                                 Ok(func)
                             })
@@ -1570,7 +1644,11 @@ impl Inferencer {
                                 .with_secondary(first_span, "first declared here"));
                             }
                             seen_storage.insert(var.name.as_str(), var.name.span());
-                            typed_vars.push(self.infer_token_global(env, var)?);
+                            typed_vars.push(self.infer_token_global(
+                                env,
+                                def.name.as_str(),
+                                var,
+                            )?);
                         }
                         TypedTokenPart::Storage(typed_vars)
                     }
@@ -1586,7 +1664,7 @@ impl Inferencer {
                                 function.name.span(),
                             ));
                         }
-                        let (func, trace) = self.infer_function(env, function, false)?;
+                        let (func, trace) = self.infer_function(env, function, false, None)?;
                         traces.push(trace);
                         TypedTokenPart::Function(func.into())
                     }
@@ -1596,7 +1674,8 @@ impl Inferencer {
                         let parts = parts
                             .iter()
                             .map(|function| {
-                                let (func, trace) = self.infer_function(env, function, false)?;
+                                let (func, trace) =
+                                    self.infer_function(env, function, false, None)?;
                                 traces.push(trace);
                                 Ok(func)
                             })
@@ -1641,9 +1720,22 @@ impl Inferencer {
     fn infer_token_global(
         &mut self,
         env: &mut TypeEnv,
+        token_name: &str,
         var: &TokenGlobal,
     ) -> Result<TypedTokenGlobal, TypeError> {
         let ty = self.type_from_annotation(env, &var.ty)?;
+        // D18: storage cannot hold resource handles.
+        if has_handle(&ty) {
+            return Err(TypeError::new(
+                TypeErrorKind::StorageHandle {
+                    owner_kind: "token",
+                    owner_name: token_name.to_owned(),
+                    binding_name: var.name.to_string(),
+                    across_yield: false,
+                },
+                var.ty.name_span(),
+            ));
+        }
         env.insert(
             var.name.name.clone(),
             Binding {
@@ -1652,6 +1744,7 @@ impl Inferencer {
                 scheme: Scheme::monomorphic(ty.clone()),
                 class: BindingClass::Storage,
                 visibility: BindingVisibility::Public,
+                abi_narrow_ids: Vec::new(),
             },
         );
         Ok(TypedTokenGlobal {
@@ -1792,9 +1885,22 @@ impl Inferencer {
     fn infer_utxo_global(
         &mut self,
         env: &mut TypeEnv,
+        utxo_name: &str,
         var: &UtxoGlobal,
     ) -> Result<TypedUtxoGlobal, TypeError> {
         let ty = self.type_from_annotation(env, &var.ty)?;
+        // D18: UTXO storage cannot hold pointers/handles to UTXOs, tokens, or ABIs.
+        if has_handle(&ty) {
+            return Err(TypeError::new(
+                TypeErrorKind::StorageHandle {
+                    owner_kind: "utxo",
+                    owner_name: utxo_name.to_owned(),
+                    binding_name: var.name.to_string(),
+                    across_yield: false,
+                },
+                var.ty.name_span(),
+            ));
+        }
         env.insert(
             var.name.name.clone(),
             Binding {
@@ -1803,6 +1909,7 @@ impl Inferencer {
                 scheme: Scheme::monomorphic(ty.clone()),
                 class: BindingClass::Storage,
                 visibility: BindingVisibility::Public,
+                abi_narrow_ids: Vec::new(),
             },
         );
         Ok(TypedUtxoGlobal {
@@ -1868,6 +1975,7 @@ impl Inferencer {
         ty: Type,
         mutable: bool,
         visibility: BindingVisibility,
+        abi_narrow_ids: Vec<u64>,
     ) -> Result<(), TypeError> {
         if env.get_in_current_scope(&ident.name).is_some() {
             return Err(TypeError::new(
@@ -1878,19 +1986,25 @@ impl Inferencer {
             ));
         }
 
+        // B1 + D4: local bindings are monomorphic — polymorphic values such as
+        // `Option::None` are constrained at their first instantiation rather
+        // than generalized into a polymorphic scheme.
+        let applied = self.apply(&ty);
         env.insert(
             ident.name.clone(),
             Binding {
                 decl_span: ident.span(),
                 mutable,
-                scheme: self.generalize(env, &ty),
+                scheme: Scheme::monomorphic(applied),
                 class: BindingClass::Local,
                 visibility,
+                abi_narrow_ids,
             },
         );
         Ok(())
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn infer_pattern(
         &mut self,
         env: &mut TypeEnv,
@@ -1899,16 +2013,42 @@ impl Inferencer {
         value_span: Span,
         mutable: bool,
         visibility: BindingVisibility,
+        value_expr: Option<&TypedExpr>,
     ) -> Result<(TypedPattern, Vec<InferenceTree>), TypeError> {
         match pattern {
             Pattern::Name(name) => {
                 let (last, rest) = name.split_last().unwrap();
+                if rest.is_empty() {
+                    // D10: bare identifiers in patterns always introduce fresh
+                    // lexical bindings (shadowing module-level functions,
+                    // events, effects, etc.). Enum unit variants must be
+                    // qualified (`Enum::Variant`).
+                    let abi_narrow_ids = value_expr
+                        .map(|expr| self.expr_abi_narrow_ids(env, expr))
+                        .unwrap_or_default();
+                    self.bind_pattern_identifier(
+                        env,
+                        last,
+                        expected_ty.clone(),
+                        mutable,
+                        visibility,
+                        abi_narrow_ids,
+                    )?;
+                    return Ok((TypedPattern::Binding(last.clone()), Vec::new()));
+                }
                 let ns = env.root.get_child(rest)?;
                 if let Some(constant) = ns.constants.get(last.as_str()).cloned() {
+                    // B2: freshen generic type parameters on prelude/generic
+                    // enum variant constructors (e.g. `Option::None`) per use.
+                    let constant_ty = Self::refresh_type_params(
+                        &mut self.next_type_var,
+                        &constant.ty,
+                        &constant.type_params,
+                    );
                     // Identifier matching a constant is a test against that constant.
                     let (.., unify_trace) = self.unify(
                         expected_ty,
-                        &constant.ty,
+                        &constant_ty,
                         value_span,
                         last.span,
                         TypeErrorKind::PatternEnumMismatch {
@@ -1923,16 +2063,6 @@ impl Inferencer {
                         },
                         vec![unify_trace],
                     ))
-                } else if rest.is_empty() {
-                    // Unscoped identifier not matching any constant is a binding.
-                    self.bind_pattern_identifier(
-                        env,
-                        last,
-                        expected_ty.clone(),
-                        mutable,
-                        visibility,
-                    )?;
-                    Ok((TypedPattern::Binding(last.clone()), Vec::new()))
                 } else {
                     // Scoped identifier not matching any constant is not valid.
                     Err(TypeError::new(
@@ -1976,7 +2106,10 @@ impl Inferencer {
                 Ok((TypedPattern::Literal(value.clone()), vec![unify_trace]))
             }
             Pattern::Struct { name, fields } => {
-                let info = self.lookup_struct_info(env, name)?.clone();
+                let mut info = self.lookup_struct_info(env, name)?.clone();
+                // B2: freshen any generic type parameters on struct/variant constructors.
+                info.ty =
+                    Self::refresh_type_params(&mut self.next_type_var, &info.ty, &info.type_params);
                 let (.., unify_trace) = self.unify(
                     expected_ty,
                     &info.ty,
@@ -2021,6 +2154,16 @@ impl Inferencer {
                             )
                         })?;
 
+                    let field_value_expr = value_expr.and_then(|expr| match &expr.kind {
+                        TypedExprKind::StructConstructor {
+                            fields: val_fields, ..
+                        } => val_fields
+                            .iter()
+                            .find(|vf| vf.name.as_str() == field.name.as_str())
+                            .map(|vf| &vf.value.node),
+                        _ => None,
+                    });
+
                     let (typed_pattern, mut pattern_traces) = self.infer_pattern(
                         env,
                         &field.pattern,
@@ -2028,6 +2171,7 @@ impl Inferencer {
                         value_span,
                         mutable,
                         visibility,
+                        field_value_expr,
                     )?;
                     traces.append(&mut pattern_traces);
                     typed_fields.push(TypedStructPatternField {
@@ -2058,7 +2202,7 @@ impl Inferencer {
                 let (last, rest) = name.split_last().unwrap();
                 let enum_name = rest.last().map(|n| n.as_str()).unwrap_or("<anonymous>>");
                 let ns = env.root.get_child(rest)?;
-                let Some(callee) = ns.constants.get(last.as_str()) else {
+                let Some(callee) = ns.constants.get(last.as_str()).cloned() else {
                     return Err(TypeError::new(
                         TypeErrorKind::UnknownName {
                             name: last.to_string(),
@@ -2066,7 +2210,14 @@ impl Inferencer {
                         last.span,
                     ));
                 };
-                let Type::Function(func) = &callee.ty else {
+                // B2: freshen generic type parameters on prelude/generic tuple
+                // variant constructors (e.g. `Option::Some`, `Result::Ok`, `Result::Err`).
+                let callee_ty = Self::refresh_type_params(
+                    &mut self.next_type_var,
+                    &callee.ty,
+                    &callee.type_params,
+                );
+                let Type::Function(func) = callee_ty else {
                     return Err(TypeError::new(
                         TypeErrorKind::UnknownName {
                             name: last.to_string(),
@@ -2094,7 +2245,6 @@ impl Inferencer {
                         last.span,
                     ));
                 }
-                let func = func.clone();
                 let (_, unify_trace) = self.unify(
                     expected_ty,
                     &func.result,
@@ -2107,9 +2257,20 @@ impl Inferencer {
                 )?;
                 let mut traces = vec![unify_trace];
                 let mut typed = Vec::with_capacity(fields.len());
-                for (pattern, param) in fields.iter().zip(&func.params) {
-                    let (typed_pattern, mut pattern_traces) = self
-                        .infer_pattern(env, pattern, &param.ty, value_span, mutable, visibility)?;
+                for (index, (pattern, param)) in fields.iter().zip(&func.params).enumerate() {
+                    let arg_value_expr = value_expr.and_then(|expr| match &expr.kind {
+                        TypedExprKind::Call { args, .. } => args.get(index).map(|a| &a.node),
+                        _ => None,
+                    });
+                    let (typed_pattern, mut pattern_traces) = self.infer_pattern(
+                        env,
+                        pattern,
+                        &param.ty,
+                        value_span,
+                        mutable,
+                        visibility,
+                        arg_value_expr,
+                    )?;
                     traces.append(&mut pattern_traces);
                     typed.push(typed_pattern);
                 }
@@ -2137,9 +2298,20 @@ impl Inferencer {
                 )?;
                 let mut traces = vec![unify_trace];
                 let mut typed = Vec::with_capacity(fields.len());
-                for (pattern, ty) in fields.iter().zip(&field_tys) {
-                    let (typed_pattern, mut pattern_traces) =
-                        self.infer_pattern(env, pattern, ty, value_span, mutable, visibility)?;
+                for (index, (pattern, ty)) in fields.iter().zip(&field_tys).enumerate() {
+                    let elem_value_expr = value_expr.and_then(|expr| match &expr.kind {
+                        TypedExprKind::Tuple(items) => items.get(index).map(|i| &i.node),
+                        _ => None,
+                    });
+                    let (typed_pattern, mut pattern_traces) = self.infer_pattern(
+                        env,
+                        pattern,
+                        ty,
+                        value_span,
+                        mutable,
+                        visibility,
+                        elem_value_expr,
+                    )?;
                     traces.append(&mut pattern_traces);
                     typed.push(typed_pattern);
                 }
@@ -2148,11 +2320,37 @@ impl Inferencer {
         }
     }
 
+    fn check_unique_params(
+        callable_kind: &'static str,
+        callable_name: &str,
+        params: &[starstream_types::FunctionParam],
+    ) -> Result<(), TypeError> {
+        let mut seen: HashMap<&str, Span> = HashMap::new();
+        for param in params {
+            if let Some(&first_span) = seen.get(param.name.as_str()) {
+                return Err(TypeError::new(
+                    TypeErrorKind::DuplicateParameter {
+                        callable_kind,
+                        callable_name: callable_name.to_owned(),
+                        param_name: param.name.to_string(),
+                    },
+                    param.name.span(),
+                )
+                .with_primary_message("duplicate parameter")
+                .with_secondary(first_span, "first declared here"));
+            }
+            seen.insert(param.name.as_str(), param.name.span());
+        }
+        Ok(())
+    }
+
     fn function_def_to_type(
         &mut self,
         env: &TypeEnv,
         function: &FunctionDef,
     ) -> Result<FunctionType, TypeError> {
+        // D5: formal parameter names must be unique per callable.
+        Self::check_unique_params("function", function.name.as_str(), &function.params)?;
         // Visit param & return types.
         let params = function
             .params
@@ -2188,6 +2386,7 @@ impl Inferencer {
         env: &mut TypeEnv,
         function: &FunctionDef,
         in_utxo: bool,
+        owner_utxo: Option<&str>,
     ) -> Result<(TypedFunctionDef, InferenceTree), TypeError> {
         let func_ty = Arc::new(self.function_def_to_type(env, function)?);
         let return_span = function.return_span();
@@ -2199,11 +2398,13 @@ impl Inferencer {
                 decl_span: function.name.span,
                 mutable: false,
                 scheme: Scheme::monomorphic(Type::Function(func_ty.clone())),
-                class: BindingClass::Local,
+                class: BindingClass::Function,
                 visibility: BindingVisibility::Private,
+                abi_narrow_ids: Vec::new(),
             },
         );
 
+        let fn_scope_depth = env.scope_depth();
         env.push_scope();
         let mut private_param_decl_spans = Vec::new();
         for param in &func_ty.params {
@@ -2223,6 +2424,7 @@ impl Inferencer {
                     } else {
                         BindingVisibility::Private
                     },
+                    abi_narrow_ids: Vec::new(),
                 },
             );
         }
@@ -2233,14 +2435,39 @@ impl Inferencer {
             private_param_decl_spans,
             is_coroutine: function.export == Some(starstream_types::FunctionExport::UtxoMain),
             in_utxo,
+            owner_utxo: owner_utxo.map(ToOwned::to_owned),
+            fn_scope_depth,
+            loop_depth: 0,
+            yield_live_locals: Vec::new(),
         };
 
         let body = self.infer_block(env, &function.body, &mut ctx, true);
         let int_checks = self.settle_int_vars();
+        env.pop_scope();
         let (typed_body, body_traces) = body?;
         int_checks?;
 
-        env.pop_scope();
+        // D18: re-check locals that were live across `yield` now that all type
+        // variables in the body have been resolved.
+        for (name, decl_span, ty, yield_span) in &ctx.yield_live_locals {
+            let resolved = self.apply(ty);
+            if has_handle(&resolved) {
+                return Err(TypeError::new(
+                    TypeErrorKind::StorageHandle {
+                        owner_kind: "utxo",
+                        owner_name: ctx
+                            .owner_utxo
+                            .clone()
+                            .unwrap_or_else(|| "<utxo>".to_owned()),
+                        binding_name: name.clone(),
+                        across_yield: true,
+                    },
+                    *yield_span,
+                )
+                .with_primary_message(format!("`{name}` holds a handle across this `yield`"))
+                .with_secondary(*decl_span, "handle variable declared here"));
+            }
+        }
 
         // Every path must produce a value: either the body ends in a tail
         // expression or it diverges on every path with `return`/`resume`.
@@ -2278,6 +2505,7 @@ impl Inferencer {
         env: &mut TypeEnv,
         test: &TestDef,
     ) -> Result<(TypedTestDef, InferenceTree), TypeError> {
+        let fn_scope_depth = env.scope_depth();
         env.push_scope();
 
         let mut ctx = FunctionCtx {
@@ -2286,14 +2514,17 @@ impl Inferencer {
             private_param_decl_spans: Default::default(),
             is_coroutine: false,
             in_utxo: false,
+            owner_utxo: None,
+            fn_scope_depth,
+            loop_depth: 0,
+            yield_live_locals: Vec::new(),
         };
 
         let body = self.infer_block(env, &test.body, &mut ctx, true);
         let int_checks = self.settle_int_vars();
+        env.pop_scope();
         let (typed_body, body_traces) = body?;
         int_checks?;
-
-        env.pop_scope();
 
         let subject = self.maybe_string(|| {
             test.description
@@ -2431,6 +2662,7 @@ impl Inferencer {
                     value.span,
                     *mutable,
                     visibility,
+                    Some(&typed_value.node),
                 )?;
                 children.append(&mut pattern_traces);
 
@@ -2480,14 +2712,31 @@ impl Inferencer {
                 ))
             }
             Statement::Assignment { target, value } => {
-                let binding = env.get(&target.name).cloned().ok_or_else(|| {
-                    TypeError::new(
-                        TypeErrorKind::UnknownName {
-                            name: target.name.clone(),
-                        },
-                        target.span_or(value.span),
-                    )
-                })?;
+                let binding = match env.get(&target.name).cloned() {
+                    Some(binding) => binding,
+                    None => {
+                        if let Some(outer) = env.get_captured_outer(&target.name) {
+                            return Err(TypeError::new(
+                                TypeErrorKind::EffectHandlerCapture {
+                                    name: target.name.clone(),
+                                    is_storage: outer.class == BindingClass::Storage,
+                                },
+                                target.span_or(value.span),
+                            )
+                            .with_primary_message("accessed inside effect handler")
+                            .with_secondary(
+                                outer.decl_span,
+                                "declared outside the effect handler here",
+                            ));
+                        }
+                        return Err(TypeError::new(
+                            TypeErrorKind::UnknownName {
+                                name: target.name.clone(),
+                            },
+                            target.span_or(value.span),
+                        ));
+                    }
+                };
 
                 if !binding.mutable {
                     return Err(TypeError::new(
@@ -2546,6 +2795,12 @@ impl Inferencer {
                         found: self.apply_for_display(actual_type),
                     },
                 )?;
+
+                // D17: propagate narrowed ABI capability provenance across assignment.
+                let new_narrow_ids = self.expr_abi_narrow_ids(env, &typed_value.node);
+                if let Some(target_binding) = env.get_mut(&target.name) {
+                    target_binding.abi_narrow_ids = new_narrow_ids;
+                }
 
                 let expected_repr = self.maybe_string(|| self.format_type(&expected_type));
                 let tree = self.make_trace(
@@ -2614,14 +2869,27 @@ impl Inferencer {
                 }
             }
             Statement::While { condition, body } => {
-                let (typed_condition, cond_trace) = self.infer_expr(env, condition, ctx)?;
-                let bool_check = self.require_bool(
-                    &typed_condition.node.ty,
-                    condition.span,
-                    ConditionContext::While,
-                )?;
+                ctx.loop_depth += 1;
+                let loop_result = (|| -> Result<_, TypeError> {
+                    let (typed_condition, cond_trace) = self.infer_expr(env, condition, ctx)?;
+                    let bool_check = self.require_bool(
+                        &typed_condition.node.ty,
+                        condition.span,
+                        ConditionContext::While,
+                    )?;
 
-                let (typed_body, body_traces) = self.infer_block(env, body, ctx, false)?;
+                    let (typed_body, body_traces) = self.infer_block(env, body, ctx, false)?;
+                    Ok((
+                        typed_condition,
+                        cond_trace,
+                        bool_check,
+                        typed_body,
+                        body_traces,
+                    ))
+                })();
+                ctx.loop_depth -= 1;
+                let (typed_condition, cond_trace, bool_check, typed_body, body_traces) =
+                    loop_result?;
 
                 let mut children = vec![cond_trace, bool_check];
                 children.extend(body_traces);
@@ -2689,7 +2957,6 @@ impl Inferencer {
 
                 let mut typed_effects: Vec<TypedEffectHandler> = Vec::with_capacity(effects.len());
                 for handler in effects {
-                    env.push_scope();
                     let (ty, _) = self.lookup_name(env, &handler.effect)?;
                     let Type::Function(func) = ty else {
                         return Err(TypeError::new(
@@ -2718,49 +2985,57 @@ impl Inferencer {
                         ));
                     }
 
-                    let mut typed_patterns = Vec::with_capacity(handler.params.len());
-                    for (param, handler_param) in func.params.iter().zip(&handler.params) {
-                        let pat = match handler_param {
-                            starstream_types::EffectHandlerParam::Name(ident) => {
-                                Pattern::Name(vec![ident.clone()])
-                            }
-                            starstream_types::EffectHandlerParam::Wildcard { span } => {
-                                Pattern::Wildcard { span: *span }
-                            }
-                        };
-                        let (tp, trace) = self.infer_pattern(
-                            env,
-                            &pat,
-                            &param.ty,
-                            DUMMY_SPAN,
-                            false,
-                            BindingVisibility::Private,
-                        )?;
-                        typed_patterns.push(tp);
+                    // D12: effect handlers cannot access enclosing local variables
+                    // or storage fields. Push a handler barrier and always pop it
+                    // even when checking the handler body returns an error.
+                    env.push_handler_scope();
+                    let handler_result = (|| -> Result<TypedEffectHandler, TypeError> {
+                        let mut typed_patterns = Vec::with_capacity(handler.params.len());
+                        for (param, handler_param) in func.params.iter().zip(&handler.params) {
+                            let pat = match handler_param {
+                                starstream_types::EffectHandlerParam::Name(ident) => {
+                                    Pattern::Name(vec![ident.clone()])
+                                }
+                                starstream_types::EffectHandlerParam::Wildcard { span } => {
+                                    Pattern::Wildcard { span: *span }
+                                }
+                            };
+                            let (tp, trace) = self.infer_pattern(
+                                env,
+                                &pat,
+                                &param.ty,
+                                DUMMY_SPAN,
+                                false,
+                                BindingVisibility::Private,
+                                None,
+                            )?;
+                            typed_patterns.push(tp);
+                            children.extend(trace);
+                        }
+
+                        let (block, trace) = self.infer_block(env, &handler.body, ctx, false)?;
                         children.extend(trace);
-                    }
+                        let (_, unit_trace) = self.unify(
+                            &func.result,
+                            block.ty(),
+                            func.name_span,
+                            block.tail_span(),
+                            TypeErrorKind::GeneralMismatch {
+                                expected: self.apply_for_display(&func.result),
+                                found: self.apply_for_display(block.ty()),
+                            },
+                        )?;
+                        children.push(unit_trace);
 
-                    let (block, trace) = self.infer_block(env, &handler.body, ctx, false)?;
-                    children.extend(trace);
-                    let (_, unit_trace) = self.unify(
-                        &func.result,
-                        block.ty(),
-                        func.name_span,
-                        block.tail_span(),
-                        TypeErrorKind::GeneralMismatch {
-                            expected: Type::Unit,
-                            found: self.apply_for_display(block.ty()),
-                        },
-                    )?;
-                    children.push(unit_trace);
-
-                    typed_effects.push(TypedEffectHandler {
-                        effect: handler.effect.clone(),
-                        ty: func,
-                        params: typed_patterns,
-                        body: block,
-                    });
-                    env.pop_scope();
+                        Ok(TypedEffectHandler {
+                            effect: handler.effect.clone(),
+                            ty: func,
+                            params: typed_patterns,
+                            body: block,
+                        })
+                    })();
+                    env.pop_handler_scope();
+                    typed_effects.push(handler_result?);
                 }
                 let tree = self.make_trace("T-TryWith", env_context, stmt_repr, None, || children);
                 Ok((
@@ -2930,10 +3205,21 @@ impl Inferencer {
         name: &ScopedName,
     ) -> Result<(Type, Option<usize>), TypeError> {
         let (last, path) = name.split_last().unwrap();
-        if path.is_empty()
-            && let Some(local) = env.get(last.as_str())
-        {
-            return Ok((self.instantiate(&local.scheme), None));
+        if path.is_empty() {
+            if let Some(local) = env.get(last.as_str()) {
+                return Ok((self.instantiate(&local.scheme), None));
+            }
+            if let Some(outer) = env.get_captured_outer(last.as_str()) {
+                return Err(TypeError::new(
+                    TypeErrorKind::EffectHandlerCapture {
+                        name: last.to_string(),
+                        is_storage: outer.class == BindingClass::Storage,
+                    },
+                    last.span,
+                )
+                .with_primary_message("accessed inside effect handler")
+                .with_secondary(outer.decl_span, "declared outside the effect handler here"));
+            }
         }
 
         let ns = env.root.get_child(path)?;
@@ -3324,7 +3610,9 @@ impl Inferencer {
                 Ok((typed, tree))
             }
             Expr::StructConstructor { name, fields } => {
-                let info = self.lookup_struct_info(env, name)?.clone();
+                let mut info = self.lookup_struct_info(env, name)?.clone();
+                info.ty =
+                    Self::refresh_type_params(&mut self.next_type_var, &info.ty, &info.type_params);
                 let mut expected = info
                     .fields()
                     .iter()
@@ -3414,102 +3702,9 @@ impl Inferencer {
                 Ok((typed, tree))
             }
             Expr::FieldAccess { target, field } => {
-                let (typed_target, target_trace) = self.infer_expr(env, target, ctx)?;
-                let target_ty = self.apply_for_display(&typed_target.node.ty);
-                let field_ty = match &target_ty {
-                    Type::Record(record) => record
-                        .fields
-                        .iter()
-                        .find(|entry| entry.name.as_str() == field.name.as_str())
-                        .map(|entry| entry.ty.clone())
-                        .ok_or_else(|| {
-                            TypeError::new(
-                                TypeErrorKind::FieldAccessUnknownField {
-                                    field_name: field.name.clone(),
-                                    ty: target_ty.clone(),
-                                },
-                                field.span(),
-                            )
-                        })?,
-                    Type::Abi(abi) => {
-                        let method = abi
-                            .methods
-                            .iter()
-                            .find(|m| m.name.as_str() == field.name)
-                            .ok_or_else(|| {
-                                TypeError::new(
-                                    TypeErrorKind::AbiMethodNotFound {
-                                        abi_name: abi.name.to_string(),
-                                        method_name: field.name.clone(),
-                                    },
-                                    field.span(),
-                                )
-                            })?;
-                        Type::Function(method.ty.clone())
-                    }
-                    Type::Utxo(utxo) => 'method: {
-                        if let Some(method) = utxo
-                            .public_methods
-                            .iter()
-                            .chain(utxo.always_abis.iter().flat_map(|abi| &abi.methods))
-                            .find(|method| method.name.as_str() == field.name)
-                        {
-                            break 'method Type::Function(method.ty.clone());
-                        }
-                        return Err(TypeError::new(
-                            TypeErrorKind::AbiMethodNotFound {
-                                abi_name: utxo.name.to_string(),
-                                method_name: field.name.clone(),
-                            },
-                            field.span(),
-                        ));
-                    }
-                    Type::Token(token) => 'method: {
-                        if let Some(method) = token
-                            .methods
-                            .iter()
-                            .chain(token.abis.iter().flat_map(|abi| &abi.methods))
-                            .find(|method| method.name.as_str() == field.name)
-                        {
-                            break 'method Type::Function(method.ty.clone());
-                        }
-                        return Err(TypeError::new(
-                            TypeErrorKind::AbiMethodNotFound {
-                                abi_name: token.name.to_string(),
-                                method_name: field.name.clone(),
-                            },
-                            field.span(),
-                        ));
-                    }
-                    _ => {
-                        return Err(TypeError::new(
-                            TypeErrorKind::FieldAccessNotStruct {
-                                found: target_ty.clone(),
-                            },
-                            target.span,
-                        ));
-                    }
-                };
-
-                let result_repr = self.maybe_string(|| self.format_type(&field_ty));
-                let typed = Spanned::new(
-                    TypedExpr::new(
-                        field_ty,
-                        TypedExprKind::FieldAccess {
-                            target: Box::new(typed_target.clone()),
-                            field: field.clone(),
-                        },
-                    ),
-                    expr.span,
-                );
-                let tree = self.make_trace(
-                    "T-FieldAccess",
-                    env_context,
-                    subject_repr,
-                    result_repr,
-                    || vec![target_trace],
-                );
-                Ok((typed, tree))
+                // B6: method access on UTXO/Token/ABI handles is only valid as
+                // the callee of a call expression, not as a standalone field value.
+                self.infer_field_access(env, expr, target, field, ctx, false)
             }
             Expr::Block(block) => {
                 let (typed_block, block_traces) = self.infer_block(env, block, ctx, false)?;
@@ -3557,14 +3752,31 @@ impl Inferencer {
                             TypedIfCondition::Bool(typed_condition)
                         }
                         IfCondition::Is { name, abi_name } => {
-                            let binding = env.get(&name.name).ok_or_else(|| {
-                                TypeError::new(
-                                    TypeErrorKind::UnknownName {
-                                        name: name.name.clone(),
-                                    },
-                                    name.span(),
-                                )
-                            })?;
+                            let binding = match env.get(&name.name) {
+                                Some(binding) => binding,
+                                None => {
+                                    if let Some(outer) = env.get_captured_outer(&name.name) {
+                                        return Err(TypeError::new(
+                                            TypeErrorKind::EffectHandlerCapture {
+                                                name: name.name.clone(),
+                                                is_storage: outer.class == BindingClass::Storage,
+                                            },
+                                            name.span(),
+                                        )
+                                        .with_primary_message("accessed inside effect handler")
+                                        .with_secondary(
+                                            outer.decl_span,
+                                            "declared outside the effect handler here",
+                                        ));
+                                    }
+                                    return Err(TypeError::new(
+                                        TypeErrorKind::UnknownName {
+                                            name: name.name.clone(),
+                                        },
+                                        name.span(),
+                                    ));
+                                }
+                            };
                             let var_ty = self.apply(&binding.scheme.ty);
 
                             match &var_ty {
@@ -3585,28 +3797,36 @@ impl Inferencer {
                             let abi_name_str = abi_name.name.clone();
 
                             // Push a scope with the narrowed type and set up
-                            // linearity tracking before inferring the block.
+                            // linearity tracking (shared across aliases and
+                            // guarded against loop reuse) before inferring the block.
+                            let narrow_id = self.next_abi_narrow_id;
+                            self.next_abi_narrow_id += 1;
+                            self.abi_call_trackers.insert(
+                                narrow_id,
+                                AbiCallTracker {
+                                    var_name: var_name_str.clone(),
+                                    abi_name: abi_name_str,
+                                    decl_span: name.span(),
+                                    loop_depth: ctx.loop_depth,
+                                    first_call_span: None,
+                                },
+                            );
+
                             env.push_scope();
                             env.insert(
-                                var_name_str.clone(),
+                                var_name_str,
                                 Binding {
                                     decl_span: name.span(),
                                     mutable: false,
                                     scheme: Scheme::monomorphic(Type::Abi(abi.clone())),
                                     class: BindingClass::Local,
                                     visibility: BindingVisibility::Private,
+                                    abi_narrow_ids: vec![narrow_id],
                                 },
                             );
-                            self.abi_call_trackers.push(AbiCallTracker {
-                                var_name: var_name_str,
-                                abi_name: abi_name_str,
-                                decl_span: name.span(),
-                                first_call_span: None,
-                            });
 
                             let then_result = self.infer_block(env, then_branch, ctx, false);
 
-                            self.abi_call_trackers.pop();
                             env.pop_scope();
 
                             let (typed_then, then_traces) = then_result?;
@@ -3719,20 +3939,25 @@ impl Inferencer {
 
                 for arm in arms {
                     env.push_scope();
-                    let (typed_pattern, mut pattern_traces) = self.infer_pattern(
-                        env,
-                        &arm.pattern,
-                        &typed_scrutinee.node.ty,
-                        scrutinee.span,
-                        false,
-                        BindingVisibility::Private,
-                    )?;
-                    children.append(&mut pattern_traces);
+                    let arm_result = (|| -> Result<_, TypeError> {
+                        let (typed_pattern, mut pattern_traces) = self.infer_pattern(
+                            env,
+                            &arm.pattern,
+                            &typed_scrutinee.node.ty,
+                            scrutinee.span,
+                            false,
+                            BindingVisibility::Private,
+                            Some(&typed_scrutinee.node),
+                        )?;
+                        children.append(&mut pattern_traces);
 
-                    let (typed_block, mut block_traces) =
-                        self.infer_block(env, &arm.body, ctx, false)?;
-                    children.append(&mut block_traces);
+                        let (typed_block, mut block_traces) =
+                            self.infer_block(env, &arm.body, ctx, false)?;
+                        children.append(&mut block_traces);
+                        Ok((typed_pattern, typed_block))
+                    })();
                     env.pop_scope();
+                    let (typed_pattern, typed_block) = arm_result?;
 
                     let arm_ty = typed_block
                         .tail_expression
@@ -3792,6 +4017,35 @@ impl Inferencer {
                 // Assert that we are inside a `main fn`.
                 if !ctx.is_coroutine {
                     return Err(TypeError::new(TypeErrorKind::YieldOutsideMainFn, expr.span));
+                }
+                // D18: locals live across `yield` are spilled to UTXO storage,
+                // so they cannot hold resource handles.
+                for (name, binding) in env.live_locals_since(ctx.fn_scope_depth) {
+                    let resolved = self.apply(&binding.scheme.ty);
+                    if has_handle(&resolved) {
+                        return Err(TypeError::new(
+                            TypeErrorKind::StorageHandle {
+                                owner_kind: "utxo",
+                                owner_name: ctx
+                                    .owner_utxo
+                                    .clone()
+                                    .unwrap_or_else(|| "<utxo>".to_owned()),
+                                binding_name: name.to_owned(),
+                                across_yield: true,
+                            },
+                            expr.span,
+                        )
+                        .with_primary_message(format!(
+                            "`{name}` holds a handle across this `yield`"
+                        ))
+                        .with_secondary(binding.decl_span, "handle variable declared here"));
+                    }
+                    ctx.yield_live_locals.push((
+                        name.to_owned(),
+                        binding.decl_span,
+                        binding.scheme.ty.clone(),
+                        expr.span,
+                    ));
                 }
                 // TODO: assert that this utxo impls each abi named
                 let abis = abis
@@ -3857,6 +4111,219 @@ impl Inferencer {
         }
     }
 
+    fn infer_field_access(
+        &mut self,
+        env: &mut TypeEnv,
+        expr: &Spanned<Expr>,
+        target: &Spanned<Expr>,
+        field: &Identifier,
+        ctx: &mut FunctionCtx,
+        allow_method: bool,
+    ) -> Result<(Spanned<TypedExpr>, InferenceTree), TypeError> {
+        let env_context = self.maybe_string(|| self.format_env(env));
+        let subject_repr = self.maybe_string(|| self.format_expr_src(expr));
+        let (typed_target, target_trace) = self.infer_expr(env, target, ctx)?;
+        let target_ty = self.apply_for_display(&typed_target.node.ty);
+        let field_ty = match &target_ty {
+            Type::Record(record) => record
+                .fields
+                .iter()
+                .find(|entry| entry.name.as_str() == field.name.as_str())
+                .map(|entry| entry.ty.clone())
+                .ok_or_else(|| {
+                    TypeError::new(
+                        TypeErrorKind::FieldAccessUnknownField {
+                            field_name: field.name.clone(),
+                            ty: target_ty.clone(),
+                        },
+                        field.span(),
+                    )
+                })?,
+            Type::Abi(abi) if allow_method => {
+                let method = abi
+                    .methods
+                    .iter()
+                    .find(|m| m.name.as_str() == field.name)
+                    .ok_or_else(|| {
+                        TypeError::new(
+                            TypeErrorKind::AbiMethodNotFound {
+                                abi_name: abi.name.to_string(),
+                                method_name: field.name.clone(),
+                            },
+                            field.span(),
+                        )
+                    })?;
+                Type::Function(method.ty.clone())
+            }
+            Type::Utxo(utxo) if allow_method => 'method: {
+                if let Some(method) = utxo
+                    .public_methods
+                    .iter()
+                    .chain(utxo.always_abis.iter().flat_map(|abi| &abi.methods))
+                    .find(|method| method.name.as_str() == field.name)
+                {
+                    break 'method Type::Function(method.ty.clone());
+                }
+                return Err(TypeError::new(
+                    TypeErrorKind::AbiMethodNotFound {
+                        abi_name: utxo.name.to_string(),
+                        method_name: field.name.clone(),
+                    },
+                    field.span(),
+                ));
+            }
+            Type::Token(token) if allow_method => 'method: {
+                if let Some(method) = token
+                    .methods
+                    .iter()
+                    .chain(token.abis.iter().flat_map(|abi| &abi.methods))
+                    .find(|method| method.name.as_str() == field.name)
+                {
+                    break 'method Type::Function(method.ty.clone());
+                }
+                return Err(TypeError::new(
+                    TypeErrorKind::AbiMethodNotFound {
+                        abi_name: token.name.to_string(),
+                        method_name: field.name.clone(),
+                    },
+                    field.span(),
+                ));
+            }
+            Type::Abi(abi) => {
+                let mut err = TypeError::new(
+                    TypeErrorKind::FieldAccessNotStruct {
+                        found: target_ty.clone(),
+                    },
+                    field.span(),
+                );
+                if abi.methods.iter().any(|m| m.name.as_str() == field.name) {
+                    err = err.with_help(format!(
+                        "`{}` is a method on ABI `{}`; call it with `(...)`",
+                        field.name, abi.name
+                    ));
+                }
+                return Err(err);
+            }
+            Type::Utxo(utxo) => {
+                let mut err = TypeError::new(
+                    TypeErrorKind::FieldAccessNotStruct {
+                        found: target_ty.clone(),
+                    },
+                    field.span(),
+                );
+                if utxo
+                    .public_methods
+                    .iter()
+                    .chain(utxo.always_abis.iter().flat_map(|abi| &abi.methods))
+                    .any(|m| m.name.as_str() == field.name)
+                {
+                    err = err.with_help(format!(
+                        "`{}` is a method on UTXO `{}`; call it with `(...)`",
+                        field.name, utxo.name
+                    ));
+                }
+                return Err(err);
+            }
+            Type::Token(token) => {
+                let mut err = TypeError::new(
+                    TypeErrorKind::FieldAccessNotStruct {
+                        found: target_ty.clone(),
+                    },
+                    field.span(),
+                );
+                if token
+                    .methods
+                    .iter()
+                    .chain(token.abis.iter().flat_map(|abi| &abi.methods))
+                    .any(|m| m.name.as_str() == field.name)
+                {
+                    err = err.with_help(format!(
+                        "`{}` is a method on token `{}`; call it with `(...)`",
+                        field.name, token.name
+                    ));
+                }
+                return Err(err);
+            }
+            _ => {
+                return Err(TypeError::new(
+                    TypeErrorKind::FieldAccessNotStruct {
+                        found: target_ty.clone(),
+                    },
+                    target.span,
+                ));
+            }
+        };
+
+        let result_repr = self.maybe_string(|| self.format_type(&field_ty));
+        let typed = Spanned::new(
+            TypedExpr::new(
+                field_ty,
+                TypedExprKind::FieldAccess {
+                    target: Box::new(typed_target.clone()),
+                    field: field.clone(),
+                },
+            ),
+            expr.span,
+        );
+        let tree = self.make_trace(
+            "T-FieldAccess",
+            env_context,
+            subject_repr,
+            result_repr,
+            || vec![target_trace],
+        );
+        Ok((typed, tree))
+    }
+
+    /// Collect all `if x is Abi` narrowing tracker IDs that can flow out of `expr`.
+    fn expr_abi_narrow_ids(&self, env: &TypeEnv, expr: &TypedExpr) -> Vec<u64> {
+        let mut ids = Vec::new();
+        self.collect_expr_abi_narrow_ids(env, expr, &mut ids);
+        ids
+    }
+
+    fn collect_expr_abi_narrow_ids(&self, env: &TypeEnv, expr: &TypedExpr, out: &mut Vec<u64>) {
+        match &expr.kind {
+            TypedExprKind::ScopedName { name, .. } if name.len() == 1 => {
+                if let Some(binding) = env.get(name[0].as_str()) {
+                    for &id in &binding.abi_narrow_ids {
+                        if !out.contains(&id) {
+                            out.push(id);
+                        }
+                    }
+                }
+            }
+            TypedExprKind::Block(block) => {
+                if let Some(tail) = &block.tail_expression {
+                    self.collect_expr_abi_narrow_ids(env, &tail.node, out);
+                }
+            }
+            TypedExprKind::If {
+                branches,
+                else_branch,
+            } => {
+                for (_, branch) in branches {
+                    if let Some(tail) = &branch.tail_expression {
+                        self.collect_expr_abi_narrow_ids(env, &tail.node, out);
+                    }
+                }
+                if let Some(branch) = else_branch
+                    && let Some(tail) = &branch.tail_expression
+                {
+                    self.collect_expr_abi_narrow_ids(env, &tail.node, out);
+                }
+            }
+            TypedExprKind::Match { arms, .. } => {
+                for arm in arms {
+                    if let Some(tail) = &arm.body.tail_expression {
+                        self.collect_expr_abi_narrow_ids(env, &tail.node, out);
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+
     fn infer_call(
         &mut self,
         env: &mut TypeEnv,
@@ -3866,7 +4333,16 @@ impl Inferencer {
         args: &Arguments,
         used_kind: FunctionKind,
     ) -> Result<(Spanned<TypedExpr>, InferenceTree), TypeError> {
-        let (typed_callee, callee_trace) = self.infer_expr(env, callee, ctx)?;
+        let mut peeled_callee = callee;
+        while let Expr::Grouping(inner) = &peeled_callee.node {
+            peeled_callee = inner;
+        }
+        let (typed_callee, callee_trace) = match &peeled_callee.node {
+            Expr::FieldAccess { target, field } => {
+                self.infer_field_access(env, peeled_callee, target, field, ctx, true)?
+            }
+            _ => self.infer_expr(env, callee, ctx)?,
+        };
         let callee_ty = self.apply_for_display(&typed_callee.node.ty);
         let callee_name = callee.node.name().unwrap_or("<anonymous>");
 
@@ -3910,16 +4386,29 @@ impl Inferencer {
             }
         }
 
-        // Check linearity: if the callee is a field access on an AbiNarrow target,
-        // enforce the one-method-call-per-block constraint.
+        // D17: enforce the linear one-method-call constraint on narrowed ABI
+        // handles, tracking through aliases and rejecting loop reuse without
+        // re-checking `if x is Abi` inside the loop.
         if let TypedExprKind::FieldAccess { target, .. } = &typed_callee.node.kind
             && let Type::Abi(_) = &target.node.ty
-            && let TypedExprKind::ScopedName { name, .. } = &target.node.kind
-            && name.len() == 1
-            && let Some(binding) = env.get(name[0].as_str())
         {
-            for tracker in self.abi_call_trackers.iter_mut().rev() {
-                if tracker.var_name == name[0].as_str() && tracker.decl_span == binding.decl_span {
+            for narrow_id in self.expr_abi_narrow_ids(env, &target.node) {
+                if let Some(tracker) = self.abi_call_trackers.get_mut(&narrow_id) {
+                    if tracker.loop_depth < ctx.loop_depth {
+                        return Err(TypeError::new(
+                            TypeErrorKind::LinearMethodCallViolation {
+                                var_name: tracker.var_name.clone(),
+                                abi_name: tracker.abi_name.clone(),
+                            },
+                            expr.span,
+                        )
+                        .with_primary_message("method call on narrowed variable inside a loop")
+                        .with_secondary(tracker.decl_span, "narrowed outside the loop here")
+                        .with_help(format!(
+                            "re-check `if {} is {}` inside the loop before calling a method",
+                            tracker.var_name, tracker.abi_name
+                        )));
+                    }
                     if let Some(first_span) = tracker.first_call_span {
                         return Err(TypeError::new(
                             TypeErrorKind::LinearMethodCallViolation {
@@ -3931,7 +4420,6 @@ impl Inferencer {
                         .with_secondary(first_span, "first method call here"));
                     }
                     tracker.first_call_span = Some(expr.span);
-                    break;
                 }
             }
         }
@@ -4557,19 +5045,6 @@ impl Inferencer {
                 self.apply_expr(expr)
             }
         }
-    }
-
-    /// Quantify over all type variables that are free in `ty` but not in the environment.
-    fn generalize(&self, env: &TypeEnv, ty: &Type) -> Scheme {
-        let applied = self.apply(ty);
-        let mut ty_free = applied.free_type_vars();
-        let env_free = env.free_type_vars();
-        // Don't quantify int-constrained vars — they should stay monomorphic
-        // so that all uses share the same int type variable.
-        ty_free.retain(|var| !env_free.contains(var) && !self.int_vars.contains(var));
-        let mut vars: Vec<_> = ty_free.into_iter().collect();
-        vars.sort();
-        Scheme { vars, ty: applied }
     }
 
     /// Replace every quantified variable in `scheme` with a fresh type variable.

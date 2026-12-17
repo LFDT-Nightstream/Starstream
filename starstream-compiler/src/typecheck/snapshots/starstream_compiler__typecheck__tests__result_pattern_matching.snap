@@ -28,14 +28,14 @@ T-Fn: test => ()
     },
 } ⇒ i64
       T-Var: {test: fn() -> (), x: Result<i64, bool>} ⊢ x ⇒ Result<i64, bool>
-      Unify-Enum: Result<i64, bool> ~ Result => {bool/t2, i64/t1}
-        Unify-Var: i64 ~ t1 => {i64/t1}
-        Unify-Var: bool ~ t2 => {bool/t2}
+      Unify-Enum: Result<i64, bool> ~ Result => {bool/t7, i64/t6}
+        Unify-Var: i64 ~ t6 => {i64/t6}
+        Unify-Var: bool ~ t7 => {bool/t7}
       T-Tail: v => i64
         T-Var: {test: fn() -> (), v: i64, x: Result<i64, bool>} ⊢ v ⇒ i64
-      Unify-Enum: Result<i64, bool> ~ Result => {}
-        Unify-Const: i64 ~ i64 => {}
-        Unify-Const: bool ~ bool => {}
+      Unify-Enum: Result<i64, bool> ~ Result => {bool/t9, i64/t8}
+        Unify-Var: i64 ~ t8 => {i64/t8}
+        Unify-Var: bool ~ t9 => {bool/t9}
       T-Tail: 0 => i64
         T-Int: {e: bool, test: fn() -> (), x: Result<i64, bool>} ⊢ 0 ⇒ i64
       Unify-Var: i64 ~ i64 => i64

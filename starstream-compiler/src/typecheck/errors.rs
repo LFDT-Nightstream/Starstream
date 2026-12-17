@@ -281,6 +281,24 @@ pub enum TypeErrorKind {
         param_name: String,
         expected_public: bool,
     },
+    /// A callable declares two formal parameters with the same name.
+    DuplicateParameter {
+        callable_kind: &'static str,
+        callable_name: String,
+        param_name: String,
+    },
+    /// An effect handler (`with ... { ... }`) references an enclosing local or storage binding.
+    EffectHandlerCapture {
+        name: String,
+        is_storage: bool,
+    },
+    /// A `utxo`/`token` `storage` field (or local live across `yield`) holds a resource handle.
+    StorageHandle {
+        owner_kind: &'static str,
+        owner_name: String,
+        binding_name: String,
+        across_yield: bool,
+    },
     ImportWasm {
         path: PathBuf,
         inner: ImportWasmError,
@@ -356,6 +374,9 @@ impl TypeErrorKind {
             TypeErrorKind::EventHandleParam { .. } => error_code!(E0065),
             TypeErrorKind::DuplicateStorageField { .. } => error_code!(E0066),
             TypeErrorKind::AbiParamVisibilityMismatch { .. } => error_code!(E0067),
+            TypeErrorKind::DuplicateParameter { .. } => error_code!(E0068),
+            TypeErrorKind::EffectHandlerCapture { .. } => error_code!(E0069),
+            TypeErrorKind::StorageHandle { .. } => error_code!(E0070),
         }
     }
 }
@@ -808,6 +829,42 @@ impl fmt::Display for TypeErrorKind {
                     write!(
                         f,
                         "parameter `{param_name}` of `{abi_name}::{method_name}` must not be marked `pub` because it is private in the ABI declaration"
+                    )
+                }
+            }
+            TypeErrorKind::DuplicateParameter {
+                callable_kind,
+                callable_name,
+                param_name,
+            } => {
+                write!(
+                    f,
+                    "parameter `{param_name}` appears multiple times in {callable_kind} `{callable_name}`"
+                )
+            }
+            TypeErrorKind::EffectHandlerCapture { name, is_storage } => {
+                let kind = if *is_storage {
+                    "enclosing storage field"
+                } else {
+                    "enclosing local variable"
+                };
+                write!(f, "effect handler cannot access {kind} `{name}`")
+            }
+            TypeErrorKind::StorageHandle {
+                owner_kind,
+                owner_name,
+                binding_name,
+                across_yield,
+            } => {
+                if *across_yield {
+                    write!(
+                        f,
+                        "local `{binding_name}` cannot hold a handle across `yield` in {owner_kind} `{owner_name}`"
+                    )
+                } else {
+                    write!(
+                        f,
+                        "{owner_kind} `{owner_name}` storage cannot hold a handle, but field `{binding_name}` holds one"
                     )
                 }
             }
