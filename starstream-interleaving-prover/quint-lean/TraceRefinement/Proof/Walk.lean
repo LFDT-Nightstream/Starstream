@@ -7,6 +7,7 @@ import TraceRefinement.Proof.Attach
 import TraceRefinement.Proof.Registration
 import TraceRefinement.Proof.MethodCall
 import TraceRefinement.Proof.Coordinator
+import TraceRefinement.Proof.EnterCall
 
 /-! The dispatch over all supported opcodes and the induction over rows. -/
 
@@ -23,14 +24,14 @@ namespace TraceRefinement.Proof
 set_option maxRecDepth 8192
 
 private theorem advanceCovered {events : EventSet} {w m f s} (op : ExecutionRows.Opcode)
-    (scope : op = .enterCall → MethodEntry w) (sel : ExecutionRows.Selected op w)
+    (sel : ExecutionRows.Selected op w)
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
     (rep : Represents (registers (circuit.stateIn w)) m s) (wf : WellFormed s) (available : RowAvailable events w)
     (member : circuit.env w assertSignedBySelector = 1 → requestedSigner w ∈ s.state.tx_signers) :
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.state.tx_signers = s.state.tx_signers := by
   cases op with
   | assertSignedBy => exact advance (op := .assertSignedBy) sel satisfied replay rep wf available (fun _ => member sel.active)
-  | enterCall => exact advanceEnterMethod (scope rfl) sel satisfied replay rep wf available
+  | enterCall => exact advanceEnterCall sel satisfied replay rep wf available
   | enterAttach => exact advanceEnterAttach sel satisfied replay rep wf available
   | yieldBegin => exact advanceRegistration (Or.inl rfl) sel satisfied replay rep wf available
   | registerMethod => exact advanceRegistration (Or.inr rfl) sel satisfied replay rep wf available
@@ -73,11 +74,11 @@ theorem walk {events : EventSet} (rows : List circuit.Assignment)
   | cons w ws ih =>
     simp only [List.head?_cons, Option.map_some, Option.some.injEq] at firstRow
     subst input
-    obtain ⟨op, active, scope⟩ := supported w List.mem_cons_self
+    obtain ⟨op, active⟩ := supported w List.mem_cons_self
     have satRow := satisfied w List.mem_cons_self
     have sel := ExecutionRows.selectedOfActive (op := op) satRow active
     obtain ⟨mid, replayRow, replayTail⟩ := BoundaryReplay.split (xs := circuit.events w) replay
-    obtain ⟨t, step, repOut, signers⟩ := advanceCovered op scope sel satRow replayRow rep wf (available w List.mem_cons_self) (members w List.mem_cons_self)
+    obtain ⟨t, step, repOut, signers⟩ := advanceCovered op sel satRow replayRow rep wf (available w List.mem_cons_self) (members w List.mem_cons_self)
     have wfOut : WellFormed t := by
       obtain ⟨branch, taken⟩ := step.2.2
       exact wf.step taken

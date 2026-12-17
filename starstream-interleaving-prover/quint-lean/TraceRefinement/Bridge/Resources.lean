@@ -75,7 +75,7 @@ private theorem Resources.activeStable {op w m f s} (r : Resources (word w insta
   rw [ResourceMemory.activeStable noPush noPop sel satisfied replay]
   exact r.active
 
-private theorem Resolver.bind {m bindings key target} {f : MemoryState} (r : Resolver m bindings)
+theorem Resolver.bind {m bindings key target} {f : MemoryState} (r : Resolver m bindings)
     (live : coroutineCode target ≠ 0)
     (write : f ResourceMemory.resolver =
       update m ResourceMemory.resolver (resolverAddress key) (coroutineCode target) ResourceMemory.resolver) :
@@ -96,22 +96,31 @@ private theorem Resolver.bind {m bindings key target} {f : MemoryState} (r : Res
     simp [update, other] at cell
     simpa [same, Quint.Map.get_put, Ne.symm same] using r k v cell
 
-theorem Resources.keep {op w m f s} {t : SpecState} (r : Resources (word w instanceDepthBefore) m s)
-    (ordinary : ¬pushesInstance op ∧ ¬pops op ∧ ¬binds op) (sel : Selected op w) (satisfied : circuit.Sat w)
-    (replay : Replay m (circuit.events w) f)
+/-- When the instance stack stays put, only the resolver needs a new proof. -/
+theorem Resources.keepInstances {op w m f s} {t : SpecState} (r : Resources (word w instanceDepthBefore) m s)
+    (ordinary : ¬pushesInstance op ∧ ¬pops op)
+    (sel : Selected op w) (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
     (tx : t.state.tx_phase = s.state.tx_phase) (stack : t.state.instance_stack = s.state.instance_stack)
-    (bindings : t.state.resource_resolver = s.state.resource_resolver)
-    (empty : NoArguments op w := by intro h; cases h) :
-    Resources (word w instanceDepthAfter) f t := by
-  obtain ⟨noPush, noPop, noBind⟩ := ordinary
-  have stable := ResourceMemory.stable noPush sel satisfied replay
-  have unchanged := ResourceMemory.resolverStable noBind empty sel satisfied replay
-  constructor
+    (bindings : Resolver f t.state.resource_resolver) : Resources (word w instanceDepthAfter) f t := by
+  obtain ⟨noPush, noPop⟩ := ordinary
+  refine ⟨?_, ?_, bindings, ?_⟩
   · rw [stack, tx, ResourceRows.depth sel satisfied, ite_eq_right noPush, ite_eq_right noPop]
     simpa using r.count
-  · rw [stack]; unfold InstanceCells; rw [stable]; exact r.cells
-  · rw [bindings]; unfold Resolver; rw [unchanged]; exact r.resolver
+  · rw [stack]; unfold InstanceCells; rw [ResourceMemory.stable noPush sel satisfied replay]; exact r.cells
   · rw [stack]; exact r.activeStable noPush noPop sel satisfied replay
+
+theorem Resources.keep {op w m f s} {t : SpecState} (r : Resources (word w instanceDepthBefore) m s)
+    (ordinary : ¬pushesInstance op ∧ ¬pops op ∧ ¬binds op ∧ op ≠ .enterCall) (sel : Selected op w) (satisfied : circuit.Sat w)
+    (replay : Replay m (circuit.events w) f)
+    (tx : t.state.tx_phase = s.state.tx_phase) (stack : t.state.instance_stack = s.state.instance_stack)
+    (bindings : t.state.resource_resolver = s.state.resource_resolver) :
+    Resources (word w instanceDepthAfter) f t := by
+  obtain ⟨noPush, noPop, noBind, other⟩ := ordinary
+  refine r.keepInstances ⟨noPush, noPop⟩ sel satisfied replay tx stack ?_
+  rw [bindings]
+  unfold Resolver
+  rw [ResourceMemory.resolverStable noBind other sel satisfied replay]
+  exact r.resolver
 
 /-- Constructors and program calls push the resolved callee without changing any handles. -/
 theorem Resources.push {op w m f s} {t : SpecState} {callee : CoroutineId}

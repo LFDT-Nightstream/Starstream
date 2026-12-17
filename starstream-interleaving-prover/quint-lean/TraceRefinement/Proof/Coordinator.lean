@@ -1,5 +1,5 @@
 import TraceRefinement.Proof.Basic
-import TraceRefinement.Circuit.CoordinatorRows
+import TraceRefinement.Proof.ResourceArguments
 import TraceRefinement.Spec.Coordinator
 
 open Veil StarstreamCircuit lean_bridge CircuitRow
@@ -9,41 +9,6 @@ open PGLApplication (F)
 namespace TraceRefinement.Proof
 
 set_option maxRecDepth 8192
-
-private def argument (w : circuit.Assignment) (i : Nat) : Rec_handle_kind :=
-  { kind := CoordinatorRows.kind w i, handle := word w (column "COL_CALL_HANDLE" i) }
-
-private theorem indexOfArgument {w i} (hi : i ∈ Quint.List.indices (resourceArguments w)) :
-    ∃ j : Fin 4, i = (j.val : Int) := by
-  simp [resourceArguments, Quint.List.length] at hi
-  exact ⟨⟨i.toNat, by omega⟩, by simp; omega⟩
-
-private theorem argumentAt (w) (i : Fin 4) :
-    Quint.List.nth (resourceArguments w) i.val = argument w i := by
-  fin_cases i <;> rfl
-
-private theorem validResources {w} (sel : ExecutionRows.Selected .callCoordinator w) (satisfied : circuit.Sat w) :
-    «starstream::valid_resources» (resourceArguments w) = true := by
-  simp only [«starstream::valid_resources», Bool.and_eq_true, decide_eq_true_eq, Bool.or_eq_true,
-    Quint.Set.forall_eq_true]
-  refine ⟨rfl, ?_⟩
-  intro i hi
-  obtain ⟨j, rfl⟩ := indexOfArgument hi
-  rw [argumentAt]
-  refine ⟨⟨⟨?_, CoordinatorRows.kindRange sel satisfied j⟩, ?_⟩, ?_⟩
-  · simp only [«starstream::is_u32», Bool.and_eq_true, decide_eq_true_eq]
-    exact CoordinatorRows.handleBound satisfied j
-  · by_cases zero : CoordinatorRows.kind w j = 0
-    · exact Or.inr (CoordinatorRows.unused sel satisfied j zero).1
-    · exact Or.inl zero
-  · by_cases first : j.val = 0
-    · exact Or.inl (Or.inl (by simp [first]))
-    by_cases zero : CoordinatorRows.kind w j = 0
-    · exact Or.inl (Or.inr zero)
-    right
-    let prev : Fin 4 := ⟨j.val - 1, by omega⟩
-    rw [show (j.val : Int) - 1 = (prev.val : Int) by unfold prev; simp; omega, argumentAt]
-    exact CoordinatorRows.previousUsed sel satisfied j first zero
 
 /-- An active slot witnesses membership before Quint reads the resolver. Its ID
 also supplies the pending register, including zero for an unused slot. -/
@@ -57,7 +22,7 @@ private theorem forwardArgument {w m f s} (sel : ExecutionRows.Selected .callCoo
   by_cases zero : CoordinatorRows.kind w i = 0
   · exact ⟨fun used => (used zero).elim, by
       rw [forwardedId, ite_eq_left (show (argument w i).kind = 0 from zero)]
-      exact (CoordinatorRows.unused sel satisfied i zero).2⟩
+      exact (CoordinatorRows.unused (Or.inl rfl) sel satisfied i zero).2⟩
   obtain ⟨on, q, packed⟩ := CoordinatorRows.usedArgument sel satisfied i zero
   have read := ResourceMemory.argumentRead sel satisfied replay i on
   have curr := rep.curr
@@ -65,7 +30,7 @@ private theorem forwardArgument {w m f s} (sel : ExecutionRows.Selected .callCoo
   change word w (column "COL_CURR_BEFORE") = _ at curr
   rw [curr] at read
   obtain ⟨member, value⟩ := rep.resources.resolver (handleKey s (argument w i).handle) _ read
-  have range := CoordinatorRows.kindRange sel satisfied i
+  have range := CoordinatorRows.kindRange (Or.inl rfl) sel satisfied i
   have bound := member.mpr (by omega)
   have code : word w (ResourceRows.resourceId i) = coroutineCode (resolved s (argument w i).handle) := value bound
   refine ⟨fun _ => ⟨bound, ?_⟩, ?_⟩
@@ -100,7 +65,7 @@ theorem advanceCallCoordinator {events : EventSet} {w m f s} (sel : ExecutionRow
   let t := afterCallCoordinator s script arguments (resourceArguments w)
   refine ⟨t, matchingStepOfBranch .callCoordinator sel.active rfl
     (callCoordinatorStep s script arguments (resourceArguments w) allowed (Operands.validArguments w)
-      (validResources sel satisfied) coord held (available _ sel.active)), ?_, rfl⟩
+      (validResources (Or.inl rfl) sel satisfied) coord held (available _ sel.active)), ?_, rfl⟩
   obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, _, resources, counts, stamps, tokens, _⟩ := rep
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextCoord nextUtxo resources stamps tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx

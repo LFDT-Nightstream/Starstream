@@ -516,17 +516,17 @@ private theorem ownerNotToken {w} (sat : circuit.Sat w) (hi : circuit.env w (own
 
 theorem eventOwnerNotToken {op w}
     (which : op = .pushEffectHandlerFrame ∨ op = .raiseEffect ∨ op = .exitEffectHandler ∨ op = .receiveCallResult ∨
-      op = .receiveNewResourceHandle)
+      op = .receiveNewResourceHandle ∨ op = .enterCall)
     (sel : Selected op w) (sat : circuit.Sat w) :
     ∀ i : Int, word w (column "COL_CURR_BEFORE") ≠ 4*i+2 := by
   have ownerEq : word w owner = word w (column "COL_CURR_BEFORE") :=
-    wordEq _ _ (by rcases which with rfl | rfl | rfl | rfl | rfl <;> exact exported sel sat 1 rows1)
+    wordEq _ _ (by rcases which with rfl | rfl | rfl | rfl | rfl | rfl <;> exact exported sel sat 1 rows1)
   rw [← ownerEq]
   apply ownerNotToken sat
   let e := circuit.env w
-  have active : e (column "COL_EVENT_ACTIVE") = 1 := flagValue _ _ (by rcases which with rfl | rfl | rfl | rfl | rfl <;> exact exported sel sat 0 rows0)
+  have active : e (column "COL_EVENT_ACTIVE") = 1 := flagValue _ _ (by rcases which with rfl | rfl | rfl | rfl | rfl | rfl <;> exact exported sel sat 0 rows0)
   have loads : (⟨lc [(column "COL_TOKEN_LOAD",-1),(column "COL_UTXO_LOAD",-1)], k 1, k 0, 0⟩ : Row Params.v1Modulus).Holds e :=
-    by rcases which with rfl | rfl | rfl | rfl | rfl <;> exact exported sel sat 1 rows1
+    by rcases which with rfl | rfl | rfl | rfl | rfl | rfl <;> exact exported sel sat 1 rows1
   have boolLoad (c : Nat) (h : bitRow c ∈ rows49.map TaggedRow.row) := bit_of_row w sat c (fromChunk _ rfl 49 rfl h)
   have tl := boolLoad (column "COL_TOKEN_LOAD") (by decide)
   have ul := boolLoad (column "COL_UTXO_LOAD") (by decide)
@@ -537,9 +537,9 @@ theorem eventOwnerNotToken {op w}
     · exfalso
       rcases ul with u | u <;> simp [Row.holds_bilinear, lc, k, Lin.eval, t, u] at loads <;> revert loads <;> decide
   have forbid : (⟨varLC (column "COL_TOKEN_EVENT"), ⟨1, [(column "COL_TOKEN_LOAD",-1)]⟩, k 0, 0⟩ : Row Params.v1Modulus).Holds e :=
-    by rcases which with rfl | rfl | rfl | rfl | rfl <;> exact exported sel sat 2 rows2
+    by rcases which with rfl | rfl | rfl | rfl | rfl | rfl <;> exact exported sel sat 2 rows2
   have tag : (⟨varLC (column "COL_EVENT_ACTIVE"), varLC (ownerBit 1), varLC (column "COL_TOKEN_EVENT"), 0⟩ : Row Params.v1Modulus).Holds e :=
-    by rcases which with rfl | rfl | rfl | rfl | rfl <;> exact exported sel sat 2 rows2
+    by rcases which with rfl | rfl | rfl | rfl | rfl | rfl <;> exact exported sel sat 2 rows2
   simp [Row.holds_bilinear, varLC, lc, k, Lin.eval, off] at forbid
   simpa [Row.holds_bilinear, varLC, lc, Lin.eval, active, forbid] using tag
 
@@ -838,7 +838,7 @@ private theorem tokenBit {w} (sat : circuit.Sat w) {i : Int} (token : word w cur
       simp only [show (1 : F).val = 1 by rfl, Fin.val_zero] at eq <;> omega
   · exact h
 
-theorem scaledZero {c x : F} (nonzero : c ≠ 0) (h : c * x = 0) : x = 0 := by
+private theorem scaledZero {c x : F} (nonzero : c ≠ 0) (h : c * x = 0) : x = 0 := by
   let : Fact (Nat.Prime Params.v1Modulus) := ⟨Params.v1_prime⟩
   have split (c x : ZMod Params.v1Modulus) (nz : c ≠ 0) (hx : c * x = 0) : x = 0 :=
     (mul_eq_zero.mp hx).resolve_left nz

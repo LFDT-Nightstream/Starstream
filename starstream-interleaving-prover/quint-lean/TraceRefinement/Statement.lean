@@ -246,12 +246,8 @@ structure Represents (registers : Registers) (memory : MemoryState) (s : SpecSta
     | .Utxo _ | .Coord _ => PendingCall registers s ∧
         registers.pendingResources = s.state.pending_resources.map (fun id => (id.map coroutineCode).getD 0)
 
-/-- The EnterCall selector is shared with coordinator entry. Only UTXO methods are covered. -/
-def MethodEntry (w : circuit.Assignment) : Prop :=
-  ∃ i, word w (CircuitRow.column "COL_CURR_BEFORE") = coroutineCode (.Utxo i)
-
 def Supported (w : circuit.Assignment) : Prop :=
-  ∃ op : ExecutionRows.Opcode, circuit.env w op.selector = 1 ∧ (op = .enterCall → MethodEntry w)
+  ∃ op : ExecutionRows.Opcode, circuit.env w op.selector = 1
 
 /-! The consistency witness is a state of a specification run, not a hand-built one: from
 `new_tx`, begin execution, enter the entry script, and open one scope. -/

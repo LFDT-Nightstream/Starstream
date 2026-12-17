@@ -72,13 +72,13 @@ theorem release {op w m f} (receives : pops op) (sel : Selected op w)
 
 private def arguments := (List.range 4).map argumentWrite
 
-private theorem inactive {op w} (empty : NoArguments op w) (sel : Selected op w) (sat : circuit.Sat w) :
+private theorem inactive {op w} (empty : op ≠ .enterCall) (sel : Selected op w) (sat : circuit.Sat w) :
     ∀ c ∈ arguments, circuit.memoryWitness w c = 0 := by
   intro c hc
   obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hc
   exact argumentOff empty sel sat ⟨i, List.mem_range.mp hi⟩
 
-private theorem resolverUnwritten {op w m f} (other : ¬binds op) (empty : NoArguments op w)
+private theorem resolverUnwritten {op w m f} (other : ¬binds op) (empty : op ≠ .enterCall)
     (sel : Selected op w) (sat : circuit.Sat w) (replay : Replay m (circuit.events w) f) :
     f resolver = m resolver ∧ ∀ a v, Event.read resolver a v ∈ circuit.events w → m resolver a = some v := by
   refine EffectPorts.preserved replay resolver (bindHandle :: arguments) ?_ (by decide)
@@ -88,7 +88,7 @@ private theorem resolverUnwritten {op w m f} (other : ¬binds op) (empty : NoArg
     rw [resolverGate sel sat, ite_eq_right other]; rfl
   · exact inactive empty sel sat c h
 
-theorem resolverStable {op w m f} (other : ¬binds op) (empty : NoArguments op w)
+theorem resolverStable {op w m f} (other : ¬binds op) (empty : op ≠ .enterCall)
     (sel : Selected op w) (sat : circuit.Sat w) (replay : Replay m (circuit.events w) f) :
     f resolver = m resolver := (resolverUnwritten other empty sel sat replay).1
 

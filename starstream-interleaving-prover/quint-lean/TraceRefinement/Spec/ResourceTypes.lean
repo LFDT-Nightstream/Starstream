@@ -18,8 +18,10 @@ structure TypedResource (types : TokenTypeTable) (methods : MethodTable) (c : Co
 def TypedBindings (types : TokenTypeTable) (methods : MethodTable) (bindings : Quint.Map ResourceKey CoroutineId) : Prop :=
   ∀ key, key ∈ bindings → TypedResource types methods (Quint.Map.get bindings key)
 
+/-- Pending arguments can only be UTXOs or tokens. The resolver itself need not
+exclude coordinators for this property to hold. -/
 def TypedArguments (types : TokenTypeTable) (methods : MethodTable) (args : List (Option CoroutineId)) : Prop :=
-  ∀ c, some c ∈ args → TypedResource types methods c
+  ∀ c, some c ∈ args → TypedResource types methods c ∧ ∀ i, c ≠ .Coord i
 
 /-- Mint pushes its instance before EnterMint initializes it. Only that token can lack a type. -/
 structure ResourceTypes (s : SpecState) : Prop where
@@ -73,7 +75,8 @@ theorem ResourceTypes.initType {s t : SpecState} (h : ResourceTypes s) {c : Coro
   · rw [types, resolver, methods]
     exact fun k mem => ⟨fun i eq => putKeeps ((h.bindings k mem).token i eq), (h.bindings k mem).utxo⟩
   · rw [types, args, methods]
-    exact fun x mem => ⟨fun i eq => putKeeps ((h.arguments x mem).token i eq), (h.arguments x mem).utxo⟩
+    exact fun x mem => ⟨⟨fun i eq => putKeeps ((h.arguments x mem).1.token i eq), (h.arguments x mem).1.utxo⟩,
+      (h.arguments x mem).2⟩
   · intro x mem
     left; rw [types, methods]
     rcases h.instances x (stack ▸ mem) with typed | ⟨phase, eq, i, token⟩
@@ -94,7 +97,7 @@ theorem ResourceTypes.loadMethods {s t : SpecState} (h : ResourceTypes s) (loadi
     ResourceTypes t := by
   refine ⟨fun _ => by rw [types, tokens]; exact h.inputs loading, fun _ => utxos, ?_, ?_, ?_⟩
   · rw [types, resolver]; exact fun k mem => (h.bindings k mem).extend more
-  · rw [types, args]; exact fun x mem => (h.arguments x mem).extend more
+  · rw [types, args]; exact fun x mem => ⟨(h.arguments x mem).1.extend more, (h.arguments x mem).2⟩
   · rw [types, stack, phase, curr]; exact fun x mem => (h.instances x mem).imp (·.extend more) id
 
 theorem ResourceTypes.loadUtxo {s} (h : ResourceTypes s) (loading : s.state.tx_phase = .Loading)
@@ -144,6 +147,7 @@ theorem ResourceTypes.beginExecution {s} (h : ResourceTypes s) (loading : s.stat
   have guard := loaded i ((Quint.List.mem_indices ..).mpr ⟨by omega, by simpa [Quint.List.length]⟩)
   rw [Quint.List.nth_eq, ite_eq_right (by omega), Int.toNat_natCast, hit] at guard
   obtain ⟨word, _, eq⟩ := List.mem_map.mp mem
+  refine ⟨?_, fun i e => by subst c; exact decodedIndex eq⟩
   constructor
   · rintro j rfl
     exact h.inputs loading j (decodedIndex eq) (of_decide_eq_true guard)
@@ -153,7 +157,8 @@ theorem ResourceTypes.beginExecution {s} (h : ResourceTypes s) (loading : s.stat
 /-- Coordinator calls forward only values already held by the caller. -/
 theorem TypedBindings.forward {types methods bindings} (h : TypedBindings types methods bindings)
     {α : Type} (args : List α) (kind : α → Int) (key : α → ResourceKey)
-    (bound : ∀ arg ∈ args, kind arg ≠ 0 → key arg ∈ bindings) :
+    (bound : ∀ arg ∈ args, kind arg ≠ 0 → key arg ∈ bindings ∧
+      ∀ i, Quint.Map.get bindings (key arg) ≠ .Coord i) :
     TypedArguments types methods (Quint.List.foldl args [] fun acc arg =>
       acc ++ [if kind arg = 0 then none else some (Quint.Map.get bindings (key arg))]) := by
   rw [appendMap, List.nil_append]
@@ -161,7 +166,10 @@ theorem TypedBindings.forward {types methods bindings} (h : TypedBindings types 
   obtain ⟨arg, present, eq⟩ := List.mem_map.mp mem
   split at eq
   · contradiction
-  · next forwarded => exact Option.some.inj eq ▸ h (key arg) (bound arg present forwarded)
+  · next forwarded =>
+      obtain ⟨member, target⟩ := bound arg present forwarded
+      cases Option.some.inj eq
+      exact ⟨h (key arg) member, target⟩
 
 /-- EnterCall binds the incoming resource arguments in the callee's namespace. -/
 theorem TypedBindings.enter {types methods bindings args} (h : TypedBindings types methods bindings)
@@ -180,7 +188,7 @@ theorem TypedBindings.enter {types methods bindings args} (h : TypedBindings typ
     | none => exact h
     | some c =>
       apply h.put
-      apply typed
+      refine (typed _ ?_).1
       rw [Quint.List.nth_eq] at eq
       split at eq
       · contradiction
@@ -218,7 +226,7 @@ theorem ResourceTypes.push {s t : SpecState} (h : ResourceTypes s) {target : Cor
       (t.state.curr_cid_phase = .CtorEnterPending ∧ target = t.state.curr ∧ ∃ i, target = .Token i)) : ResourceTypes t := by
   refine ⟨fun l => (started l).elim, fun l => (started l).elim, ?_, ?_, ?_⟩
   · rw [types, resolver]; exact fun k mem => (h.bindings k mem).extend more
-  · rw [types]; exact fun x mem => (args x mem).extend more
+  · rw [types]; exact fun x mem => ⟨(args x mem).1.extend more, (args x mem).2⟩
   rw [types, stack]
   intro c mem
   rcases List.mem_append.mp mem with old | last
@@ -236,7 +244,7 @@ theorem ResourceTypes.move {s t : SpecState} (h : ResourceTypes s)
     (more : ∀ k, k ∈ s.state.enabled_methods → k ∈ t.state.enabled_methods) : ResourceTypes t := by
   refine ⟨fun l => (started l).elim, fun l => (started l).elim, ?_, ?_, ?_⟩
   · rw [types]; exact fun k mem => (resolver k mem).extend more
-  · rw [types]; exact fun x mem => (args x mem).extend more
+  · rw [types]; exact fun x mem => ⟨(args x mem).1.extend more, (args x mem).2⟩
   rw [types, stack]
   intro c mem
   left

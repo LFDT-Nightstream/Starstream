@@ -218,7 +218,7 @@ theorem advanceReceive {events : EventSet} {op w m f s}
     · exact (ExecutionRows.handlePhase sel satisfied).2.1
   have nonToken (i : Int) (hc : s.state.curr = .Token i) : False := by
     rw [hc] at curr
-    exact ExecutionRows.eventOwnerNotToken (Or.inr (Or.inr (Or.inr which))) sel satisfied i curr
+    exact ExecutionRows.eventOwnerNotToken (Or.inr (Or.inr (Or.inr (which.imp_right Or.inl)))) sel satisfied i curr
   have nonempty : 0 < Quint.List.length s.state.call_stack := stack ▸ ExecutionRows.rowStackPositive sel satisfied
   have len : 0 < s.state.call_stack.length := by simpa [Quint.List.length] using nonempty
   have frameAddr := ExecutionRows.readFrameAddress (by rcases which with rfl | rfl <;> rfl) sel satisfied

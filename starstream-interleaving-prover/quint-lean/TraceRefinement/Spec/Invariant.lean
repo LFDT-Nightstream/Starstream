@@ -889,25 +889,36 @@ theorem WellFormed.step {events : EventSet} {s t : SpecState} {branch : Label ev
         (wf.types.beginExecution loading _ loaded) rfl (fun _ m => m) (Or.inl .coord)
   case take_call_coordinator_resources =>
     simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_call_coordinator_resources.ext.derived_eq, take_call_coordinator_resources.ext.tr] at h
-    obtain ⟨x, -, -, -, -, allowed, rest⟩ := h
+    obtain ⟨x, -, -, -, valid, allowed, rest⟩ := h
     have resting := restingAllowed (Or.inr (Or.inl rfl)) allowed
     have run := started allowed
     have entered := enteredAllowed (Or.inr (Or.inl rfl)) allowed
     let args := (match x with | .CallCoordinatorEvent e => e | _ => default).resources
-    have bound : ∀ arg ∈ args, arg.kind ≠ 0 → handleKey s arg.handle ∈ s.state.resource_resolver := by
+    have bound : ∀ arg ∈ args, arg.kind ≠ 0 → handleKey s arg.handle ∈ s.state.resource_resolver ∧
+        ∀ j, resolved s arg.handle ≠ .Coord j := by
       intro arg mem nonzero
       obtain ⟨i, hit⟩ := List.getElem?_of_mem mem
       have lt : i < args.length := (List.getElem?_eq_some_iff.mp hit).1
       have at_i : Quint.List.nth args i = arg := by
         rw [Quint.List.nth_eq, ite_eq_right (by omega), Int.toNat_natCast, hit]; rfl
       have guard := rest.2.1 i ((Quint.List.mem_indices ..).mpr ⟨by omega, by simpa [Quint.List.length]⟩)
+      have nonneg : 0 ≤ arg.kind := by
+        simp only [«starstream::valid_resources», Bool.and_eq_true, Quint.Set.forall_eq_true,
+          decide_eq_true_eq] at valid
+        rw [← at_i]
+        exact (valid.2 i ((Quint.List.mem_indices ..).mpr ⟨by omega, by simpa [Quint.List.length]⟩)).1.1.2.1
       subst at_i
       rcases guard with zero | held
       · exact absurd zero nonzero
       · unfold has_resource at held
-        by_contra missing
-        simp [handleKey, FieldRepresentation.get, getFrom] at missing held
-        exact missing held.1
+        simp [FieldRepresentation.get, getFrom] at held
+        refine ⟨held.1, ?_⟩
+        intro j eq
+        have tag : «starstream::resource_argument_kind» (some (resolved s (Quint.List.nth args i).handle)) =
+            (Quint.List.nth args i).kind := held.2
+        rw [eq] at tag
+        change -1 = _ at tag
+        omega
     called wf rest resting entered
     case lifecycle => exact wf.lifecycle.keep rfl rfl id
     case callee => exact fun _ h => nomatch h

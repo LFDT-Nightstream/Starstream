@@ -166,7 +166,6 @@ theorem advanceEnterConstructor {events : EventSet} (minting : Bool) {w m f s}
   · exact (ExecutionRows.nextUtxoStable (by cases minting <;> decide) sel satisfied).trans nextUtxo
   · exact fun h => by cases h
   · exact resources.keep (by cases minting <;> decide) sel satisfied replay rfl rfl rfl
-      (by cases minting <;> intro h <;> cases h)
   · exact counts.keep (by cases minting <;> decide) sel satisfied replay rfl rfl
   · exact stamps.keep (by cases minting <;> decide) sel satisfied replay rfl rfl
   · exact out
