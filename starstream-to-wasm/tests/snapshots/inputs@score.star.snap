@@ -39,7 +39,7 @@ Program {
                                     },
                                 ],
                                 return_type: None,
-                                span: 16..47,
+                                span: 16..42,
                             },
                         ),
                         FnDecl(
@@ -67,7 +67,7 @@ Program {
                                     },
                                 ],
                                 return_type: None,
-                                span: 47..76,
+                                span: 47..71,
                             },
                         ),
                         FnDecl(
@@ -95,7 +95,7 @@ Program {
                                     },
                                 ],
                                 return_type: None,
-                                span: 76..109,
+                                span: 76..104,
                             },
                         ),
                         FnDecl(
@@ -106,7 +106,7 @@ Program {
                                 },
                                 params: [],
                                 return_type: None,
-                                span: 109..126,
+                                span: 109..121,
                             },
                         ),
                         Event(
@@ -117,36 +117,36 @@ Program {
                                 },
                                 params: [
                                     FunctionParam {
-                                        public: false,
+                                        public: true,
                                         name: Identifier {
                                             name: "total",
-                                            span: 139..144,
+                                            span: 143..148,
                                         },
                                         ty: Named {
                                             name: [
                                                 Identifier {
                                                     name: "u64",
-                                                    span: 146..149,
+                                                    span: 150..153,
                                                 },
                                             ],
                                             generics: [],
                                         },
                                     },
                                 ],
-                                span: 126..152,
+                                span: 126..155,
                             },
                         ),
                     ],
                 },
             ),
-            span: 0..155,
+            span: 0..157,
         },
         Spanned {
             node: Utxo(
                 UtxoDef {
                     name: Identifier {
                         name: "ScoreProgress",
-                        span: 160..173,
+                        span: 164..177,
                     },
                     parts: [
                         Storage(
@@ -154,13 +154,13 @@ Program {
                                 UtxoGlobal {
                                     name: Identifier {
                                         name: "chips",
-                                        span: 206..211,
+                                        span: 210..215,
                                     },
                                     ty: Named {
                                         name: [
                                             Identifier {
                                                 name: "u64",
-                                                span: 213..216,
+                                                span: 217..220,
                                             },
                                         ],
                                         generics: [],
@@ -169,13 +169,13 @@ Program {
                                 UtxoGlobal {
                                     name: Identifier {
                                         name: "mult",
-                                        span: 234..238,
+                                        span: 238..242,
                                     },
                                     ty: Named {
                                         name: [
                                             Identifier {
                                                 name: "u64",
-                                                span: 240..243,
+                                                span: 244..247,
                                             },
                                         ],
                                         generics: [],
@@ -190,7 +190,7 @@ Program {
                                 ),
                                 name: Identifier {
                                     name: "new",
-                                    span: 264..267,
+                                    span: 268..271,
                                 },
                                 params: [],
                                 return_type: None,
@@ -203,14 +203,14 @@ Program {
                                                         abis: [
                                                             Identifier {
                                                                 name: "Score",
-                                                                span: 286..291,
+                                                                span: 290..295,
                                                             },
                                                         ],
                                                     },
-                                                    span: 280..292,
+                                                    span: 284..296,
                                                 },
                                             ),
-                                            span: 280..302,
+                                            span: 284..297,
                                         },
                                         Spanned {
                                             node: Expression(
@@ -221,11 +221,11 @@ Program {
                                                                 [
                                                                     Identifier {
                                                                         name: "Finish",
-                                                                        span: 307..313,
+                                                                        span: 311..317,
                                                                     },
                                                                 ],
                                                             ),
-                                                            span: 307..313,
+                                                            span: 311..317,
                                                         },
                                                         args: [
                                                             Spanned {
@@ -236,63 +236,63 @@ Program {
                                                                             [
                                                                                 Identifier {
                                                                                     name: "chips",
-                                                                                    span: 314..319,
+                                                                                    span: 318..323,
                                                                                 },
                                                                             ],
                                                                         ),
-                                                                        span: 314..320,
+                                                                        span: 318..323,
                                                                     },
                                                                     right: Spanned {
                                                                         node: ScopedName(
                                                                             [
                                                                                 Identifier {
                                                                                     name: "mult",
-                                                                                    span: 322..326,
+                                                                                    span: 326..330,
                                                                                 },
                                                                             ],
                                                                         ),
-                                                                        span: 322..326,
+                                                                        span: 326..330,
                                                                     },
                                                                 },
-                                                                span: 314..326,
+                                                                span: 318..330,
                                                             },
                                                         ],
                                                     },
-                                                    span: 302..327,
+                                                    span: 306..331,
                                                 },
                                             ),
-                                            span: 302..333,
+                                            span: 306..332,
                                         },
                                     ],
                                     tail_expression: None,
-                                    span: 270..340,
+                                    span: 274..338,
                                 },
                             },
                         ),
                         AbiImpl {
                             abi: Identifier {
                                 name: "Score",
-                                span: 345..350,
+                                span: 349..354,
                             },
                             parts: [
                                 FunctionDef {
                                     export: None,
                                     name: Identifier {
                                         name: "plus_chips",
-                                        span: 364..374,
+                                        span: 368..378,
                                     },
                                     params: [
                                         FunctionParam {
                                             public: true,
                                             name: Identifier {
                                                 name: "chips2",
-                                                span: 379..385,
+                                                span: 383..389,
                                             },
                                             ty: Named {
                                                 name: [
                                                     Identifier {
                                                         name: "u64",
-                                                        span: 387..390,
+                                                        span: 391..394,
                                                     },
                                                 ],
                                                 generics: [],
@@ -306,7 +306,7 @@ Program {
                                                 node: Assignment {
                                                     target: Identifier {
                                                         name: "chips",
-                                                        span: 406..411,
+                                                        span: 410..415,
                                                     },
                                                     value: Spanned {
                                                         node: Binary {
@@ -316,52 +316,52 @@ Program {
                                                                     [
                                                                         Identifier {
                                                                             name: "chips",
-                                                                            span: 414..419,
+                                                                            span: 418..423,
                                                                         },
                                                                     ],
                                                                 ),
-                                                                span: 414..420,
+                                                                span: 418..423,
                                                             },
                                                             right: Spanned {
                                                                 node: ScopedName(
                                                                     [
                                                                         Identifier {
                                                                             name: "chips2",
-                                                                            span: 422..428,
+                                                                            span: 426..432,
                                                                         },
                                                                     ],
                                                                 ),
-                                                                span: 422..428,
+                                                                span: 426..432,
                                                             },
                                                         },
-                                                        span: 414..428,
+                                                        span: 418..432,
                                                     },
                                                 },
-                                                span: 406..438,
+                                                span: 410..433,
                                             },
                                         ],
                                         tail_expression: None,
-                                        span: 392..448,
+                                        span: 396..443,
                                     },
                                 },
                                 FunctionDef {
                                     export: None,
                                     name: Identifier {
                                         name: "plus_mult",
-                                        span: 451..460,
+                                        span: 455..464,
                                     },
                                     params: [
                                         FunctionParam {
                                             public: true,
                                             name: Identifier {
                                                 name: "mult2",
-                                                span: 465..470,
+                                                span: 469..474,
                                             },
                                             ty: Named {
                                                 name: [
                                                     Identifier {
                                                         name: "u64",
-                                                        span: 472..475,
+                                                        span: 476..479,
                                                     },
                                                 ],
                                                 generics: [],
@@ -375,7 +375,7 @@ Program {
                                                 node: Assignment {
                                                     target: Identifier {
                                                         name: "mult",
-                                                        span: 491..495,
+                                                        span: 495..499,
                                                     },
                                                     value: Spanned {
                                                         node: Binary {
@@ -385,52 +385,52 @@ Program {
                                                                     [
                                                                         Identifier {
                                                                             name: "mult",
-                                                                            span: 498..502,
+                                                                            span: 502..506,
                                                                         },
                                                                     ],
                                                                 ),
-                                                                span: 498..503,
+                                                                span: 502..506,
                                                             },
                                                             right: Spanned {
                                                                 node: ScopedName(
                                                                     [
                                                                         Identifier {
                                                                             name: "mult2",
-                                                                            span: 505..510,
+                                                                            span: 509..514,
                                                                         },
                                                                     ],
                                                                 ),
-                                                                span: 505..510,
+                                                                span: 509..514,
                                                             },
                                                         },
-                                                        span: 498..510,
+                                                        span: 502..514,
                                                     },
                                                 },
-                                                span: 491..520,
+                                                span: 495..515,
                                             },
                                         ],
                                         tail_expression: None,
-                                        span: 477..530,
+                                        span: 481..525,
                                     },
                                 },
                                 FunctionDef {
                                     export: None,
                                     name: Identifier {
                                         name: "mult_mult",
-                                        span: 533..542,
+                                        span: 537..546,
                                     },
                                     params: [
                                         FunctionParam {
                                             public: true,
                                             name: Identifier {
                                                 name: "mult_pct",
-                                                span: 547..555,
+                                                span: 551..559,
                                             },
                                             ty: Named {
                                                 name: [
                                                     Identifier {
                                                         name: "u64",
-                                                        span: 557..560,
+                                                        span: 561..564,
                                                     },
                                                 ],
                                                 generics: [],
@@ -444,7 +444,7 @@ Program {
                                                 node: Assignment {
                                                     target: Identifier {
                                                         name: "mult",
-                                                        span: 576..580,
+                                                        span: 580..584,
                                                     },
                                                     value: Spanned {
                                                         node: Binary {
@@ -457,25 +457,25 @@ Program {
                                                                             [
                                                                                 Identifier {
                                                                                     name: "mult",
-                                                                                    span: 583..587,
+                                                                                    span: 587..591,
                                                                                 },
                                                                             ],
                                                                         ),
-                                                                        span: 583..588,
+                                                                        span: 587..591,
                                                                     },
                                                                     right: Spanned {
                                                                         node: ScopedName(
                                                                             [
                                                                                 Identifier {
                                                                                     name: "mult_pct",
-                                                                                    span: 590..598,
+                                                                                    span: 594..602,
                                                                                 },
                                                                             ],
                                                                         ),
-                                                                        span: 590..599,
+                                                                        span: 594..602,
                                                                     },
                                                                 },
-                                                                span: 583..599,
+                                                                span: 587..602,
                                                             },
                                                             right: Spanned {
                                                                 node: Literal(
@@ -486,24 +486,24 @@ Program {
                                                                         },
                                                                     ),
                                                                 ),
-                                                                span: 601..604,
+                                                                span: 605..608,
                                                             },
                                                         },
-                                                        span: 583..604,
+                                                        span: 587..608,
                                                     },
                                                 },
-                                                span: 576..614,
+                                                span: 580..609,
                                             },
                                         ],
                                         tail_expression: None,
-                                        span: 562..624,
+                                        span: 566..619,
                                     },
                                 },
                                 FunctionDef {
                                     export: None,
                                     name: Identifier {
                                         name: "finish",
-                                        span: 627..633,
+                                        span: 631..637,
                                     },
                                     params: [],
                                     return_type: None,
@@ -511,13 +511,13 @@ Program {
                                         statements: [
                                             Spanned {
                                                 node: Resume {
-                                                    span: 650..656,
+                                                    span: 654..660,
                                                 },
-                                                span: 650..666,
+                                                span: 654..661,
                                             },
                                         ],
                                         tail_expression: None,
-                                        span: 636..672,
+                                        span: 640..671,
                                     },
                                 },
                             ],
@@ -525,7 +525,7 @@ Program {
                     ],
                 },
             ),
-            span: 155..677,
+            span: 159..679,
         },
         Spanned {
             node: Function(
@@ -535,7 +535,7 @@ Program {
                     ),
                     name: Identifier {
                         name: "example",
-                        span: 687..694,
+                        span: 691..698,
                     },
                     params: [],
                     return_type: None,
@@ -549,7 +549,7 @@ Program {
                                         [
                                             Identifier {
                                                 name: "prog",
-                                                span: 707..711,
+                                                span: 711..715,
                                             },
                                         ],
                                     ),
@@ -561,23 +561,23 @@ Program {
                                                     [
                                                         Identifier {
                                                             name: "ScoreProgress",
-                                                            span: 714..727,
+                                                            span: 718..731,
                                                         },
                                                         Identifier {
                                                             name: "new",
-                                                            span: 729..732,
+                                                            span: 733..736,
                                                         },
                                                     ],
                                                 ),
-                                                span: 714..732,
+                                                span: 718..736,
                                             },
                                             args: [],
                                         },
-                                        span: 714..734,
+                                        span: 718..738,
                                     },
                                     else_branch: None,
                                 },
-                                span: 703..740,
+                                span: 707..739,
                             },
                             Spanned {
                                 node: Expression(
@@ -590,18 +590,18 @@ Program {
                                                             [
                                                                 Identifier {
                                                                     name: "prog",
-                                                                    span: 740..744,
+                                                                    span: 744..748,
                                                                 },
                                                             ],
                                                         ),
-                                                        span: 740..744,
+                                                        span: 744..748,
                                                     },
                                                     field: Identifier {
                                                         name: "plus_chips",
-                                                        span: 745..755,
+                                                        span: 749..759,
                                                     },
                                                 },
-                                                span: 740..755,
+                                                span: 744..759,
                                             },
                                             args: [
                                                 Spanned {
@@ -613,22 +613,22 @@ Program {
                                                             },
                                                         ),
                                                     ),
-                                                    span: 756..758,
+                                                    span: 760..762,
                                                 },
                                             ],
                                         },
-                                        span: 740..759,
+                                        span: 744..763,
                                     },
                                 ),
-                                span: 740..761,
+                                span: 744..764,
                             },
                         ],
                         tail_expression: None,
-                        span: 697..764,
+                        span: 701..766,
                     },
                 },
             ),
-            span: 677..764,
+            span: 681..766,
         },
         Spanned {
             node: Test(
@@ -636,7 +636,7 @@ Program {
                     description: Some(
                         StringLiteral {
                             value: "A Simple Example",
-                            span: 769..787,
+                            span: 773..791,
                         },
                     ),
                     body: Block {
@@ -650,26 +650,26 @@ Program {
                                                     [
                                                         Identifier {
                                                             name: "example",
-                                                            span: 794..801,
+                                                            span: 798..805,
                                                         },
                                                     ],
                                                 ),
-                                                span: 794..801,
+                                                span: 798..805,
                                             },
                                             args: [],
                                         },
-                                        span: 794..803,
+                                        span: 798..807,
                                     },
                                 ),
-                                span: 794..805,
+                                span: 798..808,
                             },
                         ],
                         tail_expression: None,
-                        span: 787..807,
+                        span: 792..810,
                     },
                 },
             ),
-            span: 764..807,
+            span: 768..810,
         },
     ],
 }
@@ -974,12 +974,12 @@ TypedProgram {
                                     public: true,
                                     name: Identifier {
                                         name: "total",
-                                        span: 139..144,
+                                        span: 143..148,
                                     },
                                     ty: Int(
                                         U64,
                                     ),
-                                    ty_span: 146..149,
+                                    ty_span: 150..153,
                                 },
                             ],
                             result: Unit,
@@ -997,7 +997,7 @@ TypedProgram {
             TypedUtxoDef {
                 name: Identifier {
                     name: "ScoreProgress",
-                    span: 160..173,
+                    span: 164..177,
                 },
                 parts: [
                     Storage(
@@ -1005,7 +1005,7 @@ TypedProgram {
                             TypedUtxoGlobal {
                                 name: Identifier {
                                     name: "chips",
-                                    span: 206..211,
+                                    span: 210..215,
                                 },
                                 ty: Int(
                                     U64,
@@ -1014,7 +1014,7 @@ TypedProgram {
                             TypedUtxoGlobal {
                                 name: Identifier {
                                     name: "mult",
-                                    span: 234..238,
+                                    span: 238..242,
                                 },
                                 ty: Int(
                                     U64,
@@ -1029,12 +1029,12 @@ TypedProgram {
                             ),
                             name: Identifier {
                                 name: "new",
-                                span: 264..267,
+                                span: 268..271,
                             },
                             id: NameId(10),
                             ty: FunctionType {
                                 kind: Normal,
-                                name_span: 264..267,
+                                name_span: 268..271,
                                 params: [],
                                 result: Unit,
                                 callee: Some(
@@ -1170,7 +1170,7 @@ TypedProgram {
                                                     ],
                                                 },
                                             },
-                                            span: 280..292,
+                                            span: 284..296,
                                         },
                                     ),
                                     Expression(
@@ -1189,12 +1189,12 @@ TypedProgram {
                                                                             public: true,
                                                                             name: Identifier {
                                                                                 name: "total",
-                                                                                span: 139..144,
+                                                                                span: 143..148,
                                                                             },
                                                                             ty: Int(
                                                                                 U64,
                                                                             ),
-                                                                            ty_span: 146..149,
+                                                                            ty_span: 150..153,
                                                                         },
                                                                     ],
                                                                     result: Unit,
@@ -1209,7 +1209,7 @@ TypedProgram {
                                                                 name: [
                                                                     Identifier {
                                                                         name: "Finish",
-                                                                        span: 307..313,
+                                                                        span: 311..317,
                                                                     },
                                                                 ],
                                                                 constant: Some(
@@ -1217,7 +1217,7 @@ TypedProgram {
                                                                 ),
                                                             },
                                                         },
-                                                        span: 307..313,
+                                                        span: 311..317,
                                                     },
                                                     args: [
                                                         Spanned {
@@ -1236,13 +1236,13 @@ TypedProgram {
                                                                                 name: [
                                                                                     Identifier {
                                                                                         name: "chips",
-                                                                                        span: 314..319,
+                                                                                        span: 318..323,
                                                                                     },
                                                                                 ],
                                                                                 constant: None,
                                                                             },
                                                                         },
-                                                                        span: 314..320,
+                                                                        span: 318..323,
                                                                     },
                                                                     right: Spanned {
                                                                         node: TypedExpr {
@@ -1253,22 +1253,22 @@ TypedProgram {
                                                                                 name: [
                                                                                     Identifier {
                                                                                         name: "mult",
-                                                                                        span: 322..326,
+                                                                                        span: 326..330,
                                                                                     },
                                                                                 ],
                                                                                 constant: None,
                                                                             },
                                                                         },
-                                                                        span: 322..326,
+                                                                        span: 326..330,
                                                                     },
                                                                 },
                                                             },
-                                                            span: 314..326,
+                                                            span: 318..330,
                                                         },
                                                     ],
                                                 },
                                             },
-                                            span: 307..313,
+                                            span: 311..317,
                                         },
                                     ),
                                 ],
@@ -1277,7 +1277,7 @@ TypedProgram {
                         },
                     ),
                     AbiImpl {
-                        span: 345..350,
+                        span: 349..354,
                         abi: AbiType {
                             name: Identifier {
                                 name: "Score",
@@ -1399,23 +1399,23 @@ TypedProgram {
                                 export: None,
                                 name: Identifier {
                                     name: "plus_chips",
-                                    span: 364..374,
+                                    span: 368..378,
                                 },
                                 id: NameId(12),
                                 ty: FunctionType {
                                     kind: Normal,
-                                    name_span: 364..374,
+                                    name_span: 368..378,
                                     params: [
                                         TypedFunctionParam {
                                             public: true,
                                             name: Identifier {
                                                 name: "chips2",
-                                                span: 379..385,
+                                                span: 383..389,
                                             },
                                             ty: Int(
                                                 U64,
                                             ),
-                                            ty_span: 387..390,
+                                            ty_span: 391..394,
                                         },
                                     ],
                                     result: Unit,
@@ -1430,7 +1430,7 @@ TypedProgram {
                                         Assignment {
                                             target: Identifier {
                                                 name: "chips",
-                                                span: 406..411,
+                                                span: 410..415,
                                             },
                                             value: Spanned {
                                                 node: TypedExpr {
@@ -1448,13 +1448,13 @@ TypedProgram {
                                                                     name: [
                                                                         Identifier {
                                                                             name: "chips",
-                                                                            span: 414..419,
+                                                                            span: 418..423,
                                                                         },
                                                                     ],
                                                                     constant: None,
                                                                 },
                                                             },
-                                                            span: 414..420,
+                                                            span: 418..423,
                                                         },
                                                         right: Spanned {
                                                             node: TypedExpr {
@@ -1465,17 +1465,17 @@ TypedProgram {
                                                                     name: [
                                                                         Identifier {
                                                                             name: "chips2",
-                                                                            span: 422..428,
+                                                                            span: 426..432,
                                                                         },
                                                                     ],
                                                                     constant: None,
                                                                 },
                                                             },
-                                                            span: 422..428,
+                                                            span: 426..432,
                                                         },
                                                     },
                                                 },
-                                                span: 414..428,
+                                                span: 418..432,
                                             },
                                         },
                                     ],
@@ -1486,23 +1486,23 @@ TypedProgram {
                                 export: None,
                                 name: Identifier {
                                     name: "plus_mult",
-                                    span: 451..460,
+                                    span: 455..464,
                                 },
                                 id: NameId(13),
                                 ty: FunctionType {
                                     kind: Normal,
-                                    name_span: 451..460,
+                                    name_span: 455..464,
                                     params: [
                                         TypedFunctionParam {
                                             public: true,
                                             name: Identifier {
                                                 name: "mult2",
-                                                span: 465..470,
+                                                span: 469..474,
                                             },
                                             ty: Int(
                                                 U64,
                                             ),
-                                            ty_span: 472..475,
+                                            ty_span: 476..479,
                                         },
                                     ],
                                     result: Unit,
@@ -1517,7 +1517,7 @@ TypedProgram {
                                         Assignment {
                                             target: Identifier {
                                                 name: "mult",
-                                                span: 491..495,
+                                                span: 495..499,
                                             },
                                             value: Spanned {
                                                 node: TypedExpr {
@@ -1535,13 +1535,13 @@ TypedProgram {
                                                                     name: [
                                                                         Identifier {
                                                                             name: "mult",
-                                                                            span: 498..502,
+                                                                            span: 502..506,
                                                                         },
                                                                     ],
                                                                     constant: None,
                                                                 },
                                                             },
-                                                            span: 498..503,
+                                                            span: 502..506,
                                                         },
                                                         right: Spanned {
                                                             node: TypedExpr {
@@ -1552,17 +1552,17 @@ TypedProgram {
                                                                     name: [
                                                                         Identifier {
                                                                             name: "mult2",
-                                                                            span: 505..510,
+                                                                            span: 509..514,
                                                                         },
                                                                     ],
                                                                     constant: None,
                                                                 },
                                                             },
-                                                            span: 505..510,
+                                                            span: 509..514,
                                                         },
                                                     },
                                                 },
-                                                span: 498..510,
+                                                span: 502..514,
                                             },
                                         },
                                     ],
@@ -1573,23 +1573,23 @@ TypedProgram {
                                 export: None,
                                 name: Identifier {
                                     name: "mult_mult",
-                                    span: 533..542,
+                                    span: 537..546,
                                 },
                                 id: NameId(14),
                                 ty: FunctionType {
                                     kind: Normal,
-                                    name_span: 533..542,
+                                    name_span: 537..546,
                                     params: [
                                         TypedFunctionParam {
                                             public: true,
                                             name: Identifier {
                                                 name: "mult_pct",
-                                                span: 547..555,
+                                                span: 551..559,
                                             },
                                             ty: Int(
                                                 U64,
                                             ),
-                                            ty_span: 557..560,
+                                            ty_span: 561..564,
                                         },
                                     ],
                                     result: Unit,
@@ -1604,7 +1604,7 @@ TypedProgram {
                                         Assignment {
                                             target: Identifier {
                                                 name: "mult",
-                                                span: 576..580,
+                                                span: 580..584,
                                             },
                                             value: Spanned {
                                                 node: TypedExpr {
@@ -1629,13 +1629,13 @@ TypedProgram {
                                                                                 name: [
                                                                                     Identifier {
                                                                                         name: "mult",
-                                                                                        span: 583..587,
+                                                                                        span: 587..591,
                                                                                     },
                                                                                 ],
                                                                                 constant: None,
                                                                             },
                                                                         },
-                                                                        span: 583..588,
+                                                                        span: 587..591,
                                                                     },
                                                                     right: Spanned {
                                                                         node: TypedExpr {
@@ -1646,17 +1646,17 @@ TypedProgram {
                                                                                 name: [
                                                                                     Identifier {
                                                                                         name: "mult_pct",
-                                                                                        span: 590..598,
+                                                                                        span: 594..602,
                                                                                     },
                                                                                 ],
                                                                                 constant: None,
                                                                             },
                                                                         },
-                                                                        span: 590..599,
+                                                                        span: 594..602,
                                                                     },
                                                                 },
                                                             },
-                                                            span: 583..599,
+                                                            span: 587..602,
                                                         },
                                                         right: Spanned {
                                                             node: TypedExpr {
@@ -1672,11 +1672,11 @@ TypedProgram {
                                                                     ),
                                                                 ),
                                                             },
-                                                            span: 601..604,
+                                                            span: 605..608,
                                                         },
                                                     },
                                                 },
-                                                span: 583..604,
+                                                span: 587..608,
                                             },
                                         },
                                     ],
@@ -1687,12 +1687,12 @@ TypedProgram {
                                 export: None,
                                 name: Identifier {
                                     name: "finish",
-                                    span: 627..633,
+                                    span: 631..637,
                                 },
                                 id: NameId(15),
                                 ty: FunctionType {
                                     kind: Normal,
-                                    name_span: 627..633,
+                                    name_span: 631..637,
                                     params: [],
                                     result: Unit,
                                     callee: Some(
@@ -1961,12 +1961,12 @@ TypedProgram {
                 ),
                 name: Identifier {
                     name: "example",
-                    span: 687..694,
+                    span: 691..698,
                 },
                 id: NameId(11),
                 ty: FunctionType {
                     kind: Normal,
-                    name_span: 687..694,
+                    name_span: 691..698,
                     params: [],
                     result: Unit,
                     callee: Some(
@@ -1983,7 +1983,7 @@ TypedProgram {
                             pattern: Binding(
                                 Identifier {
                                     name: "prog",
-                                    span: 707..711,
+                                    span: 711..715,
                                 },
                             ),
                             value: Spanned {
@@ -2237,7 +2237,7 @@ TypedProgram {
                                                 ty: Function(
                                                     FunctionType {
                                                         kind: Normal,
-                                                        name_span: 264..267,
+                                                        name_span: 268..271,
                                                         params: [],
                                                         result: Utxo(
                                                             UtxoType {
@@ -2493,11 +2493,11 @@ TypedProgram {
                                                     name: [
                                                         Identifier {
                                                             name: "ScoreProgress",
-                                                            span: 714..727,
+                                                            span: 718..731,
                                                         },
                                                         Identifier {
                                                             name: "new",
-                                                            span: 729..732,
+                                                            span: 733..736,
                                                         },
                                                     ],
                                                     constant: Some(
@@ -2505,12 +2505,12 @@ TypedProgram {
                                                     ),
                                                 },
                                             },
-                                            span: 714..732,
+                                            span: 718..736,
                                         },
                                         args: [],
                                     },
                                 },
-                                span: 714..732,
+                                span: 718..736,
                             },
                             else_branch: None,
                         },
@@ -2796,21 +2796,21 @@ TypedProgram {
                                                                 name: [
                                                                     Identifier {
                                                                         name: "prog",
-                                                                        span: 740..744,
+                                                                        span: 744..748,
                                                                     },
                                                                 ],
                                                                 constant: None,
                                                             },
                                                         },
-                                                        span: 740..744,
+                                                        span: 744..748,
                                                     },
                                                     field: Identifier {
                                                         name: "plus_chips",
-                                                        span: 745..755,
+                                                        span: 749..759,
                                                     },
                                                 },
                                             },
-                                            span: 740..755,
+                                            span: 744..759,
                                         },
                                         args: [
                                             Spanned {
@@ -2827,12 +2827,12 @@ TypedProgram {
                                                         ),
                                                     ),
                                                 },
-                                                span: 756..758,
+                                                span: 760..762,
                                             },
                                         ],
                                     },
                                 },
-                                span: 740..755,
+                                span: 744..759,
                             },
                         ),
                     ],
@@ -2845,7 +2845,7 @@ TypedProgram {
                 description: Some(
                     StringLiteral {
                         value: "A Simple Example",
-                        span: 769..787,
+                        span: 773..791,
                     },
                 ),
                 body: TypedBlock {
@@ -2860,7 +2860,7 @@ TypedProgram {
                                                 ty: Function(
                                                     FunctionType {
                                                         kind: Normal,
-                                                        name_span: 687..694,
+                                                        name_span: 691..698,
                                                         params: [],
                                                         result: Unit,
                                                         callee: Some(
@@ -2874,18 +2874,18 @@ TypedProgram {
                                                     name: [
                                                         Identifier {
                                                             name: "example",
-                                                            span: 794..801,
+                                                            span: 798..805,
                                                         },
                                                     ],
                                                     constant: None,
                                                 },
                                             },
-                                            span: 794..801,
+                                            span: 798..805,
                                         },
                                         args: [],
                                     },
                                 },
-                                span: 794..801,
+                                span: 798..805,
                             },
                         ),
                     ],

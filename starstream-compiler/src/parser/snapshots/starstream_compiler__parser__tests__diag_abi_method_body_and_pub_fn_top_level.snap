@@ -1,0 +1,21 @@
+---
+source: starstream-compiler/src/parser/tests.rs
+description: "Source:\n\nabi Foo {\n    fn bar() -> i64 { 1 }\n}\npub fn baz() {}\n"
+---
+  × ABI method `bar` cannot have a body
+   ╭─[test.star:2:21]
+ 1 │ abi Foo {
+ 2 │     fn bar() -> i64 { 1 }
+   ·                     ┬
+   ·                     ╰── expected `;` instead of `{ ... }`
+ 3 │ }
+   ╰────
+  help: ABI declarations only specify signatures. End the declaration with `;` and implement `bar` inside a `utxo` or `token` `impl` block.
+  × `pub fn` is not allowed at the top level
+   ╭─[test.star:4:1]
+ 3 │ }
+ 4 │ pub fn baz() {}
+   · ─┬─
+   ·  ╰── unexpected `pub` modifier
+   ╰────
+  help: Use `script fn` for an exported entry point, or plain `fn` for a module helper.

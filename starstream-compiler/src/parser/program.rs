@@ -1,32 +1,25 @@
-use chumsky::prelude::*;
-use starstream_types::ast::Program;
+use starstream_types::ast::{Definition, Spanned};
 
-use crate::parser::ParserExt;
+use super::{Parser, error::ParseContext};
 
-use super::{
-    comment,
-    context::{Extra, ParserInput},
-    definition,
-};
-
-/// Get a parser for a Starstream source file.
-pub fn parser<'a>() -> impl Parser<'a, ParserInput<'a>, Program, Extra<'a>> {
-    comment::shebang()
-        .or_not()
-        .then(
-            definition()
-                .spanned()
-                .padded()
-                .repeated()
-                .collect::<Vec<_>>(),
-        )
-        .then(comment::comments_and_whitespace())
-        .then_ignore(end())
-        .map(|((shebang, definitions), _)| Program {
-            shebang,
-            definitions,
+impl Parser<'_> {
+    /// Parse a full Starstream source file (sequence of top-level definitions).
+    pub(crate) fn parse_program_definitions(&mut self) -> Vec<Spanned<Definition>> {
+        self.with_context(ParseContext::Program, |p| {
+            let mut definitions = Vec::new();
+            while !p.at_eof() {
+                let before = p.pos;
+                if let Some(def) = p.parse_definition() {
+                    definitions.push(def);
+                } else {
+                    p.sync_to_top_level();
+                    // Guarantee forward progress on any unrecognized token.
+                    if p.pos == before && !p.at_eof() {
+                        p.bump();
+                    }
+                }
+            }
+            definitions
         })
+    }
 }
-
-// NOTE: The test cases for the root program parser are included in the
-// compiler integration tests, rather than separated out here.

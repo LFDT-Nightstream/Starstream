@@ -1,5 +1,5 @@
 abi MyTokenEvents {
-    event Test(total: u64);
+    event Test(pub total: u64);
 }
 
 token MyToken {

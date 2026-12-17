@@ -2,7 +2,7 @@ abi Effects {
     effect Hello();
     effect Handoff(trigger: Utxo);
     effect HandoffMaybe(maybe: Option<Utxo>);
-    event Log(point: u32);
+    event Log(pub point: u32);
 }
 
 abi Trigger {

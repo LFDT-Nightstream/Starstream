@@ -1,6 +1,6 @@
 abi Effects {
     effect Hello();
-    event Log(point: u32);
+    event Log(pub point: u32);
 }
 
 abi Trigger {

@@ -3,7 +3,7 @@ abi Score {
     fn plus_mult(mult: u64);
     fn mult_mult(mult_pct: u64);
     fn finish();
-    event Finish(total: u64);
+    event Finish(pub total: u64);
 }
 
 utxo ScoreProgress {

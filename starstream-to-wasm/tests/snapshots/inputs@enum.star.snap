@@ -57,7 +57,7 @@ Program {
                     ],
                 },
             ),
-            span: 0..43,
+            span: 0..41,
         },
         Spanned {
             node: Function(
@@ -89,11 +89,11 @@ Program {
                     body: Block {
                         statements: [],
                         tail_expression: None,
-                        span: 68..73,
+                        span: 68..71,
                     },
                 },
             ),
-            span: 43..73,
+            span: 43..71,
         },
         Spanned {
             node: Function(
@@ -160,15 +160,15 @@ Program {
                                         span: 99..126,
                                     },
                                 ),
-                                span: 99..128,
+                                span: 99..127,
                             },
                         ],
                         tail_expression: None,
-                        span: 93..131,
+                        span: 93..129,
                     },
                 },
             ),
-            span: 73..131,
+            span: 73..129,
         },
         Spanned {
             node: Function(
@@ -238,15 +238,15 @@ Program {
                                         span: 157..181,
                                     },
                                 ),
-                                span: 157..183,
+                                span: 157..182,
                             },
                         ],
                         tail_expression: None,
-                        span: 151..185,
+                        span: 151..184,
                     },
                 },
             ),
-            span: 131..185,
+            span: 131..184,
         },
     ],
 }

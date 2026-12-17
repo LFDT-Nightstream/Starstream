@@ -79,7 +79,7 @@ Program {
                                                                     },
                                                                 ],
                                                             ),
-                                                            span: 142..150,
+                                                            span: 142..149,
                                                         },
                                                         right: Spanned {
                                                             node: Literal(
@@ -96,11 +96,11 @@ Program {
                                                     span: 142..153,
                                                 },
                                             },
-                                            span: 132..159,
+                                            span: 132..154,
                                         },
                                     ],
                                     tail_expression: None,
-                                    span: 122..166,
+                                    span: 122..160,
                                 },
                             },
                         ),
@@ -135,7 +135,7 @@ Program {
                                                                     },
                                                                 ],
                                                             ),
-                                                            span: 214..225,
+                                                            span: 214..224,
                                                         },
                                                         right: Spanned {
                                                             node: Literal(
@@ -152,18 +152,18 @@ Program {
                                                     span: 214..228,
                                                 },
                                             },
-                                            span: 201..234,
+                                            span: 201..229,
                                         },
                                     ],
                                     tail_expression: None,
-                                    span: 191..236,
+                                    span: 191..235,
                                 },
                             },
                         ),
                     ],
                 },
             ),
-            span: 0..238,
+            span: 0..237,
         },
     ],
 }
@@ -267,7 +267,7 @@ TypedProgram {
                                                                 constant: None,
                                                             },
                                                         },
-                                                        span: 142..150,
+                                                        span: 142..149,
                                                     },
                                                     right: Spanned {
                                                         node: TypedExpr {
@@ -345,7 +345,7 @@ TypedProgram {
                                                                 constant: None,
                                                             },
                                                         },
-                                                        span: 214..225,
+                                                        span: 214..224,
                                                     },
                                                     right: Spanned {
                                                         node: TypedExpr {

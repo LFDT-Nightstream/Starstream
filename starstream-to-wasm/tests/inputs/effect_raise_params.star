@@ -1,7 +1,7 @@
 abi Foo {
     effect Basic();
     effect Complex(in: u32) -> u32;
-    event Log(point: u32);
+    event Log(pub point: u32);
 }
 
 fn inner() {

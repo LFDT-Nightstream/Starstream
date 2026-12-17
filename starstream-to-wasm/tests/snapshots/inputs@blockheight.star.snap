@@ -41,7 +41,7 @@ Program {
                     },
                 },
             ),
-            span: 0..53,
+            span: 0..51,
         },
         Spanned {
             node: Function(
@@ -87,7 +87,7 @@ Program {
                                         span: 87..108,
                                     },
                                 ),
-                                span: 87..114,
+                                span: 87..109,
                             },
                         ],
                         tail_expression: Some(
@@ -106,14 +106,14 @@ Program {
                                     },
                                     args: [],
                                 },
-                                span: 114..136,
+                                span: 114..135,
                             },
                         ),
-                        span: 81..139,
+                        span: 81..137,
                     },
                 },
             ),
-            span: 53..139,
+            span: 53..137,
         },
         Spanned {
             node: Function(
@@ -155,14 +155,14 @@ Program {
                                     },
                                     args: [],
                                 },
-                                span: 171..182,
+                                span: 171..181,
                             },
                         ),
-                        span: 165..184,
+                        span: 165..183,
                     },
                 },
             ),
-            span: 139..184,
+            span: 139..183,
         },
     ],
 }
@@ -188,7 +188,7 @@ TypedProgram {
     definitions: [
         Import(
             TypedImportDef {
-                span: 0..53,
+                span: 0..51,
                 items: [
                     TypedImportItem {
                         imported: Identifier {

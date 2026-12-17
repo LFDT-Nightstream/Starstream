@@ -1,0 +1,18 @@
+---
+source: starstream-compiler/src/parser/tests.rs
+description: "Source:\n\nutxo Counter {\n    storage {\n        let mut count: i64;\n    }\n    storage {\n        let mut flag: bool;\n    }\n}\n"
+---
+  × `utxo Counter` cannot have more than one `storage` block
+   ╭─[test.star:5:5]
+ 1 │ utxo Counter {
+ 2 │     storage {
+   ·     ───┬───
+   ·        ╰── first `storage` block defined here
+ 3 │         let mut count: i64;
+ 4 │     }
+ 5 │     storage {
+   ·     ───┬───
+   ·        ╰── duplicate `storage` block
+ 6 │         let mut flag: bool;
+   ╰────
+  help: Combine all storage fields into a single `storage { ... }` block.

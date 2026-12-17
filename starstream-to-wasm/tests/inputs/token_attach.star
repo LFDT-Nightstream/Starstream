@@ -1,6 +1,6 @@
 abi MyTokenEvents {
-    event Attached(count: u64);
-    event Detached(count: u64);
+    event Attached(pub count: u64);
+    event Detached(pub count: u64);
 }
 
 token MyToken {

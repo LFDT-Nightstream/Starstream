@@ -1,0 +1,13 @@
+---
+source: starstream-compiler/src/parser/tests.rs
+description: "Source:\n\nscript fn run() -> i64 {\n    ({ error; inc })(3)\n}\n"
+---
+  × Only functions, constructors, and methods can be called directly
+   ╭─[test.star:2:5]
+ 1 │ script fn run() -> i64 {
+ 2 │     ({ error; inc })(3)
+   ·     ────────┬───────
+   ·             ╰── this expression cannot be called
+ 3 │ }
+   ╰────
+  help: The target of a call must be a name (`foo(...)`, `Mod::foo(...)`) or a method/field access (`obj.method(...)`), optionally wrapped in parentheses.

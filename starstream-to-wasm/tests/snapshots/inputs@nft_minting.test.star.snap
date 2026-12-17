@@ -8,7 +8,7 @@ Program {
     definitions: [
         Spanned {
             node: Contract,
-            span: 0..11,
+            span: 0..9,
         },
         Spanned {
             node: Import(
@@ -45,7 +45,7 @@ Program {
                     },
                 },
             ),
-            span: 11..61,
+            span: 11..59,
         },
         Spanned {
             node: Import(
@@ -72,7 +72,7 @@ Program {
                     ),
                 },
             ),
-            span: 61..121,
+            span: 61..119,
         },
         Spanned {
             node: Import(
@@ -129,7 +129,7 @@ Program {
                     ),
                 },
             ),
-            span: 121..194,
+            span: 121..192,
         },
         Spanned {
             node: Test(
@@ -182,7 +182,7 @@ Program {
                                     },
                                     else_branch: None,
                                 },
-                                span: 205..257,
+                                span: 205..252,
                             },
                             Spanned {
                                 node: VariableDeclaration {
@@ -232,7 +232,7 @@ Program {
                                     },
                                     else_branch: None,
                                 },
-                                span: 257..301,
+                                span: 257..295,
                             },
                             Spanned {
                                 node: VariableDeclaration {
@@ -278,7 +278,7 @@ Program {
                                     },
                                     else_branch: None,
                                 },
-                                span: 301..338,
+                                span: 301..333,
                             },
                             Spanned {
                                 node: Expression(
@@ -334,15 +334,15 @@ Program {
                                         span: 338..365,
                                     },
                                 ),
-                                span: 338..367,
+                                span: 338..366,
                             },
                         ],
                         tail_expression: None,
-                        span: 199..369,
+                        span: 199..368,
                     },
                 },
             ),
-            span: 194..369,
+            span: 194..368,
         },
     ],
 }
@@ -520,7 +520,7 @@ TypedProgram {
         Contract,
         Import(
             TypedImportDef {
-                span: 11..61,
+                span: 11..59,
                 items: [
                     TypedImportItem {
                         imported: Identifier {
@@ -573,7 +573,7 @@ TypedProgram {
         ),
         Import(
             TypedImportDef {
-                span: 61..121,
+                span: 61..119,
                 items: [
                     TypedImportItem {
                         imported: Identifier {
@@ -662,7 +662,7 @@ TypedProgram {
         ),
         Import(
             TypedImportDef {
-                span: 121..194,
+                span: 121..192,
                 items: [
                     TypedImportItem {
                         imported: Identifier {

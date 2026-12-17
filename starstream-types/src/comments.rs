@@ -198,7 +198,6 @@ fn line_of_offset(source: &str, offset: usize) -> usize {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use chumsky::span::Span as SpanTrait;
 
     fn span(start: usize, end: usize) -> Span {
         Span::new(crate::ModuleId::ENTRY, start..end)

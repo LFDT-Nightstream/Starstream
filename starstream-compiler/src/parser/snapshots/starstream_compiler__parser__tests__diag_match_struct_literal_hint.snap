@@ -1,0 +1,14 @@
+---
+source: starstream-compiler/src/parser/tests.rs
+description: "Source:\n\nfn run() {\n    match Point { x: 1 } {\n        _ => {},\n    }\n}\n"
+---
+  × I expected a match arm (`pattern => { ... }`), but this looks like a struct literal field
+   ╭─[test.star:2:19]
+ 1 │ fn run() {
+ 2 │     match Point { x: 1 } {
+   ·     ──┬──         ─┬
+   ·       │            ╰── looks like `field: value`, not `pattern => { ... }`
+   ·       ╰── while parsing this `match` expression
+ 3 │         _ => {},
+   ╰────
+  help: Struct literals in a `match` subject must be wrapped in parentheses so `{ ... }` starts the match arms: `match (MyStruct { x: 1 }) { ... }`

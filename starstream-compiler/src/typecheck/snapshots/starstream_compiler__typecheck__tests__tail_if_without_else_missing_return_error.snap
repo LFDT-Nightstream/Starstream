@@ -14,7 +14,6 @@ E0010 (https://starstream.nightstream.dev/errors/E0010)
  4 | |->     }
    : `---- this `if` has no `else`, so nothing is returned when no branch runs
  5 |     }
- 6 |     
    `----
   help: add an `else` that returns or evaluates to `i64`
 E0010 (https://starstream.nightstream.dev/errors/E0010)
@@ -32,6 +31,5 @@ E0010 (https://starstream.nightstream.dev/errors/E0010)
  12 | |->     }
     : `---- this `if` has no `else`, so nothing is returned when no branch runs
  13 |     }
- 14 |     
     `----
   help: add an `else` that returns or evaluates to `i64`

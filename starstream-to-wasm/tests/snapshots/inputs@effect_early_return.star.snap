@@ -22,13 +22,13 @@ Program {
                                 },
                                 params: [],
                                 return_type: None,
-                                span: 14..30,
+                                span: 14..29,
                             },
                         ),
                     ],
                 },
             ),
-            span: 0..33,
+            span: 0..31,
         },
         Spanned {
             node: Test(
@@ -49,7 +49,7 @@ Program {
                                                 node: Return(
                                                     None,
                                                 ),
-                                                span: 65..81,
+                                                span: 65..72,
                                             },
                                             Spanned {
                                                 node: Expression(
@@ -71,11 +71,11 @@ Program {
                                                         span: 81..94,
                                                     },
                                                 ),
-                                                span: 81..100,
+                                                span: 81..95,
                                             },
                                         ],
                                         tail_expression: None,
-                                        span: 54..102,
+                                        span: 55..101,
                                     },
                                     effects: [
                                         EffectHandler {
@@ -89,20 +89,20 @@ Program {
                                             body: Block {
                                                 statements: [],
                                                 tail_expression: None,
-                                                span: 115..119,
+                                                span: 115..118,
                                             },
                                         },
                                     ],
                                 },
-                                span: 51..119,
+                                span: 51..118,
                             },
                         ],
                         tail_expression: None,
-                        span: 44..121,
+                        span: 45..120,
                     },
                 },
             ),
-            span: 33..121,
+            span: 33..120,
         },
     ],
 }

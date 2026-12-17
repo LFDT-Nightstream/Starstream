@@ -8,7 +8,7 @@ Program {
     definitions: [
         Spanned {
             node: Contract,
-            span: 0..11,
+            span: 0..9,
         },
         Spanned {
             node: Import(
@@ -35,7 +35,7 @@ Program {
                     ),
                 },
             ),
-            span: 11..98,
+            span: 11..96,
         },
         Spanned {
             node: Abi(
@@ -70,13 +70,13 @@ Program {
                                     },
                                 ],
                                 return_type: None,
-                                span: 224..251,
+                                span: 224..250,
                             },
                         ),
                     ],
                 },
             ),
-            span: 98..254,
+            span: 98..252,
         },
         Spanned {
             node: Utxo(
@@ -153,7 +153,7 @@ Program {
                                                     span: 382..386,
                                                 },
                                             },
-                                            span: 374..396,
+                                            span: 374..387,
                                         },
                                         Spanned {
                                             node: Expression(
@@ -169,11 +169,11 @@ Program {
                                                     span: 396..423,
                                                 },
                                             ),
-                                            span: 396..429,
+                                            span: 396..424,
                                         },
                                     ],
                                     tail_expression: None,
-                                    span: 364..436,
+                                    span: 364..430,
                                 },
                             },
                         ),
@@ -254,7 +254,7 @@ Program {
                                                     },
                                                     else_branch: None,
                                                 },
-                                                span: 512..557,
+                                                span: 512..544,
                                             },
                                             Spanned {
                                                 node: Expression(
@@ -275,7 +275,7 @@ Program {
                                                                                             },
                                                                                         ],
                                                                                     ),
-                                                                                    span: 561..566,
+                                                                                    span: 561..565,
                                                                                 },
                                                                                 right: Spanned {
                                                                                     node: ScopedName(
@@ -301,30 +301,30 @@ Program {
                                                                                         span: 594..599,
                                                                                     },
                                                                                 ),
-                                                                                span: 594..613,
+                                                                                span: 594..600,
                                                                             },
                                                                         ],
                                                                         tail_expression: None,
-                                                                        span: 576..627,
+                                                                        span: 576..614,
                                                                     },
                                                                 ),
                                                             ],
                                                             else_branch: None,
                                                         },
-                                                        span: 557..627,
+                                                        span: 557..614,
                                                     },
                                                 ),
-                                                span: 557..627,
+                                                span: 557..614,
                                             },
                                             Spanned {
                                                 node: Resume {
                                                     span: 627..633,
                                                 },
-                                                span: 627..643,
+                                                span: 627..634,
                                             },
                                         ],
                                         tail_expression: None,
-                                        span: 498..649,
+                                        span: 498..644,
                                     },
                                 },
                             ],
@@ -332,7 +332,7 @@ Program {
                     ],
                 },
             ),
-            span: 254..654,
+            span: 254..652,
         },
         Spanned {
             node: Function(
@@ -425,14 +425,14 @@ Program {
                                         },
                                     ],
                                 },
-                                span: 717..764,
+                                span: 717..763,
                             },
                         ),
-                        span: 711..767,
+                        span: 711..765,
                     },
                 },
             ),
-            span: 654..767,
+            span: 654..765,
         },
         Spanned {
             node: Function(
@@ -518,14 +518,14 @@ Program {
                                         },
                                     ],
                                 },
-                                span: 835..855,
+                                span: 835..854,
                             },
                         ),
-                        span: 829..858,
+                        span: 829..856,
                     },
                 },
             ),
-            span: 767..858,
+            span: 767..856,
         },
         Spanned {
             node: Test(
@@ -582,7 +582,7 @@ Program {
                                     },
                                     else_branch: None,
                                 },
-                                span: 894..925,
+                                span: 894..920,
                             },
                             Spanned {
                                 node: Expression(
@@ -627,15 +627,15 @@ Program {
                                         span: 925..946,
                                     },
                                 ),
-                                span: 925..948,
+                                span: 925..947,
                             },
                         ],
                         tail_expression: None,
-                        span: 887..951,
+                        span: 888..949,
                     },
                 },
             ),
-            span: 858..951,
+            span: 858..949,
         },
         Spanned {
             node: Test(
@@ -692,7 +692,7 @@ Program {
                                     },
                                     else_branch: None,
                                 },
-                                span: 988..1019,
+                                span: 988..1014,
                             },
                             Spanned {
                                 node: Expression(
@@ -737,15 +737,15 @@ Program {
                                         span: 1019..1040,
                                     },
                                 ),
-                                span: 1019..1042,
+                                span: 1019..1041,
                             },
                         ],
                         tail_expression: None,
-                        span: 981..1045,
+                        span: 982..1043,
                     },
                 },
             ),
-            span: 951..1045,
+            span: 951..1043,
         },
         Spanned {
             node: Test(
@@ -790,15 +790,15 @@ Program {
                                         span: 1069..1083,
                                     },
                                 ),
-                                span: 1069..1085,
+                                span: 1069..1084,
                             },
                         ],
                         tail_expression: None,
-                        span: 1062..1087,
+                        span: 1063..1086,
                     },
                 },
             ),
-            span: 1045..1087,
+            span: 1045..1086,
         },
     ],
 }
@@ -895,7 +895,7 @@ TypedProgram {
         Contract,
         Import(
             TypedImportDef {
-                span: 11..98,
+                span: 11..96,
                 items: [
                     TypedImportItem {
                         imported: Identifier {
@@ -1337,7 +1337,7 @@ TypedProgram {
                                                                                             constant: None,
                                                                                         },
                                                                                     },
-                                                                                    span: 561..566,
+                                                                                    span: 561..565,
                                                                                 },
                                                                                 right: Spanned {
                                                                                     node: TypedExpr {
@@ -1382,7 +1382,7 @@ TypedProgram {
                                                         else_branch: None,
                                                     },
                                                 },
-                                                span: 557..627,
+                                                span: 557..614,
                                             },
                                         ),
                                         Resume,

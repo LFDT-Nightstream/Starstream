@@ -1,5 +1,5 @@
 abi Foo {
-    event Hello(one: i32, two_two: i32);
+    event Hello(pub one: i32, pub two_two: i32);
 }
 
 script fn main() {

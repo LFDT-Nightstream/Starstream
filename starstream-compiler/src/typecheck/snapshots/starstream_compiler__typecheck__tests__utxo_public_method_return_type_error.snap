@@ -8,7 +8,7 @@ E0009 (https://starstream.nightstream.dev/errors/E0009)
    ,-[test.star:3:29]
  2 |     main fn new() { yield(); }
  3 |     pub fn value() -> i64 { true }
-   :                       ^|^   ^^|^^
+   :                       ^|^   ^^|^
    :                        |      `-- has type `bool`
    :                        `-- has type `i64`
  4 | }

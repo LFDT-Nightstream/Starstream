@@ -33,7 +33,7 @@ Program {
                     ],
                 },
             ),
-            span: 0..28,
+            span: 0..26,
         },
         Spanned {
             node: Enum(
@@ -74,7 +74,7 @@ Program {
                     ],
                 },
             ),
-            span: 28..67,
+            span: 28..65,
         },
         Spanned {
             node: Enum(
@@ -147,7 +147,7 @@ Program {
                     ],
                 },
             ),
-            span: 67..128,
+            span: 67..126,
         },
         Spanned {
             node: Function(
@@ -200,7 +200,7 @@ Program {
                                                 },
                                             ],
                                         ),
-                                        span: 170..174,
+                                        span: 170..173,
                                     },
                                     arms: [
                                         MatchArm {
@@ -261,7 +261,7 @@ Program {
                                                                 span: 233..234,
                                                             },
                                                         },
-                                                        span: 229..243,
+                                                        span: 229..234,
                                                     },
                                                 ),
                                                 span: 215..244,
@@ -345,7 +345,7 @@ Program {
                                                                 },
                                                             ],
                                                         ),
-                                                        span: 333..343,
+                                                        span: 333..334,
                                                     },
                                                 ),
                                                 span: 319..344,
@@ -377,14 +377,14 @@ Program {
                                         },
                                     ],
                                 },
-                                span: 164..392,
+                                span: 164..391,
                             },
                         ),
-                        span: 158..395,
+                        span: 158..393,
                     },
                 },
             ),
-            span: 128..395,
+            span: 128..393,
         },
         Spanned {
             node: Function(
@@ -437,7 +437,7 @@ Program {
                                                 },
                                             ],
                                         ),
-                                        span: 447..451,
+                                        span: 447..450,
                                     },
                                     arms: [
                                         MatchArm {
@@ -507,14 +507,14 @@ Program {
                                         },
                                     ],
                                 },
-                                span: 441..549,
+                                span: 441..548,
                             },
                         ),
-                        span: 435..552,
+                        span: 435..550,
                     },
                 },
             ),
-            span: 395..552,
+            span: 395..550,
         },
         Spanned {
             node: Function(
@@ -567,7 +567,7 @@ Program {
                                                 },
                                             ],
                                         ),
-                                        span: 596..598,
+                                        span: 596..597,
                                     },
                                     arms: [
                                         MatchArm {
@@ -624,14 +624,14 @@ Program {
                                         },
                                     ],
                                 },
-                                span: 590..687,
+                                span: 590..686,
                             },
                         ),
-                        span: 584..690,
+                        span: 584..688,
                     },
                 },
             ),
-            span: 552..690,
+            span: 552..688,
         },
         Spanned {
             node: Enum(
@@ -686,7 +686,7 @@ Program {
                                             ],
                                             generics: [],
                                         },
-                                        span: 735..742,
+                                        span: 735..741,
                                     },
                                 ],
                             ),
@@ -695,7 +695,7 @@ Program {
                     ],
                 },
             ),
-            span: 690..748,
+            span: 690..746,
         },
         Spanned {
             node: Function(
@@ -748,7 +748,7 @@ Program {
                                                 },
                                             ],
                                         ),
-                                        span: 796..800,
+                                        span: 796..799,
                                     },
                                     arms: [
                                         MatchArm {
@@ -809,7 +809,7 @@ Program {
                                                                         },
                                                                     ],
                                                                 ),
-                                                                span: 851..853,
+                                                                span: 851..852,
                                                             },
                                                             right: Spanned {
                                                                 node: ScopedName(
@@ -820,10 +820,10 @@ Program {
                                                                         },
                                                                     ],
                                                                 ),
-                                                                span: 855..865,
+                                                                span: 855..856,
                                                             },
                                                         },
-                                                        span: 851..865,
+                                                        span: 851..856,
                                                     },
                                                 ),
                                                 span: 837..866,
@@ -855,14 +855,14 @@ Program {
                                         },
                                     ],
                                 },
-                                span: 790..914,
+                                span: 790..913,
                             },
                         ),
-                        span: 784..917,
+                        span: 784..915,
                     },
                 },
             ),
-            span: 748..917,
+            span: 748..915,
         },
         Spanned {
             node: Function(
@@ -929,15 +929,15 @@ Program {
                                         span: 943..968,
                                     },
                                 ),
-                                span: 943..970,
+                                span: 943..969,
                             },
                         ],
                         tail_expression: None,
-                        span: 937..972,
+                        span: 937..971,
                     },
                 },
             ),
-            span: 917..972,
+            span: 917..971,
         },
     ],
 }
@@ -1484,7 +1484,7 @@ TypedProgram {
                                                 constant: None,
                                             },
                                         },
-                                        span: 170..174,
+                                        span: 170..173,
                                     },
                                     arms: [
                                         TypedMatchArm {
@@ -1570,7 +1570,7 @@ TypedProgram {
                                                                 },
                                                             },
                                                         },
-                                                        span: 229..243,
+                                                        span: 229..234,
                                                     },
                                                 ),
                                             },
@@ -1657,7 +1657,7 @@ TypedProgram {
                                                                 constant: None,
                                                             },
                                                         },
-                                                        span: 333..343,
+                                                        span: 333..334,
                                                     },
                                                 ),
                                             },
@@ -1689,7 +1689,7 @@ TypedProgram {
                                     ],
                                 },
                             },
-                            span: 164..392,
+                            span: 164..391,
                         },
                     ),
                 },
@@ -1930,7 +1930,7 @@ TypedProgram {
                                                 constant: None,
                                             },
                                         },
-                                        span: 447..451,
+                                        span: 447..450,
                                     },
                                     arms: [
                                         TypedMatchArm {
@@ -2003,7 +2003,7 @@ TypedProgram {
                                     ],
                                 },
                             },
-                            span: 441..549,
+                            span: 441..548,
                         },
                     ),
                 },
@@ -2066,7 +2066,7 @@ TypedProgram {
                                                 constant: None,
                                             },
                                         },
-                                        span: 596..598,
+                                        span: 596..597,
                                     },
                                     arms: [
                                         TypedMatchArm {
@@ -2127,7 +2127,7 @@ TypedProgram {
                                     ],
                                 },
                             },
-                            span: 590..687,
+                            span: 590..686,
                         },
                     ),
                 },
@@ -2324,7 +2324,7 @@ TypedProgram {
                                                 constant: None,
                                             },
                                         },
-                                        span: 796..800,
+                                        span: 796..799,
                                     },
                                     arms: [
                                         TypedMatchArm {
@@ -2391,7 +2391,7 @@ TypedProgram {
                                                                             constant: None,
                                                                         },
                                                                     },
-                                                                    span: 851..853,
+                                                                    span: 851..852,
                                                                 },
                                                                 right: Spanned {
                                                                     node: TypedExpr {
@@ -2408,11 +2408,11 @@ TypedProgram {
                                                                             constant: None,
                                                                         },
                                                                     },
-                                                                    span: 855..865,
+                                                                    span: 855..856,
                                                                 },
                                                             },
                                                         },
-                                                        span: 851..865,
+                                                        span: 851..856,
                                                     },
                                                 ),
                                             },
@@ -2444,7 +2444,7 @@ TypedProgram {
                                     ],
                                 },
                             },
-                            span: 790..914,
+                            span: 790..913,
                         },
                     ),
                 },

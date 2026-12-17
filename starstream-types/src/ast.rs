@@ -1,7 +1,7 @@
 //! Abstract syntax tree for the pared-down Starstream DSL.
 
-use chumsky::span::SimpleSpan;
-use chumsky::span::Span as SpanTrait;
+use std::ops::Range;
+
 use serde::Serialize;
 
 // ----------------------------------------------------------------------------
@@ -36,7 +36,79 @@ impl std::fmt::Debug for ModuleId {
 
 /// A byte range within the source of one module. The module is the span's
 /// context, so a span that points into another file stays tied to it.
-pub type Span = SimpleSpan<usize, ModuleId>;
+#[derive(Copy, Clone, Eq, PartialEq, Hash, PartialOrd, Ord)]
+pub struct Span {
+    pub start: usize,
+    pub end: usize,
+    pub context: ModuleId,
+}
+
+impl Span {
+    #[must_use]
+    pub const fn new(context: ModuleId, range: Range<usize>) -> Self {
+        Self {
+            start: range.start,
+            end: range.end,
+            context,
+        }
+    }
+
+    #[must_use]
+    pub const fn from_offsets(context: ModuleId, start: usize, end: usize) -> Self {
+        Self {
+            start,
+            end,
+            context,
+        }
+    }
+
+    #[must_use]
+    pub const fn start(self) -> usize {
+        self.start
+    }
+
+    #[must_use]
+    pub const fn end(self) -> usize {
+        self.end
+    }
+
+    #[must_use]
+    pub const fn len(self) -> usize {
+        self.end.saturating_sub(self.start)
+    }
+
+    #[must_use]
+    pub const fn is_empty(self) -> bool {
+        self.start >= self.end
+    }
+
+    #[must_use]
+    pub const fn into_range(self) -> Range<usize> {
+        self.start..self.end
+    }
+
+    #[must_use]
+    pub fn union(self, other: Self) -> Self {
+        debug_assert_eq!(self.context, other.context);
+        Self {
+            start: self.start.min(other.start),
+            end: self.end.max(other.end),
+            context: self.context,
+        }
+    }
+}
+
+impl std::fmt::Debug for Span {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}..{}", self.start, self.end)
+    }
+}
+
+impl std::fmt::Display for Span {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}..{}", self.start, self.end)
+    }
+}
 
 pub const DUMMY_SPAN: Span = Span {
     start: 0,
@@ -45,10 +117,8 @@ pub const DUMMY_SPAN: Span = Span {
 };
 
 /// Create a span in the entry module from start and end offsets.
-///
-/// This is a convenience function that avoids needing to import the chumsky Span trait.
 #[must_use]
-pub fn span(start: usize, end: usize) -> Span {
+pub const fn span(start: usize, end: usize) -> Span {
     Span::new(ModuleId::ENTRY, start..end)
 }
 
@@ -621,11 +691,32 @@ pub enum Statement {
     },
 }
 
+/// A single parameter in an effect handler: either a bound name (`x`) or an
+/// ignored wildcard (`_`).
+#[derive(Clone, Debug, Serialize, PartialEq)]
+pub enum EffectHandlerParam {
+    Name(Identifier),
+    Wildcard {
+        #[serde(skip)]
+        span: Span,
+    },
+}
+
+impl EffectHandlerParam {
+    #[must_use]
+    pub fn span(&self) -> Span {
+        match self {
+            EffectHandlerParam::Name(ident) => ident.span,
+            EffectHandlerParam::Wildcard { span } => *span,
+        }
+    }
+}
+
 /// A `with Name(Args) {...}` block.
 #[derive(Clone, Debug, Serialize, PartialEq)]
 pub struct EffectHandler {
     pub effect: ScopedName,
-    pub params: Vec<Pattern>,
+    pub params: Vec<EffectHandlerParam>,
     pub body: Block,
 }
 
@@ -955,7 +1046,6 @@ pub struct StructPatternField {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use chumsky::span::Span as SpanTrait;
 
     fn span(start: usize, end: usize) -> Span {
         Span::new(ModuleId::ENTRY, start..end)

@@ -3,7 +3,7 @@ contract;
 import { Counter } from "./counter.star";
 
 abi Observations {
-    event Value(value: i64);
+    event Value(pub value: i64);
 }
 
 script fn run() -> i64 {

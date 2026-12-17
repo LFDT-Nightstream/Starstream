@@ -1,0 +1,49 @@
+---
+source: starstream-compiler/src/parser/tests.rs
+description: "Source:\n\n/* leading */\n#!/usr/bin/env starstream\nfn bad() {\n    let a = 0b102;\n    let b = 0x;\n    let c = 1_000;\n    let d = +5;\n}\n"
+---
+  × Shebang `#!` is only allowed at the very start of a file
+   ╭─[test.star:2:1]
+ 1 │ /* leading */
+ 2 │ #!/usr/bin/env starstream
+   · ────────────┬────────────
+   ·             ╰── found `#!` after leading whitespace or code
+ 3 │ fn bad() {
+   ╰────
+  help: Move this `#!...` line to byte 0 (line 1, column 1) of the file, or remove it.
+  × Invalid character `2` in binary literal `0b102`
+   ╭─[test.star:4:13]
+ 3 │ fn bad() {
+ 4 │     let a = 0b102;
+   ·             ──┬──
+   ·               ╰── invalid integer literal
+ 5 │     let b = 0x;
+   ╰────
+  help: Binary literals can only contain digits 0 and 1.
+  × Incomplete hexadecimal literal `0x`: expected digits after `0x`
+   ╭─[test.star:5:13]
+ 4 │     let a = 0b102;
+ 5 │     let b = 0x;
+   ·             ─┬
+   ·              ╰── invalid integer literal
+ 6 │     let c = 1_000;
+   ╰────
+  help: Add at least one digit after `0x`, like `0xff`.
+  × Underscores are not supported in integer literal `1_000`
+   ╭─[test.star:6:13]
+ 5 │     let b = 0x;
+ 6 │     let c = 1_000;
+   ·             ──┬──
+   ·               ╰── invalid integer literal
+ 7 │     let d = +5;
+   ╰────
+  help: Write `1000` without underscores.
+  × Starstream does not have a unary `+` operator
+   ╭─[test.star:7:13]
+ 6 │     let c = 1_000;
+ 7 │     let d = +5;
+   ·             ┬
+   ·             ╰── unexpected unary `+`
+ 8 │ }
+   ╰────
+  help: Remove the leading `+`.

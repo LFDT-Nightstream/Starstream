@@ -1329,8 +1329,8 @@ fn abi_emit_traces() {
     assert_typecheck_snapshot!(
         r#"
         abi Events {
-            event Transfer(sender: i64, to: i64, amount: i64);
-            event Log(message: i64);
+            event Transfer(pub sender: i64, pub to: i64, pub amount: i64);
+            event Log(pub message: i64);
         }
 
         fn transfer(sender: i64, to: i64, amount: i64) {
@@ -1357,7 +1357,7 @@ fn emit_arity_mismatch_error() {
     assert_typecheck_snapshot!(
         r#"
         abi Events {
-            event Transfer(sender: i64, to: i64);
+            event Transfer(pub sender: i64, pub to: i64);
         }
 
         fn main() {
@@ -1372,7 +1372,7 @@ fn emit_type_mismatch_error() {
     assert_typecheck_snapshot!(
         r#"
         abi Events {
-            event Transfer(sender: i64, to: i64);
+            event Transfer(pub sender: i64, pub to: i64);
         }
 
         fn main() {
@@ -2090,7 +2090,7 @@ fn event_handle_param_error() {
     assert_typecheck_snapshot!(
         r#"
         abi Events {
-            event Moved(source: Option<Utxo>);
+            event Moved(pub source: Option<Utxo>);
         }
         "#
     );
@@ -2440,7 +2440,7 @@ fn trailing_commas_everywhere() {
         }
 
         abi MyAbi {
-            event Moved(x: i64, y: i64,);
+            event Moved(pub x: i64, pub y: i64,);
             fn poke(times: i64,);
         }
 
@@ -2951,7 +2951,7 @@ fn module_exports_all_local_definition_kinds() {
                 struct Point { x: i64 }
                 enum Color { Red, Rgb(i64) }
                 abi Events {
-                    event Ping(x: i64);
+                    event Ping(pub x: i64);
                     effect Ask() -> i64;
                     fn tick();
                 }
