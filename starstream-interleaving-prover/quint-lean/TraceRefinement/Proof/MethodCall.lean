@@ -16,13 +16,13 @@ theorem advanceCallMethod {events : EventSet} {w m f s} (sel : ExecutionRows.Sel
     (rep : Represents (registers (circuit.stateIn w)) m s) (wf : WellFormed s) (available : RowAvailable events w) :
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧
       t.state.tx_signers = s.state.tx_signers := by
-  obtain ⟨running, coord, _, allowed⟩ := scriptCallGuard (by decide) sel satisfied rep
+  obtain ⟨running, coord, _, allowed, _⟩ := scriptCallGuard (by decide) sel satisfied rep
   let resource := word w ResourceRows.handle
   let method := Operands.eventIdentity w
   let arguments := Operands.arguments w
   have saved := programFrames (by decide) sel satisfied replay rep arguments (some method)
-  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextUtxo, _, resources, counts, stamps, tokens, _⟩ := rep
-  rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextUtxo resources stamps tokens
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, _, resources, counts, stamps, tokens, _⟩ := rep
+  rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextCoord nextUtxo resources stamps tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   obtain ⟨bound, utxo, answer⟩ := stamps.query (by decide) resources.resolver wf sel satisfied replay curr
   have enabled := answer.mpr (Or.inl rfl)
@@ -54,6 +54,7 @@ theorem advanceCallMethod {events : EventSet} {w m f s} (sel : ExecutionRows.Sel
       (contextKeepGuest (by decide) (by decide) sel replay ctx rfl (fun h => by cases h))
   · exact saved
   · exact fun h => by rcases h with h | h <;> cases h
+  · exact (ExecutionRows.nextCoordStable (by decide) sel satisfied).trans nextCoord
   · exact (ExecutionRows.nextUtxoStable (by decide) sel satisfied).trans nextUtxo
   · exact fun h => by cases h
   · exact resources.push (by decide) sel satisfied replay running target rfl rfl
@@ -72,6 +73,9 @@ theorem advanceCallMethod {events : EventSet} {w m f s} (sel : ExecutionRows.Sel
         show ¬(s.state.call_stack.length : Int) < 0 by omega]
     refine And.intro ?_ ?clearedSlots
     case clearedSlots =>
+      have empty : t.state.pending_resources = «starstream::empty_pending_resources» :=
+        wf.pending.clear allowed (by decide)
+      rw [empty]
       have cleared := ResourceRows.methodResources sel satisfied
       exact congrArg₂ List.cons (cleared 0) (congrArg₂ List.cons (cleared 1)
         (congrArg₂ List.cons (cleared 2) (congrArg₂ List.cons (cleared 3) rfl)))
@@ -87,9 +91,9 @@ theorem advanceEnterMethod {events : EventSet} {w m f s} (scope : MethodEntry w)
     (rep : Represents (registers (circuit.stateIn w)) m s) (wf : WellFormed s) (available : RowAvailable events w) :
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧
       t.state.tx_signers = s.state.tx_signers := by
-  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextUtxo, _, resources, counts, stamps,
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, _, resources, counts, stamps,
     tokens, call⟩ := rep
-  rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextUtxo resources stamps tokens call
+  rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextCoord nextUtxo resources stamps tokens call
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have running := ExecutionRows.rowRunning sel satisfied
   have txPhase : s.state.tx_phase = .Running := by
@@ -122,7 +126,7 @@ theorem advanceEnterMethod {events : EventSet} {w m f s} (scope : MethodEntry w)
       first | rfl | exact absurd (plain.mpr h) (by decide) | exact absurd (regular.mpr h) (by decide)
   have pending := call entering
   rw [utxo] at pending
-  obtain ⟨⟨expectedArgs, expectedIdentity⟩, cleared⟩ := pending
+  obtain ⟨⟨expectedArgs, expectedIdentity⟩, slots⟩ := pending
   obtain ⟨args, identity⟩ := ExecutionRows.entryHandoff (by decide) sel satisfied
   have arguments := expectedArgs.trans (pendingArguments "_BEFORE" args).symm
   have method := expectedIdentity.trans (congrArg some (pendingIdentity "_BEFORE" identity).symm)
@@ -131,13 +135,14 @@ theorem advanceEnterMethod {events : EventSet} {w m f s} (scope : MethodEntry w)
     cases utxo.symm.trans coord)
   have noArgs : ResourceRows.NoArguments .enterCall w := by
     intro _ j
-    have zero := congrArg (fun xs : List Int => xs[j.val]!) cleared
+    rw [empty] at slots
+    have zero := congrArg (fun xs : List Int => xs[j.val]!) slots
     fin_cases j <;> exact zero
   have observed : rowEvent w .enterCall = enterMethodEvent (Operands.eventIdentity w) (Operands.arguments w) := by
     obtain ⟨kinds, handles⟩ := ResourceRows.methodOperands sel satisfied noArgs
     have handle (n : Nat) (h : n < 4) : word w (CircuitRow.column "COL_CALL_HANDLE" n) = 0 :=
       handles ⟨n, h⟩
-    simp only [rowEvent, kinds, show List.range 4 = [0, 1, 2, 3] by rfl, List.map_cons, List.map_nil,
+    simp only [rowEvent, resourceArguments, kinds, show List.range 4 = [0, 1, 2, 3] by rfl, List.map_cons, List.map_nil,
       handle 0 (by decide), handle 1 (by decide), handle 2 (by decide), handle 3 (by decide)]
     rfl
   refine ⟨afterEnterMethod s (Operands.eventIdentity w) (Operands.arguments w),
@@ -159,6 +164,7 @@ theorem advanceEnterMethod {events : EventSet} {w m f s} (scope : MethodEntry w)
       (contextKeepGuest (by decide) (by decide) sel replay ctx rfl (fun h => by cases h))
   · exact frames.keep (FrameMemory.stable (by decide) sel satisfied replay)
   · exact fun h => by rcases h with h | h <;> cases h
+  · exact (ExecutionRows.nextCoordStable (by decide) sel satisfied).trans nextCoord
   · exact (ExecutionRows.nextUtxoStable (by decide) sel satisfied).trans nextUtxo
   · exact fun h => by cases h
   · exact resources.keep (by decide) sel satisfied replay rfl rfl rfl noArgs

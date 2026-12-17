@@ -187,13 +187,14 @@ theorem methodResources {w} (sel : Selected .callMethod w) (sat : circuit.Sat w)
     fin_cases i <;> first | exact exported sel sat 4 rows4 | exact exported sel sat 5 rows5
   unfold word; rw [empty]; rfl
 
-private def resourceId (i : Fin 4) := column "COL_CALL_RESOURCE_ID" i
+def resourceId (i : Fin 4) := column "COL_CALL_RESOURCE_ID" i
 private def idTerms (i : Fin 4) :=
   termsFor (rows45 ++ rows46 ++ rows47) "COL_CALL_RESOURCE_ID" (resourceId i)
-private def tag (i : Fin 4) (n : Nat) := (idTerms i)[n]!.1
+def tag (i : Fin 4) (n : Nat) := (idTerms i)[n]!.1
 
-private theorem zeroTags {w} (sat : circuit.Sat w) (i : Fin 4) (zero : word w (resourceId i) = 0) :
-    circuit.env w (tag i 0) = 0 ∧ circuit.env w (tag i 1) = 0 := by
+theorem resourceTag {w} (sat : circuit.Sat w) (i : Fin 4) :
+    ∃ q : Nat, (circuit.env w (resourceId i)).val =
+      (circuit.env w (tag i 0)).val + 2 * (circuit.env w (tag i 1)).val + 4 * q := by
   have mem {r : Row Params.v1Modulus} (h : r ∈ (rows45 ++ rows46 ++ rows47).map TaggedRow.row) :
       r ∈ rows := by
     simp only [List.map_append, List.mem_append] at h
@@ -207,10 +208,15 @@ private theorem zeroTags {w} (sat : circuit.Sat w) (i : Fin 4) (zero : word w (r
     (idTerms i) (fun t ht => bit_of_row w sat t.1 (mem (bits t ht)))
     (by fin_cases i <;> decide) (by fin_cases i <;> decide) (by fin_cases i <;> decide)
     sat (sat.2 _ (mem (by fin_cases i <;> decide)))
+  exact ⟨q, sum⟩
+
+private theorem zeroTags {w} (sat : circuit.Sat w) (i : Fin 4) (zero : word w (resourceId i) = 0) :
+    circuit.env w (tag i 0) = 0 ∧ circuit.env w (tag i 1) = 0 := by
+  obtain ⟨q, sum⟩ := resourceTag sat i
   unfold word at zero
   constructor <;> apply Fin.ext <;> change _ = 0 <;> omega
 
-private def kindBit (i : Fin 4) (n : Nat) :=
+def kindBit (i : Fin 4) (n : Nat) :=
   (termsFor rows43 "COL_CALL_RESOURCE_KINDS" (column "COL_CALL_RESOURCE_KINDS"))[2*i.val+n]!.1
 
 /-- A write would force the kind bits to match the zero ID, disabling the write. -/

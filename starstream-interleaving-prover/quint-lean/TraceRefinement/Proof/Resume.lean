@@ -52,8 +52,8 @@ theorem advanceExit {events : EventSet} {w m f s} (sel : ExecutionRows.Selected 
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
     (rep : Represents (registers (circuit.stateIn w)) m s) (available : RowAvailable events w) :
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.state.tx_signers = s.state.tx_signers := by
-  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextUtxo, _, resources, counts, stamps, tokens, _⟩ := rep
-  rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextUtxo resources stamps tokens
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, _, resources, counts, stamps, tokens, _⟩ := rep
+  rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextCoord nextUtxo resources stamps tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have methods := EffectDictionary.lengthPreserved satisfied
   have running := ExecutionRows.rowRunning sel satisfied
@@ -106,6 +106,7 @@ theorem advanceExit {events : EventSet} {w m f s} (sel : ExecutionRows.Selected 
   · intro _
     rw [lastAfterExit s _ len]
     exact resultHandedOver (Or.inl rfl) sel satisfied
+  · exact (ExecutionRows.nextCoordStable (by decide) sel satisfied).trans nextCoord
   · exact (ExecutionRows.nextUtxoStable (by decide) sel satisfied).trans nextUtxo
   · exact fun h => by cases h
   · exact resources.keep (by decide) sel satisfied replay rfl rfl rfl
@@ -119,10 +120,10 @@ theorem advanceResume {events : EventSet} {w m f s} (sel : ExecutionRows.Selecte
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
     (rep : Represents (registers (circuit.stateIn w)) m s) (wf : WellFormed s) (available : RowAvailable events w) :
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.state.tx_signers = s.state.tx_signers := by
-  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, resume, nextUtxo, _, resources, counts, stamps, tokens, _⟩ := rep
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, resume, nextCoord, nextUtxo, _, resources, counts, stamps, tokens, _⟩ := rep
   have token := wf.token
   have raised := wf.saved
-  rw [registersIn] at tx curr phase stack head depth arenaLength ctx resume nextUtxo resources stamps tokens
+  rw [registersIn] at tx curr phase stack head depth arenaLength ctx resume nextCoord nextUtxo resources stamps tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have methods := EffectDictionary.lengthPreserved satisfied
   have running := ExecutionRows.rowRunning sel satisfied
@@ -171,6 +172,7 @@ theorem advanceResume {events : EventSet} {w m f s} (sel : ExecutionRows.Selecte
   · rw [stackAfterResume]
     exact (frames.keep (FrameMemory.stable (by decide) sel satisfied replay)).pop _
   · exact fun h => h.elim (fun h => (resting.2.1 h).elim) (fun h => (resting.2.2.1 h).elim)
+  · exact (ExecutionRows.nextCoordStable (by decide) sel satisfied).trans nextCoord
   · exact (ExecutionRows.nextUtxoStable (by decide) sel satisfied).trans nextUtxo
   · exact fun h => ((raised.entered len).1 h).elim
   · exact resources.keep (by decide) sel satisfied replay rfl rfl rfl
@@ -198,9 +200,9 @@ theorem advanceReceive {events : EventSet} {op w m f s}
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
     (rep : Represents (registers (circuit.stateIn w)) m s) (wf : WellFormed s) (available : RowAvailable events w) :
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.state.tx_signers = s.state.tx_signers := by
-  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, result, nextUtxo, _, resources, counts, stamps, tokens, _⟩ := rep
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, result, nextCoord, nextUtxo, _, resources, counts, stamps, tokens, _⟩ := rep
   have saved := wf.saved
-  rw [registersIn] at tx curr phase stack head depth arenaLength ctx result nextUtxo resources stamps tokens
+  rw [registersIn] at tx curr phase stack head depth arenaLength ctx result nextCoord nextUtxo resources stamps tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have methods := EffectDictionary.lengthPreserved satisfied
   have running := ExecutionRows.rowRunning sel satisfied
@@ -277,6 +279,7 @@ theorem advanceReceive {events : EventSet} {op w m f s}
     rw [popLast]
     exact (frames.keep (FrameMemory.stable (by rcases which with rfl | rfl <;> decide) sel satisfied replay)).pop _
   · exact fun h => h.elim (fun h => (resting.2.1 h).elim) (fun h => (resting.2.2.1 h).elim)
+  · exact (ExecutionRows.nextCoordStable (by rcases which with rfl | rfl <;> decide) sel satisfied).trans nextCoord
   · exact (ExecutionRows.nextUtxoStable (by rcases which with rfl | rfl <;> decide) sel satisfied).trans nextUtxo
   · exact fun h => ((saved.entered len).1 h).elim
   · exact out

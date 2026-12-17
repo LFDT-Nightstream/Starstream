@@ -1,10 +1,10 @@
 # Quint on the circuit's Lean 4.36 toolchain
 
 This experiment checks segments containing signer checks, effect-scope updates, handler dispatch,
-returns, UTXO creation, method registration, queries, calls and entry, token minting, constructor entry, handle receipt,
-upcasts and token attachment against the imported Quint actions and the Rust circuit export. It uses the
-Quint CLI pinned by the specification, so install that once and run the check
-from the repository root:
+returns, UTXO creation, method registration, queries, calls and entry, coordinator calls,
+token minting, constructor entry, handle receipt, upcasts and token attachment against
+the imported Quint actions and the Rust circuit export. Install the Quint CLI pinned
+by the specification and run the check from the repository root:
 
 ```sh
 npm ci --prefix starstream-interleaving-spec
@@ -69,7 +69,7 @@ The rest is internal and sits under `TraceRefinement/`:
 
 - `traceRefinement` takes an accepted circuit run, an abstract starting state
   represented by its input columns and initial memory, and a signer preload
-  predicate on that memory. `Supported` covers twenty-four opcodes. For
+  predicate on that memory. `Supported` covers twenty-five opcodes. For
   `EnterCall`, it requires the current coroutine to encode a UTXO because
   coordinator entry shares the selector. For a supported trace, the theorem
   constructs a sequence of Quint steps and proves that the output columns
@@ -104,7 +104,7 @@ The rest is internal and sits under `TraceRefinement/`:
   and operands against the circuit row. `branchRecordsEvent` proves that every
   branch of `take` leaves in `last_event` an event from that set with the
   branch's own constructor, so labelling a step by `last_event` loses nothing.
-  The axiom check on `segmentRefinement` covers all twenty-four opcode proofs and
+  The axiom check on `segmentRefinement` covers all twenty-five opcode proofs and
   the whole-run theorem.
 
 ### Boundary representation
@@ -123,7 +123,7 @@ after-column. Consecutive rows share a boundary by `ValidRun` continuity.
 
 The representation relates the transaction phase, current coroutine and phase,
 call-stack length, effect arena length, visible head, local depth, method
-dictionary length, next UTXO and token identifiers, and instance depth.
+dictionary length, next coordinator, UTXO and token identifiers, and instance depth.
 
 [`MethodCounts`](TraceRefinement/Bridge/MethodCounts.lean) relates each readable
 ABI count cell to Quint's `abi_method_count` when the UTXO has an entry.
@@ -215,18 +215,27 @@ writes.
 
 The frame memories describe every frame of the call stack: its caller, whether
 it is an effect frame, whether it is a constructor call, and the phase, head
-and local depth it saved. `RaiseEffect`, `NewUtxo`, `Mint`, `Attach` and `CallMethod` write them.
-Constructor entry, exit, resume, return and receive read them back from the top frame.
+and local depth it saved. `RaiseEffect`, `NewUtxo`, `Mint`, `Attach`, `CallMethod`
+and `CallCoordinator` write them. Constructor and method entry, exit, resume,
+return and receive read them back from the top frame.
 
 A result on its way to its receiver waits in the pending-value registers. While
 a resume or a call result is pending, the relation requires that the top
 frame's expected result is that value. A handler exit and a return put it
-there. A constructor or UTXO method call uses the same registers for its
+there. A constructor, method or coordinator call uses the same registers for its
 arguments. Until entry, `PendingCall` relates the top frame's expected
 arguments and identity to the pending-value and pending-identity registers.
-In `CallEnterPending`, `programCall` distinguishes a UTXO method from a
-token attachment by the current coroutine's kind. For a method, `CallMethod`
-clears all four pending resource IDs. On entry each ID must match its slot.
+In `CallEnterPending`, `programCall` uses the same rule for UTXO methods and
+coordinators. The pending resource registers encode Quint's `pending_resources`,
+with zero for each empty slot. A token attachment passes the owner's ID instead.
+
+`CallCoordinator` forwards up to four resources. The event contains the
+caller's handles and their kinds. The pending registers contain the
+resolved coroutine IDs. The segment can end here. Binding handles in the
+callee's namespace requires coordinator entry, which `Supported` still excludes.
+
+`CallMethod` clears all four pending resource IDs. On the Quint side,
+`PendingResources` ensures that all four slots are empty at method entry.
 A resolver write would require a nonzero kind matching the low bits of
 the zero ID, so all four writes are disabled. The row's packed kinds and
 handles therefore decode to four empty arguments.
@@ -302,17 +311,18 @@ against the frame's expected result.
 `Enabled` and `Instances` are about the embedding, not the circuit. Quint
 fails on a missing map key, an out-of-range list index or a slice past the
 end, where the Lean embedding returns a default. A Lean step could then exist
-where Quint has none. These are the partial operations in the twenty-four
+where Quint has none. These are the partial operations in the twenty-five
 supported actions and what makes each defined:
 
 | Operation | Where | Defined by |
 | --- | --- | --- |
 | `effect_arena[head]`, `replaceAt` at the head | pop, add, skip, handler entry | `ArenaLinks` |
 | `call_stack.last()`, `replaceAt` at the top, `pop_last` | skip, handler entry, both constructor entries, method entry, exit, resume, both receive actions, return | `action_allowed` requires a nonempty call stack |
-| `resources[i]`, `pending_resources[i]` | method entry | The row decodes four arguments and `PendingResources` gives four empty slots. |
+| `resources[i]`, `resources[i-1]` | coordinator call and method entry | The event has four slots. Validation visits their indices and checks the predecessor only after the first slot. |
+| `pending_resources[i]` | method entry | `PendingResources` gives four empty slots. |
 | `instance_stack.pop_last()` | both receive actions | `Instances` and the positive instance depth |
 | `instance_stack.last()` | receive a new handle | The depth decrement and range checks put the top above the entry coordinator. |
-| `resource_resolver.get(key)` | upcast, attach, has method and call method | Each resolver read returns a nonzero ID, so `Resolver` establishes membership for every handle read. |
+| `resource_resolver.get(key)` | upcast, attach, has method, call method and call coordinator | Each resolver read returns a nonzero ID, so `Resolver` establishes membership for every handle read. |
 | `enabled_methods.get(target)` | has method and call method | `ResourceTypes` gives every bound UTXO a method-table entry, even if the answer is false. |
 | `token_type_ids.get(curr)`, `token_owners.get(curr)` | enter attach | `PendingAttachment` establishes both memberships. |
 | `utxo_lifecycle.get(target)` | call method | `MethodLifecycle` establishes both membership and liveness for the enabled target. |
@@ -370,10 +380,14 @@ remains separate work.
 | `RegisterMethod` | A UTXO in `ConstructorExecuting` or `Registering` registers the method decoded from the row's hash limbs, stamps the selected slot, increments its ABI count and continues in `Registering`. |
 | `HasMethod` | The caller’s handle resolves to a UTXO. The result is true exactly when the method decoded from the row belongs to that UTXO’s enabled set. The Quint state is unchanged. |
 | `CallMethod` | A coordinator resolves a handle to a live UTXO outside the instance stack with the requested method enabled. It pushes a program frame and the target instance. The UTXO gets the turn in `CallEnterPending` with the method identity and arguments in the pending registers. |
+| `CallCoordinator` | A coordinator allocates the next coordinator, pushes a program frame and instance, and hands over the script identity and arguments in `CallEnterPending`. Active resource slots form a prefix. Each reads a caller-local handle and forwards the resolved UTXO or token ID with the matching kind. |
 | `EnterCall` (UTXO) | The top frame is a program call. The method identity and arguments match the frame through the pending registers. The UTXO moves from `CallEnterPending` to `Executing` with no resource arguments or resolver writes. |
 
 [ExecutionRows.lean](TraceRefinement/Circuit/ExecutionRows.lean) derives selector, phase, register and
-range facts from the exported R1CS rows. [EffectFrame.lean](TraceRefinement/Bridge/EffectFrame.lean),
+range facts from the exported R1CS rows.
+[CoordinatorRows.lean](TraceRefinement/Circuit/CoordinatorRows.lean) relates the packed
+resource kinds to resolver reads and the pending IDs.
+[EffectFrame.lean](TraceRefinement/Bridge/EffectFrame.lean),
 [EffectMemory.lean](TraceRefinement/Circuit/EffectMemory.lean) and
 [FrameMemory.lean](TraceRefinement/Circuit/FrameMemory.lean) relate the active stack and scope
 ports to replay. [CallFrames.lean](TraceRefinement/Bridge/CallFrames.lean) relates the frame

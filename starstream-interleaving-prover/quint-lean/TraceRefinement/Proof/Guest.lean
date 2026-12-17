@@ -133,8 +133,8 @@ theorem advance {events : EventSet} {w op m f s} (sel : ExecutionRows.GuestSelec
     ∃ t : SpecState, MatchingStep events w s t ∧
       Represents (registers (circuit.stateOut w)) f t ∧ t.state.tx_signers = s.state.tx_signers := by
   have allowed := guardOfBoundary sel satisfied rep wf
-  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextUtxo, _, resources, counts, stamps, tokens, _⟩ := rep
-  rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextUtxo resources stamps tokens
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, _, resources, counts, stamps, tokens, _⟩ := rep
+  rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextCoord nextUtxo resources stamps tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have methods := EffectDictionary.lengthPreserved satisfied
   have running := ExecutionRows.running sel satisfied
@@ -150,6 +150,7 @@ theorem advance {events : EventSet} {w op m f s} (sel : ExecutionRows.GuestSelec
     change word w (CircuitRow.column "COL_CURR_PHASE_BEFORE") = _ at phase
     rw [phase] at bound
     constructor <;> intro pending <;> rw [pending] at bound <;> contradiction
+  have coordStable := (ExecutionRows.nextCoordStable (by cases op <;> decide) sel satisfied).trans nextCoord
   have hn := (ExecutionRows.nextUtxoStable (by cases op <;> decide) sel satisfied).trans nextUtxo
   have hc : (rowRegisters w "_AFTER").curr = coroutineCode s.state.curr :=
     (ExecutionRows.currPreserved sel satisfied).trans curr
@@ -169,7 +170,7 @@ theorem advance {events : EventSet} {w op m f s} (sel : ExecutionRows.GuestSelec
       constructor <;> try first | rw [registersOut] | rw [parents]
       exacts [ht, hc, hp, hs, headEq.trans head, depthEq.trans depth, arena, parentMap,
         .cast methods (contextKeepGuest (by decide) (by decide) sel replay ctx rfl guest),
-        framesOut (by decide), fun h => (idle rfl h).elim, hn, fun h => (entering.1 h).elim,
+        framesOut (by decide), fun h => (idle rfl h).elim, coordStable, hn, fun h => (entering.1 h).elim,
         resources.keep (by decide) sel satisfied replay rfl rfl rfl,
         counts.keep (by decide) sel satisfied replay rfl rfl,
         stamps.keep (by decide) sel satisfied replay rfl rfl,
@@ -188,7 +189,7 @@ theorem advance {events : EventSet} {w op m f s} (sel : ExecutionRows.GuestSelec
     constructor <;> try first | rw [registersOut] | rw [parents]
     exacts [ht, hc, hp, hs, headEq.trans head, depthEq.trans depth, arena, parentMap,
       .cast methods (contextKeepGuest (by decide) (by decide) sel replay ctx rfl guest),
-      framesOut (by decide), fun h => (idle rfl h).elim, hn, fun h => (entering.1 h).elim,
+      framesOut (by decide), fun h => (idle rfl h).elim, coordStable, hn, fun h => (entering.1 h).elim,
       out, counts.keep (by decide) sel satisfied replay rfl rfl,
       stamps.keep (by decide) sel satisfied replay rfl rfl,
       tokens.keep (by decide) sel satisfied replay rfl rfl rfl,
@@ -228,7 +229,7 @@ theorem advance {events : EventSet} {w op m f s} (sel : ExecutionRows.GuestSelec
     constructor <;> try first | rw [registersOut] | rw [parents]
     exacts [ht, hc, hp, hs, parent, rfl, arena, parentMap,
       .cast methods (contextKeepGuest (by decide) (by decide) sel replay ctx rfl guest),
-      framesOut (by decide), fun h => (idle rfl h).elim, hn, fun h => (entering.1 h).elim,
+      framesOut (by decide), fun h => (idle rfl h).elim, coordStable, hn, fun h => (entering.1 h).elim,
       resources.keep (by decide) sel satisfied replay rfl rfl rfl,
       counts.keep (by decide) sel satisfied replay rfl rfl,
       stamps.keep (by decide) sel satisfied replay rfl rfl,
@@ -286,6 +287,7 @@ theorem advance {events : EventSet} {w op m f s} (sel : ExecutionRows.GuestSelec
     · exact .cast methods (contextPush sel replay ctx guest alloc curr)
     · exact framesOut (by decide)
     · exact fun h => (idle rfl h).elim
+    · exact coordStable
     · exact hn
     · exact fun h => (entering.1 h).elim
     · exact resources.keep (by decide) sel satisfied replay rfl rfl rfl
@@ -330,6 +332,7 @@ theorem advance {events : EventSet} {w op m f s} (sel : ExecutionRows.GuestSelec
       exact .cast methods (contextAdd sel satisfied replay ctx guest i valid (by simpa only [hi, headCode] using head))
     · exact framesOut (by decide)
     · exact fun h => (idle rfl h).elim
+    · exact coordStable
     · exact hn
     · exact fun h => (entering.1 h).elim
     · exact resources.keep (by decide) sel satisfied replay rfl rfl rfl

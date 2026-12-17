@@ -24,8 +24,8 @@ theorem advanceConstructor {events : EventSet} (minting : Bool) {w m f s}
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.state.tx_signers = s.state.tx_signers := by
   have which : ExecutionRows.scriptCall (ExecutionRows.constructorCall minting) := by cases minting <;> decide
   obtain ⟨txPhase, coord, allowed, _⟩ := scriptCallGuard which sel satisfied rep
-  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextUtxo, _, resources, counts, stamps, tokens, _⟩ := rep
-  rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextUtxo resources stamps tokens
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, _, resources, counts, stamps, tokens, _⟩ := rep
+  rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextCoord nextUtxo resources stamps tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have methods := EffectDictionary.lengthPreserved satisfied
   have running := ExecutionRows.rowRunning sel satisfied
@@ -76,6 +76,7 @@ theorem advanceConstructor {events : EventSet} (minting : Bool) {w m f s}
     exact frames.push _ writes ⟨curr, ⟨fun on => (by rw [effectCell] at on; cases on), fun kind => (by cases kind)⟩,
       ⟨fun _ => rfl, fun _ => ctorCell⟩, saves.1.trans phase, saves.2.1.trans head, saves.2.2.trans depth⟩
   · exact fun h => by rcases h with h | h <;> cases h
+  · exact (ExecutionRows.nextCoordStable (by cases minting <;> decide) sel satisfied).trans nextCoord
   · cases minting
     · exact (ExecutionRows.newUtxoAllocates sel satisfied).trans (congrArg (·+1) nextUtxo)
     · exact (ExecutionRows.nextUtxoStable (by decide) sel satisfied).trans nextUtxo
@@ -96,8 +97,8 @@ theorem advanceEnterConstructor {events : EventSet} (minting : Bool) {w m f s}
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
     (rep : Represents (registers (circuit.stateIn w)) m s) (available : RowAvailable events w) :
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.state.tx_signers = s.state.tx_signers := by
-  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextUtxo, call, resources, counts, stamps, tokens, _⟩ := rep
-  rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextUtxo call resources stamps tokens
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, call, resources, counts, stamps, tokens, _⟩ := rep
+  rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextCoord nextUtxo call resources stamps tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have running := ExecutionRows.rowRunning sel satisfied
   have txPhase : s.state.tx_phase = .Running := by
@@ -161,6 +162,7 @@ theorem advanceEnterConstructor {events : EventSet} (minting : Bool) {w m f s}
       (contextKeepGuest (by cases minting <;> decide) (by cases minting <;> decide) sel replay ctx rfl (fun h => by cases h))
   · exact frames.keep (FrameMemory.stable (by cases minting <;> decide) sel satisfied replay)
   · exact fun h => by rcases h with h | h <;> cases h
+  · exact (ExecutionRows.nextCoordStable (by cases minting <;> decide) sel satisfied).trans nextCoord
   · exact (ExecutionRows.nextUtxoStable (by cases minting <;> decide) sel satisfied).trans nextUtxo
   · exact fun h => by cases h
   · exact resources.keep (by cases minting <;> decide) sel satisfied replay rfl rfl rfl

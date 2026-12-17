@@ -33,6 +33,12 @@ inductive Steps (step : circuit.Assignment → SpecState → SpecState → Prop)
   | nil (s) : Steps step s [] s
   | cons {s t u w ws} : step w s t → Steps step t ws u → Steps step s (w :: ws) u
 
+/-- The four resource handles and their packed two-bit kinds, in argument order. -/
+def resourceArguments (w : circuit.Assignment) : List Rec_handle_kind :=
+  (List.range 4).map fun i => {
+    kind := word w (CircuitRow.column "COL_CALL_RESOURCE_KINDS") / 4 ^ i % 4,
+    handle := word w (CircuitRow.column "COL_CALL_HANDLE" i) }
+
 def rowEvent (w : circuit.Assignment) : ExecutionRows.Opcode → lean_bridge.Event
   | .attach => .AttachEvent { token := word w ResourceRows.handle, destination := word w ResourceRows.secondHandle }
   | .enterAttach => .EnterAttachEvent {
@@ -41,9 +47,10 @@ def rowEvent (w : circuit.Assignment) : ExecutionRows.Opcode → lean_bridge.Eve
   | .registerMethod => .RegisterMethodEvent (Operands.eventIdentity w)
   | .enterCall => .EnterCallEvent {
       identity := Operands.eventIdentity w, arguments := Operands.arguments w,
-      resources := (List.range 4).map fun i => {
-        kind := word w (CircuitRow.column "COL_CALL_RESOURCE_KINDS") / 4 ^ i % 4,
-        handle := word w (CircuitRow.column "COL_CALL_HANDLE" i) } }
+      resources := resourceArguments w }
+  | .callCoordinator => .CallCoordinatorEvent {
+      script := Operands.eventIdentity w, arguments := Operands.arguments w,
+      resources := resourceArguments w }
   | .callMethod => .CallMethodEvent {
       resource := word w ResourceRows.handle, method := Operands.eventIdentity w, arguments := Operands.arguments w }
   | .hasMethod => .HasMethodEvent {
@@ -76,7 +83,7 @@ def MatchesEvent (w : circuit.Assignment) (event : lean_bridge.Event) : Prop :=
   ∃ op : ExecutionRows.Opcode, circuit.env w op.selector = 1 ∧ rowEvent w op = event
 
 private def supportedOpcodes : List ExecutionRows.Opcode :=
-  [.assertSignedBy, .hasMethod, .callMethod, .enterCall, .upcast, .attach, .enterAttach, .yieldBegin, .registerMethod,
+  [.assertSignedBy, .hasMethod, .callMethod, .callCoordinator, .enterCall, .upcast, .attach, .enterAttach, .yieldBegin, .registerMethod,
    .popEffectHandlerFrame, .pushEffectHandlerFrame, .addEffectHandler,
    .raiseEffect, .skipEffectHandler, .enterEffectHandler, .exitEffectHandler, .resumeEffect,
    .receiveCallResult, .returnCall, .newUtxo, .enterConstructor, .mint, .enterMint, .receiveNewResourceHandle]
@@ -164,6 +171,7 @@ structure Registers where
   /-- The eight limbs of the identity a call hands to its callee. -/
   pendingIdentity : List Int
   pendingResources : List Int
+  nextCoord : Int
   nextUtxo : Int
   instanceDepth : Int
   nextToken : Int
@@ -181,6 +189,7 @@ def Registers.readFrom (readAt : String → Nat → Int) : Registers :=
     pending := (List.range 4).map (readAt "COL_PENDING_VALUE")
     pendingIdentity := (List.range 8).map (readAt "COL_PENDING_METHOD")
     pendingResources := (List.range 4).map (readAt "COL_PENDING_RESOURCES")
+    nextCoord := read "COL_NEXT_COORD_ID"
     nextUtxo := read "COL_NEXT_UTXO_ID"
     instanceDepth := read "COL_INSTANCE_DEPTH"
     nextToken := read "COL_NEXT_TOKEN_ID" }
@@ -207,7 +216,7 @@ memories describe every frame of the call stack.
 A result on its way to its receiver waits in the pending-value registers, which is what
 `result` records: a handler's result until the raiser resumes, a returned call's until the caller
 receives it. The pending-value and pending-identity registers carry arguments and
-the expected identity to a constructor or UTXO method until the callee enters. -/
+the expected identity to a constructor, UTXO method or coordinator until the callee enters. -/
 structure Represents (registers : Registers) (memory : MemoryState) (s : SpecState) : Prop where
   txPhase : registers.txPhase = txPhaseCode s.state.tx_phase
   curr : registers.curr = coroutineCode s.state.curr
@@ -222,19 +231,20 @@ structure Represents (registers : Registers) (memory : MemoryState) (s : SpecSta
   frames : CallFrames memory s.state.call_stack
   result : s.state.curr_cid_phase = .EffectResumePending ∨ s.state.curr_cid_phase = .CallResultPending →
     («utils::last» s.state.call_stack).expected_result = registers.pending.map Operands.centered
+  nextCoord : registers.nextCoord = s.state.next_coordinator_id
   nextUtxo : registers.nextUtxo = s.state.next_utxo_id
   constructorCall : s.state.curr_cid_phase = .CtorEnterPending → PendingCall registers s
   resources : Resources registers.instanceDepth memory s
   methodCounts : MethodCounts memory s
   membership : MethodMembership registers.methods memory s
   tokens : Tokens registers.nextToken memory s
-  /-- UTXO methods receive a named call. An attachment passes the owner to the token.
-  Coordinator entry is outside the supported opcodes. -/
+  /-- Methods and coordinators receive a named call and the encoded pending resources.
+  An attachment passes the owner to the token. -/
   programCall : s.state.curr_cid_phase = .CallEnterPending →
     match s.state.curr with
-    | .Utxo _ => PendingCall registers s ∧ registers.pendingResources = List.replicate 4 0
     | .Token _ => registers.pending[0]? = some (coroutineCode (Quint.Map.get s.state.token_owners s.state.curr))
-    | .Coord _ => True
+    | .Utxo _ | .Coord _ => PendingCall registers s ∧
+        registers.pendingResources = s.state.pending_resources.map (fun id => (id.map coroutineCode).getD 0)
 
 /-- The EnterCall selector is shared with coordinator entry. Only UTXO methods are covered. -/
 def MethodEntry (w : circuit.Assignment) : Prop :=
@@ -272,6 +282,7 @@ def witnessState : SpecState := afterPush witnessEntered 0
 def witnessCarried : List F :=
   ((circuit.continuity.flatMap (·.links)).map Prod.snd).map fun c =>
     if c = CircuitRow.column "COL_TX_PHASE_BEFORE" then 1
+    else if c = CircuitRow.column "COL_NEXT_COORD_ID_BEFORE" then 2
     else if c = CircuitRow.column "COL_CURR_BEFORE" then 4
     else if c = CircuitRow.column "COL_CALL_SP_BEFORE" then 1
     else if c = CircuitRow.column "COL_EFFECT_HEAD_BEFORE" then 1

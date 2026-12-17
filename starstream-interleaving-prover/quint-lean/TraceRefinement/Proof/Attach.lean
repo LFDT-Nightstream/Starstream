@@ -18,10 +18,10 @@ theorem advanceAttach {events : EventSet} {w m f s} (sel : ExecutionRows.Selecte
     (rep : Represents (registers (circuit.stateIn w)) m s) (available : RowAvailable events w) :
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧
       t.state.tx_signers = s.state.tx_signers := by
-  obtain ⟨running, coord, _, allowed⟩ := scriptCallGuard (by decide) sel satisfied rep
+  obtain ⟨running, coord, _, allowed, _⟩ := scriptCallGuard (by decide) sel satisfied rep
   have saved := programFrames (by decide) sel satisfied replay rep «starstream::UNIT_VALUE» none
-  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextUtxo, _, resources, counts, stamps, tokens, _⟩ := rep
-  rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextUtxo resources stamps tokens
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, _, resources, counts, stamps, tokens, _⟩ := rep
+  rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextCoord nextUtxo resources stamps tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   obtain ⟨receiver, dest, target, owner, ⟨i, isToken⟩, ⟨j, isUtxo⟩⟩ :=
     resources.attach sel satisfied replay curr
@@ -51,6 +51,7 @@ theorem advanceAttach {events : EventSet} {w m f s} (sel : ExecutionRows.Selecte
       (contextKeepGuest (by decide) (by decide) sel replay ctx rfl (fun h => by cases h))
   · exact saved
   · exact fun h => by rcases h with h | h <;> cases h
+  · exact (ExecutionRows.nextCoordStable (by decide) sel satisfied).trans nextCoord
   · exact (ExecutionRows.nextUtxoStable (by decide) sel satisfied).trans nextUtxo
   · exact fun h => by cases h
   · exact resources.push (by decide) sel satisfied replay running target rfl rfl
@@ -72,9 +73,9 @@ theorem advanceEnterAttach {events : EventSet} {w m f s} (sel : ExecutionRows.Se
     (rep : Represents (registers (circuit.stateIn w)) m s) (wf : WellFormed s) (available : RowAvailable events w) :
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧
       t.state.tx_signers = s.state.tx_signers := by
-  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextUtxo, _, resources, counts, stamps,
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, _, resources, counts, stamps,
     tokens, attachment⟩ := rep
-  rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextUtxo resources stamps tokens attachment
+  rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextCoord nextUtxo resources stamps tokens attachment
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have running := ExecutionRows.rowRunning sel satisfied
   have txPhase : s.state.tx_phase = .Running := by
@@ -121,6 +122,7 @@ theorem advanceEnterAttach {events : EventSet} {w m f s} (sel : ExecutionRows.Se
       (contextKeepGuest (by decide) (by decide) sel replay ctx rfl (fun h => by cases h))
   · exact frames.keep (FrameMemory.stable (by decide) sel satisfied replay)
   · exact fun h => by rcases h with h | h <;> cases h
+  · exact (ExecutionRows.nextCoordStable (by decide) sel satisfied).trans nextCoord
   · exact (ExecutionRows.nextUtxoStable (by decide) sel satisfied).trans nextUtxo
   · exact fun h => by cases h
   · exact bindings

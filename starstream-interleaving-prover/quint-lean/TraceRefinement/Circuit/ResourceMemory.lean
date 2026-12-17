@@ -92,6 +92,16 @@ theorem resolverStable {op w m f} (other : ¬binds op) (empty : NoArguments op w
     (sel : Selected op w) (sat : circuit.Sat w) (replay : Replay m (circuit.events w) f) :
     f resolver = m resolver := (resolverUnwritten other empty sel sat replay).1
 
+/-- Active argument ports read in the calling coordinator's handle namespace. -/
+theorem argumentRead {w m f} (sel : Selected .callCoordinator w) (sat : circuit.Sat w)
+    (replay : Replay m (circuit.events w) f) (i : Fin 4)
+    (on : EffectPorts.gate w (column "COL_CALL_HANDLE_READ" i)) :
+    m resolver [word w (column "COL_CURR_BEFORE"), word w (column "COL_CALL_HANDLE" i)] =
+      some (word w (resourceId i)) := by
+  have reads := (resolverUnwritten (by decide) (by intro h; cases h) sel sat replay).2
+  exact reads _ _ (EffectPorts.readEvent (cs := [column "COL_CURR_BEFORE", column "COL_CALL_HANDLE" i])
+    (v := resourceId i) (by fin_cases i <;> decide) on)
+
 theorem methodTarget {op w m f} (which : op = .hasMethod ∨ op = .callMethod)
     (sel : Selected op w) (sat : circuit.Sat w)
     (replay : Replay m (circuit.events w) f) :

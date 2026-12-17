@@ -66,7 +66,7 @@ theorem scriptCallGuard {op w m s} (which : ExecutionRows.scriptCall op)
     (sel : ExecutionRows.Selected op w) (satisfied : circuit.Sat w)
     (rep : Represents (registers (circuit.stateIn w)) m s) :
     s.state.tx_phase = .Running ∧ «starstream::is_coord» s.state.curr = true ∧
-    Allowed s .NewUtxo ∧ Allowed s .CallMethod := by
+    Allowed s .NewUtxo ∧ Allowed s .CallMethod ∧ Allowed s .CallCoordinator := by
   have tx := rep.txPhase
   have stack := rep.stack
   have phase := rep.currPhase
@@ -96,8 +96,8 @@ theorem scriptCallGuard {op w m s} (which : ExecutionRows.scriptCall op)
   refine ⟨txPhase, by rw [isCoord]; rfl, ?_⟩
   rcases live with h | h <;> simp_all [Allowed, action_allowed, FieldRepresentation.get, getFrom]
 
-/-- Method calls and attachments save the coordinator in a plain program frame. -/
-theorem programFrames {op : ExecutionRows.Opcode} {w m f s} (which : op = .attach ∨ op = .callMethod)
+/-- Coordinator calls, method calls and attachments save the coordinator in a plain program frame. -/
+theorem programFrames {op : ExecutionRows.Opcode} {w m f s} (which : op = .attach ∨ op = .callMethod ∨ op = .callCoordinator)
     (sel : ExecutionRows.Selected op w) (satisfied : circuit.Sat w)
     (replay : Replay m (circuit.events w) f)
     (rep : Represents (registers (circuit.stateIn w)) m s) (args : List Int) (identity : Option String) :
@@ -106,7 +106,7 @@ theorem programFrames {op : ExecutionRows.Opcode} {w m f s} (which : op = .attac
       expected_arguments := args, expected_result := «starstream::UNIT_VALUE»,
       expected_identity := identity, saved_phase := s.state.curr_cid_phase,
       saved_effect_head := s.state.effect_head, saved_effect_depth := s.state.effect_local_depth }]) := by
-  have pushing : op.pushes = true := by rcases which with rfl | rfl <;> rfl
+  have pushing : op.pushes = true := by rcases which with rfl | rfl | rfl <;> rfl
   have stack := rep.stack
   rw [registersIn] at stack
   have saves := ExecutionRows.pushSaves pushing sel satisfied

@@ -21,8 +21,8 @@ theorem advanceRaise {events : EventSet} {w m f s} (sel : ExecutionRows.Selected
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
     (rep : Represents (registers (circuit.stateIn w)) m s) (available : RowAvailable events w) :
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.state.tx_signers = s.state.tx_signers := by
-  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextUtxo, _, resources, counts, stamps, tokens, _⟩ := rep
-  rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextUtxo resources stamps tokens
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, _, resources, counts, stamps, tokens, _⟩ := rep
+  rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextCoord nextUtxo resources stamps tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have methods := EffectDictionary.lengthPreserved satisfied
   have running := ExecutionRows.rowRunning sel satisfied
@@ -75,6 +75,7 @@ theorem advanceRaise {events : EventSet} {w m f s} (sel : ExecutionRows.Selected
       congrArg (fun x : F => (x.val : Int)) (ExecutionRows.effectFrame (Or.inl rfl) sel satisfied)
     exact ⟨fun _ => rfl, fun _ => flag⟩
   · exact fun h => by rcases h with h | h <;> cases h
+  · exact (ExecutionRows.nextCoordStable (by decide) sel satisfied).trans nextCoord
   · exact (ExecutionRows.nextUtxoStable (by decide) sel satisfied).trans nextUtxo
   · exact fun h => by cases h
   · exact resources.keep (by decide) sel satisfied replay rfl rfl rfl
@@ -87,8 +88,8 @@ theorem advanceSearch {events : EventSet} {op w m f s}
     (which : op = .skipEffectHandler ∨ op = .enterEffectHandler) (sel : ExecutionRows.Selected op w)
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f) (rep : Represents (registers (circuit.stateIn w)) m s) (wf : WellFormed s) (available : RowAvailable events w) :
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.state.tx_signers = s.state.tx_signers := by
-  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextUtxo, _, resources, counts, stamps, tokens, _⟩ := rep
-  rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextUtxo resources stamps tokens
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, _, resources, counts, stamps, tokens, _⟩ := rep
+  rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextCoord nextUtxo resources stamps tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have methods := EffectDictionary.lengthPreserved satisfied
   have running := ExecutionRows.rowRunning sel satisfied
@@ -111,6 +112,7 @@ theorem advanceSearch {events : EventSet} {op w m f s}
   obtain ⟨name, dict, tables, pre⟩ := ctx
   obtain ⟨nonToken, slot, limbs, stored, kind, identity, arguments⟩ := pre pending
   have hs := (ExecutionRows.stackStable (by rcases which with rfl | rfl <;> decide) sel satisfied).trans stack
+  have coordStable := (ExecutionRows.nextCoordStable (by rcases which with rfl | rfl <;> decide) sel satisfied).trans nextCoord
   have hn := (ExecutionRows.nextUtxoStable (by rcases which with rfl | rfl <;> decide) sel satisfied).trans nextUtxo
   have parents := BoundaryReplay.parentUnwritten sel (by rcases which with rfl | rfl <;> decide) replay
   have arena := (ExecutionRows.arenaStable (by rcases which with rfl | rfl <;> decide) sel satisfied).trans arenaLength
@@ -178,6 +180,7 @@ theorem advanceSearch {events : EventSet} {op w m f s}
           EffectFrame.keep (by decide) sel replay stored, kind, nameEq ▸ identity, arguments⟩⟩
       · exact framesOut
       · exact fun h => by rcases h with h | h <;> exact absurd (pending.symm.trans h) (by decide)
+      · exact coordStable
       · exact hn
       · exact fun h => absurd (pending.symm.trans h) (by decide)
       · exact resources.keep (by decide) sel satisfied replay rfl rfl rfl
@@ -223,6 +226,7 @@ theorem advanceSearch {events : EventSet} {op w m f s}
       · exact .cast methods ⟨name, dictOut, tablesOut, fun h => by cases h⟩
       · exact framesOut
       · exact fun h => by rcases h with h | h <;> cases h
+      · exact coordStable
       · exact hn
       · exact fun h => by cases h
       · exact resources.keep (by decide) sel satisfied replay rfl rfl rfl

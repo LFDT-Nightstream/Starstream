@@ -19,9 +19,9 @@ theorem advanceRegistration {events : EventSet} {op w m f s} (which : MethodMemo
     (rep : Represents (registers (circuit.stateIn w)) m s) (wf : WellFormed s) (available : RowAvailable events w) :
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧
       t.state.tx_signers = s.state.tx_signers := by
-  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextUtxo, _,
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, _,
     resources, counts, stamps, tokens, _⟩ := rep
-  rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextUtxo resources stamps tokens
+  rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextCoord nextUtxo resources stamps tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have running := ExecutionRows.rowRunning sel satisfied
   have txPhase : s.state.tx_phase = .Running := by
@@ -76,6 +76,7 @@ theorem advanceRegistration {events : EventSet} {op w m f s} (which : MethodMemo
         (contextKeepGuest (by decide) (by decide) sel replay ctx rfl (fun h => by cases h)),
       frames.keep (FrameMemory.stable (by decide) sel satisfied replay),
       fun h => (by rcases h with h | h <;> cases h),
+      (ExecutionRows.nextCoordStable (by decide) sel satisfied).trans nextCoord,
       (ExecutionRows.nextUtxoStable (by decide) sel satisfied).trans nextUtxo,
       fun h => (by cases h),
       resources.keep (by decide) sel satisfied replay rfl rfl rfl,

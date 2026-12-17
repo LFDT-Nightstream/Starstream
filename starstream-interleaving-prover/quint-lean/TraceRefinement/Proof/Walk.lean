@@ -6,6 +6,7 @@ import TraceRefinement.Proof.Construct
 import TraceRefinement.Proof.Attach
 import TraceRefinement.Proof.Registration
 import TraceRefinement.Proof.MethodCall
+import TraceRefinement.Proof.Coordinator
 
 /-! The dispatch over all supported opcodes and the induction over rows. -/
 
@@ -34,6 +35,7 @@ private theorem advanceCovered {events : EventSet} {w m f s} (op : ExecutionRows
   | yieldBegin => exact advanceRegistration (Or.inl rfl) sel satisfied replay rep wf available
   | registerMethod => exact advanceRegistration (Or.inr rfl) sel satisfied replay rep wf available
   | attach => exact advanceAttach sel satisfied replay rep available
+  | callCoordinator => exact advanceCallCoordinator sel satisfied replay rep available
   | callMethod => exact advanceCallMethod sel satisfied replay rep wf available
   | hasMethod => exact advance (op := .hasMethod) sel satisfied replay rep wf available (by simp)
   | upcast => exact advance (op := .upcast) sel satisfied replay rep wf available (by simp)

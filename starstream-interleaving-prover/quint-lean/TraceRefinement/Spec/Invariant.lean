@@ -112,7 +112,7 @@ private theorem pastCtor {s : SpecState} {op : Opcode} (other : op ≠ .EnterCon
   intro phase
   cases op <;> simp_all [Allowed, action_allowed, guest_executing, FieldRepresentation.get, getFrom]
 
-private theorem PendingResources.clear {s : SpecState} {op : Opcode} (h : PendingResources s)
+theorem PendingResources.clear {s : SpecState} {op : Opcode} (h : PendingResources s)
     (allowed : Allowed s op) (other : op ≠ .EnterCall) :
     s.state.pending_resources = «starstream::empty_pending_resources» := by
   apply h.empty
