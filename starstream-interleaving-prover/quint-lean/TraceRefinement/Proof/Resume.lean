@@ -56,7 +56,7 @@ theorem advanceExit {events : EventSet} {w m f s} (sel : ExecutionRows.Selected 
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextCoord nextUtxo resources stamps tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have methods := EffectDictionary.lengthPreserved satisfied
-  have running := ExecutionRows.rowRunning sel satisfied
+  have running := ExecutionRows.rowRunning sel satisfied (by decide)
   have ht := running.2.trans (running.1.symm.trans tx)
   have txPhase : s.state.tx_phase = .Running := by
     have eq := running.1.symm.trans tx
@@ -68,9 +68,9 @@ theorem advanceExit {events : EventSet} {w m f s} (sel : ExecutionRows.Selected 
   have nonToken (i : Int) (hc : s.state.curr = .Token i) : False := by
     rw [hc] at curr
     exact ExecutionRows.eventOwnerNotToken (Or.inr (Or.inr (Or.inl rfl))) sel satisfied i curr
-  have nonempty : 0 < Quint.List.length s.state.call_stack := stack ▸ ExecutionRows.rowStackPositive sel satisfied
+  have nonempty : 0 < Quint.List.length s.state.call_stack := stack ▸ ExecutionRows.rowStackPositive sel satisfied (by decide)
   have len : 0 < s.state.call_stack.length := by simpa [Quint.List.length] using nonempty
-  have allowed := exitAllowed txPhase nonempty (runningOfCode curr (ExecutionRows.rowCoroutinePositive sel satisfied)) nonToken executing
+  have allowed := exitAllowed txPhase nonempty (runningOfCode curr (ExecutionRows.rowCoroutinePositive sel satisfied (by decide))) nonToken executing
   -- The frame memories at the top of the stack describe the Quint frame.
   have frameAddr := ExecutionRows.readFrameAddress rfl sel satisfied
   change word w FrameMemory.frame = word w (CircuitRow.column "COL_CALL_SP_BEFORE") - 1 at frameAddr
@@ -126,7 +126,7 @@ theorem advanceResume {events : EventSet} {w m f s} (sel : ExecutionRows.Selecte
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx resume nextCoord nextUtxo resources stamps tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have methods := EffectDictionary.lengthPreserved satisfied
-  have running := ExecutionRows.rowRunning sel satisfied
+  have running := ExecutionRows.rowRunning sel satisfied (by decide)
   have ht := running.2.trans (running.1.symm.trans tx)
   have txPhase : s.state.tx_phase = .Running := by
     have eq := running.1.symm.trans tx
@@ -136,7 +136,7 @@ theorem advanceResume {events : EventSet} {w m f s} (sel : ExecutionRows.Selecte
     have eq := (congrArg (fun x : F => (x.val : Int)) (ExecutionRows.resumePhase sel satisfied)).symm.trans phase
     revert eq; cases s.state.curr_cid_phase <;> decide
   have expected := resume (Or.inl pending)
-  have nonempty : 0 < Quint.List.length s.state.call_stack := stack ▸ ExecutionRows.rowStackPositive sel satisfied
+  have nonempty : 0 < Quint.List.length s.state.call_stack := stack ▸ ExecutionRows.rowStackPositive sel satisfied (by decide)
   have len : 0 < s.state.call_stack.length := by simpa [Quint.List.length] using nonempty
   have frameAddr := ExecutionRows.readFrameAddress rfl sel satisfied
   change word w FrameMemory.frame = word w (CircuitRow.column "COL_CALL_SP_BEFORE") - 1 at frameAddr
@@ -149,7 +149,7 @@ theorem advanceResume {events : EventSet} {w m f s} (sel : ExecutionRows.Selecte
     congrArg (fun x : F => (x.val : Int)) (ExecutionRows.effectFrame (Or.inr (Or.inr rfl)) sel satisfied)
   have kind := (cells.isEffect _ readEffect).mp flag
   have resting := raised.resting len
-  have allowed := resumeAllowed txPhase nonempty (runningOfCode curr (ExecutionRows.rowCoroutinePositive sel satisfied)) (fun i hi => (token i hi).2 pending) pending
+  have allowed := resumeAllowed txPhase nonempty (runningOfCode curr (ExecutionRows.rowCoroutinePositive sel satisfied (by decide))) (fun i hi => (token i hi).2 pending) pending
   have parents := BoundaryReplay.parentUnwritten sel (by decide) replay
   obtain ⟨name, dict, tables, _⟩ := ctx
   refine ⟨afterResume s (Operands.result w), matchingStepOfBranch .resumeEffect sel.active rfl
@@ -205,7 +205,8 @@ theorem advanceReceive {events : EventSet} {op w m f s}
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx result nextCoord nextUtxo resources stamps tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have methods := EffectDictionary.lengthPreserved satisfied
-  have running := ExecutionRows.rowRunning sel satisfied
+  have exec : op ≠ .preloadMethod := by rcases which with rfl | rfl <;> decide
+  have running := ExecutionRows.rowRunning sel satisfied exec
   have ht := running.2.trans (running.1.symm.trans tx)
   have txPhase : s.state.tx_phase = .Running := by
     have eq := running.1.symm.trans tx
@@ -219,7 +220,7 @@ theorem advanceReceive {events : EventSet} {op w m f s}
   have nonToken (i : Int) (hc : s.state.curr = .Token i) : False := by
     rw [hc] at curr
     exact ExecutionRows.eventOwnerNotToken (Or.inr (Or.inr (Or.inr (which.imp_right Or.inl)))) sel satisfied i curr
-  have nonempty : 0 < Quint.List.length s.state.call_stack := stack ▸ ExecutionRows.rowStackPositive sel satisfied
+  have nonempty : 0 < Quint.List.length s.state.call_stack := stack ▸ ExecutionRows.rowStackPositive sel satisfied exec
   have len : 0 < s.state.call_stack.length := by simpa [Quint.List.length] using nonempty
   have frameAddr := ExecutionRows.readFrameAddress (by rcases which with rfl | rfl <;> rfl) sel satisfied
   change word w FrameMemory.frame = word w (CircuitRow.column "COL_CALL_SP_BEFORE") - 1 at frameAddr
@@ -232,7 +233,7 @@ theorem advanceReceive {events : EventSet} {op w m f s}
   have caller : («utils::last» s.state.call_stack).caller = s.state.curr :=
     coroutineCode_injective ((cells.caller _ readCaller).symm.trans (target.trans curr))
   have resting := saved.resting len
-  have turn := runningOfCode curr (ExecutionRows.rowCoroutinePositive sel satisfied)
+  have turn := runningOfCode curr (ExecutionRows.rowCoroutinePositive sel satisfied exec)
   have notPush : op ≠ .pushEffectHandlerFrame := by rcases which with rfl | rfl <;> decide
   have notAdd : op ≠ .addEffectHandler := by rcases which with rfl | rfl <;> decide
   have parents := BoundaryReplay.parentUnwritten sel notPush replay

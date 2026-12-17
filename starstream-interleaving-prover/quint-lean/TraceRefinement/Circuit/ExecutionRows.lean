@@ -12,7 +12,7 @@ set_option maxHeartbeats 1500000
 inductive Opcode | assertSignedBy | upcast | hasMethod | popEffectHandlerFrame | pushEffectHandlerFrame | addEffectHandler
   | raiseEffect | skipEffectHandler | enterEffectHandler | exitEffectHandler | resumeEffect
   | receiveCallResult | returnCall | newUtxo | enterConstructor | receiveNewResourceHandle | mint | enterMint | attach | enterAttach
-  | yieldBegin | registerMethod | callMethod | enterCall | callCoordinator
+  | yieldBegin | registerMethod | preloadMethod | callMethod | enterCall | callCoordinator
 deriving DecidableEq
 
 def Opcode.selector : Opcode → Nat
@@ -30,6 +30,7 @@ def Opcode.selector : Opcode → Nat
   | .receiveCallResult => column "COL_SEL_RECEIVE_CALL_RESULT"
   | .returnCall => column "COL_SEL_RETURN"
   | .receiveNewResourceHandle => column "COL_SEL_RECEIVE_NEW_RESOURCE_HANDLE"
+  | .preloadMethod => column "COL_SEL_PRELOAD_METHOD"
   | .registerMethod => column "COL_SEL_REGISTER_METHOD"
   | .yieldBegin => column "COL_SEL_YIELD_BEGIN"
   | .enterAttach => column "COL_SEL_ENTER_ATTACH"
@@ -244,12 +245,13 @@ theorem rowCurrPreserved {op w} (ok : Opcode.transfers op = false) (sel : Select
 theorem currPreserved {op w} (sel : GuestSelected op w) (sat : circuit.Sat w) :
     word w (column "COL_CURR_AFTER") = word w (column "COL_CURR_BEFORE") := rowCurrPreserved (by cases op <;> decide) sel sat
 
-theorem rowRunning {op w} (sel : Selected op w) (sat : circuit.Sat w) :
+theorem rowRunning {op w} (sel : Selected op w) (sat : circuit.Sat w)
+    (exec : op ≠ .preloadMethod) :
     word w (column "COL_TX_PHASE_BEFORE") = 1 ∧ word w (column "COL_TX_PHASE_AFTER") = 1 := by
   have before : (⟨k 1, ⟨-1, [((column "COL_TX_PHASE_BEFORE"),1)]⟩, k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) := by
-    cases op <;> exact exported sel sat 0 rows0
+    cases op <;> first | contradiction | exact exported sel sat 0 rows0
   have aft : (⟨k 1, ⟨-1, [((column "COL_TX_PHASE_AFTER"),1)]⟩, k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) := by
-    cases op <;> exact exported sel sat 0 rows0
+    cases op <;> first | contradiction | exact exported sel sat 0 rows0
   have get (c : Nat) (h : (⟨k 1, ⟨-1, [(c,1)]⟩, k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w)) :
       word w c = 1 := by
     have eq : circuit.env w c = 1 := by
@@ -271,20 +273,22 @@ private theorem nonzero {w : circuit.Assignment} {a inv : Nat}
   unfold word
   omega
 
-theorem rowStackPositive {op w} (sel : Selected op w) (sat : circuit.Sat w) : 0 < word w (column "COL_CALL_SP_BEFORE") := by
+theorem rowStackPositive {op w} (sel : Selected op w) (sat : circuit.Sat w)
+    (exec : op ≠ .preloadMethod) : 0 < word w (column "COL_CALL_SP_BEFORE") := by
   apply nonzero (inv := column "COL_CALL_SP_BEFORE_INVERSE")
-  cases op <;> exact exported sel sat 0 rows0
+  cases op <;> first | contradiction | exact exported sel sat 0 rows0
 
-/-- No opcode runs for coroutine code zero, the transaction context. -/
-theorem rowCoroutinePositive {op w} (sel : Selected op w) (sat : circuit.Sat w) : 0 < word w (column "COL_CURR_BEFORE") := by
+/-- No execution opcode runs for coroutine code zero, the transaction context. -/
+theorem rowCoroutinePositive {op w} (sel : Selected op w) (sat : circuit.Sat w)
+    (exec : op ≠ .preloadMethod) : 0 < word w (column "COL_CURR_BEFORE") := by
   apply nonzero (inv := column "COL_CURR_BEFORE_INVERSE")
-  cases op <;> exact exported sel sat 0 rows0
+  cases op <;> first | contradiction | exact exported sel sat 0 rows0
 
 theorem running {op w} (sel : GuestSelected op w) (sat : circuit.Sat w) :
-    word w (column "COL_TX_PHASE_BEFORE") = 1 ∧ word w (column "COL_TX_PHASE_AFTER") = 1 := rowRunning sel sat
+    word w (column "COL_TX_PHASE_BEFORE") = 1 ∧ word w (column "COL_TX_PHASE_AFTER") = 1 := rowRunning sel sat (by cases op <;> decide)
 
 theorem stackPositive {op w} (sel : GuestSelected op w) (sat : circuit.Sat w) :
-    0 < word w (column "COL_CALL_SP_BEFORE") := rowStackPositive sel sat
+    0 < word w (column "COL_CALL_SP_BEFORE") := rowStackPositive sel sat (by cases op <;> decide)
 
 theorem popDepthPositive {w} (sel : GuestSelected .popEffectHandlerFrame w) (sat : circuit.Sat w) :
     0 < word w (column "COL_EFFECT_DEPTH_BEFORE") := by
@@ -653,7 +657,7 @@ theorem readFrameAddress {op w} (reads : op.readsFrame = true)
     apply sub_eq_zero.mp
     simpa [Row.holds_bilinear, k, lc, Lin.eval, sub_eq_add_neg, add_comm, add_left_comm, add_assoc] using h
   have vals := congrArg Fin.val succ
-  have pos := rowStackPositive sel sat
+  have pos := rowStackPositive sel sat (by rintro rfl; exact absurd reads (by decide))
   have bound := (circuit.env w (column "COL_CALL_STACK_FRAME")).isLt
   simp only [Fin.val_add, show (1 : F).val = 1 by rfl] at vals
   unfold word Params.v1Modulus at *
@@ -758,7 +762,7 @@ theorem receiveStack {op w} (receives : op.receives = true) (sel : Selected op w
     apply sub_eq_zero.mp
     simpa [Row.holds_bilinear, k, Lin.eval, sub_eq_add_neg, add_comm, add_left_comm, add_assoc] using h
   have vals := congrArg Fin.val succ
-  have pos := rowStackPositive sel sat
+  have pos := rowStackPositive sel sat (by rintro rfl; exact absurd receives (by decide))
   have bound := (circuit.env w (column "COL_CALL_SP_AFTER")).isLt
   simp only [Fin.val_add, show (1 : F).val = 1 by rfl] at vals
   unfold word Params.v1Modulus at *

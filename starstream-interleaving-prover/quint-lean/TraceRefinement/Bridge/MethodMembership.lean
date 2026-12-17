@@ -102,34 +102,37 @@ private theorem memInsert (xs : Quint.Set String) (x y : String) : x ∈ «utils
   grind
 
 /-- Dictionary uniqueness ensures that adding this method changes no other slot. -/
-theorem MethodMembership.register {w m f s} (h : MethodMembership (length w) m s) (wf : WellFormed s)
-    (sel : Selected .registerMethod w) (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
-    (curr : word w (column "COL_CURR_BEFORE") = coroutineCode s.state.curr) :
-    MethodMembership (word w (column "COL_METHOD_DICTIONARY_LEN_AFTER")) f
-      (afterRegisterMethod s (Operands.eventIdentity w)) := by
+theorem MethodMembership.append {op w m f s} {t : SpecState} (h : MethodMembership (length w) m s)
+    (wf : WellFormed s) (which : MethodMemory.appends op) (sel : Selected op w) (satisfied : circuit.Sat w)
+    (replay : Replay m (circuit.events w) f) {target : CoroutineId}
+    (utxo : target = .Utxo (word w MethodMemory.index)) (enabled : target ∈ s.state.enabled_methods)
+    (next : t.state.next_utxo_id = s.state.next_utxo_id)
+    (updated : t.state.enabled_methods = Quint.Map.setBy s.state.enabled_methods target
+      (fun prev => «utils::insert» prev (Operands.eventIdentity w))) :
+    MethodMembership (word w (column "COL_METHOD_DICTIONARY_LEN_AFTER")) f t := by
   obtain ⟨name, dict, gens, slots, cells⟩ := h
-  have on := MethodMemory.lookup (by decide) sel satisfied
+  have on := MethodMemory.lookup (Or.inl which) sel satisfied
   have decoded := EffectDictionary.nameOfRow replay dict satisfied on
   have valid := EffectDictionary.slotBound satisfied on
-  obtain ⟨old, read, write⟩ := MethodMemory.stamp sel satisfied replay
+  obtain ⟨old, read, write⟩ := MethodMemory.stamp which sel satisfied replay
   change f MethodMemory.membership = update m MethodMemory.membership
     [word w MethodMemory.index, slot w] (old + 1) MethodMemory.membership at write
-  have utxo : s.state.curr = .Utxo (word w MethodMemory.index) :=
-    coroutineCode_injective (curr.symm.trans (MethodMemory.currentUtxo (by decide) sel satisfied))
-  have enabled := wf.enabled.curr _ utxo
   obtain ⟨j, eq, lt⟩ := (wf.targets _ enabled).1
   rw [utxo] at eq enabled
   cases CoroutineId.Utxo.inj eq
-  rw [EffectDictionary.lengthPreserved satisfied, ← decoded]
+  rw [EffectDictionary.lengthPreserved satisfied]
+  rw [← decoded, utxo] at updated
+  unfold MethodMembership
+  rw [updated, next]
   refine ⟨name, EffectDictionary.keep replay dict, ?_, ?_, ?_⟩
-  · rw [MethodMemory.generationStable (by decide) sel replay]
+  · rw [MethodMemory.generationStable (by rcases which with rfl | rfl <;> decide) sel replay]
     exact gens
   · rw [write]
     intro i k v lo hi cell future
     by_cases same : i = word w MethodMemory.index
     · subst i; exact absurd future (Int.not_le.mpr lt)
     · simp [update, same] at cell; exact slots i k v lo hi cell future
-  · rw [MethodMemory.generationStable (by decide) sel replay, write]
+  · rw [MethodMemory.generationStable (by rcases which with rfl | rfl <;> decide) sel replay, write]
     intro i g gen k lo hi v cell
     by_cases same : i = word w MethodMemory.index
     · subst i
@@ -138,14 +141,14 @@ theorem MethodMembership.register {w m f s} (h : MethodMembership (length w) m s
       by_cases hit : k = slot w
       · subst k
         simp [update] at cell
-        simp [afterRegisterMethod, Quint.Map.setBy, utxo, memInsert, ← cell]
+        simp [Quint.Map.setBy, memInsert, ← cell]
       · simp [update, hit] at cell
         have other : name k ≠ name (slot w) := fun e => hit (dict.unique _ _ lo hi valid.1 valid.2 e)
         obtain ⟨bound, known⟩ := cells _ _ read k lo hi v cell
         refine ⟨bound, ?_⟩
-        simpa [afterRegisterMethod, Quint.Map.setBy, utxo, memInsert, other] using known enabled
+        simpa [Quint.Map.setBy, memInsert, other] using known enabled
     · simp [update, same] at cell
-      simpa [afterRegisterMethod, Quint.Map.setBy, utxo, Quint.Map.get_put, same, Ne.symm same] using
+      simpa [Quint.Map.setBy, Quint.Map.get_put, same, Ne.symm same] using
         cells i g gen k lo hi v cell
 
 /-- Resolve the caller's handle and compare the current stamp at the selected slot. -/

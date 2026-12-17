@@ -36,7 +36,7 @@ theorem advanceAttach {events : EventSet} {w m f s} (sel : ExecutionRows.Selecte
   have parents := BoundaryReplay.parentUnwritten sel (by decide) replay
   have pushing : ExecutionRows.Opcode.attach.pushes = true := rfl
   constructor <;> try first | rw [registersOut] | rw [parents]
-  · have run := ExecutionRows.rowRunning sel satisfied
+  · have run := ExecutionRows.rowRunning sel satisfied (by decide)
     exact run.2.trans (run.1.symm.trans tx)
   · exact (ExecutionRows.transferTarget (by decide) sel satisfied).trans target
   · exact congrArg (fun x : F => (x.val : Int)) phaseOut
@@ -77,7 +77,7 @@ theorem advanceEnterAttach {events : EventSet} {w m f s} (sel : ExecutionRows.Se
     tokens, attachment⟩ := rep
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextCoord nextUtxo resources stamps tokens attachment
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
-  have running := ExecutionRows.rowRunning sel satisfied
+  have running := ExecutionRows.rowRunning sel satisfied (by decide)
   have txPhase : s.state.tx_phase = .Running := by
     have eq := running.1.symm.trans tx
     revert eq; cases s.state.tx_phase <;> decide
@@ -88,7 +88,7 @@ theorem advanceEnterAttach {events : EventSet} {w m f s} (sel : ExecutionRows.Se
     revert eq; cases s.state.curr_cid_phase <;> decide
   obtain ⟨i, code⟩ := ExecutionRows.tokenEntry (Or.inr rfl) sel satisfied
   have token : s.state.curr = .Token i := coroutineCode_injective (curr.symm.trans code)
-  have nonempty : 0 < Quint.List.length s.state.call_stack := stack ▸ ExecutionRows.rowStackPositive sel satisfied
+  have nonempty : 0 < Quint.List.length s.state.call_stack := stack ▸ ExecutionRows.rowStackPositive sel satisfied (by decide)
   have allowed : Allowed s .EnterCall := by
     simp [Allowed, action_allowed, FieldRepresentation.get, getFrom, token, entering, txPhase, nonempty]
   -- The owner lookup is totalized in Lean. Its domain still matters for Quint replay.

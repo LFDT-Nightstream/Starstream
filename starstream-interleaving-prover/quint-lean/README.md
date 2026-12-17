@@ -1,7 +1,7 @@
 # Quint on the circuit's Lean 4.36 toolchain
 
 This experiment checks segments containing signer checks, effect-scope updates, handler dispatch,
-returns, UTXO creation, method registration, queries, calls and entry, coordinator calls and entry,
+returns, UTXO creation, method preloading, registration, queries, calls and entry, coordinator calls and entry,
 token minting, constructor entry, handle receipt, upcasts and token attachment against
 the imported Quint actions and the Rust circuit export. Install the Quint CLI pinned
 by the specification and run the check from the repository root:
@@ -70,7 +70,7 @@ The rest is internal and sits under `TraceRefinement/`:
 - `traceRefinement` takes an accepted circuit run, an abstract starting state
   represented by its input columns and initial memory, and a signer preload
   predicate on that memory. `Supported` checks the selector against the
-  twenty-five supported opcodes. For a supported trace, the theorem
+  twenty-six supported opcodes. For a supported trace, the theorem
   constructs a sequence of Quint steps and proves that the output columns
   and final memory represent the final abstract state. The signer preload
   predicate also holds at the end.
@@ -103,7 +103,7 @@ The rest is internal and sits under `TraceRefinement/`:
   and operands against the circuit row. `branchRecordsEvent` proves that every
   branch of `take` leaves in `last_event` an event from that set with the
   branch's own constructor, so labelling a step by `last_event` loses nothing.
-  The axiom check on `segmentRefinement` covers all twenty-five opcode proofs and
+  The axiom check on `segmentRefinement` covers all twenty-six opcode proofs and
   the whole-run theorem.
 
 ### Boundary representation
@@ -129,7 +129,8 @@ ABI count cell to Quint's `abi_method_count` when the UTXO has an entry.
 The count includes duplicate registrations. Cells at or above `next_utxo_id`
 must read zero because `NewUtxo` initializes the count in Quint without
 writing RAM. `YieldBegin` clears the current UTXO's count. `RegisterMethod`
-increments it even for a duplicate method. Both counts are bytes, so the
+increments it for the current UTXO and `PreloadMethod` for the last loaded
+input, even for duplicate methods. Both counts are bytes, so the
 increment cannot wrap in the field and the incoming count must be below 255.
 Quint appends the method to the ordered registrations and inserts it into
 the enabled set. The ordered list and the ordinal RAM used by `ReadAbi`
@@ -141,7 +142,8 @@ generation `g`, a method is enabled exactly when its dictionary slot holds
 the stamp `g + 1`. This leaves zero available for unwritten cells. No stamp
 can exceed `g + 1`, so incrementing the generation on `YieldBegin` invalidates
 every old registration. For a future UTXO both the generation and every
-slot still read zero, so `NewUtxo` starts with the empty set without a write. `RegisterMethod` writes the current stamp even for a duplicate.
+slot still read zero, so `NewUtxo` starts with the empty set without a write.
+Both `RegisterMethod` and `PreloadMethod` write the current stamp even for a duplicate.
 `HasMethod` resolves the handle to a UTXO and checks the stamp at the
 selected dictionary slot. The two inverse gadget constraints enforce both
 the positive and negative answers. `CallMethod` uses the same resolver
@@ -257,7 +259,8 @@ caller from the frame and hands the turn back.
 show. Its fields capture the following facts.
 
 - `loading`: before `begin_execution` the phase is still `Executing`, so the
-  entry frame saves a phase a caller can be in.
+  entry frame saves a phase a caller can be in. The list of input ABIs has
+  one element per loaded UTXO, including inputs with no methods yet.
 - `ArenaLinks`: the visible head and every stored parent name an allocated
   node.
 - `LocalScopes`: outside a pending search, the head has enough ancestors to
@@ -320,7 +323,7 @@ against the frame's expected result.
 `Enabled` and `Instances` are about the embedding, not the circuit. Quint
 fails on a missing map key, an out-of-range list index or a slice past the
 end, where the Lean embedding returns a default. A Lean step could then exist
-where Quint has none. These are the partial operations in the twenty-five
+where Quint has none. These are the partial operations in the twenty-six
 supported actions and what makes each defined:
 
 | Operation | Where | Defined by |
@@ -336,6 +339,8 @@ supported actions and what makes each defined:
 | `token_type_ids.get(curr)`, `token_owners.get(curr)` | enter attach | `PendingAttachment` establishes both memberships. |
 | `utxo_lifecycle.get(target)` | call method | `MethodLifecycle` establishes both membership and liveness for the enabled target. |
 | `enabled_methods.get(curr)` | return by a UTXO | `Enabled` |
+| `loaded_input_methods.last()` and `replaceAt` | preload method | `loading` equates the list length to `next_utxo_id`. The row proves this is positive and addresses the last element. |
+| `abi_method_count.get` and the three `setBy` updates | preload method | `ResourceTypes.utxos` and `MethodTargets` establish membership for the last loaded UTXO. |
 | `abi_method_count.get(curr)` and the three `setBy` updates | register method | `Enabled` and `MethodTargets` establish membership in the count, registration list and enabled method maps. |
 
 `call_constructor` has no partial operation: it appends to both stacks and
@@ -386,6 +391,7 @@ remains separate work.
 | `Attach` | The coordinator resolves the token and destination UTXO, claims the detached token, pushes a program frame and the token instance, and gives the token the turn in `CallEnterPending` with local depth zero. |
 | `EnterAttach` | The token checks its type ID, binds a fresh local handle to the destination UTXO and enters `Executing` without changing the call or instance stack. |
 | `YieldBegin` | An executing UTXO with no open local scopes clears its ABI method count, advances its generation and enters `Registering`. The count write uses the UTXO index decoded from the current coroutine ID. |
+| `PreloadMethod` | During loading, before any tokens, the row appends the decoded method to the last input UTXO's ABI. Its boundary ID equals both `4 * next_utxo_id - 3` and `4 * index + 1`, so the count and membership writes target that input. |
 | `RegisterMethod` | A UTXO in `ConstructorExecuting` or `Registering` registers the method decoded from the row's hash limbs, stamps the selected slot, increments its ABI count and continues in `Registering`. |
 | `HasMethod` | The caller’s handle resolves to a UTXO. The result is true exactly when the method decoded from the row belongs to that UTXO’s enabled set. The Quint state is unchanged. |
 | `CallMethod` | A coordinator resolves a handle to a live UTXO outside the instance stack with the requested method enabled. It pushes a program frame and the target instance. The UTXO gets the turn in `CallEnterPending` with the method identity and arguments in the pending registers. |

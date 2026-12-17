@@ -95,7 +95,7 @@ theorem advanceEnterCall {events : EventSet} {w m f s}
     tokens, call⟩ := rep
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextCoord nextUtxo resources stamps tokens call
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
-  have running := ExecutionRows.rowRunning sel satisfied
+  have running := ExecutionRows.rowRunning sel satisfied (by decide)
   have txPhase : s.state.tx_phase = .Running := by
     have eq := running.1.symm.trans tx
     revert eq; cases s.state.tx_phase <;> decide
@@ -107,8 +107,8 @@ theorem advanceEnterCall {events : EventSet} {w m f s}
   have notToken (i : Int) (eq : s.state.curr = .Token i) : False := by
     rw [eq] at curr
     exact ExecutionRows.eventOwnerNotToken (by decide) sel satisfied i curr
-  have turn := runningOfCode curr (ExecutionRows.rowCoroutinePositive sel satisfied)
-  have nonempty : 0 < Quint.List.length s.state.call_stack := stack ▸ ExecutionRows.rowStackPositive sel satisfied
+  have turn := runningOfCode curr (ExecutionRows.rowCoroutinePositive sel satisfied (by decide))
+  have nonempty : 0 < Quint.List.length s.state.call_stack := stack ▸ ExecutionRows.rowStackPositive sel satisfied (by decide)
   have allowed : Allowed s .EnterCall := by
     simp [Allowed, action_allowed, FieldRepresentation.get, getFrom, turn, entering, txPhase, nonempty]
   have kind : («utils::last» s.state.call_stack).kind = .ProgramCall := by

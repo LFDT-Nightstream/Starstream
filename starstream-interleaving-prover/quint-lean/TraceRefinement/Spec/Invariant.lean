@@ -23,7 +23,8 @@ theorem PendingResources.empty {s : SpecState} (h : PendingResources s)
 /-- The effect arena, the local scope path, token turns and the call stack are consistent, and
 nothing has changed the phase before execution begins. -/
 structure WellFormed (s : SpecState) : Prop where
-  loading : s.state.tx_phase = .Loading → s.state.curr_cid_phase = .Executing
+  loading : s.state.tx_phase = .Loading → s.state.curr_cid_phase = .Executing ∧
+    Quint.List.length s.state.loaded_input_methods = s.state.next_utxo_id
   links : ArenaLinks s.state.effect_arena s.state.effect_head
   localScopes : s.state.curr_cid_phase ≠ .EffectHandlerPending →
     LocalScopes s.state.effect_arena s.state.effect_head s.state.effect_local_depth
@@ -62,7 +63,7 @@ theorem WellFormed.initial {s : SpecState} (fresh : Fresh s) : WellFormed s := b
     · exact ⟨some entry, inputs, outputs, signers, inputTokens, outputTokens, start⟩
   obtain ⟨entry, inputs, outputs, signers, inputTokens, outputTokens, start⟩ := start
   refine ⟨?_, ⟨?_, ?_⟩, ?_, ?_, ?_, ⟨?_, ?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩, ?_, ?_, ?_, ?_, ?_, ?_, ⟨?_, ?_, ?_, ?_, ?_⟩⟩
-  · rw [start]; exact fun _ => rfl
+  · rw [start]; exact fun _ => ⟨rfl, rfl⟩
   · rw [start]; intro i h; cases h
   · rw [start]; intro node member; cases member
   · rw [start]; exact fun _ => .base _ _
@@ -216,7 +217,8 @@ theorem WellFormed.keep {s t : SpecState} (wf : WellFormed s)
     (phase : t.state.curr_cid_phase = s.state.curr_cid_phase ∨
       (Resting s.state.curr_cid_phase ∧ Resting t.state.curr_cid_phase))
     (loading : t.state.tx_phase = .Loading →
-      s.state.tx_phase = .Loading ∧ t.state.curr_cid_phase = s.state.curr_cid_phase) : WellFormed t := by
+      s.state.tx_phase = .Loading ∧ t.state.curr_cid_phase = s.state.curr_cid_phase ∧
+      Quint.List.length t.state.loaded_input_methods = t.state.next_utxo_id) : WellFormed t := by
   have searching : t.state.curr_cid_phase ≠ .EffectHandlerPending → s.state.curr_cid_phase ≠ .EffectHandlerPending := by
     rcases phase with same | ⟨before, _⟩
     · rw [same]; exact id
@@ -230,7 +232,7 @@ theorem WellFormed.keep {s t : SpecState} (wf : WellFormed s)
     rcases phase with same | ⟨before, _⟩
     · rw [same]; exact id
     · exact fun _ => before.running
-  refine ⟨fun l => (loading l).2.trans (wf.loading (loading l).1), by rw [arena, head]; exact wf.links,
+  refine ⟨fun l => ⟨(loading l).2.1.trans (wf.loading (loading l).1).1, (loading l).2.2⟩, by rw [arena, head]; exact wf.links,
     fun search => by rw [arena, head, depth]; exact wf.localScopes (searching search), ?_,
     by rw [arena, stack]; exact wf.saved, ?_, ?_,
     ⟨allocator ▸ wf.context.allocator, instances ▸ wf.context.instances⟩, targets, lifecycle, invocations, pending, attachment, types, ?_⟩
@@ -611,11 +613,11 @@ local macro "unchanged" wf:ident h:ident : tactic =>
       | exact ($wf).invocations.same rfl rfl rfl rfl (fun _ h => h.allocate)
     · first
       | exact ($wf).attachment
-      | have loading := ($wf).loading guards.1
+      | have loading := (($wf).loading guards.1).1
         exact fun pending => by cases loading.symm.trans pending
     · first
       | refine ($wf).types.initType rfl (fun l => ($wf).types.load _ l) ?_ rfl rfl rfl rfl ($wf).types.utxos
-        have loading := ($wf).loading guards.1
+        have loading := (($wf).loading guards.1).1
         exact fun phase => by cases loading.symm.trans phase
       | exact ($wf).types.loadMethods guards.1 rfl rfl rfl rfl rfl rfl rfl
           (fun _ m => putKeeps m) (($wf).types.loadUtxo guards.1)
@@ -632,8 +634,14 @@ local macro "unchanged" wf:ident h:ident : tactic =>
           | exact ($wf).types.bindings
           | exact ($wf).types.bindings.put (($wf).types.bindings _ ((Quint.Map.mem_keys _ _).mp guards.2.1))
     · first
-      | exact fun l => ⟨l, rfl⟩
-      | exact fun l => nomatch l))
+      | exact fun l => ⟨l, rfl, (($wf).loading l).2⟩
+      | intro l; contradiction
+      | intro l
+        refine ⟨l, rfl, ?_⟩
+        have size := (($wf).loading l).2
+        fields
+        simp [Quint.List.length, Quint.List.replaceAt] at size ⊢
+        omega))
 
 private theorem bodyAllowed {s : SpecState} {op} (allowed : Allowed s op)
     (which : op = .EnterConstructor ∨ op = .EnterCall ∨ op = .YieldBegin ∨ op = .RegisterMethod) :
@@ -857,9 +865,9 @@ theorem WellFormed.step {events : EventSet} {s t : SpecState} {branch : Label ev
     simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_begin_execution_resources_21.ext.derived_eq, take_begin_execution_resources_21.ext.tr] at h
     obtain ⟨x, -, -, -, loading, -, -, -, -, -, -, -, loaded, rest⟩ := h
     have resting : Resting s.state.curr_cid_phase := by
-      rw [wf.loading loading]; refine ⟨?_, ?_, ?_, ?_⟩ <;> exact fun h => nomatch h
+      rw [(wf.loading loading).1]; refine ⟨?_, ?_, ?_, ?_⟩ <;> exact fun h => nomatch h
     have entered : Entered s.state.curr_cid_phase := by
-      rw [wf.loading loading]; exact ⟨fun h => (nomatch h), fun h => (nomatch h)⟩
+      rw [(wf.loading loading).1]; exact ⟨fun h => (nomatch h), fun h => (nomatch h)⟩
     called wf rest resting entered
     case lifecycle => exact wf.lifecycle.keep rfl rfl (fun l => nomatch l)
     case callee => exact fun _ h => nomatch h
@@ -874,9 +882,9 @@ theorem WellFormed.step {events : EventSet} {s t : SpecState} {branch : Label ev
     simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_begin_execution_resources_22.ext.derived_eq, take_begin_execution_resources_22.ext.tr] at h
     obtain ⟨x, -, -, -, loading, -, -, -, -, loaded, rest⟩ := h
     have resting : Resting s.state.curr_cid_phase := by
-      rw [wf.loading loading]; refine ⟨?_, ?_, ?_, ?_⟩ <;> exact fun h => nomatch h
+      rw [(wf.loading loading).1]; refine ⟨?_, ?_, ?_, ?_⟩ <;> exact fun h => nomatch h
     have entered : Entered s.state.curr_cid_phase := by
-      rw [wf.loading loading]; exact ⟨fun h => (nomatch h), fun h => (nomatch h)⟩
+      rw [(wf.loading loading).1]; exact ⟨fun h => (nomatch h), fun h => (nomatch h)⟩
     called wf rest resting entered
     case lifecycle => exact wf.lifecycle.keep rfl rfl (fun l => nomatch l)
     case callee => exact fun _ h => nomatch h

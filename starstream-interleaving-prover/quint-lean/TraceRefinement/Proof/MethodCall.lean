@@ -39,7 +39,7 @@ theorem advanceCallMethod {events : EventSet} {w m f s} (sel : ExecutionRows.Sel
   have parents := BoundaryReplay.parentUnwritten sel (by decide) replay
   have pushing : ExecutionRows.Opcode.callMethod.pushes = true := rfl
   constructor <;> try first | rw [registersOut] | rw [parents]
-  · have run := ExecutionRows.rowRunning sel satisfied
+  · have run := ExecutionRows.rowRunning sel satisfied (by decide)
     exact run.2.trans (run.1.symm.trans tx)
   · exact (ExecutionRows.transferTarget (by decide) sel satisfied).trans target
   · exact congrArg (fun x : F => (x.val : Int)) phaseOut

@@ -25,12 +25,12 @@ theorem advanceRaise {events : EventSet} {w m f s} (sel : ExecutionRows.Selected
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextCoord nextUtxo resources stamps tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have methods := EffectDictionary.lengthPreserved satisfied
-  have running := ExecutionRows.rowRunning sel satisfied
+  have running := ExecutionRows.rowRunning sel satisfied (by decide)
   have txPhase : s.state.tx_phase = .Running := by
     have eq := running.1.symm.trans tx
     revert eq
     cases s.state.tx_phase <;> decide
-  have nonempty : 0 < Quint.List.length s.state.call_stack := stack ▸ ExecutionRows.rowStackPositive sel satisfied
+  have nonempty : 0 < Quint.List.length s.state.call_stack := stack ▸ ExecutionRows.rowStackPositive sel satisfied (by decide)
   have live : s.state.curr_cid_phase = .Executing ∨ s.state.curr_cid_phase = .ConstructorExecuting ∨
       s.state.curr_cid_phase = .EffectHandlerExecuting := by
     have vals := ExecutionRows.raisePhase sel satisfied
@@ -42,7 +42,7 @@ theorem advanceRaise {events : EventSet} {w m f s} (sel : ExecutionRows.Selected
   have nonToken (i : Int) (hc : s.state.curr = .Token i) : False := by
     rw [hc] at curr
     exact ExecutionRows.eventOwnerNotToken (Or.inr (Or.inl rfl)) sel satisfied i curr
-  have turn := runningOfCode curr (ExecutionRows.rowCoroutinePositive sel satisfied)
+  have turn := runningOfCode curr (ExecutionRows.rowCoroutinePositive sel satisfied (by decide))
   have allowed : Allowed s .RaiseEffect := by
     rcases live with h | h | h <;> cases hc : s.state.curr <;>
       simp_all [Allowed, action_allowed, FieldRepresentation.get, getFrom]
@@ -92,12 +92,13 @@ theorem advanceSearch {events : EventSet} {op w m f s}
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextCoord nextUtxo resources stamps tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have methods := EffectDictionary.lengthPreserved satisfied
-  have running := ExecutionRows.rowRunning sel satisfied
+  have exec : op ≠ .preloadMethod := by rcases which with rfl | rfl <;> decide
+  have running := ExecutionRows.rowRunning sel satisfied exec
   have ht := running.2.trans (running.1.symm.trans tx)
   have txPhase : s.state.tx_phase = .Running := by
     have eq := running.1.symm.trans tx
     revert eq; cases s.state.tx_phase <;> decide
-  have stackPos := ExecutionRows.rowStackPositive sel satisfied
+  have stackPos := ExecutionRows.rowStackPositive sel satisfied exec
   have nonempty : 0 < Quint.List.length s.state.call_stack := stack ▸ stackPos
   have pending : s.state.curr_cid_phase = .EffectHandlerPending := by
     have fourteen : circuit.env w (CircuitRow.column "COL_CURR_PHASE_BEFORE") = 14 := by
@@ -108,7 +109,7 @@ theorem advanceSearch {events : EventSet} {op w m f s}
     revert eq; cases s.state.curr_cid_phase <;> decide
   have framesOut : CallFrames f s.state.call_stack :=
     frames.keep (FrameMemory.stable (by rcases which with rfl | rfl <;> decide) sel satisfied replay)
-  have turn := runningOfCode curr (ExecutionRows.rowCoroutinePositive sel satisfied)
+  have turn := runningOfCode curr (ExecutionRows.rowCoroutinePositive sel satisfied exec)
   obtain ⟨name, dict, tables, pre⟩ := ctx
   obtain ⟨nonToken, slot, limbs, stored, kind, identity, arguments⟩ := pre pending
   have hs := (ExecutionRows.stackStable (by rcases which with rfl | rfl <;> decide) sel satisfied).trans stack

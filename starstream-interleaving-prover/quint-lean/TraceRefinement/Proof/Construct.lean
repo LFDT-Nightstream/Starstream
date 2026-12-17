@@ -28,7 +28,7 @@ theorem advanceConstructor {events : EventSet} (minting : Bool) {w m f s}
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextCoord nextUtxo resources stamps tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have methods := EffectDictionary.lengthPreserved satisfied
-  have running := ExecutionRows.rowRunning sel satisfied
+  have running := ExecutionRows.rowRunning sel satisfied (by cases minting <;> decide)
   obtain ⟨_, phaseOut, depthOut, headOut⟩ := ExecutionRows.scriptCallPhase which sel satisfied
   have target : word w (CircuitRow.column "COL_CALL_TARGET") = coroutineCode (constructorTarget s minting) := by
     cases minting
@@ -100,7 +100,8 @@ theorem advanceEnterConstructor {events : EventSet} (minting : Bool) {w m f s}
   obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, call, resources, counts, stamps, tokens, _⟩ := rep
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextCoord nextUtxo call resources stamps tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
-  have running := ExecutionRows.rowRunning sel satisfied
+  have exec : ExecutionRows.constructorEntry minting ≠ .preloadMethod := by cases minting <;> decide
+  have running := ExecutionRows.rowRunning sel satisfied exec
   have txPhase : s.state.tx_phase = .Running := by
     have eq := running.1.symm.trans tx
     revert eq; cases s.state.tx_phase <;> decide
@@ -109,8 +110,8 @@ theorem advanceEnterConstructor {events : EventSet} (minting : Bool) {w m f s}
     have eq : phaseCode s.state.curr_cid_phase = 6 :=
       phase.symm.trans (congrArg (fun x : F => (x.val : Int)) phaseIn)
     revert eq; cases s.state.curr_cid_phase <;> decide
-  have turn := runningOfCode curr (ExecutionRows.rowCoroutinePositive sel satisfied)
-  have nonempty : 0 < Quint.List.length s.state.call_stack := stack ▸ ExecutionRows.rowStackPositive sel satisfied
+  have turn := runningOfCode curr (ExecutionRows.rowCoroutinePositive sel satisfied exec)
+  have nonempty : 0 < Quint.List.length s.state.call_stack := stack ▸ ExecutionRows.rowStackPositive sel satisfied exec
   have allowed : Allowed s .EnterConstructor := by
     cases hc : s.state.curr <;> simp_all [Allowed, action_allowed, FieldRepresentation.get, getFrom]
   have kind : («utils::last» s.state.call_stack).kind = .ConstructorCall := by

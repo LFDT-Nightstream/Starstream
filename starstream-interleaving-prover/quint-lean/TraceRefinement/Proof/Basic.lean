@@ -72,12 +72,13 @@ theorem scriptCallGuard {op w m s} (which : ExecutionRows.scriptCall op)
   have phase := rep.currPhase
   have curr := rep.curr
   rw [registersIn] at tx stack phase curr
-  have running := ExecutionRows.rowRunning sel satisfied
+  have exec : op ≠ .preloadMethod := by rintro rfl; exact absurd which (by decide)
+  have running := ExecutionRows.rowRunning sel satisfied exec
   have txPhase : s.state.tx_phase = .Running := by
     have eq := running.1.symm.trans tx
     revert eq
     cases s.state.tx_phase <;> decide
-  have nonempty : 0 < Quint.List.length s.state.call_stack := stack ▸ ExecutionRows.rowStackPositive sel satisfied
+  have nonempty : 0 < Quint.List.length s.state.call_stack := stack ▸ ExecutionRows.rowStackPositive sel satisfied exec
   obtain ⟨phaseIn, _⟩ := ExecutionRows.scriptCallPhase which sel satisfied
   have live : s.state.curr_cid_phase = .Executing ∨ s.state.curr_cid_phase = .EffectHandlerExecuting := by
     change word w (CircuitRow.column "COL_CURR_PHASE_BEFORE") = _ at phase
@@ -92,7 +93,7 @@ theorem scriptCallGuard {op w m s} (which : ExecutionRows.scriptCall op)
     rw [← curr, code]
     change 4 * index = 4 * index + 0
     omega
-  have turn := runningOfCode curr (ExecutionRows.rowCoroutinePositive sel satisfied)
+  have turn := runningOfCode curr (ExecutionRows.rowCoroutinePositive sel satisfied exec)
   refine ⟨txPhase, by rw [isCoord]; rfl, ?_⟩
   rcases live with h | h <;> simp_all [Allowed, action_allowed, FieldRepresentation.get, getFrom]
 

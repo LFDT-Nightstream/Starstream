@@ -49,6 +49,27 @@ theorem registerMethodStep {events : EventSet} (s : SpecState) (method : String)
     take_register_method.ext.tr]
   exact ⟨.RegisterMethodEvent method, available, rfl, allowed, utxo, room, rfl⟩
 
+/-- Loading extends the last input's ABI without changing the coroutine phase. -/
+def afterPreloadMethod (s : SpecState) (method : String) : SpecState :=
+  let i := s.state.next_utxo_id - 1
+  { last_event := .PreloadMethodEvent method, state := { s.state with
+      abi_method_count := Quint.Map.setBy s.state.abi_method_count (.Utxo i) (· + 1)
+      abi_registrations := Quint.Map.setBy s.state.abi_registrations (.Utxo i) (· ++ [method])
+      loaded_input_methods := Quint.List.replaceAt s.state.loaded_input_methods i
+        («utils::last» s.state.loaded_input_methods ++ [method])
+      enabled_methods := Quint.Map.setBy s.state.enabled_methods (.Utxo i)
+        (fun prev => «utils::insert» prev method) } }
+
+theorem preloadMethodStep {events : EventSet} (s : SpecState) (method : String)
+    (loading : s.state.tx_phase = .Loading) (tokens : s.state.next_token_id = 0)
+    (positive : 0 < s.state.next_utxo_id)
+    (room : Quint.Map.get s.state.abi_method_count (.Utxo (s.state.next_utxo_id - 1)) < 255)
+    (available : lean_bridge.Event.PreloadMethodEvent method ∈ events) :
+    BridgeStep events s .take_preload_method (afterPreloadMethod s method) := by
+  simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_preload_method.ext.derived_eq,
+    take_preload_method.ext.tr]
+  exact ⟨.PreloadMethodEvent method, available, rfl, loading, tokens, positive, room, rfl⟩
+
 def afterPush (s : SpecState) (id : Int) : SpecState :=
   { last_event := .PushEffectHandlerFrameEvent id, state := { s.state with
       effect_arena := s.state.effect_arena ++ [{

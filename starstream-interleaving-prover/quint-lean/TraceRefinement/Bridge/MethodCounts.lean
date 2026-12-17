@@ -56,26 +56,26 @@ theorem MethodCounts.reset {w m f s} (counts : MethodCounts m s)
   · simp [update, same] at cell
     simpa [Quint.Map.get_put, same, Ne.symm same] using counts i v cell
 
-/-- The checked count read establishes room for another registration. The current
-UTXO is allocated, so the write leaves every future UTXO's count at zero. -/
-theorem MethodCounts.register {w m f s} (counts : MethodCounts m s) (wf : WellFormed s)
-    (sel : Selected .registerMethod w) (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
-    (curr : word w (column "COL_CURR_BEFORE") = coroutineCode s.state.curr) (method : String) :
-    (∃ j, s.state.curr = .Utxo j) ∧ Quint.Map.get s.state.abi_method_count s.state.curr < 255 ∧
-      MethodCounts f (afterRegisterMethod s method) := by
-  obtain ⟨j, n, code, read, room, write⟩ := MethodMemory.increment sel satisfied replay
-  have utxo : s.state.curr = .Utxo j := coroutineCode_injective (curr.symm.trans code)
-  have enabled := wf.enabled.curr j utxo
+/-- A checked append to an allocated UTXO has room and leaves future counts zero. -/
+theorem MethodCounts.append {op w m f s} {t : SpecState} (counts : MethodCounts m s) (wf : WellFormed s)
+    (which : MethodMemory.appends op) (sel : Selected op w) (satisfied : circuit.Sat w)
+    (replay : Replay m (circuit.events w) f) {target : CoroutineId}
+    (utxo : target = .Utxo (word w MethodMemory.index)) (enabled : target ∈ s.state.enabled_methods)
+    (next : t.state.next_utxo_id = s.state.next_utxo_id)
+    (updated : t.state.abi_method_count = Quint.Map.setBy s.state.abi_method_count target (· + 1)) :
+    Quint.Map.get s.state.abi_method_count target < 255 ∧ MethodCounts f t := by
+  obtain ⟨n, read, room, write⟩ := MethodMemory.increment which sel satisfied replay
   obtain ⟨⟨k, same, allocated⟩, present, _registrations⟩ := wf.targets _ enabled
   rw [utxo] at same present
   have indices := CoroutineId.Utxo.inj same
   subst k
-  have eq := (counts j n read).1 present
-  refine ⟨⟨j, utxo⟩, by rw [utxo, ← eq]; exact room, ?_⟩
+  have eq := (counts (word w MethodMemory.index) n read).1 present
+  refine ⟨by rw [utxo, ← eq]; exact room, ?_⟩
   intro i v cell
   rw [write] at cell
-  simp only [afterRegisterMethod, Quint.Map.setBy, utxo]
-  by_cases same : i = j
+  rw [updated, next, utxo]
+  unfold Quint.Map.setBy
+  by_cases same : i = word w MethodMemory.index
   · subst i
     simp [update] at cell
     simp [← cell, eq, Int.not_le.mpr allocated]

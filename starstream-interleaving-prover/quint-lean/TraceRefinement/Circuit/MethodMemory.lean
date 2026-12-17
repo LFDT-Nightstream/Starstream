@@ -28,8 +28,12 @@ private theorem indexBound {w} (sat : circuit.Sat w) : (circuit.env w index).val
     · exact fromChunk _ rfl 75 rfl h
   · decide
 
+/-- Both input loading and runtime registration append to an ABI. -/
+def appends (op : Opcode) := op = .registerMethod ∨ op = .preloadMethod
+instance (op : Opcode) : Decidable (appends op) := by unfold appends; infer_instance
+
 /-- The supported operations that change the ABI count. -/
-def changesCount (op : Opcode) := op = .yieldBegin ∨ op = .registerMethod
+def changesCount (op : Opcode) := op = .yieldBegin ∨ appends op
 instance (op : Opcode) : Decidable (changesCount op) := by unfold changesCount; infer_instance
 
 /-- Both the current coroutine and a resolved target use the same packed UTXO encoding. -/
@@ -49,7 +53,7 @@ theorem utxoIndex {w} (sat : circuit.Sat w) (cid : Nat)
   omega
 
 /-- The same constraint identifies the running UTXO and the index of its ABI. -/
-theorem currentUtxo {op w} (which : changesCount op) (sel : Selected op w) (sat : circuit.Sat w) :
+theorem currentUtxo {op w} (which : op = .yieldBegin ∨ op = .registerMethod) (sel : Selected op w) (sat : circuit.Sat w) :
     word w (column "COL_CURR_BEFORE") = 4 * word w index + 1 := by
   apply utxoIndex sat
   rcases which with rfl | rfl <;> exact exported sel sat 2 rows2
@@ -79,7 +83,7 @@ private theorem countWrite {op w m f} (which : changesCount op) (sel : Selected 
     rw [writeGate sel sat, ite_eq_left which]; rfl
   have address : word w addr = word w index := by
     apply wordEq
-    rcases which with rfl | rfl <;> exact exported sel sat 1 rows1
+    rcases which with rfl | rfl | rfl <;> exact exported sel sat 1 rows1
   rw [← address]
   exact EffectPorts.checkedWrite (id := count) (cs := [addr]) (v := after)
     (prior := some before) replay [] (by simp) (by decide) (by decide) on
@@ -95,10 +99,10 @@ theorem reset {w m f} (sel : Selected .yieldBegin w) (sat : circuit.Sat w)
 
 /-- Both counts are bytes. The incoming bound excludes field wrap and the outgoing
 bound rules out registering another method when the count is already 255. -/
-theorem increment {w m f} (sel : Selected .registerMethod w) (sat : circuit.Sat w)
+theorem increment {op w m f} (which : appends op) (sel : Selected op w) (sat : circuit.Sat w)
     (replay : Replay m (circuit.events w) f) :
-    ∃ i n, word w (column "COL_CURR_BEFORE") = 4 * i + 1 ∧
-      m count [i] = some n ∧ n < 255 ∧ f count = update m count [i] (n + 1) count := by
+    ∃ n, m count [word w index] = some n ∧ n < 255 ∧
+      f count = update m count [word w index] (n + 1) count := by
   have lo : (circuit.env w before).val < 2^8 := by
     let ts := termsFor rows74 "COL_ABI_METHOD_COUNT_BEFORE" before
     apply bounded w sat before 8 ts (fromChunk _ rfl 74 (chunk := rows74) rfl (by decide))
@@ -112,11 +116,47 @@ theorem increment {w m f} (sel : Selected .registerMethod w) (sat : circuit.Sat 
         ((by decide : ∀ t ∈ ts, bitRow t.1 ∈ rows74.map TaggedRow.row) t ht)
     · decide
   have inc : word w after = word w before + 1 :=
-    incWord (by omega) (incEq (exported sel sat 1 rows1))
-  obtain ⟨read, written⟩ := countWrite (Or.inr rfl) sel sat replay
+    incWord (by omega) (incEq (by rcases which with rfl | rfl <;> exact exported sel sat 1 rows1))
+  obtain ⟨read, written⟩ := countWrite (Or.inr which) sel sat replay
   rw [inc] at written
-  refine ⟨_, _, currentUtxo (Or.inr rfl) sel sat, read, ?_, written⟩
+  refine ⟨_, read, ?_, written⟩
   unfold word at inc ⊢
   omega
+
+private theorem lastIndex (cid n i : ZMod Params.v1Modulus)
+    (a : 3 + (cid + -(4 * n)) = 0) (b : -1 + (cid + -(4 * i)) = 0) : n = i + 1 := by
+  have eq : 4 * n = 4 * (i + 1) := by linear_combination b - a
+  have unit : IsUnit (4 : ZMod Params.v1Modulus) := by
+    simpa using (ZMod.isUnit_iff_coprime 4 Params.v1Modulus).mpr (by decide)
+  exact unit.mul_left_cancel eq
+
+/-- The boundary ID is both 4 * next - 3 and 4 * index + 1. The index is
+32 bits, so its successor cannot wrap to zero in the field. -/
+theorem preloadIndex {w} (sel : Selected .preloadMethod w) (sat : circuit.Sat w) :
+    word w (column "COL_NEXT_UTXO_ID_BEFORE") = word w index + 1 := by
+  let cid := column "COL_BOUNDARY_COROUTINE_ID"
+  let n := column "COL_NEXT_UTXO_ID_BEFORE"
+  have a : (⟨k 1, ⟨3, [(cid,1),(n,-4)]⟩, k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) :=
+    exported sel sat 1 rows1
+  have b : (⟨k 1, ⟨-1, [(cid,1),(index,-4)]⟩, k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) :=
+    exported sel sat 1 rows1
+  simp [Row.holds_bilinear, k, Lin.eval] at a b
+  exact incWord (indexBound sat) (lastIndex _ _ _ a b)
+
+theorem preloadState {w} (sel : Selected .preloadMethod w) (sat : circuit.Sat w) :
+    word w (column "COL_TX_PHASE_BEFORE") = 0 ∧ word w (column "COL_NEXT_TOKEN_ID_BEFORE") = 0 ∧
+    word w (column "COL_TX_PHASE_AFTER") = word w (column "COL_TX_PHASE_BEFORE") ∧
+    word w (column "COL_CURR_PHASE_AFTER") = word w (column "COL_CURR_PHASE_BEFORE") ∧
+    word w (column "COL_EFFECT_HEAD_AFTER") = word w (column "COL_EFFECT_HEAD_BEFORE") ∧
+    word w (column "COL_EFFECT_DEPTH_AFTER") = word w (column "COL_EFFECT_DEPTH_BEFORE") := by
+  refine ⟨?_, ?_, wordEq _ _ (exported sel sat 0 rows0), wordEq _ _ (exported sel sat 0 rows0),
+    wordEq _ _ (exported sel sat 5 rows5), wordEq _ _ (exported sel sat 5 rows5)⟩
+  · exact congrArg (fun x : F => (x.val : Int))
+      (fixedValue (column "COL_TX_PHASE_BEFORE") 0 (exported sel sat 0 rows0))
+  · have h : (⟨⟨1, [(column "COL_UTXO_LOAD",1)]⟩, varLC (column "COL_NEXT_TOKEN_ID_BEFORE"),
+        k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) := exported sel sat 0 rows0
+    have eq : circuit.env w (column "COL_NEXT_TOKEN_ID_BEFORE") = 0 := by
+      simpa [Row.holds_bilinear, k, varLC, lc, Lin.eval, (loadsOff sel sat).1] using h
+    exact congrArg (fun x : F => (x.val : Int)) eq
 
 end MethodMemory

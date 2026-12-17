@@ -31,7 +31,7 @@ theorem advanceReturn {events : EventSet} {w m f s} (sel : ExecutionRows.Selecte
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextCoord nextUtxo resources stamps tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have methods := EffectDictionary.lengthPreserved satisfied
-  have running := ExecutionRows.rowRunning sel satisfied
+  have running := ExecutionRows.rowRunning sel satisfied (by decide)
   have ht := running.2.trans (running.1.symm.trans tx)
   have txPhase : s.state.tx_phase = .Running := by
     have eq := running.1.symm.trans tx
@@ -43,9 +43,9 @@ theorem advanceReturn {events : EventSet} {w m f s} (sel : ExecutionRows.Selecte
     revert bound; cases s.state.curr_cid_phase <;> decide
   have unreturned : ¬Returned s.state.curr_cid_phase := by
     intro r; rcases executing with h | h | h <;> rw [h] at r <;> rcases r with r | r | r <;> cases r
-  have nonempty : 0 < Quint.List.length s.state.call_stack := stack ▸ ExecutionRows.rowStackPositive sel satisfied
+  have nonempty : 0 < Quint.List.length s.state.call_stack := stack ▸ ExecutionRows.rowStackPositive sel satisfied (by decide)
   have len : 0 < s.state.call_stack.length := by simpa [Quint.List.length] using nonempty
-  have allowed := returnAllowed txPhase nonempty (runningOfCode curr (ExecutionRows.rowCoroutinePositive sel satisfied)) executing
+  have allowed := returnAllowed txPhase nonempty (runningOfCode curr (ExecutionRows.rowCoroutinePositive sel satisfied (by decide))) executing
   have frameAddr := ExecutionRows.readFrameAddress rfl sel satisfied
   change word w FrameMemory.frame = word w (CircuitRow.column "COL_CALL_SP_BEFORE") - 1 at frameAddr
   change word w (CircuitRow.column "COL_CALL_SP_BEFORE") = (s.state.call_stack.length : Int) at stack

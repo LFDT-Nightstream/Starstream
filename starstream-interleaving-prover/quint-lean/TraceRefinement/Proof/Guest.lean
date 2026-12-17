@@ -94,7 +94,7 @@ private theorem guardOfBoundary {w op m s} (sel : ExecutionRows.GuestSelected op
   have turn : s.state.curr ≠ .Coord 0 := by
     have encoded := rep.curr
     rw [registersIn] at encoded
-    exact runningOfCode encoded (ExecutionRows.rowCoroutinePositive sel satisfied)
+    exact runningOfCode encoded (ExecutionRows.rowCoroutinePositive sel satisfied (by cases op <;> decide))
   have live : s.state.curr_cid_phase = .Executing ∨ s.state.curr_cid_phase = .ConstructorExecuting ∨
       s.state.curr_cid_phase = .Registering ∨ s.state.curr_cid_phase = .EffectHandlerExecuting := by
     have bound := ExecutionRows.guestPhase sel satisfied
