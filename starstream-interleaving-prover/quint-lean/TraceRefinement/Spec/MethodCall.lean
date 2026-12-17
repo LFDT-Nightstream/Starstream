@@ -1,4 +1,4 @@
-import TraceRefinement.Spec.Actions
+import TraceRefinement.Spec.CallStack
 
 open Veil lean_bridge
 
@@ -23,12 +23,14 @@ theorem callMethodStep {events : EventSet} (s : SpecState) (resource : Int) (met
     (coord : «starstream::is_coord» s.state.curr = true)
     (bound : handleKey s resource ∈ s.state.resource_resolver)
     (enabled : method ∈ Quint.Map.get s.state.enabled_methods (resolved s resource))
+    (idle : resolved s resource ∉ s.state.instance_stack)
     (live : Quint.Map.get s.state.utxo_lifecycle (resolved s resource) = .Live)
     (available : (.CallMethodEvent { resource, method, arguments } : lean_bridge.Event) ∈ events) :
     BridgeStep events s .take_call_method (afterCallMethod s resource method arguments) := by
   simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_call_method.ext.derived_eq,
     take_call_method.ext.tr]
-  refine ⟨.CallMethodEvent { resource, method, arguments }, available, rfl, allowed, valid, coord, ?_, enabled, live, rfl⟩
+  refine ⟨.CallMethodEvent { resource, method, arguments }, available, rfl, allowed, valid,
+    coord, ?_, enabled, fun h => idle ((inInstanceSet _ _).mp h), live, rfl⟩
   simpa [handleKey, FieldRepresentation.get, getFrom] using bound
 
 end TraceRefinement

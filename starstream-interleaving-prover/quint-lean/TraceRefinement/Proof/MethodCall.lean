@@ -26,13 +26,14 @@ theorem advanceCallMethod {events : EventSet} {w m f s} (sel : ExecutionRows.Sel
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   obtain ⟨bound, utxo, answer⟩ := stamps.query (by decide) resources.resolver wf sel satisfied replay curr
   have enabled := answer.mpr (Or.inl rfl)
-  obtain ⟨_present, live⟩ := wf.lifecycle.callable allowed enabled
+  obtain ⟨_present, live⟩ := wf.lifecycle.callable enabled
   have target : word w ResourceRows.callTarget = coroutineCode (resolved s resource) := by
     rw [← MethodMemory.callTarget sel satisfied, (MethodMemory.resolved (by decide) sel satisfied).2]
     exact congrArg coroutineCode utxo.symm
+  have idle := resources.idle sel satisfied replay target utxo
   let t := afterCallMethod s resource method arguments
   refine ⟨t, matchingStepOfBranch .callMethod sel.active rfl
-    (callMethodStep s resource method arguments allowed (Operands.validArguments w) coord bound enabled live
+    (callMethodStep s resource method arguments allowed (Operands.validArguments w) coord bound enabled idle live
       (available _ sel.active)), ?_, rfl⟩
   obtain ⟨_, phaseOut, depthOut, headOut⟩ := ExecutionRows.scriptCallPhase (by decide) sel satisfied
   have parents := BoundaryReplay.parentUnwritten sel (by decide) replay

@@ -114,7 +114,7 @@ theorem witnessRepresented : Represents (registers witnessCarried) witnessMemory
   nextUtxo := by decide
   constructorCall := fun entering => absurd entering (by decide)
   resources := by
-    refine ⟨fun _ => by decide, ?_, ?_⟩
+    refine ⟨fun _ => by decide, ?_, ?_, ?_⟩
     · intro i c pos lookup
       have bound := (List.getElem?_eq_some_iff.mp lookup).choose
       rw [show witnessState.state.instance_stack.length = 1 by decide] at bound
@@ -124,6 +124,9 @@ theorem witnessRepresented : Represents (registers witnessCarried) witnessMemory
       subst v
       have empty : witnessState.state.resource_resolver = Quint.Map.empty := by rfl
       simp [empty, Quint.Map.empty]
+    · intro i mem
+      change CoroutineId.Utxo i ∈ [CoroutineId.Coord 1] at mem
+      simp at mem
   methodCounts := by
     intro i v cell
     simp +decide [witnessMemory] at cell

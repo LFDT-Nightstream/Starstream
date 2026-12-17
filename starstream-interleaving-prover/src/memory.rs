@@ -11,7 +11,7 @@ use crate::ccs::layout::{
     COL_CALL_FRAME_SAVED_EFFECT_DEPTH, COL_CALL_FRAME_SAVED_EFFECT_HEAD,
     COL_EFFECT_ARENA_LEN_AFTER, COL_EFFECT_FRAME_ID, COL_EFFECT_HEAD_AFTER, COL_EFFECT_HEAD_BEFORE,
     COL_EFFECT_REGISTERED, COL_EFFECT_SCOPE_READ, COL_INSTANCE_DEPTH_AFTER,
-    COL_INSTANCE_DEPTH_BEFORE, COL_INSTANCE_PUSH, COL_SEL_ADD_EFFECT_HANDLER,
+    COL_INSTANCE_DEPTH_BEFORE, COL_INSTANCE_POP, COL_INSTANCE_PUSH, COL_SEL_ADD_EFFECT_HANDLER,
     COL_SEL_PUSH_EFFECT_HANDLER_FRAME, COL_SEL_RAISE_EFFECT, COL_SEL_SKIP_EFFECT_HANDLER,
 };
 use crate::opcode::Opcode;
@@ -39,6 +39,7 @@ use crate::ccs::layout::{
 #[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 pub enum MemoryId {
     InstanceStack,
+    ActiveInstance,
     CallStackCaller,
     CallStackEffectArgument,
     CallStackEffectIndex,
@@ -197,6 +198,10 @@ pub(crate) fn planned_slots(
 }
 
 pub fn build_memory_layout() -> MemoryCatalog<MemoryId> {
+    // Both receive rows pop an instance. ReceiveNewResourceHandle also binds
+    // that same ID to the caller's new handle through the resolver write port.
+    const COL_POPPED_INSTANCE: usize = COL_RESOURCE_RESOLVER_VALUE;
+
     let mut memories = vec![];
 
     memories.extend_from_slice(&call_stack_layout());
@@ -214,9 +219,9 @@ pub fn build_memory_layout() -> MemoryCatalog<MemoryId> {
             },
             MemoryPortSpec {
                 address_columns: vec![COL_INSTANCE_DEPTH_BEFORE],
-                value_column: COL_RESOURCE_RESOLVER_VALUE,
+                value_column: COL_POPPED_INSTANCE,
                 kind: MemoryPortKind::Read,
-                activation: MemoryPortActivation::When(COL_SEL_RECEIVE_NEW_RESOURCE_HANDLE),
+                activation: MemoryPortActivation::When(COL_INSTANCE_POP),
             },
         ],
     });
@@ -325,6 +330,28 @@ pub fn build_memory_layout() -> MemoryCatalog<MemoryId> {
     });
 
     memories.extend_from_slice(&trace_commitments_layout());
+
+    // Track the non-entry stack as a set. On push the resolved target must
+    // be idle. On pop the stack read above selects the instance to release.
+    // Effect dispatch never pushes or pops a program instance.
+    memories.push(MemorySpec {
+        id: MemoryId::ActiveInstance,
+        kind: MemoryKind::Ram,
+        ports: [
+            (COL_INSTANCE_PUSH, COL_CALL_TARGET),
+            (COL_INSTANCE_POP, COL_POPPED_INSTANCE),
+        ]
+        .into_iter()
+        .map(|(gate, address)| MemoryPortSpec {
+            address_columns: vec![address],
+            value_column: COL_INSTANCE_PUSH,
+            kind: MemoryPortKind::Write {
+                value_before_column: Some(COL_INSTANCE_POP),
+            },
+            activation: MemoryPortActivation::When(gate),
+        })
+        .collect(),
+    });
 
     MemoryCatalog::new(memories, range_check_layout().columns()).expect("valid memory declarations")
 }
@@ -811,6 +838,7 @@ pub(crate) fn sanity_checking_policy(
         // TODO: could this be a function with an exhaustive match instead?
         vec![
             (InstanceStack, RamInitialization::Zero),
+            (ActiveInstance, RamInitialization::Zero),
             (CallStackCaller, RamInitialization::Zero),
             (CallStackEffectArgument, RamInitialization::Zero),
             (CallStackEffectIndex, RamInitialization::Zero),
@@ -903,6 +931,7 @@ impl MemoryId {
     pub const fn name(self) -> &'static str {
         match self {
             MemoryId::InstanceStack => "instance_stack",
+            MemoryId::ActiveInstance => "active_instance",
             MemoryId::CallStackCaller => "call_stack_caller",
             MemoryId::CallStackEffectArgument => "call_stack_effect_argument",
             MemoryId::CallStackEffectIndex => "call_stack_effect_index",

@@ -22,14 +22,53 @@ theorem writeInstance {op w m f} (pushing : pushesInstance op) (sel : Selected o
     rw [pushGate sel sat, ite_eq_left pushing]; rfl
   exact EffectPorts.written (cs := [instanceDepthAfter]) (v := column "COL_CALL_TARGET") replay (by decide) (by decide) on a
 
-theorem readInstance {w m f} (sel : Selected .receiveNewResourceHandle w) (sat : circuit.Sat w)
-    (replay : Replay m (circuit.events w) f) :
-    m instances [word w instanceDepthBefore] = some (word w value) := by
-  have off : circuit.memoryWitness w push = 0 := by
-    change ((circuit.env w push).val : Int) = 0
-    rw [pushGate sel sat, ite_eq_right (by decide)]; rfl
-  exact (EffectPorts.noWrite replay instances push off (by decide)).2 _ _
-    (EffectPorts.readEvent (cs := [instanceDepthBefore]) (v := value) (on := EffectPorts.on sel) (by decide))
+private theorem pushOff {op w} (other : ¬pushesInstance op) (sel : Selected op w)
+    (sat : circuit.Sat w) : circuit.memoryWitness w push = 0 := by
+  change ((circuit.env w push).val : Int) = 0
+  rw [pushGate sel sat, ite_eq_right other]; rfl
+
+private theorem popOff {op w} (other : ¬pops op) (sel : Selected op w)
+    (sat : circuit.Sat w) : circuit.memoryWitness w pop = 0 := by
+  change ((circuit.env w pop).val : Int) = 0
+  rw [popGate sel sat, ite_eq_right other]; rfl
+
+theorem activeStable {op w m f} (noPush : ¬pushesInstance op) (noPop : ¬pops op)
+    (sel : Selected op w) (sat : circuit.Sat w) (replay : Replay m (circuit.events w) f) :
+    f activeInstances = m activeInstances := by
+  apply (EffectPorts.preserved replay activeInstances [push, pop] _ (by decide)).1
+  simp [pushOff noPush sel sat, popOff noPop sel sat]
+
+/-- The checked write requires an idle callee, including through an alias. -/
+theorem activate {op w m f} (pushing : pushesInstance op) (sel : Selected op w)
+    (sat : circuit.Sat w) (replay : Replay m (circuit.events w) f) :
+    m activeInstances [word w callTarget] = some 0 ∧
+    f activeInstances = update m activeInstances [word w callTarget] 1 activeInstances := by
+  have other : ¬pops op := by cases op <;> first | exact absurd pushing (by decide) | decide
+  have on : EffectPorts.gate w push := by
+    change ((circuit.env w push).val : Int) = 1
+    rw [pushGate sel sat, ite_eq_left pushing]; rfl
+  obtain ⟨checked, out⟩ := EffectPorts.checkedWrite (id := activeInstances) (cs := [callTarget])
+    (v := push) (prior := some pop) replay [pop] (by simp [popOff other sel sat]) (by decide) (by decide) on
+  change m activeInstances [word w callTarget] = some (word w pop) at checked
+  rw [show word w pop = 0 from popOff other sel sat] at checked
+  rw [show word w push = 1 from on] at out
+  exact ⟨checked, out⟩
+
+/-- Both receive opcodes release exactly the instance read from the top slot. -/
+theorem release {op w m f} (receives : pops op) (sel : Selected op w)
+    (sat : circuit.Sat w) (replay : Replay m (circuit.events w) f) :
+    m instances [word w instanceDepthBefore] = some (word w value) ∧
+    f activeInstances = update m activeInstances [word w value] 0 activeInstances := by
+  have other : ¬pushesInstance op := by rcases receives with rfl | rfl <;> decide
+  have off := pushOff other sel sat
+  have on : EffectPorts.gate w pop := by
+    change ((circuit.env w pop).val : Int) = 1
+    rw [popGate sel sat, ite_eq_left receives]; rfl
+  have out := (EffectPorts.checkedWrite (id := activeInstances) (cs := [value])
+    (v := push) (prior := some pop) replay [push] (by simp [off]) (by decide) (by decide) on).2
+  rw [show word w push = 0 from off] at out
+  exact ⟨(EffectPorts.noWrite replay instances push off (by decide)).2 _ _
+    (EffectPorts.readEvent (cs := [instanceDepthBefore]) (v := value) (by decide) on), out⟩
 
 private def arguments := (List.range 4).map argumentWrite
 

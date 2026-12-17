@@ -577,7 +577,8 @@ pub(crate) fn normalize_with_inputs(
                 dynamic_phase_after = Some(frame.saved_phase);
             }
             Step::ReceiveCallResult { result } => {
-                instance_stack.pop();
+                // Both receive rows use the resolver value column for the popped ID.
+                resolver_value = instance_stack.pop().unwrap_or(CoroutineId::Coord(0));
                 expected_result = Some(result.0.words32().map(|x| F::new(u64::from(x))).to_vec());
                 let frame = callers
                     .pop()

@@ -246,12 +246,12 @@ theorem advanceReceive {events : EventSet} {op w m f s}
         matchingStepOfBranch .receiveCallResult sel.active rfl
           (receiveStep s _ allowed (Operands.validResult w) caller
             ((result (Or.inr pending)).trans (resultTaken rfl sel satisfied)) (available _ sel.active)),
-        resources.receive sel satisfied replay txPhase _⟩
+        resources.receive sel satisfied replay txPhase wf.invocations.unique _⟩
     · have pending : s.state.curr_cid_phase = .NewResourceHandlePending := by
         have eq := (congrArg (fun x : F => (x.val : Int)) (ExecutionRows.handlePhase sel satisfied).1).symm.trans phase
         revert eq; cases s.state.curr_cid_phase <;> decide
       have allowed := handleAllowed txPhase nonempty turn nonToken pending
-      obtain ⟨fresh, out⟩ := resources.receiveHandle sel satisfied replay txPhase curr wf.context.instances
+      obtain ⟨fresh, out⟩ := resources.receiveHandle sel satisfied replay txPhase curr wf.context.instances wf.invocations.unique
       exact ⟨.ReceiveNewResourceHandleEvent (word w ResourceRows.handle), s.state.curr, _, rfl,
         matchingStepOfBranch .receiveNewResourceHandle sel.active rfl
           (receiveHandleStep s _ allowed caller fresh (available _ sel.active)), out⟩

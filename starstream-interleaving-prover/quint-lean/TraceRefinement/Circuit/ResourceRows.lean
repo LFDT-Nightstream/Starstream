@@ -13,7 +13,7 @@ set_option maxHeartbeats 1500000
 def instanceDepthBefore := column "COL_INSTANCE_DEPTH_BEFORE"
 def instanceDepthAfter := column "COL_INSTANCE_DEPTH_AFTER"
 def push := column "COL_INSTANCE_PUSH"
-private def pop := column "COL_INSTANCE_POP"
+def pop := column "COL_INSTANCE_POP"
 def bindHandle := column "COL_RESOURCE_RESOLVER_WRITE"
 def holder := column "COL_RESOURCE_RESOLVER_ADDR_CID"
 def handle := column "COL_RESOURCE_RESOLVER_ADDR_HANDLE"
@@ -38,7 +38,7 @@ theorem pushGate {op w} (sel : Selected op w) (sat : circuit.Sat w) :
 def pops (op : Opcode) := op = .receiveCallResult ∨ op = .receiveNewResourceHandle
 instance (op : Opcode) : Decidable (pops op) := by unfold pops; infer_instance
 
-private theorem popGate {op w} (sel : Selected op w) (sat : circuit.Sat w) :
+theorem popGate {op w} (sel : Selected op w) (sat : circuit.Sat w) :
     circuit.env w pop = if pops op then 1 else 0 := by
   have h : (⟨⟨-(if pops op then 1 else 0), [(pop,1)]⟩, k 1, k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) := by
     cases op <;> exact exported sel sat 3 rows3

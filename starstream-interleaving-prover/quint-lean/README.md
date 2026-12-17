@@ -56,7 +56,7 @@ which are defined next to their lemmas in `Bridge/`.
 states a run starts in, and `Reachable`, the states it gets to. Its
 `WellFormed` collects `ArenaLinks`,
 `LocalScopes`, `TokenIdle`, `SavedFrames`, `Enabled`, `Instances`,
-`ContextIdle`, `MethodTargets`, `MethodLifecycle`, `PendingAttachment`, `ResourceTypes` and `Anchored` from `Spec/`.
+`ContextIdle`, `MethodTargets`, `MethodLifecycle`, `Invocations`, `PendingAttachment`, `ResourceTypes` and `Anchored` from `Spec/`.
 
 The rest is internal and sits under `TraceRefinement/`:
 
@@ -144,7 +144,7 @@ slot still read zero, so `NewUtxo` starts with the empty set without a write. `R
 `HasMethod` resolves the handle to a UTXO and checks the stamp at the
 selected dictionary slot. The two inverse gadget constraints enforce both
 the positive and negative answers. `CallMethod` uses the same resolver
-and membership reads and requires the current stamp.
+and membership reads and requires the current stamp and an idle target.
 
 [Tokens.lean](TraceRefinement/Bridge/Tokens.lean) relates the token allocator
 and initialized token type IDs. For each key in Quint's `token_type_ids`,
@@ -168,6 +168,15 @@ stack includes the entry coordinator at index zero. The circuit counts only
 nested instances. Each readable slot from one through the current depth must
 hold the packed ID at the same Quint index. A pop leaves the old RAM
 cell outside the active stack.
+
+`ActiveInstance` is a zero-initialized RAM indexed by packed coroutine ID.
+Each push checks zero and writes one. Both receive rows read the instance
+at the old depth, check its bit is one and clear it. A handler can run
+without changing the instance stack, so the raiser stays active.
+`ActiveUtxos` requires every stacked UTXO to have its bit set. This proves
+the `call_method` guard even when two handles alias the same UTXO. A pop
+cannot clear a suspended UTXO's bit because `Invocations` shows that no
+UTXO occurs twice on the instance stack.
 
 Resolver addresses pair a holder's packed ID with a local handle. A readable
 cell is zero exactly when the key is absent from Quint's map. Otherwise it
@@ -254,12 +263,14 @@ show. Its fields capture the following facts.
   in `register_method` defined.
 - [`MethodLifecycle`](TraceRefinement/Spec/MethodLifecycle.lean) gives each
   method-table key a lifecycle entry. A UTXO with an enabled method is
-  live whenever a call can start. Registration needs an exception to
-  Quint's `consumed_utxos_have_no_methods`. An effect handler can re-enter
-  the same UTXO and consume it by returning with an empty ABI. The outer
-  invocation can then resume and register a method while the lifecycle
-  still says `Consumed`. Only the registering UTXO can be in this state.
-  Its return updates the lifecycle before another method call can start.
+  live, including during registration.
+- [`Invocations`](TraceRefinement/Spec/Invocations.lean) ties each saved
+  turn to the instance stack at the time of the call. A UTXO running its
+  own body is the top instance and occurs nowhere below it. No UTXO
+  occurs twice on the instance stack. Effect frames
+  save a turn without pushing an instance. All stacked UTXOs stay live
+  except that `Return` may consume the top one before the caller receives
+  its result. This keeps every suspended caller live across a callback.
 - `PendingAttachment` ensures that a token in `CallEnterPending` has a
   type ID and a UTXO owner with an enabled-method set. This lets
   `EnterAttach` bind a handle to the owner.
@@ -349,7 +360,7 @@ remains separate work.
 | `YieldBegin` | An executing UTXO with no open local scopes clears its ABI method count, advances its generation and enters `Registering`. The count write uses the UTXO index decoded from the current coroutine ID. |
 | `RegisterMethod` | A UTXO in `ConstructorExecuting` or `Registering` registers the method decoded from the row's hash limbs, stamps the selected slot, increments its ABI count and continues in `Registering`. |
 | `HasMethod` | The caller’s handle resolves to a UTXO. The result is true exactly when the method decoded from the row belongs to that UTXO’s enabled set. The Quint state is unchanged. |
-| `CallMethod` | A coordinator resolves a handle to a live UTXO with the requested method enabled. It pushes a program frame and the target instance. The UTXO gets the turn in `CallEnterPending` with the method identity and arguments in the pending registers. |
+| `CallMethod` | A coordinator resolves a handle to a live UTXO outside the instance stack with the requested method enabled. It pushes a program frame and the target instance. The UTXO gets the turn in `CallEnterPending` with the method identity and arguments in the pending registers. |
 
 [ExecutionRows.lean](TraceRefinement/Circuit/ExecutionRows.lean) derives selector, phase, register and
 range facts from the exported R1CS rows. [EffectFrame.lean](TraceRefinement/Bridge/EffectFrame.lean),

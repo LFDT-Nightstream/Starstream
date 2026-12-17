@@ -232,6 +232,16 @@ theorem registeredOfMethod {methods : Quint.Map CoroutineId (Quint.Set String)} 
   rw [Quint.Map.get, Std.ExtTreeMap.getD_eq_fallback absent] at enabled
   exact absurd enabled Std.ExtTreeSet.not_mem_empty
 
+theorem inInstanceSet (c : CoroutineId) (stack : List CoroutineId) :
+    c ∈ «utils::to_set» stack ↔ c ∈ stack := by
+  have aux (xs : List CoroutineId) (acc : Quint.Set CoroutineId) :
+      c ∈ xs.foldl (fun a x => Quint.Set.union a (Quint.Set.ofList [x])) acc ↔
+        c ∈ acc ∨ c ∈ xs := by
+    induction xs generalizing acc with
+    | nil => simp
+    | cons x xs ih => simp [ih, or_assoc]
+  simp [«utils::to_set», Quint.List.foldl, aux]
+
 theorem popLast {α : Type} [Ord α] [Std.TransOrd α] [Std.LawfulEqOrd α] [DecidableEq α] [Hashable α] [Repr α]
     [Inhabited α] (l : List α) : «utils::pop_last» l = l.take (l.length - 1) := by
   have idx : ((l.length : Int) - 1).toNat = l.length - 1 := by omega

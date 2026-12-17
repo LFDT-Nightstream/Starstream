@@ -784,6 +784,8 @@ module starstream {
       state.curr.is_coord(),
       state.resource_resolver.keys().contains({ holder: state.curr, handle: resource }),
       state.enabled_methods.get(target).contains(method),
+      // Raising an effect suspends the invocation but keeps its instance active.
+      not(state.instance_stack.to_set().contains(target)),
       state.utxo_lifecycle.get(target) == Live,
 
       val frame = {

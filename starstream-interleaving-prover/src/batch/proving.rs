@@ -245,6 +245,7 @@ impl Limits {
         // Wide enough for the local index plus the two kind bits.
         let packed_id = bits(self.utxos.max(self.coordinators).max(self.tokens)) + 2;
         match memory {
+            MemoryId::ActiveInstance => vec![packed_id],
             MemoryId::InstanceStack
             | MemoryId::CallStackCaller
             | MemoryId::CallStackEffectIndex

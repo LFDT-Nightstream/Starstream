@@ -271,6 +271,9 @@ fn schedule_execution(
     let mut next_process = 1_usize;
     let mut call_stack = Vec::new();
     let mut instance_stack = vec![0_usize];
+    // Indexed by resolved process, so all aliases share the same busy flag.
+    let mut active = vec![false; traces.len()];
+    active[0] = true;
     // Scope bookkeeping mirrors the spec only far enough to route control:
     // ownership and balance are checked by Quint and the circuit, not here.
     let mut arena = Vec::<EffectScope>::new();
@@ -434,6 +437,7 @@ fn schedule_execution(
                     )?;
                 }
                 coordinators.push(target);
+                active[target] = true;
                 instance_stack.push(target);
                 call_stack.push(current);
                 merged.push(step);
@@ -469,6 +473,7 @@ fn schedule_execution(
                     .entry(current)
                     .or_default()
                     .push(target);
+                active[target] = true;
                 instance_stack.push(target);
                 call_stack.push(current);
                 merged.push(step);
@@ -511,7 +516,12 @@ fn schedule_execution(
                         holder: ProcessIndex(current),
                         resource,
                     });
+                } else if active[target] {
+                    return Err(InterleavingError::ReentrantMethod {
+                        target: ProcessIndex(target),
+                    });
                 }
+                active[target] = true;
                 instance_stack.push(target);
                 call_stack.push(current);
                 merged.push(step);
@@ -531,7 +541,9 @@ fn schedule_execution(
                 current = caller;
             }
             Step::ReceiveNewResourceHandle { resource } => {
-                instance_stack.pop();
+                if let Some(target) = instance_stack.pop() {
+                    active[target] = false;
+                }
                 let Some(target) = pending_constructors.get_mut(&current).and_then(Vec::pop) else {
                     return Err(InterleavingError::ConstructorResumeWithoutPendingCall {
                         process: ProcessIndex(current),
@@ -541,7 +553,9 @@ fn schedule_execution(
                 merged.push(step);
             }
             Step::ReceiveCallResult { .. } => {
-                instance_stack.pop();
+                if let Some(target) = instance_stack.pop() {
+                    active[target] = false;
+                }
                 merged.push(step);
             }
             Step::Upcast { source, result } => {
@@ -721,6 +735,9 @@ pub enum InterleavingError {
         holder: ProcessIndex,
         resource: ResourceHandle,
     },
+
+    #[error("CallMethod target {target:?} is already active")]
+    ReentrantMethod { target: ProcessIndex },
 
     #[error("CallMethod requires a UTXO, but resource {resource:?} in {holder:?} is a token")]
     TokenMethodTarget {
@@ -1235,6 +1252,40 @@ mod tests {
             ret(),
         ]);
         vec![coordinator, utxo]
+    }
+
+    #[test]
+    fn rejects_method_reentry_through_an_alias() {
+        let handle = ResourceHandle(7);
+        let alias = ResourceHandle(8);
+        let coordinator = Trace::new([
+            entry(),
+            new_utxo([]),
+            receive_new_resource_handle(handle),
+            Step::Upcast {
+                source: handle,
+                result: Out(alias),
+            },
+            Step::PushEffectHandlerFrame { frame_id: 1 },
+            Step::AddEffectHandler { effect: effect(1) },
+            call_method(handle, method(1), []),
+            enter_handler(1, effect(1)),
+            call_method(alias, method(2), []),
+        ]);
+        let utxo = Trace::new([
+            enter_constructor([]),
+            register(method(1)),
+            register(method(2)),
+            ret(),
+            enter_call(method(1), []),
+            raise(effect(1)),
+        ]);
+        assert_eq!(
+            interleave_execution_only(&[coordinator, utxo]),
+            Err(InterleavingError::ReentrantMethod {
+                target: ProcessIndex(1)
+            })
+        );
     }
 
     #[test]

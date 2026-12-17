@@ -48,6 +48,7 @@ end MethodMemory
 namespace ResourceMemory
 
 def instances := idOf "instance_stack"
+def activeInstances := idOf "active_instance"
 def tokenOwners := idOf "token_owner"
 def tokenTypeIds := idOf "token_type_id"
 def resolver := idOf "resource_resolver"
