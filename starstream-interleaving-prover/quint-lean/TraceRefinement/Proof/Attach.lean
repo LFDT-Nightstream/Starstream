@@ -20,7 +20,7 @@ theorem advanceAttach {events : EventSet} {w m f s} (sel : ExecutionRows.Selecte
       t.state.tx_signers = s.state.tx_signers := by
   obtain ⟨running, coord, _, allowed, _⟩ := scriptCallGuard (by decide) sel satisfied rep
   have saved := programFrames (by decide) sel satisfied replay rep «starstream::UNIT_VALUE» none
-  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, _, resources, counts, stamps, tokens, _, _⟩ := rep
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, _, resources, counts, stamps, tokens, _, _, scan⟩ := rep
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextCoord nextUtxo resources stamps tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   obtain ⟨receiver, dest, target, owner, ⟨i, isToken⟩, ⟨j, isUtxo⟩⟩ :=
@@ -36,6 +36,7 @@ theorem advanceAttach {events : EventSet} {w m f s} (sel : ExecutionRows.Selecte
   have parents := BoundaryReplay.parentUnwritten sel (by decide) replay
   have pushing : ExecutionRows.Opcode.attach.pushes = true := rfl
   constructor <;> try first | rw [registersOut] | rw [parents]
+  case output => exact outputStable (by decide) sel satisfied scan rfl rfl
   case lastInput => exact lastInputRunning (ExecutionRows.rowRunning sel satisfied (by decide)).2
   · have run := ExecutionRows.rowRunning sel satisfied (by decide)
     exact run.2.trans (run.1.symm.trans tx)
@@ -75,7 +76,7 @@ theorem advanceEnterAttach {events : EventSet} {w m f s} (sel : ExecutionRows.Se
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧
       t.state.tx_signers = s.state.tx_signers := by
   obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, _, resources, counts, stamps,
-    tokens, attachment, _⟩ := rep
+    tokens, attachment, _, scan⟩ := rep
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextCoord nextUtxo resources stamps tokens attachment
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have running := ExecutionRows.rowRunning sel satisfied (by decide)
@@ -111,6 +112,7 @@ theorem advanceEnterAttach {events : EventSet} {w m f s} (sel : ExecutionRows.Se
     (enterAttachStep s destination id allowed token typeId fresh (available _ sel.active)), ?_, rfl⟩
   have parents := BoundaryReplay.parentUnwritten sel (by decide) replay
   constructor <;> try first | rw [registersOut] | rw [parents]
+  case output => exact outputStable (by decide) sel satisfied scan rfl rfl
   case lastInput => exact lastInputRunning running.2
   · exact running.2.trans (running.1.symm.trans tx)
   · exact (ExecutionRows.rowCurrPreserved (by decide) sel satisfied).trans curr

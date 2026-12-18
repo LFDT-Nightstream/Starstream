@@ -52,7 +52,7 @@ theorem advanceExit {events : EventSet} {w m f s} (sel : ExecutionRows.Selected 
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
     (rep : Represents (registers (circuit.stateIn w)) m s) (available : RowAvailable events w) :
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.state.tx_signers = s.state.tx_signers := by
-  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, _, resources, counts, stamps, tokens, _, _⟩ := rep
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, _, resources, counts, stamps, tokens, _, _, scan⟩ := rep
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextCoord nextUtxo resources stamps tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have methods := EffectDictionary.lengthPreserved satisfied
@@ -89,6 +89,7 @@ theorem advanceExit {events : EventSet} {w m f s} (sel : ExecutionRows.Selected 
   refine ⟨afterExit s (Operands.result w), matchingStepOfBranch .exitEffectHandler sel.active rfl
     (exitStep s _ allowed (Operands.validResult w) kind balanced (available _ sel.active)), ?_, rfl⟩
   constructor <;> try first | rw [registersOut] | rw [parents]
+  case output => exact outputStable (by decide) sel satisfied scan rfl rfl
   case lastInput => exact lastInputRunning running.2
   · exact ht
   · exact (ExecutionRows.rowCurrPreserved (by decide) sel satisfied).trans curr
@@ -121,7 +122,7 @@ theorem advanceResume {events : EventSet} {w m f s} (sel : ExecutionRows.Selecte
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
     (rep : Represents (registers (circuit.stateIn w)) m s) (wf : WellFormed s) (available : RowAvailable events w) :
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.state.tx_signers = s.state.tx_signers := by
-  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, resume, nextCoord, nextUtxo, _, resources, counts, stamps, tokens, _, _⟩ := rep
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, resume, nextCoord, nextUtxo, _, resources, counts, stamps, tokens, _, _, scan⟩ := rep
   have token := wf.token
   have raised := wf.saved
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx resume nextCoord nextUtxo resources stamps tokens
@@ -157,6 +158,7 @@ theorem advanceResume {events : EventSet} {w m f s} (sel : ExecutionRows.Selecte
     (resumeStep s _ allowed (Operands.validResult w) kind (expected.trans (resultTaken rfl sel satisfied))
       (available _ sel.active)), ?_, rfl⟩
   constructor <;> try first | rw [registersOut] | rw [parents]
+  case output => exact outputStable (by decide) sel satisfied scan rfl rfl
   case lastInput => exact lastInputRunning running.2
   · exact ht
   · exact (ExecutionRows.transferTarget (by decide) sel satisfied).trans (cells.caller _ readCaller)
@@ -202,7 +204,7 @@ theorem advanceReceive {events : EventSet} {op w m f s}
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
     (rep : Represents (registers (circuit.stateIn w)) m s) (wf : WellFormed s) (available : RowAvailable events w) :
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.state.tx_signers = s.state.tx_signers := by
-  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, result, nextCoord, nextUtxo, _, resources, counts, stamps, tokens, _, _⟩ := rep
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, result, nextCoord, nextUtxo, _, resources, counts, stamps, tokens, _, _, scan⟩ := rep
   have saved := wf.saved
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx result nextCoord nextUtxo resources stamps tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
@@ -264,6 +266,7 @@ theorem advanceReceive {events : EventSet} {op w m f s}
   obtain ⟨name, dict, tables, _⟩ := ctx
   refine ⟨_, matched, ?_, rfl⟩
   constructor <;> try first | rw [registersOut] | rw [parents]
+  case output => exact outputStable (by rcases which with rfl | rfl <;> decide) sel satisfied scan rfl rfl
   case lastInput => exact lastInputRunning running.2
   · exact ht
   · exact (ExecutionRows.rowCurrPreserved (by rcases which with rfl | rfl <;> decide) sel satisfied).trans

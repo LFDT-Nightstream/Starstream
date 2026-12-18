@@ -58,6 +58,7 @@ def ValidEntryIds (rows : List circuit.Assignment) : Prop :=
   ∀ w ∈ rows, circuit.env w ExecutionRows.Opcode.beginExecution.selector = 1 → EntryIds w
 
 def rowEvent (w : circuit.Assignment) : ExecutionRows.Opcode → lean_bridge.Event
+  | .skipConsumed => .SkipConsumedEvent
   | .attach => .AttachEvent { token := word w ResourceRows.handle, destination := word w ResourceRows.secondHandle }
   | .enterAttach => .EnterAttachEvent {
       destination := word w ResourceRows.handle, token_type_id := word w ResourceRows.tokenTypeId }
@@ -108,7 +109,7 @@ def MatchesEvent (w : circuit.Assignment) (event : lean_bridge.Event) : Prop :=
 
 private def supportedOpcodes : List ExecutionRows.Opcode :=
   [.assertSignedBy, .hasMethod, .callMethod, .callCoordinator, .enterCall, .upcast, .attach, .enterAttach, .yieldBegin, .registerMethod,
-   .setStorage, .preloadMethod, .beginExecution,
+   .setStorage, .preloadMethod, .beginExecution, .skipConsumed,
    .popEffectHandlerFrame, .pushEffectHandlerFrame, .addEffectHandler,
    .raiseEffect, .skipEffectHandler, .enterEffectHandler, .exitEffectHandler, .resumeEffect,
    .receiveCallResult, .returnCall, .newUtxo, .enterConstructor, .mint, .enterMint, .receiveNewResourceHandle]
@@ -199,6 +200,8 @@ structure Registers where
   nextUtxo : Int
   instanceDepth : Int
   nextToken : Int
+  outputCursor : Int
+  abiRemaining : Int
 
 def Registers.readFrom (readAt : String → Nat → Int) : Registers :=
   let read (name : String) : Int := readAt name 0
@@ -217,7 +220,9 @@ def Registers.readFrom (readAt : String → Nat → Int) : Registers :=
     nextCoord := read "COL_NEXT_COORD_ID"
     nextUtxo := read "COL_NEXT_UTXO_ID"
     instanceDepth := read "COL_INSTANCE_DEPTH"
-    nextToken := read "COL_NEXT_TOKEN_ID" }
+    nextToken := read "COL_NEXT_TOKEN_ID"
+    outputCursor := read "COL_OUTPUT_CURSOR"
+    abiRemaining := read "COL_ABI_READ_REMAINING" }
 
 def registers (carried : List F) : Registers :=
   let columns := (circuit.continuity.flatMap (·.links)).map Prod.snd
@@ -230,9 +235,14 @@ def PendingCall (registers : Registers) (s : SpecState) : Prop :=
     («utils::last» s.state.call_stack).expected_identity =
       some (Operands.decodeIdentity fun i => (registers.pendingIdentity[i]!).toNat)
 
+/-- The output cursor scans UTXOs then tokens. A nonzero remainder requires more ABI reads
+before the next output can be processed. -/
+def OutputScan (r : Registers) (s : SpecState) : Prop :=
+  r.outputCursor = s.state.output_cursor ∧ r.abiRemaining = s.state.abi_read_remaining
+
 /-- Relates the registers and memory at a circuit boundary to the Quint state.
 The relation covers signer checks, effect scopes and dispatch, calls and returns,
-resource handles, token ownership and ABI method counts and membership.
+resource handles, token ownership, ABI method counts and membership, and the output scan.
 
 Scope metadata describes allocated nodes. For each valid method slot, registration agrees with
 set membership, including at future node IDs where the effect is still unregistered. The frame
@@ -273,6 +283,7 @@ structure Represents (registers : Registers) (memory : MemoryState) (s : SpecSta
   /-- A new input UTXO can follow the previous one only after its first method. -/
   lastInput : registers.txPhase = txPhaseCode .Loading →
     registers.lastInputHasAbi = if lastInputHasAbi s then 1 else 0
+  output : OutputScan registers s
 
 def Supported (w : circuit.Assignment) : Prop :=
   ∃ op : ExecutionRows.Opcode, circuit.env w op.selector = 1

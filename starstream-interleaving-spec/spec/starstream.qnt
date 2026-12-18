@@ -422,7 +422,10 @@ module starstream {
     state' = {
       tx_outputs: state.tx_outputs.append({ utxo: state.output_cursor, storage: storage.value, methods: List() }),
       output_cursor: state.output_cursor + 1,
-      abi_read_remaining: state.abi_method_count.get(Utxo(state.output_cursor)), abi_read_ordinal: 0, ...state }
+      abi_read_remaining: state.abi_method_count.get(Utxo(state.output_cursor)),
+      abi_read_ordinal: 0,
+      ...state
+    }
   }
 
   action get_token_storage(token_type_id: int, storage: Output[StarstreamValue]): bool = all {
@@ -453,7 +456,9 @@ module starstream {
         methods: state.tx_outputs.last().methods.append(method), ...state.tx_outputs.last()
       }),
       abi_read_remaining: state.abi_read_remaining - 1,
-      abi_read_ordinal: state.abi_read_ordinal + 1, ...state }
+      abi_read_ordinal: state.abi_read_ordinal + 1,
+      ...state
+    }
   }
 
   action skip_consumed: bool = all {

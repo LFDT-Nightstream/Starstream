@@ -1,5 +1,5 @@
 import TraceRefinement.Spec.Invocations
-import TraceRefinement.Spec.MethodLifecycle
+import TraceRefinement.Spec.Output
 
 /-! What every state of the imported Quint module satisfies, whatever circuit it is compared
 with: the transitions preserve it, and the initial state has it. -/
@@ -39,7 +39,13 @@ structure WellFormed (s : SpecState) : Prop where
   pending : PendingResources s
   attachment : PendingAttachment s
   types : ResourceTypes s
+  output : OutputInvariant s
   anchored : Anchored s
+
+/-- Every allocated UTXO has an enabled-method set, even when it is empty. -/
+theorem WellFormed.allocatedUtxo {s} (wf : WellFormed s) (i : Int) (lo : 0 ≤ i)
+    (hi : i < s.state.next_utxo_id) : CoroutineId.Utxo i ∈ s.state.enabled_methods :=
+  (wf.output i lo hi).1
 
 /-- Execution-only replay starts empty. Transaction replay preloads only token owners and signers. -/
 def Fresh (s : SpecState) : Prop :=
@@ -54,7 +60,7 @@ theorem WellFormed.initial {s : SpecState} (fresh : Fresh s) : WellFormed s := b
     · exact ⟨0, «starstream::new_tx».token_owners, Quint.Set.ofList [], start⟩
     · exact ⟨_, («starstream::new_transaction» owners signers).token_owners, signers, start⟩
   obtain ⟨count, owners, signers, start⟩ := start
-  refine ⟨?_, ⟨?_, ?_⟩, ?_, ?_, ?_, ⟨?_, ?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩, ?_, ?_, ?_, ?_, ?_, ?_, ⟨?_, ?_, ?_, ?_, ?_⟩⟩
+  refine ⟨?_, ⟨?_, ?_⟩, ?_, ?_, ?_, ⟨?_, ?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_, ?_, ?_⟩, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ⟨?_, ?_, ?_, ?_, ?_⟩⟩
   · rw [start]; exact fun _ => ⟨rfl, rfl, rfl⟩
   · rw [start]; intro i h; cases h
   · rw [start]; intro node member; cases member
@@ -68,6 +74,8 @@ theorem WellFormed.initial {s : SpecState} (fresh : Fresh s) : WellFormed s := b
   · rw [start]; intro _ top member; cases member
   · rw [start]; exact Int.le_refl 1
   · rw [start]; intro member; cases member
+  · rw [start]; intro _ mem; cases mem
+  · rw [start]; exact fun _ => ⟨fun h => (nomatch h), fun h => (nomatch h), fun h => nomatch h⟩
   · unfold AbiInitialized; rw [start]; intro _ member; cases member
   · unfold MethodLifecycle; rw [start]; intro _ member; cases member
   · constructor <;> rw [start]
@@ -80,10 +88,10 @@ theorem WellFormed.initial {s : SpecState} (fresh : Fresh s) : WellFormed s := b
   · unfold PendingAttachment; rw [start]; exact fun h => nomatch h
   · constructor
     · rw [start]; intro _ i lo hi; exact absurd hi (Int.not_lt.mpr lo)
-    · rw [start]; intro _ i lo hi; exact absurd hi (Int.not_lt.mpr lo)
     · rw [start]; intro _ member; cases member
     · rw [start]; intro c mem; simp [«starstream::new_tx», «starstream::empty_pending_resources»] at mem
     · rw [start]; intro _ mem; cases mem
+  · unfold OutputInvariant; rw [start]; intro _ lo hi; exact absurd hi (Int.not_lt.mpr lo)
   · rw [start]; exact List.isChain_nil
   · rw [start]; intro _ _ top member; cases member
   · rw [start]; intro _ top member; cases member
@@ -92,6 +100,9 @@ theorem WellFormed.initial {s : SpecState} (fresh : Fresh s) : WellFormed s := b
 
 /-- Only a running transaction takes an opcode. -/
 private theorem runningAllowed {s : SpecState} {op : Opcode} (allowed : Allowed s op) : s.state.tx_phase = .Running := by
+  simp_all [Allowed, action_allowed, FieldRepresentation.get, getFrom]
+
+private theorem notRoot {s : SpecState} {op : Opcode} (allowed : Allowed s op) : s.state.curr ≠ .Coord 0 := by
   simp_all [Allowed, action_allowed, FieldRepresentation.get, getFrom]
 
 /-- So an opcode never runs while the transaction is loading, which is what the `loading` part of
@@ -206,8 +217,9 @@ theorem WellFormed.keep {s t : SpecState} (wf : WellFormed s)
     (allocator : t.state.next_coordinator_id = s.state.next_coordinator_id)
     (targets : AbiInitialized t) (lifecycle : MethodLifecycle t)
     (invocations : Invocations t) (pending : PendingResources t) (attachment : PendingAttachment t) (types : ResourceTypes t)
+    (output : OutputInvariant t)
     (phase : t.state.curr_cid_phase = s.state.curr_cid_phase ∨
-      (Resting s.state.curr_cid_phase ∧ Resting t.state.curr_cid_phase))
+      (Resting s.state.curr_cid_phase ∧ Resting t.state.curr_cid_phase ∧ s.state.curr ≠ .Coord 0))
     (loading : t.state.tx_phase = .Loading →
       s.state.tx_phase = .Loading ∧ t.state.curr_cid_phase = s.state.curr_cid_phase ∧
       Quint.List.length t.state.tx_inputs = t.state.next_utxo_id) : WellFormed t := by
@@ -217,7 +229,7 @@ theorem WellFormed.keep {s t : SpecState} (wf : WellFormed s)
     · exact fun _ => before.1
   have returned : Returned t.state.curr_cid_phase →
       Returned s.state.curr_cid_phase ∧ t.state.curr_cid_phase = s.state.curr_cid_phase := by
-    rcases phase with same | ⟨_, after⟩
+    rcases phase with same | ⟨_, after, _⟩
     · exact fun r => ⟨same ▸ r, same⟩
     · exact fun r => (after.running r).elim
   have unreturned : ¬Returned t.state.curr_cid_phase → ¬Returned s.state.curr_cid_phase := by
@@ -228,7 +240,12 @@ theorem WellFormed.keep {s t : SpecState} (wf : WellFormed s)
     depth.trans (wf.loading (loading l).1).2.2⟩, by rw [arena, head]; exact wf.links,
     fun search => by rw [arena, head, depth]; exact wf.localScopes (searching search), ?_,
     by rw [arena, stack]; exact wf.saved, ?_, ?_,
-    ⟨allocator ▸ wf.context.allocator, instances ▸ wf.context.instances⟩, targets, lifecycle, invocations, pending, attachment, types, ?_⟩
+    wf.context.same allocator instances arena (by
+      intro eq
+      have root := curr.symm.trans eq
+      rw [phase.resolve_right (fun moved => moved.2.2 root)]
+      exact wf.context.root root),
+    targets, lifecycle, invocations, pending, attachment, types, output, ?_⟩
   · intro i turn
     rw [curr] at turn
     rw [depth]
@@ -273,10 +290,12 @@ theorem WellFormed.call {s t : SpecState} (wf : WellFormed s) (frame : CallFrame
       Quint.Map.get t.state.utxo_lifecycle target = .Live)
     (registered : Registered t.state.enabled_methods target)
     (pending : PendingResources t) (entry : PendingAttachment t) (types : ResourceTypes t)
+    (output : t.state.curr ≠ .Coord 0 → (∀ i, OutputInvariant.Busy s i → OutputInvariant.Busy t i) → OutputInvariant t)
     (phase : Resting t.state.curr_cid_phase) (started : t.state.tx_phase ≠ .Loading) : WellFormed t := by
   refine ⟨fun l => (started l).elim, by rw [arena, head]; exact wf.links,
     fun _ => by rw [depth]; exact .base _ _, fun _ _ => ⟨depth, phase.2.1⟩, ?_, ?_, ?_, ?_, targets, lifecycle,
-    wf.invocations.call resting kind caller savedPhase curr stack instances preserve callee, pending, entry, types, ?_⟩
+    wf.invocations.call resting kind caller savedPhase curr stack instances preserve callee, pending, entry, types,
+    output (curr ▸ live) (OutputInvariant.push (curr ▸ live) stack caller savedPhase), ?_⟩
   · rw [arena, stack]
     refine wf.saved.raise frame (savedPhase ▸ resting) (savedPhase ▸ entered) ⟨fun i token => ?_, ?_, ?_⟩
     · rw [savedDepth]; exact (wf.token i (caller.symm.trans token)).1
@@ -292,7 +311,8 @@ theorem WellFormed.call {s t : SpecState} (wf : WellFormed s) (frame : CallFrame
   · refine ⟨?_, fun waiting => (phase.running (Or.inr waiting)).elim⟩
     rw [stack, instances, calls_snoc, ite_eq_right kind, List.length_append, wf.instances.count]
     rfl
-  · refine ⟨Int.le_trans wf.context.allocator allocator, ?_⟩
+  · refine ⟨Int.le_trans wf.context.allocator allocator, ?_, arena ▸ wf.context.owners,
+      fun eq => (live (curr.symm.trans eq)).elim⟩
     rw [instances, List.mem_append, List.mem_singleton]
     exact fun member => member.elim wf.context.instances (fun same => live same.symm)
   · refine ⟨?_, ?_, fun r => (phase.running r).elim, ?_, ?_⟩
@@ -330,25 +350,30 @@ theorem WellFormed.received {s t : SpecState} (wf : WellFormed s) (nonempty : 0 
     (types : t.state.token_type_ids = s.state.token_type_ids)
     (args : t.state.pending_resources = s.state.pending_resources)
     (targets : AbiInitialized t) (life : t.state.utxo_lifecycle = s.state.utxo_lifecycle)
+    (next : t.state.next_utxo_id = s.state.next_utxo_id)
+    (counts : t.state.abi_method_count = s.state.abi_method_count)
+    (tx : t.state.tx_phase = s.state.tx_phase)
     (resolver : TypedBindings s.state.token_type_ids s.state.enabled_methods t.state.resource_resolver) : WellFormed t := by
   have resting : Resting t.state.curr_cid_phase := phase ▸ wf.saved.resting nonempty
   obtain ⟨savedHead, savedDepth⟩ := wf.anchored.returned (Or.inr pending) _ (lastOption nonempty)
   refine ⟨fun l => (started l).elim, by rw [arena, head]; exact wf.links, ?_,
     fun i turn => (nonToken i (curr.symm.trans turn)).elim, by rw [arena, stack]; exact wf.saved.pop _,
     .move methods (curr ▸ wf.enabled.curr) (stack ▸ wf.enabled.pop _) (arena ▸ wf.enabled.owners), ?_,
-    ⟨allocator ▸ wf.context.allocator, fun member => wf.context.instances (List.mem_of_mem_take (instances ▸ member))⟩,
+    ⟨allocator ▸ wf.context.allocator, fun member => wf.context.instances (List.mem_of_mem_take (instances ▸ member)),
+      arena ▸ wf.context.owners, fun _ => ⟨resting.1, phase ▸ wf.saved.entered nonempty⟩⟩,
     targets, wf.lifecycle.keep methods life (fun l => (started l).elim),
     wf.invocations.pop nonempty stack
       (by rw [ite_eq_right (wf.instances.receiver pending _ (lastOption nonempty)), List.dropLast_eq_take, instances])
       (curr.trans caller.symm) phase (by rw [life, instances, ← List.dropLast_eq_take]; exact wf.invocations.below),
     Or.inl (args.trans (wf.pending.empty (by rcases pending with p | p <;> rw [p] <;> decide))),
     fun _ i turn => (nonToken i (curr.symm.trans turn)).elim,
-    ⟨fun l => (started l).elim, fun l => (started l).elim, by rw [types, methods]; exact resolver,
+    ⟨fun l => (started l).elim, by rw [types, methods]; exact resolver,
       by rw [types, methods, args]; exact wf.types.arguments,
       fun c mem => Or.inl (by
         rw [types, methods]
         exact wf.types.ready (by rcases pending with p | p <;> rw [p] <;> decide) c
           (List.mem_of_mem_take (instances ▸ mem)))⟩,
+    wf.output.pop nonempty (.inr pending) stack (curr.trans caller.symm) phase next methods counts life tx,
     wf.anchored.pop nonempty arena stack (head.trans savedHead) (depth.trans savedDepth) resting.running⟩
   · intro _
     rw [arena, head, depth]
@@ -370,9 +395,15 @@ theorem WellFormed.push {s : SpecState} (wf : WellFormed s) (id : Int) (allowed 
       rcases List.mem_append.mp member with old | new
       · exact wf.enabled.owners node old
       · rw [List.mem_singleton.mp new]; exact wf.enabled.curr,
-    ⟨wf.instances.count, wf.instances.receiver⟩, wf.context.same rfl rfl, wf.targets, wf.lifecycle,
+    ⟨wf.instances.count, wf.instances.receiver⟩,
+    ⟨wf.context.allocator, wf.context.instances, (by
+      intro node member
+      rcases List.mem_append.mp member with old | new
+      · exact wf.context.owners _ old
+      · rw [List.mem_singleton.mp new]; exact notRoot allowed), wf.context.root⟩, wf.targets, wf.lifecycle,
     wf.invocations.same rfl rfl rfl rfl (fun _ => _root_.id),
-    wf.pending, wf.attachment, ⟨wf.types.inputs, wf.types.utxos, wf.types.bindings, wf.types.arguments, wf.types.instances⟩,
+    wf.pending, wf.attachment, ⟨wf.types.inputs, wf.types.bindings, wf.types.arguments, wf.types.instances⟩,
+    wf.output.keep rfl rfl rfl rfl (.inl _root_.id) (fun _ => _root_.id),
     wf.anchored.linked.transport (pushKeeps s id),
     fun _ _ top member kind => (wf.anchored.running resting.1 resting.running top member kind).allocate id,
     fun r => (resting.running r).elim, wf.anchored.below, wf.anchored.top⟩
@@ -386,9 +417,11 @@ theorem WellFormed.pop {s : SpecState} (wf : WellFormed s) (i : Int) (allowed : 
   obtain ⟨j, rfl, lookup⟩ := (head ▸ wf.links).node
   exact ⟨fun l => (started allowed l).elim, wf.links.parent lookup, fun _ => path.pop positive, fun k hk => (nonToken k hk).elim, wf.saved,
     ⟨wf.enabled.curr, wf.enabled.callers, wf.enabled.owners⟩,
-    ⟨wf.instances.count, wf.instances.receiver⟩, wf.context.same rfl rfl, wf.targets, wf.lifecycle,
+    ⟨wf.instances.count, wf.instances.receiver⟩,
+    wf.context.same rfl rfl rfl wf.context.root, wf.targets, wf.lifecycle,
     wf.invocations.same rfl rfl rfl rfl (fun _ => id),
-    wf.pending, wf.attachment, ⟨wf.types.inputs, wf.types.utxos, wf.types.bindings, wf.types.arguments, wf.types.instances⟩,
+    wf.pending, wf.attachment, ⟨wf.types.inputs, wf.types.bindings, wf.types.arguments, wf.types.instances⟩,
+    wf.output.keep rfl rfl rfl rfl (.inl id) (fun _ => id),
     wf.anchored.linked,
     fun _ _ top member kind => Above.pop (head ▸ wf.anchored.running resting.1 resting.running top member kind) positive,
     fun r => (resting.running r).elim, wf.anchored.below, wf.anchored.top⟩
@@ -403,9 +436,14 @@ theorem WellFormed.add {s : SpecState} (wf : WellFormed s) (i : Int) (effect : S
     .move rfl wf.enabled.curr wf.enabled.callers fun node member => by
       obtain ⟨old, present, owner⟩ := addOwner s j effect node member
       rw [owner]; exact wf.enabled.owners old present,
-    ⟨wf.instances.count, wf.instances.receiver⟩, wf.context.same rfl rfl, wf.targets, wf.lifecycle,
+    ⟨wf.instances.count, wf.instances.receiver⟩,
+    ⟨wf.context.allocator, wf.context.instances, (by
+      intro node member
+      obtain ⟨old, present, owner⟩ := addOwner s j effect node member
+      rw [owner]; exact wf.context.owners old present), wf.context.root⟩, wf.targets, wf.lifecycle,
     wf.invocations.same rfl rfl rfl rfl (fun _ => id),
-    wf.pending, wf.attachment, ⟨wf.types.inputs, wf.types.utxos, wf.types.bindings, wf.types.arguments, wf.types.instances⟩,
+    wf.pending, wf.attachment, ⟨wf.types.inputs, wf.types.bindings, wf.types.arguments, wf.types.instances⟩,
+    wf.output.keep rfl rfl rfl rfl (.inl id) (fun _ => id),
     wf.anchored.linked.transport (addKeeps s j effect),
     fun _ _ top member kind => (wf.anchored.running resting.1 resting.running top member kind).transport (addKeeps s j effect),
     fun r => (resting.running r).elim, wf.anchored.below, wf.anchored.top⟩
@@ -420,12 +458,15 @@ theorem WellFormed.raise {s : SpecState} (wf : WellFormed s) (effect : String) (
       rcases List.mem_append.mp member with old | new
       · exact wf.enabled.callers frame old
       · rw [List.mem_singleton.mp new]; exact wf.enabled.curr) wf.enabled.owners,
-    ⟨(calls_snoc _ _).trans wf.instances.count, fun h => (by rcases h with h | h <;> cases h)⟩, wf.context.same rfl rfl, wf.targets,
+    ⟨(calls_snoc _ _).trans wf.instances.count, fun h => (by rcases h with h | h <;> cases h)⟩,
+    wf.context.same rfl rfl rfl (fun eq => (notRoot allowed eq).elim), wf.targets,
     wf.lifecycle.keep rfl rfl id,
     wf.invocations.raise resting effect args,
     Or.inl (wf.pending.clear allowed (by decide)),
     fun h => (nomatch h),
     wf.types.control allowed (by decide) rfl rfl rfl rfl rfl rfl,
+    wf.output.keep rfl rfl rfl rfl (.inl id)
+      (OutputInvariant.push (notRoot (s := s) allowed) rfl rfl rfl),
     wf.anchored.linked.push _ (wf.anchored.running resting.1 resting.running),
     fun h => (h rfl).elim, fun r => (pendingRuns rfl r).elim, ?_, ?_⟩
   · intro frame member
@@ -442,9 +483,10 @@ theorem WellFormed.skip {s : SpecState} (wf : WellFormed s) (i : Int) (allowed :
   obtain ⟨j, rfl, lookup⟩ := (head ▸ wf.links).node
   exact ⟨fun l => (started allowed l).elim, wf.links.parent lookup, fun h => (h pending).elim, wf.token, wf.saved,
     ⟨wf.enabled.curr, wf.enabled.callers, wf.enabled.owners⟩, ⟨wf.instances.count, wf.instances.receiver⟩,
-    wf.context.same rfl rfl, wf.targets, wf.lifecycle,
+    wf.context.same rfl rfl rfl wf.context.root, wf.targets, wf.lifecycle,
     wf.invocations.same rfl rfl rfl rfl (fun _ => id),
-    wf.pending, wf.attachment, ⟨wf.types.inputs, wf.types.utxos, wf.types.bindings, wf.types.arguments, wf.types.instances⟩,
+    wf.pending, wf.attachment, ⟨wf.types.inputs, wf.types.bindings, wf.types.arguments, wf.types.instances⟩,
+    wf.output.keep rfl rfl rfl rfl (.inl id) (fun _ => id),
     wf.anchored.linked, fun h => (h pending).elim, fun r => (pendingRuns pending r).elim,
     wf.anchored.below, wf.anchored.top⟩
 
@@ -456,13 +498,17 @@ theorem WellFormed.enter {s : SpecState} (wf : WellFormed s) (i id : Int) (effec
   obtain ⟨j, rfl, lookup⟩ := (head ▸ wf.links).node
   refine ⟨fun l => (started allowed l).elim, wf.links.parent lookup, fun _ => .base _ _, fun _ _ => ⟨rfl, fun h => by cases h⟩, wf.saved,
     .move rfl (wf.enabled.owners _ (List.mem_of_getElem? lookup)) wf.enabled.callers wf.enabled.owners,
-    ⟨wf.instances.count, fun h => (by rcases h with h | h <;> cases h)⟩, wf.context.same rfl rfl, wf.targets,
+    ⟨wf.instances.count, fun h => (by rcases h with h | h <;> cases h)⟩,
+    wf.context.same rfl rfl rfl (fun _ => by simp [afterEnter, Entered]), wf.targets,
     wf.lifecycle.keep rfl rfl _root_.id,
     ⟨fun _ h => (h rfl).elim, wf.invocations.saved, wf.invocations.below,
       fun _ => wf.invocations.live (by rw [pending]; simp [Receiving]), wf.invocations.unique⟩,
     Or.inl (wf.pending.clear allowed (by decide)),
     fun h => (nomatch h),
     wf.types.control allowed (by decide) rfl rfl rfl rfl rfl rfl,
+    wf.output.keep rfl rfl rfl rfl (.inl _root_.id)
+      (fun _ active => ⟨wf.context.owners _ (List.mem_of_getElem? lookup),
+        .inr (active.2.resolve_left (fun body => body.2.1.1 pending))⟩),
     wf.anchored.linked, ?_, fun r => (by rcases r with h | h | h <;> cases h),
     wf.anchored.below, fun _ => wf.anchored.top (pendingRuns pending)⟩
   intro _ _ top member other
@@ -475,13 +521,16 @@ theorem WellFormed.exit {s : SpecState} (wf : WellFormed s) (result : List Int)
   have context := wf.saved.top nonempty
   refine ⟨fun l => (started allowed l).elim, ⟨context.head, wf.links.stored⟩, fun _ => context.scopes, fun i hi => (nonToken i hi).elim, ?_,
     .move rfl wf.enabled.curr (stackAfterExit s result ▸ wf.enabled.result result) wf.enabled.owners,
-    wf.instances.result nonempty result (stackAfterExit s result) rfl (fun h => (by rcases h with h | h <;> cases h)), wf.context.same rfl rfl, wf.targets,
+    wf.instances.result nonempty result (stackAfterExit s result) rfl (fun h => (by rcases h with h | h <;> cases h)),
+    wf.context.same rfl rfl rfl (fun _ => by simp [afterExit, Entered]), wf.targets,
     wf.lifecycle.keep rfl rfl id,
     wf.invocations.exit nonempty (by
       simp [Allowed, action_allowed, FieldRepresentation.get, getFrom] at allowed; exact allowed.2) result,
     Or.inl (wf.pending.clear allowed (by decide)),
     fun h => (nomatch h),
     wf.types.control allowed (by decide) rfl rfl rfl rfl rfl rfl,
+    wf.output.exit nonempty (by
+      simp [Allowed, action_allowed, FieldRepresentation.get, getFrom] at allowed; exact allowed.2) result,
     wf.anchored.finish nonempty result rfl (stackAfterExit s result) rfl rfl (Or.inl rfl)⟩
   rw [stackAfterExit]
   exact wf.saved.result _
@@ -497,13 +546,15 @@ theorem WellFormed.resume {s : SpecState} (wf : WellFormed s) (result : List Int
     fun i hi => ⟨depth.trans (context.idle i hi), resting.2.1⟩, ?_,
     .move rfl (wf.enabled.callers _ (lastFrame_mem nonempty)) (stackAfterResume s result ▸ wf.enabled.pop _)
       wf.enabled.owners,
-    .pop nonempty (stackAfterResume s result) (by rw [ite_eq_left kind]; exact wf.instances.count) resting, wf.context.same rfl rfl, wf.targets,
+    .pop nonempty (stackAfterResume s result) (by rw [ite_eq_left kind]; exact wf.instances.count) resting,
+    wf.context.same rfl rfl rfl (fun _ => ⟨resting.1, wf.saved.entered nonempty⟩), wf.targets,
     wf.lifecycle.keep rfl rfl id,
     wf.invocations.pop nonempty (stackAfterResume s result) (by rw [ite_eq_left kind]; rfl) rfl rfl
       (wf.invocations.live (by rw [pending]; simp [Receiving])),
     Or.inl (wf.pending.clear allowed (by decide)),
     fun h => ((wf.saved.entered nonempty).2 h).elim,
     wf.types.control allowed (by decide) rfl rfl rfl rfl rfl rfl,
+    wf.output.pop nonempty (.inl pending) (stackAfterResume s result) rfl rfl rfl rfl rfl rfl rfl,
     wf.anchored.pop nonempty rfl (stackAfterResume s result) head depth resting.running⟩
   rw [stackAfterResume]
   exact wf.saved.pop _
@@ -513,7 +564,7 @@ theorem WellFormed.receive {s : SpecState} (wf : WellFormed s) (result : List In
     WellFormed (afterReceive s result) := by
   obtain ⟨nonToken, nonempty, pending⟩ := receiverAllowed (Or.inr (Or.inl ⟨rfl, rfl⟩)) allowed
   exact wf.received nonempty (Or.inl pending) caller nonToken rfl rfl rfl caller (stackAfterReceive s result)
-    (popLast _) rfl rfl rfl (started (s := s) allowed) rfl rfl wf.targets rfl wf.types.bindings
+    (popLast _) rfl rfl rfl (started (s := s) allowed) rfl rfl wf.targets rfl rfl rfl rfl wf.types.bindings
 
 /-- A return hands the turn back with the local depth the frame saved. The head needs no
 restoring: with no scope of its own left open, the callee sees the head it was called with. -/
@@ -534,7 +585,8 @@ theorem WellFormed.return {s : SpecState} (wf : WellFormed s) (result : List Int
     stackAfterReturn s result ▸ wf.saved.result _,
     .move rfl (wf.enabled.callers _ (lastFrame_mem nonempty)) (stackAfterReturn s result ▸ wf.enabled.result result)
       wf.enabled.owners,
-    wf.instances.result nonempty result (stackAfterReturn s result) rfl fun _ => call, wf.context.same rfl rfl, wf.targets,
+    wf.instances.result nonempty result (stackAfterReturn s result) rfl fun _ => call,
+    wf.context.same rfl rfl rfl (fun _ => by simp only [afterReturn, Entered]; split_ifs <;> simp), wf.targets,
     wf.lifecycle.finish result (started allowed) wf.targets,
     wf.invocations.finish nonempty
       ⟨searching, fun h => running (.inl h), fun h => running (.inr (.inl h)), fun h => running (.inr (.inr h))⟩
@@ -542,6 +594,7 @@ theorem WellFormed.return {s : SpecState} (wf : WellFormed s) (result : List Int
     Or.inl (wf.pending.clear allowed (by decide)),
     (by intro h; simp only [afterReturn] at h; split_ifs at h),
     wf.types.control allowed (by decide) rfl rfl rfl rfl rfl rfl,
+    wf.output.finish nonempty result,
     wf.anchored.finish nonempty result rfl (stackAfterReturn s result) head rfl
       (by simp only [afterReturn]; split_ifs <;> simp [Returned])⟩
 
@@ -587,7 +640,7 @@ local macro "unchanged" wf:ident h:ident : tactic =>
     have guards := rest
     repeat (replace rest := And.right rest)
     subst rest
-    refine WellFormed.keep $wf rfl rfl rfl rfl rfl rfl ?_ rfl ?_ ?_ ?_ ($wf).pending ?_ ?_ (Or.inl rfl) ?_
+    refine WellFormed.keep $wf rfl rfl rfl rfl rfl rfl ?_ rfl ?_ ?_ ?_ ($wf).pending ?_ ?_ ?_ (Or.inl rfl) ?_
     · first
       | exact fun _ member => member
       | exact fun _ member => putKeeps member
@@ -600,7 +653,7 @@ local macro "unchanged" wf:ident h:ident : tactic =>
       | exact ($wf).lifecycle.keep rfl rfl (fun l => nomatch l)
       | exact ($wf).lifecycle.allocate rfl rfl id
       | exact ($wf).lifecycle.preload guards.1
-          (($wf).types.utxos guards.1 _ (by have positive := guards.2.2.1; fields at positive; omega) (by simp [FieldRepresentation.get, getFrom]; omega)) rfl rfl
+          (($wf).allocatedUtxo _ (by have positive := guards.2.2.1; fields at positive; omega) (by simp [FieldRepresentation.get, getFrom]; omega)) rfl rfl
     · first
       | exact ($wf).invocations.same rfl rfl rfl rfl (fun _ => id)
       | exact ($wf).invocations.same rfl rfl rfl rfl (fun _ h => h.allocate)
@@ -609,23 +662,29 @@ local macro "unchanged" wf:ident h:ident : tactic =>
       | have loading := (($wf).loading guards.1).1
         exact fun pending => by cases loading.symm.trans pending
     · first
-      | refine ($wf).types.initType rfl (fun l => ($wf).types.load _ l) ?_ rfl rfl rfl rfl ($wf).types.utxos
+      | refine ($wf).types.initType rfl (fun l => ($wf).types.load _ l) ?_ rfl rfl rfl rfl
         have loading := (($wf).loading guards.1).1
         exact fun phase => by cases loading.symm.trans phase
       | exact ($wf).types.loadMethods guards.1 rfl rfl rfl rfl rfl rfl rfl
-          (fun _ m => putKeeps m) (($wf).types.loadUtxo guards.1)
-      | exact ($wf).types.loadMethods guards.1 rfl rfl rfl rfl rfl rfl rfl
-          (fun _ m => putKeeps m) (fun i lo hi => putKeeps (($wf).types.utxos guards.1 i lo hi))
-      | refine ⟨?_, ?_, ?_, ($wf).types.arguments, ($wf).types.instances⟩
+          (fun _ m => putKeeps m)
+      | refine ⟨?_, ?_, ($wf).types.arguments, ($wf).types.instances⟩
         · first
           | exact ($wf).types.inputs
           | exact fun l => nomatch l
         · first
-          | exact ($wf).types.utxos
-          | exact fun l => nomatch l
-        · first
           | exact ($wf).types.bindings
           | exact ($wf).types.bindings.put (($wf).types.bindings _ ((Quint.Map.mem_keys _ _).mp guards.2.1))
+    · first
+      | exact ($wf).output.keep rfl rfl rfl rfl (.inl id) (fun _ => id)
+      | exact ($wf).output.keep rfl rfl rfl rfl
+          (.inl (by
+            have finished := guards.2.2.1
+            simp [finalization_allowed, execution_finished, FieldRepresentation.get, getFrom] at finished
+            intro l
+            cases finished.1.symm.trans l)) (fun _ => id)
+      | exact ($wf).output.update rfl rfl rfl rfl rfl (fun _ => id) (.inl rfl)
+      | exact ($wf).output.allocate rfl rfl rfl rfl (.inr guards.2.2.1)
+          (fun _ => id) (.inl ⟨guards.1, (Int.add_sub_cancel _ _).symm⟩)
     · first
       | exact fun l => ⟨l, rfl, (($wf).loading l).2.1⟩
       | intro l; contradiction
@@ -651,13 +710,22 @@ local macro "moved" wf:ident rest:ident resting:ident run:ident allowed:ident : 
     have body := bodyAllowed $allowed (by simp)
     refine WellFormed.keep $wf rfl rfl rfl rfl rfl rfl ?_ rfl ?_ ?lifecycle
       (($wf).invocations.move $resting body rfl rfl rfl rfl) ?pending (fun h => nomatch h) ?types
-      (Or.inr ⟨$resting, ?phase⟩) (fun l => ($run l).elim)
+      ?output (Or.inr ⟨$resting, ?phase, notRoot $allowed⟩) (fun l => ($run l).elim)
     · first
       | exact fun _ member => member
       | exact fun _ member => putKeeps member
     · first
       | exact ($wf).targets
       | exact ($wf).targets.put (Int.le_refl _) (($wf).currentUtxo (by assumption))
+    case output =>
+      first
+      | refine ($wf).output.keep rfl rfl rfl rfl
+          (.inl id) (OutputInvariant.move rfl rfl ?_)
+        refine ⟨⟨?_, ?_, ?_, ?_⟩, ?_⟩ <;> exact fun h => nomatch h
+      | refine ($wf).output.update rfl rfl rfl rfl rfl
+          (OutputInvariant.move rfl rfl ?_) ?_
+        · refine ⟨⟨?_, ?_, ?_, ?_⟩, ?_⟩ <;> exact fun h => nomatch h
+        · first | exact .inl rfl | exact .inr ⟨rfl, rfl, rfl, rfl⟩
     case lifecycle =>
       first
       | exact ($wf).lifecycle.keep rfl rfl id
@@ -677,7 +745,7 @@ local macro "called" wf:ident rest:ident resting:ident entered:ident : tactic =>
     repeat (replace $rest := And.right $rest)
     subst $rest
     refine WellFormed.call $wf _ _ $resting $entered ?kind rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl ?methods ?live ?allocator ?targets ?lifecycle ?preserve ?callee ?registered ?pending ?entry ?types
-      ?phase ?started
+      ?output ?phase ?started
     case pending =>
       first
       | exact Or.inr ⟨rfl, _, rfl⟩
@@ -853,12 +921,13 @@ theorem WellFormed.step {events : EventSet} {s t : SpecState} {branch : Label ev
     exact absurd trivial h
   case take_begin_execution_resources =>
     simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_begin_execution_resources.ext.derived_eq, take_begin_execution_resources.ext.tr] at h
-    obtain ⟨x, -, -, -, loading, -, -, loaded, rest⟩ := h
+    obtain ⟨x, -, -, -, loading, abi, -, loaded, rest⟩ := h
     have resting : Resting s.state.curr_cid_phase := by
       rw [(wf.loading loading).1]; refine ⟨?_, ?_, ?_, ?_⟩ <;> exact fun h => nomatch h
     have entered : Entered s.state.curr_cid_phase := by
       rw [(wf.loading loading).1]; exact ⟨fun h => (nomatch h), fun h => (nomatch h)⟩
     called wf rest resting entered
+    case output => exact fun _ move => wf.output.keep rfl rfl rfl rfl (.inr abi) move
     case lifecycle => exact wf.lifecycle.keep rfl rfl (fun l => nomatch l)
     case callee => exact fun _ h => nomatch h
     case entry => exact fun _ _ h => nomatch h
@@ -867,7 +936,7 @@ theorem WellFormed.step {events : EventSet} {s t : SpecState} {branch : Label ev
     case started => exact fun l => nomatch l
     case types =>
       exact wf.types.push entered.1 (fun l => nomatch l) rfl rfl
-        (wf.types.beginExecution loading _ loaded) rfl (fun _ m => m) (Or.inl .coord)
+        (wf.types.beginExecution loading wf.allocatedUtxo _ loaded) rfl (fun _ m => m) (Or.inl .coord)
   case take_call_coordinator_resources =>
     simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_call_coordinator_resources.ext.derived_eq, take_call_coordinator_resources.ext.tr] at h
     obtain ⟨x, -, -, -, valid, allowed, rest⟩ := h
@@ -901,6 +970,7 @@ theorem WellFormed.step {events : EventSet} {s t : SpecState} {branch : Label ev
         change -1 = _ at tag
         omega
     called wf rest resting entered
+    case output => exact fun _ move => wf.output.keep rfl rfl rfl rfl (.inl id) move
     case lifecycle => exact wf.lifecycle.keep rfl rfl id
     case callee => exact fun _ h => nomatch h
     case entry => exact fun _ _ h => nomatch h
@@ -920,6 +990,9 @@ theorem WellFormed.step {events : EventSet} {s t : SpecState} {branch : Label ev
     rename_i e
     cases minting : e.minting <;> simp only [minting, Bool.false_eq_true, ↓reduceIte] at rest
     · called wf rest resting entered
+      case output =>
+        exact fun active move => wf.output.allocate rfl rfl rfl rfl
+          (.inl run) move (.inr ⟨active, .inl ⟨rfl, by change Resting .CtorEnterPending; simp [Resting], fun h => nomatch h⟩⟩)
       case lifecycle => exact wf.lifecycle.allocate rfl rfl id
       case callee =>
         intro _ _
@@ -938,6 +1011,7 @@ theorem WellFormed.step {events : EventSet} {s t : SpecState} {branch : Label ev
           (fun _ m => putKeeps m) (Or.inl (.ofUtxo rfl Std.ExtTreeMap.mem_insert_self))
       case started => exact run
     · called wf rest resting entered
+      case output => exact fun _ move => wf.output.keep rfl rfl rfl rfl (.inl id) move
       case lifecycle => exact wf.lifecycle.keep rfl rfl id
       case callee => exact fun _ h => nomatch h
       case entry => exact fun h => nomatch h
@@ -953,7 +1027,7 @@ theorem WellFormed.step {events : EventSet} {s t : SpecState} {branch : Label ev
     have resting := restingAllowed (Or.inr (Or.inr (Or.inr (Or.inl rfl)))) allowed
     have run := started allowed
     moved wf rest resting run allowed
-    case types => exact wf.types.initType rfl (fun l => (run l).elim) (fun _ => rfl) rfl rfl rfl rfl (fun l => (run l).elim)
+    case types => exact wf.types.initType rfl (fun l => (run l).elim) (fun _ => rfl) rfl rfl rfl rfl
   case take_enter_constructor =>
     simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_enter_constructor.ext.derived_eq, take_enter_constructor.ext.tr] at h
     obtain ⟨x, -, -, allowed, rest⟩ := h
@@ -1018,7 +1092,7 @@ theorem WellFormed.step {events : EventSet} {s t : SpecState} {branch : Label ev
     obtain ⟨x, -, -, allowed, caller, -, rfl⟩ := h
     obtain ⟨nonToken, nonempty, pending⟩ := receiverAllowed (Or.inr (Or.inr ⟨rfl, rfl⟩)) allowed
     exact wf.received nonempty (Or.inr pending) caller nonToken rfl rfl rfl rfl (popLast _)
-      (popLast _) rfl rfl rfl (started (s := s) allowed) rfl rfl wf.targets rfl
+      (popLast _) rfl rfl rfl (started (s := s) allowed) rfl rfl wf.targets rfl rfl rfl rfl
       (wf.types.bindings.put (wf.types.top (pastCtor (by decide) allowed)))
   case take_call_method =>
     simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_call_method.ext.derived_eq, take_call_method.ext.tr] at h
@@ -1030,6 +1104,7 @@ theorem WellFormed.step {events : EventSet} {s t : SpecState} {branch : Label ev
     have registered := registeredOfMethod enabled
     obtain ⟨live, nonToken⟩ := methodTarget (wf.targets _ registered).1
     called wf rest resting entered
+    case output => exact fun _ move => wf.output.keep rfl rfl rfl rfl (.inl id) move
     case lifecycle => exact wf.lifecycle.keep rfl rfl id
     case callee => exact fun _ _ => ⟨fun mem => idle ((inInstanceSet _ _).mpr mem), targetLive⟩
     case live => exact live
@@ -1044,6 +1119,7 @@ theorem WellFormed.step {events : EventSet} {s t : SpecState} {branch : Label ev
     have run := started allowed
     have entered := enteredAllowed (Or.inr (Or.inr (Or.inl rfl))) allowed
     called wf rest resting entered
+    case output => exact fun _ move => wf.output.keep rfl rfl rfl rfl (.inl id) move
     case lifecycle => exact wf.lifecycle.keep rfl rfl id
     case callee => exact fun i eq => (tokenTarget token i eq).elim
     case entry =>

@@ -67,7 +67,7 @@ theorem advanceCallCoordinator {events : EventSet} {w m f s} (sel : ExecutionRow
   refine ⟨t, matchingStepOfBranch .callCoordinator sel.active rfl
     (callCoordinatorStep s script arguments (resourceArguments w) allowed (Operands.validArguments w)
       (validResources (Or.inl rfl) sel satisfied) coord held (available _ sel.active)), ?_, rfl⟩
-  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, _, resources, counts, stamps, tokens, _, _⟩ := rep
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, _, resources, counts, stamps, tokens, _, _, scan⟩ := rep
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextCoord nextUtxo resources stamps tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   obtain ⟨fresh, advance⟩ := ExecutionRows.coordinatorTarget (by decide) sel satisfied
@@ -77,6 +77,7 @@ theorem advanceCallCoordinator {events : EventSet} {w m f s} (sel : ExecutionRow
   have parents := BoundaryReplay.parentUnwritten sel (by decide) replay
   have pushing : ExecutionRows.Opcode.callCoordinator.pushes = true := rfl
   constructor <;> try first | rw [registersOut] | rw [parents]
+  case output => exact outputStable (by decide) sel satisfied scan rfl rfl
   case lastInput => exact lastInputRunning (ExecutionRows.rowRunning sel satisfied (by decide)).2
   · have run := ExecutionRows.rowRunning sel satisfied (by decide)
     exact run.2.trans (run.1.symm.trans tx)

@@ -24,7 +24,7 @@ theorem advanceConstructor {events : EventSet} (minting : Bool) {w m f s}
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.state.tx_signers = s.state.tx_signers := by
   have which : ExecutionRows.scriptCall (ExecutionRows.constructorCall minting) := by cases minting <;> decide
   obtain ⟨txPhase, coord, allowed, _⟩ := scriptCallGuard which sel satisfied rep
-  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, _, resources, counts, stamps, tokens, _, _⟩ := rep
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, _, resources, counts, stamps, tokens, _, _, scan⟩ := rep
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextCoord nextUtxo resources stamps tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have methods := EffectDictionary.lengthPreserved satisfied
@@ -54,6 +54,7 @@ theorem advanceConstructor {events : EventSet} (minting : Bool) {w m f s}
     simp [t, afterConstructor, «utils::last», Quint.List.nth, Quint.List.length, List.getD_eq_getElem?_getD,
       show ¬(s.state.call_stack.length : Int) < 0 by omega]
   constructor <;> try first | rw [registersOut] | rw [parents]
+  case output => exact outputStable (by cases minting <;> decide) sel satisfied scan rfl rfl
   case lastInput => exact lastInputRunning running.2
   · exact running.2.trans (running.1.symm.trans tx)
   · exact (ExecutionRows.transferTarget (by cases minting <;> decide) sel satisfied).trans target
@@ -98,7 +99,7 @@ theorem advanceEnterConstructor {events : EventSet} (minting : Bool) {w m f s}
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
     (rep : Represents (registers (circuit.stateIn w)) m s) (available : RowAvailable events w) :
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.state.tx_signers = s.state.tx_signers := by
-  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, call, resources, counts, stamps, tokens, _, _⟩ := rep
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, call, resources, counts, stamps, tokens, _, _, scan⟩ := rep
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextCoord nextUtxo call resources stamps tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have exec : (ExecutionRows.constructorEntry minting).isExecution = true := by cases minting <;> decide
@@ -152,6 +153,7 @@ theorem advanceEnterConstructor {events : EventSet} (minting : Bool) {w m f s}
   obtain ⟨event, tokenTypes, matched, out⟩ := step
   refine ⟨_, matched, ?_, rfl⟩
   constructor <;> try first | rw [registersOut] | rw [parents]
+  case output => exact outputStable (by cases minting <;> decide) sel satisfied scan rfl rfl
   case lastInput => exact lastInputRunning running.2
   · exact running.2.trans (running.1.symm.trans tx)
   · exact (ExecutionRows.rowCurrPreserved (by cases minting <;> decide) sel satisfied).trans curr

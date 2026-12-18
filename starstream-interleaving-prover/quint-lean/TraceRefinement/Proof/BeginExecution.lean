@@ -73,7 +73,7 @@ theorem advanceBeginExecution {events : EventSet} {w m f s} (sel : ExecutionRows
     loaded (available _ sel.active)
   refine ⟨t, matchingStepOfBranch .beginExecution sel.active rfl step, ?_, rfl⟩
   obtain ⟨_, _, _, stack, head, depth, arenaLength, parentMap, ctx, _, _, nextCoord, nextUtxo, _,
-    resources, counts, stamps, tokens, _, _⟩ := rep
+    resources, counts, stamps, tokens, _, _, scan⟩ := rep
   rw [registersIn] at stack head depth arenaLength ctx nextCoord nextUtxo resources stamps tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   obtain ⟨fresh, advance⟩ := ExecutionRows.coordinatorTarget (by decide) sel satisfied
@@ -82,6 +82,7 @@ theorem advanceBeginExecution {events : EventSet} {w m f s} (sel : ExecutionRows
   have parents := BoundaryReplay.parentUnwritten sel (by decide) replay
   have pushing : ExecutionRows.Opcode.beginExecution.pushes = true := rfl
   constructor <;> try first | rw [registersOut] | rw [parents]
+  case output => exact outputStable (by decide) sel satisfied scan rfl rfl
   case lastInput => exact lastInputRunning txOut
   · exact txOut
   · exact (ExecutionRows.transferTarget (by decide) sel satisfied).trans target

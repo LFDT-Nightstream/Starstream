@@ -21,7 +21,7 @@ theorem advanceRegistration {events : EventSet} {op : ExecutionRows.Opcode} {w m
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧
       t.state.tx_signers = s.state.tx_signers := by
   obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, _,
-    resources, counts, stamps, tokens, _, _⟩ := rep
+    resources, counts, stamps, tokens, _, _, scan⟩ := rep
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextCoord nextUtxo resources stamps tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have exec : op.isExecution = true := by rcases which with rfl | rfl <;> decide
@@ -71,6 +71,7 @@ theorem advanceRegistration {events : EventSet} {op : ExecutionRows.Opcode} {w m
   have parents := BoundaryReplay.parentUnwritten sel (by rcases which with rfl | rfl <;> decide) replay
   rcases which with rfl | rfl <;> (
     constructor <;> try first | rw [registersOut] | rw [parents]
+    case output => exact outputStable (by decide) sel satisfied scan rfl rfl
     case lastInput => exact lastInputRunning running.2
     exacts [
       running.2.trans (running.1.symm.trans tx),
@@ -97,7 +98,7 @@ theorem advancePreloadMethod {events : EventSet} {w m f s} (sel : ExecutionRows.
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧
       t.state.tx_signers = s.state.tx_signers := by
   obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, _,
-    resources, counts, stamps, tokens, _, _⟩ := rep
+    resources, counts, stamps, tokens, _, _, scan⟩ := rep
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextCoord nextUtxo resources stamps tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   obtain ⟨before, noTokens, txOut, phaseOut, headOut, depthOut⟩ := MethodMemory.preloadState sel satisfied
@@ -110,7 +111,7 @@ theorem advancePreloadMethod {events : EventSet} {w m f s} (sel : ExecutionRows.
   have positive : 0 < s.state.next_utxo_id := by omega
   have utxo : CoroutineId.Utxo (s.state.next_utxo_id - 1) = .Utxo (word w MethodMemory.index) := by
     rw [idx, Int.add_sub_cancel]
-  have enabled := wf.types.utxos loading (s.state.next_utxo_id - 1) (by omega) (by omega)
+  have enabled := wf.allocatedUtxo (s.state.next_utxo_id - 1) (by omega) (by omega)
   let t := afterPreloadMethod s (Operands.eventIdentity w)
   obtain ⟨room, updated⟩ := counts.append (t := t) wf (by decide) sel satisfied replay utxo enabled rfl rfl
   have step := preloadMethodStep s (Operands.eventIdentity w) loading (tokens.allocator.symm.trans noTokens)
@@ -119,6 +120,7 @@ theorem advancePreloadMethod {events : EventSet} {w m f s} (sel : ExecutionRows.
   have parents := BoundaryReplay.parentUnwritten sel (by decide) replay
   have live : t.state.curr_cid_phase = .Executing := executing
   constructor <;> try first | rw [registersOut] | rw [parents]
+  case output => exact outputStable (by decide) sel satisfied scan rfl rfl
   case lastInput =>
     intro _
     rw [show lastInputHasAbi t = true from abiAfterPreload s _, ite_eq_left rfl]

@@ -133,7 +133,7 @@ theorem advance {events : EventSet} {w op m f s} (sel : ExecutionRows.GuestSelec
     ∃ t : SpecState, MatchingStep events w s t ∧
       Represents (registers (circuit.stateOut w)) f t ∧ t.state.tx_signers = s.state.tx_signers := by
   have allowed := guardOfBoundary sel satisfied rep wf
-  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, _, resources, counts, stamps, tokens, _, _⟩ := rep
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, _, resources, counts, stamps, tokens, _, _, scan⟩ := rep
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextCoord nextUtxo resources stamps tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have methods := EffectDictionary.lengthPreserved satisfied
@@ -168,6 +168,7 @@ theorem advance {events : EventSet} {w op m f s} (sel : ExecutionRows.GuestSelec
       have parents := BoundaryReplay.parentPreserved sel (by decide) replay
       have arena := (ExecutionRows.arenaStable (by decide) sel satisfied).trans arenaLength
       constructor <;> try first | rw [registersOut] | rw [parents]
+      case output => exact outputStable (by decide) sel satisfied scan rfl rfl
       case lastInput => exact lastInputRunning running.2
       exacts [ht, hc, hp, hs, headEq.trans head, depthEq.trans depth, arena, parentMap,
         .cast methods (contextKeepGuest (by decide) (by decide) sel replay ctx rfl guest),
@@ -188,6 +189,7 @@ theorem advance {events : EventSet} {w op m f s} (sel : ExecutionRows.GuestSelec
       matchingStepOfBranch .upcast sel.active rfl
         (upcastStep s _ _ allowed bound fresh (available _ sel.active)), ?_, rfl⟩
     constructor <;> try first | rw [registersOut] | rw [parents]
+    case output => exact outputStable (by decide) sel satisfied scan rfl rfl
     case lastInput => exact lastInputRunning running.2
     exacts [ht, hc, hp, hs, headEq.trans head, depthEq.trans depth, arena, parentMap,
       .cast methods (contextKeepGuest (by decide) (by decide) sel replay ctx rfl guest),
@@ -229,6 +231,7 @@ theorem advance {events : EventSet} {w op m f s} (sel : ExecutionRows.GuestSelec
     refine ⟨afterPop w s i, matchingStepOfBranch .popEffectHandlerFrame sel.active rfl
         (popEffectHandlerFrameStep w satisfied sel.active s allowed i he pos depth.symm (available _ sel.active)), ?_, rfl⟩
     constructor <;> try first | rw [registersOut] | rw [parents]
+    case output => exact outputStable (by decide) sel satisfied scan rfl rfl
     case lastInput => exact lastInputRunning running.2
     exacts [ht, hc, hp, hs, parent, rfl, arena, parentMap,
       .cast methods (contextKeepGuest (by decide) (by decide) sel replay ctx rfl guest),
@@ -257,6 +260,7 @@ theorem advance {events : EventSet} {w op m f s} (sel : ExecutionRows.GuestSelec
     refine ⟨afterPush s id, matchingStepOfBranch .pushEffectHandlerFrame sel.active rfl
         (pushStep s id allowed range (available _ sel.active)), ?_, rfl⟩
     constructor <;> try rw [registersOut]
+    case output => exact outputStable (by decide) sel satisfied scan rfl rfl
     case lastInput => exact lastInputRunning running.2
     · exact ht
     · exact hc
@@ -309,6 +313,7 @@ theorem advance {events : EventSet} {w op m f s} (sel : ExecutionRows.GuestSelec
     refine ⟨afterAdd s i effect, matchingStepOfBranch .addEffectHandler sel.active rfl
         (addStep s i effect allowed pos hi (available _ sel.active)), ?_, rfl⟩
     constructor <;> try first | rw [registersOut] | rw [parents]
+    case output => exact outputStable (by decide) sel satisfied scan rfl rfl
     case lastInput => exact lastInputRunning running.2
     · exact ht
     · exact hc

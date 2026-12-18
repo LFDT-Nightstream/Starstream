@@ -43,7 +43,7 @@ theorem setTokenStorageStep {events : EventSet} (s : SpecState) (storage : List 
     take_set_token_storage.ext.tr]
   exact ⟨.SetTokenStorageEvent { storage, token_type_id := tokenType }, available, rfl, loading, valid, rfl⟩
 
-private theorem abiState (s : SpecState) : lastInputHasAbi s =
+theorem abiState (s : SpecState) : lastInputHasAbi s =
     (decide (s.state.next_utxo_id = 0) ||
       !«utils::is_empty_set» (Quint.Map.get s.state.enabled_methods (.Utxo (s.state.next_utxo_id - 1)))) := rfl
 

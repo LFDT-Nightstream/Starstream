@@ -388,10 +388,15 @@ so the context is never an instance. -/
 structure ContextIdle (s : SpecState) : Prop where
   allocator : 1 ≤ s.state.next_coordinator_id
   instances : CoroutineId.Coord 0 ∉ s.state.instance_stack
+  owners : ∀ n ∈ s.state.effect_arena, n.owner ≠ .Coord 0
+  root : s.state.curr = .Coord 0 → s.state.curr_cid_phase ≠ .EffectHandlerPending ∧ Entered s.state.curr_cid_phase
 
 theorem ContextIdle.same {s t : SpecState} (c : ContextIdle s)
     (allocator : t.state.next_coordinator_id = s.state.next_coordinator_id)
-    (instances : t.state.instance_stack = s.state.instance_stack) : ContextIdle t :=
-  ⟨allocator ▸ c.allocator, instances ▸ c.instances⟩
+    (instances : t.state.instance_stack = s.state.instance_stack)
+    (arena : t.state.effect_arena = s.state.effect_arena)
+    (root : t.state.curr = .Coord 0 → t.state.curr_cid_phase ≠ .EffectHandlerPending ∧ Entered t.state.curr_cid_phase) :
+    ContextIdle t :=
+  ⟨allocator ▸ c.allocator, instances ▸ c.instances, arena ▸ c.owners, root⟩
 
 end TraceRefinement

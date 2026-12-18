@@ -1,3 +1,4 @@
+import TraceRefinement.Circuit.OutputRows
 import TraceRefinement.Statement
 import TraceRefinement.Circuit.FrameMemory
 
@@ -35,6 +36,15 @@ theorem registersIn (w : circuit.Assignment) :
 
 theorem registersOut (w : circuit.Assignment) :
     registers (circuit.stateOut w) = rowRegisters w "_AFTER" := rfl
+
+theorem outputStable {op w} {s t : SpecState} (other : op ≠ ExecutionRows.Opcode.skipConsumed)
+    (sel : ExecutionRows.Selected op w) (satisfied : circuit.Sat w)
+    (scan : OutputScan (registers (circuit.stateIn w)) s)
+    (cursor : t.state.output_cursor = s.state.output_cursor)
+    (remaining : t.state.abi_read_remaining = s.state.abi_read_remaining) :
+    OutputScan (rowRegisters w "_AFTER") t := by
+  obtain ⟨first, second⟩ := OutputRows.stable other sel satisfied
+  exact ⟨first.trans (scan.1.trans cursor.symm), second.trans (scan.2.trans remaining.symm)⟩
 
 theorem lastInputRunning {r : Registers} {s : SpecState} (run : r.txPhase = txPhaseCode .Running) :
     r.txPhase = txPhaseCode .Loading → r.lastInputHasAbi = if lastInputHasAbi s then 1 else 0 :=

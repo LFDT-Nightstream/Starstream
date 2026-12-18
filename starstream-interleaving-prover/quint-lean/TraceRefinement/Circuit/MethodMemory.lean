@@ -12,10 +12,10 @@ set_option maxRecDepth 8192
 set_option maxHeartbeats 1500000
 
 def index := column "COL_ABI_UTXO_INDEX"
-private def addr := column "COL_ABI_METHOD_COUNT_ADDR"
-private def before := column "COL_ABI_METHOD_COUNT_BEFORE"
+def addr := column "COL_ABI_METHOD_COUNT_ADDR"
+def before := column "COL_ABI_METHOD_COUNT_BEFORE"
 private def after := column "COL_ABI_METHOD_COUNT_AFTER"
-private def write := column "COL_ABI_METHOD_COUNT_WRITE"
+def write := column "COL_ABI_METHOD_COUNT_WRITE"
 private def k (v : F) : Lin Params.v1Modulus := ⟨v, []⟩
 
 private theorem indexBound {w} (sat : circuit.Sat w) : (circuit.env w index).val < 2^32 := by
@@ -58,7 +58,7 @@ theorem currentUtxo {op w} (which : op = .yieldBegin ∨ op = .registerMethod) (
   apply utxoIndex sat
   rcases which with rfl | rfl <;> exact exported sel sat 2 rows2
 
-private theorem writeGate {op w} (sel : Selected op w) (sat : circuit.Sat w) :
+theorem writeGate {op w} (sel : Selected op w) (sat : circuit.Sat w) :
     circuit.env w write = if changesCount op then 1 else 0 := by
   let v : F := if changesCount op then 1 else 0
   have h : (⟨⟨v, [(write,-1)]⟩, k 1, k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) := by
