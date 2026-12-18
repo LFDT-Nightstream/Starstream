@@ -9,6 +9,9 @@ namespace TraceRefinement
 
 set_option maxRecDepth 8192
 
+/-- The exported resource handoff must cover exactly the slots Quint visits. -/
+theorem resourceSlotsEq : (resourceSlots : Int) = «starstream::RESOURCE_SLOTS» := by decide
+
 /-- Index zero is the entry coordinator, which has no instance RAM slot. Nested
 instances are stored at their Quint indices, starting at one. -/
 def InstanceCells (m : MemoryState) (stack : List CoroutineId) : Prop :=
@@ -56,6 +59,7 @@ structure Resources (depth : Int) (m : MemoryState) (s : SpecState) : Prop where
   cells : InstanceCells m s.state.instance_stack
   resolver : Resolver m s.state.resource_resolver
   active : ActiveUtxos m s.state.instance_stack
+  loading : s.state.tx_phase = .Loading → depth = 0
 
 theorem Resources.idle {w m f s c i} (r : Resources (word w instanceDepthBefore) m s)
     (sel : Selected .callMethod w) (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
@@ -103,11 +107,13 @@ theorem Resources.keepInstances {op w m f s} {t : SpecState} (r : Resources (wor
     (tx : t.state.tx_phase = s.state.tx_phase) (stack : t.state.instance_stack = s.state.instance_stack)
     (bindings : Resolver f t.state.resource_resolver) : Resources (word w instanceDepthAfter) f t := by
   obtain ⟨noPush, noPop⟩ := ordinary
-  refine ⟨?_, ?_, bindings, ?_⟩
+  refine ⟨?_, ?_, bindings, ?_, ?_⟩
   · rw [stack, tx, ResourceRows.depth sel satisfied, ite_eq_right noPush, ite_eq_right noPop]
     simpa using r.count
   · rw [stack]; unfold InstanceCells; rw [ResourceMemory.stable noPush sel satisfied replay]; exact r.cells
   · rw [stack]; exact r.activeStable noPush noPop sel satisfied replay
+  · rw [tx, ResourceRows.depth sel satisfied, ite_eq_right noPush, ite_eq_right noPop]
+    simpa using r.loading
 
 theorem Resources.keep {op w m f s} {t : SpecState} (r : Resources (word w instanceDepthBefore) m s)
     (ordinary : ¬pushesInstance op ∧ ¬pops op ∧ ¬binds op ∧ op ≠ .enterCall) (sel : Selected op w) (satisfied : circuit.Sat w)
@@ -122,12 +128,35 @@ theorem Resources.keep {op w m f s} {t : SpecState} (r : Resources (word w insta
   rw [ResourceMemory.resolverStable noBind other sel satisfied replay]
   exact r.resolver
 
+/-- Quint appends the entry coordinator at index zero. The circuit omits this
+instance, so its depth remains zero and no instance RAM cell is needed. -/
+theorem Resources.beginExecution {w m f s} {t : SpecState} (r : Resources (word w instanceDepthBefore) m s)
+    (sel : Selected .beginExecution w) (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
+    (loading : s.state.tx_phase = .Loading) (running : t.state.tx_phase = .Running)
+    (stack : t.state.instance_stack = [.Coord s.state.next_coordinator_id])
+    (bindings : t.state.resource_resolver = s.state.resource_resolver) :
+    Resources (word w instanceDepthAfter) f t := by
+  constructor
+  · rw [stack, ResourceRows.depth sel satisfied, r.loading loading, ite_eq_right (by decide), ite_eq_right (by decide)]
+    simp
+  · rw [stack]
+    intro i c pos lookup
+    rw [List.getElem?_eq_none (by simp; omega)] at lookup
+    contradiction
+  · rw [bindings]
+    unfold Resolver
+    rw [ResourceMemory.resolverStable (by decide) (by decide) sel satisfied replay]
+    exact r.resolver
+  · rw [stack]; simp [ActiveUtxos]
+  · rw [running]; intro h; cases h
+
 /-- Constructors and program calls push the resolved callee without changing any handles. -/
 theorem Resources.push {op w m f s} {t : SpecState} {callee : CoroutineId}
     (r : Resources (word w instanceDepthBefore) m s)
     (pushing : pushesInstance op) (sel : Selected op w) (satisfied : circuit.Sat w)
     (replay : Replay m (circuit.events w) f) (running : s.state.tx_phase = .Running)
     (target : word w callTarget = coroutineCode callee)
+    (tx : t.state.tx_phase = s.state.tx_phase)
     (stack : t.state.instance_stack = s.state.instance_stack ++ [callee])
     (bindings : t.state.resource_resolver = s.state.resource_resolver) :
     Resources (word w instanceDepthAfter) f t := by
@@ -159,6 +188,7 @@ theorem Resources.push {op w m f s} {t : SpecState} {callee : CoroutineId}
     have write := (ResourceMemory.activate pushing sel satisfied replay).2
     rw [target] at write
     exact r.active.push write
+  · rw [tx, running]; intro h; cases h
 
 private theorem Resources.pop {op w m f s} (r : Resources (word w instanceDepthBefore) m s)
     (receives : pops op) (sel : Selected op w) (satisfied : circuit.Sat w)
@@ -206,7 +236,7 @@ theorem Resources.receive {w m f s} (r : Resources (word w instanceDepthBefore) 
     (running : s.state.tx_phase = .Running) (unique : UniqueUtxos s.state.instance_stack) (result) :
     Resources (word w instanceDepthAfter) f (afterReceive s result) := by
   obtain ⟨_, _, active, count, cells⟩ := r.pop (Or.inl rfl) sel satisfied replay running unique
-  refine ⟨fun _ => count, cells, ?_, active⟩
+  refine ⟨fun _ => count, cells, ?_, active, fun h => nomatch running.symm.trans h⟩
   unfold Resolver
   rw [ResourceMemory.resolverStable (by decide) (by intro h; cases h) sel satisfied replay]
   exact r.resolver
@@ -229,7 +259,7 @@ theorem Resources.receiveHandle {w m f s} (r : Resources (word w instanceDepthBe
   obtain ⟨zero, write⟩ := ResourceMemory.bindFresh (by decide) sel satisfied replay
   rw [addr] at zero write
   rw [id] at write
-  exact ⟨fun mem => (r.resolver _ _ zero).1.mp mem rfl, fun _ => count, cells, r.resolver.bind live write, active⟩
+  exact ⟨fun mem => (r.resolver _ _ zero).1.mp mem rfl, fun _ => count, cells, r.resolver.bind live write, active, fun h => nomatch running.symm.trans h⟩
 
 /-- The source read justifies Quint's map lookup. The fresh handle aliases the same instance. -/
 theorem Resources.upcast {w m f s} (r : Resources (word w instanceDepthBefore) m s)
@@ -250,12 +280,14 @@ theorem Resources.upcast {w m f s} (r : Resources (word w instanceDepthBefore) m
   have target := src.2 bound
   rw [same, target] at write
   refine ⟨bound, fun mem => (r.resolver _ _ zero).1.mp mem rfl, ?_, ?_, r.resolver.bind (target ▸ live) write,
-    r.activeStable (by decide) (by decide) sel satisfied replay⟩
+    r.activeStable (by decide) (by decide) sel satisfied replay, ?_⟩
   · rw [ResourceRows.depth sel satisfied, ite_eq_right (by decide), ite_eq_right (by decide)]
     simpa [afterUpcast] using r.count
   · unfold InstanceCells
     rw [ResourceMemory.stable (by decide) sel satisfied replay]
     exact r.cells
+  · rw [ResourceRows.depth sel satisfied, ite_eq_right (by decide), ite_eq_right (by decide)]
+    simpa [afterUpcast] using r.loading
 
 /-- The callback consumes the owner's packed ID and binds a fresh token-local handle. -/
 theorem Resources.enterAttach {w m f s} (r : Resources (word w instanceDepthBefore) m s)
@@ -277,12 +309,14 @@ theorem Resources.enterAttach {w m f s} (r : Resources (word w instanceDepthBefo
     rw [coroutineCode_injective (b := .Coord 0) zero] at owner
     cases owner
   refine ⟨fun mem => (r.resolver _ _ zero).1.mp mem rfl, ?_, ?_, r.resolver.bind live write,
-    r.activeStable (by decide) (by decide) sel satisfied replay⟩
+    r.activeStable (by decide) (by decide) sel satisfied replay, ?_⟩
   · rw [ResourceRows.depth sel satisfied, ite_eq_right (by decide), ite_eq_right (by decide)]
     simpa [afterEnterAttach] using r.count
   · unfold InstanceCells
     rw [ResourceMemory.stable (by decide) sel satisfied replay]
     exact r.cells
+  · rw [ResourceRows.depth sel satisfied, ite_eq_right (by decide), ite_eq_right (by decide)]
+    simpa [afterEnterAttach] using r.loading
 
 /-- The two nonzero reads establish both map memberships before either Quint lookup. -/
 theorem Resources.attach {w m f s} (r : Resources (word w instanceDepthBefore) m s)

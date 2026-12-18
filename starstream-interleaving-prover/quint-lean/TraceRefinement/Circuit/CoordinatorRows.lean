@@ -16,12 +16,12 @@ def kind (w : circuit.Assignment) (i : Nat) : Int :=
 private def terms : List (Nat × F) := [(kindBit 0 0,1),(kindBit 0 1,2),(kindBit 1 0,4),(kindBit 1 1,8),
   (kindBit 2 0,16),(kindBit 2 1,32),(kindBit 3 0,64),(kindBit 3 1,128)]
 
-private theorem bits {w} (sat : circuit.Sat w) (i : Fin 4) (n : Fin 2) :
+private theorem bits {w} (sat : circuit.Sat w) (i : Fin resourceSlots) (n : Fin 2) :
     circuit.env w (kindBit i n) = 0 ∨ circuit.env w (kindBit i n) = 1 :=
   bit_of_row w sat _ (fromChunk _ rfl 43 (chunk := rows43) rfl (by fin_cases i <;> fin_cases n <;> decide))
 
 private theorem digit (a b c d : Int) (ha : 0 ≤ a ∧ a < 4) (hb : 0 ≤ b ∧ b < 4)
-    (hc : 0 ≤ c ∧ c < 4) (hd : 0 ≤ d ∧ d < 4) (i : Fin 4) :
+    (hc : 0 ≤ c ∧ c < 4) (hd : 0 ≤ d ∧ d < 4) (i : Fin resourceSlots) :
     (a + 4*b + 16*c + 64*d) / 4 ^ i.val % 4 = [a,b,c,d][i.val]! := by
   fin_cases i
   · change _ / 1 % 4 = a; omega
@@ -30,7 +30,7 @@ private theorem digit (a b c d : Int) (ha : 0 ≤ a ∧ a < 4) (hb : 0 ≤ b ∧
   · change _ / 64 % 4 = d; omega
 
 /-- Each two-bit digit in the event is exactly the pair used by the handoff rows. -/
-private theorem kindEq {w} (sat : circuit.Sat w) (i : Fin 4) :
+private theorem kindEq {w} (sat : circuit.Sat w) (i : Fin resourceSlots) :
     kind w i = word w (kindBit i 0) + 2 * word w (kindBit i 1) := by
   have packed := sat.2 _ (fromChunk _ rfl 43 (chunk := rows43) rfl
     (by decide : (⟨lc terms, varLC one, varLC (column "COL_CALL_RESOURCE_KINDS"), 0⟩ :
@@ -40,8 +40,8 @@ private theorem kindEq {w} (sat : circuit.Sat w) (i : Fin 4) :
     (fromChunk _ rfl 43 rfl ((by decide : ∀ t ∈ terms, bitRow t.1 ∈ rows43.map TaggedRow.row) t ht))
   have eq := bitSum (circuit.env w) terms bt (by decide)
   rw [packed] at eq
-  let pair (j : Fin 4) := word w (kindBit j 0) + 2 * word w (kindBit j 1)
-  have small (j : Fin 4) : 0 ≤ pair j ∧ pair j < 4 := by
+  let pair (j : Fin resourceSlots) := word w (kindBit j 0) + 2 * word w (kindBit j 1)
+  have small (j : Fin resourceSlots) : 0 ≤ pair j ∧ pair j < 4 := by
     have bound (n : Fin 2) : word w (kindBit j n) ≤ 1 := by
       unfold word
       rcases bits sat j n with h | h <;> rw [h] <;> decide
@@ -65,7 +65,7 @@ private theorem kindEq {w} (sat : circuit.Sat w) (i : Fin 4) :
   rw [sum, digit _ _ _ _ (small 0) (small 1) (small 2) (small 3) i]
   fin_cases i <;> rfl
 
-theorem handleBound {w} (sat : circuit.Sat w) (i : Fin 4) :
+theorem handleBound {w} (sat : circuit.Sat w) (i : Fin resourceSlots) :
     0 ≤ word w (column "COL_CALL_HANDLE" i) ∧ word w (column "COL_CALL_HANDLE" i) < 2^32 := by
   have mem {r : Row Params.v1Modulus} (h : r ∈ (rows43 ++ rows44 ++ rows45).map TaggedRow.row) :
       r ∈ rows := by
@@ -82,11 +82,11 @@ theorem handleBound {w} (sat : circuit.Sat w) (i : Fin 4) :
   unfold word
   omega
 
-private def active (i : Fin 4) := lc [(kindBit i 0,1),(kindBit i 1,1)]
-private def inactive (i : Fin 4) : Lin Params.v1Modulus := ⟨1, [(kindBit i 0,-1),(kindBit i 1,-1)]⟩
+private def active (i : Fin resourceSlots) := lc [(kindBit i 0,1),(kindBit i 1,1)]
+private def inactive (i : Fin resourceSlots) : Lin Params.v1Modulus := ⟨1, [(kindBit i 0,-1),(kindBit i 1,-1)]⟩
 
 private theorem digitCases {op w} (which : op = .callCoordinator ∨ op = .enterCall)
-    (sel : Selected op w) (sat : circuit.Sat w) (i : Fin 4) :
+    (sel : Selected op w) (sat : circuit.Sat w) (i : Fin resourceSlots) :
     (kind w i = 0 ∧ circuit.env w (kindBit i 0) = 0 ∧ circuit.env w (kindBit i 1) = 0) ∨
     ((kind w i = 1 ∨ kind w i = 2) ∧ (active i).eval (circuit.env w) = 1) := by
   have excl : (⟨varLC (kindBit i 0), varLC (kindBit i 1), k 0, 0⟩ :
@@ -102,15 +102,15 @@ private theorem digitCases {op w} (which : op = .callCoordinator ∨ op = .enter
     first | decide | exact absurd excl (by decide)
 
 theorem kindRange {op w} (which : op = .callCoordinator ∨ op = .enterCall)
-    (sel : Selected op w) (sat : circuit.Sat w) (i : Fin 4) :
+    (sel : Selected op w) (sat : circuit.Sat w) (i : Fin resourceSlots) :
     0 ≤ kind w i ∧ kind w i ≤ 2 := by
   rcases digitCases which sel sat i with ⟨h, _⟩ | ⟨h | h, _⟩ <;> rw [h] <;> decide
 
 /-- Active arguments form a prefix. -/
 theorem previousUsed {op w} (which : op = .callCoordinator ∨ op = .enterCall)
-    (sel : Selected op w) (sat : circuit.Sat w) (i : Fin 4)
+    (sel : Selected op w) (sat : circuit.Sat w) (i : Fin resourceSlots)
     (pos : i.val ≠ 0) (used : kind w i ≠ 0) : kind w (i.val - 1) ≠ 0 := by
-  let prev : Fin 4 := ⟨i.val - 1, by omega⟩
+  let prev : Fin resourceSlots := ⟨i.val - 1, by omega⟩
   have gate : (⟨active i, inactive prev, k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) := by
     rcases which with rfl | rfl <;> fin_cases i <;> first | exact absurd rfl pos | exact exported sel sat 4 rows4
   obtain ⟨_, on⟩ := (digitCases which sel sat i).resolve_left (fun h => used h.1)
@@ -123,7 +123,7 @@ theorem previousUsed {op w} (which : op = .callCoordinator ∨ op = .enterCall)
 
 /-- Unused arguments have a zero handle and no ID to pass to the callee. -/
 theorem unused {op w} (which : op = .callCoordinator ∨ op = .enterCall)
-    (sel : Selected op w) (sat : circuit.Sat w) (i : Fin 4)
+    (sel : Selected op w) (sat : circuit.Sat w) (i : Fin resourceSlots)
     (zero : kind w i = 0) :
     word w (column "COL_CALL_HANDLE" i) = 0 ∧ word w (resourceId i) = 0 := by
   obtain ⟨_, lo, hi⟩ := (digitCases which sel sat i).resolve_right (by rintro ⟨h, _⟩; omega)
@@ -135,7 +135,7 @@ theorem unused {op w} (which : op = .callCoordinator ∨ op = .enterCall)
   constructor <;> apply clear <;> rcases which with rfl | rfl <;> fin_cases i <;> exact exported sel sat 4 rows4
 
 private theorem activeTag {op w} (which : op = .callCoordinator ∨ op = .enterCall)
-    (sel : Selected op w) (sat : circuit.Sat w) (i : Fin 4)
+    (sel : Selected op w) (sat : circuit.Sat w) (i : Fin resourceSlots)
     (combined : circuit.env w (column "COL_CALL_HANDLE_READ" i) + circuit.env w (argumentWrite i) = 1) :
     ∃ q : Nat, word w (resourceId i) = kind w i + 4 * q := by
   let read := column "COL_CALL_HANDLE_READ" i
@@ -156,7 +156,7 @@ private theorem activeTag {op w} (which : op = .callCoordinator ∨ op = .enterC
   omega
 
 /-- A used handle enables a resolver read and its kind must match the resolved ID. -/
-theorem usedArgument {w} (sel : Selected .callCoordinator w) (sat : circuit.Sat w) (i : Fin 4)
+theorem usedArgument {w} (sel : Selected .callCoordinator w) (sat : circuit.Sat w) (i : Fin resourceSlots)
     (used : kind w i ≠ 0) :
     circuit.memoryWitness w (column "COL_CALL_HANDLE_READ" i) = 1 ∧
     ∃ q : Nat, word w (resourceId i) = kind w i + 4 * q := by
@@ -178,7 +178,7 @@ theorem usedArgument {w} (sel : Selected .callCoordinator w) (sat : circuit.Sat 
     rw [enabled, disabled, add_zero]
 
 /-- Entry enables precisely the writes of the supplied resource kinds. -/
-theorem entrySlot {w} (sel : Selected .enterCall w) (sat : circuit.Sat w) (i : Fin 4) :
+theorem entrySlot {w} (sel : Selected .enterCall w) (sat : circuit.Sat w) (i : Fin resourceSlots) :
     word w (resourceId i) = word w (column "COL_PENDING_RESOURCES_BEFORE" i) ∧
     ((kind w i = 0 ∧ word w (resourceId i) = 0 ∧ circuit.memoryWitness w (argumentWrite i) = 0) ∨
      ((kind w i = 1 ∨ kind w i = 2) ∧ circuit.memoryWitness w (argumentWrite i) = 1 ∧
@@ -208,7 +208,7 @@ theorem entrySlot {w} (sel : Selected .enterCall w) (sat : circuit.Sat w) (i : F
     · change circuit.env w read + _ = 1
       rw [disabled, enabled, zero_add]
 
-theorem handoff {w} (sel : Selected .callCoordinator w) (sat : circuit.Sat w) (i : Fin 4) :
+theorem handoff {w} (sel : Selected .callCoordinator w) (sat : circuit.Sat w) (i : Fin resourceSlots) :
     word w (column "COL_PENDING_RESOURCES_AFTER" i) = word w (resourceId i) := by
   apply wordEq
   fin_cases i <;> first | exact exported sel sat 4 rows4 | exact exported sel sat 5 rows5

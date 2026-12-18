@@ -58,10 +58,10 @@ private theorem filterWrites (id : Nat) (w : Witness ProtogaLattice.Params.v1Mod
     rw [List.filter_append, ports, ih]
     simp only [writePorts, List.flatMap_cons, List.flatMap_append]
 
-private def slotPort (i : Fin 4) := EffectPorts.writePort
+private def slotPort (i : Fin resourceSlots) := EffectPorts.writePort
   [column "COL_CURR_BEFORE", column "COL_CALL_HANDLE" i] (resourceId i) (argumentWrite i) (some unbound)
 
-def slotWrite (w : circuit.Assignment) (i : Fin 4) : List Event :=
+def slotWrite (w : circuit.Assignment) (i : Fin resourceSlots) : List Event :=
   if circuit.memoryWitness w (argumentWrite i) = 1 then
     [.write resolver [word w (column "COL_CURR_BEFORE"), word w (column "COL_CALL_HANDLE" i)]
       (word w (resourceId i)) (some 0)]
@@ -70,10 +70,10 @@ def slotWrite (w : circuit.Assignment) (i : Fin 4) : List Event :=
 /-- On entry the resolver receives just the active argument writes, each checked against zero. -/
 theorem entryWrites {w m f} (sel : Selected .enterCall w) (sat : circuit.Sat w)
     (replay : Replay m (circuit.events w) f) :
-    ∃ stop, Replay m (([0,1,2,3] : List (Fin 4)).flatMap (slotWrite w)) stop ∧ stop resolver = f resolver := by
+    ∃ stop, Replay m ((List.finRange resourceSlots).flatMap (slotWrite w)) stop ∧ stop resolver = f resolver := by
   have ports : writePorts resolver circuit.catalog =
       EffectPorts.writePort [holder, handle] value bindHandle (some unbound) ::
-        ([0,1,2,3] : List (Fin 4)).map slotPort := by rfl
+        (List.finRange resourceSlots).map slotPort := by rfl
   have off : circuit.memoryWitness w bindHandle = 0 := by
     change ((circuit.env w bindHandle).val : Int) = 0
     rw [resolverGate sel sat, ite_eq_right (by decide)]; rfl

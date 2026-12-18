@@ -1,4 +1,4 @@
-import TraceRefinement.Spec.Actions
+import TraceRefinement.Spec.ResourceTypes
 
 open Veil lean_bridge
 
@@ -18,15 +18,6 @@ def afterCallCoordinator (s : SpecState) (script : String) (arguments : List Int
     state := { «starstream::enter_fresh_coordinator» s.state script arguments with
       pending_resources := resources.map (forwardedId s) } }
 
-private theorem forward (s : SpecState) (args : List Rec_handle_kind) (acc : List (Option CoroutineId)) :
-    Quint.List.foldl args acc (fun ids arg => ids ++ [forwardedId s arg]) = acc ++ args.map (forwardedId s) := by
-  induction args generalizing acc with
-  | nil => simp [Quint.List.foldl]
-  | cons a args ih =>
-    change Quint.List.foldl args (acc ++ [forwardedId s a]) _ = _
-    rw [ih]
-    simp
-
 theorem callCoordinatorStep {events : EventSet} (s : SpecState) (script : String) (arguments : List Int)
     (resources : List Rec_handle_kind)
     (allowed : Allowed s .CallCoordinator) (valid : «starstream::valid_value» arguments = true)
@@ -44,7 +35,7 @@ theorem callCoordinatorStep {events : EventSet} (s : SpecState) (script : String
     right
     obtain ⟨bound, kind⟩ := held i hi zero
     simpa [has_resource, FieldRepresentation.get, getFrom, handleKey, resolved] using And.intro bound kind
-  · have eq := forward s resources []
+  · have eq := appendMap resources (forwardedId s) []
     rw [List.nil_append] at eq
     unfold afterCallCoordinator
     rw [← eq]

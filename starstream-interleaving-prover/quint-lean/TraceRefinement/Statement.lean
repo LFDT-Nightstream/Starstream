@@ -22,6 +22,7 @@ open SignerROM (assertSignedBySelector requestedSigner)
 open SignerBridge (Preloaded signerMember)
 open PGLApplication (F)
 open PopEffectHandlerFrame (popEffectHandlerFrameSelector effectDepthBefore effectDepthAfter)
+open ResourceRows (resourceSlots)
 
 namespace TraceRefinement
 
@@ -35,9 +36,26 @@ inductive Steps (step : circuit.Assignment → SpecState → SpecState → Prop)
 
 /-- The four resource handles and their packed two-bit kinds, in argument order. -/
 def resourceArguments (w : circuit.Assignment) : List Rec_handle_kind :=
-  (List.range 4).map fun i => {
+  (List.range resourceSlots).map fun i => {
     kind := word w (CircuitRow.column "COL_CALL_RESOURCE_KINDS") / 4 ^ i % 4,
     handle := word w (CircuitRow.column "COL_CALL_HANDLE" i) }
+
+/-- Entry supplies packed IDs directly, before EnterCall binds handles. -/
+def entryResourceId (w : circuit.Assignment) (i : Nat) := word w (CircuitRow.column "COL_PENDING_RESOURCES_AFTER" i)
+
+def entryResourceIds (w : circuit.Assignment) := (List.range resourceSlots).map (entryResourceId w)
+
+/-- Transaction-side obligation for the entry row. Each nonzero word is a packed
+input ID below the corresponding allocator. -/
+structure EntryIds (w : circuit.Assignment) : Prop where
+  loaded : ∀ j : Fin resourceSlots,
+    let id := entryResourceId w j
+    id < 2^32 ∧ (id = 0 ∨
+      (∃ i, 0 ≤ i ∧ i < word w (CircuitRow.column "COL_NEXT_UTXO_ID_BEFORE") ∧ id = coroutineCode (.Utxo i)) ∨
+      (∃ i, 0 ≤ i ∧ i < word w (CircuitRow.column "COL_NEXT_TOKEN_ID_BEFORE") ∧ id = coroutineCode (.Token i)))
+
+def ValidEntryIds (rows : List circuit.Assignment) : Prop :=
+  ∀ w ∈ rows, circuit.env w ExecutionRows.Opcode.beginExecution.selector = 1 → EntryIds w
 
 def rowEvent (w : circuit.Assignment) : ExecutionRows.Opcode → lean_bridge.Event
   | .attach => .AttachEvent { token := word w ResourceRows.handle, destination := word w ResourceRows.secondHandle }
@@ -52,6 +70,8 @@ def rowEvent (w : circuit.Assignment) : ExecutionRows.Opcode → lean_bridge.Eve
   | .enterCall => .EnterCallEvent {
       identity := Operands.eventIdentity w, arguments := Operands.arguments w,
       resources := resourceArguments w }
+  | .beginExecution => .BeginExecutionEvent {
+      script := Operands.eventIdentity w, arguments := Operands.arguments w, ids := entryResourceIds w }
   | .callCoordinator => .CallCoordinatorEvent {
       script := Operands.eventIdentity w, arguments := Operands.arguments w,
       resources := resourceArguments w }
@@ -87,7 +107,8 @@ def MatchesEvent (w : circuit.Assignment) (event : lean_bridge.Event) : Prop :=
   ∃ op : ExecutionRows.Opcode, circuit.env w op.selector = 1 ∧ rowEvent w op = event
 
 private def supportedOpcodes : List ExecutionRows.Opcode :=
-  [.assertSignedBy, .hasMethod, .callMethod, .callCoordinator, .enterCall, .upcast, .attach, .enterAttach, .yieldBegin, .registerMethod, .setStorage, .preloadMethod,
+  [.assertSignedBy, .hasMethod, .callMethod, .callCoordinator, .enterCall, .upcast, .attach, .enterAttach, .yieldBegin, .registerMethod,
+   .setStorage, .preloadMethod, .beginExecution,
    .popEffectHandlerFrame, .pushEffectHandlerFrame, .addEffectHandler,
    .raiseEffect, .skipEffectHandler, .enterEffectHandler, .exitEffectHandler, .resumeEffect,
    .receiveCallResult, .returnCall, .newUtxo, .enterConstructor, .mint, .enterMint, .receiveNewResourceHandle]
@@ -192,7 +213,7 @@ def Registers.readFrom (readAt : String → Nat → Int) : Registers :=
     methods := read "COL_METHOD_DICTIONARY_LEN"
     pending := (List.range 4).map (readAt "COL_PENDING_VALUE")
     pendingIdentity := (List.range 8).map (readAt "COL_PENDING_METHOD")
-    pendingResources := (List.range 4).map (readAt "COL_PENDING_RESOURCES")
+    pendingResources := (List.range resourceSlots).map (readAt "COL_PENDING_RESOURCES")
     nextCoord := read "COL_NEXT_COORD_ID"
     nextUtxo := read "COL_NEXT_UTXO_ID"
     instanceDepth := read "COL_INSTANCE_DEPTH"
@@ -261,11 +282,11 @@ def Supported (w : circuit.Assignment) : Prop :=
 
 def witnessBegin : lean_bridge.Event :=
   .BeginExecutionEvent
-    { script := "", arguments := «starstream::UNIT_VALUE», ids := List.replicate 4 «starstream::EMPTY_ENTRY_SLOT» }
+    { script := "", arguments := «starstream::UNIT_VALUE», ids := List.replicate resourceSlots «starstream::EMPTY_ENTRY_SLOT» }
 
 def witnessEnter : lean_bridge.Event :=
   .EnterCallEvent
-    { identity := "", arguments := «starstream::UNIT_VALUE», resources := List.replicate 4 { kind := 0, handle := 0 } }
+    { identity := "", arguments := «starstream::UNIT_VALUE», resources := List.replicate resourceSlots { kind := 0, handle := 0 } }
 
 def witnessFresh : SpecState := { last_event := .Start, state := «starstream::new_tx» }
 
@@ -275,7 +296,7 @@ def witnessBegun : SpecState :=
         tx_phase := .Running, pending_resources := «starstream::empty_pending_resources»,
         tx_entry := some {
           script := "", arguments := «starstream::UNIT_VALUE»,
-          resource_ids := List.replicate 4 «starstream::EMPTY_ENTRY_SLOT» } } }
+          resource_ids := List.replicate resourceSlots «starstream::EMPTY_ENTRY_SLOT» } } }
 
 def witnessEntered : SpecState :=
   { last_event := witnessEnter, state := { witnessBegun.state with curr_cid_phase := .Executing } }

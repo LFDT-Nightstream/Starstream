@@ -86,7 +86,7 @@ theorem advanceConstructor {events : EventSet} (minting : Bool) {w m f s}
     rw [top]
     obtain ⟨args, identity⟩ := ExecutionRows.callHandoff (by cases minting <;> decide) sel satisfied
     exact ⟨pendingArguments "_AFTER" args, congrArg some (pendingIdentity "_AFTER" identity)⟩
-  · exact resources.push (by cases minting <;> decide) sel satisfied replay txPhase target rfl rfl
+  · exact resources.push (by cases minting <;> decide) sel satisfied replay txPhase target rfl rfl rfl
   · exact counts.allocate sel satisfied replay _ _
   · exact stamps.allocate sel satisfied replay _ _
   · exact tokens.allocate sel satisfied replay _ _

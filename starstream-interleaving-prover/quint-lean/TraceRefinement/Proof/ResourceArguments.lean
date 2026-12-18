@@ -4,6 +4,7 @@ import TraceRefinement.Circuit.CoordinatorRows
 /-! Resource argument decoding and validation shared by CallCoordinator and EnterCall. -/
 
 open StarstreamCircuit lean_bridge CircuitRow
+open ResourceRows (resourceSlots)
 
 namespace TraceRefinement.Proof
 
@@ -13,11 +14,11 @@ def argument (w : circuit.Assignment) (i : Nat) : Rec_handle_kind :=
   { kind := CoordinatorRows.kind w i, handle := word w (column "COL_CALL_HANDLE" i) }
 
 theorem indexOfArgument {w i} (hi : i ∈ Quint.List.indices (resourceArguments w)) :
-    ∃ j : Fin 4, i = (j.val : Int) := by
+    ∃ j : Fin resourceSlots, i = (j.val : Int) := by
   simp [resourceArguments, Quint.List.length] at hi
   exact ⟨⟨i.toNat, by omega⟩, by simp; omega⟩
 
-theorem argumentAt (w) (i : Fin 4) :
+theorem argumentAt (w) (i : Fin resourceSlots) :
     Quint.List.nth (resourceArguments w) i.val = argument w i := by
   fin_cases i <;> rfl
 
@@ -26,7 +27,7 @@ theorem validResources {op w} (which : op = .callCoordinator ∨ op = .enterCall
     «starstream::valid_resources» (resourceArguments w) = true := by
   simp only [«starstream::valid_resources», Bool.and_eq_true, decide_eq_true_eq, Bool.or_eq_true,
     Quint.Set.forall_eq_true]
-  refine ⟨rfl, ?_⟩
+  refine ⟨by simpa only [resourceArguments, Quint.List.length, List.length_map, List.length_range] using resourceSlotsEq, ?_⟩
   intro i hi
   obtain ⟨j, rfl⟩ := indexOfArgument hi
   rw [argumentAt]
@@ -41,7 +42,7 @@ theorem validResources {op w} (which : op = .callCoordinator ∨ op = .enterCall
     by_cases zero : CoordinatorRows.kind w j = 0
     · exact Or.inl (Or.inr zero)
     right
-    let prev : Fin 4 := ⟨j.val - 1, by omega⟩
+    let prev : Fin resourceSlots := ⟨j.val - 1, by omega⟩
     rw [show (j.val : Int) - 1 = (prev.val : Int) by unfold prev; simp; omega, argumentAt]
     exact CoordinatorRows.previousUsed which sel satisfied j first zero
 

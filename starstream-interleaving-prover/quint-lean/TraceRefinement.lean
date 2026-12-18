@@ -16,17 +16,17 @@ open PopEffectHandlerFrame (popEffectHandlerFrameSelector effectDepthBefore effe
 namespace TraceRefinement
 
 /-- Forward simulation for any sequence of rows of the supported opcodes, from a represented
-input and transaction signer preload to a represented output. The caller supplies
-neither abstract intermediate states nor per-row semantic guards. -/
+input to a represented output. The transaction supplies the signer preload and
+the validity of the packed IDs supplied at entry. -/
 theorem traceRefinement {input output initial final rows} (s : SpecState)
     (run : circuit.ValidRun input output initial final rows)
     (preload : Preloaded initial s.state.tx_signers)
     (rep : Represents (registers input) initial s) (wf : WellFormed s)
-    (supported : ∀ w ∈ rows, Supported w) :
+    (supported : ∀ w ∈ rows, Supported w) (entry : ValidEntryIds rows) :
     ∃ t, Steps (MatchingStep (traceEvents rows)) s rows t ∧ Represents (registers output) final t ∧ WellFormed t ∧
       Preloaded final t.state.tx_signers := by
   obtain ⟨t, steps, boundary, wfOut, sameSigners⟩ := Proof.walk rows run.1 run.2.1 run.2.2.2.1 (BoundaryReplay.replayRows.mpr run.2.2.2.2)
-    (fun w hw => (run.2.2.1 w hw).1) supported
+    (fun w hw => (run.2.2.1 w hw).1) supported entry
     (fun _ hw => Proof.traceEvents_available hw) (fun _ hw active => signerMember run hw active preload) rep wf
   exact ⟨t, steps, boundary, wfOut, sameSigners ▸ SignerBridge.preloadPreserved (BoundaryReplay.replayRows.mpr run.2.2.2.2) preload⟩
 
@@ -35,7 +35,7 @@ boundaries are obtained from replay of the full run. -/
 theorem segmentRefinement {input output initial final} (prior : List circuit.Assignment)
     (w : circuit.Assignment) (tail later : List circuit.Assignment)
     (run : circuit.ValidRun input output initial final (prior ++ (w :: tail) ++ later))
-    (supported : ∀ row ∈ w :: tail, Supported row) :
+    (supported : ∀ row ∈ w :: tail, Supported row) (entry : ValidEntryIds (w :: tail)) :
     ∃ m f, Replay initial (prior.flatMap circuit.events) m ∧ Replay f (later.flatMap circuit.events) final ∧
       ∀ (s : SpecState), Preloaded initial s.state.tx_signers → Represents (registers (circuit.stateIn w)) m s → WellFormed s →
         ∃ t, Steps (MatchingStep (traceEvents (w :: tail))) s (w :: tail) t ∧
@@ -43,7 +43,7 @@ theorem segmentRefinement {input output initial final} (prior : List circuit.Ass
           Preloaded f t.state.tx_signers := by
   obtain ⟨m, f, before, segment, after⟩ := BoundaryReplay.slice prior w tail later run
   exact ⟨m, f, before, after, fun s preload rep wf =>
-    traceRefinement s segment (SignerBridge.preloadPreserved before preload) rep wf supported⟩
+    traceRefinement s segment (SignerBridge.preloadPreserved before preload) rep wf supported entry⟩
 
 /-- Any step of the imported system records the event it consumed: the new `last_event` is drawn
 from `events` and has the constructor of the branch taken. `eventSystem` relies on this to label

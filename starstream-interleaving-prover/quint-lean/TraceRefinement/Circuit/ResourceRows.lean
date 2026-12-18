@@ -10,6 +10,25 @@ namespace ResourceRows
 set_option maxRecDepth 8192
 set_option maxHeartbeats 1500000
 
+private def family (name : String)
+    (present : (circuit.families.find? (·.name == name)).isSome := by decide) : Family :=
+  (circuit.families.find? (·.name == name)).get present
+
+/-- Each pending ID occupies one column in the exported handoff. -/
+def resourceSlots := (family "COL_PENDING_RESOURCES_AFTER").count
+
+instance : NeZero resourceSlots := ⟨by decide⟩
+
+/-- The resolver ports and carried IDs have one lane per slot. The kind
+column packs two bits per slot. -/
+theorem resourceLayout :
+    (family "COL_PENDING_RESOURCES_BEFORE").count = resourceSlots ∧
+    (family "COL_CALL_HANDLE").count = resourceSlots ∧
+    (family "COL_CALL_RESOURCE_ID").count = resourceSlots ∧
+    (family "COL_CALL_HANDLE_READ").count = resourceSlots ∧
+    (family "COL_CALL_HANDLE_WRITE").count = resourceSlots ∧
+    (family "COL_CALL_RESOURCE_KINDS").width = .bits (2 * resourceSlots) := by decide
+
 def instanceDepthBefore := column "COL_INSTANCE_DEPTH_BEFORE"
 def instanceDepthAfter := column "COL_INSTANCE_DEPTH_AFTER"
 def push := column "COL_INSTANCE_PUSH"
@@ -180,19 +199,19 @@ theorem unboundZero {w} (sat : circuit.Sat w) : word w unbound = 0 := by
   unfold word; rw [eq]; rfl
 
 /-- A method call forwards no resource IDs. -/
-theorem methodResources {w} (sel : Selected .callMethod w) (sat : circuit.Sat w) (i : Fin 4) :
+theorem methodResources {w} (sel : Selected .callMethod w) (sat : circuit.Sat w) (i : Fin resourceSlots) :
     word w (column "COL_PENDING_RESOURCES_AFTER" i) = 0 := by
   have empty : circuit.env w (column "COL_PENDING_RESOURCES_AFTER" i) = 0 := by
     apply zeroValue
     fin_cases i <;> first | exact exported sel sat 4 rows4 | exact exported sel sat 5 rows5
   unfold word; rw [empty]; rfl
 
-def resourceId (i : Fin 4) := column "COL_CALL_RESOURCE_ID" i
-private def idTerms (i : Fin 4) :=
+def resourceId (i : Fin resourceSlots) := column "COL_CALL_RESOURCE_ID" i
+private def idTerms (i : Fin resourceSlots) :=
   termsFor (rows45 ++ rows46 ++ rows47) "COL_CALL_RESOURCE_ID" (resourceId i)
-def tag (i : Fin 4) (n : Nat) := (idTerms i)[n]!.1
+def tag (i : Fin resourceSlots) (n : Nat) := (idTerms i)[n]!.1
 
-theorem resourceTag {w} (sat : circuit.Sat w) (i : Fin 4) :
+theorem resourceTag {w} (sat : circuit.Sat w) (i : Fin resourceSlots) :
     ∃ q : Nat, (circuit.env w (resourceId i)).val =
       (circuit.env w (tag i 0)).val + 2 * (circuit.env w (tag i 1)).val + 4 * q := by
   have mem {r : Row Params.v1Modulus} (h : r ∈ (rows45 ++ rows46 ++ rows47).map TaggedRow.row) :
@@ -210,11 +229,11 @@ theorem resourceTag {w} (sat : circuit.Sat w) (i : Fin 4) :
     sat (sat.2 _ (mem (by fin_cases i <;> decide)))
   exact ⟨q, sum⟩
 
-def kindBit (i : Fin 4) (n : Nat) :=
+def kindBit (i : Fin resourceSlots) (n : Nat) :=
   (termsFor rows43 "COL_CALL_RESOURCE_KINDS" (column "COL_CALL_RESOURCE_KINDS"))[2*i.val+n]!.1
 
 /-- Only EnterCall with resource arguments can write through the argument ports. -/
-theorem argumentOff {op w} (other : op ≠ .enterCall) (sel : Selected op w) (sat : circuit.Sat w) (i : Fin 4) :
+theorem argumentOff {op w} (other : op ≠ .enterCall) (sel : Selected op w) (sat : circuit.Sat w) (i : Fin resourceSlots) :
     circuit.memoryWitness w (argumentWrite i) = 0 := by
   change ((circuit.env w (argumentWrite i)).val : Int) = 0
   let active := lc [(kindBit i 0,1),(kindBit i 1,1)]

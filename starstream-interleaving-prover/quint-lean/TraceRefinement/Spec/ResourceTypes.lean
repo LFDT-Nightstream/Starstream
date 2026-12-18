@@ -107,7 +107,8 @@ theorem ResourceTypes.loadUtxo {s} (h : ResourceTypes s) (loading : s.state.tx_p
   · subst i; exact Std.ExtTreeMap.mem_insert_self
   · exact putKeeps (h.utxos loading i lo (by omega))
 
-private theorem appendMap {α β : Type} (xs : List α) (f : α → β) (acc : List β) :
+/-- Both coordinator actions build pending resources by appending one decoded ID per slot. -/
+theorem appendMap {α β : Type} (xs : List α) (f : α → β) (acc : List β) :
     Quint.List.foldl xs acc (fun ys x => ys ++ [f x]) = acc ++ xs.map f := by
   unfold Quint.List.foldl
   induction xs generalizing acc with

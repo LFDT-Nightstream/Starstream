@@ -39,7 +39,7 @@ private theorem beginStep :
     BridgeStep (Quint.Set.ofList [witnessBegin]) witnessFresh .take_begin_execution_resources witnessBegun := by
   simp only [BridgeStep, relationalTransitionSystem, Next, NextAct,
     take_begin_execution_resources.ext.derived_eq, take_begin_execution_resources.ext.tr]
-  exact ⟨witnessBegin, by decide, rfl, by decide, rfl, by decide, by decide, by decide, by decide, rfl⟩
+  exact ⟨witnessBegin, by decide, rfl, by decide, rfl, by decide, by decide, by decide, rfl⟩
 
 private theorem enterCallStep :
     BridgeStep (Quint.Set.ofList [witnessEnter]) witnessBegun .take_enter_call_resources witnessEntered := by
@@ -115,7 +115,7 @@ theorem witnessRepresented : Represents (registers witnessCarried) witnessMemory
   nextUtxo := by decide
   constructorCall := fun entering => absurd entering (by decide)
   resources := by
-    refine ⟨fun _ => by decide, ?_, ?_, ?_⟩
+    refine ⟨fun _ => by decide, ?_, ?_, ?_, fun _ => by decide⟩
     · intro i c pos lookup
       have bound := (List.getElem?_eq_some_iff.mp lookup).choose
       rw [show witnessState.state.instance_stack.length = 1 by decide] at bound

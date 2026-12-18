@@ -24,7 +24,7 @@ theorem PendingResources.empty {s : SpecState} (h : PendingResources s)
 nothing has changed the phase before execution begins. -/
 structure WellFormed (s : SpecState) : Prop where
   loading : s.state.tx_phase = .Loading → s.state.curr_cid_phase = .Executing ∧
-    Quint.List.length s.state.tx_inputs = s.state.next_utxo_id
+    Quint.List.length s.state.tx_inputs = s.state.next_utxo_id ∧ s.state.effect_local_depth = 0
   links : ArenaLinks s.state.effect_arena s.state.effect_head
   localScopes : s.state.curr_cid_phase ≠ .EffectHandlerPending →
     LocalScopes s.state.effect_arena s.state.effect_head s.state.effect_local_depth
@@ -55,7 +55,7 @@ theorem WellFormed.initial {s : SpecState} (fresh : Fresh s) : WellFormed s := b
     · exact ⟨_, («starstream::new_transaction» owners signers).token_owners, signers, start⟩
   obtain ⟨count, owners, signers, start⟩ := start
   refine ⟨?_, ⟨?_, ?_⟩, ?_, ?_, ?_, ⟨?_, ?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩, ?_, ?_, ?_, ?_, ?_, ?_, ⟨?_, ?_, ?_, ?_, ?_⟩⟩
-  · rw [start]; exact fun _ => ⟨rfl, rfl⟩
+  · rw [start]; exact fun _ => ⟨rfl, rfl, rfl⟩
   · rw [start]; intro i h; cases h
   · rw [start]; intro node member; cases member
   · rw [start]; exact fun _ => .base _ _
@@ -224,7 +224,8 @@ theorem WellFormed.keep {s t : SpecState} (wf : WellFormed s)
     rcases phase with same | ⟨before, _⟩
     · rw [same]; exact id
     · exact fun _ => before.running
-  refine ⟨fun l => ⟨(loading l).2.1.trans (wf.loading (loading l).1).1, (loading l).2.2⟩, by rw [arena, head]; exact wf.links,
+  refine ⟨fun l => ⟨(loading l).2.1.trans (wf.loading (loading l).1).1, (loading l).2.2,
+    depth.trans (wf.loading (loading l).1).2.2⟩, by rw [arena, head]; exact wf.links,
     fun search => by rw [arena, head, depth]; exact wf.localScopes (searching search), ?_,
     by rw [arena, stack]; exact wf.saved, ?_, ?_,
     ⟨allocator ▸ wf.context.allocator, instances ▸ wf.context.instances⟩, targets, lifecycle, invocations, pending, attachment, types, ?_⟩
@@ -626,11 +627,11 @@ local macro "unchanged" wf:ident h:ident : tactic =>
           | exact ($wf).types.bindings
           | exact ($wf).types.bindings.put (($wf).types.bindings _ ((Quint.Map.mem_keys _ _).mp guards.2.1))
     · first
-      | exact fun l => ⟨l, rfl, (($wf).loading l).2⟩
+      | exact fun l => ⟨l, rfl, (($wf).loading l).2.1⟩
       | intro l; contradiction
       | intro l
         refine ⟨l, rfl, ?_⟩
-        have size := (($wf).loading l).2
+        have size := (($wf).loading l).2.1
         fields
         simp [Quint.List.length, Quint.List.replaceAt] at size ⊢
         omega))
@@ -852,7 +853,7 @@ theorem WellFormed.step {events : EventSet} {s t : SpecState} {branch : Label ev
     exact absurd trivial h
   case take_begin_execution_resources =>
     simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_begin_execution_resources.ext.derived_eq, take_begin_execution_resources.ext.tr] at h
-    obtain ⟨x, -, -, -, loading, -, -, -, loaded, rest⟩ := h
+    obtain ⟨x, -, -, -, loading, -, -, loaded, rest⟩ := h
     have resting : Resting s.state.curr_cid_phase := by
       rw [(wf.loading loading).1]; refine ⟨?_, ?_, ?_, ?_⟩ <;> exact fun h => nomatch h
     have entered : Entered s.state.curr_cid_phase := by

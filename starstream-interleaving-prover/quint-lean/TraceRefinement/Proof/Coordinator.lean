@@ -5,6 +5,7 @@ import TraceRefinement.Spec.Coordinator
 open Veil StarstreamCircuit lean_bridge CircuitRow
 open ProtogaLattice.Protocols.Memory.MemoryTrace (Replay)
 open PGLApplication (F)
+open ResourceRows (resourceSlots)
 
 namespace TraceRefinement.Proof
 
@@ -14,7 +15,7 @@ set_option maxRecDepth 8192
 also supplies the pending register, including zero for an unused slot. -/
 private theorem forwardArgument {w m f s} (sel : ExecutionRows.Selected .callCoordinator w)
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
-    (rep : Represents (registers (circuit.stateIn w)) m s) (i : Fin 4) :
+    (rep : Represents (registers (circuit.stateIn w)) m s) (i : Fin resourceSlots) :
     HeldArgument s (argument w i) ∧
     word w (column "COL_PENDING_RESOURCES_AFTER" i) =
       ((forwardedId s (argument w i)).map coroutineCode).getD 0 := by
@@ -69,7 +70,7 @@ theorem advanceCallCoordinator {events : EventSet} {w m f s} (sel : ExecutionRow
   obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, _, resources, counts, stamps, tokens, _, _⟩ := rep
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextCoord nextUtxo resources stamps tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
-  obtain ⟨fresh, advance⟩ := ExecutionRows.coordinatorTarget sel satisfied
+  obtain ⟨fresh, advance⟩ := ExecutionRows.coordinatorTarget (by decide) sel satisfied
   have target : word w ResourceRows.callTarget = coroutineCode (.Coord s.state.next_coordinator_id) :=
     fresh.trans ((congrArg (fun i => 4 * i) nextCoord).trans (Int.add_zero _).symm)
   obtain ⟨_, phaseOut, depthOut, headOut⟩ := ExecutionRows.scriptCallPhase (by decide) sel satisfied
@@ -95,29 +96,19 @@ theorem advanceCallCoordinator {events : EventSet} {w m f s} (sel : ExecutionRow
   · exact advance.trans (congrArg (·+1) nextCoord)
   · exact (ExecutionRows.nextUtxoStable (by decide) sel satisfied).trans nextUtxo
   · exact fun h => by cases h
-  · exact resources.push (by decide) sel satisfied replay running target rfl rfl
+  · exact resources.push (by decide) sel satisfied replay running target rfl rfl rfl
   · exact counts.keep (by decide) sel satisfied replay rfl rfl
   · exact stamps.keep (by decide) sel satisfied replay rfl rfl
   · exact tokens.keep (by decide) sel satisfied replay rfl rfl rfl
   · intro _
-    have top : «utils::last» t.state.call_stack = {
-        kind := .ProgramCall, caller := s.state.curr, expected_arguments := arguments,
-        expected_result := «starstream::UNIT_VALUE», expected_identity := some script,
-        saved_phase := s.state.curr_cid_phase, saved_effect_head := s.state.effect_head,
-        saved_effect_depth := s.state.effect_local_depth } := by
-      simp [t, afterCallCoordinator, «starstream::enter_fresh_coordinator», «utils::last», Quint.List.nth, Quint.List.length, List.getD_eq_getElem?_getD,
-        show ¬(s.state.call_stack.length : Int) < 0 by omega]
     refine And.intro ?_ ?slots
     case slots =>
-      change (List.range 4).map (fun i => word w (column "COL_PENDING_RESOURCES_AFTER" i)) =
+      change (List.range resourceSlots).map (fun i => word w (column "COL_PENDING_RESOURCES_AFTER" i)) =
         ((resourceArguments w).map (forwardedId s)).map (fun id => (id.map coroutineCode).getD 0)
       rw [resourceArguments, List.map_map, List.map_map]
       apply List.map_congr_left
       intro i hi
       exact (forwarded ⟨i, List.mem_range.mp hi⟩).2
-    unfold PendingCall
-    rw [top]
-    obtain ⟨args, identity⟩ := ExecutionRows.callHandoff (by decide) sel satisfied
-    exact ⟨pendingArguments "_AFTER" args, congrArg some (pendingIdentity "_AFTER" identity)⟩
+    exact pendingCoordinator (by decide) sel satisfied s t rfl
 
 end TraceRefinement.Proof

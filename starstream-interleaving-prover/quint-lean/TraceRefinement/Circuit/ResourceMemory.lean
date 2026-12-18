@@ -70,7 +70,7 @@ theorem release {op w m f} (receives : pops op) (sel : Selected op w)
   exact ⟨(EffectPorts.noWrite replay instances push off (by decide)).2 _ _
     (EffectPorts.readEvent (cs := [instanceDepthBefore]) (v := value) (by decide) on), out⟩
 
-private def arguments := (List.range 4).map argumentWrite
+private def arguments := (List.range resourceSlots).map argumentWrite
 
 private theorem inactive {op w} (empty : op ≠ .enterCall) (sel : Selected op w) (sat : circuit.Sat w) :
     ∀ c ∈ arguments, circuit.memoryWitness w c = 0 := by
@@ -94,7 +94,7 @@ theorem resolverStable {op w m f} (other : ¬binds op) (empty : op ≠ .enterCal
 
 /-- Active argument ports read in the calling coordinator's handle namespace. -/
 theorem argumentRead {w m f} (sel : Selected .callCoordinator w) (sat : circuit.Sat w)
-    (replay : Replay m (circuit.events w) f) (i : Fin 4)
+    (replay : Replay m (circuit.events w) f) (i : Fin resourceSlots)
     (on : EffectPorts.gate w (column "COL_CALL_HANDLE_READ" i)) :
     m resolver [word w (column "COL_CURR_BEFORE"), word w (column "COL_CALL_HANDLE" i)] =
       some (word w (resourceId i)) := by

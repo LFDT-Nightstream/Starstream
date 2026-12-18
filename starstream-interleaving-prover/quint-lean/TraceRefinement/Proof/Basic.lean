@@ -101,8 +101,8 @@ theorem scriptCallGuard {op w m s} (which : ExecutionRows.scriptCall op)
   refine ⟨txPhase, by rw [isCoord]; rfl, ?_⟩
   rcases live with h | h <;> simp_all [Allowed, action_allowed, FieldRepresentation.get, getFrom]
 
-/-- Coordinator calls, method calls and attachments save the coordinator in a plain program frame. -/
-theorem programFrames {op : ExecutionRows.Opcode} {w m f s} (which : op = .attach ∨ op = .callMethod ∨ op = .callCoordinator)
+/-- Entry, coordinator calls, method calls and attachments save the caller in a plain program frame. -/
+theorem programFrames {op : ExecutionRows.Opcode} {w m f s} (which : op = .attach ∨ op = .callMethod ∨ op = .callCoordinator ∨ op = .beginExecution)
     (sel : ExecutionRows.Selected op w) (satisfied : circuit.Sat w)
     (replay : Replay m (circuit.events w) f)
     (rep : Represents (registers (circuit.stateIn w)) m s) (args : List Int) (identity : Option String) :
@@ -111,7 +111,7 @@ theorem programFrames {op : ExecutionRows.Opcode} {w m f s} (which : op = .attac
       expected_arguments := args, expected_result := «starstream::UNIT_VALUE»,
       expected_identity := identity, saved_phase := s.state.curr_cid_phase,
       saved_effect_head := s.state.effect_head, saved_effect_depth := s.state.effect_local_depth }]) := by
-  have pushing : op.pushes = true := by rcases which with rfl | rfl | rfl <;> rfl
+  have pushing : op.pushes = true := by rcases which with rfl | rfl | rfl | rfl <;> rfl
   have stack := rep.stack
   rw [registersIn] at stack
   have saves := ExecutionRows.pushSaves pushing sel satisfied
@@ -126,5 +126,25 @@ theorem programFrames {op : ExecutionRows.Opcode} {w m f s} (which : op = .attac
     ⟨fun on => (by rw [effectCell] at on; cases on), fun kind => (by cases kind)⟩,
     ⟨fun on => (by rw [ctorCell] at on; cases on), fun kind => (by cases kind)⟩,
     saves.1.trans rep.currPhase, saves.2.1.trans rep.head, saves.2.2.trans rep.depth⟩
+
+/-- The entry script and an imported script receive the same program frame. -/
+theorem pendingCoordinator {op w} (which : op = .callCoordinator ∨ op = .beginExecution)
+    (sel : ExecutionRows.Selected op w) (satisfied : circuit.Sat w) (s t : SpecState)
+    (stack : t.state.call_stack = («starstream::enter_fresh_coordinator» s.state
+      (Operands.eventIdentity w) (Operands.arguments w)).call_stack) :
+    PendingCall (rowRegisters w "_AFTER") t := by
+  let script := Operands.eventIdentity w
+  let arguments := Operands.arguments w
+  have top : «utils::last» («starstream::enter_fresh_coordinator» s.state script arguments).call_stack = {
+      kind := .ProgramCall, caller := s.state.curr, expected_arguments := arguments,
+      expected_result := «starstream::UNIT_VALUE», expected_identity := some script,
+      saved_phase := s.state.curr_cid_phase, saved_effect_head := s.state.effect_head,
+      saved_effect_depth := s.state.effect_local_depth } := by
+    simp [«starstream::enter_fresh_coordinator», «utils::last», Quint.List.nth, Quint.List.length, List.getD_eq_getElem?_getD,
+      show ¬(s.state.call_stack.length : Int) < 0 by omega]
+  unfold PendingCall
+  rw [stack, top]
+  obtain ⟨args, identity⟩ := ExecutionRows.callHandoff (by rcases which with rfl | rfl <;> decide) sel satisfied
+  exact ⟨pendingArguments "_AFTER" args, congrArg some (pendingIdentity "_AFTER" identity)⟩
 
 end TraceRefinement.Proof

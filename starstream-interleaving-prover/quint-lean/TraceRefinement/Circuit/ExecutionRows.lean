@@ -12,7 +12,7 @@ set_option maxHeartbeats 1500000
 inductive Opcode | assertSignedBy | upcast | hasMethod | popEffectHandlerFrame | pushEffectHandlerFrame | addEffectHandler
   | raiseEffect | skipEffectHandler | enterEffectHandler | exitEffectHandler | resumeEffect
   | receiveCallResult | returnCall | newUtxo | enterConstructor | receiveNewResourceHandle | mint | enterMint | attach | enterAttach
-  | yieldBegin | registerMethod | setStorage | preloadMethod | callMethod | enterCall | callCoordinator
+  | yieldBegin | registerMethod | beginExecution | setStorage | preloadMethod | callMethod | enterCall | callCoordinator
 deriving DecidableEq
 
 def Opcode.selector : Opcode → Nat
@@ -30,6 +30,7 @@ def Opcode.selector : Opcode → Nat
   | .receiveCallResult => column "COL_SEL_RECEIVE_CALL_RESULT"
   | .returnCall => column "COL_SEL_RETURN"
   | .receiveNewResourceHandle => column "COL_SEL_RECEIVE_NEW_RESOURCE_HANDLE"
+  | .beginExecution => column "COL_SEL_BEGIN_EXECUTION"
   | .setStorage => column "COL_SEL_SET_STORAGE"
   | .preloadMethod => column "COL_SEL_PRELOAD_METHOD"
   | .registerMethod => column "COL_SEL_REGISTER_METHOD"
@@ -45,7 +46,7 @@ def Opcode.selector : Opcode → Nat
   | .enterConstructor => column "COL_SEL_ENTER_CONSTRUCTOR"
 
 def Opcode.isExecution : Opcode → Bool
-  | .preloadMethod | .setStorage => false
+  | .preloadMethod | .setStorage | .beginExecution => false
   | _ => true
 
 def constructorCall (minting : Bool) : Opcode := if minting then .mint else .newUtxo
@@ -53,7 +54,7 @@ def constructorEntry (minting : Bool) : Opcode := if minting then .enterMint els
 
 /-- The opcodes that push a call frame. -/
 def Opcode.pushes : Opcode → Bool
-  | .raiseEffect | .newUtxo | .mint | .attach | .callMethod | .callCoordinator => true
+  | .raiseEffect | .newUtxo | .mint | .attach | .callMethod | .callCoordinator | .beginExecution => true
   | _ => false
 
 -- These operations share a live guest phase and preserve the current coroutine and call stack.
@@ -235,7 +236,7 @@ theorem addDepth {w} (sel : GuestSelected .addEffectHandler w) (sat : circuit.Sa
 
 /-- These rows transfer the turn to the call target. -/
 def Opcode.transfers : Opcode → Bool
-  | .raiseEffect | .enterEffectHandler | .resumeEffect | .returnCall | .newUtxo | .mint | .attach | .callMethod | .callCoordinator => true
+  | .raiseEffect | .enterEffectHandler | .resumeEffect | .returnCall | .newUtxo | .mint | .attach | .callMethod | .callCoordinator | .beginExecution => true
   | _ => false
 
 theorem rowCurrPreserved {op w} (ok : Opcode.transfers op = false) (sel : Selected op w) (sat : circuit.Sat w) :
@@ -969,8 +970,9 @@ private theorem nextCoordBound {w} (sat : circuit.Sat w) : (circuit.env w (colum
     · exact fromChunk _ rfl 83 rfl h
   · decide
 
-theorem nextCoordStable {op w} (other : op ≠ .callCoordinator) (sel : Selected op w) (sat : circuit.Sat w) :
+theorem nextCoordStable {op w} (other : op ≠ .callCoordinator ∧ op ≠ .beginExecution) (sel : Selected op w) (sat : circuit.Sat w) :
     word w (column "COL_NEXT_COORD_ID_AFTER") = word w (column "COL_NEXT_COORD_ID_BEFORE") := by
+  obtain ⟨notCall, notBegin⟩ := other
   have h : (⟨lc [(column "COL_NEXT_COORD_ID_AFTER",1),(column "COL_NEXT_COORD_ID_BEFORE",-1)],
       k 1, k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) := by
     cases op <;> (try contradiction) <;> exact exported sel sat 1 rows1
@@ -980,13 +982,14 @@ theorem nextCoordStable {op w} (other : op ≠ .callCoordinator) (sel : Selected
   exact congrArg (fun x : F => (x.val : Int)) eq
 
 /-- The fresh coordinator ID and its successor fit without wrapping in the field. -/
-theorem coordinatorTarget {w} (sel : Selected .callCoordinator w) (sat : circuit.Sat w) :
+theorem coordinatorTarget {op w} (which : op = .callCoordinator ∨ op = .beginExecution) (sel : Selected op w) (sat : circuit.Sat w) :
     word w (column "COL_CALL_TARGET") = 4 * word w (column "COL_NEXT_COORD_ID_BEFORE") ∧
     word w (column "COL_NEXT_COORD_ID_AFTER") = word w (column "COL_NEXT_COORD_ID_BEFORE") + 1 := by
   have bound := nextCoordBound sat
   constructor
   · have h : (⟨k 1, lc [(column "COL_CALL_TARGET",1),(column "COL_NEXT_COORD_ID_BEFORE",-4)], k 0, 0⟩ :
-        Row Params.v1Modulus).Holds (circuit.env w) := exported sel sat 1 rows1
+        Row Params.v1Modulus).Holds (circuit.env w) := by
+      rcases which with rfl | rfl <;> exact exported sel sat 1 rows1
     have eq : circuit.env w (column "COL_CALL_TARGET") = 4 * circuit.env w (column "COL_NEXT_COORD_ID_BEFORE") := by
       apply sub_eq_zero.mp
       simpa [Row.holds_bilinear, lc, k, Lin.eval, sub_eq_add_neg] using h
@@ -996,10 +999,25 @@ theorem coordinatorTarget {w} (sel : Selected .callCoordinator w) (sat : circuit
     unfold Params.v1Modulus
     omega
   · have h : (⟨⟨-1, [(column "COL_NEXT_COORD_ID_AFTER",1),(column "COL_NEXT_COORD_ID_BEFORE",-1)]⟩,
-        k 1, k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) := exported sel sat 1 rows1
+        k 1, k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) := by
+      rcases which with rfl | rfl <;> exact exported sel sat 1 rows1
     apply incWord bound
     apply sub_eq_zero.mp
     simpa [Row.holds_bilinear, k, Lin.eval, sub_eq_add_neg, add_comm, add_left_comm, add_assoc] using h
+
+/-- Entry switches transaction phase and preserves the initial scope registers. -/
+theorem beginState {w} (sel : Selected .beginExecution w) (sat : circuit.Sat w) :
+    word w (column "COL_TX_PHASE_BEFORE") = 0 ∧ word w (column "COL_TX_PHASE_AFTER") = 1 ∧
+    word w (column "COL_LAST_INPUT_HAS_ABI_BEFORE") = 1 ∧ word w (column "COL_CALL_SP_BEFORE") = 0 ∧
+    word w (column "COL_CURR_PHASE_AFTER") = 7 ∧
+    word w (column "COL_EFFECT_HEAD_AFTER") = word w (column "COL_EFFECT_HEAD_BEFORE") ∧
+    word w (column "COL_EFFECT_DEPTH_AFTER") = word w (column "COL_EFFECT_DEPTH_BEFORE") := by
+  exact ⟨congrArg (fun x : F => (x.val : Int)) (fixedValue (column "COL_TX_PHASE_BEFORE") 0 (exported sel sat 0 rows0)),
+    congrArg (fun x : F => (x.val : Int)) (fixedValue (column "COL_TX_PHASE_AFTER") 1 (exported sel sat 0 rows0)),
+    congrArg (fun x : F => (x.val : Int)) (fixedValue (column "COL_LAST_INPUT_HAS_ABI_BEFORE") 1 (exported sel sat 0 rows0)),
+    congrArg (fun x : F => (x.val : Int)) (fixedValue (column "COL_CALL_SP_BEFORE") 0 (exported sel sat 3 rows3)),
+    congrArg (fun x : F => (x.val : Int)) (fixedValue (column "COL_CURR_PHASE_AFTER") 7 (exported sel sat 3 rows3)),
+    wordEq _ _ (exported sel sat 5 rows5), wordEq _ _ (exported sel sat 5 rows5)⟩
 
 theorem nextUtxoBound {w} (sat : circuit.Sat w) : (circuit.env w (column "COL_NEXT_UTXO_ID_BEFORE")).val < 2^32 := by
   let c := column "COL_NEXT_UTXO_ID_BEFORE"
@@ -1152,17 +1170,17 @@ theorem constructorFrame {minting w} (sel : Selected (constructorCall minting) w
     circuit.env w (column "COL_CALL_FRAME_IS_EFFECT") = 0 ∧ circuit.env w constructorFlag = 1 := by
   cases minting <;> (exact ⟨zeroValue _ (exported sel sat 1 rows1), unitValue _ (exported sel sat 1 rows1)⟩)
 
-/-- Attach, CallMethod and CallCoordinator push regular program frames. -/
-theorem programFrame {op w} (which : op = .attach ∨ op = .callMethod ∨ op = .callCoordinator) (sel : Selected op w) (sat : circuit.Sat w) :
+/-- Entry, Attach, CallMethod and CallCoordinator push regular program frames. -/
+theorem programFrame {op w} (which : op = .attach ∨ op = .callMethod ∨ op = .callCoordinator ∨ op = .beginExecution) (sel : Selected op w) (sat : circuit.Sat w) :
     circuit.env w (column "COL_CALL_FRAME_IS_EFFECT") = 0 ∧ circuit.env w constructorFlag = 0 := by
-  rcases which with rfl | rfl | rfl <;> exact ⟨zeroValue _ (exported sel sat 1 rows1), zeroValue _ (exported sel sat 1 rows1)⟩
+  rcases which with rfl | rfl | rfl | rfl <;> exact ⟨zeroValue _ (exported sel sat 1 rows1), zeroValue _ (exported sel sat 1 rows1)⟩
 
 /-- A named call hands its arguments and identity to the callee in the
 pending registers. -/
-theorem callHandoff {op w} (which : op = .newUtxo ∨ op = .mint ∨ op = .callMethod ∨ op = .callCoordinator) (sel : Selected op w) (sat : circuit.Sat w) :
+theorem callHandoff {op w} (which : op = .newUtxo ∨ op = .mint ∨ op = .callMethod ∨ op = .callCoordinator ∨ op = .beginExecution) (sel : Selected op w) (sat : circuit.Sat w) :
     (∀ i : Fin 4, word w (column "COL_PENDING_VALUE_AFTER" i) = word w (column "COL_ARGUMENT_ROOT" i)) ∧
     (∀ i : Fin 8, word w (column "COL_PENDING_METHOD_AFTER" i) = word w (column "COL_METHOD_HASH_VALUE" i)) := by
-  rcases which with rfl | rfl | rfl | rfl <;> (
+  rcases which with rfl | rfl | rfl | rfl | rfl <;> (
     constructor <;> intro i <;> apply wordEq <;> fin_cases i <;>
       first | exact exported sel sat 3 rows3 | exact exported sel sat 4 rows4)
 

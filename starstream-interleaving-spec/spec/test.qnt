@@ -157,6 +157,13 @@ module replay_trace {
     .then(finalize_coordinator)
     .then(finish_transaction)
 
+  // Entry accepts an empty slot before a resource. The entry coordinator cannot enter with it.
+  run test_entry_gap_is_rejected_at_enter_call = init_transaction
+    .then(set_storage(UNIT_VALUE))
+    .then(preload_method(method))
+    .then(begin_execution_resources(ENTRY, UNIT_VALUE, List(0, UTXO_ENTRY.resource_ids[0], 0, 0)))
+    .then(enter_call_resources(ENTRY, UNIT_VALUE, no_resources.replaceAt(1,{kind:1,handle:7})).fail())
+
   run test_unloaded_input_token_fails_the_statement = unloaded_input_token
     .then(verify_transaction({ entry: UTXO_ENTRY, output_tokens: List(), ...payment_statement }).fail())
 

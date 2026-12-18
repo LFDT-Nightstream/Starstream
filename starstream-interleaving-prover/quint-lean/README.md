@@ -1,7 +1,7 @@
 # Quint on the circuit's Lean 4.36 toolchain
 
 This experiment checks segments containing signer checks, effect-scope updates, handler dispatch,
-returns, UTXO creation, storage loading, method preloading, registration, queries, calls and entry, coordinator calls and entry,
+returns, UTXO creation, input loading, transaction entry, method registration, queries, calls and entry, coordinator calls and entry,
 token minting, constructor entry, handle receipt, upcasts and token attachment against
 the imported Quint actions and the Rust circuit export. Install the Quint CLI pinned
 by the specification and run the check from the repository root:
@@ -68,15 +68,16 @@ The rest is internal and sits under `TraceRefinement/`:
 | `Proof/` | The per-opcode simulation proofs and the induction over rows, in namespace `TraceRefinement.Proof`. |
 
 - `traceRefinement` takes an accepted circuit run, an abstract starting state
-  represented by its input columns and initial memory, and a signer preload
-  predicate on that memory. `Supported` checks the selector against the
-  twenty-seven supported opcodes. For a supported trace, the theorem
+  represented by its input columns and initial memory, a signer preload
+  predicate on that memory and `ValidEntryIds` for the rows. `Supported` checks the selector against the
+  twenty-eight supported opcodes. For a supported trace, the theorem
   constructs a sequence of Quint steps and proves that the output columns
   and final memory represent the final abstract state. The signer preload
   predicate also holds at the end.
 - `segmentRefinement` applies the same theorem to a nonempty contiguous
   segment. Memory replay supplies its two memory boundaries. The prefix and
-  suffix can contain arbitrary opcodes. The starting abstract state must
+  suffix can contain arbitrary opcodes. Only entry rows in the segment
+  require `ValidEntryIds`. The starting abstract state must
   represent the segment's entry boundary and be well formed. Both theorems
   return `WellFormed` of the final state, so adjacent segments compose.
 - `wellFormedPreserved` proves that every step of the imported Quint system
@@ -103,7 +104,7 @@ The rest is internal and sits under `TraceRefinement/`:
   and operands against the circuit row. `branchRecordsEvent` proves that every
   branch of `take` leaves in `last_event` an event from that set with the
   branch's own constructor, so labelling a step by `last_event` loses nothing.
-  The axiom check on `segmentRefinement` covers all twenty-seven opcode proofs and
+  The axiom check on `segmentRefinement` covers all twenty-eight opcode proofs and
   the whole-run theorem.
 
 ### Boundary representation
@@ -127,13 +128,35 @@ dictionary length, next coordinator, UTXO and token identifiers, and instance de
 During loading, `Represents.lastInput` equates the ABI flag with Quint's
 `last_input_has_abi`, exposed by [lastInputHasAbi](TraceRefinement/Spec/Storage.lean).
 It starts true when there are no UTXOs. Loading a UTXO clears it, preloading
-a method sets it, and loading a token preserves it.
+a method sets it, and loading a token preserves it. `BeginExecution` requires
+the flag to be set and changes the transaction phase to `Running`.
 
 Quint reconstructs transaction IO as it runs. `SetStorage` appends a UTXO or
 token input and `PreloadMethod` extends the last UTXO's method list.
 The bridge exposes the `transaction_statement` projection. The refinement theorems do not yet relate
 these records to the circuit's IO digest or prove the verifier's final
 statement comparison.
+
+[ResourceRows.resourceSlots](TraceRefinement/Circuit/ResourceRows.lean) reads
+the slot count from the exported `COL_PENDING_RESOURCES_AFTER` family.
+`resourceLayout` checks the incoming ID, handle, resolver port and packed
+kind widths. [resourceSlotsEq](TraceRefinement/Bridge/Resources.lean)
+checks that the count equals Quint's `RESOURCE_SLOTS`.
+
+**Entry IDs.** `BeginExecution` takes its four packed IDs directly from
+`COL_PENDING_RESOURCES_AFTER`. Both public refinement theorems require
+`ValidEntryIds` for these rows. Each word must fit in 32 bits and
+either be zero or encode a UTXO or token below the corresponding input
+allocator. Lean proves that Quint decodes these
+words to loaded coroutine IDs or empty slots and that encoding them again recovers the pending
+registers. No assumption about an intermediate Quint state is needed.
+
+The exported row alone cannot establish these conditions.
+[The verifier](../src/transaction_commitment.rs) checks the nonzero IDs
+against the statement's input lists. Connecting the statement to the row
+requires the IO commitment. Neither the verifier nor Quint's `begin_execution`
+orders the slots. The entry coordinator's `EnterCall` requires the empty
+slots to be trailing.
 
 [`MethodCounts`](TraceRefinement/Bridge/MethodCounts.lean) relates each readable
 ABI count cell to Quint's `abi_method_count` when the UTXO has an entry.
@@ -178,7 +201,8 @@ arguments in the call frame. `EnterAttach` binds a fresh handle in the
 token's resolver to that pending ID.
 
 [Resources.lean](TraceRefinement/Bridge/Resources.lean) relates the instance stack and
-resource resolver at every segment boundary. During execution, Quint's instance
+resource resolver at every segment boundary. During loading the circuit's
+instance depth must be zero. During execution, Quint's instance
 stack includes the entry coordinator at index zero. The circuit counts only
 nested instances. Each readable slot from one through the current depth must
 hold the packed ID at the same Quint index. A pop leaves the old RAM
@@ -229,7 +253,7 @@ writes.
 The frame memories describe every frame of the call stack: its caller, whether
 it is an effect frame, whether it is a constructor call, and the phase, head
 and local depth it saved. `RaiseEffect`, `NewUtxo`, `Mint`, `Attach`, `CallMethod`
-and `CallCoordinator` write them. Constructor and program entry, exit, resume,
+`CallCoordinator` and `BeginExecution` write them. Constructor and program entry, exit, resume,
 return and receive read them back from the top frame.
 
 A result on its way to its receiver waits in the pending-value registers. While
@@ -270,7 +294,8 @@ caller from the frame and hands the turn back.
 `WellFormed` is what the proofs need of the Quint state that memory cannot
 show. Its fields capture the following facts.
 
-- `loading`: before `begin_execution` the phase is still `Executing`, so the
+- `loading`: before `begin_execution` the phase is still `Executing` and local
+  effect depth is zero. The circuit preserves this depth at entry and the
   entry frame saves a phase a caller can be in. The length of `tx_inputs` equals `next_utxo_id`,
   including the most recent input before its first method is loaded.
 - `ArenaLinks`: the visible head and every stored parent name an allocated
@@ -336,12 +361,13 @@ against the frame's expected result.
 fails on a missing map key, an out-of-range list index or a slice past the
 end, where the Lean embedding returns a default. A Lean step could then exist
 where Quint has none. These are the partial operations in the actions covered by the
-twenty-seven supported opcodes and what makes each defined:
+twenty-eight supported opcodes and what makes each defined:
 
 | Operation | Where | Defined by |
 | --- | --- | --- |
 | `effect_arena[head]`, `replaceAt` at the head | pop, add, skip, handler entry | `ArenaLinks` |
 | `call_stack.last()`, `replaceAt` at the top, `pop_last` | skip, handler entry, both constructor entries, program entry, exit, resume, both receive actions, return | `action_allowed` requires a nonempty call stack |
+| `ids[i]` and decoded slots | begin execution | There are four IDs and decoding preserves length. |
 | `resources[i]`, `resources[i-1]` | coordinator call and program entry | The event has four slots. Validation visits their indices and checks the predecessor only after the first slot. |
 | `pending_resources[i]` | program entry | `programCall` equates the encoded list to four pending registers, so indices zero through three are in bounds. |
 | `instance_stack.pop_last()` | both receive actions | `Instances` and the positive instance depth |
@@ -406,6 +432,7 @@ remains separate work.
 | `EnterAttach` | The token checks its type ID, binds a fresh local handle to the destination UTXO and enters `Executing` without changing the call or instance stack. |
 | `YieldBegin` | An executing UTXO with no open local scopes clears its ABI method count, advances its generation and enters `Registering`. The count write uses the UTXO index decoded from the current coroutine ID. |
 | `SetStorage` | Exactly one load bit is set. Both branches take storage from the argument root and advance the corresponding allocator. A UTXO load requires zero tokens and at least one method on the preceding UTXO (if any), then starts an empty ABI. A token load writes the type at the next token's packed ID and preserves the preloaded owner. |
+| `BeginExecution` | The last input has an ABI or no UTXO was loaded. The row pushes the entry frame on an empty call stack and hands the script identity, arguments and four packed IDs to the fresh coordinator in `CallEnterPending`. The entry coordinator occupies index zero in Quint and has no instance RAM slot. |
 | `PreloadMethod` | During loading, before any tokens, the row appends the decoded method to the last input UTXO's ABI. Its boundary ID equals both `4 * next_utxo_id - 3` and `4 * index + 1`, so the count and membership writes target that input. |
 | `RegisterMethod` | A UTXO in `ConstructorExecuting` or `Registering` registers the method decoded from the row's hash limbs, stamps the selected slot, increments its ABI count and continues in `Registering`. |
 | `HasMethod` | The caller’s handle resolves to a UTXO. The result is true exactly when the method decoded from the row belongs to that UTXO’s enabled set. The Quint state is unchanged. |
@@ -431,5 +458,6 @@ dictionary, scope tables, and pending frame across boundaries.
 identities and the four centered field words of an argument or result root. Its `fieldHalf`
 theorem ties Quint's `FIELD_HALF` to the exported field modulus, so the build fails if the
 specification and the circuit stop agreeing on the field.
-[Actions.lean](TraceRefinement/Spec/Actions.lean) and
+[Actions.lean](TraceRefinement/Spec/Actions.lean),
+[BeginExecution.lean](TraceRefinement/Spec/BeginExecution.lean) and
 [Storage.lean](TraceRefinement/Spec/Storage.lean) prove the corresponding Veil transitions.

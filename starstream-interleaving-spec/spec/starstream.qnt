@@ -568,10 +568,8 @@ module starstream {
     | Coord(_) => false
   }
 
-  pure def padding_is_trailing(words: List[int]): bool =
-    words.indices().forall(i => (i > 0 and words[i] != EMPTY_ENTRY_SLOT) implies words[i-1] != EMPTY_ENTRY_SLOT)
-
-  // The entry event supplies the resolved resource IDs directly.
+  // The entry event supplies the resolved resource IDs directly. Empty slots
+  // need not be trailing here: the entry coordinator's enter_call requires it.
   action begin_execution(script: ScriptIdentity, arguments: StarstreamValue): bool =
     begin_execution_resources(script, arguments, entry_resource_ids(List()))
   action begin_execution_resources(script: ScriptIdentity, arguments: StarstreamValue, ids: List[int]): bool = all {
@@ -579,7 +577,6 @@ module starstream {
     state.tx_phase == Loading,
     last_input_has_abi,
     ids.length() == RESOURCE_SLOTS,
-    padding_is_trailing(ids),
     val pending = ids.foldl(List(), (slots, word) => slots.append(decode_entry_resource(word)))
     all {
       ids.indices().forall(i => match pending[i] {

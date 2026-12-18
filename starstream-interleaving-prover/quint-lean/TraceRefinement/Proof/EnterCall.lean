@@ -6,14 +6,14 @@ import TraceRefinement.Bridge.ArgumentBindings
 open Veil StarstreamCircuit lean_bridge CircuitRow
 open ProtogaLattice.Protocols.Memory.MemoryTrace (Replay)
 open PGLApplication (F)
+open ResourceRows (resourceSlots)
 
 namespace TraceRefinement.Proof
 
 set_option maxRecDepth 8192
 
-private theorem slotIndex {i : Int} (hi : i ∈ entrySlots) : ∃ j : Fin 4, i = (j.val : Int) := by
-  change i ∈ ([0,1,2,3] : List Int) at hi
-  simp at hi
+private theorem slotIndex {i : Int} (hi : i ∈ entrySlots) : ∃ j : Fin resourceSlots, i = (j.val : Int) := by
+  rw [entrySlots, Quint.List.mem_range, ← resourceSlotsEq] at hi
   exact ⟨⟨i.toNat, by omega⟩, by simp; omega⟩
 
 private theorem liveId {s} (wf : WellFormed s) (i : Int) (c : CoroutineId)
@@ -32,7 +32,7 @@ private theorem liveId {s} (wf : WellFormed s) (i : Int) (c : CoroutineId)
 /-- Each slot has a corresponding pending ID, including the empty slots. -/
 private theorem pendingId {w} {s : SpecState}
     (slots : (rowRegisters w "_BEFORE").pendingResources =
-      s.state.pending_resources.map (fun id => (id.map coroutineCode).getD 0)) (i : Fin 4) :
+      s.state.pending_resources.map (fun id => (id.map coroutineCode).getD 0)) (i : Fin resourceSlots) :
     word w (column "COL_PENDING_RESOURCES_BEFORE" i) =
       ((entryId s i.val).map coroutineCode).getD 0 := by
   have hit : (s.state.pending_resources[i.val]?).map (fun id => (id.map coroutineCode).getD 0) =
@@ -49,7 +49,7 @@ private theorem slotAgreement {w} {s : SpecState} (sel : ExecutionRows.Selected 
     (satisfied : circuit.Sat w) (wf : WellFormed s)
     (curr : word w (column "COL_CURR_BEFORE") = coroutineCode s.state.curr)
     (slots : (rowRegisters w "_BEFORE").pendingResources =
-      s.state.pending_resources.map (fun id => (id.map coroutineCode).getD 0)) (i : Fin 4) :
+      s.state.pending_resources.map (fun id => (id.map coroutineCode).getD 0)) (i : Fin resourceSlots) :
     (Quint.List.nth (resourceArguments w) i.val).kind = «starstream::resource_argument_kind» (entryId s i.val) ∧
     ResourceMemory.slotWrite w i = bindingWrite (entryKey s (resourceArguments w)) (entryId s) i.val := by
   obtain ⟨transfer, shape⟩ := CoordinatorRows.entrySlot sel satisfied i
@@ -138,7 +138,7 @@ theorem advanceEnterCall {events : EventSet} {w m f s}
   have agree := slotAgreement sel satisfied wf curr slots
   obtain ⟨stop, run, final⟩ := ResourceMemory.entryWrites sel satisfied replay
   have writes : ResourceMemory.slotWrite w =
-      fun i : Fin 4 => bindingWrite (entryKey s (resourceArguments w)) (entryId s) i.val :=
+      fun i : Fin resourceSlots => bindingWrite (entryKey s (resourceArguments w)) (entryId s) i.val :=
     funext fun i => (agree i).2
   rw [writes] at run
   obtain ⟨fresh, out⟩ := resources.resolver.bindArguments (entryKey s (resourceArguments w)) (entryId s)

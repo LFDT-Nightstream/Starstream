@@ -4,6 +4,7 @@ import TraceRefinement.Spec.MethodCall
 open Veil StarstreamCircuit lean_bridge
 open ProtogaLattice.Protocols.Memory.MemoryTrace (Replay)
 open CircuitRow (word)
+open ResourceRows (resourceSlots)
 open PGLApplication (F)
 
 namespace TraceRefinement.Proof
@@ -58,7 +59,7 @@ theorem advanceCallMethod {events : EventSet} {w m f s} (sel : ExecutionRows.Sel
   · exact (ExecutionRows.nextCoordStable (by decide) sel satisfied).trans nextCoord
   · exact (ExecutionRows.nextUtxoStable (by decide) sel satisfied).trans nextUtxo
   · exact fun h => by cases h
-  · exact resources.push (by decide) sel satisfied replay running target rfl rfl
+  · exact resources.push (by decide) sel satisfied replay running target rfl rfl rfl
   · exact counts.keep (by decide) sel satisfied replay rfl rfl
   · exact stamps.keep (by decide) sel satisfied replay rfl rfl
   · exact tokens.keep (by decide) sel satisfied replay rfl rfl rfl
@@ -77,9 +78,9 @@ theorem advanceCallMethod {events : EventSet} {w m f s} (sel : ExecutionRows.Sel
       have empty : t.state.pending_resources = «starstream::empty_pending_resources» :=
         wf.pending.clear allowed (by decide)
       rw [empty]
-      have cleared := ResourceRows.methodResources sel satisfied
-      exact congrArg₂ List.cons (cleared 0) (congrArg₂ List.cons (cleared 1)
-        (congrArg₂ List.cons (cleared 2) (congrArg₂ List.cons (cleared 3) rfl)))
+      change (List.range resourceSlots).map (fun i => word w (CircuitRow.column "COL_PENDING_RESOURCES_AFTER" i)) =
+        (List.range resourceSlots).map (fun _ => (0 : Int))
+      exact List.map_congr_left fun i hi => ResourceRows.methodResources sel satisfied ⟨i, List.mem_range.mp hi⟩
     unfold PendingCall
     rw [top]
     obtain ⟨args, identity⟩ := ExecutionRows.callHandoff (by decide) sel satisfied

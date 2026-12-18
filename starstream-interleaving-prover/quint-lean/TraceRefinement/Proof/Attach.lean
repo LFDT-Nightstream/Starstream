@@ -55,7 +55,7 @@ theorem advanceAttach {events : EventSet} {w m f s} (sel : ExecutionRows.Selecte
   · exact (ExecutionRows.nextCoordStable (by decide) sel satisfied).trans nextCoord
   · exact (ExecutionRows.nextUtxoStable (by decide) sel satisfied).trans nextUtxo
   · exact fun h => by cases h
-  · exact resources.push (by decide) sel satisfied replay running target rfl rfl
+  · exact resources.push (by decide) sel satisfied replay running target rfl rfl rfl
   · exact counts.keep (by decide) sel satisfied replay rfl rfl
   · exact stamps.keep (by decide) sel satisfied replay rfl rfl
   · exact owned
