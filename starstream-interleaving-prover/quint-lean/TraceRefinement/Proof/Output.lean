@@ -109,9 +109,24 @@ private theorem finalizeCoordinatorStep {events : EventSet} (s : SpecState)
   refine ⟨.FinalizeCoordinatorEvent, available, rfl, ?_, idle, complete, allocated, rfl⟩
   simp [FieldRepresentation.get, getFrom, run, root]
 
-/-- Scan the UTXOs and their ABIs, then tokens, then coordinators in allocation order. -/
+private def afterFinishTransaction (s : SpecState) : SpecState :=
+  { last_event := .FinishTransactionEvent, state := { s.state with tx_phase := .Finished } }
+
+private theorem finishTransactionStep {events : EventSet} (s : SpecState)
+    (idle : s.state.abi_read_remaining = 0) (run : s.state.tx_phase = .Running)
+    (root : s.state.curr = .Coord 0)
+    (outputs : s.state.output_cursor = s.state.next_utxo_id + s.state.next_token_id)
+    (coordinators : s.state.next_coordinator_to_finalize = s.state.next_coordinator_id)
+    (available : lean_bridge.Event.FinishTransactionEvent ∈ events) :
+    BridgeStep events s .take_finish_transaction (afterFinishTransaction s) := by
+  simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_finish_transaction.ext.derived_eq,
+    take_finish_transaction.ext.tr, finalization_allowed, execution_finished]
+  refine ⟨.FinishTransactionEvent, available, rfl, coordinators, idle, ?_, outputs, rfl⟩
+  simp [FieldRepresentation.get, getFrom, run, root]
+
+/-- Scan the outputs and coordinators, then finish the transaction. -/
 theorem advanceOutput {events : EventSet} {op w m f s}
-    (which : OutputRows.changesScan op) (sel : ExecutionRows.Selected op w)
+    (which : OutputRows.outputOpcode op) (sel : ExecutionRows.Selected op w)
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
     (rep : Represents (registers (circuit.stateIn w)) m s) (wf : WellFormed s) (available : RowAvailable events w)
     (owner : circuit.env w ExecutionRows.Opcode.getTokenStorage.selector = 1 →
@@ -123,14 +138,15 @@ theorem advanceOutput {events : EventSet} {op w m f s}
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextCoord nextUtxo resources stamps tokens result
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   let t := if op = .readAbi then afterReadAbi s (Operands.eventIdentity w)
+    else if op = .finishTransaction then afterFinishTransaction s
     else if op = .finalizeCoordinator then afterFinalizeCoordinator s
     else if op = .getTokenStorage then afterGetTokenStorage s (word w ResourceRows.tokenTypeId) (Operands.result w)
     else if op = .skipConsumed then afterSkipConsumed s else afterGetStorage s (Operands.result w)
   obtain ⟨cursor, remaining, indexBefore, coord⟩ := scan
   change word w OutputRows.cursor = s.state.output_cursor at cursor
   change word w OutputRows.coordCursor = s.state.next_coordinator_to_finalize at coord
-  have step : s.state.curr = .Coord 0 ∧ s.state.tx_phase = .Running ∧
-      word w (CircuitRow.column "COL_TX_PHASE_AFTER") = txPhaseCode s.state.tx_phase ∧
+  have step : s.state.curr = .Coord 0 ∧ txPhaseCode t.state.tx_phase ≠ txPhaseCode .Loading ∧
+      word w (CircuitRow.column "COL_TX_PHASE_AFTER") = txPhaseCode t.state.tx_phase ∧
       word w (CircuitRow.column "COL_CURR_PHASE_AFTER") = word w (CircuitRow.column "COL_CURR_PHASE_BEFORE") ∧
       word w (CircuitRow.column "COL_EFFECT_HEAD_AFTER") = word w (CircuitRow.column "COL_EFFECT_HEAD_BEFORE") ∧
       word w (CircuitRow.column "COL_EFFECT_DEPTH_AFTER") = word w (CircuitRow.column "COL_EFFECT_DEPTH_BEFORE") ∧
@@ -142,16 +158,25 @@ theorem advanceOutput {events : EventSet} {op w m f s}
         revert eq; cases s.state.tx_phase <;> decide
       have root : s.state.curr = .Coord 0 := coroutineCode_injective (curr.symm.trans current)
       have ready := remaining.symm.trans idle
-      refine ⟨root, running, txOut.trans (before.symm.trans tx), phaseOut, headOut, depthOut, ?_⟩
-      rcases scans with scans | rfl
+      have phaseEq : txPhaseCode t.state.tx_phase =
+          (if op = .finishTransaction then Encoding.TxPhase.Finished else Encoding.TxPhase.Running) := by
+        rcases scans with ((rfl | rfl) | rfl) | (rfl | rfl) <;> first | rfl | exact congrArg txPhaseCode running
+      refine ⟨root, by rw [phaseEq]; split <;> decide, txOut.trans phaseEq.symm, phaseOut, headOut, depthOut, ?_⟩
+      rcases scans with scans | last
       case inr =>
-        have full := OutputRows.outputsComplete sel satisfied
+        have full := OutputRows.outputsComplete sel satisfied last
         have complete := cursor.symm.trans (full.trans (congrArg₂ (· + ·) nextUtxo tokens.allocator))
+        obtain ⟨same, kept, ordinal⟩ := OutputRows.stable (by rcases last with rfl | rfl <;> decide) sel satisfied
+        rcases last with rfl | rfl
+        case inr =>
+          have done := coord.symm.trans ((OutputRows.coordinatorsComplete sel satisfied).trans nextCoord)
+          have step := finishTransactionStep s ready running root complete done (available _ sel.active)
+          exact ⟨matchingStepOfBranch .finishTransaction sel.active rfl step, same.trans cursor,
+            kept.trans remaining, ordinal.trans indexBefore, (OutputRows.coordStable (by decide) sel satisfied).trans coord⟩
         obtain ⟨bound, inc⟩ := OutputRows.finalizeCoordinator sel satisfied
         have allocated : s.state.next_coordinator_to_finalize < s.state.next_coordinator_id :=
           coord ▸ nextCoord ▸ bound
         have step := finalizeCoordinatorStep s ready running root complete allocated (available _ sel.active)
-        obtain ⟨same, kept, ordinal⟩ := OutputRows.stable (by decide) sel satisfied
         exact ⟨matchingStepOfBranch .finalizeCoordinator sel.active rfl step,
           same.trans cursor, kept.trans remaining, ordinal.trans indexBefore, inc.trans (congrArg (· + 1) coord)⟩
       have advanced := (OutputRows.advance sel satisfied scans).trans (congrArg (· + 1) cursor)
@@ -204,20 +229,26 @@ theorem advanceOutput {events : EventSet} {op w m f s}
       rw [wf.abi.lengths _ count] at size
       have method := ordinals.read sel satisfied replay cursor indexBefore present index (by omega)
       have read := readAbiStep s _ run pos output method (available _ sel.active)
-      exact ⟨root, run, txOut.trans tx, phaseOut, headOut, depthOut,
+      have notLoading : txPhaseCode s.state.tx_phase ≠ txPhaseCode .Loading := by rw [run]; decide
+      exact ⟨root, notLoading, txOut.trans tx, phaseOut, headOut, depthOut,
         matchingStepOfBranch .readAbi sel.active rfl read, kept.trans cursor,
         dec.trans (congrArg (· - 1) remaining), inc.trans (congrArg (· + 1) indexBefore),
         (OutputRows.coordStable (by decide) sel satisfied).trans coord⟩
-  obtain ⟨root, running, txOut, phaseOut, headOut, depthOut, matched, scanOut⟩ := step
-  refine ⟨t, matched, ?_, by rcases which with (((rfl | rfl) | rfl) | rfl) | rfl <;> rfl⟩
+  obtain ⟨root, notLoading, txOut, phaseOut, headOut, depthOut, matched, scanOut⟩ := step
+  refine ⟨t, matched, ?_, by rcases which with (((rfl | rfl) | rfl) | (rfl | rfl)) | rfl <;> rfl⟩
   have pendingKept := OutputRows.pending sel satisfied which
   obtain ⟨noSearch, noCtor, noCall⟩ := wf.context.root root
-  rcases which with (((rfl | rfl) | rfl) | rfl) | rfl <;> (
+  rcases which with (((rfl | rfl) | rfl) | (rfl | rfl)) | rfl <;> (
     have parents := BoundaryReplay.parentUnwritten sel (by decide) replay
     constructor <;> try first | rw [registersOut] | rw [parents]
     case abiMethods => exact ordinals.keep (by decide) sel satisfied replay rfl
     case output => exact scanOut
-    case lastInput => exact lastInputRunning (txOut.trans (congrArg txPhaseCode running))
+    case lastInput => exact fun loading => (notLoading (txOut.symm.trans loading)).elim
+    case resources =>
+      have kept := resources.keep (t := s) (by decide) sel satisfied replay rfl rfl rfl
+      refine ⟨?_, kept.cells, kept.resolver, kept.active, ?_⟩
+      · first | exact kept.count | exact fun h => nomatch h
+      · first | exact kept.loading | exact fun h => nomatch h
     case result =>
       intro pending
       refine (result pending).trans (congrArg (List.map Operands.centered) ?_)
@@ -236,7 +267,6 @@ theorem advanceOutput {events : EventSet} {op w m f s}
       (ExecutionRows.nextCoordStable (by decide) sel satisfied).trans nextCoord,
       (ExecutionRows.nextUtxoStable (by decide) sel satisfied).trans nextUtxo,
       fun h => (noCtor h).elim,
-      resources.keep (by decide) sel satisfied replay rfl rfl rfl,
       counts.keep (by decide) sel satisfied replay rfl rfl,
       stamps.keep (by decide) sel satisfied replay rfl rfl,
       tokens.keep (by decide) sel satisfied replay rfl rfl rfl,

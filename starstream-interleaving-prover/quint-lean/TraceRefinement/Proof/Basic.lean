@@ -39,14 +39,14 @@ theorem registersOut (w : circuit.Assignment) :
 
 /-- For steps that preserve the four Quint scan fields definitionally,
 only the corresponding circuit equalities need a proof. -/
-theorem outputStable {op w} {s : SpecState} (other : ¬OutputRows.changesScan op)
+theorem outputStable {op w} {s : SpecState} (other : ¬OutputRows.outputOpcode op)
     (sel : ExecutionRows.Selected op w) (satisfied : circuit.Sat w)
     (scan : OutputScan (registers (circuit.stateIn w)) s) :
     OutputScan (rowRegisters w "_AFTER") s := by
   obtain ⟨cursor, remaining, ordinal, coord⟩ := scan
   obtain ⟨first, second, third⟩ := OutputRows.stable
     (fun h => other (h.imp_left Or.inl)) sel satisfied
-  have fourth := OutputRows.coordStable (fun h => other (.inl (.inr h))) sel satisfied
+  have fourth := OutputRows.coordStable (fun h => other (.inl (.inr (.inl h)))) sel satisfied
   exact ⟨first.trans cursor, second.trans remaining, third.trans ordinal, fourth.trans coord⟩
 
 theorem lastInputRunning {r : Registers} {s : SpecState} (run : r.txPhase = txPhaseCode .Running) :
