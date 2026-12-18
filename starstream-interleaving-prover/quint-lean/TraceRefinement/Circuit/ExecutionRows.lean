@@ -84,9 +84,13 @@ def selectors :=
   | [r] => r.row.a.terms.map Prod.fst
   | _ => []
 
-/-- Decode the opcode from the entire selector vector of the concrete row. -/
-def Selected (op : Opcode) (w : circuit.Assignment) : Prop :=
-  ∀ c ∈ selectors, circuit.env w c = if c = op.selector then 1 else 0
+/-- The entire selector vector agrees with the chosen column, including for padding. -/
+def SelectedColumn (selector : Nat) (w : circuit.Assignment) : Prop :=
+  ∀ c ∈ selectors, circuit.env w c = if c = selector then 1 else 0
+
+def Selected (op : Opcode) (w : circuit.Assignment) : Prop := SelectedColumn op.selector w
+
+def paddingSelector := column "COL_SEL_PADDING"
 
 theorem Selected.active {op w} (h : Selected op w) : circuit.env w op.selector = 1 := by
   have mem : op.selector ∈ selectors := by cases op <;> decide
@@ -104,8 +108,9 @@ private theorem countActive (env : Nat → F) (cs : List Nat)
       simp [h, tail, hz, Nat.add_comm]
     exact Fin.add_ofNat (1 : F) _
 
-theorem selectedOfActive {op w} (sat : circuit.Sat w) (active : circuit.env w op.selector = 1) :
-    Selected op w := by
+/-- The circuit selects exactly one column, including on padding rows. -/
+theorem oneHot {w} (sat : circuit.Sat w) :
+    ∃ c ∈ selectors, SelectedColumn c w := by
   have bitRows : ∀ c ∈ selectors, bitRow c ∈ rows47.map TaggedRow.row ∨
       bitRow c ∈ rows49.map TaggedRow.row ∨ bitRow c ∈ rows74.map TaggedRow.row := by decide
   have bits (c) (hc : c ∈ selectors) := bit_of_row w sat c (by
@@ -125,39 +130,39 @@ theorem selectedOfActive {op w} (sat : circuit.Sat w) (active : circuit.env w op
   change live.length % Params.v1Modulus = 1 at len
   rw [Nat.mod_eq_of_lt small] at len
   obtain ⟨only, singleton⟩ := List.length_eq_one_iff.mp len
-  have hop : op.selector ∈ selectors := by cases op <;> decide
   have memLive (c) (hc : c ∈ selectors) (on : circuit.env w c = 1) : c = only := by
     have member : c ∈ live := List.mem_filter.mpr ⟨hc, by simp [on]⟩
     simpa [singleton] using member
+  have member : only ∈ live := by simp [singleton]
+  obtain ⟨col, active⟩ := List.mem_filter.mp member
+  refine ⟨only, col, ?_⟩
   intro c hc
-  by_cases same : c = op.selector
-  · simpa [same] using active
+  by_cases same : c = only
+  · simpa [same] using of_decide_eq_true active
   · simp only [same, ↓reduceIte]
-    rcases bits c hc with off | on
-    · exact off
-    · exact False.elim (same ((memLive c hc on).trans (memLive _ hop active).symm))
+    exact (bits c hc).resolve_right fun on => same (memLive c hc on)
 
-private def known (op : Opcode) (c : Nat) : Option F :=
+private def known (selector : Nat) (c : Nat) : Option F :=
   if c = circuit.oneColumn then some 1
-  else if c ∈ selectors then some (if c = op.selector then 1 else 0) else none
+  else if c ∈ selectors then some (if c = selector then 1 else 0) else none
 
-private def specialize (op : Opcode) (ts : List (Nat × F)) : Lin Params.v1Modulus :=
+private def specialize (selector : Nat) (ts : List (Nat × F)) : Lin Params.v1Modulus :=
   match ts with
   | [] => ⟨0, []⟩
   | (c, k) :: rest =>
-    let tail := specialize op rest
-    match known op c with
+    let tail := specialize selector rest
+    match known selector c with
     | some v => ⟨k * v + tail.const, tail.terms⟩
     | none => ⟨tail.const, (c,k) :: tail.terms⟩
 
-private theorem specialize_eval {op w} (sel : Selected op w) (one : circuit.env w circuit.oneColumn = 1)
-    (ts : List (Nat × F)) : (specialize op ts).eval (circuit.env w) = (lc ts).eval (circuit.env w) := by
+private theorem specialize_eval {selector w} (sel : SelectedColumn selector w) (one : circuit.env w circuit.oneColumn = 1)
+    (ts : List (Nat × F)) : (specialize selector ts).eval (circuit.env w) = (lc ts).eval (circuit.env w) := by
   induction ts with
   | nil => rfl
   | cons p rest ih =>
     obtain ⟨c,k⟩ := p
     simp [lc, Lin.eval] at ih
-    cases h : known op c with
+    cases h : known selector c with
     | none => simp [specialize, h, Lin.eval, lc, ← ih, add_left_comm]
     | some v =>
       have hv : circuit.env w c = v := by
@@ -171,25 +176,25 @@ private theorem specialize_eval {op w} (sel : Selected op w) (one : circuit.env 
           · contradiction
       simp [specialize, h, Lin.eval, lc, hv, ← ih, add_assoc]
 
-private def specializeRow (op : Opcode) (r : Row Params.v1Modulus) : Row Params.v1Modulus :=
+private def specializeRow (selector : Nat) (r : Row Params.v1Modulus) : Row Params.v1Modulus :=
   let reduce (l : Lin Params.v1Modulus) :=
-    let s := specialize op l.terms
+    let s := specialize selector l.terms
     { s with const := l.const + s.const }
   ⟨reduce r.a, reduce r.b, reduce r.c, r.s⟩
 
-private theorem specialized {op w} (sel : Selected op w) (sat : circuit.Sat w)
+private theorem specialized {selector w} (sel : SelectedColumn selector w) (sat : circuit.Sat w)
     {r : Row Params.v1Modulus} {chunk : List TaggedRow} (n : Nat)
     (chunks : List (List TaggedRow)) (flattened : chunks.flatten = circuit.constraints)
     (idx : chunks[n]? = some chunk)
-    (mem : r ∈ chunk.map (fun t => specializeRow op t.row)) : r.Holds (circuit.env w) := by
+    (mem : r ∈ chunk.map (fun t => specializeRow selector t.row)) : r.Holds (circuit.env w) := by
   obtain ⟨tag, ht, rfl⟩ := List.mem_map.mp mem
   have h := sat.2 _ (fromChunk chunks flattened n idx (List.mem_map_of_mem ht))
   have eval (l : Lin Params.v1Modulus) :
-      (⟨l.const + (specialize op l.terms).const, (specialize op l.terms).terms⟩ :
+      (⟨l.const + (specialize selector l.terms).const, (specialize selector l.terms).terms⟩ :
         Lin Params.v1Modulus).eval (circuit.env w) = l.eval (circuit.env w) := by
     have e := specialize_eval sel sat.1 l.terms
     simpa [Lin.eval, lc, add_assoc] using congrArg (l.const + ·) e
-  exact (Row.holds_congr (r := specializeRow op tag.row) (r' := tag.row) (eval tag.row.a) (eval tag.row.b)
+  exact (Row.holds_congr (r := specializeRow selector tag.row) (r' := tag.row) (eval tag.row.a) (eval tag.row.b)
     (eval tag.row.c) rfl).mpr h
 
 private def k (v : F) : Lin Params.v1Modulus := ⟨v, []⟩
@@ -948,11 +953,13 @@ theorem returnPhase {w} (sel : Selected .returnCall w) (sat : circuit.Sat w) :
     solvePhase _ _ phaseRow
   constructor <;> intro flag <;> rw [flag] at phase <;> unfold word <;> rw [phase] <;> rfl
 
-theorem loadsOff {op w} (sel : Selected op w) (sat : circuit.Sat w) (other : op ≠ .setStorage) :
+theorem loadBitsOff {w : circuit.Assignment}
+    (sat : circuit.Sat w)
+    (loads : (⟨lc [(column "COL_TOKEN_LOAD",-1),(column "COL_UTXO_LOAD",-1)], k 1, k 0, 0⟩ :
+      Row Params.v1Modulus).Holds (circuit.env w)) :
     circuit.env w (column "COL_UTXO_LOAD") = 0 ∧ circuit.env w (column "COL_TOKEN_LOAD") = 0 := by
   let e := circuit.env w
-  have loads : (⟨lc [(column "COL_TOKEN_LOAD",-1),(column "COL_UTXO_LOAD",-1)], k 1, k 0, 0⟩ : Row Params.v1Modulus).Holds e := by
-    cases op <;> first | contradiction | exact exported sel sat 1 rows1
+  change Row.Holds _ e at loads
   have boolLoad (c : Nat) (h : bitRow c ∈ rows49.map TaggedRow.row) := bit_of_row w sat c (fromChunk _ rfl 49 rfl h)
   have tl := boolLoad (column "COL_TOKEN_LOAD") (by decide)
   have ul := boolLoad (column "COL_UTXO_LOAD") (by decide)
@@ -964,6 +971,11 @@ theorem loadsOff {op w} (sel : Selected op w) (sat : circuit.Sat w) (other : op 
     simp [Row.holds_bilinear, lc, k, Lin.eval, t, u] at loads
     revert loads
     decide
+
+theorem loadsOff {op w} (sel : Selected op w) (sat : circuit.Sat w) (other : op ≠ .setStorage) :
+    circuit.env w (column "COL_UTXO_LOAD") = 0 ∧ circuit.env w (column "COL_TOKEN_LOAD") = 0 := by
+  apply loadBitsOff sat
+  cases op <;> first | contradiction | exact exported sel sat 1 rows1
 
 private theorem nextCoordBound {w} (sat : circuit.Sat w) : (circuit.env w (column "COL_NEXT_COORD_ID_BEFORE")).val < 2^32 := by
   let c := column "COL_NEXT_COORD_ID_BEFORE"

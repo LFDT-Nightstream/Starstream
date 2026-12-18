@@ -17,7 +17,7 @@ set_option maxRecDepth 8192
 def RowAvailable (events : EventSet) (w : circuit.Assignment) : Prop :=
   ∀ op : ExecutionRows.Opcode, circuit.env w op.selector = 1 → rowEvent w op ∈ events
 
-theorem traceEvents_available {rows w} (hw : w ∈ rows) : RowAvailable (traceEvents rows) w := by
+theorem traceEvents_available {rows w} (hw : w ∈ eventRows rows) : RowAvailable (traceEvents rows) w := by
   intro op active
   apply (Quint.Set.mem_ofList _ _).2
   exact List.mem_flatMap.mpr ⟨w, hw, List.mem_map.mpr ⟨op, List.mem_filter.mpr

@@ -119,17 +119,21 @@ def rowEvent (w : circuit.Assignment) : ExecutionRows.Opcode → lean_bridge.Eve
 def MatchesEvent (w : circuit.Assignment) (event : lean_bridge.Event) : Prop :=
   ∃ op : ExecutionRows.Opcode, circuit.env w op.selector = 1 ∧ rowEvent w op = event
 
-private def supportedOpcodes : List ExecutionRows.Opcode :=
+def eventOpcodes : List ExecutionRows.Opcode :=
   [.assertSignedBy, .hasMethod, .callMethod, .callCoordinator, .enterCall, .upcast, .attach, .enterAttach, .yieldBegin, .registerMethod,
    .setStorage, .preloadMethod, .beginExecution, .getStorage, .getTokenStorage, .skipConsumed, .readAbi, .finalizeCoordinator, .finishTransaction,
    .popEffectHandlerFrame, .pushEffectHandlerFrame, .addEffectHandler,
    .raiseEffect, .skipEffectHandler, .enterEffectHandler, .exitEffectHandler, .resumeEffect,
    .receiveCallResult, .returnCall, .newUtxo, .enterConstructor, .mint, .enterMint, .receiveNewResourceHandle]
 
+/-- Padding has no Quint event. Keep the other rows in their original order. -/
+def eventRows (rows : List circuit.Assignment) :=
+  rows.filter fun w => circuit.env w ExecutionRows.paddingSelector != 1
+
 /-- The finite alphabet supplied once to the Quint module for the entire segment. -/
 def traceEvents (rows : List circuit.Assignment) : EventSet :=
-  Quint.Set.ofList (rows.flatMap fun w =>
-    (supportedOpcodes.filter fun op => circuit.env w op.selector == 1).map (rowEvent w))
+  Quint.Set.ofList ((eventRows rows).flatMap fun w =>
+    (eventOpcodes.filter fun op => circuit.env w op.selector == 1).map (rowEvent w))
 
 /-- Observe the event recorded by the selected branch of the imported Quint step. -/
 def eventSystem (events : EventSet) : RelationalTransitionSystem (Theory events) SpecState lean_bridge.Event where
@@ -190,7 +194,7 @@ def Takes {events : EventSet} : Label events → lean_bridge.Event → Prop
 def MatchingStep (events : EventSet) (w : circuit.Assignment) (s t : SpecState) : Prop :=
   MatchesEvent w t.last_event ∧ (eventSystem events).tr ⟨⟩ s t.last_event t
 
-/-- The carried control registers shared by the supported actions. The same layout applies at
+/-- The carried control registers shared by the actions. The same layout applies at
 both boundaries. Look up each position by its before-column in the export. -/
 structure Registers where
   txPhase : Int
@@ -302,9 +306,6 @@ structure Represents (registers : Registers) (memory : MemoryState) (s : SpecSta
     registers.lastInputHasAbi = if lastInputHasAbi s then 1 else 0
   output : OutputScan registers s
   abiMethods : AbiMethods registers.methods memory s
-
-def Supported (w : circuit.Assignment) : Prop :=
-  ∃ op : ExecutionRows.Opcode, circuit.env w op.selector = 1
 
 /-! The consistency witness is a state of a specification run, not a hand-built one: from
 `new_tx`, begin execution, enter the entry script, and open one scope. -/

@@ -1,9 +1,9 @@
 # Quint on the circuit's Lean 4.36 toolchain
 
-This experiment checks segments containing signer checks, effect-scope updates, handler dispatch,
-returns, UTXO creation, input loading, transaction entry, method registration, queries, calls and entry, coordinator calls and entry,
-token minting, constructor entry, handle receipt, upcasts, token attachment, the output scan and transaction finalization against
-the imported Quint actions and the Rust circuit export. Install the Quint CLI pinned
+This experiment checks all 35 selectors in the Rust circuit export against
+the imported Quint specification. Each non-padding row takes one Quint step.
+Padding preserves the entire carried state and memory and takes no Quint step.
+Install the Quint CLI pinned
 by the specification and run the check from the repository root:
 
 ```sh
@@ -48,7 +48,7 @@ The public theorems are in [TraceRefinement.lean](TraceRefinement.lean):
 `wellFormedPreserved`, `wellFormedInitial`, `wellFormedReachable` and
 `witnessConsistent`. Their statements are built from the definitions in
 [Statement.lean](TraceRefinement/Statement.lean), which contains no proofs:
-`Represents`, `MatchingStep`, `eventSystem` and `traceEvents`.
+`Represents`, `MatchingStep`, `eventSystem`, `eventRows` and `traceEvents`.
 `Represents` in turn refers to `DispatchContext`, `CallFrames`, `Resources`, `MethodCounts`, `AbiMethods`,
 `MethodMembership`, `Tokens` and `Preloaded`,
 which are defined next to their lemmas in `Bridge/`.
@@ -69,9 +69,9 @@ The rest is internal and sits under `TraceRefinement/`:
 
 - `traceRefinement` takes an accepted circuit run, an abstract starting state
   represented by its input columns and initial memory, a signer preload
-  predicate on that memory and `ValidTransactionIds` for the rows. `Supported` checks the selector against the
-  thirty-four supported opcodes. Only `Padding` is excluded. For a supported trace, the theorem
-  constructs a sequence of Quint steps and proves that the output columns
+  predicate on that memory and `ValidTransactionIds` for the rows. The theorem
+  constructs one Quint step per row in `eventRows`, which removes only
+  `Padding` and preserves order. It proves that the output columns
   and final memory represent the final abstract state. The signer preload
   predicate also holds at the end.
 - `segmentRefinement` applies the same theorem to a nonempty contiguous
@@ -104,8 +104,15 @@ The rest is internal and sits under `TraceRefinement/`:
   and operands against the circuit row. `branchRecordsEvent` proves that every
   branch of `take` leaves in `last_event` an event from that set with the
   branch's own constructor, so labelling a step by `last_event` loses nothing.
-  The axiom check on `segmentRefinement` covers all thirty-four opcode proofs and
+  The axiom check on `segmentRefinement` covers all 35 selectors and
   the whole-run theorem.
+
+[Walk.lean](TraceRefinement/Proof/Walk.lean) checks the exported one-hot
+selector list against padding and the 34 event opcodes. Adding a selector
+requires updating this proof. Memory replay and continuity still cover every
+row, including padding at either boundary and between events. A segment made
+entirely of padding has an empty event set and the same initial and final
+Quint state.
 
 ### Boundary representation
 
@@ -409,7 +416,7 @@ against the frame's expected result.
 fails on a missing map key, an out-of-range list index or a slice past the
 end, where the Lean embedding returns a default. A Lean step could then exist
 where Quint has none. These are the partial operations in the actions covered by the
-thirty-four supported opcodes and what makes each defined:
+34 event opcodes and what makes each defined:
 
 | Operation | Where | Defined by |
 | --- | --- | --- |
@@ -454,7 +461,7 @@ refinement step must be a step Quint also takes.
 specification run. Its state is what `begin_execution`, `enter_call` and
 `push_effect_handler_frame` produce from `new_tx`: the entry script running
 under the entry frame, with one visible scope. The theorem proves that this
-state is reachable, that a supported opcode is allowed in it, and that it is
+state is reachable, that an event opcode is allowed in it, and that it is
 represented by a concrete boundary on total memory, with a zero-padded
 two-entry method ROM and RAM that is zero apart from the scope's owner. It
 does not exhibit a satisfied circuit row. Deriving the entry conditions from a
@@ -465,6 +472,7 @@ remains separate work.
 
 | Opcode | Connection to the imported action |
 | --- | --- |
+| [`Padding`](TraceRefinement/Circuit/Padding.lean) | Every exported continuity link carries the same value across the row. All memory write ports are disabled, including trace commitments. Quint takes no step. |
 | `AssertSignedBy` | The signer's two ROM limbs identify the requested member of the starting signer set. |
 | `PushEffectHandlerFrame` | Arena length and depth increment over the integers. The new head stores the old head, current owner, and observed frame ID. |
 | `AddEffectHandler` | Positive local depth identifies an allocated scope. Writing the registration bit inserts the corresponding dictionary identity in its effect set, including repeated insertion. |

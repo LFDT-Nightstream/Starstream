@@ -1,3 +1,4 @@
+import TraceRefinement.Circuit.Padding
 import TraceRefinement.Proof.Output
 import TraceRefinement.Proof.BeginExecution
 import TraceRefinement.Proof.Storage
@@ -12,7 +13,7 @@ import TraceRefinement.Proof.MethodCall
 import TraceRefinement.Proof.Coordinator
 import TraceRefinement.Proof.EnterCall
 
-/-! The dispatch over all supported opcodes and the induction over rows. -/
+/-! Dispatch over the exported selectors and induction over rows, including padding. -/
 
 open Veil StarstreamCircuit lean_bridge
 open ProtogaLattice.Protocols.Memory.MemoryTrace (MemoryState Replay)
@@ -26,7 +27,7 @@ namespace TraceRefinement.Proof
 
 set_option maxRecDepth 8192
 
-private theorem advanceCovered {events : EventSet} {w m f s} (op : ExecutionRows.Opcode)
+private theorem advanceEvent {events : EventSet} {w m f s} (op : ExecutionRows.Opcode)
     (sel : ExecutionRows.Selected op w)
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
     (rep : Represents (registers (circuit.stateIn w)) m s) (wf : WellFormed s) (available : RowAvailable events w)
@@ -69,6 +70,39 @@ private theorem advanceCovered {events : EventSet} {w m f s} (op : ExecutionRows
   | newUtxo => exact advanceConstructor false sel satisfied replay rep available
   | enterConstructor => exact advanceEnterConstructor false sel satisfied replay rep available
 
+private theorem appendSteps {step s t u xs ys}
+    (left : Steps step s xs t) (right : Steps step t ys u) : Steps step s (xs ++ ys) u := by
+  induction left with
+  | nil => exact right
+  | cons one _ ih => exact .cons one (ih right)
+
+/-- Exhaust the exported selector list. A new selector must be accounted
+for here even if the Quint event decoder has not yet been updated. -/
+private theorem advanceRow {events : EventSet} {w m f s}
+    (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
+    (rep : Represents (registers (circuit.stateIn w)) m s) (wf : WellFormed s)
+    (available : ∀ v ∈ eventRows [w], RowAvailable events v) (ids : TransactionIds w)
+    (member : circuit.env w assertSignedBySelector = 1 → requestedSigner w ∈ s.state.tx_signers) :
+    ∃ t, Steps (MatchingStep events) s (eventRows [w]) t ∧ Represents (registers (circuit.stateOut w)) f t ∧
+      WellFormed t ∧ t.state.tx_signers = s.state.tx_signers := by
+  have covered : ∀ c ∈ ExecutionRows.selectors, c = ExecutionRows.paddingSelector ∨
+      c ∈ eventOpcodes.map ExecutionRows.Opcode.selector := by decide
+  obtain ⟨c, mem, selected⟩ := ExecutionRows.oneHot satisfied
+  by_cases pad : c = ExecutionRows.paddingSelector
+  · subst c
+    have on : circuit.env w ExecutionRows.paddingSelector = 1 := by simpa using selected _ mem
+    rw [Padding.carried selected satisfied, Padding.memory selected satisfied replay]
+    exact ⟨s, by simp [eventRows, on]; exact .nil s, rep, wf, rfl⟩
+  · have off : circuit.env w ExecutionRows.paddingSelector = 0 := by
+      rw [selected _ (by decide), ite_eq_right (Ne.symm pad)]
+    have row : eventRows [w] = [w] := by simp [eventRows, off]
+    obtain ⟨op, _, rfl⟩ := List.mem_map.mp ((covered c mem).resolve_left pad)
+    obtain ⟨t, step, repOut, signers⟩ := advanceEvent op selected satisfied replay rep wf
+      (available w (by rw [row]; exact List.mem_cons_self)) ids member
+    obtain ⟨branch, taken⟩ := step.2.2
+    rw [row]
+    exact ⟨t, .cons step (.nil t), repOut, wf.step taken, signers⟩
+
 theorem walk {events : EventSet} (rows : List circuit.Assignment)
     {input output : List F} {m final : MemoryState} {s : SpecState}
     (firstRow : rows.head?.map circuit.stateIn = some input)
@@ -76,42 +110,37 @@ theorem walk {events : EventSet} (rows : List circuit.Assignment)
     (chain : rows.IsChain (fun a b => circuit.stateOut a = circuit.stateIn b))
     (replay : Replay m (rows.flatMap circuit.events) final)
     (satisfied : ∀ w ∈ rows, circuit.Sat w)
-    (supported : ∀ w ∈ rows, Supported w)
     (ids : ValidTransactionIds rows)
-    (available : ∀ w ∈ rows, RowAvailable events w)
+    (available : ∀ w ∈ eventRows rows, RowAvailable events w)
     (members : ∀ w ∈ rows, circuit.env w assertSignedBySelector = 1 → requestedSigner w ∈ s.state.tx_signers)
     (rep : Represents (registers input) m s) (wf : WellFormed s) :
-    ∃ t, Steps (MatchingStep events) s rows t ∧ Represents (registers output) final t ∧ WellFormed t ∧
+    ∃ t, Steps (MatchingStep events) s (eventRows rows) t ∧ Represents (registers output) final t ∧ WellFormed t ∧
       t.state.tx_signers = s.state.tx_signers := by
   induction rows generalizing input m s with
   | nil => simp at firstRow
   | cons w ws ih =>
     simp only [List.head?_cons, Option.map_some, Option.some.injEq] at firstRow
     subst input
-    obtain ⟨op, active⟩ := supported w List.mem_cons_self
-    have satRow := satisfied w List.mem_cons_self
-    have sel := ExecutionRows.selectedOfActive (op := op) satRow active
+    have split : eventRows (w :: ws) = eventRows [w] ++ eventRows ws :=
+      List.filter_append [w] ws
+    rw [split] at available ⊢
     obtain ⟨mid, replayRow, replayTail⟩ := BoundaryReplay.split (xs := circuit.events w) replay
-    obtain ⟨t, step, repOut, signers⟩ := advanceCovered op sel satRow replayRow rep wf (available w List.mem_cons_self)
-      (ids w List.mem_cons_self) (members w List.mem_cons_self)
-    have wfOut : WellFormed t := by
-      obtain ⟨branch, taken⟩ := step.2.2
-      exact wf.step taken
+    obtain ⟨t, steps, repOut, wfOut, signers⟩ := advanceRow (satisfied w List.mem_cons_self) replayRow rep wf
+      (fun z hz => available z (List.mem_append_left _ hz)) (ids w List.mem_cons_self) (members w List.mem_cons_self)
     cases ws with
     | nil =>
       simp at lastRow
       subst output
       cases replayTail
-      exact ⟨t, .cons step (.nil t), repOut, wfOut, signers⟩
+      exact ⟨t, appendSteps steps (.nil t), repOut, wfOut, signers⟩
     | cons next tail =>
       have link : circuit.stateOut w = circuit.stateIn next := (List.isChain_cons_cons.mp chain).1
-      obtain ⟨u, steps, finalRep, finalWf, finalSigners⟩ := ih (input := circuit.stateIn next) rfl
+      obtain ⟨u, tailSteps, finalRep, finalWf, finalSigners⟩ := ih (input := circuit.stateIn next) rfl
         (by simpa using lastRow) (List.isChain_cons_cons.mp chain).2 replayTail
         (fun z hz => satisfied z (List.mem_cons_of_mem _ hz))
-        (fun z hz => supported z (List.mem_cons_of_mem _ hz))
         (fun z hz => ids z (List.mem_cons_of_mem _ hz))
-        (fun z hz => available z (List.mem_cons_of_mem _ hz))
+        (fun z hz => available z (List.mem_append_right _ hz))
         (fun z hz active => signers ▸ members z (List.mem_cons_of_mem _ hz) active) (link ▸ repOut) wfOut
-      exact ⟨u, .cons step steps, finalRep, finalWf, finalSigners.trans signers⟩
+      exact ⟨u, appendSteps steps tailSteps, finalRep, finalWf, finalSigners.trans signers⟩
 
 end TraceRefinement.Proof
