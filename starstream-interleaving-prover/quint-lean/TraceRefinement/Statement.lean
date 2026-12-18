@@ -1,5 +1,5 @@
 import StarstreamCircuit.Encoding
-import TraceRefinement.Spec.Actions
+import TraceRefinement.Spec.Storage
 import TraceRefinement.Spec.Scopes
 import TraceRefinement.Spec.Invariant
 import TraceRefinement.Bridge.SignerBridge
@@ -44,6 +44,9 @@ def rowEvent (w : circuit.Assignment) : ExecutionRows.Opcode → lean_bridge.Eve
   | .enterAttach => .EnterAttachEvent {
       destination := word w ResourceRows.handle, token_type_id := word w ResourceRows.tokenTypeId }
   | .yieldBegin => .YieldBeginEvent
+  | .setStorage =>
+      if word w (CircuitRow.column "COL_UTXO_LOAD") = 1 then .SetStorageEvent (Operands.arguments w)
+      else .SetTokenStorageEvent { storage := Operands.arguments w, token_type_id := word w ResourceRows.tokenTypeId }
   | .preloadMethod => .PreloadMethodEvent (Operands.eventIdentity w)
   | .registerMethod => .RegisterMethodEvent (Operands.eventIdentity w)
   | .enterCall => .EnterCallEvent {
@@ -84,7 +87,7 @@ def MatchesEvent (w : circuit.Assignment) (event : lean_bridge.Event) : Prop :=
   ∃ op : ExecutionRows.Opcode, circuit.env w op.selector = 1 ∧ rowEvent w op = event
 
 private def supportedOpcodes : List ExecutionRows.Opcode :=
-  [.assertSignedBy, .hasMethod, .callMethod, .callCoordinator, .enterCall, .upcast, .attach, .enterAttach, .yieldBegin, .registerMethod, .preloadMethod,
+  [.assertSignedBy, .hasMethod, .callMethod, .callCoordinator, .enterCall, .upcast, .attach, .enterAttach, .yieldBegin, .registerMethod, .setStorage, .preloadMethod,
    .popEffectHandlerFrame, .pushEffectHandlerFrame, .addEffectHandler,
    .raiseEffect, .skipEffectHandler, .enterEffectHandler, .exitEffectHandler, .resumeEffect,
    .receiveCallResult, .returnCall, .newUtxo, .enterConstructor, .mint, .enterMint, .receiveNewResourceHandle]
@@ -157,6 +160,7 @@ def MatchingStep (events : EventSet) (w : circuit.Assignment) (s t : SpecState) 
 both boundaries. Look up each position by its before-column in the export. -/
 structure Registers where
   txPhase : Int
+  lastInputHasAbi : Int
   curr : Int
   currPhase : Int
   stackLength : Int
@@ -178,6 +182,7 @@ structure Registers where
 def Registers.readFrom (readAt : String → Nat → Int) : Registers :=
   let read (name : String) : Int := readAt name 0
   { txPhase := read "COL_TX_PHASE"
+    lastInputHasAbi := read "COL_LAST_INPUT_HAS_ABI"
     curr := read "COL_CURR"
     currPhase := read "COL_CURR_PHASE"
     stackLength := read "COL_CALL_SP"
@@ -244,6 +249,9 @@ structure Represents (registers : Registers) (memory : MemoryState) (s : SpecSta
     | .Token _ => registers.pending[0]? = some (coroutineCode (Quint.Map.get s.state.token_owners s.state.curr))
     | .Utxo _ | .Coord _ => PendingCall registers s ∧
         registers.pendingResources = s.state.pending_resources.map (fun id => (id.map coroutineCode).getD 0)
+  /-- A new input UTXO can follow the previous one only after its first method. -/
+  lastInput : registers.txPhase = txPhaseCode .Loading →
+    registers.lastInputHasAbi = if lastInputHasAbi s then 1 else 0
 
 def Supported (w : circuit.Assignment) : Prop :=
   ∃ op : ExecutionRows.Opcode, circuit.env w op.selector = 1

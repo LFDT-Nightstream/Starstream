@@ -21,7 +21,7 @@ theorem advanceRaise {events : EventSet} {w m f s} (sel : ExecutionRows.Selected
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
     (rep : Represents (registers (circuit.stateIn w)) m s) (available : RowAvailable events w) :
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.state.tx_signers = s.state.tx_signers := by
-  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, _, resources, counts, stamps, tokens, _⟩ := rep
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, _, resources, counts, stamps, tokens, _, _⟩ := rep
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextCoord nextUtxo resources stamps tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have methods := EffectDictionary.lengthPreserved satisfied
@@ -52,6 +52,7 @@ theorem advanceRaise {events : EventSet} {w m f s} (sel : ExecutionRows.Selected
   have stable := ExecutionRows.raiseHeadDepth sel satisfied
   have parents := BoundaryReplay.parentUnwritten sel (by decide) replay
   constructor <;> try first | rw [registersOut] | rw [parents]
+  case lastInput => exact lastInputRunning running.2
   · exact running.2.trans (running.1.symm.trans tx)
   · exact (ExecutionRows.transferTarget (by decide) sel satisfied).trans ((ExecutionRows.raiseFrame sel satisfied).2.2.trans curr)
   · exact congrArg (fun x : F => (x.val : Int)) (ExecutionRows.raiseFrame sel satisfied).2.1
@@ -88,11 +89,11 @@ theorem advanceSearch {events : EventSet} {op w m f s}
     (which : op = .skipEffectHandler ∨ op = .enterEffectHandler) (sel : ExecutionRows.Selected op w)
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f) (rep : Represents (registers (circuit.stateIn w)) m s) (wf : WellFormed s) (available : RowAvailable events w) :
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.state.tx_signers = s.state.tx_signers := by
-  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, _, resources, counts, stamps, tokens, _⟩ := rep
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, _, resources, counts, stamps, tokens, _, _⟩ := rep
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextCoord nextUtxo resources stamps tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have methods := EffectDictionary.lengthPreserved satisfied
-  have exec : op ≠ .preloadMethod := by rcases which with rfl | rfl <;> decide
+  have exec : op.isExecution = true := by rcases which with rfl | rfl <;> decide
   have running := ExecutionRows.rowRunning sel satisfied exec
   have ht := running.2.trans (running.1.symm.trans tx)
   have txPhase : s.state.tx_phase = .Running := by
@@ -168,6 +169,7 @@ theorem advanceSearch {events : EventSet} {op w m f s}
         (skipStep s i _ allowed kind identity visible (nth ▸ absent) (available _ sel.active)),
         ?_, rfl⟩
       constructor <;> try first | rw [registersOut] | rw [parents]
+      case lastInput => exact lastInputRunning running.2
       · exact ht
       · exact (ExecutionRows.rowCurrPreserved (by decide) sel satisfied).trans curr
       · rw [show (afterSkip s i).state.curr_cid_phase = .EffectHandlerPending from pending]
@@ -215,6 +217,7 @@ theorem advanceSearch {events : EventSet} {op w m f s}
         (enterStep s i id _ _ allowed (Operands.validArguments w) kind identity args visible
           (nth ▸ present) (nth ▸ frame.symm) (available _ sel.active)), ?_, rfl⟩
       constructor <;> try first | rw [registersOut] | rw [parents]
+      case lastInput => exact lastInputRunning running.2
       · exact ht
       · change word w (CircuitRow.column "COL_CURR_AFTER") = coroutineCode (Quint.List.nth s.state.effect_arena i).owner
         rw [nth]; exact (ExecutionRows.transferTarget (by decide) sel satisfied).trans owner

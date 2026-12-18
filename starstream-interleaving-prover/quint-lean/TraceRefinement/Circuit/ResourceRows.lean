@@ -264,13 +264,13 @@ theorem depth {op w} (sel : Selected op w) (sat : circuit.Sat w) :
 def tokenTypeWrite := column "COL_TOKEN_TYPE_ID_WRITE"
 def tokenTypeId := column "COL_TOKEN_TYPE_ID"
 
-/-- Storage loads are inactive during execution. Only mint entry sets the token type ID. -/
+/-- Only mint entry and token storage loads set the token type ID. -/
 theorem tokenTypeGate {op w} (sel : Selected op w) (sat : circuit.Sat w) :
-    circuit.env w tokenTypeWrite = if op = .enterMint then 1 else 0 := by
+    circuit.env w tokenTypeWrite = (if op = .enterMint then 1 else 0) + circuit.env w (column "COL_TOKEN_LOAD") := by
   have h : (⟨⟨-(if op = .enterMint then 1 else 0), [(tokenTypeWrite,1),(column "COL_TOKEN_LOAD",-1)]⟩,
       k 1, k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) := by
     cases op <;> exact exported sel sat 1 rows1
   apply sub_eq_zero.mp
-  simpa [Row.holds_bilinear, Lin.eval, k, sub_eq_add_neg, add_comm, (loadsOff sel sat).2] using h
+  simpa [Row.holds_bilinear, Lin.eval, k, sub_eq_add_neg, add_comm, add_left_comm, add_assoc] using h
 
 end ResourceRows

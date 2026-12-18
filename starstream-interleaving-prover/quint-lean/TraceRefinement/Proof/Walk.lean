@@ -1,3 +1,4 @@
+import TraceRefinement.Proof.Storage
 import TraceRefinement.Proof.Guest
 import TraceRefinement.Proof.Dispatch
 import TraceRefinement.Proof.Resume
@@ -34,6 +35,7 @@ private theorem advanceCovered {events : EventSet} {w m f s} (op : ExecutionRows
   | enterCall => exact advanceEnterCall sel satisfied replay rep wf available
   | enterAttach => exact advanceEnterAttach sel satisfied replay rep wf available
   | yieldBegin => exact advanceRegistration (Or.inl rfl) sel satisfied replay rep wf available
+  | setStorage => exact advanceStorage sel satisfied replay rep wf available
   | preloadMethod => exact advancePreloadMethod sel satisfied replay rep wf available
   | registerMethod => exact advanceRegistration (Or.inr rfl) sel satisfied replay rep wf available
   | attach => exact advanceAttach sel satisfied replay rep available

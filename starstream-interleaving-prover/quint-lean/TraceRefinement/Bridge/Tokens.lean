@@ -1,10 +1,15 @@
+import TraceRefinement.Circuit.StorageRows
+import TraceRefinement.Spec.Storage
 import TraceRefinement.Circuit.ResourceMemory
 import TraceRefinement.Bridge.Encoding
 
+open PGLApplication (F)
 open StarstreamCircuit lean_bridge CircuitRow ExecutionRows ResourceRows
 open ProtogaLattice.Protocols.Memory.MemoryTrace (MemoryState Replay update)
 
 namespace TraceRefinement
+
+set_option maxRecDepth 8192
 
 /-- Only initialized token types have meaning. Zero is a valid token type ID. -/
 def TokenTypeIds (m : MemoryState) (tokenTypes : Quint.Map CoroutineId Int) : Prop :=
@@ -24,18 +29,18 @@ structure Tokens (next : Int) (m : MemoryState) (s : SpecState) : Prop where
 
 theorem Tokens.keep {op w m f s} {t : SpecState}
     (tokens : Tokens (word w (column "COL_NEXT_TOKEN_ID_BEFORE")) m s)
-    (other : op ≠ .mint ∧ op ≠ .enterMint ∧ op ≠ .attach) (sel : Selected op w) (satisfied : circuit.Sat w)
+    (other : op ≠ .mint ∧ op ≠ .enterMint ∧ op ≠ .attach ∧ op ≠ .setStorage) (sel : Selected op w) (satisfied : circuit.Sat w)
     (replay : Replay m (circuit.events w) f)
     (same : t.state.next_token_id = s.state.next_token_id)
     (unchanged : t.state.token_type_ids = s.state.token_type_ids)
     (owners : t.state.token_owners = s.state.token_owners) :
     Tokens (word w (column "COL_NEXT_TOKEN_ID_AFTER")) f t := by
-  refine ⟨(nextTokenStable other.1 sel satisfied).trans (tokens.allocator.trans same.symm), ?_, ?_⟩
+  refine ⟨(nextTokenStable ⟨other.1, other.2.2.2⟩ sel satisfied).trans (tokens.allocator.trans same.symm), ?_, ?_⟩
   · unfold TokenTypeIds
-    rw [unchanged, ResourceMemory.tokenTypesStable other.2.1 sel satisfied replay]
+    rw [unchanged, ResourceMemory.tokenTypesStable ⟨other.2.1, other.2.2.2⟩ sel satisfied replay]
     exact tokens.tokenTypes
   · unfold TokenOwners
-    rw [owners, ResourceMemory.ownersStable other.2.2 sel replay]
+    rw [owners, ResourceMemory.ownersStable other.2.2.1 sel replay]
     exact tokens.owners
 
 theorem Tokens.allocate {minting w m f s}
@@ -55,6 +60,20 @@ theorem Tokens.allocate {minting w m f s}
     rw [ResourceMemory.ownersStable (by cases minting <;> decide) sel replay]
     exact tokens.owners
 
+/-- Minting and input loading write the type at the event owner's address. -/
+private theorem TokenTypeIds.write {w m f table target} (types : TokenTypeIds m table)
+    (on : EffectPorts.gate w tokenTypeWrite) (replay : Replay m (circuit.events w) f)
+    (owner : word w (column "COL_EVENT_OWNER") = coroutineCode target) :
+    TokenTypeIds f (Quint.Map.put table target (word w tokenTypeId)) := by
+  intro c member v cell
+  rw [ResourceMemory.writeTokenType on replay, owner] at cell
+  by_cases same : c = target
+  · subst c
+    simpa using cell.symm
+  · have ne : coroutineCode c ≠ coroutineCode target := fun eq => same (coroutineCode_injective eq)
+    rw [Quint.Map.get_put_of_ne _ (Ne.symm same)]
+    exact types c ((Quint.Map.mem_put ..).mp member |>.resolve_left same) v (by simpa [ne] using cell)
+
 theorem Tokens.enterMint {w m f s}
     (tokens : Tokens (word w (column "COL_NEXT_TOKEN_ID_BEFORE")) m s)
     (sel : Selected .enterMint w) (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
@@ -62,14 +81,53 @@ theorem Tokens.enterMint {w m f s}
     Tokens (word w (column "COL_NEXT_TOKEN_ID_AFTER")) f (afterEnterMint s ctor args (word w tokenTypeId)) := by
   refine ⟨(nextTokenStable (by decide) sel satisfied).trans tokens.allocator, ?_, ?_⟩
   · change TokenTypeIds f (Quint.Map.put s.state.token_type_ids s.state.curr (word w tokenTypeId))
-    intro c member v cell
-    rw [ResourceMemory.writeTokenType sel satisfied replay, curr] at cell
-    by_cases same : c = s.state.curr
-    · subst c
-      simpa using cell.symm
-    · have ne : coroutineCode c ≠ coroutineCode s.state.curr := fun eq => same (coroutineCode_injective eq)
-      rw [Quint.Map.get_put_of_ne _ (Ne.symm same)]
-      exact tokens.tokenTypes c ((Quint.Map.mem_put ..).mp member |>.resolve_left same) v (by simpa [ne] using cell)
+    have on : EffectPorts.gate w tokenTypeWrite := by
+      change ((circuit.env w tokenTypeWrite).val : Int) = 1
+      rw [tokenTypeGate sel satisfied, ite_eq_left rfl, (loadsOff sel satisfied (by decide)).2, add_zero]; rfl
+    exact tokens.tokenTypes.write on replay ((mintOwner sel satisfied).trans curr)
+  · change TokenOwners f s.state.token_owners
+    unfold TokenOwners
+    rw [ResourceMemory.ownersStable (by decide) sel replay]
+    exact tokens.owners
+
+/-- A UTXO load leaves both token tables and the token allocator alone. -/
+theorem Tokens.loadUtxo {w m f s} (tokens : Tokens (word w (column "COL_NEXT_TOKEN_ID_BEFORE")) m s)
+    (sel : Selected .setStorage w) (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
+    (off : circuit.env w StorageRows.token = 0) (storage) :
+    Tokens (word w (column "COL_NEXT_TOKEN_ID_AFTER")) f (afterSetStorage s storage) := by
+  have quiet : circuit.memoryWitness w tokenTypeWrite = 0 := by
+    change ((circuit.env w tokenTypeWrite).val : Int) = 0
+    rw [tokenTypeGate sel satisfied, ite_eq_right (by decide), show circuit.env w (column "COL_TOKEN_LOAD") = 0 from off, add_zero]
+    rfl
+  refine ⟨?_, ?_, ?_⟩
+  · rw [(StorageRows.allocators sel satisfied).2, show word w StorageRows.token = 0 from
+      congrArg (fun x : F => (x.val : Int)) off, Int.add_zero]
+    exact tokens.allocator
+  · change TokenTypeIds f s.state.token_type_ids
+    unfold TokenTypeIds
+    rw [(EffectPorts.noWrite replay ResourceMemory.tokenTypeIds tokenTypeWrite quiet (by decide)).1]
+    exact tokens.tokenTypes
+  · change TokenOwners f s.state.token_owners
+    unfold TokenOwners
+    rw [ResourceMemory.ownersStable (by decide) sel replay]
+    exact tokens.owners
+
+/-- A token load records the type and preserves the preloaded owner. -/
+theorem Tokens.loadToken {w m f s} (tokens : Tokens (word w (column "COL_NEXT_TOKEN_ID_BEFORE")) m s)
+    (sel : Selected .setStorage w) (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
+    (on : circuit.env w StorageRows.token = 1) (storage) :
+    Tokens (word w (column "COL_NEXT_TOKEN_ID_AFTER")) f (afterSetTokenStorage s storage (word w tokenTypeId)) := by
+  have active : EffectPorts.gate w tokenTypeWrite := by
+    change ((circuit.env w tokenTypeWrite).val : Int) = 1
+    rw [tokenTypeGate sel satisfied, ite_eq_right (by decide), zero_add]
+    exact congrArg (fun x : F => (x.val : Int)) on
+  refine ⟨?_, ?_, ?_⟩
+  · rw [(StorageRows.allocators sel satisfied).2, tokens.allocator, show word w StorageRows.token = 1 from
+      congrArg (fun x : F => (x.val : Int)) on]
+    rfl
+  · apply tokens.tokenTypes.write active replay
+    rw [StorageRows.tokenEventOwner sel satisfied on, tokens.allocator]
+    rfl
   · change TokenOwners f s.state.token_owners
     unfold TokenOwners
     rw [ResourceMemory.ownersStable (by decide) sel replay]

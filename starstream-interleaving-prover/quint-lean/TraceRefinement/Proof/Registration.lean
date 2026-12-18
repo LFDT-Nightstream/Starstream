@@ -1,3 +1,4 @@
+import TraceRefinement.Circuit.StorageRows
 import TraceRefinement.Proof.Basic
 import TraceRefinement.Circuit.FrameMemory
 import TraceRefinement.Circuit.EffectMemory
@@ -20,10 +21,10 @@ theorem advanceRegistration {events : EventSet} {op : ExecutionRows.Opcode} {w m
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧
       t.state.tx_signers = s.state.tx_signers := by
   obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, _,
-    resources, counts, stamps, tokens, _⟩ := rep
+    resources, counts, stamps, tokens, _, _⟩ := rep
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextCoord nextUtxo resources stamps tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
-  have exec : op ≠ .preloadMethod := by rcases which with rfl | rfl <;> decide
+  have exec : op.isExecution = true := by rcases which with rfl | rfl <;> decide
   have running := ExecutionRows.rowRunning sel satisfied exec
   have txPhase : s.state.tx_phase = .Running := by
     have eq := running.1.symm.trans tx
@@ -70,6 +71,7 @@ theorem advanceRegistration {events : EventSet} {op : ExecutionRows.Opcode} {w m
   have parents := BoundaryReplay.parentUnwritten sel (by rcases which with rfl | rfl <;> decide) replay
   rcases which with rfl | rfl <;> (
     constructor <;> try first | rw [registersOut] | rw [parents]
+    case lastInput => exact lastInputRunning running.2
     exacts [
       running.2.trans (running.1.symm.trans tx),
       (ExecutionRows.rowCurrPreserved (by decide) sel satisfied).trans curr,
@@ -95,7 +97,7 @@ theorem advancePreloadMethod {events : EventSet} {w m f s} (sel : ExecutionRows.
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧
       t.state.tx_signers = s.state.tx_signers := by
   obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, _,
-    resources, counts, stamps, tokens, _⟩ := rep
+    resources, counts, stamps, tokens, _, _⟩ := rep
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextCoord nextUtxo resources stamps tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   obtain ⟨before, noTokens, txOut, phaseOut, headOut, depthOut⟩ := MethodMemory.preloadState sel satisfied
@@ -117,6 +119,10 @@ theorem advancePreloadMethod {events : EventSet} {w m f s} (sel : ExecutionRows.
   have parents := BoundaryReplay.parentUnwritten sel (by decide) replay
   have live : t.state.curr_cid_phase = .Executing := executing
   constructor <;> try first | rw [registersOut] | rw [parents]
+  case lastInput =>
+    intro _
+    rw [show lastInputHasAbi t = true from abiAfterPreload s _, ite_eq_left rfl]
+    exact StorageRows.preloadAbi sel satisfied
   exacts [
     txOut.trans tx, (ExecutionRows.rowCurrPreserved (by decide) sel satisfied).trans curr, phaseOut.trans phase,
     (ExecutionRows.stackStable (by decide) sel satisfied).trans stack, headOut.trans head, depthOut.trans depth,

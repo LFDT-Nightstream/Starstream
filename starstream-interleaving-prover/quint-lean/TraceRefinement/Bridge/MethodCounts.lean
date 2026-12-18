@@ -23,21 +23,31 @@ theorem MethodCounts.keep {op w m f s} {t : SpecState} (counts : MethodCounts m 
   rw [MethodMemory.stable other sel satisfied replay, same, next]
   exact counts
 
-/-- NewUtxo initializes the count in Quint without a corresponding circuit write. -/
+/-- Loading and construction both allocate a fresh UTXO with an empty ABI. -/
+theorem MethodCounts.allocateUtxo {op w m f s} {t : SpecState} (counts : MethodCounts m s)
+    (other : ¬MethodMemory.changesCount op) (sel : Selected op w) (satisfied : circuit.Sat w)
+    (replay : Replay m (circuit.events w) f)
+    (next : t.state.next_utxo_id = s.state.next_utxo_id + 1)
+    (init : t.state.abi_method_count = Quint.Map.put s.state.abi_method_count (.Utxo s.state.next_utxo_id) 0) :
+    MethodCounts f t := by
+  unfold MethodCounts
+  rw [next, init]
+  intro i v cell
+  rw [MethodMemory.stable other sel satisfied replay] at cell
+  obtain ⟨known, future⟩ := counts i v cell
+  refine ⟨?_, fun h => future (Int.le_trans (Int.le_add_one (Int.le_refl _)) h)⟩
+  change CoroutineId.Utxo i ∈ Quint.Map.put s.state.abi_method_count (.Utxo s.state.next_utxo_id) 0 →
+    v = Quint.Map.get (Quint.Map.put s.state.abi_method_count (.Utxo s.state.next_utxo_id) 0) (.Utxo i)
+  by_cases same : i = s.state.next_utxo_id
+  · subst i; simpa using future (Int.le_refl _)
+  · simpa [Quint.Map.get_put, same, Ne.symm same] using known
+
 theorem MethodCounts.allocate {minting w m f s} (counts : MethodCounts m s)
     (sel : Selected (constructorCall minting) w) (satisfied : circuit.Sat w)
     (replay : Replay m (circuit.events w) f) (ctor args) :
     MethodCounts f (afterConstructor s minting ctor args) := by
   cases minting
-  · intro i v cell
-    rw [MethodMemory.stable (by decide) sel satisfied replay] at cell
-    obtain ⟨known, future⟩ := counts i v cell
-    refine ⟨?_, fun h => future (Int.le_trans (Int.le_add_one (Int.le_refl _)) h)⟩
-    change CoroutineId.Utxo i ∈ Quint.Map.put s.state.abi_method_count (.Utxo s.state.next_utxo_id) 0 →
-      v = Quint.Map.get (Quint.Map.put s.state.abi_method_count (.Utxo s.state.next_utxo_id) 0) (.Utxo i)
-    by_cases same : i = s.state.next_utxo_id
-    · subst i; simpa using future (Int.le_refl _)
-    · simpa [Quint.Map.get_put, same, Ne.symm same] using known
+  · exact counts.allocateUtxo (by decide) sel satisfied replay rfl rfl
   · exact counts.keep (by decide) sel satisfied replay rfl rfl
 
 /-- The RAM write and the Quint reset use the same UTXO. -/

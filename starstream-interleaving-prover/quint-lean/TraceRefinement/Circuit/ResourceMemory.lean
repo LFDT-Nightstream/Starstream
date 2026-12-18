@@ -172,11 +172,11 @@ theorem upcastSource {w m f} (sel : Selected .upcast w) (sat : circuit.Sat w)
   · simpa using upcastDistinct sel sat
   · exact EffectPorts.readEvent (cs := [holder, secondHandle]) (by decide) on
 
-theorem tokenTypesStable {op w m f} (other : op ≠ .enterMint) (sel : Selected op w) (sat : circuit.Sat w)
+theorem tokenTypesStable {op w m f} (other : op ≠ .enterMint ∧ op ≠ .setStorage) (sel : Selected op w) (sat : circuit.Sat w)
     (replay : Replay m (circuit.events w) f) : f tokenTypeIds = m tokenTypeIds := by
   apply (EffectPorts.noWrite replay tokenTypeIds tokenTypeWrite _ (by decide)).1
   change ((circuit.env w tokenTypeWrite).val : Int) = 0
-  rw [tokenTypeGate sel sat, ite_eq_right other]; rfl
+  rw [tokenTypeGate sel sat, ite_eq_right other.1, (loadsOff sel sat other.2).2, add_zero]; rfl
 
 /-- The callback reads the type recorded for the current token. -/
 theorem readTokenType {w m f} (sel : Selected .enterAttach w) (sat : circuit.Sat w)
@@ -184,19 +184,15 @@ theorem readTokenType {w m f} (sel : Selected .enterAttach w) (sat : circuit.Sat
     m tokenTypeIds [word w (column "COL_CURR_BEFORE")] = some (word w tokenTypeId) := by
   have off : circuit.memoryWitness w tokenTypeWrite = 0 := by
     change ((circuit.env w tokenTypeWrite).val : Int) = 0
-    rw [tokenTypeGate sel sat, ite_eq_right (by decide)]; rfl
+    rw [tokenTypeGate sel sat, ite_eq_right (by decide), (loadsOff sel sat (by decide)).2, add_zero]; rfl
   rw [← (enterAttachBinding sel sat).2.2]
   exact (EffectPorts.noWrite replay tokenTypeIds tokenTypeWrite off (by decide)).2 _ _
     (EffectPorts.readEvent (cs := [column "COL_EVENT_OWNER"]) (v := tokenTypeId) (on := EffectPorts.on sel) (by decide))
 
-theorem writeTokenType {w m f} (sel : Selected .enterMint w) (sat : circuit.Sat w)
+theorem writeTokenType {w m f} (on : EffectPorts.gate w tokenTypeWrite)
     (replay : Replay m (circuit.events w) f) (a : Address) :
-    f tokenTypeIds a = if a = [word w (column "COL_CURR_BEFORE")] then some (word w tokenTypeId)
+    f tokenTypeIds a = if a = [word w (column "COL_EVENT_OWNER")] then some (word w tokenTypeId)
       else m tokenTypeIds a := by
-  have on : EffectPorts.gate w tokenTypeWrite := by
-    change ((circuit.env w tokenTypeWrite).val : Int) = 1
-    rw [tokenTypeGate sel sat, ite_eq_left rfl]; rfl
-  rw [← mintOwner sel sat]
   exact EffectPorts.written (cs := [column "COL_EVENT_OWNER"]) (v := tokenTypeId) replay (by decide) (by decide) on a
 
 end ResourceMemory

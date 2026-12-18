@@ -156,7 +156,7 @@ theorem preloadState {w} (sel : Selected .preloadMethod w) (sat : circuit.Sat w)
   · have h : (⟨⟨1, [(column "COL_UTXO_LOAD",1)]⟩, varLC (column "COL_NEXT_TOKEN_ID_BEFORE"),
         k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) := exported sel sat 0 rows0
     have eq : circuit.env w (column "COL_NEXT_TOKEN_ID_BEFORE") = 0 := by
-      simpa [Row.holds_bilinear, k, varLC, lc, Lin.eval, (loadsOff sel sat).1] using h
+      simpa [Row.holds_bilinear, k, varLC, lc, Lin.eval, (loadsOff sel sat (by decide)).1] using h
     exact congrArg (fun x : F => (x.val : Int)) eq
 
 end MethodMemory

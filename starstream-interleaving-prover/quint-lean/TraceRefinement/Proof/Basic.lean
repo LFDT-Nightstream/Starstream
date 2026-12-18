@@ -36,6 +36,10 @@ theorem registersIn (w : circuit.Assignment) :
 theorem registersOut (w : circuit.Assignment) :
     registers (circuit.stateOut w) = rowRegisters w "_AFTER" := rfl
 
+theorem lastInputRunning {r : Registers} {s : SpecState} (run : r.txPhase = txPhaseCode .Running) :
+    r.txPhase = txPhaseCode .Loading → r.lastInputHasAbi = if lastInputHasAbi s then 1 else 0 :=
+  fun loading => absurd (run.symm.trans loading) (by decide)
+
 /-- Decode either side of the call handoff with the same operand functions. -/
 theorem pendingArguments {w} (side : String)
     (same : ∀ i : Fin 4, word w (CircuitRow.column ("COL_PENDING_VALUE" ++ side) i) =
@@ -72,7 +76,7 @@ theorem scriptCallGuard {op w m s} (which : ExecutionRows.scriptCall op)
   have phase := rep.currPhase
   have curr := rep.curr
   rw [registersIn] at tx stack phase curr
-  have exec : op ≠ .preloadMethod := by rintro rfl; exact absurd which (by decide)
+  have exec : op.isExecution = true := by cases op <;> first | rfl | exact absurd which (by decide)
   have running := ExecutionRows.rowRunning sel satisfied exec
   have txPhase : s.state.tx_phase = .Running := by
     have eq := running.1.symm.trans tx

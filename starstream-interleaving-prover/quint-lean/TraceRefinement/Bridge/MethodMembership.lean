@@ -41,28 +41,39 @@ theorem MethodMembership.keep {op w m f s} {t : SpecState} (h : MethodMembership
       MethodMemory.membershipStable (fun e => other (.inr e)) sel satisfied replay, same]
     exact cells
 
+/-- Loading and construction both allocate a fresh UTXO with an empty ABI. -/
+theorem MethodMembership.allocateUtxo {op w m f s} {t : SpecState} (h : MethodMembership (length w) m s)
+    (other : ¬MethodMemory.changesCount op) (sel : Selected op w) (satisfied : circuit.Sat w)
+    (replay : Replay m (circuit.events w) f)
+    (next : t.state.next_utxo_id = s.state.next_utxo_id + 1)
+    (init : t.state.enabled_methods = Quint.Map.put s.state.enabled_methods (.Utxo s.state.next_utxo_id) (Quint.Set.ofList [])) :
+    MethodMembership (word w (column "COL_METHOD_DICTIONARY_LEN_AFTER")) f t := by
+  unfold MethodMembership
+  rw [next, init]
+  obtain ⟨name, dict, gens, slots, cells⟩ := h
+  rw [EffectDictionary.lengthPreserved satisfied]
+  refine ⟨name, EffectDictionary.keep replay dict, ?_, ?_, ?_⟩
+  · rw [MethodMemory.generationStable (fun e => other (.inl e)) sel replay]
+    exact fun i g gen p => gens i g gen (Int.le_trans (Int.le_add_one (Int.le_refl _)) p)
+  · rw [MethodMemory.membershipStable (fun e => other (.inr e)) sel satisfied replay]
+    exact fun i k v lo hi cell p => slots i k v lo hi cell (Int.le_trans (Int.le_add_one (Int.le_refl _)) p)
+  · rw [MethodMemory.generationStable (fun e => other (.inl e)) sel replay, MethodMemory.membershipStable (fun e => other (.inr e)) sel satisfied replay]
+    intro i g gen k lo hi v cell
+    obtain ⟨bound, known⟩ := cells i g gen k lo hi v cell
+    refine ⟨bound, ?_⟩
+    by_cases same : i = s.state.next_utxo_id
+    · subst i
+      have hg := gens _ g gen (Int.le_refl _)
+      have hv := slots _ k v lo hi cell (Int.le_refl _)
+      simp [Quint.Set.ofList, hg, hv]
+    · simpa [Quint.Map.get_put, same, Ne.symm same] using known
+
 theorem MethodMembership.allocate {minting w m f s} (h : MethodMembership (length w) m s)
     (sel : Selected (constructorCall minting) w) (satisfied : circuit.Sat w)
     (replay : Replay m (circuit.events w) f) (ctor args) :
     MethodMembership (word w (column "COL_METHOD_DICTIONARY_LEN_AFTER")) f (afterConstructor s minting ctor args) := by
   cases minting
-  · obtain ⟨name, dict, gens, slots, cells⟩ := h
-    rw [EffectDictionary.lengthPreserved satisfied]
-    refine ⟨name, EffectDictionary.keep replay dict, ?_, ?_, ?_⟩
-    · rw [MethodMemory.generationStable (by decide) sel replay]
-      exact fun i g gen p => gens i g gen (Int.le_trans (Int.le_add_one (Int.le_refl _)) p)
-    · rw [MethodMemory.membershipStable (by decide) sel satisfied replay]
-      exact fun i k v lo hi cell p => slots i k v lo hi cell (Int.le_trans (Int.le_add_one (Int.le_refl _)) p)
-    · rw [MethodMemory.generationStable (by decide) sel replay, MethodMemory.membershipStable (by decide) sel satisfied replay]
-      intro i g gen k lo hi v cell
-      obtain ⟨bound, known⟩ := cells i g gen k lo hi v cell
-      refine ⟨bound, ?_⟩
-      by_cases same : i = s.state.next_utxo_id
-      · subst i
-        have hg := gens _ g gen (Int.le_refl _)
-        have hv := slots _ k v lo hi cell (Int.le_refl _)
-        simp [afterConstructor, constructorTarget, Quint.Set.ofList, hg, hv]
-      · simpa [afterConstructor, constructorTarget, Quint.Map.get_put, same, Ne.symm same] using known
+  · exact h.allocateUtxo (by decide) sel satisfied replay rfl rfl
   · exact h.keep (by decide) sel satisfied replay rfl rfl
 
 /-- Increasing the generation invalidates every slot without clearing individual cells. -/
