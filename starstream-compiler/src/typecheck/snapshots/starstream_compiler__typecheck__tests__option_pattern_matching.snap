@@ -26,11 +26,11 @@ T-Fn: test => ()
 } ⇒ i64
       T-Var: {test: fn() -> (), x: Option} ⊢ x ⇒ Option
       Unify-Enum: Option ~ Option => {i64/t3}
-        Unify-Var: i64 ~ t0 => {i64/t3}
+        Unify-Var: i64 ~ t5 => {i64/t3}
       T-Tail: v => i64
         T-Var: {test: fn() -> (), v: i64, x: Option} ⊢ v ⇒ i64
-      Unify-Enum: Option ~ Option => {}
-        Unify-Var: i64 ~ i64 => {}
+      Unify-Enum: Option ~ Option<t6> => {i64/t5}
+        Unify-Var: i64 ~ t6 => {i64/t5}
       T-Tail: 0 => i64
         T-Int: {test: fn() -> (), x: Option} ⊢ 0 ⇒ i64
       Unify-Var: i64 ~ i64 => i64

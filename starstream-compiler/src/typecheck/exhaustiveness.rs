@@ -12,11 +12,13 @@
 //!
 //! [warn]: http://moscova.inria.fr/~maranget/papers/warn/warn.pdf
 
+use std::collections::HashSet;
+
 use starstream_types::{
     Span,
     ast::Literal,
     typed_ast::{TypedMatchArm, TypedPattern},
-    types::{EnumType, EnumVariantKind, EnumVariantType, RecordType, Type},
+    types::{EnumType, EnumVariantKind, EnumVariantType, IntWidth, RecordType, Type},
 };
 
 use super::errors::{TypeError, TypeErrorKind};
@@ -245,10 +247,11 @@ impl Matrix {
     /// Collects all literals that appear in the first column
     fn collect_first_column_literals(&self) -> Vec<SimpleLiteral> {
         let mut literals = Vec::new();
+        let mut seen = HashSet::new();
 
         for row in &self.rows {
             if let Some(SimplePat::Literal(lit)) = row.first()
-                && !literals.contains(lit)
+                && seen.insert(lit)
             {
                 literals.push(lit.clone());
             }
@@ -356,6 +359,28 @@ impl Matrix {
     }
 }
 
+/// If `seen_literals` (already deduplicated) covers every possible value of the
+/// bounded integer type `width`, returns those in-range literals.
+fn full_int_domain_literals(
+    width: IntWidth,
+    seen_literals: &[SimpleLiteral],
+) -> Option<Vec<SimpleLiteral>> {
+    let domain_size = 1u128 << width.bit_width();
+    if (seen_literals.len() as u128) < domain_size {
+        return None;
+    }
+    let in_range: Vec<SimpleLiteral> = seen_literals
+        .iter()
+        .filter(|lit| matches!(lit, SimpleLiteral::Int(v) if width.fits(*v)))
+        .cloned()
+        .collect();
+    if (in_range.len() as u128) == domain_size {
+        Some(in_range)
+    } else {
+        None
+    }
+}
+
 /// Checks if a pattern vector is useful with respect to a matrix.
 /// A pattern is useful if there exists a value that it matches but no row in the matrix matches.
 pub fn is_useful(matrix: &Matrix, pattern: &[SimplePat]) -> bool {
@@ -420,7 +445,23 @@ pub fn is_useful(matrix: &Matrix, pattern: &[SimplePat]) -> bool {
                     }
                 }
 
-                // For non-bool types or incomplete bool coverage, use default matrix
+                // D9: for bounded integer types, if every value in the type's
+                // finite range appears in the first column, a catch-all arm is
+                // not required (unless a subsequent column has a gap).
+                if let Type::Int(width) = *first_col_type
+                    && let Some(all_literals) = full_int_domain_literals(width, &seen_literals)
+                {
+                    let tail: Vec<_> = pattern.iter().skip(1).cloned().collect();
+                    if tail.is_empty() {
+                        return false;
+                    }
+                    return all_literals.iter().any(|lit| {
+                        let specialized = matrix.specialize_literal(lit);
+                        is_useful(&specialized, &tail)
+                    });
+                }
+
+                // For non-bool types or incomplete coverage, use default matrix
                 let default = matrix.default_matrix();
                 let new_pattern: Vec<_> = pattern.iter().skip(1).cloned().collect();
 
@@ -527,6 +568,29 @@ pub fn collect_missing_patterns(matrix: &Matrix, n: usize) -> Vec<Vec<SimplePat>
                 }
             }
 
+            return result;
+        }
+    }
+
+    // D9: if every value of a bounded integer type is listed in column 0,
+    // any remaining missing patterns come from subsequent columns.
+    if matrix.has_literals_in_first_column()
+        && let Type::Int(width) = *first_col_type
+    {
+        let seen_literals = matrix.collect_first_column_literals();
+        if let Some(all_literals) = full_int_domain_literals(width, &seen_literals) {
+            let mut result = Vec::new();
+            for lit in all_literals {
+                let specialized = matrix.specialize_literal(&lit);
+                let missing = collect_missing_patterns(&specialized, n - 1);
+                for mut pat_row in missing {
+                    pat_row.insert(0, SimplePat::Literal(lit.clone()));
+                    result.push(pat_row);
+                    if result.len() >= 5 {
+                        return result;
+                    }
+                }
+            }
             return result;
         }
     }

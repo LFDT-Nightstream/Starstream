@@ -652,7 +652,7 @@ Calling an effectful or runtime function without the appropriate keyword is a ty
 ## Functions
 
 - Functions bind a name to a parameterized block at module scope.
-- All parameters must carry an explicit type annotation.
+- All parameters must carry an explicit type annotation, and formal parameter names must be unique within each function, method, event, or effect (E0068).
 - Function parameters may optionally be marked `pub` (`pub name: Type`) to indicate non-secrecy (witness protection program).
 - The declared return type is optional; when omitted the function returns the `Unit` type (`()`).
   - Utxo `main fn`s may not manually specify a return type. Their body must `yield` to yield or return to consume the Utxo. Callers see their return type as being a handle to the created Utxo.
@@ -703,6 +703,8 @@ visibility modifier:
   - For example, `let (left, right) = pair;` is irrefutable, while
     `let Result::Ok(value) = result else { return; };` handles the other enum
     variant explicitly.
+  - Local `let` and `let mut` bindings are monomorphic: polymorphic values such as `Option::None` are constrained at their first instantiation rather than generalized into a polymorphic scheme.
+  - Bare identifiers in patterns always introduce fresh lexical bindings (shadowing module-level functions, events, and effects). Enum unit variants must be qualified (`Enum::Variant`).
   - Variables may be integers (`i8`, `i16`, `i32`, `i64`, `u8`, `u16`, `u32`, `u64`), booleans, structs, or enums.
   - `let pub name = expr;` and `let pub mut name = expr;` require `expr` to already be public, or explicitly disclosed via `disclose(expr)`.
 - Assignment statements look up a variable in the stack of scopes and change its current value to the result of evaluating the right-hand side.
@@ -718,14 +720,15 @@ visibility modifier:
 - Struct literals `TypeName { field: expr, ... }` evaluate each field expression once and produce a record value. Field names must be unique; order is irrelevant.
 - Tuple expressions `(a, b, ...)` evaluate their elements left-to-right and produce a tuple value. Tuples are destructured with anonymous tuple patterns in `match` arms; there is no positional field access.
 - Enum constructors use `TypeName::Variant` with a previously declared enum name. Tuple-style payloads evaluate left-to-right and are stored without reordering.
-- Field accesses evaluate the receiver, ensure it is a struct value, then project the requested field. Accessing a missing field is a type error.
-- `match` expressions evaluate the scrutinee first, then test arms sequentially. The first pattern whose shape matches the scrutinee executes. Pattern matching is exhaustive: all possible cases must be covered, and unreachable patterns are reported as errors. The wildcard pattern `_` matches any value without introducing a binding.
+- Field accesses evaluate the receiver, ensure it is a struct value, then project the requested field. Accessing a missing field is a type error. Methods on `utxo`, `token`, and ABI handles can only be invoked with call syntax (`h.method(...)`), not read as standalone field values.
+- `match` expressions evaluate the scrutinee first, then test arms sequentially. The first pattern whose shape matches the scrutinee executes. Pattern matching is exhaustive: all possible cases must be covered, and unreachable patterns are reported as errors. For bounded integer types (e.g. `u8`), covering every value in the type's finite range is exhaustive without requiring a wildcard arm. The wildcard pattern `_` matches any value without introducing a binding.
 - Function calls `f(arg1, arg2, ...)` evaluate the callee (which must be a function name), then evaluate arguments left-to-right, then execute the function body with parameters bound to argument values. The call expression evaluates to the function's return value.
 - Emit expressions `emit EventName(arg1, arg2, ...)` emit an event declared in an `abi` block. The event name must refer to an event definition in scope. Arguments are evaluated left-to-right and typechecked against the event's parameter types. The expression's type is always `()` (Unit). Unknown event names are type errors.
 - Events cannot carry handles: an event parameter holding a `Utxo`, `Token`, `utxo` type, `token` type or ABI value, even nested in a struct, tuple or enum, is a type error (E0065), and a contract with such an event fails to link.
 - Namespace-qualified calls `namespace::function(args...)` call a function from an imported namespace. The namespace must have been imported via `import namespace from ...;`.
 - `disclose(expr)` converts `expr` to the public visibility side without changing its static type. If `expr` is already public, the wrapper is redundant and should be removed.
 - `raise expr` wraps an effectful function call. The inner expression must be a call to an effectful function. Using `raise` on a non-effectful call is a type error.
+- Effect handlers (`try { ... } with Effect(params...) { ... }`) run in an isolated local scope and cannot access enclosing local variables or storage fields (E0069). Pass needed values through the effect's parameters or return values from the handler.
 - `runtime expr` wraps a runtime function call. Runtime functions access runtime-only information (e.g., block height) and must be explicitly marked at the call site. Using `runtime` on a non-runtime call is a type error.
 - Variable names refer to a `let` declaration earlier in the current scope or
   one of its parents, but not child scopes.
@@ -750,6 +753,9 @@ visibility modifier:
 - Structural records/enums are compared by shape, not name. Two structs with identical fields declared in the same order are interchangeable; enum variants must likewise line up by name, declaration order, and payload shape.
 - `yield` expressions mark points where a Utxo's execution can be suspended to the ledger.
   They are only valid inside Utxo `main fn`s.
+- UTXO and token `storage` blocks — as well as locals kept alive across a `yield` in `main fn` — cannot hold resource handles (`Utxo`, `Token`, concrete `utxo`/`token` types, or ABI handles), even nested in structs, tuples, or enums (E0070).
+- Narrowing a UTXO handle with `if x is MyAbi { ... }` grants at most one method call per check, tracked across aliases; calling a narrowed handle inside a `while` loop requires re-checking `if x is MyAbi` inside the loop (E0049).
+- Every `utxo` declaration within a single contract (including across non-`contract;` helper modules reachable from the same contract entry) must have a unique name (E0012). Separate contracts may define UTXOs with the same name.
 
 | Syntax rule                 | Type rule                                                                                        | Value rule                        |
 | --------------------------- | ------------------------------------------------------------------------------------------------ | --------------------------------- |

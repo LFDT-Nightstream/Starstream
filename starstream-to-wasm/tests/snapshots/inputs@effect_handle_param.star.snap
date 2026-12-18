@@ -1486,10 +1486,10 @@ T-Fn: main => ()
               T-FieldAccess: {main: fn() -> (), trigger: Trigger} ⊢ trigger.trigger ⇒ fn() -> ()
                 T-Var: {main: fn() -> (), trigger: Trigger} ⊢ trigger ⇒ Trigger
           Unify-Const: () ~ () => {}
-          T-Expr: {main: fn() -> (), trigger: Trigger} ⊢ emit Log(1); ⇒ ()
-            T-Call: {main: fn() -> (), trigger: Trigger} ⊢ emit Log(1) ⇒ ()
-              T-Var: {main: fn() -> (), trigger: Trigger} ⊢ Log ⇒ event(point: u32) -> ()
-              T-Int: {main: fn() -> (), trigger: Trigger} ⊢ 1 ⇒ i64
+          T-Expr: {main: fn() -> ()} ⊢ emit Log(1); ⇒ ()
+            T-Call: {main: fn() -> ()} ⊢ emit Log(1) ⇒ ()
+              T-Var: {main: fn() -> ()} ⊢ Log ⇒ event(point: u32) -> ()
+              T-Int: {main: fn() -> ()} ⊢ 1 ⇒ i64
               Unify-Var: i64 ~ u32 => {u32/t3}
           Unify-Const: () ~ () => {}
         Unify-Const: () ~ () => {}
@@ -1544,7 +1544,7 @@ T-Fn: handoff_nested => ()
     },
     Option::None => { },
 } => ()
-      T-Match: {handoff_nested: fn() -> (), main: fn() -> (), maybe: Option<Utxo>, trigger: Utxo} ⊢ match maybe {
+      T-Match: {handoff_nested: fn() -> (), main: fn() -> (), maybe: Option<Utxo>} ⊢ match maybe {
     Option::Some(trigger) => {
         if trigger is Trigger {
             try {
@@ -1556,9 +1556,9 @@ T-Fn: handoff_nested => ()
     },
     Option::None => { },
 } ⇒ ()
-        T-Var: {handoff_nested: fn() -> (), main: fn() -> (), maybe: Option<Utxo>, trigger: Utxo} ⊢ maybe ⇒ Option<Utxo>
-        Unify-Enum: Option<Utxo> ~ Option => {Utxo/t0}
-          Unify-Var: Utxo ~ t0 => {Utxo/t0}
+        T-Var: {handoff_nested: fn() -> (), main: fn() -> (), maybe: Option<Utxo>} ⊢ maybe ⇒ Option<Utxo>
+        Unify-Enum: Option<Utxo> ~ Option => {Utxo/t5}
+          Unify-Var: Utxo ~ t5 => {Utxo/t5}
         T-Tail: if trigger is Trigger {
     try {
         trigger.trigger();
@@ -1583,15 +1583,15 @@ T-Fn: handoff_nested => ()
                   T-FieldAccess: {handoff_nested: fn() -> (), main: fn() -> (), maybe: Option<Utxo>, trigger: Trigger} ⊢ trigger.trigger ⇒ fn() -> ()
                     T-Var: {handoff_nested: fn() -> (), main: fn() -> (), maybe: Option<Utxo>, trigger: Trigger} ⊢ trigger ⇒ Trigger
               Unify-Const: () ~ () => {}
-              T-Expr: {handoff_nested: fn() -> (), main: fn() -> (), maybe: Option<Utxo>, trigger: Trigger} ⊢ emit Log(2); ⇒ ()
-                T-Call: {handoff_nested: fn() -> (), main: fn() -> (), maybe: Option<Utxo>, trigger: Trigger} ⊢ emit Log(2) ⇒ ()
-                  T-Var: {handoff_nested: fn() -> (), main: fn() -> (), maybe: Option<Utxo>, trigger: Trigger} ⊢ Log ⇒ event(point: u32) -> ()
-                  T-Int: {handoff_nested: fn() -> (), main: fn() -> (), maybe: Option<Utxo>, trigger: Trigger} ⊢ 2 ⇒ i64
-                  Unify-Var: i64 ~ u32 => {u32/t5}
+              T-Expr: {handoff_nested: fn() -> (), main: fn() -> ()} ⊢ emit Log(2); ⇒ ()
+                T-Call: {handoff_nested: fn() -> (), main: fn() -> ()} ⊢ emit Log(2) ⇒ ()
+                  T-Var: {handoff_nested: fn() -> (), main: fn() -> ()} ⊢ Log ⇒ event(point: u32) -> ()
+                  T-Int: {handoff_nested: fn() -> (), main: fn() -> ()} ⊢ 2 ⇒ i64
+                  Unify-Var: i64 ~ u32 => {u32/t6}
               Unify-Const: () ~ () => {}
             Unify-Const: () ~ () => {}
-        Unify-Enum: Option<Utxo> ~ Option => {}
-          Unify-Const: Utxo ~ Utxo => {}
+        Unify-Enum: Option<Utxo> ~ Option<t7> => {Utxo/t7}
+          Unify-Var: Utxo ~ t7 => {Utxo/t7}
         Unify-Const: () ~ () => ()
     Unify-Const: () ~ () => {}
 
@@ -1655,28 +1655,28 @@ T-Fn: handoff_from_utxo => ()
         emit Log(3);
     }
 } => ()
-          T-If: {handoff_from_utxo: fn() -> (), handoff_nested: fn() -> (), main: fn() -> (), source: HandOff, trigger: Utxo} ⊢ if trigger is Trigger {
+          T-If: {handoff_from_utxo: fn() -> (), handoff_nested: fn() -> (), main: fn() -> (), trigger: Utxo} ⊢ if trigger is Trigger {
     try {
         trigger.trigger();
     } with Hello() {
         emit Log(3);
     }
 } ⇒ ()
-            T-TryWith: {handoff_from_utxo: fn() -> (), handoff_nested: fn() -> (), main: fn() -> (), source: HandOff, trigger: Trigger} ⊢ try {
+            T-TryWith: {handoff_from_utxo: fn() -> (), handoff_nested: fn() -> (), main: fn() -> (), trigger: Trigger} ⊢ try {
     trigger.trigger();
 } with Hello() {
     emit Log(3);
 } ⇒ 
-              T-Expr: {handoff_from_utxo: fn() -> (), handoff_nested: fn() -> (), main: fn() -> (), source: HandOff, trigger: Trigger} ⊢ trigger.trigger(); ⇒ ()
-                T-Call: {handoff_from_utxo: fn() -> (), handoff_nested: fn() -> (), main: fn() -> (), source: HandOff, trigger: Trigger} ⊢ trigger.trigger() ⇒ ()
-                  T-FieldAccess: {handoff_from_utxo: fn() -> (), handoff_nested: fn() -> (), main: fn() -> (), source: HandOff, trigger: Trigger} ⊢ trigger.trigger ⇒ fn() -> ()
-                    T-Var: {handoff_from_utxo: fn() -> (), handoff_nested: fn() -> (), main: fn() -> (), source: HandOff, trigger: Trigger} ⊢ trigger ⇒ Trigger
+              T-Expr: {handoff_from_utxo: fn() -> (), handoff_nested: fn() -> (), main: fn() -> (), trigger: Trigger} ⊢ trigger.trigger(); ⇒ ()
+                T-Call: {handoff_from_utxo: fn() -> (), handoff_nested: fn() -> (), main: fn() -> (), trigger: Trigger} ⊢ trigger.trigger() ⇒ ()
+                  T-FieldAccess: {handoff_from_utxo: fn() -> (), handoff_nested: fn() -> (), main: fn() -> (), trigger: Trigger} ⊢ trigger.trigger ⇒ fn() -> ()
+                    T-Var: {handoff_from_utxo: fn() -> (), handoff_nested: fn() -> (), main: fn() -> (), trigger: Trigger} ⊢ trigger ⇒ Trigger
               Unify-Const: () ~ () => {}
-              T-Expr: {handoff_from_utxo: fn() -> (), handoff_nested: fn() -> (), main: fn() -> (), source: HandOff, trigger: Trigger} ⊢ emit Log(3); ⇒ ()
-                T-Call: {handoff_from_utxo: fn() -> (), handoff_nested: fn() -> (), main: fn() -> (), source: HandOff, trigger: Trigger} ⊢ emit Log(3) ⇒ ()
-                  T-Var: {handoff_from_utxo: fn() -> (), handoff_nested: fn() -> (), main: fn() -> (), source: HandOff, trigger: Trigger} ⊢ Log ⇒ event(point: u32) -> ()
-                  T-Int: {handoff_from_utxo: fn() -> (), handoff_nested: fn() -> (), main: fn() -> (), source: HandOff, trigger: Trigger} ⊢ 3 ⇒ i64
-                  Unify-Var: i64 ~ u32 => {u32/t6}
+              T-Expr: {handoff_from_utxo: fn() -> (), handoff_nested: fn() -> (), main: fn() -> ()} ⊢ emit Log(3); ⇒ ()
+                T-Call: {handoff_from_utxo: fn() -> (), handoff_nested: fn() -> (), main: fn() -> ()} ⊢ emit Log(3) ⇒ ()
+                  T-Var: {handoff_from_utxo: fn() -> (), handoff_nested: fn() -> (), main: fn() -> ()} ⊢ Log ⇒ event(point: u32) -> ()
+                  T-Int: {handoff_from_utxo: fn() -> (), handoff_nested: fn() -> (), main: fn() -> ()} ⊢ 3 ⇒ i64
+                  Unify-Var: i64 ~ u32 => {u32/t8}
               Unify-Const: () ~ () => {}
             Unify-Const: () ~ () => {}
         Unify-Const: () ~ () => {}

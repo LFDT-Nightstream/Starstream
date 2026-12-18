@@ -47,3 +47,6 @@ Looking for non-fatal diagnostics? See [Warning Codes](../warnings/README.md).
 | [E0065](./E0065.md) | Event carries a handle |
 | [E0066](./E0066.md) | Duplicate storage field |
 | [E0067](./E0067.md) | ABI parameter visibility mismatch |
+| [E0068](./E0068.md) | Duplicate parameter name |
+| [E0069](./E0069.md) | Enclosing variable accessed in effect handler |
+| [E0070](./E0070.md) | Handle stored in storage or across `yield` |

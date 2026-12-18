@@ -1,11 +1,11 @@
 use std::{
-    collections::{BTreeMap, HashMap, HashSet},
+    collections::{BTreeMap, HashMap},
     sync::Arc,
 };
 
 use starstream_types::{
-    AbiType, DUMMY_SPAN, Identifier, RecordFieldType, Scheme, Span, SubstituteType, Type,
-    TypeParam, TypeVarId, types::EnumVariantKind,
+    AbiType, DUMMY_SPAN, Identifier, RecordFieldType, Scheme, Span, Type, TypeParam,
+    types::EnumVariantKind,
 };
 
 use crate::typecheck::{TypeError, TypeErrorKind};
@@ -15,6 +15,10 @@ use crate::typecheck::{TypeError, TypeErrorKind};
 pub struct TypeEnv {
     /// The stack of local scopes.
     scopes: Vec<HashMap<String, Binding>>,
+    /// Stack of scope depths where active `with` effect handler bodies begin.
+    /// Bindings below the top barrier (except `BindingClass::Function`) are
+    /// inaccessible inside the handler.
+    handler_barriers: Vec<usize>,
     /// The root namespace for global lookups (prelude, imports, and local definitions).
     pub root: Namespace,
     /// Items defined directly in this module, exported to modules that import it.
@@ -28,12 +32,16 @@ pub struct Binding {
     pub scheme: Scheme,
     pub class: BindingClass,
     pub visibility: BindingVisibility,
+    /// If this binding carries narrowed ABI handle(s) from `if x is Abi`,
+    /// identifies the shared single-call linearity tracker(s).
+    pub abi_narrow_ids: Vec<u64>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum BindingClass {
     Local,
     Storage,
+    Function,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -87,6 +95,7 @@ impl TypeEnv {
     pub fn new() -> Self {
         Self {
             scopes: vec![HashMap::new()],
+            handler_barriers: Vec::new(),
             root: Namespace::default(),
             exports: Namespace::default(),
         }
@@ -128,6 +137,24 @@ impl TypeEnv {
         self.scopes.pop();
     }
 
+    pub fn scope_depth(&self) -> usize {
+        self.scopes.len()
+    }
+
+    pub fn push_handler_scope(&mut self) {
+        self.handler_barriers.push(self.scopes.len());
+        self.scopes.push(HashMap::new());
+    }
+
+    pub fn pop_handler_scope(&mut self) {
+        self.scopes.pop();
+        self.handler_barriers.pop();
+    }
+
+    fn active_barrier(&self) -> usize {
+        self.handler_barriers.last().copied().unwrap_or(0)
+    }
+
     pub fn insert(&mut self, name: String, binding: Binding) -> Option<Binding> {
         self.scopes
             .last_mut()
@@ -136,33 +163,81 @@ impl TypeEnv {
     }
 
     pub fn get(&self, name: &str) -> Option<&Binding> {
-        for scope in self.scopes.iter().rev() {
+        let barrier = self.active_barrier();
+        for scope in self.scopes[barrier..].iter().rev() {
             if let Some(binding) = scope.get(name) {
+                return Some(binding);
+            }
+        }
+        // Outside the active effect handler barrier, only function bindings
+        // (e.g. enclosing/private helpers) remain callable unless shadowed by
+        // an enclosing local or storage variable.
+        for scope in self.scopes[..barrier].iter().rev() {
+            if let Some(binding) = scope.get(name) {
+                return (binding.class == BindingClass::Function).then_some(binding);
+            }
+        }
+        None
+    }
+
+    pub fn get_mut(&mut self, name: &str) -> Option<&mut Binding> {
+        let barrier = self.active_barrier();
+        for scope in self.scopes[barrier..].iter_mut().rev() {
+            if let Some(binding) = scope.get_mut(name) {
                 return Some(binding);
             }
         }
         None
     }
 
-    pub fn get_in_current_scope(&self, name: &str) -> Option<&Binding> {
-        self.scopes.last().and_then(|scope| scope.get(name))
-    }
-
-    pub fn free_type_vars(&self) -> HashSet<TypeVarId> {
-        let mut free = HashSet::new();
-        for scope in &self.scopes {
-            for binding in scope.values() {
-                free.extend(free_type_vars_scheme(&binding.scheme));
+    /// If inside an effect handler and `name` resolves to a local or storage
+    /// binding outside the handler barrier, returns that outer binding.
+    pub fn get_captured_outer(&self, name: &str) -> Option<&Binding> {
+        let barrier = self.active_barrier();
+        if barrier == 0 {
+            return None;
+        }
+        for scope in self.scopes[..barrier].iter().rev() {
+            if let Some(binding) = scope.get(name) {
+                return (binding.class != BindingClass::Function).then_some(binding);
             }
         }
-        free
+        None
+    }
+
+    /// Iterate all live `BindingClass::Local` bindings declared at or above
+    /// `start_depth` (used to verify no handles are live across `yield`).
+    pub fn live_locals_since(&self, start_depth: usize) -> Vec<(&str, &Binding)> {
+        let mut out = Vec::new();
+        for scope in self.scopes.iter().skip(start_depth) {
+            for (name, binding) in scope {
+                if binding.class == BindingClass::Local {
+                    out.push((name.as_str(), binding));
+                }
+            }
+        }
+        // Sort deterministically by declaration span start so diagnostics are stable.
+        out.sort_by_key(|(_, b)| b.decl_span.start);
+        out
+    }
+
+    pub fn get_in_current_scope(&self, name: &str) -> Option<&Binding> {
+        self.scopes.last().and_then(|scope| scope.get(name))
     }
 
     /// Collect a snapshot of the current bindings, with inner scopes shadowing
     /// outer ones, returned as a sorted map for deterministic formatting.
     pub fn snapshot(&self) -> BTreeMap<String, Scheme> {
+        let barrier = self.active_barrier();
         let mut map = BTreeMap::new();
-        for scope in &self.scopes {
+        for scope in &self.scopes[..barrier] {
+            for (name, binding) in scope {
+                if binding.class == BindingClass::Function {
+                    map.insert(name.clone(), binding.scheme.clone());
+                }
+            }
+        }
+        for scope in &self.scopes[barrier..] {
             for (name, binding) in scope {
                 map.insert(name.clone(), binding.scheme.clone());
             }
@@ -397,12 +472,4 @@ fn namespace_collision(name: &str, span: Span, prev: Option<Span>) -> TypeError 
         Some(prev) => err.with_secondary(prev, "previously defined here"),
         None => err.with_help(format!("`{name}` is a built-in namespace from the prelude")),
     }
-}
-
-fn free_type_vars_scheme(scheme: &Scheme) -> HashSet<TypeVarId> {
-    let mut free = scheme.ty.free_type_vars();
-    for bound in &scheme.vars {
-        free.remove(bound);
-    }
-    free
 }
