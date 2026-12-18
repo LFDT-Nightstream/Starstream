@@ -162,7 +162,7 @@ theorem witnessRepresented : Represents (registers witnessCarried) witnessMemory
     intro _ mem
     rw [show witnessState.state.abi_registrations = Quint.Map.empty by rfl] at mem
     simp [Quint.Map.empty] at mem
-  output := ⟨by decide, by decide, by decide⟩
+  output := ⟨by decide, by decide, by decide, by decide⟩
   lastInput := fun loading => absurd loading (by decide)
   programCall := fun entering => absurd entering (by decide)
 

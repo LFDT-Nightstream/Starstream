@@ -58,7 +58,7 @@ theorem advanceConstructor {events : EventSet} (minting : Bool) {w m f s}
     cases minting
     · exact ordinals.clear (by decide) sel satisfied replay rfl
     · exact ordinals.keep (by decide) sel satisfied replay rfl
-  case output => exact outputStable (by cases minting <;> decide) sel satisfied scan rfl rfl rfl
+  case output => exact outputStable (by cases minting <;> decide) sel satisfied scan
   case lastInput => exact lastInputRunning running.2
   · exact running.2.trans (running.1.symm.trans tx)
   · exact (ExecutionRows.transferTarget (by cases minting <;> decide) sel satisfied).trans target
@@ -158,7 +158,7 @@ theorem advanceEnterConstructor {events : EventSet} (minting : Bool) {w m f s}
   refine ⟨_, matched, ?_, rfl⟩
   constructor <;> try first | rw [registersOut] | rw [parents]
   case abiMethods => exact ordinals.keep (by cases minting <;> decide) sel satisfied replay rfl
-  case output => exact outputStable (by cases minting <;> decide) sel satisfied scan rfl rfl rfl
+  case output => exact outputStable (by cases minting <;> decide) sel satisfied scan
   case lastInput => exact lastInputRunning running.2
   · exact running.2.trans (running.1.symm.trans tx)
   · exact (ExecutionRows.rowCurrPreserved (by cases minting <;> decide) sel satisfied).trans curr

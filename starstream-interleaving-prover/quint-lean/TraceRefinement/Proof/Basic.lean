@@ -37,16 +37,17 @@ theorem registersIn (w : circuit.Assignment) :
 theorem registersOut (w : circuit.Assignment) :
     registers (circuit.stateOut w) = rowRegisters w "_AFTER" := rfl
 
-theorem outputStable {op w} {s t : SpecState} (other : ¬OutputRows.changesScan op)
+/-- For steps that preserve the four Quint scan fields definitionally,
+only the corresponding circuit equalities need a proof. -/
+theorem outputStable {op w} {s : SpecState} (other : ¬OutputRows.changesScan op)
     (sel : ExecutionRows.Selected op w) (satisfied : circuit.Sat w)
-    (scan : OutputScan (registers (circuit.stateIn w)) s)
-    (cursor : t.state.output_cursor = s.state.output_cursor)
-    (remaining : t.state.abi_read_remaining = s.state.abi_read_remaining)
-    (ordinal : t.state.abi_read_ordinal = s.state.abi_read_ordinal) :
-    OutputScan (rowRegisters w "_AFTER") t := by
-  obtain ⟨first, second, third⟩ := OutputRows.stable other sel satisfied
-  exact ⟨first.trans (scan.1.trans cursor.symm), second.trans (scan.2.1.trans remaining.symm),
-    third.trans (scan.2.2.trans ordinal.symm)⟩
+    (scan : OutputScan (registers (circuit.stateIn w)) s) :
+    OutputScan (rowRegisters w "_AFTER") s := by
+  obtain ⟨cursor, remaining, ordinal, coord⟩ := scan
+  obtain ⟨first, second, third⟩ := OutputRows.stable
+    (fun h => other (h.imp_left Or.inl)) sel satisfied
+  have fourth := OutputRows.coordStable (fun h => other (.inl (.inr h))) sel satisfied
+  exact ⟨first.trans cursor, second.trans remaining, third.trans ordinal, fourth.trans coord⟩
 
 theorem lastInputRunning {r : Registers} {s : SpecState} (run : r.txPhase = txPhaseCode .Running) :
     r.txPhase = txPhaseCode .Loading → r.lastInputHasAbi = if lastInputHasAbi s then 1 else 0 :=

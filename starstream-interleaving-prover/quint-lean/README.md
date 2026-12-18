@@ -2,7 +2,7 @@
 
 This experiment checks segments containing signer checks, effect-scope updates, handler dispatch,
 returns, UTXO creation, input loading, transaction entry, method registration, queries, calls and entry, coordinator calls and entry,
-token minting, constructor entry, handle receipt, upcasts, token attachment and the UTXO and token output scan against
+token minting, constructor entry, handle receipt, upcasts, token attachment, the output scan and coordinator finalization against
 the imported Quint actions and the Rust circuit export. Install the Quint CLI pinned
 by the specification and run the check from the repository root:
 
@@ -70,7 +70,7 @@ The rest is internal and sits under `TraceRefinement/`:
 - `traceRefinement` takes an accepted circuit run, an abstract starting state
   represented by its input columns and initial memory, a signer preload
   predicate on that memory and `ValidTransactionIds` for the rows. `Supported` checks the selector against the
-  thirty-two supported opcodes. For a supported trace, the theorem
+  thirty-three supported opcodes. For a supported trace, the theorem
   constructs a sequence of Quint steps and proves that the output columns
   and final memory represent the final abstract state. The signer preload
   predicate also holds at the end.
@@ -104,7 +104,7 @@ The rest is internal and sits under `TraceRefinement/`:
   and operands against the circuit row. `branchRecordsEvent` proves that every
   branch of `take` leaves in `last_event` an event from that set with the
   branch's own constructor, so labelling a step by `last_event` loses nothing.
-  The axiom check on `segmentRefinement` covers all thirty-two opcode proofs and
+  The axiom check on `segmentRefinement` covers all thirty-three opcode proofs and
   the whole-run theorem.
 
 ### Boundary representation
@@ -131,12 +131,15 @@ It starts true when there are no UTXOs. Loading a UTXO clears it, preloading
 a method sets it, and loading a token preserves it. `BeginExecution` requires
 the flag to be set and changes the transaction phase to `Running`.
 
-`Represents.output` tracks the output cursor, remaining ABI reads and
+`Represents.output` tracks the output and coordinator cursors, remaining ABI reads and
 next ABI ordinal. `SkipConsumed`, `GetStorage` and `GetTokenStorage` advance the cursor
 when no ABI reads are pending. `GetStorage` loads the registration count
 and resets the ordinal to zero. Each `ReadAbi` increments the ordinal
 and decrements the remaining count while the cursor stays fixed.
-All other supported rows preserve these three registers.
+Once every UTXO and token has been scanned and no ABI reads remain,
+`FinalizeCoordinator` increments the coordinator cursor, starting at one.
+All other rows preserve that cursor. Quint models the enumeration only.
+The proof does not check the trace roots or their hashes.
 
 Quint reconstructs transaction IO as it runs. `SetStorage` appends a UTXO or
 token input and `PreloadMethod` extends the last UTXO's method list.
@@ -399,7 +402,7 @@ against the frame's expected result.
 fails on a missing map key, an out-of-range list index or a slice past the
 end, where the Lean embedding returns a default. A Lean step could then exist
 where Quint has none. These are the partial operations in the actions covered by the
-thirty-two supported opcodes and what makes each defined:
+thirty-three supported opcodes and what makes each defined:
 
 | Operation | Where | Defined by |
 | --- | --- | --- |
@@ -479,6 +482,7 @@ remains separate work.
 | `BeginExecution` | The last input has an ABI or no UTXO was loaded. The row pushes the entry frame on an empty call stack and hands the script identity, arguments and four packed IDs to the fresh coordinator in `CallEnterPending`. The entry coordinator occupies index zero in Quint and has no instance RAM slot. |
 | `GetStorage` | With control at `Coord(0)` and no outstanding ABI reads, the row reads a nonzero method count at the cursor. It emits the live UTXO's storage, advances the cursor and starts reading the ABI at ordinal zero. |
 | `GetTokenStorage` | The token index is the cursor minus the UTXO count. The row reads the token type and owner at the packed token ID, emits storage and advances the cursor without changing the ABI counters. |
+| `FinalizeCoordinator` | With control at `Coord(0)`, the output cursor equals the sum of the UTXO and token counts. The coordinator cursor is below the coordinator allocator and advances by one. |
 | `ReadAbi` | The row reads the next registered method of the UTXO just scanned and appends it to the last output. Both counters are bytes, so the decrement and increment cannot wrap. |
 | `SkipConsumed` | Control has returned to `Coord(0)` and no ABI reads remain. The row reads a zero method count at the current UTXO index, which implies consumption, then advances the output cursor. |
 | `PreloadMethod` | During loading, before any tokens, the row appends the decoded method to the last input UTXO's ABI. Its boundary ID equals both `4 * next_utxo_id - 3` and `4 * index + 1`, so the count and membership writes target that input. |
@@ -493,7 +497,7 @@ range facts from the exported R1CS rows.
 [StorageRows.lean](TraceRefinement/Circuit/StorageRows.lean) proves the load split,
 allocator updates, ABI flag transitions and token write address.
 [OutputRows.lean](TraceRefinement/Circuit/OutputRows.lean) proves the cursor bound,
-the UTXO count address, the packed token ID and the cursor increment.
+the UTXO count address, the packed token ID and the increments of both cursors.
 [CoordinatorRows.lean](TraceRefinement/Circuit/CoordinatorRows.lean) relates the packed
 resource kinds to resolver reads and the pending IDs.
 [EffectFrame.lean](TraceRefinement/Bridge/EffectFrame.lean),

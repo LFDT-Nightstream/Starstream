@@ -40,6 +40,7 @@ private theorem advanceCovered {events : EventSet} {w m f s} (op : ExecutionRows
   | yieldBegin => exact advanceRegistration (Or.inl rfl) sel satisfied replay rep wf available
   | skipConsumed => exact advanceOutput (by decide) sel satisfied replay rep wf available ids.owner
   | readAbi => exact advanceOutput (by decide) sel satisfied replay rep wf available ids.owner
+  | finalizeCoordinator => exact advanceOutput (by decide) sel satisfied replay rep wf available ids.owner
   | getTokenStorage => exact advanceOutput (by decide) sel satisfied replay rep wf available ids.owner
   | getStorage => exact advanceOutput (by decide) sel satisfied replay rep wf available ids.owner
   | beginExecution => exact advanceBeginExecution sel satisfied replay rep wf available (ids.entry sel.active)

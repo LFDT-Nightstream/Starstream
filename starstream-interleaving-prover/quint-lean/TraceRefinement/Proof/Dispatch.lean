@@ -53,7 +53,7 @@ theorem advanceRaise {events : EventSet} {w m f s} (sel : ExecutionRows.Selected
   have parents := BoundaryReplay.parentUnwritten sel (by decide) replay
   constructor <;> try first | rw [registersOut] | rw [parents]
   case abiMethods => exact ordinals.keep (by decide) sel satisfied replay rfl
-  case output => exact outputStable (by decide) sel satisfied scan rfl rfl rfl
+  case output => exact outputStable (by decide) sel satisfied scan
   case lastInput => exact lastInputRunning running.2
   · exact running.2.trans (running.1.symm.trans tx)
   · exact (ExecutionRows.transferTarget (by decide) sel satisfied).trans ((ExecutionRows.raiseFrame sel satisfied).2.2.trans curr)
@@ -172,7 +172,7 @@ theorem advanceSearch {events : EventSet} {op w m f s}
         ?_, rfl⟩
       constructor <;> try first | rw [registersOut] | rw [parents]
       case abiMethods => exact ordinals.keep (by decide) sel satisfied replay rfl
-      case output => exact outputStable (by decide) sel satisfied scan rfl rfl rfl
+      case output => exact outputStable (by decide) sel satisfied scan
       case lastInput => exact lastInputRunning running.2
       · exact ht
       · exact (ExecutionRows.rowCurrPreserved (by decide) sel satisfied).trans curr
@@ -222,7 +222,7 @@ theorem advanceSearch {events : EventSet} {op w m f s}
           (nth ▸ present) (nth ▸ frame.symm) (available _ sel.active)), ?_, rfl⟩
       constructor <;> try first | rw [registersOut] | rw [parents]
       case abiMethods => exact ordinals.keep (by decide) sel satisfied replay rfl
-      case output => exact outputStable (by decide) sel satisfied scan rfl rfl rfl
+      case output => exact outputStable (by decide) sel satisfied scan
       case lastInput => exact lastInputRunning running.2
       · exact ht
       · change word w (CircuitRow.column "COL_CURR_AFTER") = coroutineCode (Quint.List.nth s.state.effect_arena i).owner

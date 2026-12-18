@@ -1,6 +1,6 @@
 import TraceRefinement.Circuit.MethodMemory
 
-/-! Constraints for UTXOs and tokens in the output scan. -/
+/-! Constraints for the output scan and coordinator finalization. -/
 
 open StarstreamCircuit CircuitRow RangeRows PGLApplication ExecutionRows
 open ProtogaLattice ProtogaLattice.Exec.Circuit
@@ -15,6 +15,8 @@ open MethodMemory
 
 def cursor := column "COL_OUTPUT_CURSOR_BEFORE"
 def nextCursor := column "COL_OUTPUT_CURSOR_AFTER"
+def coordCursor := column "COL_COORD_CURSOR_BEFORE"
+def nextCoordCursor := column "COL_COORD_CURSOR_AFTER"
 def remaining := column "COL_ABI_READ_REMAINING_BEFORE"
 def nextRemaining := column "COL_ABI_READ_REMAINING_AFTER"
 def ordinal := column "COL_ABI_READ_ORDINAL_BEFORE"
@@ -27,11 +29,24 @@ instance (op : Opcode) : Decidable (scansUtxo op) := by unfold scansUtxo; infer_
 def advancesCursor (op : Opcode) := scansUtxo op ∨ op = .getTokenStorage
 instance (op : Opcode) : Decidable (advancesCursor op) := by unfold advancesCursor; infer_instance
 
-def changesScan (op : Opcode) := advancesCursor op ∨ op = .readAbi
+def advancesScan (op : Opcode) := advancesCursor op ∨ op = .finalizeCoordinator
+instance (op : Opcode) : Decidable (advancesScan op) := by unfold advancesScan; infer_instance
+
+def changesScan (op : Opcode) := advancesScan op ∨ op = .readAbi
 instance (op : Opcode) : Decidable (changesScan op) := by unfold changesScan; infer_instance
 
-/-- Other supported rows leave the output registers unchanged. -/
-theorem stable {op w} (other : ¬changesScan op) (sel : Selected op w) (sat : circuit.Sat w) :
+/-- Only FinalizeCoordinator advances the coordinator cursor. -/
+theorem coordStable {op w} (other : op ≠ .finalizeCoordinator) (sel : Selected op w) (sat : circuit.Sat w) :
+    word w nextCoordCursor = word w coordCursor := by
+  have h : (⟨⟨0, [(nextCoordCursor,1),(coordCursor,-1)]⟩, k 1, k 0, 0⟩ :
+      Row Params.v1Modulus).Holds (circuit.env w) := by
+    cases op <;> first | contradiction | exact exported sel sat 0 rows0
+  apply congrArg (fun x : F => (x.val : Int))
+  apply sub_eq_zero.mp
+  simpa [Row.holds_bilinear, k, Lin.eval, sub_eq_add_neg] using h
+
+/-- The UTXO and token scan is unchanged during coordinator finalization. -/
+theorem stable {op w} (other : ¬(advancesCursor op ∨ op = .readAbi)) (sel : Selected op w) (sat : circuit.Sat w) :
     word w nextCursor = word w cursor ∧ word w nextRemaining = word w remaining ∧
       word w nextOrdinal = word w ordinal := by
   constructor
@@ -71,23 +86,25 @@ omit which sel sat in
 private theorem balance (r n i : ZMod Params.v1Modulus)
     (h : 1 + (r + (-n + i)) = 0) : n = r + i + 1 := by linear_combination -h
 
-/-- The remaining UTXO count and cursor both fit in 32 bits, so their sum
+omit which sel sat in
+/-- The remaining count and cursor both fit in 32 bits, so their sum
 plus one equals the allocator over the integers. -/
-theorem allocated : word w cursor < word w (column "COL_NEXT_UTXO_ID_BEFORE") := by
-  let n := column "COL_NEXT_UTXO_ID_BEFORE"
-  have h : (⟨k 1, ⟨1, [(rest,1),(n,-1),(cursor,1)]⟩, k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) :=
-    by rcases which with rfl | rfl <;> exact exported sel sat 1 rows1
+private theorem belowAllocator {w : circuit.Assignment} {n i : Nat}
+    (sat : circuit.Sat w) (bound : (circuit.env w i).val < 2^32)
+    (h : (⟨k 1, ⟨1, [(rest,1),(n,-1),(i,1)]⟩, k 0, 0⟩ :
+      Row Params.v1Modulus).Holds (circuit.env w)) : word w i < word w n := by
   simp [Row.holds_bilinear, k, Lin.eval] at h
-  have eq : circuit.env w n = circuit.env w rest + circuit.env w cursor + 1 := balance _ _ _ h
-  have lo := cursorBound sat
+  have eq : circuit.env w n = circuit.env w rest + circuit.env w i + 1 := balance _ _ _ h
   have hi := restBound sat
-  change word w cursor < word w n
   unfold word
   rw [eq]
   simp only [Fin.val_add]
   change _ < ((((_ + _) % Params.v1Modulus + 1) % Params.v1Modulus : Nat) : Int)
   unfold Params.v1Modulus
   omega
+
+theorem allocated : word w cursor < word w (column "COL_NEXT_UTXO_ID_BEFORE") :=
+  belowAllocator sat (cursorBound sat) (by rcases which with rfl | rfl <;> exact exported sel sat 1 rows1)
 
 omit which in
 theorem advance (scan : advancesCursor op) : word w nextCursor = word w cursor + 1 := by
@@ -98,26 +115,26 @@ theorem advance (scan : advancesCursor op) : word w nextCursor = word w cursor +
   simpa [Row.holds_bilinear, k, Lin.eval, sub_eq_add_neg, add_comm, add_left_comm, add_assoc] using h
 
 omit which in
-theorem state (scan : advancesCursor op) :
+theorem state (scan : advancesScan op) :
     word w (column "COL_TX_PHASE_BEFORE") = 1 ∧ word w (column "COL_TX_PHASE_AFTER") = 1 ∧
     word w (column "COL_CURR_BEFORE") = 0 ∧ word w remaining = 0 ∧
     word w (column "COL_CURR_PHASE_AFTER") = word w (column "COL_CURR_PHASE_BEFORE") ∧
     word w (column "COL_EFFECT_HEAD_AFTER") = word w (column "COL_EFFECT_HEAD_BEFORE") ∧
     word w (column "COL_EFFECT_DEPTH_AFTER") = word w (column "COL_EFFECT_DEPTH_BEFORE") := by
   refine ⟨?_, ?_, ?_, ?_, wordEq _ _ ?_, wordEq _ _ ?_, wordEq _ _ ?_⟩
-  · exact congrArg (fun x : F => (x.val : Int)) (fixedValue (column "COL_TX_PHASE_BEFORE") 1 (by rcases scan with (rfl | rfl) | rfl <;> exact exported sel sat 0 rows0))
-  · exact congrArg (fun x : F => (x.val : Int)) (fixedValue (column "COL_TX_PHASE_AFTER") 1 (by rcases scan with (rfl | rfl) | rfl <;> exact exported sel sat 0 rows0))
-  · exact congrArg (fun x : F => (x.val : Int)) (fixedValue (column "COL_CURR_BEFORE") 0 (by rcases scan with (rfl | rfl) | rfl <;> exact exported sel sat 0 rows0))
-  · exact congrArg (fun x : F => (x.val : Int)) (fixedValue remaining 0 (by rcases scan with (rfl | rfl) | rfl <;> exact exported sel sat 0 rows0))
-  · rcases scan with (rfl | rfl) | rfl <;> exact exported sel sat 0 rows0
-  · rcases scan with (rfl | rfl) | rfl <;> exact exported sel sat 5 rows5
-  · rcases scan with (rfl | rfl) | rfl <;> exact exported sel sat 5 rows5
+  · exact congrArg (fun x : F => (x.val : Int)) (fixedValue (column "COL_TX_PHASE_BEFORE") 1 (by rcases scan with ((rfl | rfl) | rfl) | rfl <;> exact exported sel sat 0 rows0))
+  · exact congrArg (fun x : F => (x.val : Int)) (fixedValue (column "COL_TX_PHASE_AFTER") 1 (by rcases scan with ((rfl | rfl) | rfl) | rfl <;> exact exported sel sat 0 rows0))
+  · exact congrArg (fun x : F => (x.val : Int)) (fixedValue (column "COL_CURR_BEFORE") 0 (by rcases scan with ((rfl | rfl) | rfl) | rfl <;> exact exported sel sat 0 rows0))
+  · exact congrArg (fun x : F => (x.val : Int)) (fixedValue remaining 0 (by rcases scan with ((rfl | rfl) | rfl) | rfl <;> exact exported sel sat 0 rows0))
+  · rcases scan with ((rfl | rfl) | rfl) | rfl <;> exact exported sel sat 0 rows0
+  · rcases scan with ((rfl | rfl) | rfl) | rfl <;> exact exported sel sat 5 rows5
+  · rcases scan with ((rfl | rfl) | rfl) | rfl <;> exact exported sel sat 5 rows5
 
 omit which in
 theorem pending (output : changesScan op) (i : Fin 4) :
     word w (column "COL_PENDING_VALUE_AFTER" i) = word w (column "COL_PENDING_VALUE_BEFORE" i) := by
   apply wordEq
-  rcases output with ((rfl | rfl) | rfl) | rfl <;> fin_cases i <;> first | exact exported sel sat 3 rows3 | exact exported sel sat 4 rows4
+  rcases output with (((rfl | rfl) | rfl) | rfl) | rfl <;> fin_cases i <;> first | exact exported sel sat 3 rows3 | exact exported sel sat 4 rows4
 
 omit which sel sat in
 private theorem sameIndex (cid n i : ZMod Params.v1Modulus)
@@ -272,5 +289,43 @@ theorem getTokenStorage (selected : Selected .getTokenStorage w) (sat : circuit.
   rw [owner]
   refine ⟨?_, ?_, ?_, wordEq _ _ (exported selected sat 1 rows1), wordEq _ _ (exported selected sat 1 rows1)⟩ <;>
     unfold word <;> omega
+
+omit which sel sat in
+private theorem coordBound (sat : circuit.Sat w) : (circuit.env w coordCursor).val < 2^32 := by
+  let ts := termsFor rows84 "COL_COORD_CURSOR_BEFORE" coordCursor
+  apply bounded w sat coordCursor 32 ts (fromChunk _ rfl 84 (chunk := rows84) rfl (by decide))
+  · exact fun t ht => fromChunk _ rfl 84 rfl
+      ((by decide : ∀ t ∈ ts, bitRow t.1 ∈ rows84.map TaggedRow.row) t ht)
+  · decide
+
+omit which sel sat in
+/-- Coordinator finalization starts only after all UTXOs and tokens have been scanned. -/
+theorem outputsComplete (selected : Selected .finalizeCoordinator w) (sat : circuit.Sat w) :
+    word w cursor = word w (column "COL_NEXT_UTXO_ID_BEFORE") + word w (column "COL_NEXT_TOKEN_ID_BEFORE") := by
+  let u := column "COL_NEXT_UTXO_ID_BEFORE"
+  let n := column "COL_NEXT_TOKEN_ID_BEFORE"
+  have h : (⟨k 1, ⟨0, [(cursor,1),(u,-1),(n,-1)]⟩, k 0, 0⟩ :
+      Row Params.v1Modulus).Holds (circuit.env w) := exported selected sat 1 rows1
+  have eq : circuit.env w cursor = circuit.env w u + circuit.env w n := by
+    apply sub_eq_zero.mp
+    simpa [Row.holds_bilinear, k, Lin.eval, sub_eq_add_neg, add_comm, add_left_comm, add_assoc] using h
+  have hu := nextUtxoBound sat
+  have hn := nextTokenBound sat
+  unfold word
+  rw [eq, Fin.val_add]
+  dsimp only [u, n]
+  unfold Params.v1Modulus
+  omega
+
+omit which sel sat in
+theorem finalizeCoordinator (selected : Selected .finalizeCoordinator w) (sat : circuit.Sat w) :
+    word w coordCursor < word w (column "COL_NEXT_COORD_ID_BEFORE") ∧
+    word w nextCoordCursor = word w coordCursor + 1 := by
+  have bound := coordBound sat
+  refine ⟨belowAllocator sat bound (exported selected sat 0 rows0), incWord bound ?_⟩
+  have h : (⟨⟨-1, [(nextCoordCursor,1),(coordCursor,-1)]⟩, k 1, k 0, 0⟩ :
+      Row Params.v1Modulus).Holds (circuit.env w) := exported selected sat 0 rows0
+  apply sub_eq_zero.mp
+  simpa [Row.holds_bilinear, k, Lin.eval, sub_eq_add_neg, add_comm, add_left_comm, add_assoc] using h
 
 end OutputRows

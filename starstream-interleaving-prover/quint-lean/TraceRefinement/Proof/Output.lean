@@ -93,8 +93,23 @@ private theorem readAbiStep {events : EventSet} (s : SpecState) (method : String
     ite_eq_right (by omega : ¬ (s.state.tx_outputs.length : Int) - 1 < 0), index]
   rfl
 
-/-- Storage reads and SkipConsumed advance the cursor. ReadAbi visits the
-registrations of the most recently emitted output in order. -/
+private def afterFinalizeCoordinator (s : SpecState) : SpecState :=
+  { last_event := .FinalizeCoordinatorEvent, state := { s.state with
+      next_coordinator_to_finalize := s.state.next_coordinator_to_finalize + 1 } }
+
+private theorem finalizeCoordinatorStep {events : EventSet} (s : SpecState)
+    (idle : s.state.abi_read_remaining = 0) (run : s.state.tx_phase = .Running)
+    (root : s.state.curr = .Coord 0)
+    (complete : s.state.output_cursor = s.state.next_utxo_id + s.state.next_token_id)
+    (allocated : s.state.next_coordinator_to_finalize < s.state.next_coordinator_id)
+    (available : lean_bridge.Event.FinalizeCoordinatorEvent ∈ events) :
+    BridgeStep events s .take_finalize_coordinator (afterFinalizeCoordinator s) := by
+  simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_finalize_coordinator.ext.derived_eq,
+    take_finalize_coordinator.ext.tr, finalization_allowed, execution_finished]
+  refine ⟨.FinalizeCoordinatorEvent, available, rfl, ?_, idle, complete, allocated, rfl⟩
+  simp [FieldRepresentation.get, getFrom, run, root]
+
+/-- Scan the UTXOs and their ABIs, then tokens, then coordinators in allocation order. -/
 theorem advanceOutput {events : EventSet} {op w m f s}
     (which : OutputRows.changesScan op) (sel : ExecutionRows.Selected op w)
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
@@ -108,9 +123,12 @@ theorem advanceOutput {events : EventSet} {op w m f s}
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextCoord nextUtxo resources stamps tokens result
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   let t := if op = .readAbi then afterReadAbi s (Operands.eventIdentity w)
+    else if op = .finalizeCoordinator then afterFinalizeCoordinator s
     else if op = .getTokenStorage then afterGetTokenStorage s (word w ResourceRows.tokenTypeId) (Operands.result w)
     else if op = .skipConsumed then afterSkipConsumed s else afterGetStorage s (Operands.result w)
-  have cursor : word w OutputRows.cursor = s.state.output_cursor := scan.1
+  obtain ⟨cursor, remaining, indexBefore, coord⟩ := scan
+  change word w OutputRows.cursor = s.state.output_cursor at cursor
+  change word w OutputRows.coordCursor = s.state.next_coordinator_to_finalize at coord
   have step : s.state.curr = .Coord 0 ∧ s.state.tx_phase = .Running ∧
       word w (CircuitRow.column "COL_TX_PHASE_AFTER") = txPhaseCode s.state.tx_phase ∧
       word w (CircuitRow.column "COL_CURR_PHASE_AFTER") = word w (CircuitRow.column "COL_CURR_PHASE_BEFORE") ∧
@@ -123,9 +141,22 @@ theorem advanceOutput {events : EventSet} {op w m f s}
         have eq := before.symm.trans tx
         revert eq; cases s.state.tx_phase <;> decide
       have root : s.state.curr = .Coord 0 := coroutineCode_injective (curr.symm.trans current)
-      have ready := scan.2.1.symm.trans idle
-      have advanced := (OutputRows.advance sel satisfied scans).trans (congrArg (· + 1) cursor)
+      have ready := remaining.symm.trans idle
       refine ⟨root, running, txOut.trans (before.symm.trans tx), phaseOut, headOut, depthOut, ?_⟩
+      rcases scans with scans | rfl
+      case inr =>
+        have full := OutputRows.outputsComplete sel satisfied
+        have complete := cursor.symm.trans (full.trans (congrArg₂ (· + ·) nextUtxo tokens.allocator))
+        obtain ⟨bound, inc⟩ := OutputRows.finalizeCoordinator sel satisfied
+        have allocated : s.state.next_coordinator_to_finalize < s.state.next_coordinator_id :=
+          coord ▸ nextCoord ▸ bound
+        have step := finalizeCoordinatorStep s ready running root complete allocated (available _ sel.active)
+        obtain ⟨same, kept, ordinal⟩ := OutputRows.stable (by decide) sel satisfied
+        exact ⟨matchingStepOfBranch .finalizeCoordinator sel.active rfl step,
+          same.trans cursor, kept.trans remaining, ordinal.trans indexBefore, inc.trans (congrArg (· + 1) coord)⟩
+      have advanced := (OutputRows.advance sel satisfied scans).trans (congrArg (· + 1) cursor)
+      have sameCoord := (OutputRows.coordStable
+        (by rcases scans with (rfl | rfl) | rfl <;> decide) sel satisfied).trans coord
       rcases scans with scans | rfl
       · have lo : 0 ≤ s.state.output_cursor := cursor ▸ Int.natCast_nonneg _
         have hi : s.state.output_cursor < s.state.next_utxo_id :=
@@ -139,11 +170,11 @@ theorem advanceOutput {events : EventSet} {op w m f s}
           have dead := wf.output.consumed wf.lifecycle running root lo hi (count.symm.trans zero)
           have step := skipConsumedStep s ready running root hi dead (available _ sel.active)
           exact ⟨matchingStepOfBranch .skipConsumed sel.active rfl step,
-            advanced, kept.trans scan.2.1, ordinal.trans scan.2.2⟩
+            advanced, kept.trans remaining, ordinal.trans indexBefore, sameCoord⟩
         · obtain ⟨positive, loaded, reset⟩ := OutputRows.getStorage sel satisfied
           have live := wf.output.live wf.lifecycle lo hi (count ▸ positive)
           have step := getStorageStep s _ ready running root hi live (Operands.validResult w) (available _ sel.active)
-          exact ⟨matchingStepOfBranch .getStorage sel.active rfl step, advanced, loaded.trans count, reset⟩
+          exact ⟨matchingStepOfBranch .getStorage sel.active rfl step, advanced, loaded.trans count, reset, sameCoord⟩
       · have bounds := OutputRows.getTokenStorage sel satisfied
         dsimp only at bounds
         change word w (CircuitRow.column "COL_NEXT_UTXO_ID_BEFORE") = s.state.next_utxo_id at nextUtxo
@@ -164,23 +195,24 @@ theorem advanceOutput {events : EventSet} {op w m f s}
         have step := getTokenStorageStep s _ _ ready running root lo hi typed.symm owned
           (by rw [utxo]; rfl) (Operands.validResult w) (available _ sel.active)
         exact ⟨matchingStepOfBranch .getTokenStorage sel.active rfl step,
-          advanced, kept.trans scan.2.1, ordinal.trans scan.2.2⟩
+          advanced, kept.trans remaining, ordinal.trans indexBefore, sameCoord⟩
     · obtain ⟨positive, dec, inc⟩ := OutputRows.readCounters sel satisfied
       obtain ⟨txOut, phaseOut, headOut, depthOut, kept⟩ := OutputRows.readState sel satisfied
-      have pos : 0 < s.state.abi_read_remaining := scan.2.1 ▸ positive
+      have pos : 0 < s.state.abi_read_remaining := remaining ▸ positive
       obtain ⟨run, root, output, lo, hi, index, size⟩ := wf.abi.pending pos
       obtain ⟨count, present⟩ := (wf.targets _ (wf.allocatedUtxo _ lo hi)).2
       rw [wf.abi.lengths _ count] at size
-      have method := ordinals.read sel satisfied replay cursor scan.2.2 present index (by omega)
+      have method := ordinals.read sel satisfied replay cursor indexBefore present index (by omega)
       have read := readAbiStep s _ run pos output method (available _ sel.active)
       exact ⟨root, run, txOut.trans tx, phaseOut, headOut, depthOut,
         matchingStepOfBranch .readAbi sel.active rfl read, kept.trans cursor,
-        dec.trans (congrArg (· - 1) scan.2.1), inc.trans (congrArg (· + 1) scan.2.2)⟩
+        dec.trans (congrArg (· - 1) remaining), inc.trans (congrArg (· + 1) indexBefore),
+        (OutputRows.coordStable (by decide) sel satisfied).trans coord⟩
   obtain ⟨root, running, txOut, phaseOut, headOut, depthOut, matched, scanOut⟩ := step
-  refine ⟨t, matched, ?_, by rcases which with ((rfl | rfl) | rfl) | rfl <;> rfl⟩
+  refine ⟨t, matched, ?_, by rcases which with (((rfl | rfl) | rfl) | rfl) | rfl <;> rfl⟩
   have pendingKept := OutputRows.pending sel satisfied which
   obtain ⟨noSearch, noCtor, noCall⟩ := wf.context.root root
-  rcases which with ((rfl | rfl) | rfl) | rfl <;> (
+  rcases which with (((rfl | rfl) | rfl) | rfl) | rfl <;> (
     have parents := BoundaryReplay.parentUnwritten sel (by decide) replay
     constructor <;> try first | rw [registersOut] | rw [parents]
     case abiMethods => exact ordinals.keep (by decide) sel satisfied replay rfl

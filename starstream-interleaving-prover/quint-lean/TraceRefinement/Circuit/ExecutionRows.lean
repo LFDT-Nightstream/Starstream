@@ -12,7 +12,7 @@ set_option maxHeartbeats 1500000
 inductive Opcode | assertSignedBy | upcast | hasMethod | popEffectHandlerFrame | pushEffectHandlerFrame | addEffectHandler
   | raiseEffect | skipEffectHandler | enterEffectHandler | exitEffectHandler | resumeEffect
   | receiveCallResult | returnCall | newUtxo | enterConstructor | receiveNewResourceHandle | mint | enterMint | attach | enterAttach
-  | yieldBegin | registerMethod | getStorage | getTokenStorage | readAbi | skipConsumed | beginExecution | setStorage | preloadMethod | callMethod | enterCall | callCoordinator
+  | yieldBegin | registerMethod | getStorage | getTokenStorage | finalizeCoordinator | readAbi | skipConsumed | beginExecution | setStorage | preloadMethod | callMethod | enterCall | callCoordinator
 deriving DecidableEq
 
 def Opcode.selector : Opcode → Nat
@@ -32,6 +32,7 @@ def Opcode.selector : Opcode → Nat
   | .receiveNewResourceHandle => column "COL_SEL_RECEIVE_NEW_RESOURCE_HANDLE"
   | .readAbi => column "COL_SEL_READ_ABI"
   | .getTokenStorage => column "COL_SEL_GET_TOKEN_STORAGE"
+  | .finalizeCoordinator => column "COL_SEL_FINALIZE_COORDINATOR"
   | .getStorage => column "COL_SEL_GET_STORAGE"
   | .skipConsumed => column "COL_SEL_SKIP_CONSUMED"
   | .beginExecution => column "COL_SEL_BEGIN_EXECUTION"
@@ -50,7 +51,7 @@ def Opcode.selector : Opcode → Nat
   | .enterConstructor => column "COL_SEL_ENTER_CONSTRUCTOR"
 
 def Opcode.isExecution : Opcode → Bool
-  | .preloadMethod | .setStorage | .beginExecution | .getStorage | .getTokenStorage | .readAbi | .skipConsumed => false
+  | .preloadMethod | .setStorage | .beginExecution | .getStorage | .getTokenStorage | .finalizeCoordinator | .readAbi | .skipConsumed => false
   | _ => true
 
 def constructorCall (minting : Bool) : Opcode := if minting then .mint else .newUtxo

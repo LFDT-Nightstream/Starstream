@@ -74,7 +74,7 @@ theorem advanceRegistration {events : EventSet} {op : ExecutionRows.Opcode} {w m
   rcases which with rfl | rfl <;> (
     constructor <;> try first | rw [registersOut] | rw [parents]
     case abiMethods => exact ordinalsOut
-    case output => exact outputStable (by decide) sel satisfied scan rfl rfl rfl
+    case output => exact outputStable (by decide) sel satisfied scan
     case lastInput => exact lastInputRunning running.2
     exacts [
       running.2.trans (running.1.symm.trans tx),
@@ -124,7 +124,7 @@ theorem advancePreloadMethod {events : EventSet} {w m f s} (sel : ExecutionRows.
   have live : t.state.curr_cid_phase = .Executing := executing
   constructor <;> try first | rw [registersOut] | rw [parents]
   case abiMethods => exact ordinals.append counts wf (by decide) sel satisfied replay utxo enabled rfl
-  case output => exact outputStable (by decide) sel satisfied scan rfl rfl rfl
+  case output => exact outputStable (by decide) sel satisfied scan
   case lastInput =>
     intro _
     rw [show lastInputHasAbi t = true from abiAfterPreload s _, ite_eq_left rfl]
