@@ -24,7 +24,7 @@ theorem PendingResources.empty {s : SpecState} (h : PendingResources s)
 nothing has changed the phase before execution begins. -/
 structure WellFormed (s : SpecState) : Prop where
   loading : s.state.tx_phase = .Loading → s.state.curr_cid_phase = .Executing ∧
-    Quint.List.length s.state.loaded_input_methods = s.state.next_utxo_id
+    Quint.List.length s.state.tx_inputs = s.state.next_utxo_id
   links : ArenaLinks s.state.effect_arena s.state.effect_head
   localScopes : s.state.curr_cid_phase ≠ .EffectHandlerPending →
     LocalScopes s.state.effect_arena s.state.effect_head s.state.effect_local_depth
@@ -41,27 +41,19 @@ structure WellFormed (s : SpecState) : Prop where
   types : ResourceTypes s
   anchored : Anchored s
 
-/-- The states a specification run starts in. No event has been taken, and the state is either
-the bridge's `init`, which is `new_tx`, for execution-only replay, or `new_transaction` with the
-statement's entry call, inputs, outputs and signers, and its input and output tokens. No action
-sets the token lists and `new_transaction` does not take them, so the replay writes them into
-the starting state, as here. -/
+/-- Execution-only replay starts empty. Transaction replay preloads only token owners and signers. -/
 def Fresh (s : SpecState) : Prop :=
   s.last_event = .Start ∧
     (s.state = «starstream::new_tx» ∨
-      ∃ entry inputs outputs signers inputTokens outputTokens, s.state =
-        { «starstream::new_transaction» entry inputs outputs signers with
-          input_tokens := inputTokens, output_tokens := outputTokens })
+      ∃ owners signers, s.state = «starstream::new_transaction» owners signers)
 
 theorem WellFormed.initial {s : SpecState} (fresh : Fresh s) : WellFormed s := by
-  have start : ∃ entry inputs outputs signers inputTokens outputTokens, s.state =
-      { «starstream::new_tx» with
-        tx_entry := entry, tx_inputs := inputs, tx_outputs := outputs, tx_signers := signers,
-        input_tokens := inputTokens, output_tokens := outputTokens } := by
-    rcases fresh.2 with start | ⟨entry, inputs, outputs, signers, inputTokens, outputTokens, start⟩
-    · exact ⟨none, [], [], Quint.Set.ofList [], [], [], start⟩
-    · exact ⟨some entry, inputs, outputs, signers, inputTokens, outputTokens, start⟩
-  obtain ⟨entry, inputs, outputs, signers, inputTokens, outputTokens, start⟩ := start
+  have start : ∃ count owners signers, s.state =
+      { «starstream::new_tx» with preloaded_tokens := count, token_owners := owners, tx_signers := signers } := by
+    rcases fresh.2 with start | ⟨owners, signers, start⟩
+    · exact ⟨0, «starstream::new_tx».token_owners, Quint.Set.ofList [], start⟩
+    · exact ⟨_, («starstream::new_transaction» owners signers).token_owners, signers, start⟩
+  obtain ⟨count, owners, signers, start⟩ := start
   refine ⟨?_, ⟨?_, ?_⟩, ?_, ?_, ?_, ⟨?_, ?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩, ?_, ?_, ?_, ?_, ?_, ?_, ⟨?_, ?_, ?_, ?_, ?_⟩⟩
   · rw [start]; exact fun _ => ⟨rfl, rfl⟩
   · rw [start]; intro i h; cases h
@@ -218,7 +210,7 @@ theorem WellFormed.keep {s t : SpecState} (wf : WellFormed s)
       (Resting s.state.curr_cid_phase ∧ Resting t.state.curr_cid_phase))
     (loading : t.state.tx_phase = .Loading →
       s.state.tx_phase = .Loading ∧ t.state.curr_cid_phase = s.state.curr_cid_phase ∧
-      Quint.List.length t.state.loaded_input_methods = t.state.next_utxo_id) : WellFormed t := by
+      Quint.List.length t.state.tx_inputs = t.state.next_utxo_id) : WellFormed t := by
   have searching : t.state.curr_cid_phase ≠ .EffectHandlerPending → s.state.curr_cid_phase ≠ .EffectHandlerPending := by
     rcases phase with same | ⟨before, _⟩
     · rw [same]; exact id
@@ -813,11 +805,8 @@ theorem WellFormed.step {events : EventSet} {s t : SpecState} {branch : Label ev
   case take_set_storage =>
     simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_set_storage.ext.derived_eq, take_set_storage.ext.tr] at h
     unchanged wf h
-  case take_set_token_storage_18 =>
-    simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_set_token_storage_18.ext.derived_eq, take_set_token_storage_18.ext.tr] at h
-    unchanged wf h
-  case take_set_token_storage_19 =>
-    simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_set_token_storage_19.ext.derived_eq, take_set_token_storage_19.ext.tr] at h
+  case take_set_token_storage =>
+    simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_set_token_storage.ext.derived_eq, take_set_token_storage.ext.tr] at h
     unchanged wf h
   case take_preload_method =>
     simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_preload_method.ext.derived_eq, take_preload_method.ext.tr] at h
@@ -852,35 +841,18 @@ theorem WellFormed.step {events : EventSet} {s t : SpecState} {branch : Label ev
   case take_execution_complete =>
     simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_execution_complete.ext.derived_eq, take_execution_complete.ext.tr] at h
     unchanged wf h
-  case take_enter_mint_26 =>
-    simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_enter_mint_26.ext.derived_eq, take_enter_mint_26.ext.tr] at h
+  case take_enter_mint_24 =>
+    simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_enter_mint_24.ext.derived_eq, take_enter_mint_24.ext.tr] at h
     exact absurd trivial h
-  case take_attach_35 =>
-    simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_attach_35.ext.derived_eq, take_attach_35.ext.tr] at h
+  case take_attach_33 =>
+    simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_attach_33.ext.derived_eq, take_attach_33.ext.tr] at h
     exact absurd trivial h
-  case take_enter_attach_37 =>
-    simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_enter_attach_37.ext.derived_eq, take_enter_attach_37.ext.tr] at h
+  case take_enter_attach_35 =>
+    simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_enter_attach_35.ext.derived_eq, take_enter_attach_35.ext.tr] at h
     exact absurd trivial h
-  case take_begin_execution_resources_21 =>
-    simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_begin_execution_resources_21.ext.derived_eq, take_begin_execution_resources_21.ext.tr] at h
-    obtain ⟨x, -, -, -, loading, -, -, -, -, -, -, -, loaded, rest⟩ := h
-    have resting : Resting s.state.curr_cid_phase := by
-      rw [(wf.loading loading).1]; refine ⟨?_, ?_, ?_, ?_⟩ <;> exact fun h => nomatch h
-    have entered : Entered s.state.curr_cid_phase := by
-      rw [(wf.loading loading).1]; exact ⟨fun h => (nomatch h), fun h => (nomatch h)⟩
-    called wf rest resting entered
-    case lifecycle => exact wf.lifecycle.keep rfl rfl (fun l => nomatch l)
-    case callee => exact fun _ h => nomatch h
-    case entry => exact fun _ _ h => nomatch h
-    case live => exact freshLive wf.context.allocator
-    case registered => exact fun i h => nomatch h
-    case started => exact fun l => nomatch l
-    case types =>
-      exact wf.types.push entered.1 (fun l => nomatch l) rfl rfl
-        (wf.types.beginExecution loading _ loaded) rfl (fun _ m => m) (Or.inl .coord)
-  case take_begin_execution_resources_22 =>
-    simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_begin_execution_resources_22.ext.derived_eq, take_begin_execution_resources_22.ext.tr] at h
-    obtain ⟨x, -, -, -, loading, -, -, -, -, loaded, rest⟩ := h
+  case take_begin_execution_resources =>
+    simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_begin_execution_resources.ext.derived_eq, take_begin_execution_resources.ext.tr] at h
+    obtain ⟨x, -, -, -, loading, -, -, -, loaded, rest⟩ := h
     have resting : Resting s.state.curr_cid_phase := by
       rw [(wf.loading loading).1]; refine ⟨?_, ?_, ?_, ?_⟩ <;> exact fun h => nomatch h
     have entered : Entered s.state.curr_cid_phase := by
@@ -974,8 +946,8 @@ theorem WellFormed.step {events : EventSet} {s t : SpecState} {branch : Label ev
       case types =>
         exact wf.types.push entered.1 run rfl rfl wf.types.arguments rfl
           (fun _ m => m) (Or.inr ⟨rfl, rfl, _, rfl⟩)
-  case take_enter_mint_25 =>
-    simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_enter_mint_25.ext.derived_eq, take_enter_mint_25.ext.tr] at h
+  case take_enter_mint_23 =>
+    simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_enter_mint_23.ext.derived_eq, take_enter_mint_23.ext.tr] at h
     obtain ⟨x, -, -, allowed, rest⟩ := h
     have resting := restingAllowed (Or.inr (Or.inr (Or.inr (Or.inl rfl)))) allowed
     have run := started allowed
@@ -1005,8 +977,8 @@ theorem WellFormed.step {events : EventSet} {s t : SpecState} {branch : Label ev
     have utxo := rest.1
     moved wf rest resting run allowed
     case types => exact wf.types.move (Or.inr utxo) run rfl wf.types.bindings wf.types.arguments rfl (fun _ m => putKeeps m)
-  case take_enter_attach_36 =>
-    simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_enter_attach_36.ext.derived_eq, take_enter_attach_36.ext.tr] at h
+  case take_enter_attach_34 =>
+    simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_enter_attach_34.ext.derived_eq, take_enter_attach_34.ext.tr] at h
     obtain ⟨x, -, -, allowed, rest⟩ := h
     have resting := restingAllowed (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))) allowed
     have run := started allowed
@@ -1064,8 +1036,8 @@ theorem WellFormed.step {events : EventSet} {s t : SpecState} {branch : Label ev
     case registered => exact fun _ _ => registered
     case started => exact run
     case types => exact wf.types.push entered.1 run rfl rfl wf.types.arguments rfl (fun _ m => m) (Or.inl (wf.types.bindings _ ((Quint.Map.mem_keys _ _).mp bound)))
-  case take_attach_34 =>
-    simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_attach_34.ext.derived_eq, take_attach_34.ext.tr] at h
+  case take_attach_32 =>
+    simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_attach_32.ext.derived_eq, take_attach_32.ext.tr] at h
     obtain ⟨x, -, -, allowed, -, receiver, destination, token, owner, rest⟩ := h
     have resting := restingAllowed (Or.inr (Or.inr (Or.inl rfl))) allowed
     have run := started allowed

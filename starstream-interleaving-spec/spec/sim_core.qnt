@@ -1,6 +1,4 @@
-// Generate consistent transactions: inputs are chosen up front, outputs are
-// synthesized when execution ends. Only that boundary step is sim-specific;
-// fixed-statement rejection tests use the unchanged core spec.
+// The simulator supplies an input plan. Only the events enter the machine.
 module starstream_sim_core {
   import starstream.* from "./starstream"
   export starstream.*
@@ -16,49 +14,34 @@ module starstream_sim_core {
   pure val SIM_INPUTS = SIM_VALUES.map(storage =>
     SIM_ABIS.map(methods => { storage: storage, methods: methods })).flatten()
 
+  var planned_inputs: List[InputUtxo]
+  var planned_entry: EntryCall
+
   def last_input_loaded: bool = if (state.next_utxo_id == 0) true else
     state.abi_method_count.get(Utxo(state.next_utxo_id - 1)) ==
-      state.tx_inputs[state.next_utxo_id - 1].methods.length()
+      planned_inputs[state.next_utxo_id - 1].methods.length()
 
   action simulate_set_storage: bool = all {
     last_input_loaded,
-    state.next_utxo_id < state.tx_inputs.length(),
-    set_storage(state.tx_inputs[state.next_utxo_id].storage),
+    state.next_utxo_id < planned_inputs.length(),
+    set_storage(planned_inputs[state.next_utxo_id].storage),
   }
 
   action simulate_preload_method: bool = all {
     state.next_utxo_id > 0,
     not(last_input_loaded),
-    preload_method(state.tx_inputs[state.next_utxo_id - 1].methods[
+    preload_method(planned_inputs[state.next_utxo_id - 1].methods[
       state.abi_method_count.get(Utxo(state.next_utxo_id - 1))]),
   }
 
-  // Sim-only statement installation; it leaves the core phase unchanged.
-  action simulate_install_outputs: bool = all {
-    not(outputs_installed),
-    execution_finished,
-    // Apalache requires a constant domain for this function-set choice.
-    nondet storages = 0.to(SIM_MAX_UTXOS - 1).setOfMaps(SIM_VALUES).oneOf()
-    state' = {
-      tx_outputs: range(0, SIM_MAX_UTXOS).foldl(List(), (outputs, id) =>
-        if (id >= state.next_utxo_id) outputs
-        else if (state.utxo_lifecycle.get(Utxo(id)) == Live)
-          outputs.append({ utxo: id, storage: storages.get(id),
-            methods: state.abi_registrations.get(Utxo(id)) })
-        else outputs),
-      ...state
-    },
-    outputs_installed' = true,
-  }
-
-  action simulate_get_storage: bool = all {
-    state.outputs_seen < state.tx_outputs.length(),
-    get_storage({ value: state.tx_outputs[state.outputs_seen].storage }),
+  action simulate_get_storage: bool = {
+    nondet storage = SIM_VALUES.oneOf()
+    get_storage({ value: storage })
   }
 
   action simulate_read_abi: bool = all {
     state.abi_read_remaining > 0,
-    read_abi(state.tx_outputs[state.outputs_seen - 1].methods[state.abi_read_ordinal]),
+    read_abi(state.abi_registrations.get(Utxo(state.output_cursor - 1))[state.abi_read_ordinal]),
   }
 
   action simulate_call_coordinator: bool = all {
@@ -68,11 +51,11 @@ module starstream_sim_core {
     call_coordinator(script, arguments),
   }
 
-  action simulate_begin_execution: bool =
-    match state.tx_entry {
-      | Some(entry) => begin_execution_resources(entry.script, entry.arguments, entry.resource_ids)
-      | None => all { false, state' = state }
-    }
+  action simulate_begin_execution: bool = all {
+    state.next_utxo_id == planned_inputs.length(),
+    last_input_loaded,
+    begin_execution_resources(planned_entry.script, planned_entry.arguments, planned_entry.resource_ids),
+  }
 
   action simulate_new_utxo: bool = all {
     state.next_utxo_id < SIM_MAX_UTXOS,
@@ -213,30 +196,20 @@ module starstream_sim_core {
   // wants a non temporal action, so nesting doesn't work)
   var prev_lifecycle: CoroutineId -> UtxoLifecycle
   var prev_tx_phase: TxPhase
-  var outputs_installed: bool
 
   // Choose one enabled semantic event at each simulated transition.
   action step: bool = all {
     prev_lifecycle' = state.utxo_lifecycle,
     prev_tx_phase' = state.tx_phase,
-    any {
-      simulate_install_outputs,
-      all {
-        outputs_installed' = outputs_installed,
-        match state.tx_phase {
-          | Loading => any {
-              simulate_set_storage,
-              simulate_preload_method,
-              all { last_input_loaded, simulate_begin_execution },
-            }
-          | Running => any {
-              execution_step,
-              all { outputs_installed,
-                any { simulate_get_storage, simulate_read_abi, skip_consumed, finalize_coordinator, finish_transaction } },
-            }
-          | Finished => transaction_complete
-        },
-      },
+    planned_inputs' = planned_inputs,
+    planned_entry' = planned_entry,
+    match state.tx_phase {
+      | Loading => any { simulate_set_storage, simulate_preload_method, simulate_begin_execution }
+      | Running => any {
+          execution_step, simulate_get_storage, simulate_read_abi,
+          skip_consumed, finalize_coordinator, finish_transaction,
+        }
+      | Finished => transaction_complete
     },
   }
 
@@ -272,12 +245,13 @@ module starstream_sim_core {
     nondet arguments = SIM_VALUES.oneOf()
     val resources = range(0, RESOURCE_SLOTS).foldl(List(), (acc, i) =>
       if (i < input_count) acc.append(Utxo(i)) else acc)
-    val fresh_state = new_transaction({ script: script, arguments: arguments, resource_ids: entry_resource_ids(resources) }, inputs, List(), Set())
+    val fresh_state = new_transaction(List(), Set())
     all {
       state' = fresh_state,
       prev_lifecycle' = fresh_state.utxo_lifecycle,
       prev_tx_phase' = fresh_state.tx_phase,
-      outputs_installed' = false,
+      planned_inputs' = inputs,
+      planned_entry' = { script: script, arguments: arguments, resource_ids: entry_resource_ids(resources) },
     }
   }
 
@@ -309,8 +283,22 @@ module starstream_sim_core {
   val finished_without_inputs = tx_finished and state.tx_inputs.length() == 0
   val finished_with_new_output = tx_finished and state.tx_outputs.indices().exists(i =>
     state.tx_outputs[i].utxo >= state.tx_inputs.length())
-  val finished_outputs_match_live_utxos = state.tx_phase == Finished implies
-    state.outputs_seen == state.utxo_lifecycle.keys().filter(u => state.utxo_lifecycle.get(u) == Live).size()
+  // The plan is independent of the machine's record, even after a yield changes the live ABI.
+  val recorded_inputs_match_plan = state.tx_phase != Loading implies all {
+    state.tx_inputs == planned_inputs,
+    state.tx_entry == Some(planned_entry),
+  }
+  val finished_outputs_match_live_utxos = state.tx_phase == Finished implies all {
+    state.tx_outputs.length() == state.utxo_lifecycle.keys().filter(u => state.utxo_lifecycle.get(u) == Live).size(),
+    state.tx_outputs.indices().forall(i => {
+      val output = state.tx_outputs[i]
+      all {
+        state.utxo_lifecycle.get(Utxo(output.utxo)) == Live,
+        output.methods == state.abi_registrations.get(Utxo(output.utxo)),
+        i == 0 or state.tx_outputs[i-1].utxo < output.utxo,
+      }
+    }),
+  }
 
   // Reachability witnesses make it visible when random exploration stops
   // exercising an important part of the protocol.

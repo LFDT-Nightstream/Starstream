@@ -36,10 +36,10 @@ private theorem witnessFrame {i : Nat} {frame : CallFrame}
   exact ⟨rfl, (Option.some.inj lookup).symm⟩
 
 private theorem beginStep :
-    BridgeStep (Quint.Set.ofList [witnessBegin]) witnessFresh .take_begin_execution_resources_22 witnessBegun := by
+    BridgeStep (Quint.Set.ofList [witnessBegin]) witnessFresh .take_begin_execution_resources witnessBegun := by
   simp only [BridgeStep, relationalTransitionSystem, Next, NextAct,
-    take_begin_execution_resources_22.ext.derived_eq, take_begin_execution_resources_22.ext.tr]
-  exact ⟨witnessBegin, by decide, rfl, by decide, rfl, by decide, by decide, by decide, rfl, by decide, rfl⟩
+    take_begin_execution_resources.ext.derived_eq, take_begin_execution_resources.ext.tr]
+  exact ⟨witnessBegin, by decide, rfl, by decide, rfl, by decide, by decide, by decide, by decide, rfl⟩
 
 private theorem enterCallStep :
     BridgeStep (Quint.Set.ofList [witnessEnter]) witnessBegun .take_enter_call_resources witnessEntered := by

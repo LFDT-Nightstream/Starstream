@@ -897,24 +897,26 @@ fn transaction_circuit_and_quint_agree() {
         verify_transaction_sat(&trace, 3, &statement, &commitments).unwrap();
     }
     for (name, trace, statement, commitments) in negative_cases() {
-        match verifier.verify_transaction(&trace, &statement) {
-            Err(QuintError::RejectedStep { index, .. })
-                if matches!(
-                    name,
-                    "undeclared preload"
-                        | "missing declared method"
-                        | "preload sequence order"
-                        | "extra duplicate preload"
-                ) =>
-            {
-                assert_eq!(
-                    index,
-                    trace.0.len() - 1,
-                    "{name}: ABI binding must be deferred until finish_transaction"
-                );
-            }
-            Err(QuintError::RejectedStep { .. } | QuintError::IncompleteExecution(_)) => {}
-            result => panic!("{name}: expected a semantic rejection, got {result:?}"),
+        let result = verifier.verify_transaction(&trace, &statement);
+        if matches!(
+            name,
+            "undeclared preload"
+                | "missing declared method"
+                | "preload sequence order"
+                | "extra duplicate preload"
+        ) {
+            assert!(
+                matches!(result, Err(QuintError::IncompleteExecution(_))),
+                "{name}: expected a mismatch at the final statement check, got {result:?}"
+            );
+        } else {
+            assert!(
+                matches!(
+                    result,
+                    Err(QuintError::RejectedStep { .. } | QuintError::IncompleteExecution(_))
+                ),
+                "{name}: expected a semantic rejection, got {result:?}"
+            );
         }
         rejects(name, &trace, &statement, &commitments);
     }
@@ -938,9 +940,11 @@ fn signer_and_token_statement_matches_quint() {
         owner: 0,
         storage: storage.clone(),
     });
+    // The machine does not know how many tokens the statement declares.
+    // Only the final comparison rejects the unloaded one.
     assert!(matches!(
         verifier.verify_transaction(&trace, &statement),
-        Err(QuintError::RejectedStep { .. })
+        Err(QuintError::IncompleteExecution(_))
     ));
     trace.0.insert(
         2,
@@ -967,6 +971,6 @@ fn signer_and_token_statement_matches_quint() {
     statement.output_tokens[0].token = 1;
     assert!(matches!(
         verifier.verify_transaction(&trace, &statement),
-        Err(QuintError::RejectedStep { .. })
+        Err(QuintError::IncompleteExecution(_))
     ));
 }

@@ -81,20 +81,14 @@ theorem branchRecordsEvent {events : EventSet} {s t : SpecState} {branch : Label
   case take_set_storage =>
     simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_set_storage.ext.derived_eq, take_set_storage.ext.tr] at h
     recorded h t
-  case take_set_token_storage_18 =>
-    simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_set_token_storage_18.ext.derived_eq, take_set_token_storage_18.ext.tr] at h
-    recorded h t
-  case take_set_token_storage_19 =>
-    simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_set_token_storage_19.ext.derived_eq, take_set_token_storage_19.ext.tr] at h
+  case take_set_token_storage =>
+    simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_set_token_storage.ext.derived_eq, take_set_token_storage.ext.tr] at h
     recorded h t
   case take_preload_method =>
     simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_preload_method.ext.derived_eq, take_preload_method.ext.tr] at h
     recorded h t
-  case take_begin_execution_resources_21 =>
-    simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_begin_execution_resources_21.ext.derived_eq, take_begin_execution_resources_21.ext.tr] at h
-    recorded h t
-  case take_begin_execution_resources_22 =>
-    simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_begin_execution_resources_22.ext.derived_eq, take_begin_execution_resources_22.ext.tr] at h
+  case take_begin_execution_resources =>
+    simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_begin_execution_resources.ext.derived_eq, take_begin_execution_resources.ext.tr] at h
     recorded h t
   case take_call_coordinator_resources =>
     simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_call_coordinator_resources.ext.derived_eq, take_call_coordinator_resources.ext.tr] at h
@@ -102,11 +96,11 @@ theorem branchRecordsEvent {events : EventSet} {s t : SpecState} {branch : Label
   case take_call_constructor =>
     simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_call_constructor.ext.derived_eq, take_call_constructor.ext.tr] at h
     recorded h t
-  case take_enter_mint_25 =>
-    simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_enter_mint_25.ext.derived_eq, take_enter_mint_25.ext.tr] at h
+  case take_enter_mint_23 =>
+    simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_enter_mint_23.ext.derived_eq, take_enter_mint_23.ext.tr] at h
     recorded h t
-  case take_enter_mint_26 =>
-    simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_enter_mint_26.ext.derived_eq, take_enter_mint_26.ext.tr] at h
+  case take_enter_mint_24 =>
+    simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_enter_mint_24.ext.derived_eq, take_enter_mint_24.ext.tr] at h
     recorded h t
   case take_enter_constructor =>
     simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_enter_constructor.ext.derived_eq, take_enter_constructor.ext.tr] at h
@@ -129,17 +123,17 @@ theorem branchRecordsEvent {events : EventSet} {s t : SpecState} {branch : Label
   case take_upcast =>
     simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_upcast.ext.derived_eq, take_upcast.ext.tr] at h
     recorded h t
-  case take_attach_34 =>
-    simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_attach_34.ext.derived_eq, take_attach_34.ext.tr] at h
+  case take_attach_32 =>
+    simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_attach_32.ext.derived_eq, take_attach_32.ext.tr] at h
     recorded h t
-  case take_attach_35 =>
-    simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_attach_35.ext.derived_eq, take_attach_35.ext.tr] at h
+  case take_attach_33 =>
+    simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_attach_33.ext.derived_eq, take_attach_33.ext.tr] at h
     recorded h t
-  case take_enter_attach_36 =>
-    simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_enter_attach_36.ext.derived_eq, take_enter_attach_36.ext.tr] at h
+  case take_enter_attach_34 =>
+    simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_enter_attach_34.ext.derived_eq, take_enter_attach_34.ext.tr] at h
     recorded h t
-  case take_enter_attach_37 =>
-    simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_enter_attach_37.ext.derived_eq, take_enter_attach_37.ext.tr] at h
+  case take_enter_attach_35 =>
+    simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_enter_attach_35.ext.derived_eq, take_enter_attach_35.ext.tr] at h
     recorded h t
   case take_enter_call_resources =>
     simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_enter_call_resources.ext.derived_eq, take_enter_call_resources.ext.tr] at h

@@ -55,8 +55,8 @@ def afterPreloadMethod (s : SpecState) (method : String) : SpecState :=
   { last_event := .PreloadMethodEvent method, state := { s.state with
       abi_method_count := Quint.Map.setBy s.state.abi_method_count (.Utxo i) (· + 1)
       abi_registrations := Quint.Map.setBy s.state.abi_registrations (.Utxo i) (· ++ [method])
-      loaded_input_methods := Quint.List.replaceAt s.state.loaded_input_methods i
-        («utils::last» s.state.loaded_input_methods ++ [method])
+      tx_inputs := Quint.List.replaceAt s.state.tx_inputs i
+        { «utils::last» s.state.tx_inputs with methods := («utils::last» s.state.tx_inputs).methods ++ [method] }
       enabled_methods := Quint.Map.setBy s.state.enabled_methods (.Utxo i)
         (fun prev => «utils::insert» prev method) } }
 
@@ -195,9 +195,9 @@ theorem enterMintStep {events : EventSet} (s : SpecState) (ctor : String) (args 
     (identity : («utils::last» s.state.call_stack).expected_identity = some ctor)
     (available : (.EnterMintEvent { constructor := ctor, arguments := args, token_type_id := tokenTypeId } :
       lean_bridge.Event) ∈ events) :
-    BridgeStep events s .take_enter_mint_25 (afterEnterMint s ctor args tokenTypeId) := by
-  simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_enter_mint_25.ext.derived_eq,
-    take_enter_mint_25.ext.tr]
+    BridgeStep events s .take_enter_mint_23 (afterEnterMint s ctor args tokenTypeId) := by
+  simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_enter_mint_23.ext.derived_eq,
+    take_enter_mint_23.ext.tr]
   refine ⟨.EnterMintEvent { constructor := ctor, arguments := args, token_type_id := tokenTypeId },
     available, rfl, allowed, ?_, valid, kind, arguments, identity, rfl⟩
   simp [FieldRepresentation.get, getFrom, token]
@@ -331,9 +331,9 @@ theorem attachStep {events : EventSet} (s : SpecState) (token destination : Int)
     {i j : Int} (target : resolved s token = .Token i) (owner : resolved s destination = .Utxo j)
     (detached : resolved s token ∉ s.state.token_owners)
     (available : (.AttachEvent { token, destination } : lean_bridge.Event) ∈ events) :
-    BridgeStep events s .take_attach_34 (afterAttach s token destination) := by
-  simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_attach_34.ext.derived_eq,
-    take_attach_34.ext.tr]
+    BridgeStep events s .take_attach_32 (afterAttach s token destination) := by
+  simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_attach_32.ext.derived_eq,
+    take_attach_32.ext.tr]
   refine ⟨.AttachEvent { token, destination }, available, rfl, allowed, coord, ?_, ?_, ?_, ?_, ?_, rfl⟩
   · simpa [handleKey, FieldRepresentation.get, getFrom] using receiver
   · simpa [handleKey, FieldRepresentation.get, getFrom] using dest
@@ -355,9 +355,9 @@ theorem enterAttachStep {events : EventSet} (s : SpecState) (destination tokenTy
     (typed : Quint.Map.get s.state.token_type_ids s.state.curr = tokenType)
     (fresh : handleKey s destination ∉ s.state.resource_resolver)
     (available : (.EnterAttachEvent { destination, token_type_id := tokenType } : lean_bridge.Event) ∈ events) :
-    BridgeStep events s .take_enter_attach_36 (afterEnterAttach s destination tokenType) := by
-  simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_enter_attach_36.ext.derived_eq,
-    take_enter_attach_36.ext.tr]
+    BridgeStep events s .take_enter_attach_34 (afterEnterAttach s destination tokenType) := by
+  simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_enter_attach_34.ext.derived_eq,
+    take_enter_attach_34.ext.tr]
   refine ⟨.EnterAttachEvent { destination, token_type_id := tokenType }, available, rfl, allowed, ?_, typed, ?_, rfl⟩
   · change (match s.state.curr with | .Token _ => true | _ => false) = true
     rw [token]

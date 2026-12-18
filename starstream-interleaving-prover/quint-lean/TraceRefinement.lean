@@ -59,8 +59,8 @@ theorem wellFormedPreserved {events : EventSet} {s t : SpecState} {branch : Labe
     (wf : WellFormed s) (step : BridgeStep events s branch t) : WellFormed t :=
   wf.step step
 
-/-- A fresh transaction is well formed: `new_tx`, or `new_transaction` with any statement,
-before any event. -/
+/-- A fresh transaction is well formed: `new_tx`, or `new_transaction` with any input token
+owners and signers, before any event. -/
 theorem wellFormedInitial (s : SpecState) (start : Fresh s) : WellFormed s :=
   .initial start
 

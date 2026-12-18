@@ -73,7 +73,7 @@ pub enum QuintError {
         failure: Box<VerificationFailure>,
     },
 
-    #[error("the execution trace did not reach a complete state\n{0}")]
+    #[error("the trace failed the final execution or transaction check\n{0}")]
     IncompleteExecution(Box<VerificationFailure>),
 
     #[error("Quint rejected the execution trace\n{0}")]
@@ -436,70 +436,25 @@ fn render_with_statement(
     trace: &Trace,
     statement: Option<&crate::TransactionStatement>,
 ) -> RenderedModule {
-    let initial = statement.map_or_else(
-        || "new_tx".to_owned(),
-        |statement| {
-            let inputs = statement
-                .inputs
-                .iter()
-                .map(|input| {
-                    let methods = input
-                        .methods
-                        .iter()
-                        .map(|method| Qnt(method).to_string())
-                        .collect::<Vec<_>>()
-                        .join(", ");
-                    format!(
-                        "{{ storage: {}, methods: List({methods}) }}",
-                        Qnt(&input.storage)
-                    )
-                })
-                .collect::<Vec<_>>()
-                .join(", ");
-            let outputs = statement
-                .outputs
-                .iter()
-                .map(|output| {
-                    format!(
-                        "{{ utxo: {}, storage: {}, methods: List({}) }}",
-                        output.utxo,
-                        Qnt(&output.storage),
-                        output
-                            .methods
-                            .iter()
-                            .map(|m| Qnt(m).to_string())
-                            .collect::<Vec<_>>()
-                            .join(", ")
-                    )
-                })
-                .collect::<Vec<_>>()
-                .join(", ");
-            let input_tokens = statement.input_tokens.iter()
-                .map(|t| format!("{{ owner: {}, storage: {} }}", t.owner, Qnt(&t.storage)))
-                .collect::<Vec<_>>().join(", ");
-            let output_tokens = statement.output_tokens.iter()
-                .map(|t| format!("{{ token: {}, owner: {}, storage: {} }}", t.token, t.owner, Qnt(&t.storage)))
-                .collect::<Vec<_>>().join(", ");
-            let signers = statement.signers.iter()
-                .map(ToString::to_string)
-                .collect::<Vec<_>>()
-                .join(", ");
-            format!(
-                "{{ input_tokens: List({input_tokens}), output_tokens: List({output_tokens}), ...new_transaction({{ resource_ids: List({}), script: {}, arguments: {} }}, List({inputs}), List({outputs}), Set({signers})) }}",
-                statement.entry.resource_ids.map(|index| index.to_string()).join(", "),
-                Qnt(&statement.entry.script),
-                Qnt(&statement.entry.arguments)
-            )
-        },
-    );
     let mut lines = vec![
         format!("module {MODULE_NAME} {{"),
         format!("  import {SPEC_MODULE}.* from \"./{SPEC_MODULE}\""),
         String::new(),
+    ];
+    let initial = if let Some(expected) = statement {
+        lines.push(format!(
+            "  pure val expected: TransactionStatement = {}",
+            Qnt(expected)
+        ));
+        "new_transaction(expected.input_tokens.foldl(List(), (owners, t) => owners.append(t.owner)), expected.signers)"
+    } else {
+        "new_tx"
+    };
+    lines.extend([
         format!("  action init = {{ state' = {initial} }}"),
         String::new(),
         format!("  run {RUN_NAME} = init"),
-    ];
+    ]);
 
     let mut step_lines = Vec::with_capacity(trace.0.len());
 
@@ -512,7 +467,7 @@ fn render_with_statement(
     lines.push(format!(
         "    .then({})",
         if statement.is_some() {
-            "transaction_complete"
+            "verify_transaction(expected)"
         } else {
             "execution_complete"
         }
@@ -534,7 +489,7 @@ enum Rejection {
 /// Attribute a Quint test failure to a step of the replayed trace.
 ///
 /// `QNT513` points at the `.then(..)` whose action was not enabled, while
-/// `QNT511` means the chain ran to the end and only `execution_complete` was
+/// `QNT511` means the chain ran to the end and only the completion check was
 /// left unsatisfied.
 fn diagnose(failure: &VerificationFailure, module: &RenderedModule) -> Option<Rejection> {
     let mut lines = failure
@@ -573,6 +528,79 @@ fn source_line(location: &str) -> Option<usize> {
 
 /// Renders `T` as the Quint literal the specification expects.
 struct Qnt<T>(T);
+
+impl fmt::Display for Qnt<&crate::TransactionStatement> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let statement = self.0;
+        let methods = |hashes: &[crate::MethodHash]| {
+            hashes
+                .iter()
+                .map(|hash| Qnt(hash).to_string())
+                .collect::<Vec<_>>()
+                .join(", ")
+        };
+        let inputs = statement
+            .inputs
+            .iter()
+            .map(|input| {
+                format!(
+                    "{{ storage: {}, methods: List({}) }}",
+                    Qnt(&input.storage),
+                    methods(&input.methods)
+                )
+            })
+            .collect::<Vec<_>>()
+            .join(", ");
+        let outputs = statement
+            .outputs
+            .iter()
+            .map(|output| {
+                format!(
+                    "{{ utxo: {}, storage: {}, methods: List({}) }}",
+                    output.utxo,
+                    Qnt(&output.storage),
+                    methods(&output.methods)
+                )
+            })
+            .collect::<Vec<_>>()
+            .join(", ");
+        let input_tokens = statement
+            .input_tokens
+            .iter()
+            .map(|t| format!("{{ owner: {}, storage: {} }}", t.owner, Qnt(&t.storage)))
+            .collect::<Vec<_>>()
+            .join(", ");
+        let output_tokens = statement
+            .output_tokens
+            .iter()
+            .map(|t| {
+                format!(
+                    "{{ token: {}, owner: {}, storage: {} }}",
+                    t.token,
+                    t.owner,
+                    Qnt(&t.storage)
+                )
+            })
+            .collect::<Vec<_>>()
+            .join(", ");
+        let signers = statement
+            .signers
+            .iter()
+            .map(ToString::to_string)
+            .collect::<Vec<_>>()
+            .join(", ");
+        let entry = &statement.entry;
+        write!(
+            f,
+            "{{ inputs: List({inputs}), input_tokens: List({input_tokens}), \
+             outputs: List({outputs}), output_tokens: List({output_tokens}), \
+             entry: {{ resource_ids: List({}), script: {}, arguments: {} }}, signers: Set({signers}) }}",
+            entry.resource_ids.map(|index| index.to_string()).join(", "),
+            Qnt(&entry.script),
+            Qnt(&entry.arguments)
+        )
+    }
+}
 
 const FIELD_HALF: u64 = (FIELD_MODULUS - 1) / 2;
 

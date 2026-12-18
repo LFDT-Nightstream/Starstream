@@ -20,12 +20,27 @@ module replay_trace {
   def method = "0000000000000001000000000000000100000000000000010000000000000001";
   def other_method = "0000000000000002000000000000000100000000000000010000000000000001";
 
-  action init_transaction = { state' = new_transaction(UTXO_ENTRY,
-    List({ storage: UNIT_VALUE, methods: List(method) }),
-    List({ utxo: 0, storage: UNIT_VALUE, methods: List(method) }), Set()) }
+  action init_transaction = { state' = new_transaction(List(), Set()) }
+  action init_payment = { state' = new_transaction(List(0), Set()) }
 
-  run test_entry_binds_loaded_resources = init_transaction
-    .then({ state' = { tx_entry: Some(PAYMENT_ENTRY), input_tokens: List({owner: 0, storage: UNIT_VALUE}), ...state } })
+  pure val empty_statement: TransactionStatement = {
+    entry: TX_ENTRY, inputs: List(), input_tokens: List(), outputs: List(), output_tokens: List(), signers: Set()
+  }
+  pure def abi_statement(inputs: List[MethodSelector], outputs: List[MethodSelector]): TransactionStatement = {
+    entry: UTXO_ENTRY, inputs: List({ storage: UNIT_VALUE, methods: inputs }),
+    outputs: List({ utxo: 0, storage: UNIT_VALUE, methods: outputs }), ...empty_statement
+  }
+  def payment_statement = {
+    entry: PAYMENT_ENTRY, input_tokens: List({owner: 0, storage: UNIT_VALUE}),
+    output_tokens: List({token: 0, owner: 0, storage: UNIT_VALUE}), ...abi_statement(List(method), List(method))
+  }
+
+  run test_entry_binds_loaded_resources = init_payment
+    .then(all {
+      assert(state.token_owners.get(Token(0)) == Utxo(0)),
+      assert(state.input_tokens == List()),
+      state' = state,
+    })
     .then(set_storage(UNIT_VALUE))
     .then(preload_method(method))
     .then(set_token_storage(UNIT_VALUE, 0))
@@ -62,8 +77,7 @@ module replay_trace {
   run test_attach_rejects_a_different_token_interface = detached_payment
     .then(enter_attach(42, 4).fail())
 
-  run test_attach_requires_detach_for_a_ledger_input = init_transaction
-    .then({ state' = {tx_entry: Some(PAYMENT_ENTRY), input_tokens: List({owner: 0, storage: UNIT_VALUE}), ...state} })
+  run test_attach_requires_detach_for_a_ledger_input = init_payment
     .then(set_storage(UNIT_VALUE))
     .then(preload_method(method))
     .then(set_token_storage(UNIT_VALUE, 3))
@@ -79,12 +93,9 @@ module replay_trace {
     .then(read_abi(method))
     .then(finalize_coordinator)
     .then(finish_transaction)
-    .then(transaction_complete)
+    .then(verify_transaction(abi_statement(List(method), List(method))))
 
-  run before_token_getter = init_transaction
-    .then({ state' = {
-      tx_entry: Some(PAYMENT_ENTRY), input_tokens: List({owner: 0, storage: UNIT_VALUE}),
-      output_tokens: List({token: 0, owner: 0, storage: UNIT_VALUE}), ...state } })
+  run before_token_getter = init_payment
     .then(set_storage(UNIT_VALUE))
     .then(preload_method(method))
     .then(set_token_storage(UNIT_VALUE, 3))
@@ -93,11 +104,7 @@ module replay_trace {
     .then(get_storage({ value: UNIT_VALUE }))
     .then(read_abi(method))
 
-  run test_mint_after_input_token = init_transaction
-    .then({ state' = {
-      tx_entry: Some(PAYMENT_ENTRY), input_tokens: List({owner: 0, storage: UNIT_VALUE}),
-      output_tokens: List({token: 0, owner: 0, storage: UNIT_VALUE},
-                          {token: 1, owner: 0, storage: UNIT_VALUE}), ...state } })
+  run test_mint_after_input_token = init_payment
     .then(set_storage(UNIT_VALUE))
     .then(preload_method(method))
     .then(set_token_storage(UNIT_VALUE, 3))
@@ -117,34 +124,73 @@ module replay_trace {
     .then(get_token_storage(5, {value: UNIT_VALUE}))
     .then(finalize_coordinator)
     .then(finish_transaction)
-    .then(transaction_complete)
+    .then(verify_transaction({
+      output_tokens: payment_statement.output_tokens.append({token: 1, owner: 0, storage: UNIT_VALUE}),
+      ...payment_statement
+    }))
 
   run test_token_getter_finalizes_attached_token = before_token_getter
     .then(get_token_storage(3, { value: UNIT_VALUE }))
     .then(finalize_coordinator)
     .then(finish_transaction)
-    .then(transaction_complete)
+    .then(verify_transaction(payment_statement))
+
+  // The machine accepts a load without a preloaded owner. Only the statement rejects it.
+  run test_detached_load_has_no_statement = init_transaction
+    .then(set_storage(UNIT_VALUE))
+    .then(preload_method(method))
+    .then(set_token_storage(UNIT_VALUE, 3))
+    .then(enter_payment)
+    .then(all {
+      assert(state.input_tokens == List({ owner: None, storage: UNIT_VALUE })),
+      assert(transaction_statement(state) == None),
+      state' = state,
+    })
+
+  run unloaded_input_token = init_payment
+    .then(set_storage(UNIT_VALUE))
+    .then(preload_method(method))
+    .then(enter_utxo(0))
+    .then(return({ value: UNIT_VALUE }))
+    .then(get_storage({ value: UNIT_VALUE }))
+    .then(read_abi(method))
+    .then(finalize_coordinator)
+    .then(finish_transaction)
+
+  run test_unloaded_input_token_fails_the_statement = unloaded_input_token
+    .then(verify_transaction({ entry: UTXO_ENTRY, output_tokens: List(), ...payment_statement }).fail())
+
+  // The statement that omits the token matches the record, but its preloaded owner was never loaded.
+  run test_unloaded_preloaded_owner_is_rejected = unloaded_input_token
+    .then(all {
+      assert(transaction_statement(state) == Some(abi_statement(List(method), List(method)))),
+      state' = state,
+    })
+    .then(verify_transaction(abi_statement(List(method), List(method))).fail())
 
   run test_token_getter_rejects_missing_owner = before_token_getter
     .then({ state' = { token_owners: Map(), ...state } })
     .then(get_token_storage(3, { value: UNIT_VALUE }).fail())
 
-  run test_token_getter_rejects_wrong_owner = before_token_getter
-    .then({ state' = { output_tokens: List({token: 0, owner: 1, storage: UNIT_VALUE}), ...state } })
-    .then(get_token_storage(3, { value: UNIT_VALUE }).fail())
+  run test_wrong_output_owner_rejected_at_verification = before_token_getter
+    .then(get_token_storage(3, { value: UNIT_VALUE }))
+    .then(finalize_coordinator)
+    .then(finish_transaction)
+    .then(verify_transaction({ output_tokens: List({token: 0, owner: 1, storage: UNIT_VALUE}), ...payment_statement }).fail())
 
   run test_token_getter_rejects_wrong_interface = before_token_getter
     .then(get_token_storage(4, { value: UNIT_VALUE }).fail())
 
-  run test_token_getter_rejects_wrong_storage = before_token_getter
-    .then(get_token_storage(3, { value: List(1, 0, 0, 0) }).fail())
+  run test_wrong_output_storage_rejected_at_verification = before_token_getter
+    .then(get_token_storage(3, { value: List(1, 0, 0, 0) }))
+    .then(finalize_coordinator)
+    .then(finish_transaction)
+    .then(verify_transaction(payment_statement).fail())
 
   action check_abi_count: bool = all {
     assert(abi_method_count_matches_registrations),
     state' = state,
   }
-
-  action init_empty_transaction = { state' = new_transaction(TX_ENTRY, List(), List(), Set()) }
 
   run test_has_method_tracks_input_abi_across_yield = init_transaction
     .then(set_storage(UNIT_VALUE))
@@ -182,9 +228,7 @@ module replay_trace {
     .then(receive_new_resource_handle({ value: 0 }).fail())
 
   run test_input_cannot_rebind_input = {
-    val input = { storage: UNIT_VALUE, methods: List(method) }
-    val initial = new_transaction({resource_ids: entry_resource_ids(List(Utxo(0), Utxo(1))), ...TX_ENTRY}, List(input, input), List(), Set())
-    { state' = initial }
+    init_transaction
       .then(set_storage(UNIT_VALUE))
       .then(preload_method(method))
       .then(set_storage(UNIT_VALUE))
@@ -194,23 +238,23 @@ module replay_trace {
       .fail()
   }
 
-  run test_coordinator_finalization_required = init_empty_transaction
+  run test_coordinator_finalization_required = init_transaction
     .then(enter_root)
     .then(return({ value: UNIT_VALUE }))
     .then(finish_transaction)
     .fail()
 
-  run test_coordinator_finalization_only_once = init_empty_transaction
+  run test_coordinator_finalization_only_once = init_transaction
     .then(enter_root)
     .then(return({ value: UNIT_VALUE }))
     .then(finalize_coordinator)
     .then(finalize_coordinator)
     .fail()
 
-  run test_coordinator_finalization_before_entry = init_empty_transaction
+  run test_coordinator_finalization_before_entry = init_transaction
     .then(finalize_coordinator.fail())
 
-  run test_coordinator_finalization_after_execution = init_empty_transaction
+  run test_coordinator_finalization_after_execution = init_transaction
     .then(enter_root)
     .then(finalize_coordinator.fail())
 
@@ -235,11 +279,18 @@ module replay_trace {
     .then(return({ value: UNIT_VALUE }))
     .then(execution_complete)
 
-  run test_entry_script_is_bound_by_statement = init_empty_transaction
-    .then(begin_execution(method, UNIT_VALUE).fail())
+  run completed_entry(script: ScriptIdentity, arguments: StarstreamValue): bool = init_transaction
+    .then(begin_execution(script, arguments))
+    .then(enter_call(script, arguments))
+    .then(return({ value: UNIT_VALUE }))
+    .then(finalize_coordinator)
+    .then(finish_transaction)
 
-  run test_entry_arguments_are_bound_by_statement = init_empty_transaction
-    .then(begin_execution(ENTRY, List(1, 2, 3, 4)).fail())
+  run test_entry_script_is_bound_by_statement = completed_entry(method, UNIT_VALUE)
+    .then(verify_transaction(empty_statement).fail())
+
+  run test_entry_arguments_are_bound_by_statement = completed_entry(ENTRY, List(1, 2, 3, 4))
+    .then(verify_transaction(empty_statement).fail())
 
   run test_entry_body_requires_enter = fresh
     .then(begin_execution(ENTRY, UNIT_VALUE))
@@ -282,10 +333,6 @@ module replay_trace {
     .then(register_method(other_method))
     .then(check_abi_count)
 
-  action init_abi_sequence(methods: List[MethodSelector]): bool = {
-    init_abi_sequences(methods, methods)
-  }
-
   run test_missing_output_abi_read_fails = init_transaction
     .then(set_storage(UNIT_VALUE))
     .then(preload_method(method))
@@ -305,7 +352,7 @@ module replay_trace {
     .then(read_abi(method))
     .fail()
 
-  run test_output_abi_order_fails = init_abi_sequences(List(method, other_method), List(other_method, method))
+  run test_output_abi_order_fails = init_transaction
     .then(set_storage(UNIT_VALUE))
     .then(preload_method(method))
     .then(preload_method(other_method))
@@ -314,12 +361,6 @@ module replay_trace {
     .then(get_storage({ value: UNIT_VALUE }))
     .then(read_abi(other_method))
     .fail()
-
-  action init_abi_sequences(inputs: List[MethodSelector], outputs: List[MethodSelector]): bool = {
-    state' = new_transaction(UTXO_ENTRY,
-      List({ storage: UNIT_VALUE, methods: inputs }),
-      List({ utxo: 0, storage: UNIT_VALUE, methods: outputs }), Set())
-  }
 
   run test_preload_count_bound = init_transaction
     .then(set_storage(UNIT_VALUE))
@@ -339,7 +380,7 @@ module replay_trace {
     .then(all { assert(state.abi_method_count.get(Utxo(0)) == 255), state' = state })
     .then(register_method(method).fail())
 
-  run test_missing_preload_rejected_at_finalization = init_abi_sequences(List(method, other_method), List(method))
+  run test_missing_preload_rejected_at_finalization = init_transaction
     .then(set_storage(UNIT_VALUE))
     .then(preload_method(method))
     .then(enter_utxo(0))
@@ -348,9 +389,9 @@ module replay_trace {
     .then(read_abi(method))
     .then(finalize_coordinator)
     .then(finish_transaction)
-    .fail()
+    .then(verify_transaction(abi_statement(List(method, other_method), List(method))).fail())
 
-  run test_preload_order_rejected_at_finalization = init_abi_sequences(List(method, other_method), List(other_method, method))
+  run test_preload_order_rejected_at_finalization = init_transaction
     .then(set_storage(UNIT_VALUE))
     .then(preload_method(other_method))
     .then(preload_method(method))
@@ -361,9 +402,9 @@ module replay_trace {
     .then(read_abi(method))
     .then(finalize_coordinator)
     .then(finish_transaction)
-    .fail()
+    .then(verify_transaction(abi_statement(List(method, other_method), List(other_method, method))).fail())
 
-  run test_extra_preload_rejected_at_finalization = init_abi_sequences(List(method), List(method, other_method))
+  run test_extra_preload_rejected_at_finalization = init_transaction
     .then(set_storage(UNIT_VALUE))
     .then(preload_method(method))
     .then(preload_method(other_method))
@@ -374,9 +415,9 @@ module replay_trace {
     .then(read_abi(other_method))
     .then(finalize_coordinator)
     .then(finish_transaction)
-    .fail()
+    .then(verify_transaction(abi_statement(List(method), List(method, other_method))).fail())
 
-  run test_preload_duplicates_preserved = init_abi_sequence(List(method, method))
+  run test_preload_duplicates_preserved = init_transaction
     .then(set_storage(UNIT_VALUE))
     .then(preload_method(method))
     .then(preload_method(method))
@@ -387,13 +428,9 @@ module replay_trace {
     .then(read_abi(method))
     .then(finalize_coordinator)
     .then(finish_transaction)
-    .then(transaction_complete)
+    .then(verify_transaction(abi_statement(List(method, method), List(method, method))))
 
-  run test_execution_does_not_change_initial_abi_binding = {
-    state' = new_transaction(UTXO_ENTRY,
-      List({ storage: UNIT_VALUE, methods: List(method) }),
-      List({ utxo: 0, storage: UNIT_VALUE, methods: List(other_method) }), Set())
-  }
+  run test_execution_does_not_change_initial_abi_binding = init_transaction
     .then(set_storage(UNIT_VALUE))
     .then(preload_method(method))
     .then(enter_utxo(0))
@@ -408,7 +445,7 @@ module replay_trace {
     .then(read_abi(other_method))
     .then(finalize_coordinator)
     .then(finish_transaction)
-    .then(transaction_complete)
+    .then(verify_transaction(abi_statement(List(method), List(other_method))))
 
   run test_multiple_input_utxos = {
     val first_storage = List(11, 12, 13, 14)
@@ -423,7 +460,7 @@ module replay_trace {
     )
     val first_handle = 7
     val second_handle = 8
-    { state' = new_transaction({resource_ids: entry_resource_ids(List(Utxo(0), Utxo(1))), ...TX_ENTRY}, inputs, outputs, Set()) }
+    init_transaction
       .then(set_storage(first_storage))
       .then(preload_method(method))
       .then(set_storage(second_storage))
@@ -446,7 +483,10 @@ module replay_trace {
       .then(read_abi(other_method))
       .then(finalize_coordinator)
       .then(finish_transaction)
-      .then(transaction_complete)
+      .then(verify_transaction({
+        entry: {resource_ids: entry_resource_ids(List(Utxo(0), Utxo(1))), ...TX_ENTRY},
+        inputs: inputs, outputs: outputs, ...empty_statement
+      }))
   }
 
   run test_storage_during_execution_fails = init_transaction
@@ -457,8 +497,11 @@ module replay_trace {
     .then(set_storage(UNIT_VALUE))
     .fail()
 
-  run test_execution_before_inputs_loaded_fails = init_transaction
-    .then(begin_execution(ENTRY, UNIT_VALUE).fail())
+  run test_missing_input_fails_at_verification = completed_entry(ENTRY, UNIT_VALUE)
+    .then(verify_transaction({ inputs: List({storage: UNIT_VALUE, methods: List(method)}), ...empty_statement }).fail())
+
+  run test_entry_rejects_unloaded_input = init_transaction
+    .then(begin_execution_resources(ENTRY, UNIT_VALUE, UTXO_ENTRY.resource_ids).fail())
 
   run test_export_during_execution_fails = init_transaction
     .then(set_storage(UNIT_VALUE))

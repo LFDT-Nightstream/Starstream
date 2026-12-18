@@ -89,13 +89,24 @@ The core specification is in the `spec/starstream.qnt` file.
 
 [`src/events.rs`](src/events.rs) defines the outer event encoding for program trace commitments.
 
-Transaction replay uses `new_transaction` / `verify_transaction`: load storage and
-ABIs, then `begin_execution` closes loading by calling the entry script. This step
-is host-synthesized, like `preload_method`: the transaction context, Coord(0), calls
-a fresh coordinator (always Coord(1)) with the script identity and argument root of
-the statement's entry call, and the entry coordinator's own `enter_call` event must
-match them. The entry script is therefore entered exactly like an imported one, and
-a transaction commits to what it ran. The entry script may return any valid value.
+Transaction replay reconstructs a `TransactionStatement` from the trace.
+`new_transaction` starts with the verifier's signer set and the owners of
+input tokens in token ID order. The owners are present before any storage
+loads, just as they are in the circuit's initial memory.
+
+`set_storage` appends a UTXO and `preload_method` extends that input's ABI,
+preserving order and duplicates even if execution later replaces the ABI.
+`set_token_storage` records each token's storage and the owner it has at
+that point, if any. The machine accepts a load without a preloaded owner,
+as the circuit does, but such a run has no statement.
+`begin_execution` records the script, arguments and resolved resource IDs.
+It does not check that every preloaded token was loaded. The state keeps
+the number of preloaded owners only for `transaction_complete`, which
+requires as many loaded input tokens. The circuit has no such register,
+because its verifier builds the initial owner memory from the statement.
+It calls the entry script as a fresh coordinator, Coord(1), from the
+transaction context, Coord(0). The entry coordinator's own `enter_call`
+must match the call. The entry script may return any valid value.
 Its return event commits to the value, which stays on the entry frame. Coord(0)
 gets the turn and runs no code, so the transaction ignores the result. Output
 processing can now begin. The phase stays `Running` until `finish_transaction`
@@ -114,13 +125,22 @@ The circuit arithmetizes both the entry call and `call_coordinator`: each
 targets the next coordinator from an allocator carried in the IVC state, and the
 finalization scan reads every allocated coordinator's final trace root into the
 transaction digest.
-Execution-only tests can still use `new_tx` / `verify`; they also open with
-`begin_execution`, with no statement to check the entry call against.
 
-The shared `spec/sim_core.qnt` loads sampled inputs, explores execution, then
-synthesizes matching outputs once, tracked by a simulator-only `outputs_installed`
-flag without changing the core phase. Fixed-statement rejection
-tests run against the core spec, not this output-synthesis wrapper.
+After finalization, `verify_transaction(expected)` checks `transaction_complete`
+and compares `transaction_statement(state)` with the expected statement.
+For example, a storage mismatch fails this final comparison. An out-of-order
+`read_abi` still fails at that step against the current registrations.
+Rust replay reports a failed final check as `QuintError::IncompleteExecution`.
+Quint compares the records directly. The circuit commits to them and to
+the instance trace roots, which are outside Quint's model.
+
+Execution-only replay uses `new_tx` and `execution_complete`. It runs the
+same machine with no preloaded owners and skips the statement comparison,
+so its fixtures can load detached tokens.
+
+The simulator in `spec/sim_core.qnt` samples an input plan and entry call
+outside the machine state. It chooses output storage as each live UTXO is
+visited and reads the current registrations in order.
 
 `spec/sim.qnt` supplies its domain constants: simulation/REPL use up to two
 inputs, four UTXOs/handles, three methods/values, initial ABIs of length 1–2,

@@ -121,15 +121,13 @@ def Takes {events : EventSet} : Label events → lean_bridge.Event → Prop
   | .take_receive_call_result, .ReceiveCallResultEvent _ => True
   | .take_return_, .ReturnEvent _ => True
   | .take_set_storage, .SetStorageEvent _ => True
-  | .take_set_token_storage_18, .SetTokenStorageEvent _ => True
-  | .take_set_token_storage_19, .SetTokenStorageEvent _ => True
+  | .take_set_token_storage, .SetTokenStorageEvent _ => True
   | .take_preload_method, .PreloadMethodEvent _ => True
-  | .take_begin_execution_resources_21, .BeginExecutionEvent _ => True
-  | .take_begin_execution_resources_22, .BeginExecutionEvent _ => True
+  | .take_begin_execution_resources, .BeginExecutionEvent _ => True
   | .take_call_coordinator_resources, .CallCoordinatorEvent _ => True
   | .take_call_constructor, .CallConstructorEvent _ => True
-  | .take_enter_mint_25, .EnterMintEvent _ => True
-  | .take_enter_mint_26, .EnterMintEvent _ => True
+  | .take_enter_mint_23, .EnterMintEvent _ => True
+  | .take_enter_mint_24, .EnterMintEvent _ => True
   | .take_enter_constructor, .EnterConstructorEvent _ => True
   | .take_yield_begin, .YieldBeginEvent => True
   | .take_register_method, .RegisterMethodEvent _ => True
@@ -137,10 +135,10 @@ def Takes {events : EventSet} : Label events → lean_bridge.Event → Prop
   | .take_call_method, .CallMethodEvent _ => True
   | .take_has_method, .HasMethodEvent _ => True
   | .take_upcast, .UpcastEvent _ => True
-  | .take_attach_34, .AttachEvent _ => True
-  | .take_attach_35, .AttachEvent _ => True
-  | .take_enter_attach_36, .EnterAttachEvent _ => True
-  | .take_enter_attach_37, .EnterAttachEvent _ => True
+  | .take_attach_32, .AttachEvent _ => True
+  | .take_attach_33, .AttachEvent _ => True
+  | .take_enter_attach_34, .EnterAttachEvent _ => True
+  | .take_enter_attach_35, .EnterAttachEvent _ => True
   | .take_enter_call_resources, .EnterCallEvent _ => True
   | .take_get_storage, .GetStorageEvent _ => True
   | .take_get_token_storage, .GetTokenStorageEvent _ => True
@@ -266,7 +264,10 @@ def witnessFresh : SpecState := { last_event := .Start, state := «starstream::n
 def witnessBegun : SpecState :=
   { last_event := witnessBegin, state :=
       { «starstream::enter_fresh_coordinator» «starstream::new_tx» "" «starstream::UNIT_VALUE» with
-        tx_phase := .Running, pending_resources := «starstream::empty_pending_resources» } }
+        tx_phase := .Running, pending_resources := «starstream::empty_pending_resources»,
+        tx_entry := some {
+          script := "", arguments := «starstream::UNIT_VALUE»,
+          resource_ids := List.replicate 4 «starstream::EMPTY_ENTRY_SLOT» } } }
 
 def witnessEntered : SpecState :=
   { last_event := witnessEnter, state := { witnessBegun.state with curr_cid_phase := .Executing } }

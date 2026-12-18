@@ -1,5 +1,6 @@
 module lean_bridge {
   import starstream.* from "../../starstream-interleaving-spec/spec/starstream"
+  import utils.* from "../../starstream-interleaving-spec/spec/utils"
 
   type Event = Start
     | AssertSignedByEvent(int)
@@ -45,11 +46,11 @@ module lean_bridge {
 
   action init = all { state' = new_tx, last_event' = Start }
 
-  // This wrapper is intentionally unused. Since init only references new_tx,
-  // the Lean importer would otherwise omit starstream::new_transaction,
-  // which Fresh uses for transactions initialized with a statement.
-  pure def initial_transaction(entry: EntryCall, inputs: List[InputUtxo], outputs: List[OutputUtxo], signers: Set[int]): State =
-    new_transaction(entry, inputs, outputs, signers)
+  // Keep the transaction initializer and IO projection available to Lean.
+  // The execution-only init and the step relation do not reference them.
+  pure def initial_transaction(owners: List[int], signers: Set[int]): State =
+    new_transaction(owners, signers)
+  pure def observed_transaction(s: State): Option[TransactionStatement] = transaction_statement(s)
 
   action take(event: Event): bool = all {
     match event {

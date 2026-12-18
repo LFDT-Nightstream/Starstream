@@ -81,11 +81,11 @@ The rest is internal and sits under `TraceRefinement/`:
   return `WellFormed` of the final state, so adjacent segments compose.
 - `wellFormedPreserved` proves that every step of the imported Quint system
   keeps the state well formed. It mentions no circuit. The bridge imports
-  every action of the specification, including loading, `begin_execution`,
+  the machine actions, including loading, `begin_execution`,
   the calls and their entries, method registration, resource handles and
   finalization. `wellFormedInitial` proves it for a fresh transaction, which
-  is `new_tx` or `new_transaction` with any
-  statement and any input and output tokens, before any event.
+  is `new_tx` or `new_transaction` with any input token owners and signers,
+  before any event.
   `wellFormedReachable` combines the two: every state the specification
   reaches is well formed. Its `Reachable` is the imported
   module's reachable set, which contains Quint's and can be larger, because
@@ -124,6 +124,12 @@ The representation relates the transaction phase, current coroutine and phase,
 call-stack length, effect arena length, visible head, local depth, method
 dictionary length, next coordinator, UTXO and token identifiers, and instance depth.
 
+Quint reconstructs transaction IO as it runs. The bridge exposes the
+`transaction_statement` projection, and `PreloadMethod` extends the last
+recorded input's method list. The refinement theorems do not yet relate
+these records to the circuit's IO digest or prove the verifier's final
+statement comparison.
+
 [`MethodCounts`](TraceRefinement/Bridge/MethodCounts.lean) relates each readable
 ABI count cell to Quint's `abi_method_count` when the UTXO has an entry.
 The count includes duplicate registrations. Cells at or above `next_utxo_id`
@@ -158,7 +164,7 @@ keys unconstrained, since zero is also a valid token type ID. At `EnterAttach`,
 
 The same file relates token owner RAM to Quint's `token_owners`. For each
 readable token owner cell, zero means detached and a nonzero value is the
-packed ID of the owner. The transaction preloads owners of input tokens.
+packed ID of the owner. Both Quint and the circuit preload input token owners before loading.
 `Attach` checks that the previous value is zero before writing the destination
 UTXO. For a token in `CallEnterPending`, the first pending word holds
 its owner's packed ID. Quint records the owner in the map and puts unit
@@ -259,8 +265,8 @@ caller from the frame and hands the turn back.
 show. Its fields capture the following facts.
 
 - `loading`: before `begin_execution` the phase is still `Executing`, so the
-  entry frame saves a phase a caller can be in. The list of input ABIs has
-  one element per loaded UTXO, including inputs with no methods yet.
+  entry frame saves a phase a caller can be in. The length of `tx_inputs` equals `next_utxo_id`,
+  including the most recent input before its first method is loaded.
 - `ArenaLinks`: the visible head and every stored parent name an allocated
   node.
 - `LocalScopes`: outside a pending search, the head has enough ancestors to
@@ -339,7 +345,7 @@ supported actions and what makes each defined:
 | `token_type_ids.get(curr)`, `token_owners.get(curr)` | enter attach | `PendingAttachment` establishes both memberships. |
 | `utxo_lifecycle.get(target)` | call method | `MethodLifecycle` establishes both membership and liveness for the enabled target. |
 | `enabled_methods.get(curr)` | return by a UTXO | `Enabled` |
-| `loaded_input_methods.last()` and `replaceAt` | preload method | `loading` equates the list length to `next_utxo_id`. The row proves this is positive and addresses the last element. |
+| `tx_inputs.last()` and `replaceAt` | preload method | `loading` equates the list length to `next_utxo_id`. The row proves this is positive and addresses the last element. |
 | `abi_method_count.get` and the three `setBy` updates | preload method | `ResourceTypes.utxos` and `MethodTargets` establish membership for the last loaded UTXO. |
 | `abi_method_count.get(curr)` and the three `setBy` updates | register method | `Enabled` and `MethodTargets` establish membership in the count, registration list and enabled method maps. |
 
