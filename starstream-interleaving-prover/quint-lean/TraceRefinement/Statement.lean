@@ -58,6 +58,7 @@ def ValidEntryIds (rows : List circuit.Assignment) : Prop :=
   ∀ w ∈ rows, circuit.env w ExecutionRows.Opcode.beginExecution.selector = 1 → EntryIds w
 
 def rowEvent (w : circuit.Assignment) : ExecutionRows.Opcode → lean_bridge.Event
+  | .getStorage => .GetStorageEvent (Operands.result w)
   | .skipConsumed => .SkipConsumedEvent
   | .attach => .AttachEvent { token := word w ResourceRows.handle, destination := word w ResourceRows.secondHandle }
   | .enterAttach => .EnterAttachEvent {
@@ -109,7 +110,7 @@ def MatchesEvent (w : circuit.Assignment) (event : lean_bridge.Event) : Prop :=
 
 private def supportedOpcodes : List ExecutionRows.Opcode :=
   [.assertSignedBy, .hasMethod, .callMethod, .callCoordinator, .enterCall, .upcast, .attach, .enterAttach, .yieldBegin, .registerMethod,
-   .setStorage, .preloadMethod, .beginExecution, .skipConsumed,
+   .setStorage, .preloadMethod, .beginExecution, .getStorage, .skipConsumed,
    .popEffectHandlerFrame, .pushEffectHandlerFrame, .addEffectHandler,
    .raiseEffect, .skipEffectHandler, .enterEffectHandler, .exitEffectHandler, .resumeEffect,
    .receiveCallResult, .returnCall, .newUtxo, .enterConstructor, .mint, .enterMint, .receiveNewResourceHandle]
@@ -202,6 +203,7 @@ structure Registers where
   nextToken : Int
   outputCursor : Int
   abiRemaining : Int
+  abiOrdinal : Int
 
 def Registers.readFrom (readAt : String → Nat → Int) : Registers :=
   let read (name : String) : Int := readAt name 0
@@ -222,7 +224,8 @@ def Registers.readFrom (readAt : String → Nat → Int) : Registers :=
     instanceDepth := read "COL_INSTANCE_DEPTH"
     nextToken := read "COL_NEXT_TOKEN_ID"
     outputCursor := read "COL_OUTPUT_CURSOR"
-    abiRemaining := read "COL_ABI_READ_REMAINING" }
+    abiRemaining := read "COL_ABI_READ_REMAINING"
+    abiOrdinal := read "COL_ABI_READ_ORDINAL" }
 
 def registers (carried : List F) : Registers :=
   let columns := (circuit.continuity.flatMap (·.links)).map Prod.snd
@@ -238,7 +241,8 @@ def PendingCall (registers : Registers) (s : SpecState) : Prop :=
 /-- The output cursor scans UTXOs then tokens. A nonzero remainder requires more ABI reads
 before the next output can be processed. -/
 def OutputScan (r : Registers) (s : SpecState) : Prop :=
-  r.outputCursor = s.state.output_cursor ∧ r.abiRemaining = s.state.abi_read_remaining
+  r.outputCursor = s.state.output_cursor ∧ r.abiRemaining = s.state.abi_read_remaining ∧
+    r.abiOrdinal = s.state.abi_read_ordinal
 
 /-- Relates the registers and memory at a circuit boundary to the Quint state.
 The relation covers signer checks, effect scopes and dispatch, calls and returns,

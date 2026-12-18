@@ -88,7 +88,7 @@ theorem advanceReturn {events : EventSet} {w m f s} (sel : ExecutionRows.Selecte
   refine ⟨afterReturn s (Operands.result w), matchingStepOfBranch .returnCall sel.active rfl
     (returnStep s _ allowed (Operands.validResult w) kind balanced unit (available _ sel.active)), ?_, rfl⟩
   constructor <;> try first | rw [registersOut] | rw [parents]
-  case output => exact outputStable (by decide) sel satisfied scan rfl rfl
+  case output => exact outputStable (by decide) sel satisfied scan rfl rfl rfl
   case lastInput => exact lastInputRunning running.2
   · exact ht
   · exact (ExecutionRows.transferTarget (by decide) sel satisfied).trans callerCode

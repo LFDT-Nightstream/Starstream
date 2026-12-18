@@ -51,7 +51,7 @@ theorem advanceStorage {events : EventSet} {w m f s} (sel : ExecutionRows.Select
     case methodCounts => exact counts.allocateUtxo (by decide) sel satisfied replay rfl rfl
     case membership => exact stamps.allocateUtxo (by decide) sel satisfied replay rfl rfl
     case tokens => exact tokens.loadUtxo sel satisfied replay off _
-    case output => exact outputStable (by decide) sel satisfied scan rfl rfl
+    case output => exact outputStable (by decide) sel satisfied scan rfl rfl rfl
     case lastInput =>
       have nonneg : 0 ≤ s.state.next_utxo_id := by rw [← nextUtxo]; exact Int.natCast_nonneg _
       intro _
@@ -70,7 +70,7 @@ theorem advanceStorage {events : EventSet} {w m f s} (sel : ExecutionRows.Select
     case methodCounts => exact counts.keep (by decide) sel satisfied replay rfl rfl
     case membership => exact stamps.keep (by decide) sel satisfied replay rfl rfl
     case tokens => exact tokens.loadToken sel satisfied replay on _
-    case output => exact outputStable (by decide) sel satisfied scan rfl rfl
+    case output => exact outputStable (by decide) sel satisfied scan rfl rfl rfl
     case lastInput => exact fun _ => (StorageRows.tokenAbi sel satisfied on).trans flag
   case inl.txPhase | inr.txPhase => exact txOut.trans tx
   case inl.curr | inr.curr => exact (ExecutionRows.rowCurrPreserved (by decide) sel satisfied).trans curr

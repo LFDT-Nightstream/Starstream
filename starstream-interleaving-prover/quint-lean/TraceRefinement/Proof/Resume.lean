@@ -89,7 +89,7 @@ theorem advanceExit {events : EventSet} {w m f s} (sel : ExecutionRows.Selected 
   refine ⟨afterExit s (Operands.result w), matchingStepOfBranch .exitEffectHandler sel.active rfl
     (exitStep s _ allowed (Operands.validResult w) kind balanced (available _ sel.active)), ?_, rfl⟩
   constructor <;> try first | rw [registersOut] | rw [parents]
-  case output => exact outputStable (by decide) sel satisfied scan rfl rfl
+  case output => exact outputStable (by decide) sel satisfied scan rfl rfl rfl
   case lastInput => exact lastInputRunning running.2
   · exact ht
   · exact (ExecutionRows.rowCurrPreserved (by decide) sel satisfied).trans curr
@@ -158,7 +158,7 @@ theorem advanceResume {events : EventSet} {w m f s} (sel : ExecutionRows.Selecte
     (resumeStep s _ allowed (Operands.validResult w) kind (expected.trans (resultTaken rfl sel satisfied))
       (available _ sel.active)), ?_, rfl⟩
   constructor <;> try first | rw [registersOut] | rw [parents]
-  case output => exact outputStable (by decide) sel satisfied scan rfl rfl
+  case output => exact outputStable (by decide) sel satisfied scan rfl rfl rfl
   case lastInput => exact lastInputRunning running.2
   · exact ht
   · exact (ExecutionRows.transferTarget (by decide) sel satisfied).trans (cells.caller _ readCaller)
@@ -266,7 +266,7 @@ theorem advanceReceive {events : EventSet} {op w m f s}
   obtain ⟨name, dict, tables, _⟩ := ctx
   refine ⟨_, matched, ?_, rfl⟩
   constructor <;> try first | rw [registersOut] | rw [parents]
-  case output => exact outputStable (by rcases which with rfl | rfl <;> decide) sel satisfied scan rfl rfl
+  case output => exact outputStable (by rcases which with rfl | rfl <;> decide) sel satisfied scan rfl rfl rfl
   case lastInput => exact lastInputRunning running.2
   · exact ht
   · exact (ExecutionRows.rowCurrPreserved (by rcases which with rfl | rfl <;> decide) sel satisfied).trans

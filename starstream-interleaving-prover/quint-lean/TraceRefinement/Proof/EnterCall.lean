@@ -159,7 +159,7 @@ theorem advanceEnterCall {events : EventSet} {w m f s}
     exact (agree j).1
   have parents := BoundaryReplay.parentUnwritten sel (by decide) replay
   constructor <;> try first | rw [registersOut] | rw [parents]
-  case output => exact outputStable (by decide) sel satisfied scan rfl rfl
+  case output => exact outputStable (by decide) sel satisfied scan rfl rfl rfl
   case lastInput => exact lastInputRunning running.2
   · exact running.2.trans (running.1.symm.trans tx)
   · exact (ExecutionRows.rowCurrPreserved (by decide) sel satisfied).trans curr

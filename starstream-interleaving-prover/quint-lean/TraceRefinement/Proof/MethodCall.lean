@@ -40,7 +40,7 @@ theorem advanceCallMethod {events : EventSet} {w m f s} (sel : ExecutionRows.Sel
   have parents := BoundaryReplay.parentUnwritten sel (by decide) replay
   have pushing : ExecutionRows.Opcode.callMethod.pushes = true := rfl
   constructor <;> try first | rw [registersOut] | rw [parents]
-  case output => exact outputStable (by decide) sel satisfied scan rfl rfl
+  case output => exact outputStable (by decide) sel satisfied scan rfl rfl rfl
   case lastInput => exact lastInputRunning (ExecutionRows.rowRunning sel satisfied (by decide)).2
   · have run := ExecutionRows.rowRunning sel satisfied (by decide)
     exact run.2.trans (run.1.symm.trans tx)

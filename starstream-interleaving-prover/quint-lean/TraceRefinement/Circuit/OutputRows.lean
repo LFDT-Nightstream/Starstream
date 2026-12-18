@@ -1,6 +1,6 @@
 import TraceRefinement.Circuit.MethodMemory
 
-/-! Constraints for skipping consumed UTXOs in the output scan. -/
+/-! Constraints for live and consumed UTXOs in the output scan. -/
 
 open StarstreamCircuit CircuitRow RangeRows PGLApplication ExecutionRows
 open ProtogaLattice ProtogaLattice.Exec.Circuit
@@ -17,19 +17,25 @@ def cursor := column "COL_OUTPUT_CURSOR_BEFORE"
 def nextCursor := column "COL_OUTPUT_CURSOR_AFTER"
 def remaining := column "COL_ABI_READ_REMAINING_BEFORE"
 def nextRemaining := column "COL_ABI_READ_REMAINING_AFTER"
+def ordinal := column "COL_ABI_READ_ORDINAL_BEFORE"
+def nextOrdinal := column "COL_ABI_READ_ORDINAL_AFTER"
 private def k (v : F) : Lin Params.v1Modulus := ⟨v, []⟩
 
-/-- Other supported rows leave both output registers unchanged. -/
-theorem stable {op w} (other : op ≠ .skipConsumed) (sel : Selected op w) (sat : circuit.Sat w) :
-    word w nextCursor = word w cursor ∧ word w nextRemaining = word w remaining := by
+def scansUtxo (op : Opcode) := op = .skipConsumed ∨ op = .getStorage
+instance (op : Opcode) : Decidable (scansUtxo op) := by unfold scansUtxo; infer_instance
+
+/-- Other supported rows leave the output registers unchanged. -/
+theorem stable {op w} (other : ¬scansUtxo op) (sel : Selected op w) (sat : circuit.Sat w) :
+    word w nextCursor = word w cursor ∧ word w nextRemaining = word w remaining ∧
+      word w nextOrdinal = word w ordinal := by
   constructor
   · have h : (⟨⟨0, [(nextCursor,1),(cursor,-1)]⟩, k 1, k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) := by
-      cases op <;> first | contradiction | exact exported sel sat 0 rows0
+      cases op <;> first | exact absurd (by decide) other | exact exported sel sat 0 rows0
     apply congrArg (fun x : F => (x.val : Int))
     apply sub_eq_zero.mp
     simpa [Row.holds_bilinear, k, Lin.eval, sub_eq_add_neg] using h
-  · apply wordEq
-    cases op <;> exact exported sel sat 1 rows1
+  · constructor <;> apply wordEq <;> cases op <;>
+      first | exact absurd (by decide) other | exact exported sel sat 1 rows1
 
 variable {w : circuit.Assignment}
 
@@ -52,10 +58,10 @@ private theorem restBound (sat : circuit.Sat w) : (circuit.env w rest).val < 2^3
     · exact fromChunk _ rfl 51 rfl h
   · decide
 
-variable (sel : Selected .skipConsumed w) (sat : circuit.Sat w)
-include sel sat
+variable {op : Opcode} (which : scansUtxo op) (sel : Selected op w) (sat : circuit.Sat w)
+include which sel sat
 
-omit sel sat in
+omit which sel sat in
 private theorem balance (r n i : ZMod Params.v1Modulus)
     (h : 1 + (r + (-n + i)) = 0) : n = r + i + 1 := by linear_combination -h
 
@@ -64,7 +70,7 @@ plus one equals the allocator over the integers. -/
 theorem allocated : word w cursor < word w (column "COL_NEXT_UTXO_ID_BEFORE") := by
   let n := column "COL_NEXT_UTXO_ID_BEFORE"
   have h : (⟨k 1, ⟨1, [(rest,1),(n,-1),(cursor,1)]⟩, k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) :=
-    exported sel sat 1 rows1
+    by rcases which with rfl | rfl <;> exact exported sel sat 1 rows1
   simp [Row.holds_bilinear, k, Lin.eval] at h
   have eq : circuit.env w n = circuit.env w rest + circuit.env w cursor + 1 := balance _ _ _ h
   have lo := cursorBound sat
@@ -79,7 +85,7 @@ theorem allocated : word w cursor < word w (column "COL_NEXT_UTXO_ID_BEFORE") :=
 
 theorem advance : word w nextCursor = word w cursor + 1 := by
   have h : (⟨⟨-1, [(nextCursor,1),(cursor,-1)]⟩, k 1, k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) :=
-    exported sel sat 0 rows0
+    by rcases which with rfl | rfl <;> exact exported sel sat 0 rows0
   apply incWord (cursorBound sat)
   apply sub_eq_zero.mp
   simpa [Row.holds_bilinear, k, Lin.eval, sub_eq_add_neg, add_comm, add_left_comm, add_assoc] using h
@@ -87,26 +93,24 @@ theorem advance : word w nextCursor = word w cursor + 1 := by
 theorem state :
     word w (column "COL_TX_PHASE_BEFORE") = 1 ∧ word w (column "COL_TX_PHASE_AFTER") = 1 ∧
     word w (column "COL_CURR_BEFORE") = 0 ∧ word w remaining = 0 ∧
-    word w nextRemaining = word w remaining ∧
     word w (column "COL_CURR_PHASE_AFTER") = word w (column "COL_CURR_PHASE_BEFORE") ∧
     word w (column "COL_EFFECT_HEAD_AFTER") = word w (column "COL_EFFECT_HEAD_BEFORE") ∧
     word w (column "COL_EFFECT_DEPTH_AFTER") = word w (column "COL_EFFECT_DEPTH_BEFORE") := by
-  refine ⟨?_, ?_, ?_, ?_, wordEq _ _ ?_, wordEq _ _ ?_, wordEq _ _ ?_, wordEq _ _ ?_⟩
-  · exact congrArg (fun x : F => (x.val : Int)) (fixedValue (column "COL_TX_PHASE_BEFORE") 1 (exported sel sat 0 rows0))
-  · exact congrArg (fun x : F => (x.val : Int)) (fixedValue (column "COL_TX_PHASE_AFTER") 1 (exported sel sat 0 rows0))
-  · exact congrArg (fun x : F => (x.val : Int)) (fixedValue (column "COL_CURR_BEFORE") 0 (exported sel sat 0 rows0))
-  · exact congrArg (fun x : F => (x.val : Int)) (fixedValue remaining 0 (exported sel sat 0 rows0))
-  · exact exported sel sat 1 rows1
-  · exact exported sel sat 0 rows0
-  · exact exported sel sat 5 rows5
-  · exact exported sel sat 5 rows5
+  refine ⟨?_, ?_, ?_, ?_, wordEq _ _ ?_, wordEq _ _ ?_, wordEq _ _ ?_⟩
+  · exact congrArg (fun x : F => (x.val : Int)) (fixedValue (column "COL_TX_PHASE_BEFORE") 1 (by rcases which with rfl | rfl <;> exact exported sel sat 0 rows0))
+  · exact congrArg (fun x : F => (x.val : Int)) (fixedValue (column "COL_TX_PHASE_AFTER") 1 (by rcases which with rfl | rfl <;> exact exported sel sat 0 rows0))
+  · exact congrArg (fun x : F => (x.val : Int)) (fixedValue (column "COL_CURR_BEFORE") 0 (by rcases which with rfl | rfl <;> exact exported sel sat 0 rows0))
+  · exact congrArg (fun x : F => (x.val : Int)) (fixedValue remaining 0 (by rcases which with rfl | rfl <;> exact exported sel sat 0 rows0))
+  · rcases which with rfl | rfl <;> exact exported sel sat 0 rows0
+  · rcases which with rfl | rfl <;> exact exported sel sat 5 rows5
+  · rcases which with rfl | rfl <;> exact exported sel sat 5 rows5
 
 theorem pending (i : Fin 4) :
     word w (column "COL_PENDING_VALUE_AFTER" i) = word w (column "COL_PENDING_VALUE_BEFORE" i) := by
   apply wordEq
-  fin_cases i <;> first | exact exported sel sat 3 rows3 | exact exported sel sat 4 rows4
+  rcases which with rfl | rfl <;> fin_cases i <;> first | exact exported sel sat 3 rows3 | exact exported sel sat 4 rows4
 
-omit sel sat in
+omit which sel sat in
 private theorem sameIndex (cid n i : ZMod Params.v1Modulus)
     (a : -1 + (cid + -(4 * n)) = 0) (b : -1 + (cid + -(4 * i)) = 0) : n = i := by
   have unit : IsUnit (4 : ZMod Params.v1Modulus) := by
@@ -116,19 +120,19 @@ private theorem sameIndex (cid n i : ZMod Params.v1Modulus)
 
 /-- The boundary ID packs both the cursor and the ABI count address.
 The read observes the incoming cell because the count write is disabled. -/
-theorem readZero {m f} (replay : Replay m (circuit.events w) f) :
-    m count [word w cursor] = some 0 := by
+theorem readCount {m f} (replay : Replay m (circuit.events w) f) :
+    m count [word w cursor] = some (word w before) := by
   let cid := column "COL_BOUNDARY_COROUTINE_ID"
   let read := column "COL_ABI_METHOD_COUNT_READ"
   have a : (⟨k 1, ⟨-1, [(cid,1),(addr,-4)]⟩, k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) :=
-    exported sel sat 1 rows1
+    by rcases which with rfl | rfl <;> exact exported sel sat 1 rows1
   have b : (⟨k 1, ⟨-1, [(cid,1),(cursor,-4)]⟩, k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) :=
-    exported sel sat 1 rows1
+    by rcases which with rfl | rfl <;> exact exported sel sat 1 rows1
   simp [Row.holds_bilinear, k, Lin.eval] at a b
   have address : word w addr = word w cursor := congrArg (fun x : F => (x.val : Int)) (sameIndex _ _ _ a b)
   have on : EffectPorts.gate w read := by
     have h : (⟨⟨1, [(read,-1)]⟩, k 1, k 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) :=
-      exported sel sat 0 rows0
+      by rcases which with rfl | rfl <;> exact exported sel sat 0 rows0
     have eq : circuit.env w read = 1 := by
       apply Eq.symm
       apply sub_eq_zero.mp
@@ -136,10 +140,26 @@ theorem readZero {m f} (replay : Replay m (circuit.events w) f) :
     exact congrArg (fun x : F => (x.val : Int)) eq
   have off : circuit.memoryWitness w write = 0 := by
     change ((circuit.env w write).val : Int) = 0
-    rw [writeGate sel sat, ite_eq_right (by decide)]; rfl
-  have zero : word w before = 0 := congrArg (fun x : F => (x.val : Int)) (fixedValue before 0 (exported sel sat 1 rows1))
-  rw [← address, ← zero]
+    rw [writeGate sel sat, ite_eq_right (by rcases which with rfl | rfl <;> decide)]; rfl
+  rw [← address]
   exact (EffectPorts.noWrite replay count write off (by decide)).2 _ _
     (EffectPorts.readEvent (cs := [addr]) (v := before) (on := on) (by decide))
+
+omit which sel sat in
+theorem skip (selected : Selected .skipConsumed w) (sat : circuit.Sat w) :
+    word w before = 0 ∧ word w nextRemaining = word w remaining ∧ word w nextOrdinal = word w ordinal := by
+  refine ⟨?_, wordEq _ _ ?_, wordEq _ _ ?_⟩
+  · exact congrArg (fun x : F => (x.val : Int)) (fixedValue before 0 (exported selected sat 1 rows1))
+  · exact exported selected sat 1 rows1
+  · exact exported selected sat 1 rows1
+
+omit which sel sat in
+/-- A surviving output has a nonempty ABI and starts reading it at ordinal zero. -/
+theorem getStorage (selected : Selected .getStorage w) (sat : circuit.Sat w) :
+    0 < word w before ∧ word w nextRemaining = word w before ∧ word w nextOrdinal = 0 := by
+  refine ⟨ExecutionRows.nonzero (inv := column "COL_ABI_METHOD_COUNT_INVERSE") ?_, wordEq _ _ ?_, ?_⟩
+  · exact exported selected sat 1 rows1
+  · exact exported selected sat 1 rows1
+  · exact congrArg (fun x : F => (x.val : Int)) (fixedValue nextOrdinal 0 (exported selected sat 1 rows1))
 
 end OutputRows

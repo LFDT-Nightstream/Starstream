@@ -54,7 +54,7 @@ theorem advanceConstructor {events : EventSet} (minting : Bool) {w m f s}
     simp [t, afterConstructor, «utils::last», Quint.List.nth, Quint.List.length, List.getD_eq_getElem?_getD,
       show ¬(s.state.call_stack.length : Int) < 0 by omega]
   constructor <;> try first | rw [registersOut] | rw [parents]
-  case output => exact outputStable (by cases minting <;> decide) sel satisfied scan rfl rfl
+  case output => exact outputStable (by cases minting <;> decide) sel satisfied scan rfl rfl rfl
   case lastInput => exact lastInputRunning running.2
   · exact running.2.trans (running.1.symm.trans tx)
   · exact (ExecutionRows.transferTarget (by cases minting <;> decide) sel satisfied).trans target
@@ -153,7 +153,7 @@ theorem advanceEnterConstructor {events : EventSet} (minting : Bool) {w m f s}
   obtain ⟨event, tokenTypes, matched, out⟩ := step
   refine ⟨_, matched, ?_, rfl⟩
   constructor <;> try first | rw [registersOut] | rw [parents]
-  case output => exact outputStable (by cases minting <;> decide) sel satisfied scan rfl rfl
+  case output => exact outputStable (by cases minting <;> decide) sel satisfied scan rfl rfl rfl
   case lastInput => exact lastInputRunning running.2
   · exact running.2.trans (running.1.symm.trans tx)
   · exact (ExecutionRows.rowCurrPreserved (by cases minting <;> decide) sel satisfied).trans curr

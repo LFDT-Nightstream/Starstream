@@ -682,7 +682,8 @@ local macro "unchanged" wf:ident h:ident : tactic =>
             simp [finalization_allowed, execution_finished, FieldRepresentation.get, getFrom] at finished
             intro l
             cases finished.1.symm.trans l)) (fun _ => id)
-      | exact ($wf).output.update rfl rfl rfl rfl rfl (fun _ => id) (.inl rfl)
+      | exact ($wf).output.update rfl rfl rfl rfl rfl (fun _ => id)
+          (.inl ⟨rfl, OutputInvariant.insertedNonempty _ _⟩)
       | exact ($wf).output.allocate rfl rfl rfl rfl (.inr guards.2.2.1)
           (fun _ => id) (.inl ⟨guards.1, (Int.add_sub_cancel _ _).symm⟩)
     · first
@@ -725,7 +726,7 @@ local macro "moved" wf:ident rest:ident resting:ident run:ident allowed:ident : 
       | refine ($wf).output.update rfl rfl rfl rfl rfl
           (OutputInvariant.move rfl rfl ?_) ?_
         · refine ⟨⟨?_, ?_, ?_, ?_⟩, ?_⟩ <;> exact fun h => nomatch h
-        · first | exact .inl rfl | exact .inr ⟨rfl, rfl, rfl, rfl⟩
+        · first | exact .inl ⟨rfl, OutputInvariant.insertedNonempty _ _⟩ | exact .inr ⟨rfl, rfl, rfl, rfl⟩
     case lifecycle =>
       first
       | exact ($wf).lifecycle.keep rfl rfl id

@@ -82,7 +82,7 @@ theorem advanceBeginExecution {events : EventSet} {w m f s} (sel : ExecutionRows
   have parents := BoundaryReplay.parentUnwritten sel (by decide) replay
   have pushing : ExecutionRows.Opcode.beginExecution.pushes = true := rfl
   constructor <;> try first | rw [registersOut] | rw [parents]
-  case output => exact outputStable (by decide) sel satisfied scan rfl rfl
+  case output => exact outputStable (by decide) sel satisfied scan rfl rfl rfl
   case lastInput => exact lastInputRunning txOut
   · exact txOut
   · exact (ExecutionRows.transferTarget (by decide) sel satisfied).trans target

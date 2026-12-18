@@ -71,7 +71,7 @@ theorem advanceRegistration {events : EventSet} {op : ExecutionRows.Opcode} {w m
   have parents := BoundaryReplay.parentUnwritten sel (by rcases which with rfl | rfl <;> decide) replay
   rcases which with rfl | rfl <;> (
     constructor <;> try first | rw [registersOut] | rw [parents]
-    case output => exact outputStable (by decide) sel satisfied scan rfl rfl
+    case output => exact outputStable (by decide) sel satisfied scan rfl rfl rfl
     case lastInput => exact lastInputRunning running.2
     exacts [
       running.2.trans (running.1.symm.trans tx),
@@ -120,7 +120,7 @@ theorem advancePreloadMethod {events : EventSet} {w m f s} (sel : ExecutionRows.
   have parents := BoundaryReplay.parentUnwritten sel (by decide) replay
   have live : t.state.curr_cid_phase = .Executing := executing
   constructor <;> try first | rw [registersOut] | rw [parents]
-  case output => exact outputStable (by decide) sel satisfied scan rfl rfl
+  case output => exact outputStable (by decide) sel satisfied scan rfl rfl rfl
   case lastInput =>
     intro _
     rw [show lastInputHasAbi t = true from abiAfterPreload s _, ite_eq_left rfl]

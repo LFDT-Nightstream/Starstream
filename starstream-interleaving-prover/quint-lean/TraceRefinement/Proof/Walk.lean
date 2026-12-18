@@ -1,4 +1,4 @@
-import TraceRefinement.Proof.SkipConsumed
+import TraceRefinement.Proof.UtxoOutput
 import TraceRefinement.Proof.BeginExecution
 import TraceRefinement.Proof.Storage
 import TraceRefinement.Proof.Guest
@@ -38,7 +38,8 @@ private theorem advanceCovered {events : EventSet} {w m f s} (op : ExecutionRows
   | enterCall => exact advanceEnterCall sel satisfied replay rep wf available
   | enterAttach => exact advanceEnterAttach sel satisfied replay rep wf available
   | yieldBegin => exact advanceRegistration (Or.inl rfl) sel satisfied replay rep wf available
-  | skipConsumed => exact advanceSkipConsumed sel satisfied replay rep wf available
+  | skipConsumed => exact advanceUtxoOutput (by decide) sel satisfied replay rep wf available
+  | getStorage => exact advanceUtxoOutput (by decide) sel satisfied replay rep wf available
   | beginExecution => exact advanceBeginExecution sel satisfied replay rep wf available (entry sel.active)
   | setStorage => exact advanceStorage sel satisfied replay rep wf available
   | preloadMethod => exact advancePreloadMethod sel satisfied replay rep wf available
