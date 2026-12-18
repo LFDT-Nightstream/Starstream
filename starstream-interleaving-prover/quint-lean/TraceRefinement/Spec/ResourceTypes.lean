@@ -25,8 +25,9 @@ def TypedArguments (types : TokenTypeTable) (methods : MethodTable) (args : List
 
 /-- Mint pushes its instance before EnterMint initializes it. Only that token can lack a type. -/
 structure ResourceTypes (s : SpecState) : Prop where
-  inputs : s.state.tx_phase = .Loading → ∀ i, 0 ≤ i → i < s.state.next_token_id →
-    CoroutineId.Token i ∈ s.state.token_type_ids
+  allocated : ∀ i, 0 ≤ i → i < s.state.next_token_id →
+    CoroutineId.Token i ∈ s.state.token_type_ids ∨
+      (s.state.curr_cid_phase = .CtorEnterPending ∧ s.state.curr = .Token i)
   bindings : TypedBindings s.state.token_type_ids s.state.enabled_methods s.state.resource_resolver
   arguments : TypedArguments s.state.token_type_ids s.state.enabled_methods s.state.pending_resources
   instances : ∀ c ∈ s.state.instance_stack, TypedResource s.state.token_type_ids s.state.enabled_methods c ∨
@@ -51,23 +52,35 @@ theorem ResourceTypes.ready {s} (h : ResourceTypes s) (entered : s.state.curr_ci
     ∀ c ∈ s.state.instance_stack, TypedResource s.state.token_type_ids s.state.enabled_methods c :=
   fun c mem => (h.instances c mem).resolve_right fun pending => entered pending.1
 
-theorem ResourceTypes.load {s : SpecState} (h : ResourceTypes s) (id : Int) (loading : s.state.tx_phase = .Loading)
+theorem ResourceTypes.typed {s} (h : ResourceTypes s)
+    (entered : s.state.curr_cid_phase ≠ .CtorEnterPending) (i : Int) (lo : 0 ≤ i) (hi : i < s.state.next_token_id) :
+    CoroutineId.Token i ∈ s.state.token_type_ids :=
+  (h.allocated i lo hi).resolve_right fun pending => entered pending.1
+
+theorem ResourceTypes.finishMint {s} (h : ResourceTypes s) (id : Int)
+    (i : Int) (lo : 0 ≤ i) (hi : i < s.state.next_token_id) :
+    CoroutineId.Token i ∈ Quint.Map.put s.state.token_type_ids s.state.curr id := by
+  rcases h.allocated i lo hi with mem | ⟨_, eq⟩
+  · exact putKeeps mem
+  · rw [eq]; exact Std.ExtTreeMap.mem_insert_self
+
+theorem ResourceTypes.load {s : SpecState} (h : ResourceTypes s) (id : Int) (entered : s.state.curr_cid_phase ≠ .CtorEnterPending)
     (i : Int) (lo : 0 ≤ i) (hi : i < s.state.next_token_id + 1) :
     CoroutineId.Token i ∈ Quint.Map.put s.state.token_type_ids (.Token s.state.next_token_id) id := by
   by_cases same : i = s.state.next_token_id
   · subst i; exact Std.ExtTreeMap.mem_insert_self
-  · exact putKeeps (h.inputs loading i lo (by omega))
+  · exact putKeeps (h.typed entered i lo (by omega))
 
 /-- Loading an input or entering a mint extends the type table. -/
 theorem ResourceTypes.initType {s t : SpecState} (h : ResourceTypes s) {c : CoroutineId} {id : Int}
     (types : t.state.token_type_ids = Quint.Map.put s.state.token_type_ids c id)
-    (inputs : t.state.tx_phase = .Loading → ∀ i, 0 ≤ i → i < t.state.next_token_id → CoroutineId.Token i ∈ t.state.token_type_ids)
+    (allocated : ∀ i, 0 ≤ i → i < t.state.next_token_id → CoroutineId.Token i ∈ t.state.token_type_ids)
     (pending : s.state.curr_cid_phase = .CtorEnterPending → c = s.state.curr)
     (resolver : t.state.resource_resolver = s.state.resource_resolver)
     (args : t.state.pending_resources = s.state.pending_resources)
     (stack : t.state.instance_stack = s.state.instance_stack)
     (methods : t.state.enabled_methods = s.state.enabled_methods) : ResourceTypes t := by
-  refine ⟨inputs, ?_, ?_, ?_⟩
+  refine ⟨fun i lo hi => .inl (allocated i lo hi), ?_, ?_, ?_⟩
   · rw [types, resolver, methods]
     exact fun k mem => ⟨fun i eq => putKeeps ((h.bindings k mem).token i eq), (h.bindings k mem).utxo⟩
   · rw [types, args, methods]
@@ -81,7 +94,7 @@ theorem ResourceTypes.initType {s t : SpecState} (h : ResourceTypes s) {c : Coro
         fun j e => by cases token.symm.trans e⟩
 
 /-- Loading a UTXO or preloading a method extends the method table. -/
-theorem ResourceTypes.loadMethods {s t : SpecState} (h : ResourceTypes s) (loading : s.state.tx_phase = .Loading)
+theorem ResourceTypes.loadMethods {s t : SpecState} (h : ResourceTypes s)
     (phase : t.state.curr_cid_phase = s.state.curr_cid_phase) (curr : t.state.curr = s.state.curr)
     (types : t.state.token_type_ids = s.state.token_type_ids)
     (tokens : t.state.next_token_id = s.state.next_token_id)
@@ -89,7 +102,7 @@ theorem ResourceTypes.loadMethods {s t : SpecState} (h : ResourceTypes s) (loadi
     (args : t.state.pending_resources = s.state.pending_resources)
     (stack : t.state.instance_stack = s.state.instance_stack)
     (more : ∀ k, k ∈ s.state.enabled_methods → k ∈ t.state.enabled_methods) : ResourceTypes t := by
-  refine ⟨fun _ => by rw [types, tokens]; exact h.inputs loading, ?_, ?_, ?_⟩
+  refine ⟨by rw [types, tokens, phase, curr]; exact h.allocated, ?_, ?_, ?_⟩
   · rw [types, resolver]; exact fun k mem => (h.bindings k mem).extend more
   · rw [types, args]; exact fun x mem => ⟨(h.arguments x mem).1.extend more, (h.arguments x mem).2⟩
   · rw [types, stack, phase, curr]; exact fun x mem => (h.instances x mem).imp (·.extend more) id
@@ -116,7 +129,7 @@ private theorem decodedIndex {word : Int} {c : CoroutineId}
     change 0 ≤ word.tdiv «starstream::ID_TAG_STRIDE»
     exact Int.tdiv_nonneg (by simp_all) (by decide)
 
-theorem ResourceTypes.beginExecution {s} (h : ResourceTypes s) (loading : s.state.tx_phase = .Loading)
+theorem ResourceTypes.beginExecution {s} (h : ResourceTypes s) (entered : s.state.curr_cid_phase ≠ .CtorEnterPending)
     (allocated : ∀ i, 0 ≤ i → i < s.state.next_utxo_id → CoroutineId.Utxo i ∈ s.state.enabled_methods)
     (ids : List Int)
     (loaded : ∀ i ∈ Quint.List.indices ids,
@@ -139,7 +152,7 @@ theorem ResourceTypes.beginExecution {s} (h : ResourceTypes s) (loading : s.stat
   refine ⟨?_, fun i e => by subst c; exact decodedIndex eq⟩
   constructor
   · rintro j rfl
-    exact h.inputs loading j (decodedIndex eq) (of_decide_eq_true guard)
+    exact h.typed entered j (decodedIndex eq) (of_decide_eq_true guard)
   · rintro j rfl
     exact allocated j (decodedIndex eq) (of_decide_eq_true guard)
 
@@ -205,7 +218,10 @@ theorem ResourceTypes.top {s} (h : ResourceTypes s) (entered : s.state.curr_cid_
     exact .coord
 
 theorem ResourceTypes.push {s t : SpecState} (h : ResourceTypes s) {target : CoroutineId}
-    (entered : s.state.curr_cid_phase ≠ .CtorEnterPending) (started : t.state.tx_phase ≠ .Loading)
+    (entered : s.state.curr_cid_phase ≠ .CtorEnterPending)
+    (tokens : t.state.next_token_id = s.state.next_token_id ∨
+      (t.state.next_token_id = s.state.next_token_id + 1 ∧ t.state.curr_cid_phase = .CtorEnterPending ∧
+        t.state.curr = .Token s.state.next_token_id))
     (types : t.state.token_type_ids = s.state.token_type_ids)
     (resolver : t.state.resource_resolver = s.state.resource_resolver)
     (args : TypedArguments s.state.token_type_ids s.state.enabled_methods t.state.pending_resources)
@@ -213,7 +229,13 @@ theorem ResourceTypes.push {s t : SpecState} (h : ResourceTypes s) {target : Cor
     (more : ∀ k, k ∈ s.state.enabled_methods → k ∈ t.state.enabled_methods)
     (new : TypedResource s.state.token_type_ids t.state.enabled_methods target ∨
       (t.state.curr_cid_phase = .CtorEnterPending ∧ target = t.state.curr ∧ ∃ i, target = .Token i)) : ResourceTypes t := by
-  refine ⟨fun l => (started l).elim, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rw [types]
+    intro i lo hi
+    by_cases old : i < s.state.next_token_id
+    · exact .inl (h.typed entered i lo old)
+    · obtain ⟨bump, phase, curr⟩ := tokens.resolve_left (by omega)
+      exact .inr ⟨phase, curr.trans (congrArg CoroutineId.Token (by omega))⟩
   · rw [types, resolver]; exact fun k mem => (h.bindings k mem).extend more
   · rw [types]; exact fun x mem => ⟨(args x mem).1.extend more, (args x mem).2⟩
   rw [types, stack]
@@ -225,13 +247,21 @@ theorem ResourceTypes.push {s t : SpecState} (h : ResourceTypes s) {target : Cor
 /-- Steps that leave the stack alone after constructor entry cannot expose an untyped token. -/
 theorem ResourceTypes.move {s t : SpecState} (h : ResourceTypes s)
     (entered : s.state.curr_cid_phase ≠ .CtorEnterPending ∨ «starstream::is_utxo» s.state.curr = true)
-    (started : t.state.tx_phase ≠ .Loading)
+    (tokens : t.state.next_token_id = s.state.next_token_id)
     (types : t.state.token_type_ids = s.state.token_type_ids)
     (resolver : TypedBindings s.state.token_type_ids s.state.enabled_methods t.state.resource_resolver)
     (args : TypedArguments s.state.token_type_ids s.state.enabled_methods t.state.pending_resources)
     (stack : t.state.instance_stack = s.state.instance_stack)
     (more : ∀ k, k ∈ s.state.enabled_methods → k ∈ t.state.enabled_methods) : ResourceTypes t := by
-  refine ⟨fun l => (started l).elim, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rw [types, tokens]
+    intro i lo hi
+    left
+    apply (h.allocated i lo hi).resolve_right
+    rintro ⟨phase, eq⟩
+    have utxo := entered.resolve_left fun ne => ne phase
+    rw [eq] at utxo
+    contradiction
   · rw [types]; exact fun k mem => (resolver k mem).extend more
   · rw [types]; exact fun x mem => ⟨(args x mem).1.extend more, (args x mem).2⟩
   rw [types, stack]

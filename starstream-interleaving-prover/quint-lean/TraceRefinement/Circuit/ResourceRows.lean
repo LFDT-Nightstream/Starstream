@@ -78,6 +78,9 @@ theorem resolverGate {op w} (sel : Selected op w) (sat : circuit.Sat w) :
 
 def secondHandle := column "COL_RESOURCE_RESOLVER_SECOND_ADDR_HANDLE"
 def secondValue := column "COL_RESOLVER_SECOND_VALUE"
+/-- GetTokenStorage reuses the second resolver value column for the owner read
+from token owner RAM. Rust names this use `COL_OUTPUT_TOKEN_OWNER`. -/
+def outputTokenOwner := column "COL_RESOLVER_SECOND_VALUE"
 def primaryRead := column "COL_RESOURCE_RESOLVER_READ"
 def secondRead := column "COL_RESOLVER_SECOND_READ"
 

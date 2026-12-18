@@ -44,6 +44,32 @@ private theorem getStorageStep {events : EventSet} (s : SpecState) (storage : Li
   refine ⟨.GetStorageEvent storage, available, rfl, idle, ?_, allocated, live.2, valid, rfl⟩
   simp [FieldRepresentation.get, getFrom, run, root]
 
+private def outputTokenIndex (s : SpecState) := s.state.output_cursor - s.state.next_utxo_id
+
+private def afterGetTokenStorage (s : SpecState) (typeId : Int) (storage : List Int) : SpecState :=
+  let i := outputTokenIndex s
+  let owner := Quint.Map.get s.state.token_owners (.Token i)
+  { last_event := .GetTokenStorageEvent { token_type_id := typeId, storage }, state := { s.state with
+      output_tokens := s.state.output_tokens ++ [
+        { token := i, owner := «starstream::coroutine_local_id» owner, storage }]
+      output_cursor := s.state.output_cursor + 1 } }
+
+private theorem getTokenStorageStep {events : EventSet} (s : SpecState) (typeId : Int) (storage : List Int)
+    (idle : s.state.abi_read_remaining = 0) (run : s.state.tx_phase = .Running)
+    (root : s.state.curr = .Coord 0)
+    (lo : 0 ≤ outputTokenIndex s) (hi : outputTokenIndex s < s.state.next_token_id)
+    (typed : Quint.Map.get s.state.token_type_ids (.Token (outputTokenIndex s)) = typeId)
+    (owned : CoroutineId.Token (outputTokenIndex s) ∈ s.state.token_owners)
+    (utxo : «starstream::is_utxo» (Quint.Map.get s.state.token_owners (.Token (outputTokenIndex s))) = true)
+    (valid : «starstream::valid_value» storage = true)
+    (available : lean_bridge.Event.GetTokenStorageEvent { token_type_id := typeId, storage } ∈ events) :
+    BridgeStep events s .take_get_token_storage (afterGetTokenStorage s typeId storage) := by
+  simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_get_token_storage.ext.derived_eq,
+    take_get_token_storage.ext.tr, finalization_allowed, execution_finished]
+  refine ⟨.GetTokenStorageEvent { token_type_id := typeId, storage }, available, rfl, ?_, idle,
+    lo, hi, typed, (Quint.Map.mem_keys _ _).mpr owned, utxo, valid, rfl⟩
+  simp [FieldRepresentation.get, getFrom, run, root]
+
 private def afterReadAbi (s : SpecState) (method : String) : SpecState :=
   { last_event := .ReadAbiEvent method, state := { s.state with
       tx_outputs := s.state.tx_outputs.modify (s.state.tx_outputs.length - 1)
@@ -67,12 +93,14 @@ private theorem readAbiStep {events : EventSet} (s : SpecState) (method : String
     ite_eq_right (by omega : ¬ (s.state.tx_outputs.length : Int) - 1 < 0), index]
   rfl
 
-/-- GetStorage and SkipConsumed advance the cursor. ReadAbi visits the
+/-- Storage reads and SkipConsumed advance the cursor. ReadAbi visits the
 registrations of the most recently emitted output in order. -/
-theorem advanceUtxoOutput {events : EventSet} {op w m f s}
+theorem advanceOutput {events : EventSet} {op w m f s}
     (which : OutputRows.changesScan op) (sel : ExecutionRows.Selected op w)
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
-    (rep : Represents (registers (circuit.stateIn w)) m s) (wf : WellFormed s) (available : RowAvailable events w) :
+    (rep : Represents (registers (circuit.stateIn w)) m s) (wf : WellFormed s) (available : RowAvailable events w)
+    (owner : circuit.env w ExecutionRows.Opcode.getTokenStorage.selector = 1 →
+      ∃ i, word w ResourceRows.outputTokenOwner = coroutineCode (.Utxo i)) :
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧
       t.state.tx_signers = s.state.tx_signers := by
   obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, result, nextCoord, nextUtxo, _,
@@ -80,6 +108,7 @@ theorem advanceUtxoOutput {events : EventSet} {op w m f s}
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextCoord nextUtxo resources stamps tokens result
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   let t := if op = .readAbi then afterReadAbi s (Operands.eventIdentity w)
+    else if op = .getTokenStorage then afterGetTokenStorage s (word w ResourceRows.tokenTypeId) (Operands.result w)
     else if op = .skipConsumed then afterSkipConsumed s else afterGetStorage s (Operands.result w)
   have cursor : word w OutputRows.cursor = s.state.output_cursor := scan.1
   have step : s.state.curr = .Coord 0 ∧ s.state.tx_phase = .Running ∧
@@ -89,31 +118,53 @@ theorem advanceUtxoOutput {events : EventSet} {op w m f s}
       word w (CircuitRow.column "COL_EFFECT_DEPTH_AFTER") = word w (CircuitRow.column "COL_EFFECT_DEPTH_BEFORE") ∧
       MatchingStep events w s t ∧ OutputScan (rowRegisters w "_AFTER") t := by
     rcases which with scans | rfl
-    · obtain ⟨before, txOut, current, idle, phaseOut, headOut, depthOut⟩ := OutputRows.state scans sel satisfied
+    · obtain ⟨before, txOut, current, idle, phaseOut, headOut, depthOut⟩ := OutputRows.state sel satisfied scans
       have running : s.state.tx_phase = .Running := by
         have eq := before.symm.trans tx
         revert eq; cases s.state.tx_phase <;> decide
       have root : s.state.curr = .Coord 0 := coroutineCode_injective (curr.symm.trans current)
-      have lo : 0 ≤ s.state.output_cursor := cursor ▸ Int.natCast_nonneg _
-      have hi : s.state.output_cursor < s.state.next_utxo_id :=
-        cursor ▸ nextUtxo ▸ OutputRows.allocated scans sel satisfied
-      have mem := wf.allocatedUtxo _ lo hi
-      have read := OutputRows.readCount scans sel satisfied replay
-      rw [cursor] at read
-      have count := (counts _ _ read).1 (wf.targets _ mem).2.1
       have ready := scan.2.1.symm.trans idle
-      have advanced := (OutputRows.advance scans sel satisfied).trans (congrArg (· + 1) cursor)
+      have advanced := (OutputRows.advance sel satisfied scans).trans (congrArg (· + 1) cursor)
       refine ⟨root, running, txOut.trans (before.symm.trans tx), phaseOut, headOut, depthOut, ?_⟩
-      rcases scans with rfl | rfl
-      · obtain ⟨zero, kept, ordinal⟩ := OutputRows.skip sel satisfied
-        have dead := wf.output.consumed wf.lifecycle running root lo hi (count.symm.trans zero)
-        have step := skipConsumedStep s ready running root hi dead (available _ sel.active)
-        exact ⟨matchingStepOfBranch .skipConsumed sel.active rfl step,
+      rcases scans with scans | rfl
+      · have lo : 0 ≤ s.state.output_cursor := cursor ▸ Int.natCast_nonneg _
+        have hi : s.state.output_cursor < s.state.next_utxo_id :=
+          cursor ▸ nextUtxo ▸ OutputRows.allocated scans sel satisfied
+        have mem := wf.allocatedUtxo _ lo hi
+        have read := OutputRows.readCount scans sel satisfied replay
+        rw [cursor] at read
+        have count := (counts _ _ read).1 (wf.targets _ mem).2.1
+        rcases scans with rfl | rfl
+        · obtain ⟨zero, kept, ordinal⟩ := OutputRows.skip sel satisfied
+          have dead := wf.output.consumed wf.lifecycle running root lo hi (count.symm.trans zero)
+          have step := skipConsumedStep s ready running root hi dead (available _ sel.active)
+          exact ⟨matchingStepOfBranch .skipConsumed sel.active rfl step,
+            advanced, kept.trans scan.2.1, ordinal.trans scan.2.2⟩
+        · obtain ⟨positive, loaded, reset⟩ := OutputRows.getStorage sel satisfied
+          have live := wf.output.live wf.lifecycle lo hi (count ▸ positive)
+          have step := getStorageStep s _ ready running root hi live (Operands.validResult w) (available _ sel.active)
+          exact ⟨matchingStepOfBranch .getStorage sel.active rfl step, advanced, loaded.trans count, reset⟩
+      · have bounds := OutputRows.getTokenStorage sel satisfied
+        dsimp only at bounds
+        change word w (CircuitRow.column "COL_NEXT_UTXO_ID_BEFORE") = s.state.next_utxo_id at nextUtxo
+        have allocator : word w (CircuitRow.column "COL_NEXT_TOKEN_ID_BEFORE") = s.state.next_token_id := tokens.allocator
+        rw [cursor, nextUtxo, allocator] at bounds
+        obtain ⟨lo, hi, address, kept, ordinal⟩ := bounds
+        obtain ⟨typeRead, ownerRead⟩ := ResourceMemory.outputToken sel satisfied replay
+        change word w (CircuitRow.column "COL_EVENT_OWNER") = coroutineCode (.Token (outputTokenIndex s)) at address
+        rw [address] at typeRead ownerRead
+        have mem := wf.types.typed (wf.context.root root).2.1 _ lo hi
+        have typed := tokens.tokenTypes _ mem _ typeRead
+        obtain ⟨j, packed⟩ := owner sel.active
+        obtain ⟨bound, code⟩ := tokens.owners _ _ ownerRead
+        have owned := bound.mpr fun zero => by
+          have eq : CoroutineId.Utxo j = .Coord 0 := coroutineCode_injective (packed.symm.trans zero)
+          contradiction
+        have utxo := coroutineCode_injective ((code owned).symm.trans packed)
+        have step := getTokenStorageStep s _ _ ready running root lo hi typed.symm owned
+          (by rw [utxo]; rfl) (Operands.validResult w) (available _ sel.active)
+        exact ⟨matchingStepOfBranch .getTokenStorage sel.active rfl step,
           advanced, kept.trans scan.2.1, ordinal.trans scan.2.2⟩
-      · obtain ⟨positive, loaded, reset⟩ := OutputRows.getStorage sel satisfied
-        have live := wf.output.live wf.lifecycle lo hi (count ▸ positive)
-        have step := getStorageStep s _ ready running root hi live (Operands.validResult w) (available _ sel.active)
-        exact ⟨matchingStepOfBranch .getStorage sel.active rfl step, advanced, loaded.trans count, reset⟩
     · obtain ⟨positive, dec, inc⟩ := OutputRows.readCounters sel satisfied
       obtain ⟨txOut, phaseOut, headOut, depthOut, kept⟩ := OutputRows.readState sel satisfied
       have pos : 0 < s.state.abi_read_remaining := scan.2.1 ▸ positive
@@ -126,10 +177,10 @@ theorem advanceUtxoOutput {events : EventSet} {op w m f s}
         matchingStepOfBranch .readAbi sel.active rfl read, kept.trans cursor,
         dec.trans (congrArg (· - 1) scan.2.1), inc.trans (congrArg (· + 1) scan.2.2)⟩
   obtain ⟨root, running, txOut, phaseOut, headOut, depthOut, matched, scanOut⟩ := step
-  refine ⟨t, matched, ?_, by rcases which with (rfl | rfl) | rfl <;> rfl⟩
+  refine ⟨t, matched, ?_, by rcases which with ((rfl | rfl) | rfl) | rfl <;> rfl⟩
   have pendingKept := OutputRows.pending sel satisfied which
   obtain ⟨noSearch, noCtor, noCall⟩ := wf.context.root root
-  rcases which with (rfl | rfl) | rfl <;> (
+  rcases which with ((rfl | rfl) | rfl) | rfl <;> (
     have parents := BoundaryReplay.parentUnwritten sel (by decide) replay
     constructor <;> try first | rw [registersOut] | rw [parents]
     case abiMethods => exact ordinals.keep (by decide) sel satisfied replay rfl

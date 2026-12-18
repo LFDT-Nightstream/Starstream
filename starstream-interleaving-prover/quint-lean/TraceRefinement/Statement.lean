@@ -54,11 +54,19 @@ structure EntryIds (w : circuit.Assignment) : Prop where
       (∃ i, 0 ≤ i ∧ i < word w (CircuitRow.column "COL_NEXT_UTXO_ID_BEFORE") ∧ id = coroutineCode (.Utxo i)) ∨
       (∃ i, 0 ≤ i ∧ i < word w (CircuitRow.column "COL_NEXT_TOKEN_ID_BEFORE") ∧ id = coroutineCode (.Token i)))
 
-def ValidEntryIds (rows : List circuit.Assignment) : Prop :=
-  ∀ w ∈ rows, circuit.env w ExecutionRows.Opcode.beginExecution.selector = 1 → EntryIds w
+/-- Packed IDs checked against the transaction outside the exported rows. -/
+structure TransactionIds (w : circuit.Assignment) : Prop where
+  entry : circuit.env w ExecutionRows.Opcode.beginExecution.selector = 1 → EntryIds w
+  owner : circuit.env w ExecutionRows.Opcode.getTokenStorage.selector = 1 →
+    ∃ i, word w ResourceRows.outputTokenOwner = coroutineCode (.Utxo i)
+
+def ValidTransactionIds (rows : List circuit.Assignment) : Prop :=
+  ∀ w ∈ rows, TransactionIds w
 
 def rowEvent (w : circuit.Assignment) : ExecutionRows.Opcode → lean_bridge.Event
   | .readAbi => .ReadAbiEvent (Operands.eventIdentity w)
+  | .getTokenStorage => .GetTokenStorageEvent {
+      token_type_id := word w ResourceRows.tokenTypeId, storage := Operands.result w }
   | .getStorage => .GetStorageEvent (Operands.result w)
   | .skipConsumed => .SkipConsumedEvent
   | .attach => .AttachEvent { token := word w ResourceRows.handle, destination := word w ResourceRows.secondHandle }
@@ -111,7 +119,7 @@ def MatchesEvent (w : circuit.Assignment) (event : lean_bridge.Event) : Prop :=
 
 private def supportedOpcodes : List ExecutionRows.Opcode :=
   [.assertSignedBy, .hasMethod, .callMethod, .callCoordinator, .enterCall, .upcast, .attach, .enterAttach, .yieldBegin, .registerMethod,
-   .setStorage, .preloadMethod, .beginExecution, .getStorage, .skipConsumed, .readAbi,
+   .setStorage, .preloadMethod, .beginExecution, .getStorage, .getTokenStorage, .skipConsumed, .readAbi,
    .popEffectHandlerFrame, .pushEffectHandlerFrame, .addEffectHandler,
    .raiseEffect, .skipEffectHandler, .enterEffectHandler, .exitEffectHandler, .resumeEffect,
    .receiveCallResult, .returnCall, .newUtxo, .enterConstructor, .mint, .enterMint, .receiveNewResourceHandle]

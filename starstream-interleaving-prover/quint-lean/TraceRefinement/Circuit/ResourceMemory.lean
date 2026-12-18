@@ -178,16 +178,33 @@ theorem tokenTypesStable {op w m f} (other : op ≠ .enterMint ∧ op ≠ .setSt
   change ((circuit.env w tokenTypeWrite).val : Int) = 0
   rw [tokenTypeGate sel sat, ite_eq_right other.1, (loadsOff sel sat other.2).2, add_zero]; rfl
 
-/-- The callback reads the type recorded for the current token. -/
+private theorem readTypeAtOwner {op w m f} (which : op = .enterAttach ∨ op = .getTokenStorage)
+    (sel : Selected op w) (sat : circuit.Sat w)
+    (replay : Replay m (circuit.events w) f) :
+    m tokenTypeIds [word w (column "COL_EVENT_OWNER")] = some (word w tokenTypeId) := by
+  rcases which with rfl | rfl <;> (
+    have off : circuit.memoryWitness w tokenTypeWrite = 0 := by
+      change ((circuit.env w tokenTypeWrite).val : Int) = 0
+      rw [tokenTypeGate sel sat, ite_eq_right (by decide), (loadsOff sel sat (by decide)).2, add_zero]; rfl
+    exact (EffectPorts.noWrite replay tokenTypeIds tokenTypeWrite off (by decide)).2 _ _
+      (EffectPorts.readEvent (cs := [column "COL_EVENT_OWNER"]) (v := tokenTypeId) (on := EffectPorts.on sel) (by decide)))
+
 theorem readTokenType {w m f} (sel : Selected .enterAttach w) (sat : circuit.Sat w)
     (replay : Replay m (circuit.events w) f) :
     m tokenTypeIds [word w (column "COL_CURR_BEFORE")] = some (word w tokenTypeId) := by
-  have off : circuit.memoryWitness w tokenTypeWrite = 0 := by
-    change ((circuit.env w tokenTypeWrite).val : Int) = 0
-    rw [tokenTypeGate sel sat, ite_eq_right (by decide), (loadsOff sel sat (by decide)).2, add_zero]; rfl
   rw [← (enterAttachBinding sel sat).2.2]
-  exact (EffectPorts.noWrite replay tokenTypeIds tokenTypeWrite off (by decide)).2 _ _
-    (EffectPorts.readEvent (cs := [column "COL_EVENT_OWNER"]) (v := tokenTypeId) (on := EffectPorts.on sel) (by decide))
+  exact readTypeAtOwner (.inl rfl) sel sat replay
+
+/-- Both output reads use the same packed token ID. -/
+theorem outputToken {w m f} (sel : Selected .getTokenStorage w) (sat : circuit.Sat w)
+    (replay : Replay m (circuit.events w) f) :
+    m tokenTypeIds [word w (column "COL_EVENT_OWNER")] = some (word w tokenTypeId) ∧
+    m tokenOwners [word w (column "COL_EVENT_OWNER")] = some (word w outputTokenOwner) :=
+  ⟨readTypeAtOwner (.inr rfl) sel sat replay,
+    (EffectPorts.noWrite replay tokenOwners Opcode.attach.selector
+      (EffectPorts.off sel (by decide)) (by decide)).2 _ _
+        (EffectPorts.readEvent (cs := [column "COL_EVENT_OWNER"]) (v := outputTokenOwner)
+          (on := EffectPorts.on sel) (by decide))⟩
 
 theorem writeTokenType {w m f} (on : EffectPorts.gate w tokenTypeWrite)
     (replay : Replay m (circuit.events w) f) (a : Address) :

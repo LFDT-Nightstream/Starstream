@@ -2,7 +2,7 @@
 
 This experiment checks segments containing signer checks, effect-scope updates, handler dispatch,
 returns, UTXO creation, input loading, transaction entry, method registration, queries, calls and entry, coordinator calls and entry,
-token minting, constructor entry, handle receipt, upcasts, token attachment and the UTXO output scan against
+token minting, constructor entry, handle receipt, upcasts, token attachment and the UTXO and token output scan against
 the imported Quint actions and the Rust circuit export. Install the Quint CLI pinned
 by the specification and run the check from the repository root:
 
@@ -69,15 +69,15 @@ The rest is internal and sits under `TraceRefinement/`:
 
 - `traceRefinement` takes an accepted circuit run, an abstract starting state
   represented by its input columns and initial memory, a signer preload
-  predicate on that memory and `ValidEntryIds` for the rows. `Supported` checks the selector against the
-  thirty-one supported opcodes. For a supported trace, the theorem
+  predicate on that memory and `ValidTransactionIds` for the rows. `Supported` checks the selector against the
+  thirty-two supported opcodes. For a supported trace, the theorem
   constructs a sequence of Quint steps and proves that the output columns
   and final memory represent the final abstract state. The signer preload
   predicate also holds at the end.
 - `segmentRefinement` applies the same theorem to a nonempty contiguous
   segment. Memory replay supplies its two memory boundaries. The prefix and
-  suffix can contain arbitrary opcodes. Only entry rows in the segment
-  require `ValidEntryIds`. The starting abstract state must
+  suffix can contain arbitrary opcodes. Only entry and token output rows in the segment
+  impose obligations under `ValidTransactionIds`. The starting abstract state must
   represent the segment's entry boundary and be well formed. Both theorems
   return `WellFormed` of the final state, so adjacent segments compose.
 - `wellFormedPreserved` proves that every step of the imported Quint system
@@ -104,7 +104,7 @@ The rest is internal and sits under `TraceRefinement/`:
   and operands against the circuit row. `branchRecordsEvent` proves that every
   branch of `take` leaves in `last_event` an event from that set with the
   branch's own constructor, so labelling a step by `last_event` loses nothing.
-  The axiom check on `segmentRefinement` covers all thirty-one opcode proofs and
+  The axiom check on `segmentRefinement` covers all thirty-two opcode proofs and
   the whole-run theorem.
 
 ### Boundary representation
@@ -132,7 +132,7 @@ a method sets it, and loading a token preserves it. `BeginExecution` requires
 the flag to be set and changes the transaction phase to `Running`.
 
 `Represents.output` tracks the output cursor, remaining ABI reads and
-next ABI ordinal. `SkipConsumed` and `GetStorage` advance the cursor
+next ABI ordinal. `SkipConsumed`, `GetStorage` and `GetTokenStorage` advance the cursor
 when no ABI reads are pending. `GetStorage` loads the registration count
 and resets the ordinal to zero. Each `ReadAbi` increments the ordinal
 and decrements the remaining count while the cursor stays fixed.
@@ -142,6 +142,7 @@ Quint reconstructs transaction IO as it runs. `SetStorage` appends a UTXO or
 token input and `PreloadMethod` extends the last UTXO's method list.
 `GetStorage` appends a live UTXO with storage from the result root and
 an initially empty method list. `ReadAbi` appends a method to that list.
+`GetTokenStorage` appends a token with its owner from RAM and storage from the result root.
 The bridge exposes the `transaction_statement` projection. The refinement theorems do not yet relate
 these records to the circuit's IO digest or prove the verifier's final
 statement comparison.
@@ -154,7 +155,7 @@ checks that the count equals Quint's `RESOURCE_SLOTS`.
 
 **Entry IDs.** `BeginExecution` takes its four packed IDs directly from
 `COL_PENDING_RESOURCES_AFTER`. Both public refinement theorems require
-`ValidEntryIds` for these rows. Each word must fit in 32 bits and
+`ValidTransactionIds` for these rows. Each word must fit in 32 bits and
 either be zero or encode a UTXO or token below the corresponding input
 allocator. Lean proves that Quint decodes these
 words to loaded coroutine IDs or empty slots and that encoding them again recovers the pending
@@ -166,6 +167,13 @@ against the statement's input lists. Connecting the statement to the row
 requires the IO commitment. Neither the verifier nor Quint's `begin_execution`
 orders the slots. The entry coordinator's `EnterCall` requires the empty
 slots to be trailing.
+
+**Token output owners.** `ValidTransactionIds` also requires the owner
+word on each `GetTokenStorage` row to encode a UTXO. The exported row
+reads that word from owner RAM, where zero would mean detached.
+[The verifier](../src/transaction_commitment.rs) packs each statement
+owner as a UTXO in the output token record. As with entry IDs, relating
+the committed record to the row remains outside this proof.
 
 [`MethodCounts`](TraceRefinement/Bridge/MethodCounts.lean) relates each readable
 ABI count cell to Quint's `abi_method_count` when the UTXO has an entry.
@@ -369,7 +377,7 @@ show. Its fields capture the following facts.
   type ID and a UTXO owner with an enabled-method set. This lets
   `EnterAttach` bind a handle to the owner.
 - [`ResourceTypes`](TraceRefinement/Spec/ResourceTypes.lean) tracks token type
-  IDs during loading and checks that resource arguments, resolver bindings
+  IDs for all allocated tokens and checks that resource arguments, resolver bindings
   and stacked instances have the required token type or UTXO method-table entry. `TypedArguments` excludes
   coordinators from pending resources, so a supplied ID cannot be the zero
   sentinel. Between `Mint` and `EnterMint`
@@ -391,7 +399,7 @@ against the frame's expected result.
 fails on a missing map key, an out-of-range list index or a slice past the
 end, where the Lean embedding returns a default. A Lean step could then exist
 where Quint has none. These are the partial operations in the actions covered by the
-thirty-one supported opcodes and what makes each defined:
+thirty-two supported opcodes and what makes each defined:
 
 | Operation | Where | Defined by |
 | --- | --- | --- |
@@ -409,6 +417,8 @@ thirty-one supported opcodes and what makes each defined:
 | `utxo_lifecycle.get(Utxo(output_cursor))` | skip consumed and get storage | The cursor is in range. `OutputInvariant` gives the UTXO a method-table entry and `MethodLifecycle` gives it a lifecycle entry. |
 | `abi_method_count.get(Utxo(output_cursor))` | get storage | `WellFormed.allocatedUtxo` and `MethodTargets` give the UTXO a count entry. |
 | `abi_registrations.get(Utxo(output_cursor - 1))[abi_read_ordinal]` | read ABI | `WellFormed.allocatedUtxo` and `MethodTargets` give the registration entry. `AbiState` and the positive remaining count put the ordinal inside the list. |
+| `token_type_ids.get(Token(i))` | get token storage | The scan proves `0 ≤ i < next_token_id`. `ResourceTypes` gives the type entry because `Coord(0)` cannot be awaiting constructor entry. |
+| `token_owners.get(Token(i))` | get token storage | The packed UTXO owner is nonzero, so `TokenOwners` gives membership and the matching owner. |
 | `tx_outputs.last()` and `replaceAt` | read ABI | `AbiState` guarantees a previous output while reads remain. |
 | `enabled_methods.get(curr)` | return by a UTXO | `Enabled` |
 | `enabled_methods.get` in `last_input_has_abi` | load a UTXO or begin execution | With no inputs, Quint short-circuits the guard. Otherwise `WellFormed.allocatedUtxo` covers the previous UTXO during loading. |
@@ -468,6 +478,7 @@ remains separate work.
 | `SetStorage` | Exactly one load bit is set. Both branches take storage from the argument root and advance the corresponding allocator. A UTXO load requires zero tokens and at least one method on the preceding UTXO (if any), then starts an empty ABI. A token load writes the type at the next token's packed ID and preserves the preloaded owner. |
 | `BeginExecution` | The last input has an ABI or no UTXO was loaded. The row pushes the entry frame on an empty call stack and hands the script identity, arguments and four packed IDs to the fresh coordinator in `CallEnterPending`. The entry coordinator occupies index zero in Quint and has no instance RAM slot. |
 | `GetStorage` | With control at `Coord(0)` and no outstanding ABI reads, the row reads a nonzero method count at the cursor. It emits the live UTXO's storage, advances the cursor and starts reading the ABI at ordinal zero. |
+| `GetTokenStorage` | The token index is the cursor minus the UTXO count. The row reads the token type and owner at the packed token ID, emits storage and advances the cursor without changing the ABI counters. |
 | `ReadAbi` | The row reads the next registered method of the UTXO just scanned and appends it to the last output. Both counters are bytes, so the decrement and increment cannot wrap. |
 | `SkipConsumed` | Control has returned to `Coord(0)` and no ABI reads remain. The row reads a zero method count at the current UTXO index, which implies consumption, then advances the output cursor. |
 | `PreloadMethod` | During loading, before any tokens, the row appends the decoded method to the last input UTXO's ABI. Its boundary ID equals both `4 * next_utxo_id - 3` and `4 * index + 1`, so the count and membership writes target that input. |
@@ -482,7 +493,7 @@ range facts from the exported R1CS rows.
 [StorageRows.lean](TraceRefinement/Circuit/StorageRows.lean) proves the load split,
 allocator updates, ABI flag transitions and token write address.
 [OutputRows.lean](TraceRefinement/Circuit/OutputRows.lean) proves the cursor bound,
-the count read address and the cursor increment.
+the UTXO count address, the packed token ID and the cursor increment.
 [CoordinatorRows.lean](TraceRefinement/Circuit/CoordinatorRows.lean) relates the packed
 resource kinds to resolver reads and the pending IDs.
 [EffectFrame.lean](TraceRefinement/Bridge/EffectFrame.lean),
