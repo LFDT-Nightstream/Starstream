@@ -27,7 +27,7 @@ theorem advanceReturn {events : EventSet} {w m f s} (sel : ExecutionRows.Selecte
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
     (rep : Represents (registers (circuit.stateIn w)) m s) (wf : WellFormed s) (available : RowAvailable events w) :
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.state.tx_signers = s.state.tx_signers := by
-  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, _, resources, counts, stamps, tokens, _, _, scan⟩ := rep
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, _, resources, counts, stamps, tokens, _, _, scan, ordinals⟩ := rep
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextCoord nextUtxo resources stamps tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have methods := EffectDictionary.lengthPreserved satisfied
@@ -88,6 +88,7 @@ theorem advanceReturn {events : EventSet} {w m f s} (sel : ExecutionRows.Selecte
   refine ⟨afterReturn s (Operands.result w), matchingStepOfBranch .returnCall sel.active rfl
     (returnStep s _ allowed (Operands.validResult w) kind balanced unit (available _ sel.active)), ?_, rfl⟩
   constructor <;> try first | rw [registersOut] | rw [parents]
+  case abiMethods => exact ordinals.keep (by decide) sel satisfied replay rfl
   case output => exact outputStable (by decide) sel satisfied scan rfl rfl rfl
   case lastInput => exact lastInputRunning running.2
   · exact ht

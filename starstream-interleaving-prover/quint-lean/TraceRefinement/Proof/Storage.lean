@@ -17,7 +17,7 @@ theorem advanceStorage {events : EventSet} {w m f s} (sel : ExecutionRows.Select
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧
       t.state.tx_signers = s.state.tx_signers := by
   obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, _,
-    resources, counts, stamps, tokens, _, abi, scan⟩ := rep
+    resources, counts, stamps, tokens, _, abi, scan, ordinals⟩ := rep
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextCoord nextUtxo resources stamps tokens abi
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   obtain ⟨before, txOut, phaseOut, headOut, depthOut⟩ := StorageRows.loading sel satisfied
@@ -51,6 +51,7 @@ theorem advanceStorage {events : EventSet} {w m f s} (sel : ExecutionRows.Select
     case methodCounts => exact counts.allocateUtxo (by decide) sel satisfied replay rfl rfl
     case membership => exact stamps.allocateUtxo (by decide) sel satisfied replay rfl rfl
     case tokens => exact tokens.loadUtxo sel satisfied replay off _
+    case abiMethods => exact ordinals.clear (by decide) sel satisfied replay rfl
     case output => exact outputStable (by decide) sel satisfied scan rfl rfl rfl
     case lastInput =>
       have nonneg : 0 ≤ s.state.next_utxo_id := by rw [← nextUtxo]; exact Int.natCast_nonneg _
@@ -70,6 +71,7 @@ theorem advanceStorage {events : EventSet} {w m f s} (sel : ExecutionRows.Select
     case methodCounts => exact counts.keep (by decide) sel satisfied replay rfl rfl
     case membership => exact stamps.keep (by decide) sel satisfied replay rfl rfl
     case tokens => exact tokens.loadToken sel satisfied replay on _
+    case abiMethods => exact ordinals.keep (by decide) sel satisfied replay rfl
     case output => exact outputStable (by decide) sel satisfied scan rfl rfl rfl
     case lastInput => exact fun _ => (StorageRows.tokenAbi sel satisfied on).trans flag
   case inl.txPhase | inr.txPhase => exact txOut.trans tx

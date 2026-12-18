@@ -8,11 +8,11 @@ import TraceRefinement.Bridge.CallFrames
 import TraceRefinement.Bridge.Encoding
 import TraceRefinement.Bridge.Resources
 import TraceRefinement.Bridge.Tokens
-import TraceRefinement.Bridge.MethodCounts
+import TraceRefinement.Bridge.AbiMethods
 import TraceRefinement.Bridge.MethodMembership
 
 /-! The definitions the public theorems in `TraceRefinement.lean` are stated with. No proofs.
-`Represents` also refers to `DispatchContext`, `CallFrames`, `Resources`, `MethodCounts`, `MethodMembership`, `Tokens` and `Preloaded`, which are defined next
+`Represents` also refers to `DispatchContext`, `CallFrames`, `Resources`, `MethodCounts`, `AbiMethods`, `MethodMembership`, `Tokens` and `Preloaded`, which are defined next
 to their lemmas under `Bridge/`. `WellFormed` is in `Spec/Invariant.lean`. -/
 
 open Veil StarstreamCircuit lean_bridge
@@ -58,6 +58,7 @@ def ValidEntryIds (rows : List circuit.Assignment) : Prop :=
   ∀ w ∈ rows, circuit.env w ExecutionRows.Opcode.beginExecution.selector = 1 → EntryIds w
 
 def rowEvent (w : circuit.Assignment) : ExecutionRows.Opcode → lean_bridge.Event
+  | .readAbi => .ReadAbiEvent (Operands.eventIdentity w)
   | .getStorage => .GetStorageEvent (Operands.result w)
   | .skipConsumed => .SkipConsumedEvent
   | .attach => .AttachEvent { token := word w ResourceRows.handle, destination := word w ResourceRows.secondHandle }
@@ -110,7 +111,7 @@ def MatchesEvent (w : circuit.Assignment) (event : lean_bridge.Event) : Prop :=
 
 private def supportedOpcodes : List ExecutionRows.Opcode :=
   [.assertSignedBy, .hasMethod, .callMethod, .callCoordinator, .enterCall, .upcast, .attach, .enterAttach, .yieldBegin, .registerMethod,
-   .setStorage, .preloadMethod, .beginExecution, .getStorage, .skipConsumed,
+   .setStorage, .preloadMethod, .beginExecution, .getStorage, .skipConsumed, .readAbi,
    .popEffectHandlerFrame, .pushEffectHandlerFrame, .addEffectHandler,
    .raiseEffect, .skipEffectHandler, .enterEffectHandler, .exitEffectHandler, .resumeEffect,
    .receiveCallResult, .returnCall, .newUtxo, .enterConstructor, .mint, .enterMint, .receiveNewResourceHandle]
@@ -246,7 +247,7 @@ def OutputScan (r : Registers) (s : SpecState) : Prop :=
 
 /-- Relates the registers and memory at a circuit boundary to the Quint state.
 The relation covers signer checks, effect scopes and dispatch, calls and returns,
-resource handles, token ownership, ABI method counts and membership, and the output scan.
+resource handles, token ownership, ABI method counts, order and membership, and the output scan.
 
 Scope metadata describes allocated nodes. For each valid method slot, registration agrees with
 set membership, including at future node IDs where the effect is still unregistered. The frame
@@ -288,6 +289,7 @@ structure Represents (registers : Registers) (memory : MemoryState) (s : SpecSta
   lastInput : registers.txPhase = txPhaseCode .Loading →
     registers.lastInputHasAbi = if lastInputHasAbi s then 1 else 0
   output : OutputScan registers s
+  abiMethods : AbiMethods registers.methods memory s
 
 def Supported (w : circuit.Assignment) : Prop :=
   ∃ op : ExecutionRows.Opcode, circuit.env w op.selector = 1

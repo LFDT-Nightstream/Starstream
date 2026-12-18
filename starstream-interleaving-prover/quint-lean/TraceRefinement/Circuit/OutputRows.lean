@@ -24,8 +24,11 @@ private def k (v : F) : Lin Params.v1Modulus := ⟨v, []⟩
 def scansUtxo (op : Opcode) := op = .skipConsumed ∨ op = .getStorage
 instance (op : Opcode) : Decidable (scansUtxo op) := by unfold scansUtxo; infer_instance
 
+def changesScan (op : Opcode) := scansUtxo op ∨ op = .readAbi
+instance (op : Opcode) : Decidable (changesScan op) := by unfold changesScan; infer_instance
+
 /-- Other supported rows leave the output registers unchanged. -/
-theorem stable {op w} (other : ¬scansUtxo op) (sel : Selected op w) (sat : circuit.Sat w) :
+theorem stable {op w} (other : ¬changesScan op) (sel : Selected op w) (sat : circuit.Sat w) :
     word w nextCursor = word w cursor ∧ word w nextRemaining = word w remaining ∧
       word w nextOrdinal = word w ordinal := by
   constructor
@@ -105,10 +108,11 @@ theorem state :
   · rcases which with rfl | rfl <;> exact exported sel sat 5 rows5
   · rcases which with rfl | rfl <;> exact exported sel sat 5 rows5
 
-theorem pending (i : Fin 4) :
+omit which in
+theorem pending (output : changesScan op) (i : Fin 4) :
     word w (column "COL_PENDING_VALUE_AFTER" i) = word w (column "COL_PENDING_VALUE_BEFORE" i) := by
   apply wordEq
-  rcases which with rfl | rfl <;> fin_cases i <;> first | exact exported sel sat 3 rows3 | exact exported sel sat 4 rows4
+  rcases output with (rfl | rfl) | rfl <;> fin_cases i <;> first | exact exported sel sat 3 rows3 | exact exported sel sat 4 rows4
 
 omit which sel sat in
 private theorem sameIndex (cid n i : ZMod Params.v1Modulus)
@@ -161,5 +165,50 @@ theorem getStorage (selected : Selected .getStorage w) (sat : circuit.Sat w) :
   · exact exported selected sat 1 rows1
   · exact exported selected sat 1 rows1
   · exact congrArg (fun x : F => (x.val : Int)) (fixedValue nextOrdinal 0 (exported selected sat 1 rows1))
+
+omit which sel sat in
+/-- The byte bounds exclude wraparound in either direction. -/
+theorem readCounters (selected : Selected .readAbi w) (sat : circuit.Sat w) :
+    0 < word w remaining ∧ word w nextRemaining = word w remaining - 1 ∧
+      word w nextOrdinal = word w ordinal + 1 := by
+  have remBound : (circuit.env w nextRemaining).val < 2^8 := by
+    let ts := termsFor rows74 "COL_ABI_READ_REMAINING_AFTER" nextRemaining
+    apply bounded w sat nextRemaining 8 ts (fromChunk _ rfl 74 (chunk := rows74) rfl (by decide))
+    · exact fun t ht => fromChunk _ rfl 74 rfl
+        ((by decide : ∀ t ∈ ts, bitRow t.1 ∈ rows74.map TaggedRow.row) t ht)
+    · decide
+  have ordBound : (circuit.env w ordinal).val < 2^8 := by
+    let ts := termsFor rows74 "COL_ABI_READ_ORDINAL_BEFORE" ordinal
+    apply bounded w sat ordinal 8 ts (fromChunk _ rfl 74 (chunk := rows74) rfl (by decide))
+    · exact fun t ht => fromChunk _ rfl 74 rfl
+        ((by decide : ∀ t ∈ ts, bitRow t.1 ∈ rows74.map TaggedRow.row) t ht)
+    · decide
+  have dec : word w remaining = word w nextRemaining + 1 := by
+    have h : (⟨k 1, ⟨1, [(nextRemaining,1),(remaining,-1)]⟩, k 0, 0⟩ :
+        Row Params.v1Modulus).Holds (circuit.env w) := exported selected sat 1 rows1
+    apply incWord (by omega)
+    apply Eq.symm
+    apply sub_eq_zero.mp
+    simpa [Row.holds_bilinear, k, Lin.eval, sub_eq_add_neg, add_comm, add_left_comm, add_assoc] using h
+  have lo : 0 ≤ word w nextRemaining := Int.natCast_nonneg _
+  exact ⟨by omega, by omega, incWord (by omega) (incEq (exported selected sat 1 rows1))⟩
+
+omit which sel sat in
+theorem readState (selected : Selected .readAbi w) (sat : circuit.Sat w) :
+    word w (column "COL_TX_PHASE_AFTER") = word w (column "COL_TX_PHASE_BEFORE") ∧
+    word w (column "COL_CURR_PHASE_AFTER") = word w (column "COL_CURR_PHASE_BEFORE") ∧
+    word w (column "COL_EFFECT_HEAD_AFTER") = word w (column "COL_EFFECT_HEAD_BEFORE") ∧
+    word w (column "COL_EFFECT_DEPTH_AFTER") = word w (column "COL_EFFECT_DEPTH_BEFORE") ∧
+    word w nextCursor = word w cursor := by
+  refine ⟨wordEq _ _ ?_, wordEq _ _ ?_, wordEq _ _ ?_, wordEq _ _ ?_, ?_⟩
+  · exact exported selected sat 0 rows0
+  · exact exported selected sat 0 rows0
+  · exact exported selected sat 5 rows5
+  · exact exported selected sat 5 rows5
+  · have h : (⟨⟨0, [(nextCursor,1),(cursor,-1)]⟩, k 1, k 0, 0⟩ :
+        Row Params.v1Modulus).Holds (circuit.env w) := exported selected sat 0 rows0
+    apply congrArg (fun x : F => (x.val : Int))
+    apply sub_eq_zero.mp
+    simpa [Row.holds_bilinear, k, Lin.eval, sub_eq_add_neg] using h
 
 end OutputRows

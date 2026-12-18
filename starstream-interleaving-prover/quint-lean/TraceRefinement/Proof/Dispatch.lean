@@ -21,7 +21,7 @@ theorem advanceRaise {events : EventSet} {w m f s} (sel : ExecutionRows.Selected
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
     (rep : Represents (registers (circuit.stateIn w)) m s) (available : RowAvailable events w) :
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.state.tx_signers = s.state.tx_signers := by
-  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, _, resources, counts, stamps, tokens, _, _, scan⟩ := rep
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, _, resources, counts, stamps, tokens, _, _, scan, ordinals⟩ := rep
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextCoord nextUtxo resources stamps tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have methods := EffectDictionary.lengthPreserved satisfied
@@ -52,6 +52,7 @@ theorem advanceRaise {events : EventSet} {w m f s} (sel : ExecutionRows.Selected
   have stable := ExecutionRows.raiseHeadDepth sel satisfied
   have parents := BoundaryReplay.parentUnwritten sel (by decide) replay
   constructor <;> try first | rw [registersOut] | rw [parents]
+  case abiMethods => exact ordinals.keep (by decide) sel satisfied replay rfl
   case output => exact outputStable (by decide) sel satisfied scan rfl rfl rfl
   case lastInput => exact lastInputRunning running.2
   · exact running.2.trans (running.1.symm.trans tx)
@@ -90,7 +91,7 @@ theorem advanceSearch {events : EventSet} {op w m f s}
     (which : op = .skipEffectHandler ∨ op = .enterEffectHandler) (sel : ExecutionRows.Selected op w)
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f) (rep : Represents (registers (circuit.stateIn w)) m s) (wf : WellFormed s) (available : RowAvailable events w) :
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.state.tx_signers = s.state.tx_signers := by
-  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, _, resources, counts, stamps, tokens, _, _, scan⟩ := rep
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, _, resources, counts, stamps, tokens, _, _, scan, ordinals⟩ := rep
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextCoord nextUtxo resources stamps tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have methods := EffectDictionary.lengthPreserved satisfied
@@ -170,6 +171,7 @@ theorem advanceSearch {events : EventSet} {op w m f s}
         (skipStep s i _ allowed kind identity visible (nth ▸ absent) (available _ sel.active)),
         ?_, rfl⟩
       constructor <;> try first | rw [registersOut] | rw [parents]
+      case abiMethods => exact ordinals.keep (by decide) sel satisfied replay rfl
       case output => exact outputStable (by decide) sel satisfied scan rfl rfl rfl
       case lastInput => exact lastInputRunning running.2
       · exact ht
@@ -219,6 +221,7 @@ theorem advanceSearch {events : EventSet} {op w m f s}
         (enterStep s i id _ _ allowed (Operands.validArguments w) kind identity args visible
           (nth ▸ present) (nth ▸ frame.symm) (available _ sel.active)), ?_, rfl⟩
       constructor <;> try first | rw [registersOut] | rw [parents]
+      case abiMethods => exact ordinals.keep (by decide) sel satisfied replay rfl
       case output => exact outputStable (by decide) sel satisfied scan rfl rfl rfl
       case lastInput => exact lastInputRunning running.2
       · exact ht

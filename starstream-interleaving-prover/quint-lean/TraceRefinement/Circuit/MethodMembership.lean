@@ -15,7 +15,7 @@ private def nextGen := column "COL_ABI_GENERATION_AFTER"
 private def readGen := column "COL_ABI_GENERATION_READ"
 private def version := column "COL_MEMBERSHIP_VERSION"
 private def slot := column "COL_METHOD_INDEX"
-private def appendGate := column "COL_METHOD_APPEND"
+def appendGate := column "COL_METHOD_APPEND"
 private def present := column "COL_METHOD_PRESENT"
 private def inverse := column "COL_MEMBERSHIP_DIFF_INVERSE"
 private def constant (v : F) : Lin Params.v1Modulus := ⟨v, []⟩
@@ -38,7 +38,7 @@ theorem lookup {op w} (which : appends op ∨ op = .hasMethod ∨ op = .callMeth
     rcases which with (rfl | rfl) | rfl | rfl <;> exact exported sel sat 1 rows1
   rw [Row.holds_bilinear] at h ⊢; exact (mul_comm _ _).trans h
 
-private theorem appendEq {op w} (sel : Selected op w) (sat : circuit.Sat w) :
+theorem appendEq {op w} (sel : Selected op w) (sat : circuit.Sat w) :
     circuit.env w appendGate = if appends op then 1 else 0 := by
   let v : F := if appends op then 1 else 0
   have h : (⟨⟨v, [(appendGate,-1)]⟩, constant 1, constant 0, 0⟩ : Row Params.v1Modulus).Holds (circuit.env w) := by

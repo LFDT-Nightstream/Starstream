@@ -37,7 +37,7 @@ theorem registersIn (w : circuit.Assignment) :
 theorem registersOut (w : circuit.Assignment) :
     registers (circuit.stateOut w) = rowRegisters w "_AFTER" := rfl
 
-theorem outputStable {op w} {s t : SpecState} (other : ¬OutputRows.scansUtxo op)
+theorem outputStable {op w} {s t : SpecState} (other : ¬OutputRows.changesScan op)
     (sel : ExecutionRows.Selected op w) (satisfied : circuit.Sat w)
     (scan : OutputScan (registers (circuit.stateIn w)) s)
     (cursor : t.state.output_cursor = s.state.output_cursor)

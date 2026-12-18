@@ -49,14 +49,14 @@ The public theorems are in [TraceRefinement.lean](TraceRefinement.lean):
 `witnessConsistent`. Their statements are built from the definitions in
 [Statement.lean](TraceRefinement/Statement.lean), which contains no proofs:
 `Represents`, `MatchingStep`, `eventSystem` and `traceEvents`.
-`Represents` in turn refers to `DispatchContext`, `CallFrames`, `Resources`, `MethodCounts`,
+`Represents` in turn refers to `DispatchContext`, `CallFrames`, `Resources`, `MethodCounts`, `AbiMethods`,
 `MethodMembership`, `Tokens` and `Preloaded`,
 which are defined next to their lemmas in `Bridge/`.
 [Invariant.lean](TraceRefinement/Spec/Invariant.lean) defines `Fresh`, the
 states a run starts in, and `Reachable`, the states it gets to. Its
 `WellFormed` collects `ArenaLinks`,
 `LocalScopes`, `TokenIdle`, `SavedFrames`, `Enabled`, `Instances`,
-`ContextIdle`, `MethodTargets`, `MethodLifecycle`, `Invocations`, `PendingAttachment`, `ResourceTypes`, `OutputInvariant` and `Anchored` from `Spec/`.
+`ContextIdle`, `MethodTargets`, `MethodLifecycle`, `Invocations`, `PendingAttachment`, `ResourceTypes`, `AbiState`, `OutputInvariant` and `Anchored` from `Spec/`.
 
 The rest is internal and sits under `TraceRefinement/`:
 
@@ -70,7 +70,7 @@ The rest is internal and sits under `TraceRefinement/`:
 - `traceRefinement` takes an accepted circuit run, an abstract starting state
   represented by its input columns and initial memory, a signer preload
   predicate on that memory and `ValidEntryIds` for the rows. `Supported` checks the selector against the
-  thirty supported opcodes. For a supported trace, the theorem
+  thirty-one supported opcodes. For a supported trace, the theorem
   constructs a sequence of Quint steps and proves that the output columns
   and final memory represent the final abstract state. The signer preload
   predicate also holds at the end.
@@ -104,7 +104,7 @@ The rest is internal and sits under `TraceRefinement/`:
   and operands against the circuit row. `branchRecordsEvent` proves that every
   branch of `take` leaves in `last_event` an event from that set with the
   branch's own constructor, so labelling a step by `last_event` loses nothing.
-  The axiom check on `segmentRefinement` covers all thirty opcode proofs and
+  The axiom check on `segmentRefinement` covers all thirty-one opcode proofs and
   the whole-run theorem.
 
 ### Boundary representation
@@ -134,13 +134,14 @@ the flag to be set and changes the transaction phase to `Running`.
 `Represents.output` tracks the output cursor, remaining ABI reads and
 next ABI ordinal. `SkipConsumed` and `GetStorage` advance the cursor
 when no ABI reads are pending. `GetStorage` loads the registration count
-and resets the ordinal to zero. All other supported rows preserve these
-three registers.
+and resets the ordinal to zero. Each `ReadAbi` increments the ordinal
+and decrements the remaining count while the cursor stays fixed.
+All other supported rows preserve these three registers.
 
 Quint reconstructs transaction IO as it runs. `SetStorage` appends a UTXO or
 token input and `PreloadMethod` extends the last UTXO's method list.
 `GetStorage` appends a live UTXO with storage from the result root and
-an initially empty method list.
+an initially empty method list. `ReadAbi` appends a method to that list.
 The bridge exposes the `transaction_statement` projection. The refinement theorems do not yet relate
 these records to the circuit's IO digest or prove the verifier's final
 statement comparison.
@@ -175,8 +176,15 @@ increments it for the current UTXO and `PreloadMethod` for the last loaded
 input, even for duplicate methods. Both counts are bytes, so the
 increment cannot wrap in the field and the incoming count must be below 255.
 Quint appends the method to the ordered registrations and inserts it into
-the enabled set. The ordered list and the ordinal RAM used by `ReadAbi`
-remain outside the relation.
+the enabled set.
+
+[`AbiMethods`](TraceRefinement/Bridge/AbiMethods.lean) relates the readable
+cells of `AbiMethodByOrdinal` to Quint's ordered `abi_registrations`.
+`RegisterMethod` and `PreloadMethod` write the method's dictionary slot at
+the old count. Only ordinals below the list length are constrained, so
+`YieldBegin` can reset the ABI without clearing old cells. `ReadAbi` reads
+the slot at `[output_cursor - 1, abi_read_ordinal]` and checks its identity
+against the method dictionary.
 
 [`MethodMembership`](TraceRefinement/Bridge/MethodMembership.lean) relates
 `enabled_methods` to the generation and membership tables. For a UTXO at
@@ -335,6 +343,11 @@ show. Its fields capture the following facts.
 - [`MethodLifecycle`](TraceRefinement/Spec/MethodLifecycle.lean) gives each
   method-table key a lifecycle entry. A UTXO with an enabled method is
   live, including during registration.
+- [`AbiState`](TraceRefinement/Spec/Abi.lean) equates each ABI count with
+  its registration list length. While ABI reads remain, control is at
+  `Coord(0)` in a running transaction, the output list is nonempty and
+  the preceding cursor index identifies an allocated UTXO. Its count
+  equals the ordinal plus the number of reads remaining.
 - [`OutputInvariant`](TraceRefinement/Spec/Output.lean) gives every allocated
   UTXO an enabled-method set. Its ABI count is zero exactly when the
   set is empty, even with duplicate registrations. A positive count
@@ -378,7 +391,7 @@ against the frame's expected result.
 fails on a missing map key, an out-of-range list index or a slice past the
 end, where the Lean embedding returns a default. A Lean step could then exist
 where Quint has none. These are the partial operations in the actions covered by the
-thirty supported opcodes and what makes each defined:
+thirty-one supported opcodes and what makes each defined:
 
 | Operation | Where | Defined by |
 | --- | --- | --- |
@@ -395,6 +408,8 @@ thirty supported opcodes and what makes each defined:
 | `utxo_lifecycle.get(target)` | call method | `MethodLifecycle` establishes both membership and liveness for the enabled target. |
 | `utxo_lifecycle.get(Utxo(output_cursor))` | skip consumed and get storage | The cursor is in range. `OutputInvariant` gives the UTXO a method-table entry and `MethodLifecycle` gives it a lifecycle entry. |
 | `abi_method_count.get(Utxo(output_cursor))` | get storage | `WellFormed.allocatedUtxo` and `MethodTargets` give the UTXO a count entry. |
+| `abi_registrations.get(Utxo(output_cursor - 1))[abi_read_ordinal]` | read ABI | `WellFormed.allocatedUtxo` and `MethodTargets` give the registration entry. `AbiState` and the positive remaining count put the ordinal inside the list. |
+| `tx_outputs.last()` and `replaceAt` | read ABI | `AbiState` guarantees a previous output while reads remain. |
 | `enabled_methods.get(curr)` | return by a UTXO | `Enabled` |
 | `enabled_methods.get` in `last_input_has_abi` | load a UTXO or begin execution | With no inputs, Quint short-circuits the guard. Otherwise `WellFormed.allocatedUtxo` covers the previous UTXO during loading. |
 | `token_owners.get(token)` | load a token | Quint checks key membership before snapshotting the owner. |
@@ -453,6 +468,7 @@ remains separate work.
 | `SetStorage` | Exactly one load bit is set. Both branches take storage from the argument root and advance the corresponding allocator. A UTXO load requires zero tokens and at least one method on the preceding UTXO (if any), then starts an empty ABI. A token load writes the type at the next token's packed ID and preserves the preloaded owner. |
 | `BeginExecution` | The last input has an ABI or no UTXO was loaded. The row pushes the entry frame on an empty call stack and hands the script identity, arguments and four packed IDs to the fresh coordinator in `CallEnterPending`. The entry coordinator occupies index zero in Quint and has no instance RAM slot. |
 | `GetStorage` | With control at `Coord(0)` and no outstanding ABI reads, the row reads a nonzero method count at the cursor. It emits the live UTXO's storage, advances the cursor and starts reading the ABI at ordinal zero. |
+| `ReadAbi` | The row reads the next registered method of the UTXO just scanned and appends it to the last output. Both counters are bytes, so the decrement and increment cannot wrap. |
 | `SkipConsumed` | Control has returned to `Coord(0)` and no ABI reads remain. The row reads a zero method count at the current UTXO index, which implies consumption, then advances the output cursor. |
 | `PreloadMethod` | During loading, before any tokens, the row appends the decoded method to the last input UTXO's ABI. Its boundary ID equals both `4 * next_utxo_id - 3` and `4 * index + 1`, so the count and membership writes target that input. |
 | `RegisterMethod` | A UTXO in `ConstructorExecuting` or `Registering` registers the method decoded from the row's hash limbs, stamps the selected slot, increments its ABI count and continues in `Registering`. |

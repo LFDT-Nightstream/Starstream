@@ -22,7 +22,7 @@ theorem advanceCallMethod {events : EventSet} {w m f s} (sel : ExecutionRows.Sel
   let method := Operands.eventIdentity w
   let arguments := Operands.arguments w
   have saved := programFrames (by decide) sel satisfied replay rep arguments (some method)
-  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, _, resources, counts, stamps, tokens, _, _, scan⟩ := rep
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, _, resources, counts, stamps, tokens, _, _, scan, ordinals⟩ := rep
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextCoord nextUtxo resources stamps tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   obtain ⟨bound, utxo, answer⟩ := stamps.query (by decide) resources.resolver wf sel satisfied replay curr
@@ -40,6 +40,7 @@ theorem advanceCallMethod {events : EventSet} {w m f s} (sel : ExecutionRows.Sel
   have parents := BoundaryReplay.parentUnwritten sel (by decide) replay
   have pushing : ExecutionRows.Opcode.callMethod.pushes = true := rfl
   constructor <;> try first | rw [registersOut] | rw [parents]
+  case abiMethods => exact ordinals.keep (by decide) sel satisfied replay rfl
   case output => exact outputStable (by decide) sel satisfied scan rfl rfl rfl
   case lastInput => exact lastInputRunning (ExecutionRows.rowRunning sel satisfied (by decide)).2
   · have run := ExecutionRows.rowRunning sel satisfied (by decide)

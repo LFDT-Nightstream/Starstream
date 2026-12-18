@@ -21,7 +21,7 @@ theorem advanceRegistration {events : EventSet} {op : ExecutionRows.Opcode} {w m
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧
       t.state.tx_signers = s.state.tx_signers := by
   obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, _,
-    resources, counts, stamps, tokens, _, _, scan⟩ := rep
+    resources, counts, stamps, tokens, _, _, scan, ordinals⟩ := rep
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextCoord nextUtxo resources stamps tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have exec : op.isExecution = true := by rcases which with rfl | rfl <;> decide
@@ -32,6 +32,7 @@ theorem advanceRegistration {events : EventSet} {op : ExecutionRows.Opcode} {w m
   have nonempty : 0 < Quint.List.length s.state.call_stack := stack ▸ ExecutionRows.rowStackPositive sel satisfied exec
   let t := if op = .yieldBegin then afterYieldBegin s else afterRegisterMethod s (Operands.eventIdentity w)
   have step : MatchingStep events w s t ∧ MethodCounts f t ∧
+      AbiMethods (word w (CircuitRow.column "COL_METHOD_DICTIONARY_LEN_AFTER")) f t ∧
       MethodMembership (word w (CircuitRow.column "COL_METHOD_DICTIONARY_LEN_AFTER")) f t ∧
       circuit.env w (CircuitRow.column "COL_CURR_PHASE_AFTER") = 3 ∧
       word w (CircuitRow.column "COL_EFFECT_HEAD_AFTER") = word w (CircuitRow.column "COL_EFFECT_HEAD_BEFORE") ∧
@@ -49,7 +50,7 @@ theorem advanceRegistration {events : EventSet} {op : ExecutionRows.Opcode} {w m
         simp [Allowed, action_allowed, FieldRepresentation.get, getFrom, txPhase, utxo, executing, nonempty]
       exact ⟨matchingStepOfBranch .yieldBegin sel.active rfl
         (yieldBeginStep s allowed balanced (by rw [utxo]; rfl) (available _ sel.active)), reset,
-        stamps.reset wf sel satisfied replay curr, phaseOut, headOut, depthOut⟩
+        ordinals.clear (by decide) sel satisfied replay rfl, stamps.reset wf sel satisfied replay curr, phaseOut, headOut, depthOut⟩
     · obtain ⟨phaseIn, phaseOut, headOut, depthOut⟩ := ExecutionRows.registerPhase sel satisfied
       have registering : s.state.curr_cid_phase = .ConstructorExecuting ∨ s.state.curr_cid_phase = .Registering := by
         have code : phaseCode s.state.curr_cid_phase = 1 ∨ phaseCode s.state.curr_cid_phase = 3 := by
@@ -65,12 +66,14 @@ theorem advanceRegistration {events : EventSet} {op : ExecutionRows.Opcode} {w m
           simp [Allowed, action_allowed, FieldRepresentation.get, getFrom, txPhase, utxo, h, nonempty]
       exact ⟨matchingStepOfBranch .registerMethod sel.active rfl
         (registerMethodStep s _ allowed (by rw [utxo]; rfl) room (available _ sel.active)),
-        updated, stamps.append wf (by decide) sel satisfied replay utxo enabled rfl rfl, phaseOut, headOut, depthOut⟩
-  obtain ⟨matched, countsOut, stampsOut, phaseOut, headOut, depthOut⟩ := step
+        updated, ordinals.append counts wf (by decide) sel satisfied replay utxo enabled rfl,
+        stamps.append wf (by decide) sel satisfied replay utxo enabled rfl rfl, phaseOut, headOut, depthOut⟩
+  obtain ⟨matched, countsOut, ordinalsOut, stampsOut, phaseOut, headOut, depthOut⟩ := step
   refine ⟨t, matched, ?_, by rcases which with rfl | rfl <;> rfl⟩
   have parents := BoundaryReplay.parentUnwritten sel (by rcases which with rfl | rfl <;> decide) replay
   rcases which with rfl | rfl <;> (
     constructor <;> try first | rw [registersOut] | rw [parents]
+    case abiMethods => exact ordinalsOut
     case output => exact outputStable (by decide) sel satisfied scan rfl rfl rfl
     case lastInput => exact lastInputRunning running.2
     exacts [
@@ -98,7 +101,7 @@ theorem advancePreloadMethod {events : EventSet} {w m f s} (sel : ExecutionRows.
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧
       t.state.tx_signers = s.state.tx_signers := by
   obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, _,
-    resources, counts, stamps, tokens, _, _, scan⟩ := rep
+    resources, counts, stamps, tokens, _, _, scan, ordinals⟩ := rep
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextCoord nextUtxo resources stamps tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   obtain ⟨before, noTokens, txOut, phaseOut, headOut, depthOut⟩ := MethodMemory.preloadState sel satisfied
@@ -120,6 +123,7 @@ theorem advancePreloadMethod {events : EventSet} {w m f s} (sel : ExecutionRows.
   have parents := BoundaryReplay.parentUnwritten sel (by decide) replay
   have live : t.state.curr_cid_phase = .Executing := executing
   constructor <;> try first | rw [registersOut] | rw [parents]
+  case abiMethods => exact ordinals.append counts wf (by decide) sel satisfied replay utxo enabled rfl
   case output => exact outputStable (by decide) sel satisfied scan rfl rfl rfl
   case lastInput =>
     intro _

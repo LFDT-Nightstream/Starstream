@@ -156,6 +156,12 @@ theorem witnessRepresented : Represents (registers witnessCarried) witnessMemory
       subst v
       have empty : witnessState.state.token_owners = Quint.Map.empty := by rfl
       simp [empty, Quint.Map.empty]
+  abiMethods := by
+    rw [show (registers witnessCarried).methods = 2 by decide]
+    refine ⟨witnessName, witnessDictionary, ?_⟩
+    intro _ mem
+    rw [show witnessState.state.abi_registrations = Quint.Map.empty by rfl] at mem
+    simp [Quint.Map.empty] at mem
   output := ⟨by decide, by decide, by decide⟩
   lastInput := fun loading => absurd loading (by decide)
   programCall := fun entering => absurd entering (by decide)

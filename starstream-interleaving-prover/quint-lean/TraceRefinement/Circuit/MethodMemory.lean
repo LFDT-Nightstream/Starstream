@@ -18,7 +18,7 @@ private def after := column "COL_ABI_METHOD_COUNT_AFTER"
 def write := column "COL_ABI_METHOD_COUNT_WRITE"
 private def k (v : F) : Lin Params.v1Modulus := ⟨v, []⟩
 
-private theorem indexBound {w} (sat : circuit.Sat w) : (circuit.env w index).val < 2^32 := by
+theorem indexBound {w} (sat : circuit.Sat w) : (circuit.env w index).val < 2^32 := by
   let ts := termsFor rows75 "COL_ABI_UTXO_INDEX" index
   apply bounded w sat index 32 ts (fromChunk _ rfl 75 (chunk := rows75) rfl (by decide))
   · have bits : ∀ t ∈ ts, bitRow t.1 ∈ rows74.map TaggedRow.row ∨ bitRow t.1 ∈ rows75.map TaggedRow.row := by decide
@@ -74,7 +74,7 @@ theorem stable {op w m f} (other : ¬changesCount op) (sel : Selected op w) (sat
   change ((circuit.env w write).val : Int) = 0
   rw [writeGate sel sat, ite_eq_right other]; rfl
 
-private theorem countWrite {op w m f} (which : changesCount op) (sel : Selected op w) (sat : circuit.Sat w)
+theorem countWrite {op w m f} (which : changesCount op) (sel : Selected op w) (sat : circuit.Sat w)
     (replay : Replay m (circuit.events w) f) :
     m count [word w index] = some (word w before) ∧
     f count = update m count [word w index] (word w after) count := by
@@ -123,7 +123,7 @@ theorem increment {op w m f} (which : appends op) (sel : Selected op w) (sat : c
   unfold word at inc ⊢
   omega
 
-private theorem lastIndex (cid n i : ZMod Params.v1Modulus)
+theorem lastIndex (cid n i : ZMod Params.v1Modulus)
     (a : 3 + (cid + -(4 * n)) = 0) (b : -1 + (cid + -(4 * i)) = 0) : n = i + 1 := by
   have eq : 4 * n = 4 * (i + 1) := by linear_combination b - a
   have unit : IsUnit (4 : ZMod Params.v1Modulus) := by
