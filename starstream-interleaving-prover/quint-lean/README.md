@@ -44,11 +44,15 @@ If the file was open during setup, run **Lean 4: Restart File**.
 ## What to review
 
 The public theorems are in [TraceRefinement.lean](TraceRefinement.lean):
-`traceRefinement`, `segmentRefinement`, `branchRecordsEvent`,
+`traceRefinement`, `segmentRefinement`, `initialRepresented`,
+`transactionRefinement`, `branchRecordsEvent`,
 `wellFormedPreserved`, `wellFormedInitial`, `wellFormedReachable` and
 `witnessConsistent`. Their statements are built from the definitions in
 [Statement.lean](TraceRefinement/Statement.lean), which contains no proofs:
-`Represents`, `MatchingStep`, `eventSystem`, `eventRows` and `traceEvents`.
+`Represents`, `MatchingStep`, `eventSystem`, `eventRows`, `traceEvents`,
+`initialCarried`, `zeroMemory`, `initialMemory` and
+`initialTransaction` (building on `withSignerROM`, `withMethodROM` and
+`withTokenOwners` in `Bridge/`).
 `Represents` in turn refers to `DispatchContext`, `CallFrames`, `Resources`, `MethodCounts`, `AbiMethods`,
 `MethodMembership`, `Tokens` and `Preloaded`,
 which are defined next to their lemmas in `Bridge/`.
@@ -80,6 +84,27 @@ The rest is internal and sits under `TraceRefinement/`:
   impose obligations under `ValidTransactionIds`. The starting abstract state must
   represent the segment's entry boundary and be well formed. Both theorems
   return `WellFormed` of the final state, so adjacent segments compose.
+- `initialRepresented` proves `Fresh`, `Preloaded` and `Represents` for the
+  verifier's initial transaction boundary: `initialCarried` (the exported
+  `initial_state` of `src/batch/proving.rs`) and `initialMemory`
+  (mirroring `transaction_preload` on top of Nebula's zero-initialized ROM and
+  RAM images in `src/memory.rs`) against `initialTransaction`. It requires that
+  the method dictionary length fits in the field (`methods.length < v1Modulus`)
+  and that the method hashes are distinct (`methods.Nodup`), which follows from
+  the strictly sorted dictionary the Rust verifier requires.
+  `decodeMethod_injective` carries this over to the decoded identities.
+- `transactionRefinement` combines `initialRepresented`, `wellFormedInitial`
+  and `traceRefinement` into a whole-transaction theorem starting from
+  `initialCarried`, `initialMemory` and `initialTransaction`. The caller
+  supplies no `Represents`, `WellFormed` or `Preloaded` hypotheses, only the
+  dictionary bounds/uniqueness and `ValidTransactionIds`. It also proves that if
+  the final carried phase is `Finished`, the reached Quint state is `Finished`.
+  `initialCarried` is the exported `initial_state(&[])` with the dictionary
+  length substituted in its column. The Rust test
+  `initial_state_depends_only_on_dictionary_length` checks on sample
+  dictionaries that no other column depends on the dictionary. `initialMemory`
+  is still a hand-written mirror of Rust, so keeping it in sync with the Nebula
+  preload is part of the audit surface.
 - `wellFormedPreserved` proves that every step of the imported Quint system
   keeps the state well formed. It mentions no circuit. The bridge imports
   the machine actions, including loading, `begin_execution`,
@@ -105,7 +130,8 @@ The rest is internal and sits under `TraceRefinement/`:
   branch of `take` leaves in `last_event` an event from that set with the
   branch's own constructor, so labelling a step by `last_event` loses nothing.
   The axiom check on `segmentRefinement` covers all 35 selectors and
-  the whole-run theorem.
+  the whole-run theorem, and `transactionRefinement` has its own axiom check
+  covering the initial boundary proofs as well.
 
 [Walk.lean](TraceRefinement/Proof/Walk.lean) checks the exported one-hot
 selector list against padding and the 34 event opcodes. Adding a selector
@@ -464,9 +490,11 @@ under the entry frame, with one visible scope. The theorem proves that this
 state is reachable, that an event opcode is allowed in it, and that it is
 represented by a concrete boundary on total memory, with a zero-padded
 two-entry method ROM and RAM that is zero apart from the scope's owner. It
-does not exhibit a satisfied circuit row. Deriving the entry conditions from a
-verifier-authenticated transaction, through Nightstream's `Binding.Initial`,
-remains separate work.
+does not exhibit a satisfied circuit row. `initialRepresented` and
+`transactionRefinement` derive the entry conditions from the exported initial
+state and the mirrored memory (`initialCarried` and `initialMemory`); connecting them
+to a verifier-authenticated transaction, through Nightstream's `Binding.Initial`
+and the IO commitment, remains separate work.
 
 ### What each opcode proves
 

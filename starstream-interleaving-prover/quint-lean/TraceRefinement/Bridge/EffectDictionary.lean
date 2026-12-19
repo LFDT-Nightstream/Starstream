@@ -19,6 +19,28 @@ private def value (i : Nat) := column "COL_METHOD_HASH_VALUE" i
 def length (w : circuit.Assignment) := word w (column "COL_METHOD_DICTIONARY_LEN_BEFORE")
 private def after := column "COL_METHODS_AFTER_INDEX"
 
+/-- Eight 32-bit limbs of a method or effect identity in the verifier's method dictionary. -/
+abbrev MethodHash := Fin 8 → UInt32
+
+def decodeMethod (m : MethodHash) : String :=
+  Operands.decodeIdentity fun i => if h : i < 8 then (m ⟨i, h⟩).toNat else 0
+
+/-- The method dictionary ROM with eight 32-bit limbs per entry, zero-padded
+outside the populated entries to match Nebula's ROM image.
+All other memories come from the transaction's remaining preload. -/
+def withMethodROM (rest : MemoryState) (methods : List MethodHash) : MemoryState :=
+  fun m a =>
+    if m = MethodMemory.table then
+      match a with
+      | [addr] =>
+        if 0 ≤ addr then
+          match methods[(addr / 8).toNat]? with
+          | some hash => some ((hash ⟨(addr % 8).toNat, by omega⟩).toNat : Int)
+          | none => some 0
+        else some 0
+      | _ => some 0
+    else rest m a
+
 /-- The decoded entries below the dictionary length. Distinct slots name distinct
 effects, as required by Rust's method-table validation. Slots at or beyond the
 length are unconstrained: the ROM image pads them and no lookup reaches them. -/

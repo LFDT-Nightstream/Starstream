@@ -1,5 +1,6 @@
 import TraceRefinement.Proof.Walk
 import TraceRefinement.Proof.BranchEvent
+import TraceRefinement.Proof.Initial
 import TraceRefinement.Proof.Witness
 
 /-! The public theorems. Their statements use only `TraceRefinement/Statement.lean`;
@@ -44,6 +45,38 @@ theorem segmentRefinement {input output initial final} (prior : List circuit.Ass
   obtain ⟨m, f, before, segment, after⟩ := BoundaryReplay.slice prior w tail later run
   exact ⟨m, f, before, after, fun s preload rep wf =>
     traceRefinement s segment (SignerBridge.preloadPreserved before preload) rep wf ids⟩
+
+/-- The verifier's initial carried state and preloaded memory satisfy all entry
+conditions of `traceRefinement` for `initialTransaction`. -/
+theorem initialRepresented (methods : List MethodHash) (signers : List UInt64) (owners : List UInt32)
+    (small : methods.length < ProtogaLattice.Params.v1Modulus)
+    (unique : methods.Nodup) :
+    Fresh (initialTransaction owners signers) ∧
+      Preloaded (initialMemory methods signers owners) (initialTransaction owners signers).state.tx_signers ∧
+      Represents (registers (initialCarried methods.length)) (initialMemory methods signers owners)
+        (initialTransaction owners signers) :=
+  ⟨Proof.initialFresh owners signers, Proof.initialPreloaded methods signers owners,
+    Proof.initialRepresented methods signers owners small unique⟩
+
+/-- Whole-transaction refinement from the verifier's initial state and memory image:
+the caller supplies no `Represents`, `WellFormed` or `Preloaded` hypotheses.
+If the final carried phase is `Finished`, the reached Quint state is `Finished`. -/
+theorem transactionRefinement {output final rows}
+    (methods : List MethodHash) (signers : List UInt64) (owners : List UInt32)
+    (small : methods.length < ProtogaLattice.Params.v1Modulus)
+    (unique : methods.Nodup)
+    (run : circuit.ValidRun (initialCarried methods.length) output (initialMemory methods signers owners) final rows)
+    (ids : ValidTransactionIds rows) :
+    ∃ t, Steps (MatchingStep (traceEvents rows)) (initialTransaction owners signers) (eventRows rows) t ∧
+      Represents (registers output) final t ∧ WellFormed t ∧ Preloaded final t.state.tx_signers ∧
+      ((registers output).txPhase = txPhaseCode .Finished → t.state.tx_phase = .Finished) := by
+  obtain ⟨fresh, preload, rep⟩ := initialRepresented methods signers owners small unique
+  obtain ⟨t, steps, repOut, wfOut, preloadOut⟩ :=
+    traceRefinement _ run preload rep (.initial fresh) ids
+  refine ⟨t, steps, repOut, wfOut, preloadOut, fun fin => ?_⟩
+  have eq := fin.symm.trans repOut.txPhase
+  revert eq
+  cases t.state.tx_phase <;> decide
 
 /-- Any step of the imported system records the event it consumed: the new `last_event` is drawn
 from `events` and has the constructor of the branch taken. `eventSystem` relies on this to label
@@ -92,6 +125,10 @@ theorem witnessConsistent :
 /-- info: 'TraceRefinement.segmentRefinement' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms segmentRefinement
+
+/-- info: 'TraceRefinement.transactionRefinement' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms transactionRefinement
 
 /-- info: 'TraceRefinement.wellFormedPreserved' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in

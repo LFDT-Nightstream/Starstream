@@ -22,6 +22,22 @@ def TokenOwners (m : MemoryState) (owners : Quint.Map CoroutineId CoroutineId) :
     (.Token i ∈ owners ↔ v ≠ 0) ∧
     (.Token i ∈ owners → v = coroutineCode (Quint.Map.get owners (.Token i)))
 
+/-- The token-owner RAM preloaded with input token owners at their packed
+token addresses and zero-initialized elsewhere.
+All other memories come from the transaction's remaining preload. -/
+def withTokenOwners (rest : MemoryState) (owners : List UInt32) : MemoryState :=
+  fun m a =>
+    if m = ResourceMemory.tokenOwners then
+      match a with
+      | [addr] =>
+        if 0 ≤ addr ∧ addr % 4 = 2 then
+          match owners[(addr / 4).toNat]? with
+          | some owner => some (coroutineCode (.Utxo owner.toNat))
+          | none => some 0
+        else some 0
+      | _ => some 0
+    else rest m a
+
 structure Tokens (next : Int) (m : MemoryState) (s : SpecState) : Prop where
   allocator : next = s.state.next_token_id
   tokenTypes : TokenTypeIds m s.state.token_type_ids

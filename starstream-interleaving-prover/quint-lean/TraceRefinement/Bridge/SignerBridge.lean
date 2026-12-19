@@ -22,20 +22,22 @@ theorem signerMember {input output initial final ws w}
   have h : requestedSigner w = k := by unfold requestedSigner; omega
   exact h ▸ hk
 
-/-- The two signer ROMs of a transaction with keys enumerated in slot order.
+/-- The two signer ROMs of a transaction with keys enumerated in slot order,
+zero-padded outside the populated entries to match Nebula's ROM image.
 All other memories come from the transaction's remaining preload. -/
 def withSignerROM (rest : MemoryState) (keys : List UInt64) : MemoryState :=
   fun m a => match a with
     | [n] =>
       if m = presentROM.memoryId then
-        if 0 ≤ n ∧ n.toNat < keys.length then some 1 else none
+        if 0 ≤ n ∧ n.toNat < keys.length then some 1 else some 0
       else if m = keyROM.memoryId then
         if 0 ≤ n then
-          keys[(n / 2).toNat]?.map fun k =>
-            if n % 2 = 0 then (k.toNat : Int) % 2^32 else (k.toNat : Int) / 2^32
-        else none
+          match keys[(n / 2).toNat]? with
+          | some k => some (if n % 2 = 0 then (k.toNat : Int) % 2^32 else (k.toNat : Int) / 2^32)
+          | none => some 0
+        else some 0
       else rest m a
-    | _ => if m = presentROM.memoryId ∨ m = keyROM.memoryId then none else rest m a
+    | _ => if m = presentROM.memoryId ∨ m = keyROM.memoryId then some 0 else rest m a
 
 def signerSet (keys : List UInt64) : Quint.Set Int :=
   Quint.Set.ofList (keys.map fun k => (k.toNat : Int))

@@ -1,4 +1,5 @@
 import StarstreamCircuit.Encoding
+import StarstreamCircuit.InitialState
 import TraceRefinement.Spec.Storage
 import TraceRefinement.Spec.Scopes
 import TraceRefinement.Spec.Invariant
@@ -306,6 +307,32 @@ structure Represents (registers : Registers) (memory : MemoryState) (s : SpecSta
     registers.lastInputHasAbi = if lastInputHasAbi s then 1 else 0
   output : OutputScan registers s
   abiMethods : AbiMethods registers.methods memory s
+
+/-! The verifier's initial carried state, from the export, and a mirror of its initial memory image
+(`memory.rs`: zero-initialized RAMs with preloaded method dictionary, signer ROMs and input token owners). -/
+
+export EffectDictionary (MethodHash decodeMethod withMethodROM)
+
+/-- Rust's `initial_state`, exported for an empty dictionary. A Rust test checks
+that only the dictionary length column depends on the dictionary. -/
+def initialCarried (methodCount : Nat) : List F :=
+  (((circuit.continuity.flatMap (·.links)).map Prod.snd).zip InitialState.emptyDictionary).map fun p =>
+    if p.1 = InitialState.dictionaryLengthColumn then Fin.ofNat _ methodCount else Fin.ofNat _ p.2
+
+/-- The export has one value per carried column, so the `zip` above drops nothing. -/
+theorem initialCarried_complete :
+    InitialState.emptyDictionary.length = ((circuit.continuity.flatMap (·.links)).map Prod.snd).length := by
+  decide
+
+def zeroMemory : MemoryState := fun _ _ => some 0
+
+def initialMemory (methods : List MethodHash) (signers : List UInt64) (owners : List UInt32) : MemoryState :=
+  SignerBridge.withSignerROM (withMethodROM (withTokenOwners zeroMemory owners) methods) signers
+
+/-- The Quint transaction state corresponding to the verifier's initial memory preload. -/
+def initialTransaction (owners : List UInt32) (signers : List UInt64) : SpecState :=
+  { last_event := .Start
+    state := «starstream::new_transaction» (owners.map fun o => (o.toNat : Int)) (SignerBridge.signerSet signers) }
 
 /-! The consistency witness is a state of a specification run, not a hand-built one: from
 `new_tx`, begin execution, enter the entry script, and open one scope. -/

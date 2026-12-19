@@ -450,13 +450,15 @@ fn pad_to_segments(
     Ok(())
 }
 
-fn state_words(state: &[F]) -> Vec<u64> {
+pub(super) fn state_words(state: &[F]) -> Vec<u64> {
     state.iter().map(FieldOps::as_canonical_u64).collect()
 }
 
 // Verifier-owned initial state, independent of the witness being proved.
 // An added carried column must acquire an explicit initialization here.
-fn initial_state(methods: &[MethodHash]) -> Vec<F> {
+// The Lean export records the empty-dictionary instance, so the dictionary
+// length must stay the only dependence on `methods`.
+pub(super) fn initial_state(methods: &[MethodHash]) -> Vec<F> {
     build_ivc_state_continuity_links()
         .iter()
         .flat_map(|group| &group.links)

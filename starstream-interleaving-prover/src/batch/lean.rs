@@ -3,6 +3,7 @@ use std::{collections::BTreeMap, fmt::Write, path::PathBuf};
 use super::Batch;
 use crate::{
     Error,
+    ccs::layout::COL_METHOD_DICTIONARY_LEN_BEFORE,
     ivc_state::{COROUTINE_ID_RADIX, CoroutineId, CoroutineKind, CurrPhase, TxPhase},
     memory::MemoryId,
 };
@@ -22,7 +23,27 @@ pub fn export_lean() -> Result<BTreeMap<PathBuf, String>, Error> {
         "StarstreamCircuit/Encoding.lean".into(),
         export_state_encoding(),
     );
+    modules.insert(
+        "StarstreamCircuit/InitialState.lean".into(),
+        export_initial_state(),
+    );
     Ok(modules)
+}
+
+/// The verifier's initial carried state for an empty method dictionary, in
+/// continuity-link order, and the one column that depends on the dictionary.
+fn export_initial_state() -> String {
+    let values = super::proving::state_words(&super::proving::initial_state(&[]))
+        .iter()
+        .map(u64::to_string)
+        .collect::<Vec<_>>()
+        .join(", ");
+    format!(
+        "namespace StarstreamCircuit.InitialState\n\n\
+         def emptyDictionary : List Nat := [{values}]\n\
+         def dictionaryLengthColumn : Nat := {COL_METHOD_DICTIONARY_LEN_BEFORE}\n\n\
+         end StarstreamCircuit.InitialState\n"
+    )
 }
 
 fn export_state_encoding() -> String {
