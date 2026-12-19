@@ -39,3 +39,4 @@ PINS
 mv .lake/lean_bridge.json lean_bridge.json
 # Build the project imports and re-elaborate even when only the Quint spec changed.
 lake lean TraceRefinement.lean
+lake lean VerifierFixtures.lean

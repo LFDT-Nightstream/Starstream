@@ -444,7 +444,7 @@ fn render_with_statement(
     let initial = if let Some(expected) = statement {
         lines.push(format!(
             "  pure val expected: TransactionStatement = {}",
-            Qnt(expected)
+            transaction_literal(expected)
         ));
         "new_transaction(expected.input_tokens.foldl(List(), (owners, t) => owners.append(t.owner)), expected.signers)"
     } else {
@@ -528,6 +528,11 @@ fn source_line(location: &str) -> Option<usize> {
 
 /// Renders `T` as the Quint literal the specification expects.
 struct Qnt<T>(T);
+
+/// The transaction literal used by the Quint verifier and Lean projection checks.
+pub fn transaction_literal(statement: &crate::TransactionStatement) -> String {
+    Qnt(statement).to_string()
+}
 
 impl fmt::Display for Qnt<&crate::TransactionStatement> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {

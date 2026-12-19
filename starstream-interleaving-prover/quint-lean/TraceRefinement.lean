@@ -1,6 +1,7 @@
 import TraceRefinement.Proof.Walk
 import TraceRefinement.Proof.BranchEvent
 import TraceRefinement.Proof.Initial
+import TraceRefinement.Proof.IoCommitment
 import TraceRefinement.Proof.Witness
 
 /-! The public theorems. Their statements use only `TraceRefinement/Statement.lean`;
@@ -78,6 +79,38 @@ theorem transactionRefinement {output final rows}
   revert eq
   cases t.state.tx_phase <;> decide
 
+/-- Whole-transaction refinement bound to the verifier's IO commitment: either the compression
+queries evaluated by the trace and `transactionCommitment` exhibit an explicit collision or
+zero-IV preimage (`IoHashBreak compress rows stmt roots`), or `ValidTransactionIds` holds
+without assuming it, the circuit's emitted IO record stream equals `statementRecords stmt roots`,
+and Quint steps from `initialTransaction` to a final state matching `toQuintStatement stmt`
+and satisfying `TransactionComplete`.
+
+`compressionCorrect` is an external hypothesis. Instantiating `compress` leaves the
+caller to prove that it agrees with every compression slot in this run. The proof
+does not establish that the circuit implements `compress` on all inputs. -/
+theorem verifiedTransactionRefinement {compress : Compress} {output : List F} {final : MemoryState}
+    {rows : List circuit.Assignment}
+    (methods : List MethodHash) (stmt : VerifierStatement) (roots : VerifierRoots)
+    (small : methods.length < ProtogaLattice.Params.v1Modulus)
+    (unique : methods.Nodup)
+    (valid : ValidStatement stmt roots)
+    (run : circuit.ValidRun (initialCarried methods.length) output
+      (initialMemory methods stmt.signers (statementOwners stmt)) final rows)
+    (compressionCorrect : ∀ w ∈ rows, ImplementsCompression compress w)
+    (committed : ioDigest output = transactionCommitment compress stmt roots) :
+    IoHashBreak compress rows stmt roots ∨
+      (ValidTransactionIds rows ∧
+        rows.filterMap rowIoRecord = statementRecords stmt roots ∧
+        ∃ t, Steps (MatchingStep (traceEvents rows))
+            (initialTransaction (statementOwners stmt) stmt.signers) (eventRows rows) t ∧
+          Represents (registers output) final t ∧
+          WellFormed t ∧
+          Preloaded final t.state.tx_signers ∧
+          lean_bridge.observed_transaction t.state = some (toQuintStatement stmt) ∧
+          TransactionComplete t) :=
+  Proof.verifiedTransactionRefinement methods stmt roots small unique valid run compressionCorrect committed
+
 /-- Any step of the imported system records the event it consumed: the new `last_event` is drawn
 from `events` and has the constructor of the branch taken. `eventSystem` relies on this to label
 a step by `last_event` without naming the branch. -/
@@ -129,6 +162,10 @@ theorem witnessConsistent :
 /-- info: 'TraceRefinement.transactionRefinement' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms transactionRefinement
+
+/-- info: 'TraceRefinement.verifiedTransactionRefinement' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms verifiedTransactionRefinement
 
 /-- info: 'TraceRefinement.wellFormedPreserved' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in

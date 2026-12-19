@@ -1,5 +1,5 @@
 name = "starstream_quint"
-defaultTargets = ["TraceRefinement"]
+defaultTargets = ["TraceRefinement", "VerifierFixtures"]
 
 # Listed first so the circuit's Mathlib chain fixes the shared package revisions.
 [[require]]
@@ -65,4 +65,8 @@ path = "lean_bridge.json"
 
 [[lean_lib]]
 name = "TraceRefinement"
+needs = ["quintSpec"]
+
+[[lean_lib]]
+name = "VerifierFixtures"
 needs = ["quintSpec"]

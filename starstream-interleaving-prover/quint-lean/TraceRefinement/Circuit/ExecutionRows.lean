@@ -15,6 +15,14 @@ inductive Opcode | assertSignedBy | upcast | hasMethod | popEffectHandlerFrame |
   | yieldBegin | registerMethod | getStorage | getTokenStorage | finalizeCoordinator | finishTransaction | readAbi | skipConsumed | beginExecution | setStorage | preloadMethod | callMethod | enterCall | callCoordinator
 deriving DecidableEq
 
+/-- All opcodes with an event. Padding has its own selector. -/
+def eventOpcodes : List Opcode :=
+  [.assertSignedBy, .hasMethod, .callMethod, .callCoordinator, .enterCall, .upcast, .attach, .enterAttach, .yieldBegin, .registerMethod,
+   .setStorage, .preloadMethod, .beginExecution, .getStorage, .getTokenStorage, .skipConsumed, .readAbi, .finalizeCoordinator, .finishTransaction,
+   .popEffectHandlerFrame, .pushEffectHandlerFrame, .addEffectHandler,
+   .raiseEffect, .skipEffectHandler, .enterEffectHandler, .exitEffectHandler, .resumeEffect,
+   .receiveCallResult, .returnCall, .newUtxo, .enterConstructor, .mint, .enterMint, .receiveNewResourceHandle]
+
 def Opcode.selector : Opcode → Nat
   | .hasMethod => column "COL_SEL_HAS_METHOD"
   | .upcast => column "COL_SEL_UPCAST"

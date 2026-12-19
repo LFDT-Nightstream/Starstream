@@ -11,6 +11,7 @@ import TraceRefinement.Bridge.Resources
 import TraceRefinement.Bridge.Tokens
 import TraceRefinement.Bridge.AbiMethods
 import TraceRefinement.Bridge.MethodMembership
+import TraceRefinement.Bridge.IoCommitment
 
 /-! The definitions the public theorems in `TraceRefinement.lean` are stated with. No proofs.
 `Represents` also refers to `DispatchContext`, `CallFrames`, `Resources`, `MethodCounts`, `AbiMethods`, `MethodMembership`, `Tokens` and `Preloaded`, which are defined next
@@ -120,13 +121,6 @@ def rowEvent (w : circuit.Assignment) : ExecutionRows.Opcode → lean_bridge.Eve
 def MatchesEvent (w : circuit.Assignment) (event : lean_bridge.Event) : Prop :=
   ∃ op : ExecutionRows.Opcode, circuit.env w op.selector = 1 ∧ rowEvent w op = event
 
-def eventOpcodes : List ExecutionRows.Opcode :=
-  [.assertSignedBy, .hasMethod, .callMethod, .callCoordinator, .enterCall, .upcast, .attach, .enterAttach, .yieldBegin, .registerMethod,
-   .setStorage, .preloadMethod, .beginExecution, .getStorage, .getTokenStorage, .skipConsumed, .readAbi, .finalizeCoordinator, .finishTransaction,
-   .popEffectHandlerFrame, .pushEffectHandlerFrame, .addEffectHandler,
-   .raiseEffect, .skipEffectHandler, .enterEffectHandler, .exitEffectHandler, .resumeEffect,
-   .receiveCallResult, .returnCall, .newUtxo, .enterConstructor, .mint, .enterMint, .receiveNewResourceHandle]
-
 /-- Padding has no Quint event. Keep the other rows in their original order. -/
 def eventRows (rows : List circuit.Assignment) :=
   rows.filter fun w => circuit.env w ExecutionRows.paddingSelector != 1
@@ -134,7 +128,7 @@ def eventRows (rows : List circuit.Assignment) :=
 /-- The finite alphabet supplied once to the Quint module for the entire segment. -/
 def traceEvents (rows : List circuit.Assignment) : EventSet :=
   Quint.Set.ofList ((eventRows rows).flatMap fun w =>
-    (eventOpcodes.filter fun op => circuit.env w op.selector == 1).map (rowEvent w))
+    (ExecutionRows.eventOpcodes.filter fun op => circuit.env w op.selector == 1).map (rowEvent w))
 
 /-- Observe the event recorded by the selected branch of the imported Quint step. -/
 def eventSystem (events : EventSet) : RelationalTransitionSystem (Theory events) SpecState lean_bridge.Event where
@@ -312,6 +306,7 @@ structure Represents (registers : Registers) (memory : MemoryState) (s : SpecSta
 (`memory.rs`: zero-initialized RAMs with preloaded method dictionary, signer ROMs and input token owners). -/
 
 export EffectDictionary (MethodHash decodeMethod withMethodROM)
+export IoRows (Digest Block Compress ImplementsCompression IoRecord rowIoRecord ioDigest)
 
 /-- Rust's `initial_state`, exported for an empty dictionary. A Rust test checks
 that only the dictionary length column depends on the dictionary. -/

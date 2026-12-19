@@ -11,6 +11,16 @@ npm ci --prefix starstream-interleaving-spec
 starstream-interleaving-prover/quint-lean/check.sh
 ```
 
+The circuit exporter writes [verifier fixtures](../src/batch/lean/verifier_fixtures.rs)
+to `StarstreamCircuit/VerifierFixtures.lean`.
+[VerifierFixtures.lean](VerifierFixtures.lean) checks `ValidStatement` against Rust's
+acceptance of each case. For accepted statements it compares the ordered,
+padded blocks before compression and the Quint statement rendered by Rust.
+Cases include empty and fully consumed transactions, all nine record kinds,
+duplicate ABI methods, entry slots, token owners and malformed statements.
+These examples detect drift within the tested cases. They cover canonical
+field words and contiguous root ranges, as required by the Lean types.
+
 Quint's Lean embedding and its dependencies target Lean 4.35, while the circuit
 is on 4.36. [lakefile.toml](lakefile.toml) bridges that with pins, and nothing
 is patched locally:
@@ -45,14 +55,19 @@ If the file was open during setup, run **Lean 4: Restart File**.
 
 The public theorems are in [TraceRefinement.lean](TraceRefinement.lean):
 `traceRefinement`, `segmentRefinement`, `initialRepresented`,
-`transactionRefinement`, `branchRecordsEvent`,
+`transactionRefinement`, `verifiedTransactionRefinement`, `branchRecordsEvent`,
 `wellFormedPreserved`, `wellFormedInitial`, `wellFormedReachable` and
 `witnessConsistent`. Their statements are built from the definitions in
 [Statement.lean](TraceRefinement/Statement.lean), which contains no proofs:
 `Represents`, `MatchingStep`, `eventSystem`, `eventRows`, `traceEvents`,
-`initialCarried`, `zeroMemory`, `initialMemory` and
-`initialTransaction` (building on `withSignerROM`, `withMethodROM` and
-`withTokenOwners` in `Bridge/`).
+`initialCarried`, `zeroMemory`, `initialMemory`, `initialTransaction`
+(building on `withSignerROM`, `withMethodROM` and `withTokenOwners` in
+`Bridge/`), and the IO commitment definitions re-exported from
+[IoRows.lean](TraceRefinement/Circuit/IoRows.lean) and
+[IoCommitment.lean](TraceRefinement/Bridge/IoCommitment.lean) (`ImplementsCompression`,
+`foldCalls`, `FoldBreak`, `IoHashBreak`, `VerifierStatement`, `VerifierRoots`,
+`ValidStatement`, `statementRecords`, `transactionCommitment`,
+`toQuintStatement` and `TransactionComplete`).
 `Represents` in turn refers to `DispatchContext`, `CallFrames`, `Resources`, `MethodCounts`, `AbiMethods`,
 `MethodMembership`, `Tokens` and `Preloaded`,
 which are defined next to their lemmas in `Bridge/`.
@@ -105,6 +120,34 @@ The rest is internal and sits under `TraceRefinement/`:
   dictionaries that no other column depends on the dictionary. `initialMemory`
   is still a hand-written mirror of Rust, so keeping it in sync with the Nebula
   preload is part of the audit surface.
+- `verifiedTransactionRefinement` binds the whole-transaction run to the
+  verifier's IO commitment (`ioDigest output = transactionCommitment compress stmt roots`),
+  parameterized over a 12-to-4 block compression function `compress` via the
+  per-row `ImplementsCompression compress w` hypothesis on the three shared Poseidon slots.
+  Rust emits the permutation constraints for each slot. Lean assumes agreement
+  with `compress` on the inputs used in this run. Two functions that agree on
+  those inputs satisfy the same slot equations. The separate `committed`
+  hypothesis uses the same function to fold the verifier’s records.
+  [IoRows.lean](TraceRefinement/Circuit/IoRows.lean) proves how
+  the exported rows assemble the tagged blocks, connect the slots and carry
+  the digest across all 35 selectors. Thus `runIoChain` derives the final
+  digest by folding `compress` over the trace's IO blocks in order.
+  [IoCommitment.lean](TraceRefinement/Bridge/IoCommitment.lean) proves sponge
+  collision unrolling and tag-framed record injectivity. Unless
+  `IoHashBreak compress rows stmt roots` holds (an explicit compression
+  collision or zero-IV preimage among the queries actually evaluated when
+  folding the trace's IO records and `transactionCommitment`),
+  the emitted record stream equals `statementRecords stmt roots`.
+  Given this equality and the run and statement conditions,
+  [TransactionIds.lean](TraceRefinement/Proof/TransactionIds.lean) derives
+  `ValidTransactionIds`. [IoTracking.lean](TraceRefinement/Proof/IoTracking.lean)
+  tracks the Quint fields across the run, and
+  [refinementOfRecords](TraceRefinement/Proof/IoCommitment.lean)
+  proves that the reached Quint state satisfies `observed_transaction t.state = some (toQuintStatement stmt)`
+  and `TransactionComplete t`. Keeping `transactionCommitment` and
+  `ValidStatement` in sync with Rust's `transaction_commitment`, deriving
+  `ImplementsCompression` from the permutation constraints, and connecting
+  the per-coroutine trace-commitment RAMs (`COL_IN`/`COL_OUT`) remain separate work.
 - `wellFormedPreserved` proves that every step of the imported Quint system
   keeps the state well formed. It mentions no circuit. The bridge imports
   the machine actions, including loading, `begin_execution`,
@@ -186,9 +229,11 @@ token input and `PreloadMethod` extends the last UTXO's method list.
 `GetStorage` appends a live UTXO with storage from the result root and
 an initially empty method list. `ReadAbi` appends a method to that list.
 `GetTokenStorage` appends a token with its owner from RAM and storage from the result root.
-The bridge exposes the `transaction_statement` projection. The refinement theorems do not yet relate
-these records to the circuit's IO digest or prove the verifier's final
-statement comparison.
+The bridge exposes the `transaction_statement` projection (`observed_transaction`).
+`traceRefinement` and `transactionRefinement` leave the IO digest unconstrained;
+`verifiedTransactionRefinement` connects the `COL_IO` chain to
+`transactionCommitment` and proves both `observed_transaction` agreement and
+`TransactionComplete`.
 
 [ResourceRows.resourceSlots](TraceRefinement/Circuit/ResourceRows.lean) reads
 the slot count from the exported `COL_PENDING_RESOURCES_AFTER` family.
@@ -204,19 +249,21 @@ allocator. Lean proves that Quint decodes these
 words to loaded coroutine IDs or empty slots and that encoding them again recovers the pending
 registers. No assumption about an intermediate Quint state is needed.
 
-The exported row alone cannot establish these conditions.
-[The verifier](../src/transaction_commitment.rs) checks the nonzero IDs
-against the statement's input lists. Connecting the statement to the row
-requires the IO commitment. Neither the verifier nor Quint's `begin_execution`
-orders the slots. The entry coordinator's `EnterCall` requires the empty
-slots to be trailing.
+The exported row alone cannot establish these conditions, so `traceRefinement`,
+`segmentRefinement` and `transactionRefinement` take `ValidTransactionIds` as a
+premise. [The verifier](../src/transaction_commitment.rs) checks the nonzero IDs
+against the statement's input lists, and `verifiedTransactionRefinement`
+discharges `EntryIds` automatically by matching the committed `ENTRY` record
+and counting the preceding UTXO and token `INPUT` records. Neither the verifier
+nor Quint's `begin_execution` orders the slots. The entry coordinator's
+`EnterCall` requires the empty slots to be trailing.
 
 **Token output owners.** `ValidTransactionIds` also requires the owner
 word on each `GetTokenStorage` row to encode a UTXO. The exported row
 reads that word from owner RAM, where zero would mean detached.
 [The verifier](../src/transaction_commitment.rs) packs each statement
-owner as a UTXO in the output token record. As with entry IDs, relating
-the committed record to the row remains outside this proof.
+owner as a UTXO in the output token record, which `verifiedTransactionRefinement`
+uses to discharge the owner premise automatically.
 
 [`MethodCounts`](TraceRefinement/Bridge/MethodCounts.lean) relates each readable
 ABI count cell to Quint's `abi_method_count` when the UTXO has an entry.
@@ -490,11 +537,12 @@ under the entry frame, with one visible scope. The theorem proves that this
 state is reachable, that an event opcode is allowed in it, and that it is
 represented by a concrete boundary on total memory, with a zero-padded
 two-entry method ROM and RAM that is zero apart from the scope's owner. It
-does not exhibit a satisfied circuit row. `initialRepresented` and
-`transactionRefinement` derive the entry conditions from the exported initial
-state and the mirrored memory (`initialCarried` and `initialMemory`); connecting them
-to a verifier-authenticated transaction, through Nightstream's `Binding.Initial`
-and the IO commitment, remains separate work.
+does not exhibit a satisfied circuit row. `initialRepresented` and `transactionRefinement` derive the entry conditions
+from the exported initial state and the mirrored memory (`initialCarried` and
+`initialMemory`), and `verifiedTransactionRefinement` ties the run to
+`transactionCommitment`; connecting `initialMemory` to Nightstream's
+`Binding.Initial` and connecting per-coroutine trace commitments remain
+separate work.
 
 ### What each opcode proves
 

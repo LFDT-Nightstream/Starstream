@@ -86,7 +86,7 @@ private theorem advanceRow {events : EventSet} {w m f s}
     ∃ t, Steps (MatchingStep events) s (eventRows [w]) t ∧ Represents (registers (circuit.stateOut w)) f t ∧
       WellFormed t ∧ t.state.tx_signers = s.state.tx_signers := by
   have covered : ∀ c ∈ ExecutionRows.selectors, c = ExecutionRows.paddingSelector ∨
-      c ∈ eventOpcodes.map ExecutionRows.Opcode.selector := by decide
+      c ∈ ExecutionRows.eventOpcodes.map ExecutionRows.Opcode.selector := by decide
   obtain ⟨c, mem, selected⟩ := ExecutionRows.oneHot satisfied
   by_cases pad : c = ExecutionRows.paddingSelector
   · subst c

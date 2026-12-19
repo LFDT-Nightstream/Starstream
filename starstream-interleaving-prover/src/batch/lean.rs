@@ -6,7 +6,10 @@ use crate::{
     ccs::layout::COL_METHOD_DICTIONARY_LEN_BEFORE,
     ivc_state::{COROUTINE_ID_RADIX, CoroutineId, CoroutineKind, CurrPhase, TxPhase},
     memory::MemoryId,
+    transaction_commitment,
 };
+
+mod verifier_fixtures;
 
 /// Export the single-step circuit used by the batched prover as Lean modules.
 pub fn export_lean() -> Result<BTreeMap<PathBuf, String>, Error> {
@@ -26,6 +29,10 @@ pub fn export_lean() -> Result<BTreeMap<PathBuf, String>, Error> {
     modules.insert(
         "StarstreamCircuit/InitialState.lean".into(),
         export_initial_state(),
+    );
+    modules.insert(
+        "StarstreamCircuit/VerifierFixtures.lean".into(),
+        verifier_fixtures::export(),
     );
     Ok(modules)
 }
@@ -90,6 +97,19 @@ fn export_state_encoding() -> String {
             )
             .unwrap();
         }
+    }
+    for (name, tag) in [
+        ("Input", transaction_commitment::INPUT),
+        ("InputMethod", transaction_commitment::INPUT_METHOD),
+        ("Output", transaction_commitment::OUTPUT),
+        ("OutputMethod", transaction_commitment::OUTPUT_METHOD),
+        ("Consumed", transaction_commitment::CONSUMED),
+        ("Coordinator", transaction_commitment::COORDINATOR),
+        ("Finish", transaction_commitment::FINISH),
+        ("Entry", transaction_commitment::ENTRY),
+        ("OutputToken", transaction_commitment::OUTPUT_TOKEN),
+    ] {
+        writeln!(source, "def IoTag.{name} : Nat := {tag}").unwrap();
     }
     source.push_str("\nend StarstreamCircuit.Encoding\n");
     source
