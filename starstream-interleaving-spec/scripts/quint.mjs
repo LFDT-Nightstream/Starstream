@@ -28,6 +28,7 @@ const INVARIANTS = [
   'cannot_return_to_loading',
   'consumed_utxos_have_no_methods',
   'completed_lifecycle_matches_abi_count',
+  'recorded_inputs_match_plan',
   'finished_outputs_match_live_utxos',
 ]
 

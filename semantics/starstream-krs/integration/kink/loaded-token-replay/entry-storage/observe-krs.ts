@@ -54,7 +54,7 @@ const process = instances.findIndex(steps => {
   const [start] = steps;
   return start?.event === "set_storage" && typeof start.kind === "object" &&
     steps.some(step => step.event === "enter_attach" && typeof start.kind === "object" &&
-      step.interface === start.kind.token.interface);
+      step.token_type_id === start.kind.token.token_type_id);
 });
 ok(process > 0, "Expected the token's own setter and callback process");
 const [setter] = instances[process];

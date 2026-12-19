@@ -844,6 +844,11 @@ The basic flow for a coordination script interacting with a Utxo resembles:
       - Flow typing by the caller is responsible for tracking the handle used to call the method.
       - In Rust terms, `fn(self) -> Self`, `-> Utxo`, `-> Option<Utxo>`, etc.
 
+Utxo method calls are non-reentrant. Calling a method on a Utxo that
+already has an active method invocation traps, even through a different
+handle. An invocation remains active while an effect it raised is being
+handled.
+
 ### Public UTXO methods
 
 A `pub fn` directly inside a `utxo` declares a method exposed at every yield

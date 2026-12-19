@@ -55,7 +55,7 @@ pub enum Word {
     Result(usize),
     FrameId,
     IsToken,
-    TokenInterface,
+    TokenTypeId,
     Destination,
     MethodPresent,
     SourceHandle,
@@ -184,11 +184,11 @@ impl EventKind {
         match self {
             Self::SetStorage => {
                 root(&mut words, &mut last_root_block, true);
-                words.extend([IsToken, TokenInterface]);
+                words.extend([IsToken, TokenTypeId]);
             }
             Self::GetTokenStorage => {
                 root(&mut words, &mut last_root_block, false);
-                words.push(TokenInterface);
+                words.push(TokenTypeId);
             }
             Self::GetStorage
             | Self::Return
@@ -209,7 +209,7 @@ impl EventKind {
             }
             Self::Upcast => words.extend([SourceHandle, Resource]),
             Self::Attach => words.extend([Resource, Destination]),
-            Self::EnterAttach => words.extend([TokenInterface, Resource]),
+            Self::EnterAttach => words.extend([TokenTypeId, Resource]),
             Self::CallMethod => {
                 words.push(Resource);
                 words.extend((0..METHOD_WORDS).map(Method));
@@ -236,7 +236,7 @@ impl EventKind {
             words.extend((0..4).map(ArgumentHandle));
         }
         if self == Self::EnterMint {
-            words.push(TokenInterface);
+            words.push(TokenTypeId);
         }
         words.resize(words.len().div_ceil(BLOCK_SIZE) * BLOCK_SIZE, Constant(0));
         words.as_chunks::<BLOCK_SIZE>().0.to_vec()
@@ -260,7 +260,7 @@ impl EventKind {
             });
         }
         let mut is_token = false;
-        let mut interface = 0;
+        let mut token_type_id = 0;
         let mut source = 0;
         let mut destination = 0;
         let mut resources = ResourceArguments::EMPTY;
@@ -319,9 +319,9 @@ impl EventKind {
                             }
                         }
                     }
-                    Word::TokenInterface => {
-                        interface = named("token_interface")?;
-                        if *self == Self::SetStorage && !is_token && interface != 0 {
+                    Word::TokenTypeId => {
+                        token_type_id = named("token_type_id")?;
+                        if *self == Self::SetStorage && !is_token && token_type_id != 0 {
                             return Err(EventCodecError::UnexpectedConstant {
                                 block: block_index,
                                 word: word_index,
@@ -404,7 +404,7 @@ impl EventKind {
             },
             EventKind::SetStorage => Step::SetStorage {
                 kind: if is_token {
-                    crate::StorageKind::Token { interface }
+                    crate::StorageKind::Token { token_type_id }
                 } else {
                     crate::StorageKind::Utxo
                 },
@@ -412,7 +412,7 @@ impl EventKind {
                 entry_handle: entry_handle.ok_or(EventCodecError::MissingEntryHandle)?,
             },
             EventKind::GetTokenStorage => Step::GetTokenStorage {
-                interface,
+                token_type_id,
                 storage: Out(result),
             },
             EventKind::GetStorage => Step::GetStorage {
@@ -425,7 +425,7 @@ impl EventKind {
             EventKind::EnterMint => Step::EnterMint {
                 constructor: method,
                 arguments: argument,
-                interface,
+                token_type_id,
             },
             EventKind::NewUtxo => Step::NewUtxo {
                 constructor: method,
@@ -460,7 +460,7 @@ impl EventKind {
                 destination: ResourceHandle(destination),
             },
             EventKind::EnterAttach => Step::EnterAttach {
-                interface,
+                token_type_id,
                 destination: ResourceHandle(resource),
             },
             EventKind::CallMethod => Step::CallMethod {
@@ -589,14 +589,14 @@ pub fn encode(step: &Step) -> Vec<[u64; BLOCK_SIZE]> {
                         ..
                     }
                 )),
-                Word::TokenInterface => match step {
-                    Step::EnterMint { interface, .. }
-                    | Step::GetTokenStorage { interface, .. }
+                Word::TokenTypeId => match step {
+                    Step::EnterMint { token_type_id, .. }
+                    | Step::GetTokenStorage { token_type_id, .. }
                     | Step::SetStorage {
-                        kind: crate::StorageKind::Token { interface },
+                        kind: crate::StorageKind::Token { token_type_id },
                         ..
                     }
-                    | Step::EnterAttach { interface, .. } => u64::from(*interface),
+                    | Step::EnterAttach { token_type_id, .. } => u64::from(*token_type_id),
                     _ => 0,
                 },
                 Word::SourceHandle => match step {
@@ -685,13 +685,13 @@ mod test {
                 entry_handle: ResourceHandle(7),
             },
             Step::SetStorage {
-                kind: crate::StorageKind::Token { interface: 3 },
+                kind: crate::StorageKind::Token { token_type_id: 3 },
                 storage: OTHER,
                 entry_handle: ResourceHandle(8),
             },
             Step::GetStorage { storage: Out(ROOT) },
             Step::GetTokenStorage {
-                interface: 3,
+                token_type_id: 3,
                 storage: Out(ROOT),
             },
             Step::NewUtxo {
@@ -726,7 +726,7 @@ mod test {
                 destination: ResourceHandle(8),
             },
             Step::EnterAttach {
-                interface: 3,
+                token_type_id: 3,
                 destination: ResourceHandle(19),
             },
             Step::Return { result: Out(ROOT) },

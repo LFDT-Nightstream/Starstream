@@ -248,6 +248,20 @@ module effect_scopes_test {
     .then(enter_call("M", UNIT_VALUE))
     .then(check(state.effect_local_depth == 0))
 
+  run suspended_method = method_invocation
+    .then(raise_effect("E", UNIT_VALUE))
+    .then(enter_effect_handler(1, "E", UNIT_VALUE))
+
+  run test_handler_cannot_reenter_suspended_method = suspended_method
+    .then(call_method(0, "M", UNIT_VALUE).fail())
+
+  run test_method_callable_after_receive = suspended_method
+    .then(exit_effect_handler({ value: UNIT_VALUE }))
+    .then(resume_effect({ value: UNIT_VALUE }))
+    .then(return({ value: UNIT_VALUE }))
+    .then(receive_call_result({ value: UNIT_VALUE }))
+    .then(call_method(0, "M", UNIT_VALUE))
+
   run test_method_cannot_modify_inherited_scope = method_invocation
     .then(add_effect_handler("F").fail())
 

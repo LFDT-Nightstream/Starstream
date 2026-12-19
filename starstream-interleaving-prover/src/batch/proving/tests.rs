@@ -21,6 +21,36 @@ fn final_state(batch: &Batch, packed: &PackedWitness) -> Vec<F> {
         .collect()
 }
 
+// The Lean export records `initial_state(&[])` and proves the refinement for
+// that vector with the dictionary length substituted.
+#[test]
+fn initial_state_depends_only_on_dictionary_length() {
+    let empty = initial_state(&[]);
+    let links = build_ivc_state_continuity_links();
+    let columns: Vec<_> = links
+        .iter()
+        .flat_map(|group| &group.links)
+        .map(|link| link.next_step_column)
+        .collect();
+    assert_eq!(empty.len(), columns.len());
+    for methods in [
+        vec![],
+        vec![MethodHash([7; 8])],
+        vec![MethodHash([0; 8]), MethodHash([u32::MAX; 8])],
+        (0..5).map(|i| MethodHash([i; 8])).collect(),
+    ] {
+        let state = initial_state(&methods);
+        assert_eq!(state.len(), empty.len());
+        for ((&column, &value), &base) in columns.iter().zip(&state).zip(&empty) {
+            if column == COL_METHOD_DICTIONARY_LEN_BEFORE {
+                assert_eq!(value, F::from_usize(methods.len()));
+            } else {
+                assert_eq!(value, base, "column {column}");
+            }
+        }
+    }
+}
+
 #[test]
 fn transaction_claim_binds_statement_roots_and_finished_phase() {
     let (trace, statement, roots) = transaction_fixture();
