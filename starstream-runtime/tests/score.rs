@@ -66,12 +66,12 @@ fn assert_progress_utxo<T: Host>(contract: &Contract<T>) -> wasmtime::Result<Pro
     assert_eq!(
         methods.keys().collect::<Vec<_>>(),
         [
-            "[method]utxo.finish",
-            "[method]utxo.get-chips",
-            "[method]utxo.get-mult",
-            "[method]utxo.mult-mult",
-            "[method]utxo.plus-chips",
-            "[method]utxo.plus-mult"
+            "[method]utxo.score-finish",
+            "[method]utxo.score-get-chips",
+            "[method]utxo.score-get-mult",
+            "[method]utxo.score-mult-mult",
+            "[method]utxo.score-plus-chips",
+            "[method]utxo.score-plus-mult"
         ]
     );
     for name in methods.keys() {
@@ -97,12 +97,12 @@ fn assert_progress_utxo<T: Host>(contract: &Contract<T>) -> wasmtime::Result<Pro
         utxo: utxo.clone(),
         storage: storage.clone(),
         new,
-        finish: methods["[method]utxo.finish"].clone(),
-        get_chips: methods["[method]utxo.get-chips"].clone(),
-        get_mult: methods["[method]utxo.get-mult"].clone(),
-        mult_mult: methods["[method]utxo.mult-mult"].clone(),
-        plus_chips: methods["[method]utxo.plus-chips"].clone(),
-        plus_mult: methods["[method]utxo.plus-mult"].clone(),
+        finish: methods["[method]utxo.score-finish"].clone(),
+        get_chips: methods["[method]utxo.score-get-chips"].clone(),
+        get_mult: methods["[method]utxo.score-get-mult"].clone(),
+        mult_mult: methods["[method]utxo.score-mult-mult"].clone(),
+        plus_chips: methods["[method]utxo.score-plus-chips"].clone(),
+        plus_mult: methods["[method]utxo.score-plus-mult"].clone(),
         example,
     })
 }
@@ -123,12 +123,12 @@ static PROGRESS_UTXO: LazyLock<ProgressUtxo> =
 /// The methods of the `Score` ABI, in declaration (and `yield`) order.
 static METHODS: LazyLock<[(u64, u64, u64, u64); 6]> = LazyLock::new(|| {
     [
-        "get_chips",
-        "get_mult",
-        "plus_chips",
-        "plus_mult",
-        "mult_mult",
-        "finish",
+        "score#get-chips",
+        "score#get-mult",
+        "score#plus-chips",
+        "score#plus-mult",
+        "score#mult-mult",
+        "score#finish",
     ]
     .map(method_hash)
 });

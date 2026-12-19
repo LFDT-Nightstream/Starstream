@@ -458,7 +458,7 @@ TypedProgram {
   (import "starstream:std/builtin" "add-effect-handler" (func (;5;) (type 3) (param i64 i64 i64 i64)))
   (import "starstream:std/builtin" "pop-effect-handler-frame" (func (;6;) (type 4)))
   (import "starstream:std/builtin" "assert-coordination-script-is-from-this-contract" (func (;7;) (type 4)))
-  (import "starstream:contract/dynamic-utxo" "hello" (func (;8;) (type 5) (param i32) (result i32)))
+  (import "starstream:abi/my-abi" "hello" (func (;8;) (type 5) (param i32) (result i32)))
   (export "maybe-hello" (func 10))
   (func (;9;) (type 5) (param i32) (result i32)
     (block (result i32) ;; label = @1
@@ -468,10 +468,10 @@ TypedProgram {
             (i32.const 1)
             (call 1
               (local.get 0)
-              (i64.const 1054880662928880172)
-              (i64.const -6997826614512064474)
-              (i64.const 6792174941159429659)
-              (i64.const 2637011046949389427))))
+              (i64.const -6065312457779781859)
+              (i64.const 3328644547295657414)
+              (i64.const 8864040134453111898)
+              (i64.const 7213587605900565519))))
         (br 1 (;@1;)
           (i32.const 0)))
       (call 8
@@ -532,7 +532,7 @@ TypedProgram {
                   (export (;0;) "hello" (func (type 4)))
                 )
               )
-              (import "starstream:contract/dynamic-utxo" (instance (;1;) (type 9)))
+              (import "starstream:abi/my-abi" (instance (;1;) (type 9)))
               (type (;10;) (func (param "u" 3) (result s32)))
               (export (;0;) "maybe-hello" (func (type 10)))
             )
@@ -550,7 +550,7 @@ package root:component;
 
 world root {
   import starstream:std/builtin;
-  import starstream:contract/dynamic-utxo;
+  import starstream:abi/my-abi;
   use starstream:std/builtin.{utxo as s-utxo, token as s-token};
 
   export maybe-hello: func(u: borrow<s-utxo>) -> s32;
@@ -576,8 +576,8 @@ package starstream:std {
 }
 
 
-package starstream:contract {
-  interface dynamic-utxo {
+package starstream:abi {
+  interface my-abi {
     use starstream:std/builtin.{utxo as s-utxo};
 
     hello: func(self: borrow<s-utxo>) -> s32;

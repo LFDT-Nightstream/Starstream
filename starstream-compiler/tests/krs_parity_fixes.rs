@@ -1244,3 +1244,75 @@ utxo Counter {
         checked.err()
     );
 }
+
+#[test]
+fn d21_ambiguous_concrete_utxo_method_rejected() {
+    // Calling `u.value()` directly on a concrete handle whose always-exposed ABIs
+    // both define `value` is ambiguous (E0071).
+    assert_typecheck_err(
+        r"
+abi A {
+    fn value() -> i64;
+}
+
+abi B {
+    fn value() -> i64;
+}
+
+utxo Dual {
+    main fn new() {
+        yield(A, B);
+    }
+
+    impl A {
+        fn value() -> i64 { 1 }
+    }
+
+    impl B {
+        fn value() -> i64 { 2 }
+    }
+}
+
+script fn run() -> i64 {
+    let u = Dual::new();
+    u.value()
+}
+",
+        "E0071",
+        "method `value` on UTXO `Dual` is ambiguous across ABIs `A`, `B`",
+    );
+
+    // Narrowing with `if u is A` / `if u is B` disambiguates cleanly.
+    assert_typechecks(
+        r"
+abi A {
+    fn value() -> i64;
+}
+
+abi B {
+    fn value(x: i64) -> i64;
+}
+
+utxo Dual {
+    main fn new() {
+        yield(A, B);
+    }
+
+    impl A {
+        fn value() -> i64 { 1 }
+    }
+
+    impl B {
+        fn value(x: i64) -> i64 { x + 2 }
+    }
+}
+
+script fn run() -> i64 {
+    let u = Dual::new();
+    let a = if u is A { u.value() } else { 0 };
+    let b = if u is B { u.value(10) } else { 0 };
+    a + b
+}
+",
+    );
+}
