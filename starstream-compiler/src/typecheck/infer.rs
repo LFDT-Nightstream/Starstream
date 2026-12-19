@@ -4159,10 +4159,40 @@ impl Inferencer {
                 if let Some(method) = utxo
                     .public_methods
                     .iter()
-                    .chain(utxo.always_abis.iter().flat_map(|abi| &abi.methods))
                     .find(|method| method.name.as_str() == field.name)
                 {
                     break 'method Type::Function(method.ty.clone());
+                }
+                let mut abi_matches = utxo.always_abis.iter().filter_map(|abi| {
+                    abi.methods
+                        .iter()
+                        .find(|method| method.name.as_str() == field.name)
+                        .map(|method| (abi, method))
+                });
+                if let Some((first_abi, first_method)) = abi_matches.next() {
+                    let rest: Vec<_> = abi_matches.collect();
+                    if rest.is_empty() {
+                        break 'method Type::Function(first_method.ty.clone());
+                    }
+                    let mut abi_names = vec![first_abi.name.to_string()];
+                    for (abi, _) in rest {
+                        let name = abi.name.to_string();
+                        if !abi_names.contains(&name) {
+                            abi_names.push(name);
+                        }
+                    }
+                    let first_hint = abi_names[0].clone();
+                    return Err(TypeError::new(
+                        TypeErrorKind::AmbiguousUtxoMethod {
+                            utxo_name: utxo.name.clone(),
+                            method_name: field.name.clone(),
+                            abi_names,
+                        },
+                        field.span(),
+                    )
+                    .with_help(format!(
+                        "narrow the handle with `if handle is {first_hint}` to select which ABI method to call"
+                    )));
                 }
                 return Err(TypeError::new(
                     TypeErrorKind::AbiMethodNotFound {

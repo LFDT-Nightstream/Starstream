@@ -477,11 +477,16 @@ impl EnumVariantType {
 }
 
 impl TypedAbiMethodDecl {
-    /// Get the stable hashable identity of this method type.
+    /// Get the stable hashable identity of this method type, qualified by its
+    /// declaring ABI name when it belongs to an ABI (or unqualified for public
+    /// UTXO methods).
     #[must_use]
-    pub fn identity(&self) -> &str {
+    pub fn identity(&self, abi_name: Option<&str>) -> String {
         // TODO: specify hashing for types and include real type signature here
-        self.name.as_str()
+        match abi_name {
+            Some(abi) => format!("{abi}#{}", self.name.as_str()),
+            None => self.name.as_str().to_owned(),
+        }
     }
 }
 

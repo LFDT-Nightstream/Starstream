@@ -206,3 +206,238 @@ script fn run() -> i64 {
     });
     assert_eq!(result, ComponentVal::S64(42));
 }
+
+fn assert_wit_collision_error(source: &str, expected_wit_name: &str) {
+    let parsed = parse_program(source);
+    assert!(
+        parsed.errors().is_empty(),
+        "parse failed: {:?}",
+        parsed.errors()
+    );
+    let checked = typecheck_program(parsed.program().unwrap(), TypecheckOptions::default())
+        .expect("expected program to typecheck before codegen collision check");
+    let compiled = starstream_to_wasm::compile(&checked.program);
+    assert!(
+        compiled.wasm.is_none(),
+        "expected codegen to reject WIT collision `{expected_wit_name}`, but it succeeded:\n{source}"
+    );
+    assert!(
+        !compiled.errors.is_empty(),
+        "expected non-empty compile errors for WIT collision `{expected_wit_name}`"
+    );
+    let err = &compiled.errors[0];
+    assert!(
+        err.message.contains(expected_wit_name) && err.message.contains("collision"),
+        "expected user-friendly collision diagnostic mentioning `{expected_wit_name}`, got: {}",
+        err.message
+    );
+    assert!(
+        err.secondary.is_some(),
+        "expected dual-span secondary label pointing to first declaration, got: {err:?}"
+    );
+    assert!(
+        err.help.is_some(),
+        "expected help message explaining kebab-case normalization, got: {err:?}"
+    );
+}
+
+#[test]
+fn test_d21_wit_kebab_case_collisions_produce_source_errors() {
+    // Script export collision: `fooBar` and `foo_bar` -> `foo-bar`.
+    assert_wit_collision_error(
+        r"
+script fn fooBar() {}
+script fn foo_bar() {}
+",
+        "foo-bar",
+    );
+
+    // Struct field collision.
+    assert_wit_collision_error(
+        r"
+struct Pair {
+    fooBar: i64,
+    foo_bar: i64,
+}
+",
+        "foo-bar",
+    );
+
+    // Enum variant collision.
+    assert_wit_collision_error(
+        r"
+enum Choice {
+    FooBar,
+    Foo_Bar,
+}
+",
+        "foo-bar",
+    );
+
+    // Parameter collision on exported script.
+    assert_wit_collision_error(
+        r"
+script fn take(fooBar: i64, foo_bar: i64) -> i64 {
+    fooBar + foo_bar
+}
+",
+        "foo-bar",
+    );
+
+    // ABI interface collision.
+    assert_wit_collision_error(
+        r"
+abi FooBar {
+    fn ping();
+}
+abi Foo_Bar {
+    fn pong();
+}
+",
+        "foo-bar",
+    );
+
+    // UTXO storage field collision.
+    assert_wit_collision_error(
+        r"
+utxo Box {
+    storage {
+        let mut totalCount: i64;
+        let mut total_count: i64;
+    }
+    main fn new() {
+        yield();
+    }
+}
+",
+        "total-count",
+    );
+
+    // UTXO ABI-prefixed method collision (`Foo::bar_baz` vs `FooBar::baz` -> `foo-bar-baz`).
+    assert_wit_collision_error(
+        r"
+abi Foo {
+    fn bar_baz();
+}
+abi FooBar {
+    fn baz();
+}
+utxo Clash {
+    main fn new() {
+        yield(Foo, FooBar);
+    }
+    impl Foo {
+        fn bar_baz() {}
+    }
+    impl FooBar {
+        fn baz() {}
+    }
+}
+",
+        "foo-bar-baz",
+    );
+}
+
+#[test]
+fn test_d21_overlapping_abi_methods_and_abi_qualified_identity() {
+    use starstream_runtime::Contract;
+    use wasmtime::component::{Component, Val as ComponentVal};
+
+    let source = r"
+abi A {
+    fn value() -> i64;
+}
+
+abi B {
+    fn value(delta: i64) -> i64;
+}
+
+abi SameSig {
+    fn value() -> i64;
+}
+
+utxo Dual {
+    main fn new() {
+        yield(A, B);
+    }
+
+    impl A {
+        fn value() -> i64 {
+            10
+        }
+    }
+
+    impl B {
+        fn value(delta: i64) -> i64 {
+            20 + delta
+        }
+    }
+}
+
+utxo OnlyA {
+    main fn new() {
+        yield(A);
+    }
+
+    impl A {
+        fn value() -> i64 {
+            7
+        }
+    }
+}
+
+script fn dispatch_both() -> i64 {
+    let u: Utxo = Dual::new();
+    let from_a = if u is A { u.value() } else { 0 };
+    let from_b = if u is B { u.value(5) } else { 0 };
+    from_a * 100 + from_b
+}
+
+script fn abi_identity_isolated() -> i64 {
+    let u: Utxo = OnlyA::new();
+    let matches_a = if u is A { u.value() } else { 0 };
+    // `SameSig` has the exact same method name and signature as `A`,
+    // so `u is SameSig` MUST be false because method identity includes the ABI name.
+    let matches_same_sig = if u is SameSig { u.value() } else { 0 };
+    matches_a * 100 + matches_same_sig
+}
+";
+    let component_wasm = common::compile_contract(source).expect("compile component");
+    let component = Component::new(&common::ENGINE, &component_wasm).expect("load component");
+    let contract = Contract::<common::Ctx>::new(&component, "test-d21", common::NoopContractLookup)
+        .expect("contract");
+    let dispatch_both = contract
+        .get_coordination_script("dispatch-both")
+        .expect("script `dispatch-both`");
+    let abi_identity_isolated = contract
+        .get_coordination_script("abi-identity-isolated")
+        .expect("script `abi-identity-isolated`");
+
+    let rt = tokio::runtime::Runtime::new().unwrap();
+    let (both_res, isolated_res) = rt.block_on(async {
+        let mut store = Store::new(&common::ENGINE, common::Ctx::default());
+        let instance = contract.instantiate(&mut store).await.expect("instantiate");
+        let mut res1 = [ComponentVal::S64(0)];
+        instance
+            .call_coordination_script(&mut store, &dispatch_both, &[], &mut res1)
+            .await
+            .expect("call `dispatch-both`");
+
+        let mut store2 = Store::new(&common::ENGINE, common::Ctx::default());
+        let instance2 = contract
+            .instantiate(&mut store2)
+            .await
+            .expect("instantiate");
+        let mut res2 = [ComponentVal::S64(0)];
+        instance2
+            .call_coordination_script(&mut store2, &abi_identity_isolated, &[], &mut res2)
+            .await
+            .expect("call `abi-identity-isolated`");
+        (res1[0].clone(), res2[0].clone())
+    });
+
+    // Dual: A::value() == 10, B::value(5) == 25 -> 1025
+    assert_eq!(both_res, ComponentVal::S64(1025));
+    // OnlyA: A::value() == 7, SameSig::value() NOT matched (0) -> 700
+    assert_eq!(isolated_res, ComponentVal::S64(700));
+}
