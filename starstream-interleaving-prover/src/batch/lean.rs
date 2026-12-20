@@ -1,5 +1,7 @@
 use std::{collections::BTreeMap, fmt::Write, path::PathBuf};
 
+use starstream_interleaving_spec::events::EventKind;
+
 use super::Batch;
 use crate::{
     Error,
@@ -110,6 +112,38 @@ fn export_state_encoding() -> String {
         ("OutputToken", transaction_commitment::OUTPUT_TOKEN),
     ] {
         writeln!(source, "def IoTag.{name} : Nat := {tag}").unwrap();
+    }
+    writeln!(source).unwrap();
+    for kind in [
+        EventKind::NewUtxo,
+        EventKind::EnterConstructor,
+        EventKind::YieldBegin,
+        EventKind::RegisterMethod,
+        EventKind::Return,
+        EventKind::CallMethod,
+        EventKind::EnterCall,
+        EventKind::SetStorage,
+        EventKind::GetStorage,
+        EventKind::RaiseEffect,
+        EventKind::EnterEffectHandler,
+        EventKind::ExitEffectHandler,
+        EventKind::ResumeEffect,
+        EventKind::ReceiveNewResourceHandle,
+        EventKind::ReceiveCallResult,
+        EventKind::PushEffectHandlerFrame,
+        EventKind::AddEffectHandler,
+        EventKind::PopEffectHandlerFrame,
+        EventKind::CallCoordinator,
+        EventKind::AssertSignedBy,
+        EventKind::Attach,
+        EventKind::EnterAttach,
+        EventKind::Upcast,
+        EventKind::GetTokenStorage,
+        EventKind::Mint,
+        EventKind::EnterMint,
+        EventKind::HasMethod,
+    ] {
+        writeln!(source, "def EventTag.{kind:?} : Nat := {}", kind.tag()).unwrap();
     }
     source.push_str("\nend StarstreamCircuit.Encoding\n");
     source

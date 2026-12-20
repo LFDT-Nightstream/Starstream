@@ -25,6 +25,7 @@ structure QuintIo where
   outputs : List OutputUtxo
   outputTokens : List OutputToken
   cursor : Int
+  coordCursor : Int
   finished : Bool
 
 def emptyQuintIo : QuintIo where
@@ -34,6 +35,7 @@ def emptyQuintIo : QuintIo where
   outputs := []
   outputTokens := []
   cursor := 0
+  coordCursor := 1
   finished := false
 
 def quintIoOf (s : SpecState) : QuintIo where
@@ -43,6 +45,7 @@ def quintIoOf (s : SpecState) : QuintIo where
   outputs := s.state.tx_outputs
   outputTokens := s.state.output_tokens
   cursor := s.state.output_cursor
+  coordCursor := s.state.next_coordinator_to_finalize
   finished := s.state.tx_phase == .Finished
 
 def decodeRecordIdentity (m : Fin 8 → F) : String :=
@@ -81,7 +84,7 @@ def stepQuintIo (q : QuintIo) : IoRecord → QuintIo
           owner := ((owner.val / 4 : Nat) : Int)
           storage := decodeValue s }]
         cursor := q.cursor + 1 }
-  | .coordinator _ _ => q
+  | .coordinator _ _ => { q with coordCursor := q.coordCursor + 1 }
   | .finish => { q with finished := true }
 
 structure IoTracked (owners : List UInt32) (signers : List UInt64)
@@ -100,7 +103,8 @@ structure IoTracked (owners : List UInt32) (signers : List UInt64)
   tokenOutBound : ∀ cid ow st r, IoRecord.outputToken cid ow st r ∈ rs →
     ((cid.val / 4 : Nat) : Int) < s.state.next_token_id
   finishedScan : s.state.tx_phase = .Finished →
-    s.state.output_cursor = s.state.next_utxo_id + s.state.next_token_id
+    s.state.output_cursor = s.state.next_utxo_id + s.state.next_token_id ∧
+    s.state.next_coordinator_to_finalize = s.state.next_coordinator_id
 
 theorem initialTracked (owners : List UInt32) (signers : List UInt64) :
     IoTracked owners signers (initialTransaction owners signers) [] where
@@ -148,20 +152,16 @@ local macro "nonBoundaryArm" h:ident t:ident nb:ident takes:ident : tactic =>
        rw [← rest]
        reduceFields
        first
-       | (refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, ?_, ?_⟩ <;> stepMono)
-       | (split <;> (refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, ?_, ?_⟩ <;> stepMono))))
+       | (refine ⟨rfl, rfl, rfl, rfl, rfl, ?_, ?_⟩ <;> stepMono)
+       | (split <;> (refine ⟨rfl, rfl, rfl, rfl, rfl, ?_, ?_⟩ <;> stepMono))))
 
 private theorem nonBoundaryBridgeStep {events : EventSet} {s t : SpecState} {branch : Label events}
     (h : BridgeStep events s branch t) (nb : isBoundaryEvent t.last_event = false) :
     t.state.tx_phase = s.state.tx_phase ∧
     t.state.preloaded_tokens = s.state.preloaded_tokens ∧
     t.state.tx_signers = s.state.tx_signers ∧
-    t.state.tx_inputs = s.state.tx_inputs ∧
     t.state.input_tokens = s.state.input_tokens ∧
-    t.state.tx_entry = s.state.tx_entry ∧
-    t.state.tx_outputs = s.state.tx_outputs ∧
-    t.state.output_tokens = s.state.output_tokens ∧
-    t.state.output_cursor = s.state.output_cursor ∧
+    quintIoOf t = quintIoOf s ∧
     s.state.next_utxo_id ≤ t.state.next_utxo_id ∧
     s.state.next_token_id ≤ t.state.next_token_id := by
   have takes : Takes branch t.last_event := (branchRecordsEvent h).2
@@ -241,7 +241,7 @@ private theorem nonBoundaryBridgeStep {events : EventSet} {s t : SpecState} {bra
     cases x with
     | CallConstructorEvent v =>
       cases v.minting <;> simp only [Bool.false_eq_true, ↓reduceIte] <;>
-        (refine ⟨trivial, trivial, trivial, trivial, trivial, trivial, trivial, trivial, trivial, ?_, ?_⟩ <;> stepMono)
+        (refine ⟨trivial, trivial, trivial, trivial, rfl, ?_, ?_⟩ <;> stepMono)
     | _ => cases kind
   case take_enter_mint_23 =>
     simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_enter_mint_23.ext.derived_eq, take_enter_mint_23.ext.tr] at h
@@ -423,14 +423,13 @@ private theorem stepTracked {events : EventSet} {owners : List UInt32} {signers 
         rw [filterNil, List.append_nil]
         have nb : isBoundaryEvent s₁.last_event = false := by
           rw [lastEv]; cases op <;> first | contradiction | rfl
-        obtain ⟨samePhase, samePre, sameSig, sameIn, sameInTok, sameEnt, sameOut, sameOutTok,
-          sameCur, leUtxo, leTok⟩ := nonBoundaryBridgeStep bstep nb
+        obtain ⟨samePhase, samePre, sameSig, sameInTok, sameIo, leUtxo, leTok⟩ :=
+          nonBoundaryBridgeStep bstep nb
         have running : s.state.tx_phase = .Running := by
           have eq := (ExecutionRows.rowRunning sel satisfied exec).1.symm.trans rep.txPhase
           revert eq; cases s.state.tx_phase <;> decide
-        refine ⟨?_, samePre.trans tracked.preloaded, sameSig.trans tracked.signersEq, ?_, ?_, ?_, ?_, ?_, ?_⟩
-        · exact (by simp [quintIoOf, sameIn, sameInTok, sameEnt, sameOut, sameOutTok, sameCur, samePhase] :
-            quintIoOf s₁ = quintIoOf s).trans tracked.io
+        refine ⟨sameIo.trans tracked.io, samePre.trans tracked.preloaded,
+          sameSig.trans tracked.signersEq, ?_, ?_, ?_, ?_, ?_, ?_⟩
         · intro hLoad; rw [samePhase, running] at hLoad; cases hLoad
         · intro k hk
           have hk' : k < s.state.input_tokens.length := sameInTok ▸ hk
@@ -804,14 +803,14 @@ private theorem stepTracked {events : EventSet} {owners : List UInt32} {signers 
           simp only [relationalTransitionSystem, Next, NextAct,
             take_finish_transaction.ext.derived_eq, take_finish_transaction.ext.tr,
             finalization_allowed, execution_finished] at bstep
-          obtain ⟨ev, _, _, _, _, _, scanDone, eqS⟩ := bstep
+          obtain ⟨ev, _, _, coordsDone, _, _, scanDone, eqS⟩ := bstep
           have evEq : ev = .FinishTransactionEvent := by
             rw [← eqS] at lastEv; exact lastEv
           cases evEq
           subst eqS
           reduceStep
           refine ⟨?_, tracked.preloaded, tracked.signersEq, (fun h => by cases h),
-            tracked.tokenOwners, ?_, ?_, ?_, fun _ => scanDone⟩
+            tracked.tokenOwners, ?_, ?_, ?_, fun _ => ⟨scanDone, coordsDone⟩⟩
           · rw [List.foldl_append]
             simp [quintIoOf, stepQuintIo, ← tracked.io]
           · intro cid st r hm

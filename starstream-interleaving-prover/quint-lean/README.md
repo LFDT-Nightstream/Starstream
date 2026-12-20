@@ -14,7 +14,9 @@ starstream-interleaving-prover/quint-lean/check.sh
 The circuit exporter writes [verifier fixtures](../src/batch/lean/verifier_fixtures.rs)
 to `StarstreamCircuit/VerifierFixtures.lean`.
 [VerifierFixtures.lean](VerifierFixtures.lean) checks `ValidStatement` against Rust's
-acceptance of each case. For accepted statements it compares the ordered,
+acceptance of each case and compares all 27 guest `EventKind` block layouts
+(`GuestEvent.blocks`) against `starstream_interleaving_spec::events::encode`.
+For accepted statements it compares the ordered,
 padded blocks before compression and the Quint statement rendered by Rust.
 Cases include empty and fully consumed transactions, all nine record kinds,
 duplicate ABI methods, entry slots, token owners and malformed statements.
@@ -55,19 +57,26 @@ If the file was open during setup, run **Lean 4: Restart File**.
 
 The public theorems are in [TraceRefinement.lean](TraceRefinement.lean):
 `traceRefinement`, `segmentRefinement`, `initialRepresented`,
-`transactionRefinement`, `verifiedTransactionRefinement`, `branchRecordsEvent`,
+`transactionRefinement`, `verifiedTransactionRefinement`, `coroutineTraceAgreement`,
+`branchRecordsEvent`,
 `wellFormedPreserved`, `wellFormedInitial`, `wellFormedReachable` and
 `witnessConsistent`. Their statements are built from the definitions in
 [Statement.lean](TraceRefinement/Statement.lean), which contains no proofs:
 `Represents`, `MatchingStep`, `eventSystem`, `eventRows`, `traceEvents`,
 `initialCarried`, `zeroMemory`, `initialMemory`, `initialTransaction`
 (building on `withSignerROM`, `withMethodROM` and `withTokenOwners` in
-`Bridge/`), and the IO commitment definitions re-exported from
+`Bridge/`), the IO commitment definitions re-exported from
 [IoRows.lean](TraceRefinement/Circuit/IoRows.lean) and
 [IoCommitment.lean](TraceRefinement/Bridge/IoCommitment.lean) (`ImplementsCompression`,
 `foldCalls`, `FoldBreak`, `IoHashBreak`, `VerifierStatement`, `VerifierRoots`,
 `ValidStatement`, `statementRecords`, `transactionCommitment`,
-`toQuintStatement` and `TransactionComplete`).
+`toQuintStatement` and `TransactionComplete`), and the per-coroutine guest-event
+commitment definitions re-exported from
+[GuestEventRows.lean](TraceRefinement/Circuit/GuestEventRows.lean) and
+[TraceCommitments.lean](TraceRefinement/Bridge/TraceCommitments.lean) (`GuestEvent`,
+`opGuestEvent`, `opEventOwner`, `rowGuestEntry`, `rowGuestEvent`,
+`guestEventBlocks`, `guestCommitment`, `coroutineEvents`, `coroutineBlocks`,
+`coroutineCommitment`, `RootsMatch` and `RootsComplete`).
 `Represents` in turn refers to `DispatchContext`, `CallFrames`, `Resources`, `MethodCounts`, `AbiMethods`,
 `MethodMembership`, `Tokens` and `Preloaded`,
 which are defined next to their lemmas in `Bridge/`.
@@ -144,10 +153,26 @@ The rest is internal and sits under `TraceRefinement/`:
   tracks the Quint fields across the run, and
   [refinementOfRecords](TraceRefinement/Proof/IoCommitment.lean)
   proves that the reached Quint state satisfies `observed_transaction t.state = some (toQuintStatement stmt)`
-  and `TransactionComplete t`. Keeping `transactionCommitment` and
-  `ValidStatement` in sync with Rust's `transaction_commitment`, deriving
-  `ImplementsCompression` from the permutation constraints, and connecting
-  the per-coroutine trace-commitment RAMs (`COL_IN`/`COL_OUT`) remain separate work.
+  and `TransactionComplete t`. In addition,
+  [GuestEventRows.lean](TraceRefinement/Circuit/GuestEventRows.lean),
+  [TraceCommitmentMemory.lean](TraceRefinement/Circuit/TraceCommitmentMemory.lean)
+  and [Proof/TraceCommitments.lean](TraceRefinement/Proof/TraceCommitments.lean)
+  replay the three 32-bit limb-packed per-coroutine trace commitment RAMs
+  (`COL_IN`/`COL_OUT`) from `zeroMemory` through finalization and establish
+  `RootsMatch compress rows roots`: every UTXO, token and coordinator root in
+  `roots` equals `coroutineCommitment compress rows c` for that coroutine's
+  projected `GuestEvent` subtrace. `RootsComplete roots t` equates the UTXO and
+  token root counts with their final allocation counters, including consumed
+  UTXOs. The coordinator scan starts at one, advances once per coordinator
+  record and ends at `next_coordinator_id`, so the roots cover exactly
+  `Coord(1)` through `Coord(next_coordinator_id - 1)`.
+  `coroutineTraceAgreement` (from
+  [Bridge/TraceCommitments.lean](TraceRefinement/Bridge/TraceCommitments.lean))
+  proves tag-framed `GuestEvent` injectivity so any external guest VM trace
+  committing to the same root agrees with `coroutineEvents rows c` unless
+  `FoldBreak` holds. Keeping `transactionCommitment` and
+  `ValidStatement` in sync with Rust's `transaction_commitment` and deriving
+  `ImplementsCompression` from the permutation constraints remain separate work.
 - `wellFormedPreserved` proves that every step of the imported Quint system
   keeps the state well formed. It mentions no circuit. The bridge imports
   the machine actions, including loading, `begin_execution`,
@@ -540,9 +565,9 @@ two-entry method ROM and RAM that is zero apart from the scope's owner. It
 does not exhibit a satisfied circuit row. `initialRepresented` and `transactionRefinement` derive the entry conditions
 from the exported initial state and the mirrored memory (`initialCarried` and
 `initialMemory`), and `verifiedTransactionRefinement` ties the run to
-`transactionCommitment`; connecting `initialMemory` to Nightstream's
-`Binding.Initial` and connecting per-coroutine trace commitments remain
-separate work.
+`transactionCommitment` and the finalized per-coroutine trace commitments
+(`RootsMatch` and `RootsComplete`). Connecting `initialMemory` to Nightstream's
+`Binding.Initial` remains separate work.
 
 ### What each opcode proves
 

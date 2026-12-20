@@ -1,4 +1,5 @@
 import TraceRefinement.Proof.IoTracking
+import TraceRefinement.Proof.TraceCommitments
 
 /-! Evaluate the verifier records and relate the committed transaction to Quint's
 observed transaction and completion check. -/
@@ -124,14 +125,14 @@ private theorem fold_inputTokens (q : QuintIo) (tokens : List VerifierInputToken
 
 private theorem fold_outputMethods (inp : List InputUtxo) (inTok : List (List Int))
     (ent : Option EntryCall) (acc : List OutputUtxo) (outTok : List OutputToken)
-    (cur : Int) (fin : Bool) (u : Int) (st : List Int) (done : List String) (ms : List MethodHash) :
+    (cur coord : Int) (fin : Bool) (u : Int) (st : List Int) (done : List String) (ms : List MethodHash) :
     (ms.map (fun m => IoRecord.outputMethod (encodeMethodF m))).foldl stepQuintIo
       { inputs := inp, inputTokens := inTok, entry := ent,
         outputs := acc ++ [{ utxo := u, storage := st, methods := done }],
-        outputTokens := outTok, cursor := cur, finished := fin } =
+        outputTokens := outTok, cursor := cur, coordCursor := coord, finished := fin } =
     { inputs := inp, inputTokens := inTok, entry := ent,
       outputs := acc ++ [{ utxo := u, storage := st, methods := done ++ ms.map decodeMethod }],
-      outputTokens := outTok, cursor := cur, finished := fin } := by
+      outputTokens := outTok, cursor := cur, coordCursor := coord, finished := fin } := by
   induction ms generalizing done with
   | nil => simp
   | cons m tl ih =>
@@ -292,21 +293,20 @@ private theorem fold_tokenOutputs (q : QuintIo) (outputs : List VerifierOutputTo
   exact full
 
 private theorem fold_coordinators (q : QuintIo) (coordRoots : List Digest) :
-    (coordinatorRecords coordRoots).foldl stepQuintIo q = q := by
-  have allCoord : ∀ r ∈ coordinatorRecords coordRoots, ∀ acc, stepQuintIo acc r = acc := by
-    intro r hr acc
-    unfold coordinatorRecords at hr
-    obtain ⟨i, _, hm⟩ := List.mem_filterMap.mp hr
-    cases h : coordRoots[i]? <;> simp [h] at hm
-    subst hm; rfl
-  suffices ∀ (rs : List IoRecord), (∀ r ∈ rs, ∀ acc, stepQuintIo acc r = acc) →
-      rs.foldl stepQuintIo q = q from this _ allCoord
-  intro rs hrs
-  induction rs generalizing q with
-  | nil => rfl
-  | cons r tl ih =>
-    rw [List.foldl_cons, hrs r List.mem_cons_self]
-    exact ih q (fun z hz => hrs z (List.mem_cons_of_mem _ hz))
+    (coordinatorRecords coordRoots).foldl stepQuintIo q =
+      { q with coordCursor := (coordRoots.length : Int) + q.coordCursor } := by
+  unfold coordinatorRecords
+  generalize hk : coordRoots.length = n
+  have bound : n ≤ coordRoots.length := hk.ge
+  clear hk
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    have lt : n < coordRoots.length := bound
+    rw [List.range_succ, List.filterMap_append, List.foldl_append, ih lt.le]
+    simp only [List.filterMap_cons, List.filterMap_nil, List.getElem?_eq_getElem lt,
+      Option.map_some, List.foldl_cons, List.foldl_nil, stepQuintIo]
+    congr 1; omega
 
 private theorem fold_statementRecords (stmt : VerifierStatement) (roots : VerifierRoots)
     (valid : ValidStatement stmt roots) :
@@ -317,6 +317,7 @@ private theorem fold_statementRecords (stmt : VerifierStatement) (roots : Verifi
         outputs := (toQuintStatement stmt).outputs
         outputTokens := (toQuintStatement stmt).output_tokens
         cursor := (roots.utxos.length : Int) + (stmt.outputTokens.length : Int)
+        coordCursor := (roots.coordinators.length : Int) + 1
         finished := true } := by
   have uInB : stmt.inputs.length < 2^32 := by
     have := valid.inputsLeUtxos; have := valid.utxoBound; omega
@@ -413,6 +414,7 @@ theorem refinementOfRecords {output : List F} {final : MemoryState}
         Represents (registers output) final t ∧
         WellFormed t ∧
         Preloaded final t.state.tx_signers ∧
+        RootsComplete roots t ∧
         lean_bridge.observed_transaction t.state = some (toQuintStatement stmt) ∧
         TransactionComplete t := by
   have ids := validIdsOfRecords run valid recsEq
@@ -530,7 +532,12 @@ theorem refinementOfRecords {output : List F} {final : MemoryState}
       obtain ⟨ow, st, r, hm⟩ := tokenRecord_last_in_statement stmt roots valid pos
       have hlt := tracked.tokenOutBound _ _ _ _ hm
       rw [cidDiv] at hlt; omega
-  have sumEq := (tracked.finishedScan phaseFin).symm.trans cursorEq
+  obtain ⟨outputsDone, coordsDone⟩ := tracked.finishedScan phaseFin
+  have sumEq := outputsDone.symm.trans cursorEq
+  have inventory : RootsComplete roots t := {
+    utxos := by omega
+    tokens := by rw [valid.tokenRootsLen]; omega
+    coordinators := (congrArg QuintIo.coordCursor ioEq).symm.trans coordsDone }
   have tokCountEq : t.state.next_token_id = Quint.List.length t.state.output_tokens := by
     rw [outTokensEq]
     simp only [toQuintStatement, Quint.List.length, List.length_map]
@@ -572,7 +579,7 @@ theorem refinementOfRecords {output : List F} {final : MemoryState}
         exact ⟨Int.natCast_nonneg _, Int.ofNat_lt.mpr hj⟩
       · rw [Quint.List.nth_eq, ite_eq_right (by omega : ¬ (j : Int) < 0)]
         simp [toQuintStatement, List.getElem?_map, List.getElem?_eq_getElem hj, outAtJ, owMatch]
-  exact ⟨ids, t, steps, repOut, wfOut, preloadOut, obsEq, complete⟩
+  exact ⟨ids, t, steps, repOut, wfOut, preloadOut, inventory, obsEq, complete⟩
 
 theorem verifiedTransactionRefinement {compress : Compress} {output : List F} {final : MemoryState}
     {rows : List circuit.Assignment}
@@ -587,11 +594,13 @@ theorem verifiedTransactionRefinement {compress : Compress} {output : List F} {f
     IoHashBreak compress rows stmt roots ∨
       (ValidTransactionIds rows ∧
         rows.filterMap rowIoRecord = statementRecords stmt roots ∧
+        RootsMatch compress rows roots ∧
         ∃ t, Steps (MatchingStep (traceEvents rows))
             (initialTransaction (statementOwners stmt) stmt.signers) (eventRows rows) t ∧
           Represents (registers output) final t ∧
           WellFormed t ∧
           Preloaded final t.state.tx_signers ∧
+          RootsComplete roots t ∧
           lean_bridge.observed_transaction t.state = some (toQuintStatement stmt) ∧
           TransactionComplete t) := by
   have chainEq := IoRows.runIoChain run compressionCorrect
@@ -601,6 +610,7 @@ theorem verifiedTransactionRefinement {compress : Compress} {output : List F} {f
   · exact .inl brk
   right
   obtain ⟨ids, result⟩ := refinementOfRecords methods stmt roots small unique valid run recsEq
-  exact ⟨ids, recsEq, result⟩
+  have rootsEq := rootsMatchOfRecords methods stmt roots valid run compressionCorrect recsEq
+  exact ⟨ids, recsEq, rootsEq, result⟩
 
 end TraceRefinement.Proof

@@ -12,6 +12,7 @@ import TraceRefinement.Bridge.Tokens
 import TraceRefinement.Bridge.AbiMethods
 import TraceRefinement.Bridge.MethodMembership
 import TraceRefinement.Bridge.IoCommitment
+import TraceRefinement.Bridge.TraceCommitments
 
 /-! The definitions the public theorems in `TraceRefinement.lean` are stated with. No proofs.
 `Represents` also refers to `DispatchContext`, `CallFrames`, `Resources`, `MethodCounts`, `AbiMethods`, `MethodMembership`, `Tokens` and `Preloaded`, which are defined next
@@ -306,7 +307,8 @@ structure Represents (registers : Registers) (memory : MemoryState) (s : SpecSta
 (`memory.rs`: zero-initialized RAMs with preloaded method dictionary, signer ROMs and input token owners). -/
 
 export EffectDictionary (MethodHash decodeMethod withMethodROM)
-export IoRows (Digest Block Compress ImplementsCompression IoRecord rowIoRecord ioDigest)
+export IoRows (Digest Block Compress ImplementsCompression IoRecord rowIoRecord ioDigest zeroDigest foldBlocks)
+export GuestEventRows (GuestEvent opGuestEvent opEventOwner rowGuestEntry rowGuestEvent)
 
 /-- Rust's `initial_state`, exported for an empty dictionary. A Rust test checks
 that only the dictionary length column depends on the dictionary. -/

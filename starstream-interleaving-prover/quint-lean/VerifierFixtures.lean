@@ -1,10 +1,12 @@
 import StarstreamCircuit.VerifierFixtures
 import TraceRefinement.Bridge.IoCommitment
+import TraceRefinement.Circuit.GuestEventRows
 
-/-! Compare the Lean mirror with the transaction verifier on Rust's exported inputs.
-The generated literals take their types here so the circuit project can build without Quint. -/
+/-! Compare the Lean mirrors with the transaction verifier and guest event encoder
+on Rust's exported inputs. The generated literals take their types here so the circuit
+project can build without Quint. -/
 
-open StarstreamCircuit.VerifierFixtures TraceRefinement IoRows
+open StarstreamCircuit.VerifierFixtures TraceRefinement IoRows GuestEventRows
 
 namespace VerifierFixtures
 
@@ -37,5 +39,14 @@ example : (fixtures.filter fun f => f.expected.any fun e => blocks f != e.1).map
 
 example : fixtures.filterMap (fun f => f.expected.map (fun _ => toQuintStatement f.statement)) =
     fixtures.filterMap (fun f => f.expected.map Prod.snd) := by rfl
+
+def guestFixtures : List (String × GuestEvent × List (List Nat)) :=
+  guestEventVectors
+
+def guestBlocks (ev : GuestEvent) : List (List Nat) :=
+  ev.blocks.map fun b => List.ofFn fun i => (b i).val
+
+example : (guestFixtures.filter fun (_, ev, expected) => guestBlocks ev != expected).map Prod.fst = [] := by
+  decide
 
 end VerifierFixtures

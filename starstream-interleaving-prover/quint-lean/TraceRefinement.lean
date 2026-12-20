@@ -79,16 +79,12 @@ theorem transactionRefinement {output final rows}
   revert eq
   cases t.state.tx_phase <;> decide
 
-/-- Whole-transaction refinement bound to the verifier's IO commitment: either the compression
-queries evaluated by the trace and `transactionCommitment` exhibit an explicit collision or
-zero-IV preimage (`IoHashBreak compress rows stmt roots`), or `ValidTransactionIds` holds
-without assuming it, the circuit's emitted IO record stream equals `statementRecords stmt roots`,
-and Quint steps from `initialTransaction` to a final state matching `toQuintStatement stmt`
-and satisfying `TransactionComplete`.
+/-- A circuit run matching the verifier's IO commitment refines a complete Quint
+transaction with the supplied statement and per-coroutine trace commitments,
+unless the evaluated compression queries exhibit a collision or zero-IV preimage.
 
-`compressionCorrect` is an external hypothesis. Instantiating `compress` leaves the
-caller to prove that it agrees with every compression slot in this run. The proof
-does not establish that the circuit implements `compress` on all inputs. -/
+`compressionCorrect` is an external hypothesis. The proof does not derive
+compression correctness from the exported permutation constraints. -/
 theorem verifiedTransactionRefinement {compress : Compress} {output : List F} {final : MemoryState}
     {rows : List circuit.Assignment}
     (methods : List MethodHash) (stmt : VerifierStatement) (roots : VerifierRoots)
@@ -102,14 +98,27 @@ theorem verifiedTransactionRefinement {compress : Compress} {output : List F} {f
     IoHashBreak compress rows stmt roots ∨
       (ValidTransactionIds rows ∧
         rows.filterMap rowIoRecord = statementRecords stmt roots ∧
+        RootsMatch compress rows roots ∧
         ∃ t, Steps (MatchingStep (traceEvents rows))
             (initialTransaction (statementOwners stmt) stmt.signers) (eventRows rows) t ∧
           Represents (registers output) final t ∧
           WellFormed t ∧
           Preloaded final t.state.tx_signers ∧
+          RootsComplete roots t ∧
           lean_bridge.observed_transaction t.state = some (toQuintStatement stmt) ∧
           TransactionComplete t) :=
   Proof.verifiedTransactionRefinement methods stmt roots small unique valid run compressionCorrect committed
+
+/-- Compose a finalized per-coroutine root from `RootsMatch` with an external guest VM execution
+trace `guest` for coroutine `c`: if the guest VM commits to the same root
+`coroutineCommitment compress rows c`, then either the evaluated compression queries exhibit an
+explicit collision or zero-IV preimage (`FoldBreak`), or `coroutineEvents rows c = guest`. -/
+theorem coroutineTraceAgreement {compress : Compress} {rows : List circuit.Assignment}
+    {c : CoroutineId} {guest : List GuestEvent}
+    (same : coroutineCommitment compress rows c = guestCommitment compress guest) :
+    FoldBreak compress (coroutineBlocks rows c) (guestEventBlocks guest) ∨
+      coroutineEvents rows c = guest :=
+  (guestEvents_eq_or_break same).symm
 
 /-- Any step of the imported system records the event it consumed: the new `last_event` is drawn
 from `events` and has the constructor of the branch taken. `eventSystem` relies on this to label
@@ -166,6 +175,10 @@ theorem witnessConsistent :
 /-- info: 'TraceRefinement.verifiedTransactionRefinement' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms verifiedTransactionRefinement
+
+/-- info: 'TraceRefinement.coroutineTraceAgreement' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms coroutineTraceAgreement
 
 /-- info: 'TraceRefinement.wellFormedPreserved' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in

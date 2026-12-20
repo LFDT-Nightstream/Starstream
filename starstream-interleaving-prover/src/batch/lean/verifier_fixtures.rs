@@ -5,9 +5,11 @@ use crate::{
 };
 use pgl_application::{F, FieldOps};
 use starstream_interleaving_spec::{
-    EntryCall, InputToken, InputUtxo, MethodHash, OutputToken, OutputUtxo, StarstreamValue,
-    TransactionStatement, quint::transaction_literal,
+    EntryCall, InputToken, InputUtxo, MethodHash, Out, OutputToken, OutputUtxo, ResourceArguments,
+    ResourceHandle, StarstreamValue, Step, StorageKind, events, quint::transaction_literal,
 };
+
+use starstream_interleaving_spec::TransactionStatement;
 
 fn list<T>(items: &[T], render: impl Fn(&T) -> String) -> String {
     format!(
@@ -194,6 +196,8 @@ pub(super) fn export() -> String {
     s.entry.resource_ids[1] = CoroutineId::Token(1).encoded();
     check("EqualTokenCounts", &s, counts, true);
 
+    let guest_cases = export_guest_events();
+
     format!(
         r#"import PGLApplication
 
@@ -203,10 +207,260 @@ scoped macro "verifierVectors" mkSet:ident : term => `([
 {}
 ])
 
+scoped macro "guestEventVectors" : term => `([
+{}
+])
+
 end StarstreamCircuit.VerifierFixtures
 "#,
-        cases.join(",\n")
+        cases.join(",\n"),
+        guest_cases.join(",\n"),
     )
+}
+
+fn export_guest_events() -> Vec<String> {
+    const M: MethodHash = MethodHash([101, 102, 103, 104, 105, 106, 107, 108]);
+    const ARG: StarstreamValue = StarstreamValue([201, 202, 203, F::ORDER_U64 - 1]);
+    const RES: StarstreamValue = StarstreamValue([301, 302, 303, F::ORDER_U64 / 2]);
+    let resources = ResourceArguments {
+        kinds: 0b00_01_10_01,
+        handles: [41, 42, 43, 0],
+    };
+    let key: u64 = (123_u64 << 32) | 456;
+    let key_lo = key as u32;
+    let key_hi = (key >> 32) as u32;
+
+    let samples: [(&str, Step, String); 29] = [
+        (
+            "NewUtxo",
+            Step::NewUtxo {
+                constructor: M,
+                arguments: ARG,
+            },
+            format!("(.newUtxo !{:?} !{:?})", M.0, ARG.0),
+        ),
+        (
+            "EnterConstructor",
+            Step::EnterConstructor {
+                constructor: M,
+                arguments: ARG,
+            },
+            format!("(.enterConstructor !{:?} !{:?})", M.0, ARG.0),
+        ),
+        ("YieldBegin", Step::YieldBegin, ".yieldBegin".into()),
+        (
+            "RegisterMethod",
+            Step::RegisterMethod { method: M },
+            format!("(.registerMethod !{:?})", M.0),
+        ),
+        (
+            "Return",
+            Step::Return { result: Out(RES) },
+            format!("(.returnCall !{:?})", RES.0),
+        ),
+        (
+            "CallMethod",
+            Step::CallMethod {
+                resource: ResourceHandle(77),
+                method: M,
+                arguments: ARG,
+            },
+            format!("(.callMethod 77 !{:?} !{:?})", M.0, ARG.0),
+        ),
+        (
+            "EnterCall",
+            Step::EnterCall {
+                resources,
+                method: M,
+                arguments: ARG,
+            },
+            format!(
+                "(.enterCall !{:?} !{:?} {} !{:?})",
+                M.0, ARG.0, resources.kinds, resources.handles
+            ),
+        ),
+        (
+            "SetStorageUtxo",
+            Step::SetStorage {
+                kind: StorageKind::Utxo,
+                storage: ARG,
+                entry_handle: ResourceHandle(7),
+            },
+            format!("(.setStorage !{:?} 0 0)", ARG.0),
+        ),
+        (
+            "SetStorageToken",
+            Step::SetStorage {
+                kind: StorageKind::Token { token_type_id: 55 },
+                storage: ARG,
+                entry_handle: ResourceHandle(8),
+            },
+            format!("(.setStorage !{:?} 1 55)", ARG.0),
+        ),
+        (
+            "GetStorage",
+            Step::GetStorage { storage: Out(RES) },
+            format!("(.getStorage !{:?})", RES.0),
+        ),
+        (
+            "RaiseEffect",
+            Step::RaiseEffect {
+                effect: M,
+                arguments: ARG,
+            },
+            format!("(.raiseEffect !{:?} !{:?})", M.0, ARG.0),
+        ),
+        (
+            "EnterEffectHandler",
+            Step::EnterEffectHandler {
+                frame_id: 66,
+                effect: M,
+                arguments: ARG,
+            },
+            format!("(.enterEffectHandler 66 !{:?} !{:?})", M.0, ARG.0),
+        ),
+        (
+            "ExitEffectHandler",
+            Step::ExitEffectHandler { result: Out(RES) },
+            format!("(.exitEffectHandler !{:?})", RES.0),
+        ),
+        (
+            "ResumeEffect",
+            Step::ResumeEffect { result: Out(RES) },
+            format!("(.resumeEffect !{:?})", RES.0),
+        ),
+        (
+            "ReceiveNewResourceHandle",
+            Step::ReceiveNewResourceHandle {
+                resource: Out(ResourceHandle(77)),
+            },
+            "(.receiveNewResourceHandle 77)".into(),
+        ),
+        (
+            "ReceiveCallResult",
+            Step::ReceiveCallResult { result: Out(RES) },
+            format!("(.receiveCallResult !{:?})", RES.0),
+        ),
+        (
+            "PushEffectHandlerFrame",
+            Step::PushEffectHandlerFrame { frame_id: 66 },
+            "(.pushEffectHandlerFrame 66)".into(),
+        ),
+        (
+            "AddEffectHandler",
+            Step::AddEffectHandler { effect: M },
+            format!("(.addEffectHandler !{:?})", M.0),
+        ),
+        (
+            "PopEffectHandlerFrame",
+            Step::PopEffectHandlerFrame,
+            ".popEffectHandlerFrame".into(),
+        ),
+        (
+            "CallCoordinator",
+            Step::CallCoordinator {
+                script: M,
+                arguments: ARG,
+                resources,
+            },
+            format!(
+                "(.callCoordinator !{:?} !{:?} {} !{:?})",
+                M.0, ARG.0, resources.kinds, resources.handles
+            ),
+        ),
+        (
+            "AssertSignedBy",
+            Step::AssertSignedBy { key },
+            format!("(.assertSignedBy {key_lo} {key_hi})"),
+        ),
+        (
+            "Attach",
+            Step::Attach {
+                token: ResourceHandle(77),
+                destination: ResourceHandle(99),
+            },
+            "(.attach 77 99)".into(),
+        ),
+        (
+            "EnterAttach",
+            Step::EnterAttach {
+                token_type_id: 55,
+                destination: ResourceHandle(99),
+            },
+            "(.enterAttach 55 99)".into(),
+        ),
+        (
+            "Upcast",
+            Step::Upcast {
+                source: ResourceHandle(88),
+                result: Out(ResourceHandle(77)),
+            },
+            "(.upcast 88 77)".into(),
+        ),
+        (
+            "GetTokenStorage",
+            Step::GetTokenStorage {
+                token_type_id: 55,
+                storage: Out(RES),
+            },
+            format!("(.getTokenStorage !{:?} 55)", RES.0),
+        ),
+        (
+            "Mint",
+            Step::Mint {
+                constructor: M,
+                arguments: ARG,
+            },
+            format!("(.mint !{:?} !{:?})", M.0, ARG.0),
+        ),
+        (
+            "EnterMint",
+            Step::EnterMint {
+                constructor: M,
+                arguments: ARG,
+                token_type_id: 55,
+            },
+            format!("(.enterMint !{:?} !{:?} 55)", M.0, ARG.0),
+        ),
+        (
+            "HasMethodTrue",
+            Step::HasMethod {
+                resource: ResourceHandle(77),
+                method: M,
+                present: Out(true),
+            },
+            format!("(.hasMethod 77 !{:?} 1)", M.0),
+        ),
+        (
+            "HasMethodFalse",
+            Step::HasMethod {
+                resource: ResourceHandle(77),
+                method: M,
+                present: Out(false),
+            },
+            format!("(.hasMethod 77 !{:?} 0)", M.0),
+        ),
+    ];
+
+    // Ensure every EventKind tag 1..=27 is exercised by the fixture table.
+    for tag in 1..=27_u64 {
+        let kind = events::EventKind::from_tag(tag).expect("contiguous guest event tags");
+        assert!(
+            samples
+                .iter()
+                .any(|(_, step, _)| events::EventKind::for_step(step) == Some(kind)),
+            "missing guest event fixture for {kind:?}"
+        );
+    }
+
+    samples
+        .into_iter()
+        .map(|(name, step, expr)| {
+            let blocks = events::encode(&step);
+            assert!(!blocks.is_empty(), "{name}");
+            format!("  ({name:?}, {expr}, {blocks:?})")
+        })
+        .collect()
 }
 
 #[test]
