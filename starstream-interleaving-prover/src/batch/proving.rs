@@ -352,15 +352,6 @@ impl LiveInterleaving {
         Ok(Self { batch, config, app })
     }
 
-    fn circuit(&self) -> Result<nebula::live::Circuit, ProvingError> {
-        Ok(nebula::live::circuit(
-            &self.config.geometry,
-            &self.app,
-            &self.app,
-            self.batch.relation.columns(),
-        )?)
-    }
-
     fn geometry(&self) -> nebula::Geometry {
         self.config.geometry
     }
@@ -530,6 +521,5 @@ fn check_final_state(
 #[cfg(test)]
 mod tests;
 
-pub mod capture_inputs;
 mod standalone;
 pub use standalone::{CompressedInterleavingProof, InterleavingProver, InterleavingVerifier};

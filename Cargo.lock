@@ -2946,6 +2946,7 @@ name = "pgl-starstream"
 version = "0.1.0"
 dependencies = [
  "lzma-rs",
+ "pgl-application",
  "protogalattice",
  "serde_json",
 ]

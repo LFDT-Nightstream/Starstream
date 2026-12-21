@@ -687,15 +687,8 @@ impl TransactionProver {
                     }
                 },
             };
-            wasm::verify(
-                verifier,
-                instance.size,
-                program,
-                *initial,
-                instance.last,
-                &instance.proof,
-            )
-            .with_context(|| format!("instance {index} has an invalid proof"))?;
+            wasm::verify(verifier, program, *initial, instance.last, &instance.proof)
+                .with_context(|| format!("instance {index} has an invalid proof"))?;
         }
         let roots = trace_commitments(&proof.instances);
         if roots.len() != proof.instances.len() {

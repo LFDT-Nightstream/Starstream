@@ -2,14 +2,15 @@
 //! coroutine roots to its independently verified WASM executions.
 use std::{path::Path, time::Duration};
 
-use super::{
-    LiveInterleaving, PreparedInterleaving, ProofConfig, capture_inputs, check_final_state,
-};
+use super::{LiveInterleaving, PreparedInterleaving, ProofConfig, check_final_state};
 use anyhow::{Result, ensure};
 use minicbor::{Decode, Encode};
 use pgl_starstream::{
     Fq, Run,
-    live::{RunProof, RunProver, RunVerifier},
+    live::{
+        RunProof, RunProver, RunVerifier,
+        application::{canonical_state, run_start, template},
+    },
 };
 use protogalattice::Cpu;
 
@@ -47,9 +48,12 @@ impl CompressedInterleavingProof {
 
 impl LiveInterleaving {
     fn template(&self, methods: &[MethodHash], statement: &TransactionStatement) -> Result<Run> {
-        let program = self.program(methods, statement)?;
-        let (rom, _) = pgl_application::nebula::live::program_images(&program);
-        capture_inputs::template(&self.geometry(), self.circuit()?, rom)
+        Ok(template(
+            &self.program(methods, statement)?,
+            &self.app,
+            &self.app,
+            self.batch.relation.columns(),
+        )?)
     }
 
     fn matches(
@@ -66,7 +70,7 @@ impl LiveInterleaving {
 /// Proves interleavings for one program ROM and circuit configuration.
 pub struct InterleavingProver {
     application: LiveInterleaving,
-    template: Run,
+    rom: Vec<u32>,
     context: RunProver,
 }
 
@@ -79,13 +83,11 @@ impl InterleavingProver {
         metal: bool,
     ) -> Result<Self> {
         let application = LiveInterleaving::new(config)?;
-        let mut template = application.template(methods, statement)?;
+        let template = application.template(methods, statement)?;
         let context = RunProver::load(fprime, &template, metal, None)?;
-        template.rows = Vec::new();
-        template.declared_boolean = Vec::new();
         Ok(Self {
             application,
-            template,
+            rom: template.rom,
             context,
         })
     }
@@ -95,8 +97,7 @@ impl InterleavingProver {
         methods: &[MethodHash],
         statement: &TransactionStatement,
     ) -> Result<bool> {
-        self.application
-            .matches(&self.template.rom, methods, statement)
+        self.application.matches(&self.rom, methods, statement)
     }
 
     /// Verify against independently supplied methods, statement and coroutine roots
@@ -150,24 +151,21 @@ impl InterleavingProver {
         (program, packed, initial): PreparedInterleaving,
     ) -> Result<(CompressedInterleavingProof, Duration)> {
         let geometry = self.application.geometry();
+        let start = run_start(&program, &initial)?;
         let mut run = pgl_application::nebula::live::Run::new(
             self.application.app.clone(),
             &program,
-            initial.clone(),
+            initial,
         );
-        let start = capture_inputs::run_start(geometry, &program, initial)?;
         let cpu = Cpu::default();
         let mut fold = self.context.start(&cpu, &start)?;
-        let mut part = self.template.clone();
         let batch = &self.application.batch;
         for rows in packed.rows.chunks(geometry.n * batch.size) {
-            capture_inputs::fill(&mut part, run.steps(&super::step_inputs(batch, rows)?)?);
-            fold.push(&part)?;
+            fold.push_steps(&run.steps(&super::step_inputs(batch, rows)?)?)?;
         }
-        let last = part.steps.last().ok_or(super::ProvingError::EmptyTrace)?;
-        let final_state = &last[part.app_out.start as usize..part.app_out.end as usize];
+        let final_state = canonical_state(run.state())?;
         let started = std::time::Instant::now();
-        let proof = fold.compress(final_state)?;
+        let proof = fold.compress(&final_state)?;
         Ok((
             CompressedInterleavingProof {
                 steps: proof.steps,
@@ -236,8 +234,7 @@ impl LiveInterleaving {
         roots: &TraceCommitments,
     ) -> Result<()> {
         let program = self.program(methods, statement)?;
-        let start =
-            capture_inputs::run_start(self.geometry(), &program, self.initial_words(methods))?;
+        let start = run_start(&program, &self.initial_words(methods))?;
         let field = |word| {
             Fq::from_canonical(word)
                 .ok_or_else(|| anyhow::anyhow!("noncanonical interleaving field word"))
@@ -245,12 +242,7 @@ impl LiveInterleaving {
         let [a, b, c, d] = proof.ram_commitment;
         let proof = RunProof {
             steps: proof.steps,
-            final_state: proof
-                .final_state
-                .iter()
-                .copied()
-                .map(field)
-                .collect::<Result<_>>()?,
+            final_state: canonical_state(&proof.final_state)?,
             ram_commitment: [field(a)?, field(b)?, field(c)?, field(d)?],
             bytes: proof.proof.clone(),
         };
