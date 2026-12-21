@@ -12,7 +12,7 @@ type State = {
   output_cursor: ItfInt;
   next_utxo_id: ItfInt;
   next_token_id: ItfInt;
-  token_interfaces: ItfMap<ItfIndex<"Token">, ItfInt>;
+  token_type_ids: ItfMap<ItfIndex<"Token">, ItfInt>;
   token_owners: ItfMap<ItfIndex<"Token">, ItfIndex<"Utxo">>;
   output_tokens: { token: ItfInt; owner: ItfInt; storage: ItfInt[] }[];
 };
@@ -53,7 +53,7 @@ function index<T extends string>(resource: ItfIndex<T>, kind: T) {
   return term(resource.value);
 }
 
-function project(state: State, interfaceId: ItfInt, storage: ItfInt[]) {
+function project(state: State, tokenTypeId: ItfInt, storage: ItfInt[]) {
   return { GetTokenStorage: {
     checkpoint: { Before: {
       phase: state.tx_phase.tag,
@@ -62,13 +62,13 @@ function project(state: State, interfaceId: ItfInt, storage: ItfInt[]) {
       output_cursor: term(state.output_cursor),
       next_utxo_id: term(state.next_utxo_id),
       next_token_id: term(state.next_token_id),
-      interfaces: { $map: state.token_interfaces["#map"].map(([token, id]) => [index(token, "Token"), term(id)]) },
+      interfaces: { $map: state.token_type_ids["#map"].map(([token, id]) => [index(token, "Token"), term(id)]) },
       owners: { $map: state.token_owners["#map"].map(([token, utxo]) => [index(token, "Token"), index(utxo, "Utxo")]) },
       outputs: state.output_tokens.map(({ token, owner, storage }) => ({ Token: {
         token: term(token), owner: term(owner), storage: storage.map(term),
       } })),
     } },
-    interface: term(interfaceId),
+    interface: term(tokenTypeId),
     storage: storage.map(term),
   } };
 }
@@ -105,8 +105,8 @@ function getterInput(parsed: QuintParse, main: string, selector: string) {
     ?.declarations.find(item => item.name === name)?.expr;
   const run = expression(main, selector);
   const calls = run ? getterCalls(run) : [];
-  const [interfaceId, payload] = calls[0] ?? [];
-  if (calls.length !== 1 || interfaceId?.kind !== "int" || payload?.kind !== "app" || payload.opcode !== "Rec"
+  const [tokenTypeId, payload] = calls[0] ?? [];
+  if (calls.length !== 1 || tokenTypeId?.kind !== "int" || payload?.kind !== "app" || payload.opcode !== "Rec"
       || payload.args.length !== 2 || payload.args[0].kind !== "str" || payload.args[0].value !== "value") {
     throw new Error(`Expected a single literal token getter input in ${selector}`);
   }
@@ -117,7 +117,7 @@ function getterInput(parsed: QuintParse, main: string, selector: string) {
     if (expr.kind !== "int" || !Number.isSafeInteger(expr.value)) throw new Error(`Expected an exact integer literal in ${selector}`);
     return { "#bigint": expr.value.toString() };
   };
-  return [literal(interfaceId), words.args.map(literal)] as const;
+  return [literal(tokenTypeId), words.args.map(literal)] as const;
 }
 
 async function observe(guards: boolean) {

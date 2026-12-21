@@ -79,6 +79,8 @@ module starstream {
   }
   type OutputUtxo = { utxo: int, storage: StarstreamValue, methods: List[MethodSelector] }
   type InputToken = { owner: int, storage: StarstreamValue }
+  // The owner a token had when its storage loaded. The statement requires one.
+  type LoadedToken = { owner: Option[int], storage: StarstreamValue }
   type OutputToken = { token: int, owner: int, storage: StarstreamValue }
   type ResourceArguments = List[{ kind: int, handle: int }]
   pure val no_resources: ResourceArguments = List({kind: 0, handle: 0}, {kind: 0, handle: 0}, {kind: 0, handle: 0}, {kind: 0, handle: 0})
@@ -117,24 +119,32 @@ module starstream {
 
   type EntryCall = { script: ScriptIdentity, arguments: StarstreamValue, resource_ids: List[int] }
 
-  // just a tagged type so that the action signature reflects what's input and
-  // output (in the corresponding wasm function)
+  type TransactionStatement = {
+    inputs: List[InputUtxo],
+    input_tokens: List[InputToken],
+    entry: EntryCall,
+    outputs: List[OutputUtxo],
+    output_tokens: List[OutputToken],
+    signers: Set[int],
+  }
+
+  // A tagged value distinguishes outputs in action signatures.
   type Output[t] = { value: t }
 
   type State = {
     tx_phase: TxPhase,
-    // The entry script call of the statement; execution-only replay has none.
+    // How many token owners the initial memory holds. No machine step reads it.
+    // The circuit has no such register: its verifier builds that memory from the statement.
+    preloaded_tokens: int,
+    // Transaction IO accumulated in trace order, independent of the expected statement.
     tx_entry: Option[EntryCall],
     pending_resources: List[Option[CoroutineId]],
     tx_signers: Set[int],
-    input_tokens: List[InputToken],
+    input_tokens: List[LoadedToken],
     output_tokens: List[OutputToken],
     tx_inputs: List[InputUtxo],
-    // Initial preload sequences, framed per input and unchanged by execution.
-    loaded_input_methods: List[List[MethodSelector]],
     tx_outputs: List[OutputUtxo],
     output_cursor: int,
-    outputs_seen: int,
     // Coordinators are allocated per call; Coord(0) is the transaction context.
     next_coordinator_id: int,
     next_coordinator_to_finalize: int,
@@ -161,7 +171,7 @@ module starstream {
     abi_registrations: CoroutineId -> List[MethodSelector],
     abi_read_remaining: int,
     abi_read_ordinal: int,
-    token_interfaces: CoroutineId -> int,
+    token_type_ids: CoroutineId -> int,
     token_owners: CoroutineId -> CoroutineId,
     // Each handle is local to its holder. Multiple handles can resolve to the same coroutine.
     resource_resolver: ResourceKey -> CoroutineId,
@@ -276,16 +286,15 @@ module starstream {
   // begin_execution is its (host-synthesized) call into the entry script.
   pure def new_tx(): State = {
     tx_phase: Loading,
+    preloaded_tokens: 0,
     tx_entry: None,
     pending_resources: empty_pending_resources,
     tx_signers: Set(),
     input_tokens: List(),
     output_tokens: List(),
     tx_inputs: List(),
-    loaded_input_methods: List(),
     tx_outputs: List(),
     output_cursor: 0,
-    outputs_seen: 0,
     next_coordinator_id: 1,
     next_coordinator_to_finalize: 1,
     curr: Coord(0),
@@ -303,15 +312,35 @@ module starstream {
     abi_registrations: Map(),
     abi_read_remaining: 0,
     abi_read_ordinal: 0,
-    token_interfaces: Map(),
+    token_type_ids: Map(),
     token_owners: Map(),
     resource_resolver: Map(),
   }
 
-  // Execution-only tests use new_tx; transaction replay includes the boundaries.
-  pure def new_transaction(entry: EntryCall, inputs: List[InputUtxo], outputs: List[OutputUtxo], signers: Set[int]): State = {
-    tx_entry: Some(entry), tx_inputs: inputs, tx_outputs: outputs, tx_signers: signers, ...new_tx
+  // Only the verifier's initial memory image is needed before the first row.
+  // Execution-only fixtures preload no owners, so their tokens load detached.
+  pure def new_transaction(owners: List[int], signers: Set[int]): State = {
+    preloaded_tokens: owners.length(),
+    token_owners: owners.indices().map(i => (Token(i), Utxo(owners[i]))).setToMap(),
+    tx_signers: signers,
+    ...new_tx
   }
+
+  pure def transaction_statement(s: State): Option[TransactionStatement] =
+    match s.tx_entry {
+      | None => None
+      | Some(entry) =>
+          // A ledger token has an owner, so a detached load has no statement.
+          if (s.input_tokens.indices().exists(i => s.input_tokens[i].owner == None)) None
+          else Some({
+            entry: entry, inputs: s.tx_inputs,
+            input_tokens: s.input_tokens.foldl(List(), (tokens, token) => match token.owner {
+              | Some(owner) => tokens.append({ owner: owner, storage: token.storage })
+              | None => tokens
+            }),
+            outputs: s.tx_outputs, output_tokens: s.output_tokens, signers: s.tx_signers,
+          })
+    }
 
   def last_input_has_abi: bool = state.next_utxo_id == 0 or
     not(state.enabled_methods.get(Utxo(state.next_utxo_id - 1)).is_empty_set())
@@ -320,12 +349,7 @@ module starstream {
     state.tx_phase == Loading,
     state.next_token_id == 0,
     last_input_has_abi,
-    state.next_utxo_id < state.tx_inputs.length(),
     valid_value(storage),
-    // Keep statement binding local for simulation. The circuit needs no per-step
-    // equality to tx_inputs: the transaction IO commitment binds this storage.
-    // TODO(proof): Authenticate the digest endpoints through the proof statement.
-    storage == state.tx_inputs[state.next_utxo_id].storage,
     val target = Utxo(state.next_utxo_id)
     state' = {
       next_utxo_id: state.next_utxo_id + 1,
@@ -333,29 +357,29 @@ module starstream {
       enabled_methods: state.enabled_methods.put(target, Set()),
       abi_method_count: state.abi_method_count.put(target, 0),
       abi_registrations: state.abi_registrations.put(target, List()),
-      loaded_input_methods: state.loaded_input_methods.append(List()),
+      tx_inputs: state.tx_inputs.append({ storage: storage, methods: List() }),
       ...state
     }
   }
 
-  action set_token_storage(storage: StarstreamValue, interface_id: int): bool = all {
+  pure def coroutine_local_id(id: CoroutineId): int = match id {
+    | Utxo(i) => i
+    | Token(i) => i
+    | Coord(i) => i
+  }
+
+  action set_token_storage(storage: StarstreamValue, token_type_id: int): bool = all {
     state.tx_phase == Loading,
     valid_value(storage),
-    match state.tx_entry {
-      | None => true // Execution-only fixtures may supply a detached token.
-      | Some(_) => state.next_token_id < state.input_tokens.length() and
-                   storage == state.input_tokens[state.next_token_id].storage
-    },
-    all {
-      state' = {
-        next_token_id: state.next_token_id + 1,
-        token_interfaces: state.token_interfaces.put(Token(state.next_token_id), interface_id),
-        token_owners: match state.tx_entry {
-          | None => state.token_owners
-          | Some(_) => state.token_owners.put(Token(state.next_token_id), Utxo(state.input_tokens[state.next_token_id].owner))
-        },
-        ...state
-      }
+    val token = Token(state.next_token_id)
+    // The circuit does not read the owner here. The record snapshots the initial memory.
+    val owner = if (state.token_owners.keys().contains(token))
+      Some(coroutine_local_id(state.token_owners.get(token))) else None
+    state' = {
+      next_token_id: state.next_token_id + 1,
+      token_type_ids: state.token_type_ids.put(token, token_type_id),
+      input_tokens: state.input_tokens.append({ owner: owner, storage: storage }),
+      ...state
     }
   }
 
@@ -368,22 +392,15 @@ module starstream {
     state' = {
       abi_method_count: state.abi_method_count.setBy(Utxo(state.next_utxo_id - 1), count => count + 1),
       abi_registrations: state.abi_registrations.setBy(Utxo(state.next_utxo_id - 1), methods => methods.append(method)),
-      loaded_input_methods: state.loaded_input_methods.replaceAt(
-        state.next_utxo_id - 1,
-        state.loaded_input_methods.last().append(method)
-      ),
+      tx_inputs: state.tx_inputs.replaceAt(state.next_utxo_id - 1, {
+        methods: state.tx_inputs.last().methods.append(method), ...state.tx_inputs.last()
+      }),
       enabled_methods: state.enabled_methods.setBy(
         Utxo(state.next_utxo_id - 1),
         prev => prev.insert(method)
       ),
       ...state
     }
-  }
-
-  def inputs_loaded: bool = all {
-    last_input_has_abi,
-    state.next_utxo_id == state.tx_inputs.length(),
-    state.tx_entry == None or state.next_token_id == state.input_tokens.length(),
   }
 
   // Execution ends when the entry script returns to the transaction context.
@@ -401,29 +418,31 @@ module starstream {
     finalization_allowed,
     state.output_cursor < state.next_utxo_id,
     state.utxo_lifecycle.get(Utxo(state.output_cursor)) == Live,
-    state.outputs_seen < state.tx_outputs.length(),
-    state.tx_outputs[state.outputs_seen].utxo == state.output_cursor,
     valid_value(storage.value),
-    storage.value == state.tx_outputs[state.outputs_seen].storage,
-    state.tx_outputs[state.outputs_seen].methods.length() == state.abi_method_count.get(Utxo(state.output_cursor)),
-    state' = { output_cursor: state.output_cursor + 1, outputs_seen: state.outputs_seen + 1,
-      abi_read_remaining: state.abi_method_count.get(Utxo(state.output_cursor)), abi_read_ordinal: 0, ...state }
+    state' = {
+      tx_outputs: state.tx_outputs.append({ utxo: state.output_cursor, storage: storage.value, methods: List() }),
+      output_cursor: state.output_cursor + 1,
+      abi_read_remaining: state.abi_method_count.get(Utxo(state.output_cursor)),
+      abi_read_ordinal: 0,
+      ...state
+    }
   }
 
-  action get_token_storage(interface_id: int, storage: Output[StarstreamValue]): bool = all {
+  action get_token_storage(token_type_id: int, storage: Output[StarstreamValue]): bool = all {
     finalization_allowed,
     state.abi_read_remaining == 0,
     val i = state.output_cursor - state.next_utxo_id
     all {
-      state.output_tokens.indices().contains(i),
-      i < state.next_token_id,
-      state.output_tokens[i].token == i,
-      state.token_interfaces.get(Token(i)) == interface_id,
+      0 <= i and i < state.next_token_id,
+      state.token_type_ids.get(Token(i)) == token_type_id,
       state.token_owners.keys().contains(Token(i)),
-      state.token_owners.get(Token(i)) == Utxo(state.output_tokens[i].owner),
+      state.token_owners.get(Token(i)).is_utxo(),
       valid_value(storage.value),
-      storage.value == state.output_tokens[i].storage,
-      state' = { output_cursor: state.output_cursor + 1, ...state }
+      state' = {
+        output_tokens: state.output_tokens.append({
+          token: i, owner: coroutine_local_id(state.token_owners.get(Token(i))), storage: storage.value }),
+        output_cursor: state.output_cursor + 1, ...state
+      }
     }
   }
 
@@ -432,9 +451,14 @@ module starstream {
     state.tx_phase == Running,
     state.abi_read_remaining > 0,
     state.abi_registrations.get(Utxo(state.output_cursor - 1))[state.abi_read_ordinal] == method,
-    state.tx_outputs[state.outputs_seen - 1].methods[state.abi_read_ordinal] == method,
-    state' = { abi_read_remaining: state.abi_read_remaining - 1,
-      abi_read_ordinal: state.abi_read_ordinal + 1, ...state }
+    state' = {
+      tx_outputs: state.tx_outputs.replaceAt(state.tx_outputs.length() - 1, {
+        methods: state.tx_outputs.last().methods.append(method), ...state.tx_outputs.last()
+      }),
+      abi_read_remaining: state.abi_read_remaining - 1,
+      abi_read_ordinal: state.abi_read_ordinal + 1,
+      ...state
+    }
   }
 
   action skip_consumed: bool = all {
@@ -463,16 +487,17 @@ module starstream {
     state.abi_read_remaining == 0,
     finalization_allowed,
     state.output_cursor == state.next_utxo_id + state.next_token_id,
-    state.outputs_seen == state.tx_outputs.length(),
-    // Deferred statement binding; a framed preload digest can implement this.
-    state.loaded_input_methods == state.tx_inputs.foldl(
-      List(), (methods, input) => methods.append(input.methods)),
     state' = { tx_phase: Finished, ...state }
   }
 
   action transaction_complete: bool = all {
     state.next_token_id == state.output_tokens.length(),
-    state.input_tokens.indices().forall(i => state.tx_inputs.indices().contains(state.input_tokens[i].owner)),
+    // Every preloaded owner belongs to a loaded input token. The circuit leaves this to its verifier.
+    state.input_tokens.length() == state.preloaded_tokens,
+    state.input_tokens.indices().forall(i => match state.input_tokens[i].owner {
+      | Some(owner) => state.tx_inputs.indices().contains(owner)
+      | None => false
+    }),
     state.output_tokens.indices().forall(i => {
       val output = state.output_tokens[i]
       all {
@@ -485,8 +510,15 @@ module starstream {
     state' = state,
   }
 
+  // Only the final check compares the reconstructed IO with the caller's statement.
+  action verify_transaction(expected: TransactionStatement): bool = all {
+    transaction_complete,
+    transaction_statement(state) == Some(expected),
+  }
+
   // Transfer control to a freshly allocated coordinator. The callee inherits
   // the visible effect chain and must open with a matching enter_call.
+  // Fresh instances are allocated per call, even for the same script.
   pure def enter_fresh_coordinator(s: State, script: ScriptIdentity, arguments: StarstreamValue): State = {
     val target = Coord(s.next_coordinator_id)
     {
@@ -541,29 +573,25 @@ module starstream {
     | Coord(_) => false
   }
 
-  pure def padding_is_trailing(words: List[int]): bool =
-    words.indices().forall(i => (i > 0 and words[i] != EMPTY_ENTRY_SLOT) implies words[i-1] != EMPTY_ENTRY_SLOT)
-
-  // Transaction IO supplies the resolved resource IDs directly.
+  // The entry event supplies the resolved resource IDs directly. Empty slots
+  // need not be trailing here: the entry coordinator's enter_call requires it.
   action begin_execution(script: ScriptIdentity, arguments: StarstreamValue): bool =
     begin_execution_resources(script, arguments, entry_resource_ids(List()))
   action begin_execution_resources(script: ScriptIdentity, arguments: StarstreamValue, ids: List[int]): bool = all {
     valid_value(arguments),
     state.tx_phase == Loading,
-    inputs_loaded,
+    last_input_has_abi,
     ids.length() == RESOURCE_SLOTS,
-    padding_is_trailing(ids),
-    match state.tx_entry {
-      | Some(entry) => entry.script == script and entry.arguments == arguments and entry.resource_ids == ids
-      | None => true
-    },
     val pending = ids.foldl(List(), (slots, word) => slots.append(decode_entry_resource(word)))
     all {
       ids.indices().forall(i => match pending[i] {
         | Some(resource) => is_loaded_input(resource)
         | None => ids[i] == EMPTY_ENTRY_SLOT
       }),
-      state' = { pending_resources: pending, tx_phase: Running, ...enter_fresh_coordinator(state, script, arguments) },
+      state' = {
+        tx_entry: Some({ script: script, arguments: arguments, resource_ids: ids }),
+        pending_resources: pending, tx_phase: Running, ...enter_fresh_coordinator(state, script, arguments)
+      },
     }
   }
 
@@ -636,7 +664,7 @@ module starstream {
   action mint(constructor: ConstructorIdentity, arguments: StarstreamValue): bool =
     call_constructor(true, constructor, arguments)
 
-  action enter_mint(constructor: ConstructorIdentity, arguments: StarstreamValue, interface_id: int): bool = all {
+  action enter_mint(constructor: ConstructorIdentity, arguments: StarstreamValue, token_type_id: int): bool = all {
     action_allowed(EnterConstructor),
     match state.curr { | Token(_) => true | _ => false },
     valid_value(arguments),
@@ -644,7 +672,7 @@ module starstream {
     state.call_stack.last().expected_arguments == arguments,
     state.call_stack.last().expected_identity == Some(constructor),
     state' = { curr_cid_phase: ConstructorExecuting,
-      token_interfaces: state.token_interfaces.put(state.curr, interface_id), ...state }
+      token_type_ids: state.token_type_ids.put(state.curr, token_type_id), ...state }
   }
 
   action enter_constructor(constructor: ConstructorIdentity, arguments: StarstreamValue): bool = all {
@@ -784,6 +812,8 @@ module starstream {
       state.curr.is_coord(),
       state.resource_resolver.keys().contains({ holder: state.curr, handle: resource }),
       state.enabled_methods.get(target).contains(method),
+      // Raising an effect suspends the invocation but keeps its instance active.
+      not(state.instance_stack.to_set().contains(target)),
       state.utxo_lifecycle.get(target) == Live,
 
       val frame = {
@@ -866,12 +896,12 @@ module starstream {
     }
   }
 
-  action enter_attach(destination: ResourceHandle, interface_id: int): bool = {
+  action enter_attach(destination: ResourceHandle, token_type_id: int): bool = {
     val key = {holder: state.curr, handle: destination}
     all {
       action_allowed(EnterCall),
       match state.curr { | Token(_) => true | _ => false },
-      state.token_interfaces.get(state.curr) == interface_id,
+      state.token_type_ids.get(state.curr) == token_type_id,
       not(state.resource_resolver.keys().contains(key)),
       state' = {
         curr_cid_phase: Executing,

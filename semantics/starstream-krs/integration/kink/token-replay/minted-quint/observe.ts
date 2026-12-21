@@ -215,7 +215,7 @@ function transactionObservation({ trace, statement, recipient }: Transaction, re
       input_tokens: statement.input_tokens.length,
       signers: statement.signers,
       utxo: { index: output.utxo, methods: output.methods.length, recipient: scalar(guest?.paymentRecipient ?? recipient) },
-      token: { index: token.token, owner: token.owner, interface: tokenStorage.interface, amount: nativeArgument(token.storage) },
+      token: { index: token.token, owner: token.owner, interface: tokenStorage.token_type_id, amount: nativeArgument(token.storage) },
     },
   };
 }

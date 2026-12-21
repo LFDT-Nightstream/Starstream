@@ -280,7 +280,7 @@ async fn send_single_token_from_storage() -> wasmtime::Result<()> {
     assert_eq!(
         token_steps.0.last(),
         Some(&Step::GetTokenStorage {
-            interface: 0,
+            token_type_id: 0,
             storage: Out(flat_value_root(&[ValType::I64], &[1])),
         })
     );

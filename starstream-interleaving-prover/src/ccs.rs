@@ -185,7 +185,7 @@ pub fn build_relation() -> Result<ApplicationRelation<ConstraintScope>, crate::E
             (layout::COL_UTXO_LOAD, -F::ONE),
         ]);
         b.push_linear_zero([
-            (layout::COL_TOKEN_INTERFACE_WRITE, F::ONE),
+            (layout::COL_TOKEN_TYPE_ID_WRITE, F::ONE),
             (layout::COL_TOKEN_LOAD, -F::ONE),
             (layout::COL_SEL_ENTER_MINT, -F::ONE),
         ]);
@@ -404,10 +404,7 @@ pub fn build_relation() -> Result<ApplicationRelation<ConstraintScope>, crate::E
     // The three coroutine kinds share address columns but use separate root memories.
     b.with_tag(always("trace commitment memory selection"), |b| {
         let [lo, hi] = coroutine_kind_bits(layout::COL_EVENT_OWNER);
-        b.push_gated_linear_zero(
-            layout::COL_UTXO_LOAD,
-            [(layout::COL_TOKEN_INTERFACE, F::ONE)],
-        );
+        b.push_gated_linear_zero(layout::COL_UTXO_LOAD, [(layout::COL_TOKEN_TYPE_ID, F::ONE)]);
         b.push_row(
             [(layout::COL_TOKEN_EVENT, F::ONE)],
             [
