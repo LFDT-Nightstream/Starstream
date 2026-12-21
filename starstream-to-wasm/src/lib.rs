@@ -2551,6 +2551,9 @@ impl Compiler {
 
         // Generate storage exports. Unlike `utxo`, tokens have no yield global
         // to fold into storage.
+        if self.globals.len() == start_global {
+            self.add_globals([ValType::I32], "placeholder");
+        }
         let end_global = self.globals.len();
         self.generate_storage_exports(
             &token.name,

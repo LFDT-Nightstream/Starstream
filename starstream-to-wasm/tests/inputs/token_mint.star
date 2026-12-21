@@ -12,3 +12,19 @@ token MyToken {
         fn detach(source: Utxo) { }
     }
 }
+
+token Stateless {
+    mint fn mint() { }
+
+    burn fn burn() { }
+
+    impl Token {
+        fn attach(to: Utxo) { }
+        fn detach(source: Utxo) { }
+    }
+}
+
+test "Token without storage" {
+    let t = Stateless::mint();
+    t.burn();
+}
