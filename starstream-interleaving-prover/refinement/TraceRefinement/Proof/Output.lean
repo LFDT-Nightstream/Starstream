@@ -238,7 +238,7 @@ theorem advanceOutput {op w m f s}
       · first | exact kept.loading | exact fun h => nomatch h
     case result =>
       intro pending
-      refine (result pending).trans (congrArg (List.map Operands.centered) ?_)
+      refine (result pending).trans ?_
       change ((List.range 4).map fun i => word w (CircuitRow.column "COL_PENDING_VALUE_BEFORE" i)) =
         ((List.range 4).map fun i => word w (CircuitRow.column "COL_PENDING_VALUE_AFTER" i))
       apply List.map_congr_left

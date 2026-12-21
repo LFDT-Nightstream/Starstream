@@ -52,7 +52,7 @@ Regenerated on every `check.sh` run into `../lean/StarstreamCircuit/`:
 - **Initial memory preload:** `initialMemory` ([Statement.lean](TraceRefinement/Statement.lean)) mirrors `transaction_preload` ([src/memory.rs](../src/memory.rs)) over zero-initialized ROM/RAM. Not yet formally connected to Nightstream's `Binding.Initial`; `methods.Nodup` reflects Rust's strictly sorted method dictionary check.
 - **Verifier IO commitment & statement checks:** `ValidStatement`, `statementRecords`, `transactionCommitment`, and `toSpecStatement` ([IoCommitment.lean](TraceRefinement/Bridge/IoCommitment.lean)) mirror [src/transaction_commitment.rs](../src/transaction_commitment.rs). Guarded against drift on valid and malformed sample transactions by [VerifierFixtures.lean](VerifierFixtures.lean).
 - **Guest event block layout:** `GuestEvent.blocks` ([GuestEventRows.lean](TraceRefinement/Circuit/GuestEventRows.lean)) mirrors `starstream_interleaving_spec::events::encode`. Checked across all 27 event tags by [VerifierFixtures.lean](VerifierFixtures.lean).
-- **Event operands** — [Operands.lean](TraceRefinement/Bridge/Operands.lean) mirrors the hex identities and centered field words used by [replay](../../starstream-interleaving-spec/spec/Replay.lean). The executable specification rejects missing lookups. The simulation proves the required bounds and membership.
+- **Event operands** — [Operands.lean](TraceRefinement/Bridge/Operands.lean) mirrors the hex identities and canonical field words used by [replay](../../starstream-interleaving-spec/spec/Replay.lean). The executable specification rejects missing lookups. The simulation proves the required bounds and membership.
 
 ## Out of Scope / Unmodeled Boundaries
 

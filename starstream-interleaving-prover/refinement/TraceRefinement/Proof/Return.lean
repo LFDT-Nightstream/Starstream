@@ -80,7 +80,7 @@ theorem advanceReturn {w m f s} (sel : ExecutionRows.Selected .returnCall w)
     rw [wf.anchored.units unreturned _ (lastFrame_mem len)]
     symm
     exact (List.map_congr_left (g := fun _ => (0 : Int)) fun i hi => by
-      rw [zeros ⟨i, List.mem_range.mp hi⟩]; rfl).trans (by decide)
+      rw [zeros ⟨i, List.mem_range.mp hi⟩]).trans (by decide)
   have parents := BoundaryReplay.parentUnwritten sel (by decide) replay
   have outcome := ExecutionRows.returnPhase sel satisfied
   have stable := FrameMemory.stable (by decide) sel satisfied replay

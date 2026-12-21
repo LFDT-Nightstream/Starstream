@@ -14,7 +14,7 @@ open Std
 
 abbrev StarstreamValue := List Int
 def UNIT_VALUE : StarstreamValue := [0, 0, 0, 0]
-def FIELD_HALF : Int := 9223372036854775778
+def FIELD_MODULUS : Int := 18446744073709551557
 
 abbrev ResourceHandle := Int
 abbrev EventIdentity := String
@@ -327,7 +327,7 @@ def action_allowed (s : State) (event : Event) : Bool :=
   | .ResumeEffect .. => guest_allowed s .ResumeEffect
 
 def valid_value (value : StarstreamValue) : Bool :=
-  value.length == 4 && value.all fun word => -FIELD_HALF ≤ word && word ≤ FIELD_HALF
+  value.length == 4 && value.all fun word => 0 ≤ word && word < FIELD_MODULUS
 
 def new_tx : State := {}
 

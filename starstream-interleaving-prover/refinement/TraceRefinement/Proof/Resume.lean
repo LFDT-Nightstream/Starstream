@@ -30,22 +30,20 @@ private theorem resumeAllowed {s : SpecState} (running : s.tx_phase = .Running)
 /-- The result leaves the row in the pending-value registers. -/
 theorem resultHandedOver {op w} (which : op = .exitEffectHandler ∨ op = .returnCall)
     (sel : ExecutionRows.Selected op w) (satisfied : circuit.Sat w) :
-    Operands.result w = (rowRegisters w "_AFTER").pending.map Operands.centered := by
-  change _ = ((List.range 4).map fun i => word w (CircuitRow.column "COL_PENDING_VALUE_AFTER" i)).map Operands.centered
-  rw [List.map_map]
+    Operands.result w = (rowRegisters w "_AFTER").pending := by
+  change _ = ((List.range 4).map fun i => word w (CircuitRow.column "COL_PENDING_VALUE_AFTER" i))
   apply List.map_congr_left
   intro i hi
-  exact congrArg Operands.centered (ExecutionRows.exitResult which sel satisfied ⟨i, List.mem_range.mp hi⟩).symm
+  exact (ExecutionRows.exitResult which sel satisfied ⟨i, List.mem_range.mp hi⟩).symm
 
 /-- A receiver reports the result it finds in the pending-value registers. -/
 private theorem resultTaken {op w} (receives : op.takesResult = true) (sel : ExecutionRows.Selected op w)
     (satisfied : circuit.Sat w) :
-    (rowRegisters w "_BEFORE").pending.map Operands.centered = Operands.result w := by
-  change ((List.range 4).map fun i => word w (CircuitRow.column "COL_PENDING_VALUE_BEFORE" i)).map Operands.centered = _
-  rw [List.map_map]
+    (rowRegisters w "_BEFORE").pending = Operands.result w := by
+  change ((List.range 4).map fun i => word w (CircuitRow.column "COL_PENDING_VALUE_BEFORE" i)) = _
   apply List.map_congr_left
   intro i hi
-  exact congrArg Operands.centered (ExecutionRows.receiveResult receives sel satisfied ⟨i, List.mem_range.mp hi⟩).symm
+  exact (ExecutionRows.receiveResult receives sel satisfied ⟨i, List.mem_range.mp hi⟩).symm
 
 /-- Exit restores the effect context the frame saved and records the handler's result. -/
 theorem advanceExit {w m f s} (sel : ExecutionRows.Selected .exitEffectHandler w)

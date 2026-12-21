@@ -5,8 +5,8 @@ use crate::{
 };
 use pgl_application::{F, FieldOps};
 use starstream_interleaving_spec::{
-    EntryCall, FIELD_MODULUS, InputToken, InputUtxo, MethodHash, Out, OutputToken, OutputUtxo,
-    ResourceArguments, ResourceHandle, StarstreamValue, Step, StorageKind, events,
+    EntryCall, InputToken, InputUtxo, MethodHash, Out, OutputToken, OutputUtxo, ResourceArguments,
+    ResourceHandle, StarstreamValue, Step, StorageKind, events,
 };
 
 use starstream_interleaving_spec::TransactionStatement;
@@ -48,44 +48,32 @@ fn statement(s: &TransactionStatement) -> String {
     )
 }
 
-// The expected statement uses the same centered words and textual identities as replay.
+// The expected statement uses the same canonical words and textual identities as replay.
 fn spec_statement(s: &TransactionStatement) -> String {
-    let value = |v: &StarstreamValue| {
-        v.0.map(|n| {
-            if n > FIELD_MODULUS / 2 && n < FIELD_MODULUS {
-                i128::from(n) - i128::from(FIELD_MODULUS)
-            } else {
-                i128::from(n)
-            }
-        })
-    };
     let methods = |ms: &[MethodHash]| list(ms, |m| format!("{:?}", m.to_hex()));
     format!(
         "{{ inputs := {}, input_tokens := {}, entry := ⟨{:?}, {:?}, {:?}⟩, outputs := {}, output_tokens := {}, signers := $mkSet {:?} }}",
         list(&s.inputs, |u| format!(
             "⟨{:?}, {}⟩",
-            value(&u.storage),
+            u.storage.0,
             methods(&u.methods)
         )),
         list(&s.input_tokens, |t| format!(
             "⟨{}, {:?}⟩",
-            t.owner,
-            value(&t.storage)
+            t.owner, t.storage.0
         )),
         s.entry.script.to_hex(),
-        value(&s.entry.arguments),
+        s.entry.arguments.0,
         s.entry.resource_ids,
         list(&s.outputs, |u| format!(
             "⟨{}, {:?}, {}⟩",
             u.utxo,
-            value(&u.storage),
+            u.storage.0,
             methods(&u.methods)
         )),
         list(&s.output_tokens, |t| format!(
             "⟨{}, {}, {:?}⟩",
-            t.token,
-            t.owner,
-            value(&t.storage)
+            t.token, t.owner, t.storage.0
         )),
         s.signers.iter().collect::<Vec<_>>(),
     )

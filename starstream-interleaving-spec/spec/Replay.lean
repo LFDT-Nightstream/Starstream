@@ -14,13 +14,9 @@ private def field (j : Json) (key : String) : Decode Int := do
 private def items (j : Json) (key : String) (decode : Json → Decode α) : Decode (List α) := do
   (← (← j.getObjVal? key).getArr?).toList.mapM decode
 
--- Rust stores canonical unsigned field words. Leave invalid words out of range
--- so valid_value rejects them at the corresponding step.
+-- Keep out-of-range words intact so the corresponding step rejects them.
 private def value (j : Json) (key : String) : Decode StarstreamValue :=
-  items j key fun word => do
-    let n : Int ← word.getNat?
-    let modulus := 2 * FIELD_HALF + 1
-    return if FIELD_HALF < n && n < modulus then n - modulus else n
+  items j key fun word => return ← word.getNat?
 
 -- EventIdentity::to_hex prints the high limb first within each pair.
 private def identity (j : Json) : Decode EventIdentity := do

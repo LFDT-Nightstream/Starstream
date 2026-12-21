@@ -29,26 +29,20 @@ theorem decodeIdentity_congr {f g : Nat → Nat} (same : ∀ i : Fin 8, f i = g 
 def eventIdentity (w : circuit.Assignment) :=
   decodeIdentity fun i => (circuit.env w (column "COL_METHOD_HASH_VALUE" i)).val
 
-/-- Rust trace replay represents each field word by its centered integer. -/
-def centered (x : Int) : Int :=
-  if x ≤ Starstream.FIELD_HALF then x else x - ProtogaLattice.Params.v1Modulus
-
-/-- The specification’s word range is the one the circuit's field has: the spec constant is half the exported
-modulus. This fails if either side changes its field alone. -/
-theorem fieldHalf :
-    (Starstream.FIELD_HALF : Int) = (ProtogaLattice.Params.v1Modulus - 1) / 2 := by decide
+theorem fieldModulus :
+    Starstream.FIELD_MODULUS = (ProtogaLattice.Params.v1Modulus : Int) := by decide
 
 def argumentLimb (i : Nat) := column "COL_CALL_STACK_EXPECTED_ARG_VALUE" i
 def decodeArguments (get : Nat → Int) : List Int :=
-  (List.range 4).map fun i => centered (get (2*i) + 2^32 * get (2*i+1))
+  (List.range 4).map fun i => (get (2*i) + 2^32 * get (2*i+1))
 
 def arguments (w : circuit.Assignment) :=
-  (List.range 4).map (fun i => centered (word w (column "COL_ARGUMENT_ROOT" i)))
+  (List.range 4).map (fun i => (word w (column "COL_ARGUMENT_ROOT" i)))
 
 /-- A result root is read as four words, like an argument root, but straight from the row:
 results travel in carried registers and have no 32-bit limbs. -/
 def result (w : circuit.Assignment) :=
-  (List.range 4).map (fun i => centered (word w (column "COL_RESULT_ROOT" i)))
+  (List.range 4).map (fun i => (word w (column "COL_RESULT_ROOT" i)))
 
 example : decodeIdentity (fun i => [0x89abcdef, 0x1234567, 0, 1, 2, 0, 0xffffffff, 0][i]!) =
     "0123456789abcdef0000000100000000000000000000000200000000ffffffff" := by decide
@@ -170,26 +164,21 @@ theorem argumentsFromLimbs {w} (satisfied : circuit.Sat w) :
     arguments w = decodeArguments (fun i => word w (argumentLimb i)) := by
   apply List.map_congr_left
   intro i hi
-  exact congrArg centered (rootEq satisfied ⟨i, List.mem_range.mp hi⟩)
+  exact (rootEq satisfied ⟨i, List.mem_range.mp hi⟩)
 
-private theorem validFour (v : Nat → Int)
-    (bounds : ∀ i : Fin 4, -9223372036854775778 ≤ v i ∧ v i ≤ 9223372036854775778) :
-    valid_value ((List.range 4).map v) = true := by
-  change valid_value [v 0,v 1,v 2,v 3] = true
-  simp [valid_value, FIELD_HALF]
-  repeat' constructor
-  all_goals apply decide_eq_true
-  exacts [(bounds 0).1, (bounds 0).2, (bounds 1).1, (bounds 1).2, (bounds 2).1, (bounds 2).2,
-    (bounds 3).1, (bounds 3).2]
+theorem validFour (f : Nat → Int)
+    (bounds : ∀ i : Fin 4, 0 ≤ f i ∧ f i < FIELD_MODULUS) :
+    valid_value ((List.range 4).map f) = true := by
+  change valid_value [f 0, f 1, f 2, f 3] = true
+  simp [valid_value]
+  exact ⟨bounds 0, bounds 1, bounds 2, bounds 3⟩
 
-/-- Centering maps every element of the circuit field to a word Lean accepts. -/
 private theorem validWords (w : circuit.Assignment) (col : Nat → Nat) :
-    valid_value ((List.range 4).map fun i => centered (word w (col i))) = true := by
+    valid_value ((List.range 4).map fun i => word w (col i)) = true := by
   apply validFour
   intro i
-  have bound := (circuit.env w (col i)).isLt
-  unfold centered FIELD_HALF word Params.v1Modulus at *
-  split <;> omega
+  rw [fieldModulus]
+  exact ⟨Int.natCast_nonneg _, Int.ofNat_lt.mpr (circuit.env w (col i)).isLt⟩
 
 theorem validResult (w : circuit.Assignment) : valid_value (result w) = true :=
   validWords w _

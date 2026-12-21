@@ -93,15 +93,15 @@ private def invoke := [CallMethod 0 "m" unit, EnterCall "m" unit no_resources]
   guard (s.abi_method_count[Utxo 0]? == some 255)
   guard (step s (RegisterMethod "m")).isNone
 
--- Signed values in the specification can exceed the centered range on either side.
+-- Only canonical field words are valid.
 #guard succeeds do
   let s ← init
-  let bounds := [-FIELD_HALF, FIELD_HALF, -1, 0]
+  let bounds := [0, 1, FIELD_MODULUS - 2, FIELD_MODULUS - 1]
   let t ← replay s [NewUtxo "ctor" bounds, EnterConstructor "ctor" bounds, Return unit,
     ReceiveNewResourceHandle 0, Return unit]
   guard (execution_finished t)
-  guard (step s (NewUtxo "ctor" [FIELD_HALF + 1, 0, 0, 0])).isNone
-  guard (step s (NewUtxo "ctor" [-FIELD_HALF - 1, 0, 0, 0])).isNone
+  guard (step s (NewUtxo "ctor" [FIELD_MODULUS, 0, 0, 0])).isNone
+  guard (step s (NewUtxo "ctor" [-1, 0, 0, 0])).isNone
 
 -- The entry frame records the result, but Coord 0 never receives it.
 #guard succeeds do
@@ -190,7 +190,7 @@ private def localScope (s : State) (head : Option Int) (count : Int) : Bool :=
 #guard succeeds do
   let s ← replay (← root) [AddEffectHandler "E", PushEffectHandlerFrame 2, PopEffectHandlerFrame]
   guard (localScope s (some 0) 1 && s.effect_arena.length == 2)
-  let args := [-FIELD_HALF, -1, 0, FIELD_HALF]
+  let args := [FIELD_MODULUS - 1, 1, 0, FIELD_MODULUS - 2]
   let s ← replay s [PushEffectHandlerFrame 3, RaiseEffect "E" args, SkipEffectHandler]
   guard (localScope s (some 0) 2)
   let s ← step s (EnterEffectHandler 1 "E" args)

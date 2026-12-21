@@ -49,12 +49,11 @@ theorem lastInputRunning {r : Registers} {s : SpecState} (run : r.txPhase = txPh
 theorem pendingArguments {w} (side : String)
     (same : ∀ i : Fin 4, word w (CircuitRow.column ("COL_PENDING_VALUE" ++ side) i) =
       word w (CircuitRow.column "COL_ARGUMENT_ROOT" i)) :
-    Operands.arguments w = (rowRegisters w side).pending.map Operands.centered := by
-  change _ = ((List.range 4).map fun i => word w (CircuitRow.column ("COL_PENDING_VALUE" ++ side) i)).map Operands.centered
-  rw [List.map_map]
+    Operands.arguments w = (rowRegisters w side).pending := by
+  change _ = ((List.range 4).map fun i => word w (CircuitRow.column ("COL_PENDING_VALUE" ++ side) i))
   apply List.map_congr_left
   intro i hi
-  exact congrArg Operands.centered (same ⟨i, List.mem_range.mp hi⟩).symm
+  exact (same ⟨i, List.mem_range.mp hi⟩).symm
 
 theorem pendingIdentity {w} (side : String)
     (same : ∀ i : Fin 8, word w (CircuitRow.column ("COL_PENDING_METHOD" ++ side) i) =

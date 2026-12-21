@@ -173,7 +173,7 @@ def registers (carried : List F) : Registers :=
 
 /-- The callee sees the arguments and identity saved in the top frame. -/
 def PendingCall (registers : Registers) (s : SpecState) : Prop :=
-    (Slots.last s.call_stack).expected_arguments = registers.pending.map Operands.centered ∧
+    (Slots.last s.call_stack).expected_arguments = registers.pending ∧
     (Slots.last s.call_stack).expected_identity =
       some (Operands.decodeIdentity fun i => (registers.pendingIdentity[i]!).toNat)
 
@@ -208,7 +208,7 @@ structure Represents (registers : Registers) (memory : MemoryState) (s : SpecSta
   dispatch : DispatchContext registers.methods memory s
   frames : CallFrames memory s.call_stack
   result : s.curr_cid_phase = .EffectResumePending ∨ s.curr_cid_phase = .CallResultPending →
-    (Slots.last s.call_stack).expected_result = registers.pending.map Operands.centered
+    (Slots.last s.call_stack).expected_result = registers.pending
   nextCoord : registers.nextCoord = s.next_coordinator_id
   nextUtxo : registers.nextUtxo = s.next_utxo_id
   constructorCall : s.curr_cid_phase = .CtorEnterPending → PendingCall registers s

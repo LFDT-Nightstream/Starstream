@@ -337,21 +337,14 @@ private theorem fold_statementRecords (stmt : VerifierStatement) (roots : Verifi
 
 /-! ### Lean `transaction_statement`, `TransactionComplete` and main theorem -/
 
-private theorem validFour (f : Nat → Int)
-    (bounds : ∀ i : Fin 4, -FIELD_HALF ≤ f i ∧ f i ≤ FIELD_HALF) :
-    valid_value ((List.range 4).map f) = true := by
-  change valid_value [f 0, f 1, f 2, f 3] = true
-  simp [valid_value]
-  exact ⟨bounds 0, bounds 1, bounds 2, bounds 3⟩
-
 private theorem valid_decodeValue (v : Value4) : valid_value (decodeValue v) = true := by
   unfold decodeValue
-  apply validFour
+  apply Operands.validFour
   intro i
   split
   · have bound := (v i).isLt
-    unfold Operands.centered FIELD_HALF Params.v1Modulus at *
-    split <;> omega
+    rw [Operands.fieldModulus]
+    exact ⟨Int.natCast_nonneg _, Int.ofNat_lt.mpr bound⟩
   · exact absurd i.isLt ‹_›
 
 private theorem utxoRecord_last_in_statement (stmt : VerifierStatement) (roots : VerifierRoots)

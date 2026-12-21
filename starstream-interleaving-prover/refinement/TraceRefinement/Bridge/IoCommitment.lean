@@ -292,7 +292,7 @@ def statementOwners (stmt : VerifierStatement) : List UInt32 :=
 
 def decodeValue (v : Value4) : List Int :=
   (List.range 4).map fun i =>
-    if h : i < 4 then Operands.centered ((v ⟨i, h⟩).val : Int) else 0
+    if h : i < 4 then ((v ⟨i, h⟩).val : Int) else 0
 
 /-- Project the verifier's statement into the specification’s `TransactionStatement` representation. -/
 def toSpecStatement (stmt : VerifierStatement) : TransactionStatement where

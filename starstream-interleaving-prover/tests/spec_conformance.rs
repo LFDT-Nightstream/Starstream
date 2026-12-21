@@ -497,8 +497,7 @@ fn cases() -> [Case; 38] {
     let mut false_positive = queries.clone();
     false_positive.0[before_return + 1] = query(absent, true);
     let repeated_arguments = constructor_trace([7, 7, 7, 7]);
-    // p - 1 and the two words around (p - 1) / 2, where Lean's centered
-    // representation changes sign: both models must use the same modulus.
+    // Exercise the largest canonical word and both sides of the field midpoint.
     let full_root = StarstreamValue([
         0xffff_ffff_ffff_ffc4,
         0x7fff_ffff_ffff_ffe2,
