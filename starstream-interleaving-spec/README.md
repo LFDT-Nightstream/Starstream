@@ -189,11 +189,16 @@ This also runs the differential trace tests against
 [Replay.lean](spec/Replay.lean) reads the Serde representation of a Rust
 `Trace` and an optional `TransactionStatement` from stdin. The Rust entry
 point is `lean::replay(&trace, statement.as_ref())`. Passing `None` checks
-execution only. Run the Lean adapter test without Quint from this directory.
+execution only.
+
+[tests/spec](tests/spec/) exercises the specification with handwritten Rust
+traces, independently of the interleaver and circuit. [Tests.lean](spec/Tests.lean)
+checks intermediate states, custom initial memory and values outside Rust's
+types. Run both suites and the adapter tests without Quint from this directory.
 
 ```sh
-(cd spec && lake build replay)
-cargo test --no-default-features --features lean --test lean_replay -- --include-ignored
+(cd spec && lake build)
+cargo test --no-default-features --features lean --test lean_replay --test spec -- --include-ignored
 ```
 
 With both Lean and the pinned Quint CLI installed, `npm run test_compare`
@@ -201,4 +206,5 @@ builds the executable and runs the Rust spec and circuit conformance tests
 with the `compare-specs` feature. Each call to `QuintVerifier::verify` or
 `verify_transaction` must agree with Lean on acceptance, the index of the
 first rejected step, or failure of the final check. The comparison covers
-verdicts only. Intermediate state inspection still uses Quint's ITF output.
+verdicts only. The Rust APIs for inspecting intermediate states still use
+Quint's ITF output.
