@@ -904,6 +904,7 @@ abi Spin {
     fn get() -> u64;
     fn spin();
     fn fail();
+    fn guarded();
 }
 
 utxo Spinner {
@@ -924,6 +925,9 @@ utxo Spinner {
         }
         fn fail() {
             error;
+        }
+        fn guarded() {
+            runtime assert_coordination_script_is_from_this_contract();
         }
     }
 }
@@ -985,6 +989,16 @@ script fn create() {
     assert_eq!(
         err.root_cause().to_string(),
         "HTTP request failed with status `422 Unprocessable Entity`: execution trapped: wasm trap: wasm `unreachable` instruction executed"
+    );
+
+    let err = client
+        .call_utxo_method(&input, "guarded", &[])
+        .await
+        .expect_err("guarded method must trap outside of a coordination script");
+    let err = err.root_cause().to_string();
+    assert!(
+        err.contains("private method called outside of a coordination script"),
+        "{err}"
     );
 
     let rx = client

@@ -1702,18 +1702,20 @@ fn link_builtin<T: Host>(linker: &mut Linker<T>) -> wasmtime::Result<()> {
         "assert-coordination-script-is-from-this-contract",
         |mut store, ()| -> Result<(), wasmtime::Error> {
             // Check that top frame is Utxo or Token method.
-            let (last, rest) = store
-                .data_mut()
-                .starstream()
-                .instance_stack
-                .split_last()
-                .unwrap();
+            let Some((last, rest)) = store.data_mut().starstream().instance_stack.split_last()
+            else {
+                bail!("no current instance on stack to associate with assert-coordination-script-is-from-this-contract");
+            };
             if !matches!(last.kind, CallKind::UtxoMethod | CallKind::TokenMethod) {
                 bail!("assert-coordination-script-is-from-this-contract can only be called from a Utxo or Token method");
             }
             let last_id = &last.instance.external_id;
             // Walk stack for the calling coordination script.
-            let script = rest.iter().rev().find(|f| f.kind == CallKind::CoordinationScript).unwrap();
+            let script = rest
+                .iter()
+                .rev()
+                .find(|f| f.kind == CallKind::CoordinationScript)
+                .context("private method called outside of a coordination script")?;
             let script_id = &script.instance.external_id;
             if last_id != script_id {
                 bail!("private method called by outside coordination script (assert-coordination-script-is-from-this-contract failed)");
