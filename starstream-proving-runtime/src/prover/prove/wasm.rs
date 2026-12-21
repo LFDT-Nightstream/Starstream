@@ -5,7 +5,7 @@ use pgl_application::nebula::{Program, live as capture};
 use pgl_starstream::{
     Fq, Run,
     live::{
-        RunFold, RunProof, RunProver, RunVerifier,
+        ProverOptions, RunFold, RunProof, RunProver, RunVerifier,
         application::{self, canonical_state, run_start},
     },
 };
@@ -112,22 +112,22 @@ impl FoldedWasm<'_> {
 }
 
 impl WasmProofContext {
-    /// Load the trusted F′ package. Requiring Metal fails if the backend is unavailable.
-    pub fn new(size: WasmSize, program: &Program, metal: bool) -> Result<Self> {
-        Self::load(size, program, metal, None)
+    /// Load the trusted F′ package. `Metal::Required` fails if the backend is unavailable.
+    pub fn new(size: WasmSize, program: &Program, options: ProverOptions) -> Result<Self> {
+        Self::load(size, program, options, None)
     }
 
     pub(super) fn load(
         size: WasmSize,
         program: &Program,
-        metal: bool,
+        options: ProverOptions,
         shared: Option<&RunProver>,
     ) -> Result<Self> {
         let application = size.application()?;
         let prover = RunProver::load(
             &super::package("PGL_LIVE_FPRIME")?,
             &template(&application, program)?,
-            metal,
+            options,
             shared,
         )
         .map_err(error)?;

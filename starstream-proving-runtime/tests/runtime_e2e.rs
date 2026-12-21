@@ -20,7 +20,8 @@ use wasmparser::ValType;
 use wasmtime::bail;
 
 use crate::common::{
-    MINIMAL_METHOD_CALL, SCORE, STORAGE_COUNTER, TracedExecution, trace_coordination_script,
+    MINIMAL_METHOD_CALL, SCORE, STORAGE_COUNTER, TracedExecution, prover_options,
+    trace_coordination_script,
 };
 
 /// Batch size of the interleaving relation used by the checks below.
@@ -1187,7 +1188,7 @@ mod proving {
             &fprime,
             &methods,
             &transaction.statement,
-            cfg!(feature = "metal"),
+            prover_options(),
         )?;
         let verifier =
             InterleavingVerifier::new(config, &fprime, &methods, &transaction.statement)?;

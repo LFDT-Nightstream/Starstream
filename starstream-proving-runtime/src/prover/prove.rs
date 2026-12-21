@@ -18,6 +18,7 @@ use std::thread::{ScopedJoinHandle, scope};
 use std::time::{Duration, Instant};
 
 use pgl_application::nebula;
+use pgl_starstream::live::{Metal, ProverOptions};
 use pgl_wasm::nebula::{WasmApplication, WasmSize, WasmStep};
 use pgl_wasm::{CommChainState, WasmStepState, WasmVmStep, WasmtimeTraceState};
 use starstream_interleaving_prover::proving::{
@@ -45,6 +46,18 @@ pub enum Engine {
     Optimized,
     Metal,
     Cuda,
+}
+
+impl Engine {
+    fn options(self) -> ProverOptions {
+        ProverOptions {
+            metal: match self {
+                Self::Metal => Metal::Required,
+                Self::Optimized | Self::Cuda => Metal::Auto,
+            },
+            ..Default::default()
+        }
+    }
 }
 
 fn package(name: &str) -> wasmtime::Result<PathBuf> {
@@ -382,7 +395,7 @@ impl TransactionProver {
                 let context = WasmProofContext::load(
                     input.size,
                     &input.program,
-                    self.engine == Engine::Metal,
+                    self.engine.options(),
                     shared.as_ref().map(|c| &c.prover),
                 )?;
                 entry.insert(Arc::new(context))
@@ -403,7 +416,7 @@ impl TransactionProver {
                 &package("PGL_LIVE_FPRIME")?,
                 methods,
                 statement,
-                self.engine == Engine::Metal,
+                self.engine.options(),
             )
             .map_err(wasmtime::Error::from_anyhow)?;
             self.interleaving = Some(Arc::new(context));

@@ -634,6 +634,17 @@ pub fn check_wasm_constraints(execution: &TracedExecution) -> wasmtime::Result<(
     Ok(())
 }
 
+pub fn prover_options() -> pgl_starstream::live::ProverOptions {
+    pgl_starstream::live::ProverOptions {
+        metal: if cfg!(feature = "metal") {
+            pgl_starstream::live::Metal::Required
+        } else {
+            pgl_starstream::live::Metal::Auto
+        },
+        ..Default::default()
+    }
+}
+
 /// Prove each WASM instance independently after checking its circuit constraints.
 pub fn prove_wasm_instances(execution: &TracedExecution) -> wasmtime::Result<()> {
     use pgl_wasm::nebula::WasmSize;
@@ -683,7 +694,7 @@ pub fn prove_wasm_instances(execution: &TracedExecution) -> wasmtime::Result<()>
         )) {
             std::collections::btree_map::Entry::Occupied(entry) => entry.into_mut(),
             std::collections::btree_map::Entry::Vacant(entry) => {
-                let context = WasmProofContext::new(size, &program, cfg!(feature = "metal"))?;
+                let context = WasmProofContext::new(size, &program, prover_options())?;
                 entry.insert(context)
             }
         };

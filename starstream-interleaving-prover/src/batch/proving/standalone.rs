@@ -8,7 +8,7 @@ use minicbor::{Decode, Encode};
 use pgl_starstream::{
     Fq,
     live::{
-        RunProof, RunProver, RunVerifier,
+        ProverOptions, RunProof, RunProver, RunVerifier,
         application::{canonical_state, run_start},
     },
 };
@@ -71,11 +71,11 @@ impl InterleavingProver {
         fprime: &Path,
         methods: &[MethodHash],
         statement: &TransactionStatement,
-        metal: bool,
+        options: ProverOptions,
     ) -> Result<Self> {
         let application = LiveInterleaving::new(config)?;
         let template = application.template(methods, statement)?;
-        let context = RunProver::load(fprime, &template, metal, None)?;
+        let context = RunProver::load(fprime, &template, options, None)?;
         Ok(Self {
             application,
             rom: template.rom,
