@@ -76,11 +76,6 @@ fn minted_token_attaches_through_an_alias() {
         },
     ]);
     assert_eq!(replay(&trace, None).unwrap(), Verdict::Accepted);
-    #[cfg(feature = "compare-specs")]
-    starstream_interleaving_spec::QuintVerifier::new()
-        .unwrap()
-        .verify(&trace)
-        .unwrap();
 
     trace.0.pop();
     assert_eq!(replay(&trace, None).unwrap(), Verdict::Incomplete);
@@ -107,11 +102,6 @@ fn transaction_preserves_full_width_signer_keys() {
     ]);
     let mut tx =
         starstream_interleaving_spec::interleaver::interleave_transaction(&[script]).unwrap();
-    #[cfg(feature = "compare-specs")]
-    starstream_interleaving_spec::QuintVerifier::new()
-        .unwrap()
-        .verify_transaction(&tx.trace, &tx.statement)
-        .unwrap();
     assert_eq!(
         replay(&tx.trace, Some(&tx.statement)).unwrap(),
         Verdict::Accepted

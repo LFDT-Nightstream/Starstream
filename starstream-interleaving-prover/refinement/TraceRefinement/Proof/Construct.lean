@@ -1,0 +1,182 @@
+import TraceRefinement.Proof.Basic
+import TraceRefinement.Circuit.EffectMemory
+import TraceRefinement.Circuit.FrameMemory
+
+/-! Constructor calls and entries for UTXOs and tokens. -/
+
+open StarstreamCircuit Starstream
+open ProtogaLattice.Protocols.Memory.MemoryTrace (MemoryState Replay)
+open CircuitRow (word)
+open SignerROM (assertSignedBySelector requestedSigner)
+open SignerBridge (Preloaded signerMember)
+open PGLApplication (F)
+open PopEffectHandlerFrame (popEffectHandlerFrameSelector effectDepthBefore effectDepthAfter)
+
+namespace TraceRefinement.Proof
+
+set_option maxRecDepth 8192
+
+/-- A constructor call allocates the next UTXO or token, pushes its constructor frame and gives it the turn. -/
+theorem advanceConstructor (minting : Bool) {w m f s}
+    (sel : ExecutionRows.Selected (ExecutionRows.constructorCall minting) w)
+    (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
+    (rep : Represents (registers (circuit.stateIn w)) m s) :
+    ∃ t, MatchingStep w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.tx_signers = s.tx_signers := by
+  have which : ExecutionRows.scriptCall (ExecutionRows.constructorCall minting) := by cases minting <;> decide
+  obtain ⟨txPhase, coord, allowed, _⟩ := scriptCallGuard which sel satisfied rep
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, _, resources, counts, stamps, tokens, _, _, scan, ordinals⟩ := rep
+  rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextCoord nextUtxo resources stamps tokens
+  replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
+  have methods := EffectDictionary.lengthPreserved satisfied
+  have running := ExecutionRows.rowRunning sel satisfied (by cases minting <;> decide)
+  obtain ⟨_, phaseOut, depthOut, headOut⟩ := ExecutionRows.scriptCallPhase which sel satisfied
+  have target : word w (CircuitRow.column "COL_CALL_TARGET") = coroutineCode (constructorTarget s minting) := by
+    cases minting
+    · exact (ExecutionRows.newUtxoTarget sel satisfied).trans
+        (congrArg (fun i => 4 * i + 1) nextUtxo)
+    · exact (ExecutionRows.mintTarget sel satisfied).trans
+        (congrArg (fun i => 4 * i + 2) tokens.allocator)
+  have pushing : (ExecutionRows.constructorCall minting).pushes = true := by cases minting <;> rfl
+  let t := afterConstructor s minting (Operands.eventIdentity w) (Operands.arguments w)
+  have matched : MatchingStep w s t := by
+    refine matchingStep (ExecutionRows.constructorCall minting)
+      sel.active (event := constructorEvent minting (Operands.eventIdentity w) (Operands.arguments w)) (by cases minting <;> rfl) ?_
+    refine constructorStep s minting (Operands.eventIdentity w) (Operands.arguments w) allowed (Operands.validArguments w) coord
+  refine ⟨t, matched, ?_, rfl⟩
+  have parents := BoundaryReplay.parentUnwritten sel (by cases minting <;> decide) replay
+  have top : Slots.last t.call_stack = {
+      kind := .ConstructorCall, caller := s.curr,
+      expected_arguments := Operands.arguments w, expected_result := UNIT_VALUE,
+      expected_identity := some (Operands.eventIdentity w),
+      saved_phase := s.curr_cid_phase, saved_effect_head := s.effect_head,
+      saved_effect_depth := s.effect_local_depth } := by
+    simp [t, afterConstructor, Slots.last, Slots.nth, Slots.length, List.getD_eq_getElem?_getD,
+      show ¬(s.call_stack.length : Int) < 0 by omega]
+  constructor <;> try first | rw [registersOut] | rw [parents]
+  case abiMethods =>
+    cases minting
+    · exact ordinals.clear (by decide) sel satisfied replay rfl
+    · exact ordinals.keep (by decide) sel satisfied replay rfl
+  case output => exact outputStable (by cases minting <;> decide) sel satisfied scan
+  case lastInput => exact lastInputRunning running.2
+  · exact running.2.trans (running.1.symm.trans tx)
+  · exact (ExecutionRows.transferTarget (by cases minting <;> decide) sel satisfied).trans target
+  · rw [ite_eq_right (by cases minting <;> decide)] at phaseOut
+    exact congrArg (fun x : F => (x.val : Int)) phaseOut
+  · change word w (CircuitRow.column "COL_CALL_SP_AFTER") = _
+    simpa [t, afterConstructor, Slots.length] using (ExecutionRows.pushStack pushing sel satisfied).trans (congrArg (·+1) stack)
+  · exact headOut.trans head
+  · exact congrArg (fun x : F => (x.val : Int)) depthOut
+  · exact (ExecutionRows.arenaStable (by cases minting <;> decide) sel satisfied).trans arenaLength
+  · exact parentMap
+  · exact .cast methods (contextKeepGuest (by cases minting <;> decide) (by cases minting <;> decide) sel replay ctx rfl (fun h => by cases h))
+  · have saves := ExecutionRows.pushSaves pushing sel satisfied
+    have address : word w FrameMemory.frame = (s.call_stack.length : Int) :=
+      (ExecutionRows.writeFrameAddress pushing sel satisfied).trans stack
+    have writes := FrameMemory.pushWrites pushing sel satisfied replay
+    rw [address] at writes
+    obtain ⟨plain, flag⟩ := ExecutionRows.constructorFrame sel satisfied
+    have effectCell : word w FrameMemory.isEffect = 0 := congrArg (fun x : F => (x.val : Int)) plain
+    have ctorCell : word w FrameMemory.constructor = 1 := congrArg (fun x : F => (x.val : Int)) flag
+    exact frames.push _ writes ⟨curr, ⟨fun on => (by rw [effectCell] at on; cases on), fun kind => (by cases kind)⟩,
+      ⟨fun _ => rfl, fun _ => ctorCell⟩, saves.1.trans phase, saves.2.1.trans head, saves.2.2.trans depth⟩
+  · exact fun h => by rcases h with h | h <;> cases h
+  · exact (ExecutionRows.nextCoordStable (by cases minting <;> decide) sel satisfied).trans nextCoord
+  · cases minting
+    · exact (ExecutionRows.newUtxoAllocates sel satisfied).trans (congrArg (·+1) nextUtxo)
+    · exact (ExecutionRows.nextUtxoStable (by decide) sel satisfied).trans nextUtxo
+  · intro _
+    unfold PendingCall
+    rw [top]
+    obtain ⟨args, identity⟩ := ExecutionRows.callHandoff (by cases minting <;> decide) sel satisfied
+    exact ⟨pendingArguments "_AFTER" args, congrArg some (pendingIdentity "_AFTER" identity)⟩
+  · exact resources.push (by cases minting <;> decide) sel satisfied replay txPhase target rfl rfl rfl
+  · exact counts.allocate sel satisfied replay _ _
+  · exact stamps.allocate sel satisfied replay _ _
+  · exact tokens.allocate sel satisfied replay _ _
+  · exact fun h => by cases h
+
+/-- Entry checks the pending call against the top frame and starts the constructor body. -/
+theorem advanceEnterConstructor (minting : Bool) {w m f s}
+    (sel : ExecutionRows.Selected (ExecutionRows.constructorEntry minting) w)
+    (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
+    (rep : Represents (registers (circuit.stateIn w)) m s) :
+    ∃ t, MatchingStep w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.tx_signers = s.tx_signers := by
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, call, resources, counts, stamps, tokens, _, _, scan, ordinals⟩ := rep
+  rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextCoord nextUtxo call resources stamps tokens
+  replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
+  have exec : (ExecutionRows.constructorEntry minting).isExecution = true := by cases minting <;> decide
+  have running := ExecutionRows.rowRunning sel satisfied exec
+  have txPhase : s.tx_phase = .Running := by
+    have eq := running.1.symm.trans tx
+    revert eq; cases s.tx_phase <;> decide
+  obtain ⟨phaseIn, phaseOut, headOut, depthOut⟩ := ExecutionRows.enterConstructorPhase sel satisfied
+  have entering : s.curr_cid_phase = .CtorEnterPending := by
+    have eq : phaseCode s.curr_cid_phase = 6 :=
+      phase.symm.trans (congrArg (fun x : F => (x.val : Int)) phaseIn)
+    revert eq; cases s.curr_cid_phase <;> decide
+  have turn := runningOfCode curr (ExecutionRows.rowCoroutinePositive sel satisfied exec)
+  have nonempty : 0 < Slots.length s.call_stack := stack ▸ ExecutionRows.rowStackPositive sel satisfied exec
+  have allowed : Allowed s .EnterConstructor := by
+    cases hc : s.curr <;> simp_all [Allowed, guest_allowed, is_token, Slots.length, List.length_pos_iff]
+  have kind : (Slots.last s.call_stack).kind = .ConstructorCall := by
+    have len : 0 < s.call_stack.length := by simpa [Slots.length] using nonempty
+    have addr : word w FrameMemory.frame = (s.call_stack.length : Int) - 1 :=
+      (ExecutionRows.readFrameAddress (by cases minting <;> rfl) sel satisfied).trans (congrArg (· - 1) stack)
+    have read := FrameMemory.enterConstructorRead sel satisfied replay
+    rw [addr] at read
+    exact ((frames.top len).constructor _ read).mp
+      (congrArg (fun x : F => (x.val : Int)) (ExecutionRows.enterConstructorFrame sel satisfied))
+  obtain ⟨args, identity⟩ := ExecutionRows.entryHandoff (by cases minting <;> decide) sel satisfied
+  obtain ⟨expectedArgs, expectedIdentity⟩ := call entering
+  have parents := BoundaryReplay.parentUnwritten sel (by cases minting <;> decide) replay
+  have arguments := expectedArgs.trans (pendingArguments "_BEFORE" args).symm
+  have ctor := expectedIdentity.trans (congrArg some (pendingIdentity "_BEFORE" identity).symm)
+  let entered (event : Starstream.Event) (tokenTypes : Std.ExtHashMap CoroutineId Int) : SpecState :=
+    { s with
+        curr_cid_phase := .ConstructorExecuting, token_type_ids := tokenTypes }
+  have step : ∃ event tokenTypes, MatchingStep w s (entered event tokenTypes) ∧
+      Tokens (word w (CircuitRow.column "COL_NEXT_TOKEN_ID_AFTER")) f (entered event tokenTypes) := by
+    cases minting
+    · obtain ⟨i, code⟩ := ExecutionRows.enterConstructorUtxo sel satisfied
+      have utxo : s.curr = .Utxo i := coroutineCode_injective (curr.symm.trans code)
+      refine ⟨rowEvent w .enterConstructor, s.token_type_ids, ?_, ?_⟩
+      · exact matchingStep .enterConstructor sel.active rfl
+          (enterConstructorStep s _ _ allowed (by rw [utxo]; rfl) (Operands.validArguments w) kind
+            arguments ctor)
+      · exact tokens.keep (by decide) sel satisfied replay rfl rfl rfl
+    · obtain ⟨i, code⟩ := ExecutionRows.tokenEntry (Or.inl rfl) sel satisfied
+      have token : s.curr = .Token i := coroutineCode_injective (curr.symm.trans code)
+      let id := word w ResourceRows.tokenTypeId
+      exact ⟨rowEvent w .enterMint, Std.ExtHashMap.insert s.token_type_ids s.curr id,
+        matchingStep .enterMint sel.active rfl
+          (enterMintStep s _ _ id allowed token (Operands.validArguments w) kind arguments ctor),
+        tokens.enterMint sel satisfied replay curr (Operands.eventIdentity w) (Operands.arguments w)⟩
+  obtain ⟨event, tokenTypes, matched, out⟩ := step
+  refine ⟨_, matched, ?_, rfl⟩
+  constructor <;> try first | rw [registersOut] | rw [parents]
+  case abiMethods => exact ordinals.keep (by cases minting <;> decide) sel satisfied replay rfl
+  case output => exact outputStable (by cases minting <;> decide) sel satisfied scan
+  case lastInput => exact lastInputRunning running.2
+  · exact running.2.trans (running.1.symm.trans tx)
+  · exact (ExecutionRows.rowCurrPreserved (by cases minting <;> decide) sel satisfied).trans curr
+  · exact congrArg (fun x : F => (x.val : Int)) phaseOut
+  · exact (ExecutionRows.stackStable (by cases minting <;> decide) sel satisfied).trans stack
+  · exact headOut.trans head
+  · exact depthOut.trans depth
+  · exact (ExecutionRows.arenaStable (by cases minting <;> decide) sel satisfied).trans arenaLength
+  · exact parentMap
+  · exact .cast (EffectDictionary.lengthPreserved satisfied)
+      (contextKeepGuest (by cases minting <;> decide) (by cases minting <;> decide) sel replay ctx rfl (fun h => by cases h))
+  · exact frames.keep (FrameMemory.stable (by cases minting <;> decide) sel satisfied replay)
+  · exact fun h => by rcases h with h | h <;> cases h
+  · exact (ExecutionRows.nextCoordStable (by cases minting <;> decide) sel satisfied).trans nextCoord
+  · exact (ExecutionRows.nextUtxoStable (by cases minting <;> decide) sel satisfied).trans nextUtxo
+  · exact fun h => by cases h
+  · exact resources.keep (by cases minting <;> decide) sel satisfied replay rfl rfl rfl
+  · exact counts.keep (by cases minting <;> decide) sel satisfied replay rfl rfl
+  · exact stamps.keep (by cases minting <;> decide) sel satisfied replay rfl rfl
+  · exact out
+  · exact fun h => by cases h
+
+end TraceRefinement.Proof

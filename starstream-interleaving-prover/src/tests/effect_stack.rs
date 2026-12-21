@@ -1,7 +1,7 @@
 use super::*;
 use crate::CoroutineId::{Coord, Utxo};
 use crate::{ccs::layout::*, verify_sat_batched};
-use starstream_interleaving_spec::{Out, QuintVerifier};
+use starstream_interleaving_spec::{Out, lean};
 
 const FIRST: MethodHash = MethodHash([31; 8]);
 const SECOND: MethodHash = MethodHash([47; 8]);
@@ -281,10 +281,10 @@ fn scope_mutation_cannot_skip_the_handler_exit() {
 }
 
 #[test]
-#[ignore = "requires Quint; run with --include-ignored"]
-fn scope_walk_matches_quint() {
+#[ignore = "requires lake build replay in starstream-interleaving-spec/spec"]
+fn scope_walk_matches_lean() {
     let trace = nested_invocations();
-    QuintVerifier::new().unwrap().verify(&trace).unwrap();
+    lean::verify(&trace).unwrap();
     verify_sat_batched(&trace, 3, &Default::default()).unwrap();
 }
 

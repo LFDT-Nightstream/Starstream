@@ -2,7 +2,7 @@
 //! pgl-wasm's single-step tracer, normalize the captured instructions with the
 //! generated host-event bindings, decode the absorbed blocks, and check the
 //! interleaved transaction against the circuit, the per-coroutine event
-//! commitments pgl-wasm proves, and the Quint specification.
+//! commitments pgl-wasm proves, and the Lean specification.
 
 mod common;
 
@@ -10,8 +10,8 @@ use starstream_interleaving_prover::{
     Error, TraceCommitments, Unsatisfied, verify_sat, verify_transaction_sat,
 };
 use starstream_interleaving_spec::{
-    MethodHash, Out, OutputUtxo, QuintVerifier, ResourceArguments, ResourceHandle, StarstreamValue,
-    Step, Trace, TransactionStatement,
+    MethodHash, Out, OutputUtxo, ResourceArguments, ResourceHandle, StarstreamValue, Step, Trace,
+    TransactionStatement, lean,
 };
 use starstream_proving_runtime::{
     constructor_identity, effect_hash_from_names, flat_value_root, method_hash_from_name,
@@ -724,10 +724,8 @@ async fn effect_raised_after_its_scope_is_popped_is_unhandled() {
 }
 
 #[tokio::test]
-#[ignore = "requires Quint; run with --include-ignored"]
-async fn traced_transactions_satisfy_the_quint_specification() -> wasmtime::Result<()> {
-    let verifier = QuintVerifier::new()
-        .map_err(|error| wasmtime::format_err!("Quint is unavailable: {error}"))?;
+#[ignore = "requires lake build replay in starstream-interleaving-spec/spec"]
+async fn traced_transactions_satisfy_the_lean_specification() -> wasmtime::Result<()> {
     for (name, source, script) in [
         ("minted payment", MINT_PAYMENT, "mint-payment"),
         ("minimal method call", MINIMAL_METHOD_CALL, "example"),
@@ -740,23 +738,19 @@ async fn traced_transactions_satisfy_the_quint_specification() -> wasmtime::Resu
         ),
     ] {
         let transaction = trace_coordination_script(source, script).await?.transaction;
-        verifier.verify(&transaction.execution).map_err(|error| {
-            wasmtime::format_err!("Quint rejected the {name} execution: {error}")
+        lean::verify(&transaction.execution).map_err(|error| {
+            wasmtime::format_err!("Lean rejected the {name} execution: {error}")
         })?;
-        verifier
-            .verify_transaction(&transaction.trace, &transaction.statement)
-            .map_err(|error| {
-                wasmtime::format_err!("Quint rejected the {name} transaction: {error}")
-            })?;
+        lean::verify_transaction(&transaction.trace, &transaction.statement).map_err(|error| {
+            wasmtime::format_err!("Lean rejected the {name} transaction: {error}")
+        })?;
         if source == common::DISTINCT_UTXO_TYPES {
             let (invalid, call_index) = call_other_types_method(&transaction.execution);
-            let error = verifier
-                .verify(&invalid)
-                .expect_err("wrong-type method must be rejected");
+            let error = lean::verify(&invalid).expect_err("wrong-type method must be rejected");
             assert!(
                 matches!(
                     error,
-                    starstream_interleaving_spec::QuintError::RejectedStep { .. }
+                    starstream_interleaving_spec::lean::VerificationError::RejectedStep { .. }
                 ),
                 "{error:?}"
             );

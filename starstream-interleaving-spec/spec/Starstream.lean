@@ -1,14 +1,10 @@
 import Std
 
 /-!
-Executable port of starstream.qnt. Check with
-`lean +leanprover/lean4:v4.36.0 Starstream.lean`.
-
-The trace supplies one Event per step, including observed results. A failed guard
-or undefined lookup rejects the step. Stacks grow at the end, as in Quint.
-
-For comparison with Quint, action_allowed includes the host actions' phase
-guards. The remaining guards and updates follow the source order in step.
+Executable interleaving specification. The trace supplies one Event per step,
+including observed results. A failed guard or undefined lookup rejects the step.
+Stacks grow at the end. action_allowed checks the phase before step checks
+event-specific guards and applies updates.
 Completion checks observe the final state without consuming an event.
 -/
 
@@ -31,7 +27,7 @@ inductive CoroutineId where
   | Coord (index : Int)
   | Utxo (index : Int)
   | Token (index : Int)
-  deriving DecidableEq, Hashable, Repr
+  deriving DecidableEq, Hashable, Repr, Inhabited
 
 open CoroutineId
 
@@ -46,17 +42,18 @@ inductive CurrPhase where
   | CtorEnterPending | CallEnterPending | Executing | ConstructorExecuting
   | Registering | EffectHandlerPending | EffectHandlerExecuting | EffectResumePending
   | CallResultPending | NewResourceHandlePending
-  deriving DecidableEq, Repr
+  deriving DecidableEq, Repr, Inhabited
 
 inductive CallFrameKind where
   | ProgramCall | ConstructorCall | EffectCall
-  deriving DecidableEq
+  deriving DecidableEq, Inhabited
 
 structure EffectScope where
   parent : Option Int
   owner : CoroutineId
   frame_id : Int
   effects : ExtHashSet EffectIdentity
+  deriving Inhabited
 
 structure CallFrame where
   kind : CallFrameKind
@@ -67,10 +64,11 @@ structure CallFrame where
   saved_phase : CurrPhase
   saved_effect_head : Option Int
   saved_effect_depth : Int
+  deriving Inhabited
 
 inductive UtxoLifecycle where
   | Live | Consumed
-  deriving DecidableEq
+  deriving DecidableEq, Inhabited
 
 inductive TxPhase where
   | Loading | Running | Finished
@@ -79,33 +77,34 @@ inductive TxPhase where
 structure InputUtxo where
   storage : StarstreamValue
   methods : List MethodSelector
-  deriving DecidableEq
+  deriving DecidableEq, Inhabited
 
 structure OutputUtxo where
   utxo : Int
   storage : StarstreamValue
   methods : List MethodSelector
-  deriving DecidableEq
+  deriving DecidableEq, Inhabited
 
 structure InputToken where
   owner : Int
   storage : StarstreamValue
-  deriving DecidableEq
+  deriving DecidableEq, Inhabited
 
 structure LoadedToken where
   owner : Option Int
   storage : StarstreamValue
+  deriving Inhabited
 
 structure OutputToken where
   token : Int
   owner : Int
   storage : StarstreamValue
-  deriving DecidableEq
+  deriving DecidableEq, Inhabited
 
 structure ResourceArgument where
   kind : Int
   handle : ResourceHandle
-  deriving DecidableEq, Repr
+  deriving DecidableEq, Repr, Inhabited
 
 abbrev ResourceArguments := List ResourceArgument
 
@@ -151,7 +150,7 @@ structure TransactionStatement where
   signers : ExtHashSet Int
   deriving DecidableEq
 
-/-- The field defaults give Quint's new_tx. Coord 0 is the transaction context. -/
+/-- The field defaults give the initial state. Coord 0 is the transaction context. -/
 structure State where
   tx_phase : TxPhase := .Loading
   preloaded_tokens : Int := 0
@@ -241,36 +240,91 @@ def guest_executing (s : State) : Bool :=
 def execution_finished (s : State) : Bool :=
   s.tx_phase == .Running && s.curr == Coord 0
 
-def action_allowed (s : State) (event : Event) : Bool :=
+/-- Guest phase checks depend only on the operation, independently of its operands.
+Minting shares the constructor protocol and attachment shares call entry. -/
+inductive GuestOp where
+  | NewUtxo
+  | CallCoordinator
+  | CallMethod
+  | Attach
+  | ReceiveNewResourceHandle
+  | EnterConstructor
+  | ReceiveCallResult
+  | EnterCall
+  | Return
+  | YieldBegin
+  | RegisterMethod
+  | RaiseEffect
+  | PushEffectHandlerFrame
+  | HasMethod
+  | Upcast
+  | AssertSignedBy
+  | AddEffectHandler
+  | PopEffectHandlerFrame
+  | SkipEffectHandler
+  | EnterEffectHandler
+  | ExitEffectHandler
+  | ResumeEffect
+  deriving DecidableEq
+
+def guest_allowed (s : State) (op : GuestOp) : Bool :=
   let phase := s.curr_cid_phase
   let running := s.tx_phase == .Running && s.curr != Coord 0 && !s.call_stack.isEmpty
-  let token_allowed := match event with
-    | .EnterConstructor .. | .EnterMint .. | .EnterCall .. | .EnterAttach ..
-    | .HasMethod .. | .Upcast .. | .AssertSignedBy .. | .Return .. => true
+  let token_allowed := match op with
+    | .EnterConstructor | .EnterCall
+    | .HasMethod | .Upcast | .AssertSignedBy | .Return => true
     | _ => false
   let guest := running && (!is_token s.curr || token_allowed)
+  match op with
+  | .NewUtxo | .CallCoordinator | .CallMethod | .Attach =>
+    guest && (phase == .Executing || phase == .EffectHandlerExecuting)
+  | .ReceiveNewResourceHandle => guest && phase == .NewResourceHandlePending
+  | .EnterConstructor => guest && phase == .CtorEnterPending
+  | .ReceiveCallResult => guest && phase == .CallResultPending
+  | .EnterCall => guest && phase == .CallEnterPending
+  | .Return => guest && (phase == .Executing || phase == .ConstructorExecuting || phase == .Registering)
+  | .YieldBegin => guest && phase == .Executing
+  | .RegisterMethod => guest && (phase == .ConstructorExecuting || phase == .Registering)
+  | .RaiseEffect =>
+    guest && (phase == .Executing || phase == .ConstructorExecuting || phase == .EffectHandlerExecuting)
+  | .PushEffectHandlerFrame | .HasMethod | .Upcast | .AssertSignedBy
+  | .AddEffectHandler | .PopEffectHandlerFrame => guest && guest_executing s
+  | .SkipEffectHandler | .EnterEffectHandler => guest && phase == .EffectHandlerPending
+  | .ExitEffectHandler => guest && phase == .EffectHandlerExecuting
+  | .ResumeEffect => guest && phase == .EffectResumePending
+
+def action_allowed (s : State) (event : Event) : Bool :=
   match event with
   | .SetStorage .. | .SetTokenStorage .. | .PreloadMethod .. | .BeginExecution .. =>
     s.tx_phase == .Loading
   | .GetStorage .. | .GetTokenStorage .. | .SkipConsumed | .FinalizeCoordinator | .FinishTransaction =>
     execution_finished s
   | .ReadAbi .. => s.tx_phase == .Running
-  | .NewUtxo .. | .Mint .. | .CallCoordinator .. | .CallMethod .. | .Attach .. =>
-    guest && (phase == .Executing || phase == .EffectHandlerExecuting)
-  | .ReceiveNewResourceHandle .. => guest && phase == .NewResourceHandlePending
-  | .EnterConstructor .. | .EnterMint .. => guest && phase == .CtorEnterPending
-  | .ReceiveCallResult .. => guest && phase == .CallResultPending
-  | .EnterCall .. | .EnterAttach .. => guest && phase == .CallEnterPending
-  | .Return .. => guest && (phase == .Executing || phase == .ConstructorExecuting || phase == .Registering)
-  | .YieldBegin => guest && phase == .Executing
-  | .RegisterMethod .. => guest && (phase == .ConstructorExecuting || phase == .Registering)
-  | .RaiseEffect .. =>
-    guest && (phase == .Executing || phase == .ConstructorExecuting || phase == .EffectHandlerExecuting)
-  | .PushEffectHandlerFrame .. | .HasMethod .. | .Upcast .. | .AssertSignedBy ..
-  | .AddEffectHandler .. | .PopEffectHandlerFrame => guest && guest_executing s
-  | .SkipEffectHandler | .EnterEffectHandler .. => guest && phase == .EffectHandlerPending
-  | .ExitEffectHandler .. => guest && phase == .EffectHandlerExecuting
-  | .ResumeEffect .. => guest && phase == .EffectResumePending
+  | .NewUtxo .. => guest_allowed s .NewUtxo
+  | .Mint .. => guest_allowed s .NewUtxo
+  | .CallCoordinator .. => guest_allowed s .CallCoordinator
+  | .CallMethod .. => guest_allowed s .CallMethod
+  | .Attach .. => guest_allowed s .Attach
+  | .ReceiveNewResourceHandle .. => guest_allowed s .ReceiveNewResourceHandle
+  | .EnterConstructor .. => guest_allowed s .EnterConstructor
+  | .EnterMint .. => guest_allowed s .EnterConstructor
+  | .ReceiveCallResult .. => guest_allowed s .ReceiveCallResult
+  | .EnterCall .. => guest_allowed s .EnterCall
+  | .EnterAttach .. => guest_allowed s .EnterCall
+  | .Return .. => guest_allowed s .Return
+  | .YieldBegin => guest_allowed s .YieldBegin
+  | .RegisterMethod .. => guest_allowed s .RegisterMethod
+  | .RaiseEffect .. => guest_allowed s .RaiseEffect
+  | .PushEffectHandlerFrame .. => guest_allowed s .PushEffectHandlerFrame
+  | .HasMethod .. => guest_allowed s .HasMethod
+  | .Upcast .. => guest_allowed s .Upcast
+  | .AssertSignedBy .. => guest_allowed s .AssertSignedBy
+  | .AddEffectHandler .. => guest_allowed s .AddEffectHandler
+  | .PopEffectHandlerFrame => guest_allowed s .PopEffectHandlerFrame
+  | .SkipEffectHandler => guest_allowed s .SkipEffectHandler
+  | .EnterEffectHandler .. => guest_allowed s .EnterEffectHandler
+  | .ExitEffectHandler .. => guest_allowed s .ExitEffectHandler
+  | .ResumeEffect .. => guest_allowed s .ResumeEffect
 
 def valid_value (value : StarstreamValue) : Bool :=
   value.length == 4 && value.all fun word => -FIELD_HALF ≤ word && word ≤ FIELD_HALF
@@ -311,7 +365,7 @@ def verify_transaction (s : State) (expected : TransactionStatement) : Bool :=
 
 /- Shared updates for loading and guest actions. -/
 
-private def allocate_utxo (s : State) : State :=
+def allocate_utxo (s : State) : State :=
   let target := Utxo s.next_utxo_id
   { s with
     next_utxo_id := s.next_utxo_id + 1
@@ -321,7 +375,7 @@ private def allocate_utxo (s : State) : State :=
     abi_registrations := s.abi_registrations.insert target [] }
 
 -- Registrations preserve duplicates and order, even though membership is a set.
-private def append_method (s : State) (target : CoroutineId) (method : MethodSelector) :
+def append_method (s : State) (target : CoroutineId) (method : MethodSelector) :
     Option State := do
   let count ← s.abi_method_count[target]?
   guard (count < 255)
@@ -349,14 +403,14 @@ def is_loaded_input (s : State) : CoroutineId → Bool
   | Token i => i < s.next_token_id
   | Coord _ => false
 
-private def forward_resource (s : State) (arg : ResourceArgument) :
+def forward_resource (s : State) (arg : ResourceArgument) :
     Option (Option CoroutineId) := do
   if arg.kind == 0 then return none
   let id ← s.resource_resolver[ResourceKey.mk s.curr arg.handle]?
   guard (resource_argument_kind (some id) == arg.kind)
   return some id
 
-private def bind_resources (s : State) (resources : ResourceArguments) :
+def bind_resources (s : State) (resources : ResourceArguments) :
     Option (ExtHashMap ResourceKey CoroutineId) := do
   -- Checking the updated map also rejects duplicate nonempty handles in this call.
   resources.zipIdx.foldlM (init := s.resource_resolver) fun bindings (arg, i) => do
@@ -369,13 +423,13 @@ private def bind_resources (s : State) (resources : ResourceArguments) :
       guard (key ∉ bindings)
       return bindings.insert key cid
 
-private def frame_for (s : State) (kind : CallFrameKind) (identity : Option EventIdentity)
+def frame_for (s : State) (kind : CallFrameKind) (identity : Option EventIdentity)
     (arguments : StarstreamValue) : CallFrame :=
   { kind, caller := s.curr, expected_arguments := arguments, expected_result := UNIT_VALUE
     expected_identity := identity, saved_phase := s.curr_cid_phase
     saved_effect_head := s.effect_head, saved_effect_depth := s.effect_local_depth }
 
-private def push_instance (s : State) (target : CoroutineId) (frame : CallFrame) : State :=
+def push_instance (s : State) (target : CoroutineId) (frame : CallFrame) : State :=
   { s with
     curr := target
     curr_cid_phase := if frame.kind == .ConstructorCall then .CtorEnterPending else .CallEnterPending
@@ -388,29 +442,29 @@ def enter_fresh_coordinator (s : State) (script : ScriptIdentity) (arguments : S
   { push_instance s (Coord s.next_coordinator_id) frame with
     next_coordinator_id := s.next_coordinator_id + 1 }
 
-private def call_constructor (s : State) (minting : Bool) (constructor : ConstructorIdentity)
+def call_constructor (s : State) (minting : Bool) (constructor : ConstructorIdentity)
     (arguments : StarstreamValue) : Option State := do
   guard (valid_value arguments && is_coord s.curr)
   let target := if minting then Token s.next_token_id else Utxo s.next_utxo_id
   let allocated := if minting then { s with next_token_id := s.next_token_id + 1 } else allocate_utxo s
   return push_instance allocated target (frame_for s .ConstructorCall (some constructor) arguments)
 
-private def check_frame (s : State) (kind : CallFrameKind) (identity : EventIdentity)
+def check_frame (s : State) (kind : CallFrameKind) (identity : EventIdentity)
     (arguments : StarstreamValue) : Option Unit := do
   guard (valid_value arguments)
   let frame ← s.call_stack.getLast?
   guard (frame.kind == kind && frame.expected_arguments == arguments &&
     frame.expected_identity == some identity)
 
-private def pop_instance (s : State) (frame : CallFrame) : Option State := do
+def pop_instance (s : State) (frame : CallFrame) : Option State := do
   guard (frame.caller == s.curr && !s.instance_stack.isEmpty)
   return { s with
     instance_stack := s.instance_stack.dropLast
     call_stack := s.call_stack.dropLast
     curr_cid_phase := frame.saved_phase }
 
--- Quint indices are signed. Check the lower bound before converting to Nat.
-private def lookup (xs : List α) (i : Int) : Option α := do
+-- Indices are signed. Check the lower bound before converting to Nat.
+def lookup (xs : List α) (i : Int) : Option α := do
   guard (0 ≤ i)
   xs[i.toNat]?
 
@@ -646,18 +700,44 @@ def step (s : State) (event : Event) : Option State := do
       curr := frame.caller
       curr_cid_phase := frame.saved_phase }
 
-def replay (initial : State) (events : List Event) : Option State :=
-  events.foldlM step initial
+/-- Replay from event index `i`, reporting the first rejected event's zero-based index. -/
+def replay_from (s : State) (i : Nat) : List Event → Except Nat State
+  | [] => .ok s
+  | e :: rest =>
+    match step s e with
+    | none => .error i
+    | some t => replay_from t (i + 1) rest
 
-/-- The two replay modes used by the Rust trace verifier in src/quint.rs. -/
+/-- Replay a prefix without requiring completion. -/
+def replay (initial : State) (events : List Event) : Option State :=
+  (replay_from initial 0 events).toOption
+
+inductive Verdict where
+  | accepted
+  | rejectedStep (index : Nat)
+  | incomplete
+  deriving DecidableEq
+
+/-- With a statement, check the complete transaction. Otherwise check execution only. -/
+def verify (expected : Option TransactionStatement) (events : List Event) : Verdict :=
+  let initial := match expected with
+    | none => new_tx
+    | some tx => new_transaction (tx.input_tokens.map (·.owner)) tx.signers
+  match replay_from initial 0 events with
+  | .error i => .rejectedStep i
+  | .ok state =>
+    let complete := match expected with
+      | none => execution_finished state
+      | some tx => verify_transaction state tx
+    if complete then .accepted else .incomplete
+
 def verify_execution (events : List Event) : Bool :=
-  (replay new_tx events).any execution_finished
+  decide (verify none events = .accepted)
 
 def verify_trace (expected : TransactionStatement) (events : List Event) : Bool :=
-  let initial := new_transaction (expected.input_tokens.map (·.owner)) expected.signers
-  (replay initial events).any fun s => verify_transaction s expected
+  decide (verify (some expected) events = .accepted)
 
-/- Simulation predicates from starstream.qnt. These are checks, not step guards. -/
+/- Simulation predicates. These are checks, not step guards. -/
 
 def scope_ids (arena : List EffectScope) (start : Option Int) : Option (List Int) := do
   let mut cursor := start
@@ -751,7 +831,7 @@ def coordinator_instances_are_fresh (s : State) : Bool :=
 def coord_stack (s : State) : Bool :=
   !is_utxo s.curr || s.call_stack.length > 1
 
-private def all_entries (m : ExtHashMap CoroutineId α) (p : CoroutineId → α → Bool) : Bool :=
+def all_entries (m : ExtHashMap CoroutineId α) (p : CoroutineId → α → Bool) : Bool :=
   (m.filter fun key value => !p key value).isEmpty
 
 def abi_method_count_matches_registrations (s : State) : Bool :=

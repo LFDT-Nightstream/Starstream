@@ -1,0 +1,16 @@
+name = "starstream_refinement"
+defaultTargets = ["TraceRefinement", "VerifierFixtures"]
+
+[[require]]
+name = "starstream_interleaving"
+path = "../lean"
+
+[[require]]
+name = "starstream_spec"
+path = "../../starstream-interleaving-spec/spec"
+
+[[lean_lib]]
+name = "TraceRefinement"
+
+[[lean_lib]]
+name = "VerifierFixtures"

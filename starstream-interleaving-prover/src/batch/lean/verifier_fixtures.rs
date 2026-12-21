@@ -1,12 +1,12 @@
-//! Concrete verifier inputs and results for quint-lean/VerifierFixtures.lean.
+//! Concrete verifier inputs and results for refinement/VerifierFixtures.lean.
 use crate::{
     CoroutineId, TraceCommitments, transaction_commitment,
     transaction_commitment::transaction_blocks,
 };
 use pgl_application::{F, FieldOps};
 use starstream_interleaving_spec::{
-    EntryCall, InputToken, InputUtxo, MethodHash, Out, OutputToken, OutputUtxo, ResourceArguments,
-    ResourceHandle, StarstreamValue, Step, StorageKind, events, quint::transaction_literal,
+    EntryCall, FIELD_MODULUS, InputToken, InputUtxo, MethodHash, Out, OutputToken, OutputUtxo,
+    ResourceArguments, ResourceHandle, StarstreamValue, Step, StorageKind, events,
 };
 
 use starstream_interleaving_spec::TransactionStatement;
@@ -48,9 +48,52 @@ fn statement(s: &TransactionStatement) -> String {
     )
 }
 
+// The expected statement uses the same centered words and textual identities as replay.
+fn spec_statement(s: &TransactionStatement) -> String {
+    let value = |v: &StarstreamValue| {
+        v.0.map(|n| {
+            if n > FIELD_MODULUS / 2 && n < FIELD_MODULUS {
+                i128::from(n) - i128::from(FIELD_MODULUS)
+            } else {
+                i128::from(n)
+            }
+        })
+    };
+    let methods = |ms: &[MethodHash]| list(ms, |m| format!("{:?}", m.to_hex()));
+    format!(
+        "{{ inputs := {}, input_tokens := {}, entry := ⟨{:?}, {:?}, {:?}⟩, outputs := {}, output_tokens := {}, signers := $mkSet {:?} }}",
+        list(&s.inputs, |u| format!(
+            "⟨{:?}, {}⟩",
+            value(&u.storage),
+            methods(&u.methods)
+        )),
+        list(&s.input_tokens, |t| format!(
+            "⟨{}, {:?}⟩",
+            t.owner,
+            value(&t.storage)
+        )),
+        s.entry.script.to_hex(),
+        value(&s.entry.arguments),
+        s.entry.resource_ids,
+        list(&s.outputs, |u| format!(
+            "⟨{}, {:?}, {}⟩",
+            u.utxo,
+            value(&u.storage),
+            methods(&u.methods)
+        )),
+        list(&s.output_tokens, |t| format!(
+            "⟨{}, {}, {:?}⟩",
+            t.token,
+            t.owner,
+            value(&t.storage)
+        )),
+        s.signers.iter().collect::<Vec<_>>(),
+    )
+}
+
 pub(super) fn export() -> String {
     // Quote the data so its record types and signer set come from the importing
-    // project. The standalone circuit export has no dependency on Quint.
+    // project. The standalone circuit export has no dependency on the specification.
     let mut cases = Vec::new();
     let mut check = |name: &str, s: &TransactionStatement, counts: [u32; 3], valid: bool| {
         // VerifierRoots represents only contiguous ranges. Give every limb a distinct value.
@@ -74,13 +117,7 @@ pub(super) fn export() -> String {
             let mut blocks = Vec::new();
             transaction_blocks(s, &roots, |b| blocks.push(b.map(|x| x.as_canonical_u64())))
                 .expect("the verifier accepted this statement");
-            // The literal contains only records, lists, a signer set, integers and hex strings.
-            let quint = transaction_literal(s)
-                .replace(": ", " := ")
-                .replace("List(", "[")
-                .replace("Set(", "$mkSet [")
-                .replace(')', "]");
-            format!("some ({blocks:?}, {quint})")
+            format!("some ({blocks:?}, {})", spec_statement(s))
         } else {
             "none".to_owned()
         };

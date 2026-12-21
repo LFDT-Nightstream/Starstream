@@ -1,5 +1,5 @@
 //! Replay the existing Serde trace format with the executable built by
-//! `lake build replay` in `spec/`. No Quint installation is required.
+//! `lake build replay` in `spec/`.
 
 use std::io::{self, Write};
 use std::path::Path;
@@ -61,4 +61,35 @@ pub fn replay(
     }
     sent?;
     Ok(serde_json::from_slice(&output.stdout)?)
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum VerificationError {
+    #[error(transparent)]
+    Replay(#[from] ReplayError),
+    #[error("specification rejected step {index}")]
+    RejectedStep { index: usize },
+    #[error("execution failed the completion check")]
+    IncompleteExecution,
+}
+
+impl Verdict {
+    pub fn check(self) -> Result<(), VerificationError> {
+        match self {
+            Self::Accepted => Ok(()),
+            Self::RejectedStep(index) => Err(VerificationError::RejectedStep { index }),
+            Self::Incomplete => Err(VerificationError::IncompleteExecution),
+        }
+    }
+}
+
+pub fn verify(trace: &Trace) -> Result<(), VerificationError> {
+    replay(trace, None)?.check()
+}
+
+pub fn verify_transaction(
+    trace: &Trace,
+    statement: &TransactionStatement,
+) -> Result<(), VerificationError> {
+    replay(trace, Some(statement))?.check()
 }

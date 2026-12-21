@@ -1,5 +1,4 @@
 //! Handwritten spec traces, independent of the interleaver and circuit.
-//! Run with the lean feature alone, or compare-specs during the Quint migration.
 #![cfg(feature = "lean")]
 
 use starstream_interleaving_spec::{
@@ -32,26 +31,8 @@ const CONSTRUCT: Step = EnterConstructor {
 #[track_caller]
 fn check(steps: Vec<Step>, statement: Option<&TransactionStatement>, expected: Verdict) {
     let trace = Trace(steps);
-    #[cfg(not(feature = "compare-specs"))]
     let actual = starstream_interleaving_spec::lean::replay(&trace, statement).unwrap();
 
-    // In comparison mode the verifier has already required identical Lean and
-    // Quint verdicts. Propagate any disagreement or tooling error.
-    #[cfg(feature = "compare-specs")]
-    let actual = {
-        use starstream_interleaving_spec::{QuintError, QuintVerifier};
-        let verifier = QuintVerifier::new().unwrap();
-        let result = match statement {
-            Some(tx) => verifier.verify_transaction(&trace, tx),
-            None => verifier.verify(&trace),
-        };
-        match result {
-            Ok(()) => Verdict::Accepted,
-            Err(QuintError::RejectedStep { index, .. }) => Verdict::RejectedStep(index),
-            Err(QuintError::IncompleteExecution(_)) => Verdict::Incomplete,
-            Err(err) => panic!("{err}"),
-        }
-    };
     assert_eq!(actual, expected, "{trace:?}");
 }
 

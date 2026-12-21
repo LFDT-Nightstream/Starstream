@@ -177,24 +177,26 @@ fn missing_and_unconsumed_coordinator_traces_are_rejected() {
 }
 
 #[test]
-#[cfg(feature = "quint")]
-#[ignore = "requires Quint; run through npm test"]
-fn coordinator_call_interleavings_satisfy_quint() {
-    let verifier = starstream_interleaving_spec::QuintVerifier::new().unwrap();
+#[cfg(feature = "lean")]
+#[ignore = "requires lake build replay in starstream-interleaving-spec/spec"]
+fn coordinator_call_interleavings_satisfy_lean() {
     for traces in [traces(), effect_traces()] {
         let transaction = interleave_transaction(&traces).unwrap();
-        verifier.verify(&transaction.execution).unwrap();
-        verifier
-            .verify_transaction(&transaction.trace, &transaction.statement)
-            .unwrap();
+        starstream_interleaving_spec::lean::verify(&transaction.execution).unwrap();
+        starstream_interleaving_spec::lean::verify_transaction(
+            &transaction.trace,
+            &transaction.statement,
+        )
+        .unwrap();
         // The statement binds the entry call.
         let mut wrong = transaction.statement.clone();
         wrong.entry.script.0[0] ^= 1;
-        let result = verifier.verify_transaction(&transaction.trace, &wrong);
+        let result =
+            starstream_interleaving_spec::lean::verify_transaction(&transaction.trace, &wrong);
         assert!(
             matches!(
                 result,
-                Err(starstream_interleaving_spec::QuintError::IncompleteExecution(_))
+                Err(starstream_interleaving_spec::lean::VerificationError::IncompleteExecution)
             ),
             "{result:?}"
         );

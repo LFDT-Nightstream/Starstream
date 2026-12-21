@@ -45,6 +45,7 @@ fn entry_protocol() {
 fn constructor_entry_and_execution_completion() {
     let mut steps = init();
     steps.push(NEW_VALUE);
+    rejects(steps.clone(), RETURN);
     rejects(
         steps.clone(),
         EnterConstructor {
@@ -198,7 +199,7 @@ fn registrations_are_local_to_each_utxo() {
     accepts(steps);
 }
 
-// Coordinator calls from coordinator_calls_test.qnt. The allocation and
+// Coordinator calls. The allocation and
 // handler restoration checks inspect the state directly in Tests.lean.
 const A: MethodHash = MethodHash([20; 8]);
 const B: MethodHash = MethodHash([21; 8]);

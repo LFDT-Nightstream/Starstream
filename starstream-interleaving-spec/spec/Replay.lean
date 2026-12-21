@@ -110,16 +110,10 @@ def run (request : Json) : Decode Json := do
   let expected ← match ← request.getObjVal? "statement" with
     | .null => pure none
     | j => some <$> statement j
-  let mut state := match expected with
-    | none => new_tx
-    | some tx => new_transaction (tx.input_tokens.map (·.owner)) tx.signers
-  for e in events, i in [:events.length] do
-    let some next := step state e | return Json.mkObj [("rejected_step", toJson i)]
-    state := next
-  let complete := match expected with
-    | none => execution_finished state
-    | some tx => verify_transaction state tx
-  return if complete then .str "accepted" else .str "incomplete"
+  return match verify expected events with
+    | .accepted => .str "accepted"
+    | .rejectedStep i => Json.mkObj [("rejected_step", toJson i)]
+    | .incomplete => .str "incomplete"
 
 end Replay
 

@@ -1,0 +1,60 @@
+name: Interleaving specification and refinement
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/lean_spec.yml'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'rust-toolchain.toml'
+      - 'nightstream.rev'
+      - 'scripts/fetch-nightstream'
+      - 'starstream-interleaving-spec/**'
+      - 'starstream-interleaving-prover/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/lean_spec.yml'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'rust-toolchain.toml'
+      - 'nightstream.rev'
+      - 'scripts/fetch-nightstream'
+      - 'starstream-interleaving-spec/**'
+      - 'starstream-interleaving-prover/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Check the specification and build replay
+        working-directory: starstream-interleaving-spec/spec
+        run: lake build
+      - run: scripts/fetch-nightstream
+      - run: cargo test --locked -p starstream-interleaving-spec -- --include-ignored
+
+  refinement:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Cache Mathlib downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/mathlib
+          key: mathlib-${{ hashFiles('starstream-interleaving-prover/lean/lean-toolchain', 'starstream-interleaving-prover/lean/lake-manifest.json') }}
+      - name: Export circuit and check Lean refinement proofs
+        run: ./starstream-interleaving-prover/refinement/check.sh

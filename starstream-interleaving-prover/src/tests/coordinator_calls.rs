@@ -1,7 +1,7 @@
 use super::*;
 use crate::ivc_state::CoroutineId::{self, Coord, Utxo};
 use crate::{ccs::layout::*, verify_sat_batched};
-use starstream_interleaving_spec::{Out, QuintVerifier, ResourceArguments, TransactionStatement};
+use starstream_interleaving_spec::{Out, ResourceArguments, TransactionStatement, lean};
 
 const A: MethodHash = MethodHash([0xa, 1, 0xa, 2, 0xa, 3, 0xa, 4]);
 const B: MethodHash = MethodHash([0xb, 1, 0xb, 2, 0xb, 3, 0xb, 4]);
@@ -347,19 +347,12 @@ fn coordinator_scan_reads_each_root_in_allocation_order() {
 }
 
 #[test]
-#[ignore = "requires Quint; run with --include-ignored"]
-fn script_calls_match_quint() {
-    let verifier = QuintVerifier::new().unwrap();
-    verifier.verify(&nested_calls()).unwrap();
-    verifier.verify(&effect_across_calls()).unwrap();
-    verifier
-        .verify_transaction(&transaction(4), &statement())
-        .unwrap();
+#[ignore = "requires lake build replay in starstream-interleaving-spec/spec"]
+fn script_calls_match_lean() {
+    lean::verify(&nested_calls()).unwrap();
+    lean::verify(&effect_across_calls()).unwrap();
+    lean::verify_transaction(&transaction(4), &statement()).unwrap();
     for finalized in [3, 5] {
-        assert!(
-            verifier
-                .verify_transaction(&transaction(finalized), &statement())
-                .is_err()
-        );
+        assert!(lean::verify_transaction(&transaction(finalized), &statement()).is_err());
     }
 }

@@ -8,16 +8,13 @@ repository.workspace = true
 license.workspace = true
 
 [features]
-default = ["quint"]
-quint = ["dep:serde_json", "dep:tempfile"]
+default = ["lean"]
 lean = ["dep:serde_json"]
-compare-specs = ["quint", "lean"]
 
 [dependencies]
 serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true, optional = true }
 thiserror = { workspace = true }
-tempfile = { workspace = true, optional = true, features = ["getrandom"] }
 
 [dev-dependencies]
 serde_json = { workspace = true }
