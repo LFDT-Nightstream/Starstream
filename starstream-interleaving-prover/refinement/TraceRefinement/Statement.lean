@@ -1,3 +1,4 @@
+import TraceRefinement.Bridge.GuestEvents
 import StarstreamCircuit.Encoding
 import StarstreamCircuit.InitialState
 import TraceRefinement.Spec.Storage
@@ -66,43 +67,22 @@ structure TransactionIds (w : circuit.Assignment) : Prop where
 def ValidTransactionIds (rows : List circuit.Assignment) : Prop :=
   ∀ w ∈ rows, TransactionIds w
 
-def rowEvent (w : circuit.Assignment) : ExecutionRows.Opcode → Starstream.Event
-  | .finishTransaction => .FinishTransaction
-  | .finalizeCoordinator => .FinalizeCoordinator
-  | .readAbi => .ReadAbi (Operands.eventIdentity w)
-  | .getTokenStorage => .GetTokenStorage (word w ResourceRows.tokenTypeId) (Operands.result w)
-  | .getStorage => .GetStorage (Operands.result w)
-  | .skipConsumed => .SkipConsumed
-  | .attach => .Attach (word w ResourceRows.handle) (word w ResourceRows.secondHandle)
-  | .enterAttach => .EnterAttach (word w ResourceRows.handle) (word w ResourceRows.tokenTypeId)
-  | .yieldBegin => .YieldBegin
-  | .setStorage =>
-      if word w (CircuitRow.column "COL_UTXO_LOAD") = 1 then .SetStorage (Operands.arguments w)
-      else .SetTokenStorage (Operands.arguments w) (word w ResourceRows.tokenTypeId)
-  | .preloadMethod => .PreloadMethod (Operands.eventIdentity w)
-  | .registerMethod => .RegisterMethod (Operands.eventIdentity w)
-  | .enterCall => .EnterCall (Operands.eventIdentity w) (Operands.arguments w) (resourceArguments w)
-  | .beginExecution => .BeginExecution (Operands.eventIdentity w) (Operands.arguments w) (entryResourceIds w)
-  | .callCoordinator => .CallCoordinator (Operands.eventIdentity w) (Operands.arguments w) (resourceArguments w)
-  | .callMethod => .CallMethod (word w ResourceRows.handle) (Operands.eventIdentity w) (Operands.arguments w)
-  | .hasMethod => .HasMethod (word w ResourceRows.handle) (Operands.eventIdentity w) (MethodMemory.result w)
-  | .upcast => .Upcast (word w ResourceRows.secondHandle) (word w ResourceRows.handle)
-  | .assertSignedBy => .AssertSignedBy (requestedSigner w)
-  | .popEffectHandlerFrame => .PopEffectHandlerFrame
-  | .pushEffectHandlerFrame => .PushEffectHandlerFrame (Operands.effectFrameId w)
-  | .addEffectHandler => .AddEffectHandler (Operands.eventIdentity w)
-  | .raiseEffect => .RaiseEffect (Operands.eventIdentity w) (Operands.arguments w)
-  | .skipEffectHandler => .SkipEffectHandler
-  | .enterEffectHandler => .EnterEffectHandler (Operands.effectFrameId w) (Operands.eventIdentity w) (Operands.arguments w)
-  | .exitEffectHandler => .ExitEffectHandler (Operands.result w)
-  | .resumeEffect => .ResumeEffect (Operands.result w)
-  | .receiveNewResourceHandle => .ReceiveNewResourceHandle (word w ResourceRows.handle)
-  | .receiveCallResult => .ReceiveCallResult (Operands.result w)
-  | .returnCall => .Return (Operands.result w)
-  | .mint => .Mint (Operands.eventIdentity w) (Operands.arguments w)
-  | .enterMint => .EnterMint (Operands.eventIdentity w) (Operands.arguments w) (word w ResourceRows.tokenTypeId)
-  | .newUtxo => .NewUtxo (Operands.eventIdentity w) (Operands.arguments w)
-  | .enterConstructor => .EnterConstructor (Operands.eventIdentity w) (Operands.arguments w)
+/-- Only opcodes without a guest payload need a separate decoder. -/
+def hostEvent (w : circuit.Assignment) (op : ExecutionRows.Opcode)
+    (absent : GuestEventRows.opGuestEvent w op = none) : Starstream.Event :=
+  match op, absent with
+  | .finishTransaction, _ => .FinishTransaction
+  | .finalizeCoordinator, _ => .FinalizeCoordinator
+  | .readAbi, _ => .ReadAbi (Operands.eventIdentity w)
+  | .skipConsumed, _ => .SkipConsumed
+  | .preloadMethod, _ => .PreloadMethod (Operands.eventIdentity w)
+  | .beginExecution, _ => .BeginExecution (Operands.eventIdentity w) (Operands.arguments w) (entryResourceIds w)
+  | .skipEffectHandler, _ => .SkipEffectHandler
+
+def rowEvent (w : circuit.Assignment) (op : ExecutionRows.Opcode) : Starstream.Event :=
+  match h : GuestEventRows.opGuestEvent w op with
+  | some guest => guest.toEvent
+  | none => hostEvent w op h
 
 def MatchesEvent (w : circuit.Assignment) (event : Starstream.Event) : Prop :=
   ∃ op : ExecutionRows.Opcode, circuit.env w op.selector = 1 ∧ rowEvent w op = event

@@ -191,7 +191,7 @@ theorem advance {w op m f s} (sel : ExecutionRows.GuestSelected op w)
     simp only [ExecutionRows.GuestOpcode.rowOpcode, reduceCtorEq, false_or] at answer
     refine ⟨s,
       matchingStep .hasMethod sel.active rfl
-        (hasMethodStep s _ _ wf _ allowed bound (by rw [target]; rfl) answer), readOnly (Or.inr rfl), rfl⟩
+        (hasMethodStep s (word w ResourceRows.handle) _ wf _ allowed bound (by rw [target]; rfl) answer), readOnly (Or.inr rfl), rfl⟩
   | assertSignedBy =>
     refine ⟨s,
       matchingStep .assertSignedBy sel.active rfl

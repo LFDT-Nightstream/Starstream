@@ -214,6 +214,11 @@ private theorem initialOwnerLookup (owners : List UInt32) (signers : List UInt64
       fun m => memIff.mp m rfl
     simp [notMem]
 
+local macro "evalRowStep" loc:(Lean.Parser.Tactic.location)? : tactic =>
+  `(tactic| (
+    dsimp only [rowEvent, GuestEventRows.opGuestEvent, hostEvent, GuestEventRows.GuestEvent.toEvent] $[$loc]?
+    evalStep $[$loc]?))
+
 private theorem stepTracked {owners : List UInt32} {signers : List UInt64}
     {w : circuit.Assignment} {m f : MemoryState} {s s₁ : SpecState} {rs : List IoRecord}
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
@@ -267,9 +272,8 @@ private theorem stepTracked {owners : List UInt32} {signers : List UInt64}
         cases op with
         | setStorage =>
           dsimp only [IoRows.opIoRecord]
-          rcases StorageRows.kind sel satisfied with ⟨uOn, _⟩ | ⟨uOff, tOn⟩
-          · have load1 : word w (column "COL_UTXO_LOAD") = 1 := congrArg (fun x : F => (x.val : Int)) uOn
-            rw [rowEvent, ite_eq_left load1] at bstep
+          rcases StorageRows.kind sel satisfied with ⟨uOn, tOff⟩ | ⟨_, tOn⟩
+          · rw [show rowEvent w .setStorage = .SetStorage (Operands.arguments w) from ite_eq_left tOff] at bstep
             evalStep at bstep
             simp only [allocate_utxo] at bstep
             obtain ⟨loading, _, _, _, rfl⟩ := bstep
@@ -292,9 +296,9 @@ private theorem stepTracked {owners : List UInt32} {signers : List UInt64}
               rcases List.mem_append.mp hm with hm | hm
               · exact tracked.tokenOutBound cid ow st r hm
               · simp at hm
-          · have load0 : word w (column "COL_UTXO_LOAD") ≠ 1 := by
-              rw [show word w (column "COL_UTXO_LOAD") = 0 from congrArg (fun x : F => (x.val : Int)) uOff]; decide
-            rw [rowEvent, ite_eq_right load0] at bstep
+          · have token : circuit.env w StorageRows.token ≠ 0 := by rw [tOn]; decide
+            rw [show rowEvent w .setStorage =
+              .SetTokenStorage (Operands.arguments w) (word w ResourceRows.tokenTypeId) from ite_eq_right token] at bstep
             evalStep at bstep
             obtain ⟨loading, _, rfl⟩ := bstep
             have cidEq := tokenLoadBoundary sel satisfied tOn
@@ -333,8 +337,7 @@ private theorem stepTracked {owners : List UInt32} {signers : List UInt64}
               · simp at hm
         | preloadMethod =>
           dsimp only [IoRows.opIoRecord]
-          rw [rowEvent] at bstep
-          evalStep at bstep
+          evalRowStep at bstep
           obtain ⟨loading, _, posUtxo, _, _, _, _, _, _, rfl⟩ := bstep
           have inLen : Slots.length s.tx_inputs = s.next_utxo_id :=
             (wf.loading loading).2.1
@@ -367,8 +370,7 @@ private theorem stepTracked {owners : List UInt32} {signers : List UInt64}
             · simp at hm
         | beginExecution =>
           dsimp only [IoRows.opIoRecord]
-          rw [rowEvent] at bstep
-          evalStep at bstep
+          evalRowStep at bstep
           obtain ⟨loading, _, _, _, _, rfl⟩ := bstep
           refine ⟨?_, tracked.preloaded, tracked.signersEq, (fun h => by cases h),
             tracked.tokenOwners, ?_, ?_, ?_, fun h => by cases h⟩
@@ -390,8 +392,7 @@ private theorem stepTracked {owners : List UInt32} {signers : List UInt64}
             · simp at hm
         | getStorage =>
           dsimp only [IoRows.opIoRecord]
-          rw [rowEvent] at bstep
-          evalStep at bstep
+          evalRowStep at bstep
           obtain ⟨running, _, _, ltUtxo, _, _, _, _, rfl⟩ := bstep
           have curEq : word w OutputRows.cursor = s.output_cursor := rep.output.1
           have cidEq := (utxoOutputBoundary (.inr rfl) sel satisfied).trans (by rw [curEq])
@@ -418,8 +419,7 @@ private theorem stepTracked {owners : List UInt32} {signers : List UInt64}
             · simp at hm
         | readAbi =>
           dsimp only [IoRows.opIoRecord]
-          rw [rowEvent] at bstep
-          evalStep at bstep
+          evalRowStep at bstep
           obtain ⟨running, posRem, _, _, _, _, _, rfl⟩ := bstep
           have posOut : 0 < s.tx_outputs.length := (wf.abi.pending posRem).2.2.1
           have modEq : s.tx_outputs.dropLast ++ [{ Slots.last s.tx_outputs with
@@ -451,8 +451,7 @@ private theorem stepTracked {owners : List UInt32} {signers : List UInt64}
             · simp at hm
         | skipConsumed =>
           dsimp only [IoRows.opIoRecord]
-          rw [rowEvent] at bstep
-          evalStep at bstep
+          evalRowStep at bstep
           obtain ⟨running, _, _, ltUtxo, _, _, rfl⟩ := bstep
           have curEq : word w OutputRows.cursor = s.output_cursor := rep.output.1
           have cidEq := (utxoOutputBoundary (.inl rfl) sel satisfied).trans (by rw [curEq])
@@ -479,8 +478,7 @@ private theorem stepTracked {owners : List UInt32} {signers : List UInt64}
             · simp at hm
         | getTokenStorage =>
           dsimp only [IoRows.opIoRecord]
-          rw [rowEvent] at bstep
-          evalStep at bstep
+          evalRowStep at bstep
           obtain ⟨running, _, _, loI, hiI, _, _, inKeys, rest⟩ := bstep
           split at rest <;> simp only [guard_bind, pure_some, reduceCtorEq] at rest
           rename_i owner howner
@@ -532,8 +530,7 @@ private theorem stepTracked {owners : List UInt32} {signers : List UInt64}
               rw [hm.1, cidDiv]; exact hiI
         | finalizeCoordinator =>
           dsimp only [IoRows.opIoRecord]
-          rw [rowEvent] at bstep
-          evalStep at bstep
+          evalRowStep at bstep
           obtain ⟨running, _, _, _, _, rfl⟩ := bstep
           refine ⟨?_, tracked.preloaded, tracked.signersEq, (fun h => by rw [running] at h; cases h),
             tracked.tokenOwners, ?_, ?_, ?_, fun h => by rw [running] at h; cases h⟩
@@ -553,8 +550,7 @@ private theorem stepTracked {owners : List UInt32} {signers : List UInt64}
             · simp at hm
         | finishTransaction =>
           dsimp only [IoRows.opIoRecord]
-          rw [rowEvent] at bstep
-          evalStep at bstep
+          evalRowStep at bstep
           obtain ⟨_, _, coordsDone, _, scanDone, rfl⟩ := bstep
           refine ⟨?_, tracked.preloaded, tracked.signersEq, (fun h => by cases h),
             tracked.tokenOwners, ?_, ?_, ?_, fun _ => ⟨scanDone, coordsDone⟩⟩

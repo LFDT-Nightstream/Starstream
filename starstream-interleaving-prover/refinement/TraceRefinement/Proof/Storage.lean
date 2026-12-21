@@ -40,7 +40,7 @@ theorem advanceStorage {w m f s} (sel : ExecutionRows.Selected .setStorage w)
       · assumption
       · contradiction
     let t := afterSetStorage s (Operands.arguments w)
-    have observed : rowEvent w .setStorage = .SetStorage (Operands.arguments w) := ite_eq_left load
+    have observed : rowEvent w .setStorage = .SetStorage (Operands.arguments w) := ite_eq_left off
     have step := setStorageStep s (Operands.arguments w) loading (tokens.allocator.symm.trans noTokens) hasAbi (Operands.validArguments w)
     refine ⟨t, matchingStep .setStorage sel.active observed step, ?_, rfl⟩
     have live : t.curr_cid_phase = .Executing := executing
@@ -59,7 +59,7 @@ theorem advanceStorage {w m f s} (sel : ExecutionRows.Selected .setStorage w)
   case' inr =>
     have load : word w StorageRows.utxo = 0 := congrArg (fun x : F => (x.val : Int)) off
     let t := afterSetTokenStorage s (Operands.arguments w) (word w ResourceRows.tokenTypeId)
-    have observed : rowEvent w .setStorage = .SetTokenStorage (Operands.arguments w) (word w ResourceRows.tokenTypeId) := ite_eq_right (show word w StorageRows.utxo ≠ 1 by rw [load]; decide)
+    have observed : rowEvent w .setStorage = .SetTokenStorage (Operands.arguments w) (word w ResourceRows.tokenTypeId) := ite_eq_right (show circuit.env w StorageRows.token ≠ 0 by rw [on]; decide)
     have step := setTokenStorageStep s (Operands.arguments w) (word w ResourceRows.tokenTypeId) loading (Operands.validArguments w)
     refine ⟨t, matchingStep .setStorage sel.active observed step, ?_, rfl⟩
     have live : t.curr_cid_phase = .Executing := executing

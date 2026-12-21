@@ -29,6 +29,7 @@ A reviewer only needs to audit the theorem statements and definitions they refer
   - `traceRefinement` and `segmentRefinement` require `Preloaded` on the run's initial memory, `Represents` and `WellFormed` at the simulation entry, and `ValidTransactionIds` for the rows being simulated.
   - `wellFormedInitial`, `wellFormedPreserved`, `wellFormedReachable` establish the invariant for native execution. `witnessConsistent` checks non-vacuity of `Represents`.
 - **[Statement.lean](TraceRefinement/Statement.lean)** (plus re-exported definitions in `Bridge/` and `Circuit/`) — proof-free theorem vocabulary: `Represents`, `MatchingStep`, `initialCarried`, `initialMemory`, `initialTransaction`, `ValidStatement`, `transactionCommitment`, `toSpecStatement`, `RootsMatch`, `RootsComplete`, `GuestEvent`, `coroutineEvents`, `ImplementsCompression`, `IoHashBreak`, and `FoldBreak`.
+- **[GuestEvents.lean](TraceRefinement/Bridge/GuestEvents.lean)** decodes the committed payload into a specification event. `rowEvent` calls `GuestEvent.toEvent` for all 27 guest opcodes. Only the seven opcodes without a guest payload use `hostEvent`.
 - **[Starstream.lean](../../starstream-interleaving-spec/spec/Starstream.lean)** defines the event and the executable transition. `MatchingStep` requires `MatchesEvent w e` and `Starstream.step s e = some t` for the same event.
 
 | Directory | Role |
