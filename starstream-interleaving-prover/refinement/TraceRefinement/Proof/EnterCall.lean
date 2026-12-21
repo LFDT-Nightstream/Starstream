@@ -89,7 +89,7 @@ theorem advanceEnterCall {w m f s}
     (sel : ExecutionRows.Selected .enterCall w)
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
     (rep : Represents (registers (circuit.stateIn w)) m s) (wf : WellFormed s) :
-    ∃ t, MatchingStep w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧
+    ∃ t, ExecutesRow w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧
       t.tx_signers = s.tx_signers := by
   obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, _, resources, counts, stamps,
     tokens, call, _, scan, ordinals⟩ := rep
@@ -148,7 +148,7 @@ theorem advanceEnterCall {w m f s}
     unfold Resolver
     rw [← final]
     exact out
-  refine ⟨t, matchingStep .enterCall sel.active rfl
+  refine ⟨t, executesRow .enterCall sel.active rfl
     (enterCallStep s _ _ _ allowed (Operands.validArguments w) (validResources (Or.inr rfl) sel satisfied)
       kind arguments name ?_ ?_ fresh), ?_, rfl⟩
   · have size := congrArg List.length slots

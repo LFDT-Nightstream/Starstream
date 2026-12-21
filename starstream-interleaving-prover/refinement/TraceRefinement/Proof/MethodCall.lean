@@ -15,7 +15,7 @@ set_option maxRecDepth 8192
 theorem advanceCallMethod {w m f s} (sel : ExecutionRows.Selected .callMethod w)
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
     (rep : Represents (registers (circuit.stateIn w)) m s) (wf : WellFormed s) :
-    ∃ t, MatchingStep w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧
+    ∃ t, ExecutesRow w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧
       t.tx_signers = s.tx_signers := by
   obtain ⟨running, coord, _, allowed, _⟩ := scriptCallGuard (by decide) sel satisfied rep
   let resource := word w ResourceRows.handle
@@ -33,7 +33,7 @@ theorem advanceCallMethod {w m f s} (sel : ExecutionRows.Selected .callMethod w)
     exact congrArg coroutineCode utxo.symm
   have idle := resources.idle sel satisfied replay target utxo
   let t := afterCallMethod s resource method arguments
-  refine ⟨t, matchingStep .callMethod sel.active rfl
+  refine ⟨t, executesRow .callMethod sel.active rfl
     (callMethodStep s resource method arguments wf allowed (Operands.validArguments w) coord bound enabled idle live), ?_, rfl⟩
   obtain ⟨_, phaseOut, depthOut, headOut⟩ := ExecutionRows.scriptCallPhase (by decide) sel satisfied
   have parents := BoundaryReplay.parentUnwritten sel (by decide) replay

@@ -16,7 +16,7 @@ The pending owner ID is for the callback's resolver binding. The specification�
 theorem advanceAttach {w m f s} (sel : ExecutionRows.Selected .attach w)
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
     (rep : Represents (registers (circuit.stateIn w)) m s) :
-    ∃ t, MatchingStep w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧
+    ∃ t, ExecutesRow w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧
       t.tx_signers = s.tx_signers := by
   obtain ⟨running, coord, _, allowed, _⟩ := scriptCallGuard (by decide) sel satisfied rep
   have saved := programFrames (by decide) sel satisfied replay rep UNIT_VALUE none
@@ -29,7 +29,7 @@ theorem advanceAttach {w m f s} (sel : ExecutionRows.Selected .attach w)
   let token := word w ResourceRows.handle
   let destination := word w ResourceRows.secondHandle
   let t := afterAttach s token destination
-  refine ⟨t, matchingStep .attach sel.active rfl
+  refine ⟨t, executesRow .attach sel.active rfl
     (attachStep s token destination allowed coord receiver dest isToken isUtxo detached), ?_, rfl⟩
   obtain ⟨_, phaseOut, depthOut, headOut⟩ := ExecutionRows.scriptCallPhase (by decide) sel satisfied
   have parents := BoundaryReplay.parentUnwritten sel (by decide) replay
@@ -73,7 +73,7 @@ theorem advanceAttach {w m f s} (sel : ExecutionRows.Selected .attach w)
 theorem advanceEnterAttach {w m f s} (sel : ExecutionRows.Selected .enterAttach w)
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
     (rep : Represents (registers (circuit.stateIn w)) m s) (wf : WellFormed s) :
-    ∃ t, MatchingStep w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧
+    ∃ t, ExecutesRow w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧
       t.tx_signers = s.tx_signers := by
   obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, _, resources, counts, stamps,
     tokens, attachment, _, scan, ordinals⟩ := rep
@@ -109,7 +109,7 @@ theorem advanceEnterAttach {w m f s} (sel : ExecutionRows.Selected .enterAttach 
   obtain ⟨fresh, bindings⟩ := resources.enterAttach sel satisfied replay curr owner pending
   let destination := word w ResourceRows.handle
   let id := word w ResourceRows.tokenTypeId
-  refine ⟨afterEnterAttach s destination id, matchingStep .enterAttach sel.active rfl
+  refine ⟨afterEnterAttach s destination id, executesRow .enterAttach sel.active rfl
     (enterAttachStep s destination id wf allowed token typeId fresh), ?_, rfl⟩
   have parents := BoundaryReplay.parentUnwritten sel (by decide) replay
   constructor <;> try first | rw [registersOut] | rw [parents]

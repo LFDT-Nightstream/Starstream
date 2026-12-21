@@ -118,7 +118,7 @@ theorem advanceOutput {op w m f s}
     (rep : Represents (registers (circuit.stateIn w)) m s) (wf : WellFormed s)
     (owner : circuit.env w ExecutionRows.Opcode.getTokenStorage.selector = 1 →
       ∃ i, word w ResourceRows.outputTokenOwner = coroutineCode (.Utxo i)) :
-    ∃ t, MatchingStep w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧
+    ∃ t, ExecutesRow w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧
       t.tx_signers = s.tx_signers := by
   obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, result, nextCoord, nextUtxo, _,
     resources, counts, stamps, tokens, _, _, scan, ordinals⟩ := rep
@@ -137,7 +137,7 @@ theorem advanceOutput {op w m f s}
       word w (CircuitRow.column "COL_CURR_PHASE_AFTER") = word w (CircuitRow.column "COL_CURR_PHASE_BEFORE") ∧
       word w (CircuitRow.column "COL_EFFECT_HEAD_AFTER") = word w (CircuitRow.column "COL_EFFECT_HEAD_BEFORE") ∧
       word w (CircuitRow.column "COL_EFFECT_DEPTH_AFTER") = word w (CircuitRow.column "COL_EFFECT_DEPTH_BEFORE") ∧
-      MatchingStep w s t ∧ OutputScan (rowRegisters w "_AFTER") t := by
+      ExecutesRow w s t ∧ OutputScan (rowRegisters w "_AFTER") t := by
     rcases which with scans | rfl
     · obtain ⟨before, txOut, current, idle, phaseOut, headOut, depthOut⟩ := OutputRows.state sel satisfied scans
       have running : s.tx_phase = .Running := by
@@ -158,13 +158,13 @@ theorem advanceOutput {op w m f s}
         case inr =>
           have done := coord.symm.trans ((OutputRows.coordinatorsComplete sel satisfied).trans nextCoord)
           have step := finishTransactionStep s ready running root complete done
-          exact ⟨matchingStep .finishTransaction sel.active rfl step, same.trans cursor,
+          exact ⟨executesRow .finishTransaction sel.active rfl step, same.trans cursor,
             kept.trans remaining, ordinal.trans indexBefore, (OutputRows.coordStable (by decide) sel satisfied).trans coord⟩
         obtain ⟨bound, inc⟩ := OutputRows.finalizeCoordinator sel satisfied
         have allocated : s.next_coordinator_to_finalize < s.next_coordinator_id :=
           coord ▸ nextCoord ▸ bound
         have step := finalizeCoordinatorStep s ready running root complete allocated
-        exact ⟨matchingStep .finalizeCoordinator sel.active rfl step,
+        exact ⟨executesRow .finalizeCoordinator sel.active rfl step,
           same.trans cursor, kept.trans remaining, ordinal.trans indexBefore, inc.trans (congrArg (· + 1) coord)⟩
       have advanced := (OutputRows.advance sel satisfied scans).trans (congrArg (· + 1) cursor)
       have sameCoord := (OutputRows.coordStable
@@ -181,12 +181,12 @@ theorem advanceOutput {op w m f s}
         · obtain ⟨zero, kept, ordinal⟩ := OutputRows.skip sel satisfied
           have dead := wf.output.consumed wf.lifecycle running root lo hi (count.symm.trans zero)
           have step := skipConsumedStep s ready running root hi dead
-          exact ⟨matchingStep .skipConsumed sel.active rfl step,
+          exact ⟨executesRow .skipConsumed sel.active rfl step,
             advanced, kept.trans remaining, ordinal.trans indexBefore, sameCoord⟩
         · obtain ⟨positive, loaded, reset⟩ := OutputRows.getStorage sel satisfied
           have live := wf.output.live wf.lifecycle lo hi (count ▸ positive)
           have step := getStorageStep s _ ready running root hi (wf.targets _ mem).2.1 live (Operands.validResult w)
-          exact ⟨matchingStep .getStorage sel.active rfl step, advanced, loaded.trans count, reset, sameCoord⟩
+          exact ⟨executesRow .getStorage sel.active rfl step, advanced, loaded.trans count, reset, sameCoord⟩
       · have bounds := OutputRows.getTokenStorage sel satisfied
         dsimp only at bounds
         change word w (CircuitRow.column "COL_NEXT_UTXO_ID_BEFORE") = s.next_utxo_id at nextUtxo
@@ -206,7 +206,7 @@ theorem advanceOutput {op w m f s}
         have utxo := coroutineCode_injective ((code owned).symm.trans packed)
         have step := getTokenStorageStep s _ _ ready running root lo hi mem typed.symm owned
           (by rw [utxo]; rfl) (Operands.validResult w)
-        exact ⟨matchingStep .getTokenStorage sel.active rfl step,
+        exact ⟨executesRow .getTokenStorage sel.active rfl step,
           advanced, kept.trans remaining, ordinal.trans indexBefore, sameCoord⟩
     · obtain ⟨positive, dec, inc⟩ := OutputRows.readCounters sel satisfied
       obtain ⟨txOut, phaseOut, headOut, depthOut, kept⟩ := OutputRows.readState sel satisfied
@@ -218,7 +218,7 @@ theorem advanceOutput {op w m f s}
       have read := readAbiStep s _ run pos output present index (by omega) method
       have notLoading : txPhaseCode s.tx_phase ≠ txPhaseCode .Loading := by rw [run]; decide
       exact ⟨root, notLoading, txOut.trans tx, phaseOut, headOut, depthOut,
-        matchingStep .readAbi sel.active rfl read, kept.trans cursor,
+        executesRow .readAbi sel.active rfl read, kept.trans cursor,
         dec.trans (congrArg (· - 1) remaining), inc.trans (congrArg (· + 1) indexBefore),
         (OutputRows.coordStable (by decide) sel satisfied).trans coord⟩
   obtain ⟨root, notLoading, txOut, phaseOut, headOut, depthOut, matched, scanOut⟩ := step

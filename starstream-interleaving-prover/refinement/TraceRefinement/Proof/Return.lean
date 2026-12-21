@@ -26,7 +26,7 @@ leaves the frame for the caller to receive. -/
 theorem advanceReturn {w m f s} (sel : ExecutionRows.Selected .returnCall w)
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
     (rep : Represents (registers (circuit.stateIn w)) m s) (wf : WellFormed s) :
-    ∃ t, MatchingStep w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.tx_signers = s.tx_signers := by
+    ∃ t, ExecutesRow w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.tx_signers = s.tx_signers := by
   obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, _, resources, counts, stamps, tokens, _, _, scan, ordinals⟩ := rep
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextCoord nextUtxo resources stamps tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
@@ -85,7 +85,7 @@ theorem advanceReturn {w m f s} (sel : ExecutionRows.Selected .returnCall w)
   have outcome := ExecutionRows.returnPhase sel satisfied
   have stable := FrameMemory.stable (by decide) sel satisfied replay
   obtain ⟨name, dict, tables, _⟩ := ctx
-  refine ⟨afterReturn s (Operands.result w), matchingStep .returnCall sel.active rfl
+  refine ⟨afterReturn s (Operands.result w), executesRow .returnCall sel.active rfl
     (returnStep s _ allowed wf (Operands.validResult w) kind balanced unit), ?_, rfl⟩
   constructor <;> try first | rw [registersOut] | rw [parents]
   case abiMethods => exact ordinals.keep (by decide) sel satisfied replay rfl

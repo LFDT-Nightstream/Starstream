@@ -49,7 +49,7 @@ private theorem resultTaken {op w} (receives : op.takesResult = true) (sel : Exe
 theorem advanceExit {w m f s} (sel : ExecutionRows.Selected .exitEffectHandler w)
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
     (rep : Represents (registers (circuit.stateIn w)) m s) :
-    ∃ t, MatchingStep w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.tx_signers = s.tx_signers := by
+    ∃ t, ExecutesRow w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.tx_signers = s.tx_signers := by
   obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, _, resources, counts, stamps, tokens, _, _, scan, ordinals⟩ := rep
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextCoord nextUtxo resources stamps tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
@@ -84,7 +84,7 @@ theorem advanceExit {w m f s} (sel : ExecutionRows.Selected .exitEffectHandler w
     depth.symm.trans (congrArg (fun x : F => (x.val : Int)) facts.2.2.1)
   have parents := BoundaryReplay.parentUnwritten sel (by decide) replay
   obtain ⟨name, dict, tables, _⟩ := ctx
-  refine ⟨afterExit s (Operands.result w), matchingStep .exitEffectHandler sel.active rfl
+  refine ⟨afterExit s (Operands.result w), executesRow .exitEffectHandler sel.active rfl
     (exitStep s _ allowed (Operands.validResult w) kind balanced), ?_, rfl⟩
   constructor <;> try first | rw [registersOut] | rw [parents]
   case abiMethods => exact ordinals.keep (by decide) sel satisfied replay rfl
@@ -120,7 +120,7 @@ theorem advanceExit {w m f s} (sel : ExecutionRows.Selected .exitEffectHandler w
 theorem advanceResume {w m f s} (sel : ExecutionRows.Selected .resumeEffect w)
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
     (rep : Represents (registers (circuit.stateIn w)) m s) (wf : WellFormed s) :
-    ∃ t, MatchingStep w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.tx_signers = s.tx_signers := by
+    ∃ t, ExecutesRow w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.tx_signers = s.tx_signers := by
   obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, resume, nextCoord, nextUtxo, _, resources, counts, stamps, tokens, _, _, scan, ordinals⟩ := rep
   have token := wf.token
   have raised := wf.saved
@@ -153,7 +153,7 @@ theorem advanceResume {w m f s} (sel : ExecutionRows.Selected .resumeEffect w)
   have allowed := resumeAllowed txPhase nonempty (runningOfCode curr (ExecutionRows.rowCoroutinePositive sel satisfied (by decide))) (fun i hi => (token i hi).2 pending) pending
   have parents := BoundaryReplay.parentUnwritten sel (by decide) replay
   obtain ⟨name, dict, tables, _⟩ := ctx
-  refine ⟨afterResume s (Operands.result w), matchingStep .resumeEffect sel.active rfl
+  refine ⟨afterResume s (Operands.result w), executesRow .resumeEffect sel.active rfl
     (resumeStep s _ allowed (Operands.validResult w) kind (expected.trans (resultTaken rfl sel satisfied))), ?_, rfl⟩
   constructor <;> try first | rw [registersOut] | rw [parents]
   case abiMethods => exact ordinals.keep (by decide) sel satisfied replay rfl
@@ -202,7 +202,7 @@ theorem advanceReceive {op w m f s}
     (which : op = .receiveCallResult ∨ op = .receiveNewResourceHandle) (sel : ExecutionRows.Selected op w)
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
     (rep : Represents (registers (circuit.stateIn w)) m s) (wf : WellFormed s) :
-    ∃ t, MatchingStep w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.tx_signers = s.tx_signers := by
+    ∃ t, ExecutesRow w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.tx_signers = s.tx_signers := by
   obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, result, nextCoord, nextUtxo, _, resources, counts, stamps, tokens, _, _, scan, ordinals⟩ := rep
   have saved := wf.saved
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx result nextCoord nextUtxo resources stamps tokens
@@ -241,7 +241,7 @@ theorem advanceReceive {op w m f s}
   have notAdd : op ≠ .addEffectHandler := by rcases which with rfl | rfl <;> decide
   have parents := BoundaryReplay.parentUnwritten sel notPush replay
   have step : ∃ owner resolver, owner = s.curr ∧
-      MatchingStep w s (afterReceiving s owner resolver) ∧
+      ExecutesRow w s (afterReceiving s owner resolver) ∧
       Resources (word w ResourceRows.instanceDepthAfter) f (afterReceiving s owner resolver) := by
     rcases which with rfl | rfl
     · have pending : s.curr_cid_phase = .CallResultPending := by
@@ -249,7 +249,7 @@ theorem advanceReceive {op w m f s}
         revert eq; cases s.curr_cid_phase <;> decide
       have allowed := receiveAllowed txPhase nonempty turn nonToken pending
       exact ⟨_,  s.resource_resolver, caller,
-        matchingStep .receiveCallResult sel.active rfl
+        executesRow .receiveCallResult sel.active rfl
           (receiveStep s _ allowed wf (Operands.validResult w) caller
             ((result (Or.inr pending)).trans (resultTaken rfl sel satisfied))),
         resources.receive sel satisfied replay txPhase wf.invocations.unique (Operands.result w)⟩
@@ -259,7 +259,7 @@ theorem advanceReceive {op w m f s}
       have allowed := handleAllowed txPhase nonempty turn nonToken pending
       obtain ⟨fresh, out⟩ := resources.receiveHandle sel satisfied replay txPhase curr wf.context.instances wf.invocations.unique
       exact ⟨s.curr, _, rfl,
-        matchingStep .receiveNewResourceHandle sel.active rfl
+        executesRow .receiveNewResourceHandle sel.active rfl
           (receiveHandleStep s _ wf allowed caller fresh), out⟩
   obtain ⟨owner, resolver, same, matched, out⟩ := step
   obtain ⟨name, dict, tables, _⟩ := ctx

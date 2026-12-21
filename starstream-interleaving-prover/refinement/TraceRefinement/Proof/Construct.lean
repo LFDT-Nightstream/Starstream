@@ -21,7 +21,7 @@ theorem advanceConstructor (minting : Bool) {w m f s}
     (sel : ExecutionRows.Selected (ExecutionRows.constructorCall minting) w)
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
     (rep : Represents (registers (circuit.stateIn w)) m s) :
-    ∃ t, MatchingStep w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.tx_signers = s.tx_signers := by
+    ∃ t, ExecutesRow w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.tx_signers = s.tx_signers := by
   have which : ExecutionRows.scriptCall (ExecutionRows.constructorCall minting) := by cases minting <;> decide
   obtain ⟨txPhase, coord, allowed, _⟩ := scriptCallGuard which sel satisfied rep
   obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, _, resources, counts, stamps, tokens, _, _, scan, ordinals⟩ := rep
@@ -38,8 +38,8 @@ theorem advanceConstructor (minting : Bool) {w m f s}
         (congrArg (fun i => 4 * i + 2) tokens.allocator)
   have pushing : (ExecutionRows.constructorCall minting).pushes = true := by cases minting <;> rfl
   let t := afterConstructor s minting (Operands.eventIdentity w) (Operands.arguments w)
-  have matched : MatchingStep w s t := by
-    refine matchingStep (ExecutionRows.constructorCall minting)
+  have matched : ExecutesRow w s t := by
+    refine executesRow (ExecutionRows.constructorCall minting)
       sel.active (event := constructorEvent minting (Operands.eventIdentity w) (Operands.arguments w)) (by cases minting <;> rfl) ?_
     refine constructorStep s minting (Operands.eventIdentity w) (Operands.arguments w) allowed (Operands.validArguments w) coord
   refine ⟨t, matched, ?_, rfl⟩
@@ -101,7 +101,7 @@ theorem advanceEnterConstructor (minting : Bool) {w m f s}
     (sel : ExecutionRows.Selected (ExecutionRows.constructorEntry minting) w)
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
     (rep : Represents (registers (circuit.stateIn w)) m s) :
-    ∃ t, MatchingStep w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.tx_signers = s.tx_signers := by
+    ∃ t, ExecutesRow w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.tx_signers = s.tx_signers := by
   obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, call, resources, counts, stamps, tokens, _, _, scan, ordinals⟩ := rep
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextCoord nextUtxo call resources stamps tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
@@ -135,13 +135,13 @@ theorem advanceEnterConstructor (minting : Bool) {w m f s}
   let entered (event : Starstream.Event) (tokenTypes : Std.ExtHashMap CoroutineId Int) : SpecState :=
     { s with
         curr_cid_phase := .ConstructorExecuting, token_type_ids := tokenTypes }
-  have step : ∃ event tokenTypes, MatchingStep w s (entered event tokenTypes) ∧
+  have step : ∃ event tokenTypes, ExecutesRow w s (entered event tokenTypes) ∧
       Tokens (word w (CircuitRow.column "COL_NEXT_TOKEN_ID_AFTER")) f (entered event tokenTypes) := by
     cases minting
     · obtain ⟨i, code⟩ := ExecutionRows.enterConstructorUtxo sel satisfied
       have utxo : s.curr = .Utxo i := coroutineCode_injective (curr.symm.trans code)
       refine ⟨rowEvent w .enterConstructor, s.token_type_ids, ?_, ?_⟩
-      · exact matchingStep .enterConstructor sel.active rfl
+      · exact executesRow .enterConstructor sel.active rfl
           (enterConstructorStep s _ _ allowed (by rw [utxo]; rfl) (Operands.validArguments w) kind
             arguments ctor)
       · exact tokens.keep (by decide) sel satisfied replay rfl rfl rfl
@@ -149,7 +149,7 @@ theorem advanceEnterConstructor (minting : Bool) {w m f s}
       have token : s.curr = .Token i := coroutineCode_injective (curr.symm.trans code)
       let id := word w ResourceRows.tokenTypeId
       exact ⟨rowEvent w .enterMint, Std.ExtHashMap.insert s.token_type_ids s.curr id,
-        matchingStep .enterMint sel.active rfl
+        executesRow .enterMint sel.active rfl
           (enterMintStep s _ _ id allowed token (Operands.validArguments w) kind arguments ctor),
         tokens.enterMint sel satisfied replay curr (Operands.eventIdentity w) (Operands.arguments w)⟩
   obtain ⟨event, tokenTypes, matched, out⟩ := step

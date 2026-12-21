@@ -91,9 +91,27 @@ def MatchesEvent (w : circuit.Assignment) (event : Starstream.Event) : Prop :=
 def eventRows (rows : List circuit.Assignment) :=
   rows.filter fun w => circuit.env w ExecutionRows.paddingSelector != 1
 
-/-- The selected row determines the input to the executable specification. -/
+/-- Which coroutine's guest trace contains a specification event. Storage events
+belong to the instance being loaded or scanned. Enter and resume run in the
+coroutine receiving control. Host-only steps have no guest entry. -/
+def eventOwner (s t : SpecState) : Starstream.Event → Option CoroutineId
+  | .SetStorage .. => some (.Utxo s.next_utxo_id)
+  | .SetTokenStorage .. => some (.Token s.next_token_id)
+  | .GetStorage .. => some (.Utxo s.output_cursor)
+  | .GetTokenStorage .. => some (.Token (s.output_cursor - s.next_utxo_id))
+  | .EnterEffectHandler .. | .ResumeEffect .. => some t.curr
+  | .BeginExecution .. | .PreloadMethod .. | .SkipEffectHandler | .ReadAbi ..
+  | .SkipConsumed | .FinalizeCoordinator | .FinishTransaction => none
+  | _ => some s.curr
+
+/-- The guest commitment records exactly the event and owner of this step,
+or no entry for a host-only step. -/
+def GuestAgreement (w : circuit.Assignment) (s : SpecState) (e : Starstream.Event) (t : SpecState) : Prop :=
+  (GuestEventRows.rowGuestEntry w).map (fun (owner, guest) => (owner, guest.toEvent)) =
+    (eventOwner s t e).map fun c => (coroutineCode c, e)
+
 def MatchingStep (w : circuit.Assignment) (s t : SpecState) : Prop :=
-  ∃ e, MatchesEvent w e ∧ Starstream.step s e = some t
+  ∃ e, MatchesEvent w e ∧ Starstream.step s e = some t ∧ GuestAgreement w s e t
 
 
 /-- The carried control registers shared by the actions. The same layout applies at

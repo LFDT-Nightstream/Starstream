@@ -116,7 +116,7 @@ theorem advance {w op m f s} (sel : ExecutionRows.GuestSelected op w)
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
     (rep : Represents (registers (circuit.stateIn w)) m s) (wf : WellFormed s)
     (membership : op = .assertSignedBy → requestedSigner w ∈ s.tx_signers) :
-    ∃ t : SpecState, MatchingStep w s t ∧
+    ∃ t : SpecState, ExecutesRow w s t ∧
       Represents (registers (circuit.stateOut w)) f t ∧ t.tx_signers = s.tx_signers := by
   have allowed := guardOfBoundary sel satisfied rep wf
   obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, _, resources, counts, stamps, tokens, _, _, scan, ordinals⟩ := rep
@@ -173,7 +173,7 @@ theorem advance {w op m f s} (sel : ExecutionRows.GuestSelected op w)
     obtain ⟨headEq, depthEq⟩ := ExecutionRows.guestScopeStable (by decide) sel satisfied
     obtain ⟨bound, fresh, out⟩ := resources.upcast sel satisfied replay curr
     refine ⟨afterUpcast s (word w ResourceRows.secondHandle) (word w ResourceRows.handle),
-      matchingStep .upcast sel.active rfl
+      executesRow .upcast sel.active rfl
         (upcastStep s _ _ allowed bound fresh), ?_, rfl⟩
     constructor <;> try first | rw [registersOut] | rw [parents]
     case abiMethods => exact ordinals.keep (by decide) sel satisfied replay rfl
@@ -190,11 +190,11 @@ theorem advance {w op m f s} (sel : ExecutionRows.GuestSelected op w)
     obtain ⟨bound, target, answer⟩ := stamps.query (by decide) resources.resolver wf sel satisfied replay curr
     simp only [ExecutionRows.GuestOpcode.rowOpcode, reduceCtorEq, false_or] at answer
     refine ⟨s,
-      matchingStep .hasMethod sel.active rfl
+      executesRow .hasMethod sel.active rfl
         (hasMethodStep s (word w ResourceRows.handle) _ wf _ allowed bound (by rw [target]; rfl) answer), readOnly (Or.inr rfl), rfl⟩
   | assertSignedBy =>
     refine ⟨s,
-      matchingStep .assertSignedBy sel.active rfl
+      executesRow .assertSignedBy sel.active rfl
         (assertSignedByStep s allowed (membership rfl)), readOnly (Or.inl rfl), rfl⟩
   | popEffectHandlerFrame =>
     have parents := BoundaryReplay.parentPreserved sel (by decide) replay
@@ -216,7 +216,7 @@ theorem advance {w op m f s} (sel : ExecutionRows.GuestSelected op w)
     have parent : word w (CircuitRow.column "COL_EFFECT_HEAD_AFTER") =
         headCode (Slots.nth s.effect_arena i).parent := by
       rw [nth]; exact parentMap n node atNode _ read
-    refine ⟨afterPop w s i, matchingStep .popEffectHandlerFrame sel.active rfl
+    refine ⟨afterPop w s i, executesRow .popEffectHandlerFrame sel.active rfl
         (popEffectHandlerFrameStep w satisfied sel.active s wf allowed i he pos depth.symm), ?_, rfl⟩
     constructor <;> try first | rw [registersOut] | rw [parents]
     case abiMethods => exact ordinals.keep (by decide) sel satisfied replay rfl
@@ -246,7 +246,7 @@ theorem advance {w op m f s} (sel : ExecutionRows.GuestSelected op w)
     change word w (CircuitRow.column "COL_EFFECT_HEAD_BEFORE") = _ at head
     simp only [alloc, head] at written
     have len : 0 ≤ Slots.length s.effect_arena := by simp [Slots.length]
-    refine ⟨afterPush s id, matchingStep .pushEffectHandlerFrame sel.active rfl
+    refine ⟨afterPush s id, executesRow .pushEffectHandlerFrame sel.active rfl
         (pushStep s id allowed range), ?_, rfl⟩
     constructor <;> try rw [registersOut]
     case abiMethods => exact ordinals.keep (by decide) sel satisfied replay rfl
@@ -300,7 +300,7 @@ theorem advance {w op m f s} (sel : ExecutionRows.GuestSelected op w)
     let effect := Operands.eventIdentity w
     have parents := BoundaryReplay.parentPreserved sel (by decide) replay
     have arena := (ExecutionRows.arenaStable (by decide) sel satisfied).trans arenaLength
-    refine ⟨afterAdd s i effect, matchingStep .addEffectHandler sel.active rfl
+    refine ⟨afterAdd s i effect, executesRow .addEffectHandler sel.active rfl
         (addStep s i effect allowed wf pos hi), ?_, rfl⟩
     constructor <;> try first | rw [registersOut] | rw [parents]
     case abiMethods => exact ordinals.keep (by decide) sel satisfied replay rfl

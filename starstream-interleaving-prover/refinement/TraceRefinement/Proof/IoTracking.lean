@@ -244,7 +244,7 @@ private theorem stepTracked {owners : List UInt32} {signers : List UInt64}
     | cons step tail =>
       cases tail
       obtain ⟨op, _, rfl⟩ := List.mem_map.mp ((covered c mem).resolve_left pad)
-      obtain ⟨event, matchesRow, bstep⟩ := step
+      obtain ⟨event, matchesRow, bstep, _⟩ := step
       rw [matched_event sel matchesRow] at bstep
       by_cases exec : op.isExecution = true
       · have noRec : opIoRecord w op = none := by cases op <;> first | contradiction | rfl

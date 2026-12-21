@@ -1,3 +1,4 @@
+import TraceRefinement.Proof.GuestAgreement
 import TraceRefinement.Circuit.Padding
 import TraceRefinement.Proof.Output
 import TraceRefinement.Proof.BeginExecution
@@ -33,7 +34,7 @@ private theorem advanceEvent {w m f s} (op : ExecutionRows.Opcode)
     (rep : Represents (registers (circuit.stateIn w)) m s) (wf : WellFormed s)
     (ids : TransactionIds w)
     (member : circuit.env w assertSignedBySelector = 1 → requestedSigner w ∈ s.tx_signers) :
-    ∃ t, MatchingStep w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.tx_signers = s.tx_signers := by
+    ∃ t, ExecutesRow w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.tx_signers = s.tx_signers := by
   cases op with
   | assertSignedBy => exact advance (op := .assertSignedBy) sel satisfied replay rep wf (fun _ => member sel.active)
   | enterCall => exact advanceEnterCall sel satisfied replay rep wf
@@ -99,9 +100,12 @@ private theorem advanceRow {w m f s}
     obtain ⟨op, _, rfl⟩ := List.mem_map.mp ((covered c mem).resolve_left pad)
     obtain ⟨t, step, repOut, signers⟩ := advanceEvent op selected satisfied replay rep wf
       ids member
-    have ⟨_, _, taken⟩ := step
+    obtain ⟨e, matched, taken⟩ := step
+    have agreement : GuestAgreement w s e t := by
+      rw [matched_event selected matched]
+      exact guestAgreement selected satisfied rep repOut
     rw [row]
-    exact ⟨t, .cons step (.nil t), repOut, wf.step taken, signers⟩
+    exact ⟨t, .cons ⟨e, matched, taken, agreement⟩ (.nil t), repOut, wf.step taken, signers⟩
 
 theorem walk (rows : List circuit.Assignment)
     {input output : List F} {m final : MemoryState} {s : SpecState}

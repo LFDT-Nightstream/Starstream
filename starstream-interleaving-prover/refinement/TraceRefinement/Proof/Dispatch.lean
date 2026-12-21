@@ -20,7 +20,7 @@ set_option maxRecDepth 8192
 theorem advanceRaise {w m f s} (sel : ExecutionRows.Selected .raiseEffect w)
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
     (rep : Represents (registers (circuit.stateIn w)) m s) :
-    ∃ t, MatchingStep w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.tx_signers = s.tx_signers := by
+    ∃ t, ExecutesRow w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.tx_signers = s.tx_signers := by
   obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, _, resources, counts, stamps, tokens, _, _, scan, ordinals⟩ := rep
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextCoord nextUtxo resources stamps tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
@@ -47,7 +47,7 @@ theorem advanceRaise {w m f s} (sel : ExecutionRows.Selected .raiseEffect w)
     rcases live with h | h | h <;> cases hc : s.curr <;>
       simp_all [Allowed, guest_allowed, is_token, Slots.length, List.length_pos_iff]
   let t := afterRaise s (Operands.eventIdentity w) (Operands.arguments w)
-  refine ⟨t, matchingStep .raiseEffect sel.active rfl
+  refine ⟨t, executesRow .raiseEffect sel.active rfl
       (raiseStep _ _ _ allowed (Operands.validArguments w)), ?_, rfl⟩
   have stable := ExecutionRows.raiseHeadDepth sel satisfied
   have parents := BoundaryReplay.parentUnwritten sel (by decide) replay
@@ -90,7 +90,7 @@ theorem advanceRaise {w m f s} (sel : ExecutionRows.Selected .raiseEffect w)
 theorem advanceSearch {op w m f s}
     (which : op = .skipEffectHandler ∨ op = .enterEffectHandler) (sel : ExecutionRows.Selected op w)
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f) (rep : Represents (registers (circuit.stateIn w)) m s) (wf : WellFormed s) :
-    ∃ t, MatchingStep w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.tx_signers = s.tx_signers := by
+    ∃ t, ExecutesRow w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.tx_signers = s.tx_signers := by
   obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, _, resources, counts, stamps, tokens, _, _, scan, ordinals⟩ := rep
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx nextCoord nextUtxo resources stamps tokens
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
@@ -167,7 +167,7 @@ theorem advanceSearch {op w m f s}
     · have allowed : Allowed s .SkipEffectHandler := by
         cases hc : s.curr <;> simp_all [Allowed, guest_allowed, is_token, Slots.length, List.length_pos_iff]
       have absent : Operands.eventIdentity w ∉ node.effects := by simpa using member.symm
-      refine ⟨afterSkip s i, matchingStep .skipEffectHandler sel.active rfl
+      refine ⟨afterSkip s i, executesRow .skipEffectHandler sel.active rfl
         (skipStep s i _ allowed wf kind identity visible (nth ▸ absent)),
         ?_, rfl⟩
       constructor <;> try first | rw [registersOut] | rw [parents]
@@ -217,7 +217,7 @@ theorem advanceSearch {op w m f s}
         rw [argLimb ⟨2*n, by omega⟩, argLimb ⟨2*n+1, by omega⟩]
       let id := Operands.effectFrameId w
       let t := afterEnter s i id (Operands.eventIdentity w) (Operands.arguments w)
-      refine ⟨t, matchingStep .enterEffectHandler sel.active rfl
+      refine ⟨t, executesRow .enterEffectHandler sel.active rfl
         (enterStep s i id _ _ wf allowed (Operands.validArguments w) kind identity args visible
           (nth ▸ present) (nth ▸ frame.symm)), ?_, rfl⟩
       constructor <;> try first | rw [registersOut] | rw [parents]

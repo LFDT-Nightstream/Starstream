@@ -50,7 +50,7 @@ private theorem forwardArgument {w m f s} (sel : ExecutionRows.Selected .callCoo
 theorem advanceCallCoordinator {w m f s} (sel : ExecutionRows.Selected .callCoordinator w)
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
     (rep : Represents (registers (circuit.stateIn w)) m s) :
-    ∃ t, MatchingStep w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧
+    ∃ t, ExecutesRow w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧
       t.tx_signers = s.tx_signers := by
   obtain ⟨running, coord, _, _, allowed⟩ := scriptCallGuard (by decide) sel satisfied rep
   let script := Operands.eventIdentity w
@@ -64,7 +64,7 @@ theorem advanceCallCoordinator {w m f s} (sel : ExecutionRows.Selected .callCoor
     rw [argumentAt]
     exact (forwarded j).1
   let t := afterCallCoordinator s script arguments (resourceArguments w)
-  refine ⟨t, matchingStep .callCoordinator sel.active rfl
+  refine ⟨t, executesRow .callCoordinator sel.active rfl
     (callCoordinatorStep s script arguments (resourceArguments w) allowed (Operands.validArguments w)
       (validResources (Or.inl rfl) sel satisfied) coord held), ?_, rfl⟩
   obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, _, resources, counts, stamps, tokens, _, _, scan, ordinals⟩ := rep

@@ -15,9 +15,14 @@ namespace TraceRefinement.Proof
 
 set_option maxRecDepth 8192
 
-theorem matchingStep {w s t event} (op : ExecutionRows.Opcode)
+/-- Opcode proofs establish execution. The trace induction adds guest ownership
+once both represented boundaries are available. -/
+def ExecutesRow (w : circuit.Assignment) (s t : SpecState) : Prop :=
+  ∃ e, MatchesEvent w e ∧ Starstream.step s e = some t
+
+theorem executesRow {w s t event} (op : ExecutionRows.Opcode)
     (active : circuit.env w op.selector = 1) (observed : rowEvent w op = event)
-    (step : Starstream.step s event = some t) : MatchingStep w s t :=
+    (step : Starstream.step s event = some t) : ExecutesRow w s t :=
   ⟨event, ⟨op, active, observed⟩, step⟩
 
 def rowRegisters (w : circuit.Assignment) (side : String) : Registers :=

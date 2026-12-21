@@ -12,7 +12,7 @@ private theorem replayOfSteps {s t : SpecState} {rows : List circuit.Assignment}
   induction steps with
   | nil => exact ⟨[], .nil, fun _ => rfl⟩
   | cons matched _ ih =>
-    obtain ⟨event, matchesRow, accepted⟩ := matched
+    obtain ⟨event, matchesRow, accepted, _⟩ := matched
     obtain ⟨events, matchesTail, replayed⟩ := ih
     refine ⟨event :: events, .cons matchesRow matchesTail, fun i => ?_⟩
     simp only [replay_from, accepted, replayed]

@@ -14,7 +14,7 @@ set_option maxRecDepth 8192
 theorem advanceStorage {w m f s} (sel : ExecutionRows.Selected .setStorage w)
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
     (rep : Represents (registers (circuit.stateIn w)) m s) (wf : WellFormed s) :
-    ∃ t, MatchingStep w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧
+    ∃ t, ExecutesRow w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧
       t.tx_signers = s.tx_signers := by
   obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, _,
     resources, counts, stamps, tokens, _, abi, scan, ordinals⟩ := rep
@@ -42,7 +42,7 @@ theorem advanceStorage {w m f s} (sel : ExecutionRows.Selected .setStorage w)
     let t := afterSetStorage s (Operands.arguments w)
     have observed : rowEvent w .setStorage = .SetStorage (Operands.arguments w) := ite_eq_left off
     have step := setStorageStep s (Operands.arguments w) loading (tokens.allocator.symm.trans noTokens) hasAbi (Operands.validArguments w)
-    refine ⟨t, matchingStep .setStorage sel.active observed step, ?_, rfl⟩
+    refine ⟨t, executesRow .setStorage sel.active observed step, ?_, rfl⟩
     have live : t.curr_cid_phase = .Executing := executing
     constructor <;> try first | rw [registersOut] | rw [parents]
     case nextUtxo => rw [load] at next; exact next
@@ -61,7 +61,7 @@ theorem advanceStorage {w m f s} (sel : ExecutionRows.Selected .setStorage w)
     let t := afterSetTokenStorage s (Operands.arguments w) (word w ResourceRows.tokenTypeId)
     have observed : rowEvent w .setStorage = .SetTokenStorage (Operands.arguments w) (word w ResourceRows.tokenTypeId) := ite_eq_right (show circuit.env w StorageRows.token ≠ 0 by rw [on]; decide)
     have step := setTokenStorageStep s (Operands.arguments w) (word w ResourceRows.tokenTypeId) loading (Operands.validArguments w)
-    refine ⟨t, matchingStep .setStorage sel.active observed step, ?_, rfl⟩
+    refine ⟨t, executesRow .setStorage sel.active observed step, ?_, rfl⟩
     have live : t.curr_cid_phase = .Executing := executing
     constructor <;> try first | rw [registersOut] | rw [parents]
     case nextUtxo => rw [load, Int.add_zero] at next; exact next

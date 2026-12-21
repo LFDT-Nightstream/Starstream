@@ -43,7 +43,7 @@ theorem advanceBeginExecution {w m f s} (sel : ExecutionRows.Selected .beginExec
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
     (rep : Represents (registers (circuit.stateIn w)) m s) (wf : WellFormed s)
     (entry : EntryIds w) :
-    ∃ t, MatchingStep w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧
+    ∃ t, ExecutesRow w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧
       t.tx_signers = s.tx_signers := by
   obtain ⟨before, txOut, ready, noFrames, phaseOut, headOut, depthOut⟩ := ExecutionRows.beginState sel satisfied
   have loading : s.tx_phase = .Loading := by
@@ -66,7 +66,7 @@ theorem advanceBeginExecution {w m f s} (sel : ExecutionRows.Selected .beginExec
   have step := beginExecutionStep s script arguments (entryResourceIds w) (Operands.validArguments w)
     loading abi (by simpa only [entryResourceIds, Slots.length, List.length_map, List.length_range] using resourceSlotsEq)
     loaded
-  refine ⟨t, matchingStep .beginExecution sel.active rfl step, ?_, rfl⟩
+  refine ⟨t, executesRow .beginExecution sel.active rfl step, ?_, rfl⟩
   obtain ⟨_, _, _, stack, head, depth, arenaLength, parentMap, ctx, _, _, nextCoord, nextUtxo, _,
     resources, counts, stamps, tokens, _, _, scan, ordinals⟩ := rep
   rw [registersIn] at stack head depth arenaLength ctx nextCoord nextUtxo resources stamps tokens

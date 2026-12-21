@@ -2,7 +2,8 @@
 
 The proof covers all 35 selectors. Each non-padding row determines an event
 accepted by [Starstream.step](../../starstream-interleaving-spec/spec/Starstream.lean).
-Padding leaves the abstract state unchanged.
+For guest events it also proves which coroutine records the event. Padding
+leaves the abstract state unchanged.
 
 ## Running
 
@@ -30,7 +31,8 @@ A reviewer only needs to audit the theorem statements and definitions they refer
   - `wellFormedInitial`, `wellFormedPreserved`, `wellFormedReachable` establish the invariant for native execution. `witnessConsistent` checks non-vacuity of `Represents`.
 - **[Statement.lean](TraceRefinement/Statement.lean)** (plus re-exported definitions in `Bridge/` and `Circuit/`) — proof-free theorem vocabulary: `Represents`, `MatchingStep`, `initialCarried`, `initialMemory`, `initialTransaction`, `ValidStatement`, `transactionCommitment`, `toSpecStatement`, `RootsMatch`, `RootsComplete`, `GuestEvent`, `coroutineEvents`, `ImplementsCompression`, `IoHashBreak`, and `FoldBreak`.
 - **[GuestEvents.lean](TraceRefinement/Bridge/GuestEvents.lean)** decodes the committed payload into a specification event. `rowEvent` calls `GuestEvent.toEvent` for all 27 guest opcodes. Only the seven opcodes without a guest payload use `hostEvent`.
-- **[Starstream.lean](../../starstream-interleaving-spec/spec/Starstream.lean)** defines the event and the executable transition. `MatchingStep` requires `MatchesEvent w e` and `Starstream.step s e = some t` for the same event.
+- **[Starstream.lean](../../starstream-interleaving-spec/spec/Starstream.lean)** defines the event and the executable transition. `MatchingStep` requires `MatchesEvent w e`, `Starstream.step s e = some t` and `GuestAgreement w s e t` for the same event.
+- **[Statement.lean](TraceRefinement/Statement.lean)** defines `eventOwner` from the specification states before and after the step. `GuestAgreement` equates the decoded guest entry with that owner and event, including the absence of an entry for host-only steps.
 
 | Directory | Role |
 | --- | --- |

@@ -18,7 +18,7 @@ theorem advanceRegistration {op : ExecutionRows.Opcode} {w m f s}
     (which : op = .yieldBegin ∨ op = .registerMethod) (sel : ExecutionRows.Selected op w)
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
     (rep : Represents (registers (circuit.stateIn w)) m s) (wf : WellFormed s) :
-    ∃ t, MatchingStep w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧
+    ∃ t, ExecutesRow w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧
       t.tx_signers = s.tx_signers := by
   obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, _,
     resources, counts, stamps, tokens, _, _, scan, ordinals⟩ := rep
@@ -31,7 +31,7 @@ theorem advanceRegistration {op : ExecutionRows.Opcode} {w m f s}
     revert eq; cases s.tx_phase <;> decide
   have nonempty : 0 < Slots.length s.call_stack := stack ▸ ExecutionRows.rowStackPositive sel satisfied exec
   let t := if op = .yieldBegin then afterYieldBegin s else afterRegisterMethod s (Operands.eventIdentity w)
-  have step : MatchingStep w s t ∧ MethodCounts f t ∧
+  have step : ExecutesRow w s t ∧ MethodCounts f t ∧
       AbiMethods (word w (CircuitRow.column "COL_METHOD_DICTIONARY_LEN_AFTER")) f t ∧
       MethodMembership (word w (CircuitRow.column "COL_METHOD_DICTIONARY_LEN_AFTER")) f t ∧
       circuit.env w (CircuitRow.column "COL_CURR_PHASE_AFTER") = 3 ∧
@@ -49,7 +49,7 @@ theorem advanceRegistration {op : ExecutionRows.Opcode} {w m f s}
       have stackLive : s.call_stack ≠ [] := by intro he; simp [he, Slots.length] at nonempty
       have allowed : Allowed s .YieldBegin := by
         simp [Allowed, guest_allowed, is_token, txPhase, utxo, executing, stackLive]
-      exact ⟨matchingStep .yieldBegin sel.active rfl
+      exact ⟨executesRow .yieldBegin sel.active rfl
         (yieldBeginStep s allowed balanced (by rw [utxo]; rfl)), reset,
         ordinals.clear (by decide) sel satisfied replay rfl, stamps.reset wf sel satisfied replay curr, phaseOut, headOut, depthOut⟩
     · obtain ⟨phaseIn, phaseOut, headOut, depthOut⟩ := ExecutionRows.registerPhase sel satisfied
@@ -66,7 +66,7 @@ theorem advanceRegistration {op : ExecutionRows.Opcode} {w m f s}
       have allowed : Allowed s .RegisterMethod := by
         rcases registering with h | h <;>
           simp [Allowed, guest_allowed, is_token, txPhase, utxo, h, stackLive]
-      exact ⟨matchingStep .registerMethod sel.active rfl
+      exact ⟨executesRow .registerMethod sel.active rfl
         (registerMethodStep s _ wf allowed (by rw [utxo]; rfl) room),
         updated, ordinals.append counts wf (by decide) sel satisfied replay utxo enabled rfl,
         stamps.append wf (by decide) sel satisfied replay utxo enabled rfl rfl, phaseOut, headOut, depthOut⟩
@@ -100,7 +100,7 @@ theorem advanceRegistration {op : ExecutionRows.Opcode} {w m f s}
 theorem advancePreloadMethod {w m f s} (sel : ExecutionRows.Selected .preloadMethod w)
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
     (rep : Represents (registers (circuit.stateIn w)) m s) (wf : WellFormed s) :
-    ∃ t, MatchingStep w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧
+    ∃ t, ExecutesRow w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧
       t.tx_signers = s.tx_signers := by
   obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _, nextCoord, nextUtxo, _,
     resources, counts, stamps, tokens, _, _, scan, ordinals⟩ := rep
@@ -121,7 +121,7 @@ theorem advancePreloadMethod {w m f s} (sel : ExecutionRows.Selected .preloadMet
   obtain ⟨room, updated⟩ := counts.append (t := t) wf (by decide) sel satisfied replay utxo enabled rfl rfl
   have step := preloadMethodStep s (Operands.eventIdentity w) wf loading (tokens.allocator.symm.trans noTokens)
     positive room
-  refine ⟨t, matchingStep .preloadMethod sel.active rfl step, ?_, rfl⟩
+  refine ⟨t, executesRow .preloadMethod sel.active rfl step, ?_, rfl⟩
   have parents := BoundaryReplay.parentUnwritten sel (by decide) replay
   have live : t.curr_cid_phase = .Executing := executing
   constructor <;> try first | rw [registersOut] | rw [parents]
