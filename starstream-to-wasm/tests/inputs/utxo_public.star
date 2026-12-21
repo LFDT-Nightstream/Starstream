@@ -77,7 +77,11 @@ test "Public methods in another constructor's nested yield" {
 }
 
 test "Constructor call chaining" {
-    emit Value(Counter::new().add(5));
+    emit Value(Counter::new().add(if (true) {
+        5
+    } else {
+        0
+    }));
 }
 
 test "Constructor call from a method of the same type" {

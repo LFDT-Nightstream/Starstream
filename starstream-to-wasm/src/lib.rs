@@ -2,7 +2,8 @@
 #![allow(clippy::too_many_arguments)]
 
 use std::cell::RefCell;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
+use std::iter;
 use std::ops::Range;
 use std::sync::Arc;
 use std::{borrow::Cow, collections::HashMap, rc::Rc};
@@ -3168,10 +3169,7 @@ impl Compiler {
                 left,
                 right,
             } => {
-                let lhs = self.visit_expr_stack(func, bb, locals, left.span, &left.node);
-                let rhs = self.visit_expr_stack(func, bb, locals, right.span, &right.node);
-                lhs?;
-                rhs?;
+                self.visit_operands(func, bb, locals, Vec::default(), [&**left, right])?;
                 match (&left.node.ty, &right.node.ty) {
                     (Type::Int(w), Type::Int(_)) => {
                         if self.options.check_overflows {
@@ -3195,10 +3193,7 @@ impl Compiler {
                 left,
                 right,
             } => {
-                let lhs = self.visit_expr_stack(func, bb, locals, left.span, &left.node);
-                let rhs = self.visit_expr_stack(func, bb, locals, right.span, &right.node);
-                lhs?;
-                rhs?;
+                self.visit_operands(func, bb, locals, Vec::default(), [&**left, right])?;
                 match (&left.node.ty, &right.node.ty) {
                     (Type::Int(w), Type::Int(_)) => {
                         if self.options.check_overflows {
@@ -3222,10 +3217,7 @@ impl Compiler {
                 left,
                 right,
             } => {
-                let lhs = self.visit_expr_stack(func, bb, locals, left.span, &left.node);
-                let rhs = self.visit_expr_stack(func, bb, locals, right.span, &right.node);
-                lhs?;
-                rhs?;
+                self.visit_operands(func, bb, locals, Vec::default(), [&**left, right])?;
                 match (&left.node.ty, &right.node.ty) {
                     (Type::Int(w), Type::Int(_)) => {
                         if self.options.check_overflows {
@@ -3249,10 +3241,7 @@ impl Compiler {
                 left,
                 right,
             } => {
-                let lhs = self.visit_expr_stack(func, bb, locals, left.span, &left.node);
-                let rhs = self.visit_expr_stack(func, bb, locals, right.span, &right.node);
-                lhs?;
-                rhs?;
+                self.visit_operands(func, bb, locals, Vec::default(), [&**left, right])?;
                 match (&left.node.ty, &right.node.ty) {
                     (Type::Int(w), Type::Int(_)) => {
                         if !w.is_signed() {
@@ -3282,10 +3271,7 @@ impl Compiler {
                 left,
                 right,
             } => {
-                let lhs = self.visit_expr_stack(func, bb, locals, left.span, &left.node);
-                let rhs = self.visit_expr_stack(func, bb, locals, right.span, &right.node);
-                lhs?;
-                rhs?;
+                self.visit_operands(func, bb, locals, Vec::default(), [&**left, right])?;
                 match (&left.node.ty, &right.node.ty) {
                     (Type::Int(w), Type::Int(_)) => {
                         if w.is_signed() {
@@ -3309,10 +3295,7 @@ impl Compiler {
                 left,
                 right,
             } => {
-                let lhs = self.visit_expr_stack(func, bb, locals, left.span, &left.node);
-                let rhs = self.visit_expr_stack(func, bb, locals, right.span, &right.node);
-                lhs?;
-                rhs?;
+                self.visit_operands(func, bb, locals, Vec::default(), [&**left, right])?;
                 match (&left.node.ty, &right.node.ty) {
                     (Type::Int(w), Type::Int(_)) => {
                         match (op, w.is_64bit()) {
@@ -3348,10 +3331,7 @@ impl Compiler {
                 left,
                 right,
             } => {
-                let lhs = self.visit_expr_stack(func, bb, locals, left.span, &left.node);
-                let rhs = self.visit_expr_stack(func, bb, locals, right.span, &right.node);
-                lhs?;
-                rhs?;
+                self.visit_operands(func, bb, locals, Vec::default(), [&**left, right])?;
                 match (&left.node.ty, &right.node.ty) {
                     (Type::Int(w), Type::Int(_)) => {
                         if self.options.check_overflows {
@@ -3379,10 +3359,7 @@ impl Compiler {
                 left,
                 right,
             } => {
-                let lhs = self.visit_expr_stack(func, bb, locals, left.span, &left.node);
-                let rhs = self.visit_expr_stack(func, bb, locals, right.span, &right.node);
-                lhs?;
-                rhs?;
+                self.visit_operands(func, bb, locals, Vec::default(), [&**left, right])?;
                 match (&left.node.ty, &right.node.ty) {
                     (Type::Int(w), Type::Int(_)) => {
                         if self.options.check_overflows {
@@ -3427,12 +3404,13 @@ impl Compiler {
                 // `-x` compiles to `0 - x`, so `-MIN` overflows like `0 - MIN`.
                 match &inner.node.ty {
                     Type::Int(w) => {
-                        if w.is_64bit() {
-                            func.instructions(bb).i64_const(0);
+                        let zero_type = if w.is_64bit() {
+                            ValType::I64
                         } else {
-                            func.instructions(bb).i32_const(0);
-                        }
-                        self.visit_expr_stack(func, bb, locals, inner.span, &inner.node)?;
+                            ValType::I32
+                        };
+                        zero(func.instructions(bb), zero_type);
+                        self.visit_operands(func, bb, locals, vec![zero_type], [&**inner])?;
                         if self.options.check_overflows {
                             let checked_sub = self.get_or_create_checked(CheckedOp::Sub, *w);
                             func.instructions(bb).call(checked_sub);
@@ -3467,10 +3445,7 @@ impl Compiler {
                 left,
                 right,
             } => {
-                let lhs = self.visit_expr_stack(func, bb, locals, left.span, &left.node);
-                let rhs = self.visit_expr_stack(func, bb, locals, right.span, &right.node);
-                lhs?;
-                rhs?;
+                self.visit_operands(func, bb, locals, Vec::default(), [&**left, right])?;
                 match (&left.node.ty, &right.node.ty) {
                     (Type::Int(w), Type::Int(_)) => {
                         if w.is_64bit() {
@@ -3496,10 +3471,7 @@ impl Compiler {
                 left,
                 right,
             } => {
-                let lhs = self.visit_expr_stack(func, bb, locals, left.span, &left.node);
-                let rhs = self.visit_expr_stack(func, bb, locals, right.span, &right.node);
-                lhs?;
-                rhs?;
+                self.visit_operands(func, bb, locals, Vec::default(), [&**left, right])?;
                 match (&left.node.ty, &right.node.ty) {
                     (Type::Int(w), Type::Int(_)) => {
                         if w.is_64bit() {
@@ -3525,10 +3497,7 @@ impl Compiler {
                 left,
                 right,
             } => {
-                let lhs = self.visit_expr_stack(func, bb, locals, left.span, &left.node);
-                let rhs = self.visit_expr_stack(func, bb, locals, right.span, &right.node);
-                lhs?;
-                rhs?;
+                self.visit_operands(func, bb, locals, Vec::default(), [&**left, right])?;
                 match (&left.node.ty, &right.node.ty) {
                     (Type::Int(w), Type::Int(_)) => {
                         if w.is_64bit() {
@@ -3560,10 +3529,7 @@ impl Compiler {
                 left,
                 right,
             } => {
-                let lhs = self.visit_expr_stack(func, bb, locals, left.span, &left.node);
-                let rhs = self.visit_expr_stack(func, bb, locals, right.span, &right.node);
-                lhs?;
-                rhs?;
+                self.visit_operands(func, bb, locals, Vec::default(), [&**left, right])?;
                 match (&left.node.ty, &right.node.ty) {
                     (Type::Int(w), Type::Int(_)) => {
                         if w.is_64bit() {
@@ -3595,10 +3561,7 @@ impl Compiler {
                 left,
                 right,
             } => {
-                let lhs = self.visit_expr_stack(func, bb, locals, left.span, &left.node);
-                let rhs = self.visit_expr_stack(func, bb, locals, right.span, &right.node);
-                lhs?;
-                rhs?;
+                self.visit_operands(func, bb, locals, Vec::default(), [&**left, right])?;
                 match (&left.node.ty, &right.node.ty) {
                     (Type::Int(w), Type::Int(_)) => {
                         if w.is_64bit() {
@@ -3630,10 +3593,7 @@ impl Compiler {
                 left,
                 right,
             } => {
-                let lhs = self.visit_expr_stack(func, bb, locals, left.span, &left.node);
-                let rhs = self.visit_expr_stack(func, bb, locals, right.span, &right.node);
-                lhs?;
-                rhs?;
+                self.visit_operands(func, bb, locals, Vec::default(), [&**left, right])?;
                 match (&left.node.ty, &right.node.ty) {
                     (Type::Int(w), Type::Int(_)) => {
                         if w.is_64bit() {
@@ -3891,10 +3851,7 @@ impl Compiler {
             // Data constructors
             TypedExprKind::Tuple(items) => {
                 // Tuples flatten onto the stack item by item, like records.
-                for item in items {
-                    self.visit_expr_stack(func, bb, locals, item.span, &item.node)?;
-                }
-                Ok(())
+                self.visit_operands(func, bb, locals, Vec::default(), items)
             }
             TypedExprKind::StructConstructor {
                 name: _,
@@ -3908,17 +3865,17 @@ impl Compiler {
                             .map(|f| (f.name.as_str(), &f.value))
                             .collect::<HashMap<_, _>>();
                         // NB: currently compiles in declaration order, not the order written in source.
-                        for field in &record.fields {
-                            let expr = fields
+                        let operands = record.fields.iter().map(|field| {
+                            *fields
                                 .get(field.name.as_str())
-                                .expect("StructLiteral missing field");
-                            self.visit_expr_stack(func, bb, locals, expr.span, &expr.node)?;
-                        }
+                                .expect("StructLiteral missing field")
+                        });
+                        self.visit_operands(func, bb, locals, Vec::default(), operands)?;
                     }
                     Type::Enum(enum_) => {
                         let mut dest_types = Vec::new();
                         _ = self.star_to_core_types(span, &mut dest_types, &expr.ty);
-                        let mut iter = dest_types.into_iter();
+                        let mut iter = dest_types.iter().copied();
 
                         // Push the discriminant
                         assert_eq!(iter.next(), Some(ValType::I32));
@@ -3939,7 +3896,8 @@ impl Compiler {
                             let expr = fields
                                 .get(field.name.as_str())
                                 .expect("StructConstructor missing field");
-                            self.visit_expr_stack(func, bb, locals, expr.span, &expr.node)?;
+                            let pushed = dest_types[..dest_types.len() - iter.len()].to_vec();
+                            self.visit_operands(func, bb, locals, pushed, [*expr])?;
                             self.enum_promote(func, bb, expr.span, &expr.node.ty, &mut iter);
                         }
 
@@ -3967,8 +3925,8 @@ impl Compiler {
                             if let Some(&core_fn_idx) =
                                 self.method_callables.get(&(target.node.ty.clone(), *name))
                             {
-                                self.visit_expr_stack(func, bb, locals, target.span, &target.node)?;
-                                self.visit_call(func, bb, locals, span, core_fn_idx, args)
+                                let operands = iter::once(&**target).chain(args);
+                                self.visit_call(func, bb, locals, span, core_fn_idx, operands)
                             } else if let Some(&core_fn_idx) = self.callables.get(name) {
                                 self.visit_call(func, bb, locals, span, core_fn_idx, args)
                             } else {
@@ -4002,7 +3960,7 @@ impl Compiler {
 
                         let mut dest_types = Vec::new();
                         _ = self.star_to_core_types(span, &mut dest_types, &expr.ty);
-                        let mut iter = dest_types.into_iter();
+                        let mut iter = dest_types.iter().copied();
 
                         // Push the discriminant
                         assert_eq!(iter.next(), Some(ValType::I32));
@@ -4011,7 +3969,8 @@ impl Compiler {
 
                         // Push the values
                         for f in args {
-                            self.visit_expr_stack(func, bb, locals, f.span, &f.node)?;
+                            let pushed = dest_types[..dest_types.len() - iter.len()].to_vec();
+                            self.visit_operands(func, bb, locals, pushed, [f])?;
                             self.enum_promote(func, bb, f.span, &f.node.ty, &mut iter);
                         }
 
@@ -4043,12 +4002,11 @@ impl Compiler {
                 // Store locals to globals (implicit storage)
                 // TODO: only store/load locals that are actually live at this yield point
                 // TODO: optimize number of global slots used
-                let locals = func.params_and_locals();
-                let globals = self.add_globals(locals.iter().copied(), &format!("yield{id}"));
-                for i in 0..locals.len() {
-                    func.instructions(bb)
-                        .local_get(i as u32)
-                        .global_set(globals + (i as u32));
+                let locals = func.locals_to_save();
+                let globals =
+                    self.add_globals(locals.iter().map(|&(.., ty)| ty), &format!("yield{id}"));
+                for (g, &(local, ..)) in (globals..).zip(&locals) {
+                    func.instructions(bb).local_get(local).global_set(g);
                 }
 
                 // Advertise explicit ABI methods and public methods at every yield.
@@ -4073,11 +4031,10 @@ impl Compiler {
                 *bb = bb_resume;
 
                 // Load globals to locals
-                for (i, ty) in locals.iter().enumerate() {
-                    let g = globals + (i as u32);
-                    func.instructions(bb).global_get(g).local_set(i as u32);
+                for (g, (local, ty)) in (globals..).zip(locals) {
+                    func.instructions(bb).global_get(g).local_set(local);
                     // Store 0 back to the global for better compression
-                    zero(func.instructions(bb), *ty);
+                    zero(func.instructions(bb), ty);
                     func.instructions(bb).global_set(g);
                 }
 
@@ -4086,19 +4043,55 @@ impl Compiler {
         }
     }
 
-    fn visit_call(
+    /// Visit `operands` in order, leaving their values on the stack above the
+    /// ones already `pushed`.
+    ///
+    /// Values on the stack are out of reach once a basic block ends, so they are
+    /// kept in locals while visiting an operand that may end it.
+    fn visit_operands<'a>(
+        &mut self,
+        func: &mut StFunction,
+        bb: &mut usize,
+        locals: &dyn Locals,
+        mut pushed: Vec<ValType>,
+        operands: impl IntoIterator<Item = &'a Spanned<TypedExpr>>,
+    ) -> Result<()> {
+        let mut ok = Ok(());
+        for Spanned { span, node } in operands {
+            let below = pushed.len() as u32;
+            _ = self.star_to_core_types(*span, &mut pushed, &node.ty);
+            let saved = (below > 0 && may_end_block(node)).then(|| {
+                let base = func.num_locals;
+                for &ty in &pushed {
+                    func.add_temporary(ty);
+                }
+                Var::Local(base).store(func.instructions(bb), below);
+                base
+            });
+            ok = self.visit_expr_stack(func, bb, locals, *span, node).and(ok);
+            if *bb == usize::MAX {
+                break;
+            }
+            if let Some(base) = saved {
+                let total = pushed.len() as u32;
+                Var::Local(base + below).store(func.instructions(bb), total - below);
+                Var::Local(base).load(func.instructions(bb), total);
+            }
+        }
+        ok
+    }
+
+    fn visit_call<'a>(
         &mut self,
         func: &mut StFunction,
         bb: &mut usize,
         locals: &dyn Locals,
         span: Span,
         core_fn_idx: u32,
-        args: &[Spanned<TypedExpr>],
+        operands: impl IntoIterator<Item = &'a Spanned<TypedExpr>>,
     ) -> Result<()> {
         _ = span;
-        for arg in args {
-            self.visit_expr_stack(func, bb, locals, arg.span, &arg.node)?;
-        }
+        self.visit_operands(func, bb, locals, Vec::default(), operands)?;
         func.instructions(bb).call(core_fn_idx);
         Ok(())
     }
@@ -5072,6 +5065,8 @@ struct StFunction {
     results: Vec<ValType>,
     locals: Vec<ValType>,
     num_locals: u32,
+    /// Locals which are not saved at a `yield`.
+    temporaries: HashSet<u32>,
     cfg: ControlFlowGraph,
 }
 
@@ -5094,11 +5089,26 @@ impl StFunction {
         id
     }
 
+    /// Add a local whose value is not needed after a `yield`.
+    fn add_temporary(&mut self, ty: ValType) -> u32 {
+        let id = self.add_locals([ty]);
+        self.temporaries.insert(id);
+        id
+    }
+
     fn params_and_locals(&self) -> Vec<ValType> {
         self.params
             .iter()
             .chain(self.locals.iter())
             .copied()
+            .collect()
+    }
+
+    /// Params and locals to save at a `yield`, with their types.
+    fn locals_to_save(&self) -> Vec<(u32, ValType)> {
+        (0..)
+            .zip(self.params_and_locals())
+            .filter(|(local, ..)| !self.temporaries.contains(local))
             .collect()
     }
 
@@ -5245,6 +5255,46 @@ pub fn to_kebab_case(name: &str) -> String {
     }
     out.truncate(out.trim_end_matches('-').len());
     out
+}
+
+/// Whether visiting `expr` may end the current basic block.
+fn may_end_block(expr: &TypedExpr) -> bool {
+    match &expr.kind {
+        TypedExprKind::ScopedName { .. } | TypedExprKind::Literal(..) | TypedExprKind::Error => {
+            false
+        }
+        TypedExprKind::Block(block) => {
+            block.statements.iter().any(|statement| match statement {
+                TypedStatement::Expression(expr)
+                | TypedStatement::Assignment { value: expr, .. } => may_end_block(&expr.node),
+                _ => true,
+            }) || block
+                .tail_expression
+                .as_ref()
+                .is_some_and(|tail| may_end_block(&tail.node))
+        }
+        TypedExprKind::Grouping(expr)
+        | TypedExprKind::Disclose { expr }
+        | TypedExprKind::Upcast { expr }
+        | TypedExprKind::FieldAccess { target: expr, .. }
+        | TypedExprKind::Unary { expr, .. } => may_end_block(&expr.node),
+        TypedExprKind::Binary { op, left, right } => {
+            matches!(op, BinaryOp::And | BinaryOp::Or)
+                || may_end_block(&left.node)
+                || may_end_block(&right.node)
+        }
+        TypedExprKind::Tuple(items) => items.iter().any(|item| may_end_block(&item.node)),
+        TypedExprKind::StructConstructor { fields, .. } => {
+            fields.iter().any(|field| may_end_block(&field.value.node))
+        }
+        TypedExprKind::Call { callee, args }
+        | TypedExprKind::Emit { callee, args }
+        | TypedExprKind::Raise { callee, args }
+        | TypedExprKind::Runtime { callee, args } => {
+            may_end_block(&callee.node) || args.iter().any(|arg| may_end_block(&arg.node))
+        }
+        _ => true,
+    }
 }
 
 fn zero(mut sink: InstructionSink, ty: ValType) {

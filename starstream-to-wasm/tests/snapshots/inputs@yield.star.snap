@@ -71,36 +71,138 @@ Program {
                                         Spanned {
                                             node: Expression(
                                                 Spanned {
+                                                    node: Binary {
+                                                        op: Add,
+                                                        left: Spanned {
+                                                            node: Literal(
+                                                                Integer(
+                                                                    IntegerLiteral {
+                                                                        digits: "1",
+                                                                        radix: Decimal,
+                                                                    },
+                                                                ),
+                                                            ),
+                                                            span: 82..83,
+                                                        },
+                                                        right: Spanned {
+                                                            node: Grouping(
+                                                                Spanned {
+                                                                    node: If {
+                                                                        branches: [
+                                                                            (
+                                                                                Bool(
+                                                                                    Spanned {
+                                                                                        node: Binary {
+                                                                                            op: Equal,
+                                                                                            left: Spanned {
+                                                                                                node: ScopedName(
+                                                                                                    [
+                                                                                                        Identifier {
+                                                                                                            name: "x",
+                                                                                                            span: 91..92,
+                                                                                                        },
+                                                                                                    ],
+                                                                                                ),
+                                                                                                span: 91..92,
+                                                                                            },
+                                                                                            right: Spanned {
+                                                                                                node: Literal(
+                                                                                                    Integer(
+                                                                                                        IntegerLiteral {
+                                                                                                            digits: "0",
+                                                                                                            radix: Decimal,
+                                                                                                        },
+                                                                                                    ),
+                                                                                                ),
+                                                                                                span: 96..97,
+                                                                                            },
+                                                                                        },
+                                                                                        span: 91..97,
+                                                                                    },
+                                                                                ),
+                                                                                Block {
+                                                                                    statements: [],
+                                                                                    tail_expression: Some(
+                                                                                        Spanned {
+                                                                                            node: Literal(
+                                                                                                Integer(
+                                                                                                    IntegerLiteral {
+                                                                                                        digits: "2",
+                                                                                                        radix: Decimal,
+                                                                                                    },
+                                                                                                ),
+                                                                                            ),
+                                                                                            span: 113..114,
+                                                                                        },
+                                                                                    ),
+                                                                                    span: 99..124,
+                                                                                },
+                                                                            ),
+                                                                        ],
+                                                                        else_branch: Some(
+                                                                            Block {
+                                                                                statements: [],
+                                                                                tail_expression: Some(
+                                                                                    Spanned {
+                                                                                        node: Literal(
+                                                                                            Integer(
+                                                                                                IntegerLiteral {
+                                                                                                    digits: "3",
+                                                                                                    radix: Decimal,
+                                                                                                },
+                                                                                            ),
+                                                                                        ),
+                                                                                        span: 144..145,
+                                                                                    },
+                                                                                ),
+                                                                                span: 130..155,
+                                                                            },
+                                                                        ),
+                                                                    },
+                                                                    span: 87..155,
+                                                                },
+                                                            ),
+                                                            span: 86..156,
+                                                        },
+                                                    },
+                                                    span: 82..156,
+                                                },
+                                            ),
+                                            span: 82..157,
+                                        },
+                                        Spanned {
+                                            node: Expression(
+                                                Spanned {
                                                     node: Yield {
                                                         abis: [
                                                             Identifier {
                                                                 name: "Foo",
-                                                                span: 88..91,
+                                                                span: 172..175,
                                                             },
                                                         ],
                                                     },
-                                                    span: 82..92,
+                                                    span: 166..176,
                                                 },
                                             ),
-                                            span: 82..93,
+                                            span: 166..177,
                                         },
                                     ],
                                     tail_expression: None,
-                                    span: 72..99,
+                                    span: 72..183,
                                 },
                             },
                         ),
                         AbiImpl {
                             abi: Identifier {
                                 name: "Foo",
-                                span: 110..113,
+                                span: 194..197,
                             },
                             parts: [
                                 FunctionDef {
                                     export: None,
                                     name: Identifier {
                                         name: "foo",
-                                        span: 127..130,
+                                        span: 211..214,
                                     },
                                     params: [],
                                     return_type: None,
@@ -108,13 +210,13 @@ Program {
                                         statements: [
                                             Spanned {
                                                 node: Resume {
-                                                    span: 147..153,
+                                                    span: 231..237,
                                                 },
-                                                span: 147..154,
+                                                span: 231..238,
                                             },
                                         ],
                                         tail_expression: None,
-                                        span: 133..164,
+                                        span: 217..248,
                                     },
                                 },
                             ],
@@ -122,7 +224,7 @@ Program {
                     ],
                 },
             ),
-            span: 27..172,
+            span: 27..256,
         },
     ],
 }
@@ -130,6 +232,39 @@ Program {
 ==== Inference trace ====
 T-Utxo: MyUtxo => 
   T-Fn: hello_utxo => ()
+    T-Expr: {hello_utxo: fn(x: i32) -> (), x: i32} ⊢ 1 + (if (x == 0) {
+    2
+} else {
+    3
+}); ⇒ ()
+      T-Bin-Add: {hello_utxo: fn(x: i32) -> (), x: i32} ⊢ 1 + (if (x == 0) {
+    2
+} else {
+    3
+}) ⇒ i64
+        T-Int: {hello_utxo: fn(x: i32) -> (), x: i32} ⊢ 1 ⇒ i64
+        T-Group: {hello_utxo: fn(x: i32) -> (), x: i32} ⊢ (if (x == 0) {
+    2
+} else {
+    3
+}) ⇒ i64
+          T-If: {hello_utxo: fn(x: i32) -> (), x: i32} ⊢ if (x == 0) {
+    2
+} else {
+    3
+} ⇒ ()
+            T-Bin-Eq: {hello_utxo: fn(x: i32) -> (), x: i32} ⊢ x == 0 ⇒ bool
+              T-Var: {hello_utxo: fn(x: i32) -> (), x: i32} ⊢ x ⇒ i32
+              T-Int: {hello_utxo: fn(x: i32) -> (), x: i32} ⊢ 0 ⇒ i64
+              Check-Eq: i32 vs i32 => ok
+                Unify-Var: i32 ~ i64 => {i32/t4}
+            Check-Bool: bool => ok
+            T-Tail: 2 => i64
+              T-Int: {hello_utxo: fn(x: i32) -> (), x: i32} ⊢ 2 ⇒ i64
+            T-Tail: 3 => i64
+              T-Int: {hello_utxo: fn(x: i32) -> (), x: i32} ⊢ 3 ⇒ i64
+            Unify-Var: i64 ~ i64 => {i64/t5}
+        Unify-Var: i64 ~ i64 => {i64/t3}
     T-Expr: {hello_utxo: fn(x: i32) -> (), x: i32} ⊢ yield(Foo); ⇒ ()
   T-Fn: foo => ()
     T-Resume: {foo: fn() -> (), hello_utxo: fn(x: i32) -> ()} ⊢ resume; ⇒ ()
@@ -233,6 +368,147 @@ TypedProgram {
                                     Expression(
                                         Spanned {
                                             node: TypedExpr {
+                                                ty: Int(
+                                                    I64,
+                                                ),
+                                                kind: Binary {
+                                                    op: Add,
+                                                    left: Spanned {
+                                                        node: TypedExpr {
+                                                            ty: Int(
+                                                                I64,
+                                                            ),
+                                                            kind: Literal(
+                                                                Integer(
+                                                                    IntegerLiteral {
+                                                                        digits: "1",
+                                                                        radix: Decimal,
+                                                                    },
+                                                                ),
+                                                            ),
+                                                        },
+                                                        span: 82..83,
+                                                    },
+                                                    right: Spanned {
+                                                        node: TypedExpr {
+                                                            ty: Int(
+                                                                I64,
+                                                            ),
+                                                            kind: Grouping(
+                                                                Spanned {
+                                                                    node: TypedExpr {
+                                                                        ty: Int(
+                                                                            I64,
+                                                                        ),
+                                                                        kind: If {
+                                                                            branches: [
+                                                                                (
+                                                                                    Bool(
+                                                                                        Spanned {
+                                                                                            node: TypedExpr {
+                                                                                                ty: Bool,
+                                                                                                kind: Binary {
+                                                                                                    op: Equal,
+                                                                                                    left: Spanned {
+                                                                                                        node: TypedExpr {
+                                                                                                            ty: Int(
+                                                                                                                I32,
+                                                                                                            ),
+                                                                                                            kind: ScopedName {
+                                                                                                                name: [
+                                                                                                                    Identifier {
+                                                                                                                        name: "x",
+                                                                                                                        span: 91..92,
+                                                                                                                    },
+                                                                                                                ],
+                                                                                                                constant: None,
+                                                                                                            },
+                                                                                                        },
+                                                                                                        span: 91..92,
+                                                                                                    },
+                                                                                                    right: Spanned {
+                                                                                                        node: TypedExpr {
+                                                                                                            ty: Int(
+                                                                                                                I32,
+                                                                                                            ),
+                                                                                                            kind: Literal(
+                                                                                                                Integer(
+                                                                                                                    IntegerLiteral {
+                                                                                                                        digits: "0",
+                                                                                                                        radix: Decimal,
+                                                                                                                    },
+                                                                                                                ),
+                                                                                                            ),
+                                                                                                        },
+                                                                                                        span: 96..97,
+                                                                                                    },
+                                                                                                },
+                                                                                            },
+                                                                                            span: 91..97,
+                                                                                        },
+                                                                                    ),
+                                                                                    TypedBlock {
+                                                                                        statements: [],
+                                                                                        tail_expression: Some(
+                                                                                            Spanned {
+                                                                                                node: TypedExpr {
+                                                                                                    ty: Int(
+                                                                                                        I64,
+                                                                                                    ),
+                                                                                                    kind: Literal(
+                                                                                                        Integer(
+                                                                                                            IntegerLiteral {
+                                                                                                                digits: "2",
+                                                                                                                radix: Decimal,
+                                                                                                            },
+                                                                                                        ),
+                                                                                                    ),
+                                                                                                },
+                                                                                                span: 113..114,
+                                                                                            },
+                                                                                        ),
+                                                                                    },
+                                                                                ),
+                                                                            ],
+                                                                            else_branch: Some(
+                                                                                TypedBlock {
+                                                                                    statements: [],
+                                                                                    tail_expression: Some(
+                                                                                        Spanned {
+                                                                                            node: TypedExpr {
+                                                                                                ty: Int(
+                                                                                                    I64,
+                                                                                                ),
+                                                                                                kind: Literal(
+                                                                                                    Integer(
+                                                                                                        IntegerLiteral {
+                                                                                                            digits: "3",
+                                                                                                            radix: Decimal,
+                                                                                                        },
+                                                                                                    ),
+                                                                                                ),
+                                                                                            },
+                                                                                            span: 144..145,
+                                                                                        },
+                                                                                    ),
+                                                                                },
+                                                                            ),
+                                                                        },
+                                                                    },
+                                                                    span: 87..155,
+                                                                },
+                                                            ),
+                                                        },
+                                                        span: 86..156,
+                                                    },
+                                                },
+                                            },
+                                            span: 82..156,
+                                        },
+                                    ),
+                                    Expression(
+                                        Spanned {
+                                            node: TypedExpr {
                                                 ty: Unit,
                                                 kind: Yield {
                                                     abis: [
@@ -265,7 +541,7 @@ TypedProgram {
                                                     ],
                                                 },
                                             },
-                                            span: 82..92,
+                                            span: 166..176,
                                         },
                                     ),
                                 ],
@@ -274,7 +550,7 @@ TypedProgram {
                         },
                     ),
                     AbiImpl {
-                        span: 110..113,
+                        span: 194..197,
                         abi: AbiType {
                             name: Identifier {
                                 name: "Foo",
@@ -306,12 +582,12 @@ TypedProgram {
                                 export: None,
                                 name: Identifier {
                                     name: "foo",
-                                    span: 127..130,
+                                    span: 211..214,
                                 },
                                 id: NameId(7),
                                 ty: FunctionType {
                                     kind: Normal,
-                                    name_span: 127..130,
+                                    name_span: 211..214,
                                     params: [],
                                     result: Unit,
                                     callee: Some(
@@ -406,9 +682,10 @@ TypedProgram {
   (type (;5;) (func (param i32 i64 i64 i64 i64)))
   (type (;6;) (func (param i32) (result i64)))
   (type (;7;) (func (param i32) (result i32)))
-  (type (;8;) (func (param i32 i32) (result i32)))
-  (type (;9;) (func (param i32) (result i32 i32 i32 i32)))
-  (type (;10;) (func (param i32 i32 i32 i32 i32) (result i32)))
+  (type (;8;) (func (param i64 i64) (result i64)))
+  (type (;9;) (func (param i32 i32) (result i32)))
+  (type (;10;) (func (param i32) (result i32 i32 i32 i32)))
+  (type (;11;) (func (param i32 i32 i32 i32 i32) (result i32)))
   (import "starstream:std/builtin" "[resource-drop]utxo" (func (;0;) (type 0) (param i32)))
   (import "starstream:std/builtin" "[method]utxo.has-method" (func (;1;) (type 1) (param i32 i64 i64 i64 i64) (result i32)))
   (import "starstream:std/builtin" "[resource-drop]token" (func (;2;) (type 0) (param i32)))
@@ -438,10 +715,10 @@ TypedProgram {
   (global (;2;) (mut i32) (i32.const 0))
   (global (;3;) (mut i32) (i32.const 0))
   (global (;4;) (mut i32) (i32.const 0))
-  (export "my-utxo#[static]utxo.hello-utxo" (func 24))
-  (export "my-utxo#[method]utxo.foo" (func 26))
-  (export "my-utxo#get-storage" (func 28))
-  (export "my-utxo#set-storage" (func 29))
+  (export "my-utxo#[static]utxo.hello-utxo" (func 25))
+  (export "my-utxo#[method]utxo.foo" (func 27))
+  (export "my-utxo#get-storage" (func 29))
+  (export "my-utxo#set-storage" (func 30))
   (export "memory" (memory 0))
   (func (;23;) (type 4)
     (call 9
@@ -451,16 +728,55 @@ TypedProgram {
         (i32.ne
           (global.get 0)
           (i32.const 1)))
-      (return_call 25))
+      (return_call 26))
     (unreachable)
   )
-  (func (;24;) (type 8) (param i32 i32) (result i32)
-    (local i32)
-    (local.set 2
-      (call 18
-        (i32.const 0)))
-    (global.set 1
-      (local.get 0))
+  (func (;24;) (type 8) (param i64 i64) (result i64)
+    (local i64)
+    (local.tee 2
+      (i64.add
+        (local.get 0)
+        (local.get 1)))
+    (if ;; label = @1
+      (i32.ne
+        (i32.and
+          (i64.ge_s
+            (i64.xor
+              (local.get 0)
+              (local.get 1))
+            (i64.const 0))
+          (i64.lt_s
+            (i64.xor
+              (local.get 2)
+              (local.get 0))
+            (i64.const 0)))
+        (i32.const 0))
+      (then
+        (unreachable)))
+  )
+  (func (;25;) (type 9) (param i32 i32) (result i32)
+    (local i32 i64 i64)
+    (local.set 4
+      (block (result i64) ;; label = @1
+        (block ;; label = @2
+          (local.set 2
+            (call 18
+              (i32.const 0)))
+          (global.set 1
+            (local.get 0))
+          (local.set 3
+            (i64.const 1))
+          (br_if 0 (;@2;)
+            (i32.eq
+              (local.get 1)
+              (i32.const 0)))
+          (br 1 (;@1;)
+            (i64.const 3)))
+        (i64.const 2)))
+    (drop
+      (call 24
+        (local.get 3)
+        (local.get 4)))
     (global.set 0
       (i32.const 1))
     (global.set 2
@@ -477,7 +793,7 @@ TypedProgram {
       (i64.const -5843589418109203719))
     (local.get 2)
   )
-  (func (;25;) (type 4)
+  (func (;26;) (type 4)
     (local i32)
     (local.set 0
       (global.get 2))
@@ -490,19 +806,19 @@ TypedProgram {
     (call 8
       (local.get 0))
   )
-  (func (;26;) (type 0) (param i32)
+  (func (;27;) (type 0) (param i32)
     (return_call 23)
   )
-  (func (;27;) (type 9) (param i32) (result i32 i32 i32 i32)
+  (func (;28;) (type 10) (param i32) (result i32 i32 i32 i32)
     (global.get 0)
     (global.get 2)
     (global.get 3)
     (global.get 4)
   )
-  (func (;28;) (type 7) (param i32) (result i32)
+  (func (;29;) (type 7) (param i32) (result i32)
     (local i32 i32 i32 i32 i32)
     (i32.const 4)
-    (call 27
+    (call 28
       (local.get 0))
     (local.set 5)
     (local.set 4)
@@ -522,7 +838,7 @@ TypedProgram {
       (local.get 5))
     (i32.const 4)
   )
-  (func (;29;) (type 10) (param i32 i32 i32 i32 i32) (result i32)
+  (func (;30;) (type 11) (param i32 i32 i32 i32 i32) (result i32)
     (global.set 1
       (local.get 0))
     (global.set 0

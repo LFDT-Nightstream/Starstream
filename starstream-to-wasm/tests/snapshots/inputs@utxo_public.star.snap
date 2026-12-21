@@ -1409,34 +1409,78 @@ Program {
                                                         },
                                                         args: [
                                                             Spanned {
-                                                                node: Literal(
-                                                                    Integer(
-                                                                        IntegerLiteral {
-                                                                            digits: "5",
-                                                                            radix: Decimal,
+                                                                node: If {
+                                                                    branches: [
+                                                                        (
+                                                                            Bool(
+                                                                                Spanned {
+                                                                                    node: Literal(
+                                                                                        Boolean(
+                                                                                            true,
+                                                                                        ),
+                                                                                    ),
+                                                                                    span: 1464..1468,
+                                                                                },
+                                                                            ),
+                                                                            Block {
+                                                                                statements: [],
+                                                                                tail_expression: Some(
+                                                                                    Spanned {
+                                                                                        node: Literal(
+                                                                                            Integer(
+                                                                                                IntegerLiteral {
+                                                                                                    digits: "5",
+                                                                                                    radix: Decimal,
+                                                                                                },
+                                                                                            ),
+                                                                                        ),
+                                                                                        span: 1480..1481,
+                                                                                    },
+                                                                                ),
+                                                                                span: 1470..1487,
+                                                                            },
+                                                                        ),
+                                                                    ],
+                                                                    else_branch: Some(
+                                                                        Block {
+                                                                            statements: [],
+                                                                            tail_expression: Some(
+                                                                                Spanned {
+                                                                                    node: Literal(
+                                                                                        Integer(
+                                                                                            IntegerLiteral {
+                                                                                                digits: "0",
+                                                                                                radix: Decimal,
+                                                                                            },
+                                                                                        ),
+                                                                                    ),
+                                                                                    span: 1503..1504,
+                                                                                },
+                                                                            ),
+                                                                            span: 1493..1510,
                                                                         },
                                                                     ),
-                                                                ),
-                                                                span: 1460..1461,
+                                                                },
+                                                                span: 1460..1510,
                                                             },
                                                         ],
                                                     },
-                                                    span: 1441..1462,
+                                                    span: 1441..1511,
                                                 },
                                             ],
                                         },
-                                        span: 1430..1463,
+                                        span: 1430..1512,
                                     },
                                 ),
-                                span: 1430..1464,
+                                span: 1430..1513,
                             },
                         ],
                         tail_expression: None,
-                        span: 1424..1466,
+                        span: 1424..1515,
                     },
                 },
             ),
-            span: 1391..1466,
+            span: 1391..1515,
         },
         Spanned {
             node: Test(
@@ -1444,7 +1488,7 @@ Program {
                     description: Some(
                         StringLiteral {
                             value: "Constructor call from a method of the same type",
-                            span: 1473..1522,
+                            span: 1522..1571,
                         },
                     ),
                     body: Block {
@@ -1457,7 +1501,7 @@ Program {
                                         [
                                             Identifier {
                                                 name: "counter",
-                                                span: 1533..1540,
+                                                span: 1582..1589,
                                             },
                                         ],
                                     ),
@@ -1469,23 +1513,23 @@ Program {
                                                     [
                                                         Identifier {
                                                             name: "Counter",
-                                                            span: 1543..1550,
+                                                            span: 1592..1599,
                                                         },
                                                         Identifier {
                                                             name: "new",
-                                                            span: 1552..1555,
+                                                            span: 1601..1604,
                                                         },
                                                     ],
                                                 ),
-                                                span: 1543..1555,
+                                                span: 1592..1604,
                                             },
                                             args: [],
                                         },
-                                        span: 1543..1557,
+                                        span: 1592..1606,
                                     },
                                     else_branch: None,
                                 },
-                                span: 1529..1558,
+                                span: 1578..1607,
                             },
                             Spanned {
                                 node: Expression(
@@ -1498,25 +1542,25 @@ Program {
                                                             [
                                                                 Identifier {
                                                                     name: "counter",
-                                                                    span: 1563..1570,
+                                                                    span: 1612..1619,
                                                                 },
                                                             ],
                                                         ),
-                                                        span: 1563..1570,
+                                                        span: 1612..1619,
                                                     },
                                                     field: Identifier {
                                                         name: "spawn",
-                                                        span: 1571..1576,
+                                                        span: 1620..1625,
                                                     },
                                                 },
-                                                span: 1563..1576,
+                                                span: 1612..1625,
                                             },
                                             args: [],
                                         },
-                                        span: 1563..1578,
+                                        span: 1612..1627,
                                     },
                                 ),
-                                span: 1563..1579,
+                                span: 1612..1628,
                             },
                             Spanned {
                                 node: Expression(
@@ -1527,11 +1571,11 @@ Program {
                                                     [
                                                         Identifier {
                                                             name: "report",
-                                                            span: 1584..1590,
+                                                            span: 1633..1639,
                                                         },
                                                     ],
                                                 ),
-                                                span: 1584..1590,
+                                                span: 1633..1639,
                                             },
                                             args: [
                                                 Spanned {
@@ -1543,18 +1587,18 @@ Program {
                                                                         [
                                                                             Identifier {
                                                                                 name: "counter",
-                                                                                span: 1591..1598,
+                                                                                span: 1640..1647,
                                                                             },
                                                                         ],
                                                                     ),
-                                                                    span: 1591..1598,
+                                                                    span: 1640..1647,
                                                                 },
                                                                 field: Identifier {
                                                                     name: "add",
-                                                                    span: 1599..1602,
+                                                                    span: 1648..1651,
                                                                 },
                                                             },
-                                                            span: 1591..1602,
+                                                            span: 1640..1651,
                                                         },
                                                         args: [
                                                             Spanned {
@@ -1566,26 +1610,26 @@ Program {
                                                                         },
                                                                     ),
                                                                 ),
-                                                                span: 1603..1604,
+                                                                span: 1652..1653,
                                                             },
                                                         ],
                                                     },
-                                                    span: 1591..1605,
+                                                    span: 1640..1654,
                                                 },
                                             ],
                                         },
-                                        span: 1584..1606,
+                                        span: 1633..1655,
                                     },
                                 ),
-                                span: 1584..1607,
+                                span: 1633..1656,
                             },
                         ],
                         tail_expression: None,
-                        span: 1523..1609,
+                        span: 1572..1658,
                     },
                 },
             ),
-            span: 1468..1609,
+            span: 1517..1658,
         },
     ],
 }
@@ -1752,15 +1796,38 @@ T-Test: "Public methods in another constructor's nested yield" => ()
       Unify-Const: i64 ~ i64 => {}
 
 T-Test: "Constructor call chaining" => ()
-  T-Expr: {report: fn(value: i64) -> ()} ⊢ emit Value(Counter::new().add(5)); ⇒ ()
-    T-Call: {report: fn(value: i64) -> ()} ⊢ emit Value(Counter::new().add(5)) ⇒ ()
+  T-Expr: {report: fn(value: i64) -> ()} ⊢ emit Value(Counter::new().add(if (true) {
+    5
+} else {
+    0
+})); ⇒ ()
+    T-Call: {report: fn(value: i64) -> ()} ⊢ emit Value(Counter::new().add(if (true) {
+    5
+} else {
+    0
+})) ⇒ ()
       T-Var: {report: fn(value: i64) -> ()} ⊢ Value ⇒ event(value: i64) -> ()
-      T-Call: {report: fn(value: i64) -> ()} ⊢ Counter::new().add(5) ⇒ i64
+      T-Call: {report: fn(value: i64) -> ()} ⊢ Counter::new().add(if (true) {
+    5
+} else {
+    0
+}) ⇒ i64
         T-FieldAccess: {report: fn(value: i64) -> ()} ⊢ Counter::new().add ⇒ fn(x: i64) -> i64
           T-Call: {report: fn(value: i64) -> ()} ⊢ Counter::new() ⇒ Counter
             T-Var: {report: fn(value: i64) -> ()} ⊢ Counter::new ⇒ fn() -> Counter
-        T-Int: {report: fn(value: i64) -> ()} ⊢ 5 ⇒ i64
-        Unify-Var: i64 ~ i64 => {i64/t14}
+        T-If: {report: fn(value: i64) -> ()} ⊢ if (true) {
+    5
+} else {
+    0
+} ⇒ ()
+          T-Bool: {report: fn(value: i64) -> ()} ⊢ true ⇒ bool
+          Check-Bool: bool => ok
+          T-Tail: 5 => i64
+            T-Int: {report: fn(value: i64) -> ()} ⊢ 5 ⇒ i64
+          T-Tail: 0 => i64
+            T-Int: {report: fn(value: i64) -> ()} ⊢ 0 ⇒ i64
+          Unify-Var: i64 ~ i64 => {i64/t14}
+        Unify-Var: i64 ~ i64 => {i64/t15}
       Unify-Const: i64 ~ i64 => {}
 
 T-Test: "Constructor call from a method of the same type" => ()
@@ -1778,7 +1845,7 @@ T-Test: "Constructor call from a method of the same type" => ()
         T-FieldAccess: {counter: Counter, report: fn(value: i64) -> ()} ⊢ counter.add ⇒ fn(x: i64) -> i64
           T-Var: {counter: Counter, report: fn(value: i64) -> ()} ⊢ counter ⇒ Counter
         T-Int: {counter: Counter, report: fn(value: i64) -> ()} ⊢ 5 ⇒ i64
-        Unify-Var: i64 ~ i64 => {i64/t15}
+        Unify-Var: i64 ~ i64 => {i64/t16}
       Unify-Const: i64 ~ i64 => {}
 
 ==== Typed AST ====
@@ -6410,16 +6477,71 @@ TypedProgram {
                                                                     ty: Int(
                                                                         I64,
                                                                     ),
-                                                                    kind: Literal(
-                                                                        Integer(
-                                                                            IntegerLiteral {
-                                                                                digits: "5",
-                                                                                radix: Decimal,
+                                                                    kind: If {
+                                                                        branches: [
+                                                                            (
+                                                                                Bool(
+                                                                                    Spanned {
+                                                                                        node: TypedExpr {
+                                                                                            ty: Bool,
+                                                                                            kind: Literal(
+                                                                                                Boolean(
+                                                                                                    true,
+                                                                                                ),
+                                                                                            ),
+                                                                                        },
+                                                                                        span: 1464..1468,
+                                                                                    },
+                                                                                ),
+                                                                                TypedBlock {
+                                                                                    statements: [],
+                                                                                    tail_expression: Some(
+                                                                                        Spanned {
+                                                                                            node: TypedExpr {
+                                                                                                ty: Int(
+                                                                                                    I64,
+                                                                                                ),
+                                                                                                kind: Literal(
+                                                                                                    Integer(
+                                                                                                        IntegerLiteral {
+                                                                                                            digits: "5",
+                                                                                                            radix: Decimal,
+                                                                                                        },
+                                                                                                    ),
+                                                                                                ),
+                                                                                            },
+                                                                                            span: 1480..1481,
+                                                                                        },
+                                                                                    ),
+                                                                                },
+                                                                            ),
+                                                                        ],
+                                                                        else_branch: Some(
+                                                                            TypedBlock {
+                                                                                statements: [],
+                                                                                tail_expression: Some(
+                                                                                    Spanned {
+                                                                                        node: TypedExpr {
+                                                                                            ty: Int(
+                                                                                                I64,
+                                                                                            ),
+                                                                                            kind: Literal(
+                                                                                                Integer(
+                                                                                                    IntegerLiteral {
+                                                                                                        digits: "0",
+                                                                                                        radix: Decimal,
+                                                                                                    },
+                                                                                                ),
+                                                                                            ),
+                                                                                        },
+                                                                                        span: 1503..1504,
+                                                                                    },
+                                                                                ),
                                                                             },
                                                                         ),
-                                                                    ),
+                                                                    },
                                                                 },
-                                                                span: 1460..1461,
+                                                                span: 1460..1510,
                                                             },
                                                         ],
                                                     },
@@ -6442,7 +6564,7 @@ TypedProgram {
                 description: Some(
                     StringLiteral {
                         value: "Constructor call from a method of the same type",
-                        span: 1473..1522,
+                        span: 1522..1571,
                     },
                 ),
                 body: TypedBlock {
@@ -6453,7 +6575,7 @@ TypedProgram {
                             pattern: Binding(
                                 Identifier {
                                     name: "counter",
-                                    span: 1533..1540,
+                                    span: 1582..1589,
                                 },
                             ),
                             value: Spanned {
@@ -6687,11 +6809,11 @@ TypedProgram {
                                                     name: [
                                                         Identifier {
                                                             name: "Counter",
-                                                            span: 1543..1550,
+                                                            span: 1592..1599,
                                                         },
                                                         Identifier {
                                                             name: "new",
-                                                            span: 1552..1555,
+                                                            span: 1601..1604,
                                                         },
                                                     ],
                                                     constant: Some(
@@ -6699,12 +6821,12 @@ TypedProgram {
                                                     ),
                                                 },
                                             },
-                                            span: 1543..1555,
+                                            span: 1592..1604,
                                         },
                                         args: [],
                                     },
                                 },
-                                span: 1543..1555,
+                                span: 1592..1604,
                             },
                             else_branch: None,
                         },
@@ -6840,26 +6962,26 @@ TypedProgram {
                                                                 name: [
                                                                     Identifier {
                                                                         name: "counter",
-                                                                        span: 1563..1570,
+                                                                        span: 1612..1619,
                                                                     },
                                                                 ],
                                                                 constant: None,
                                                             },
                                                         },
-                                                        span: 1563..1570,
+                                                        span: 1612..1619,
                                                     },
                                                     field: Identifier {
                                                         name: "spawn",
-                                                        span: 1571..1576,
+                                                        span: 1620..1625,
                                                     },
                                                 },
                                             },
-                                            span: 1563..1576,
+                                            span: 1612..1625,
                                         },
                                         args: [],
                                     },
                                 },
-                                span: 1563..1576,
+                                span: 1612..1625,
                             },
                         ),
                         Expression(
@@ -6898,13 +7020,13 @@ TypedProgram {
                                                     name: [
                                                         Identifier {
                                                             name: "report",
-                                                            span: 1584..1590,
+                                                            span: 1633..1639,
                                                         },
                                                     ],
                                                     constant: None,
                                                 },
                                             },
-                                            span: 1584..1590,
+                                            span: 1633..1639,
                                         },
                                         args: [
                                             Spanned {
@@ -7054,21 +7176,21 @@ TypedProgram {
                                                                                 name: [
                                                                                     Identifier {
                                                                                         name: "counter",
-                                                                                        span: 1591..1598,
+                                                                                        span: 1640..1647,
                                                                                     },
                                                                                 ],
                                                                                 constant: None,
                                                                             },
                                                                         },
-                                                                        span: 1591..1598,
+                                                                        span: 1640..1647,
                                                                     },
                                                                     field: Identifier {
                                                                         name: "add",
-                                                                        span: 1599..1602,
+                                                                        span: 1648..1651,
                                                                     },
                                                                 },
                                                             },
-                                                            span: 1591..1602,
+                                                            span: 1640..1651,
                                                         },
                                                         args: [
                                                             Spanned {
@@ -7085,17 +7207,17 @@ TypedProgram {
                                                                         ),
                                                                     ),
                                                                 },
-                                                                span: 1603..1604,
+                                                                span: 1652..1653,
                                                             },
                                                         ],
                                                     },
                                                 },
-                                                span: 1591..1602,
+                                                span: 1640..1651,
                                             },
                                         ],
                                     },
                                 },
-                                span: 1584..1590,
+                                span: 1633..1639,
                             },
                         ),
                     ],
@@ -7622,10 +7744,21 @@ TypedProgram {
         (i64.const 2)))
   )
   (func (;48;) (type 4)
+    (local i32 i64)
+    (local.set 1
+      (block (result i64) ;; label = @1
+        (block ;; label = @2
+          (local.set 0
+            (call 23))
+          (br_if 0 (;@2;)
+            (i32.const 1))
+          (br 1 (;@1;)
+            (i64.const 0)))
+        (i64.const 5)))
     (call 17
       (call 25
-        (call 23)
-        (i64.const 5)))
+        (local.get 0)
+        (local.get 1)))
   )
   (func (;49;) (type 4)
     (local i32)
