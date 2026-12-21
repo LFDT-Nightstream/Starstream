@@ -21,8 +21,12 @@ theorem PendingResources.empty {s : SpecState} (h : PendingResources s)
     s.state.pending_resources = «starstream::empty_pending_resources» :=
   h.resolve_right fun p => past p.1
 
-/-- The effect arena, the local scope path, token turns and the call stack are consistent, and
-nothing has changed the phase before execution begins. -/
+/-- Inductive invariant over the imported Quint specification.
+
+`WellFormed` tracks structural properties of the effect arena, call stack, instance stack
+and output scan. The simulation proofs combine its map membership and list bounds with
+`Represents`, action guards and circuit constraints to show that partial Quint operations
+are defined on simulated steps. -/
 structure WellFormed (s : SpecState) : Prop where
   loading : s.state.tx_phase = .Loading → s.state.curr_cid_phase = .Executing ∧
     Quint.List.length s.state.tx_inputs = s.state.next_utxo_id ∧ s.state.effect_local_depth = 0

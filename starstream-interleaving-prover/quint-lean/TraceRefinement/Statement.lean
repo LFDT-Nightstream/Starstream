@@ -323,6 +323,10 @@ theorem initialCarried_complete :
 
 def zeroMemory : MemoryState := fun _ _ => some 0
 
+/-- Hand-written mirror of `transaction_preload` (`src/memory.rs`) on top of Nebula's
+zero-initialized ROM and RAM images. Connecting this definition to Nightstream's
+`Binding.Initial` and deriving `methods.Nodup` from Rust's strictly sorted dictionary
+validation remain outside this file. -/
 def initialMemory (methods : List MethodHash) (signers : List UInt64) (owners : List UInt32) : MemoryState :=
   SignerBridge.withSignerROM (withMethodROM (withTokenOwners zeroMemory owners) methods) signers
 
