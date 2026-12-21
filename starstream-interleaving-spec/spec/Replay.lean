@@ -18,19 +18,11 @@ private def items (j : Json) (key : String) (decode : Json → Decode α) : Deco
 private def value (j : Json) (key : String) : Decode StarstreamValue :=
   items j key fun word => return ← word.getNat?
 
--- EventIdentity::to_hex prints the high limb first within each pair.
 private def identity (j : Json) : Decode EventIdentity := do
-  let words : List Nat ← fromJson? j
-  let [a, b, c, d, e, f, g, h] := words | throw "expected eight identity limbs"
+  let words : Array Nat ← fromJson? j
   unless words.all (· < 2^32) do throw "identity limb exceeds u32"
-  return String.ofList <| [b, a, d, c, f, e, h, g].flatMap fun word =>
-    let digits := Nat.toDigits 16 word
-    List.replicate (8 - digits.length) '0' ++ digits
-
--- Replay only checks identity equality. Pin the actual spelling to tests/method_hash.rs.
-#guard (identity (toJson ([0x01234567, 0x89abcdef, 0xfedcba98, 0x76543210,
-    0x0badcafe, 0xdeadbeef, 0xffffffff, 0x80000000] : List Nat))).toOption ==
-  some "89abcdef0123456776543210fedcba98deadbeef0badcafe80000000ffffffff"
+  if h : words.size = 8 then return ⟨words, h⟩
+  else throw "expected eight identity limbs"
 
 private def resources (j : Json) : Decode ResourceArguments := do
   let args ← j.getObjVal? "resources"

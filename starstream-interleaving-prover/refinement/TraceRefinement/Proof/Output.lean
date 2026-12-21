@@ -67,14 +67,14 @@ private theorem getTokenStorageStep (s : SpecState) (typeId : Int) (storage : Li
     rw [h] at utxo <;> try contradiction
   exact (guard_bind ..).mpr ⟨valid, rfl⟩
 
-private def afterReadAbi (s : SpecState) (method : String) : SpecState :=
+private def afterReadAbi (s : SpecState) (method : EventIdentity) : SpecState :=
   { s with
       tx_outputs := s.tx_outputs.dropLast ++ [{ Slots.last s.tx_outputs with
         methods := (Slots.last s.tx_outputs).methods ++ [method] }]
       abi_read_remaining := s.abi_read_remaining - 1
       abi_read_ordinal := s.abi_read_ordinal + 1 }
 
-private theorem readAbiStep (s : SpecState) (method : String)
+private theorem readAbiStep (s : SpecState) (method : EventIdentity)
     (run : s.tx_phase = .Running) (remaining : 0 < s.abi_read_remaining)
     (output : 0 < s.tx_outputs.length)
     (present : CoroutineId.Utxo (s.output_cursor - 1) ∈ s.abi_registrations)

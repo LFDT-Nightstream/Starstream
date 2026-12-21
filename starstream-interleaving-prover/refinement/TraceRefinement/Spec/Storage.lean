@@ -32,14 +32,14 @@ theorem abiState (s : SpecState) : lastInputHasAbi s =
   by_cases h : CoroutineId.Utxo (s.next_utxo_id - 1) ∈ s.enabled_methods
   · simp [Table.lookup h]
   · simp [h, Table.get, Std.ExtHashMap.getD_eq_fallback h]
-    simp [show (default : Std.ExtHashSet String) = ∅ by rfl]
+    simp [show (default : Std.ExtHashSet EventIdentity) = ∅ by rfl]
 
 theorem abiAfterLoad (s : SpecState) (storage : List Int) (nonneg : 0 ≤ s.next_utxo_id) :
     lastInputHasAbi (afterSetStorage s storage) = false := by
   rw [abiState]
   simp [afterSetStorage, show s.next_utxo_id + 1 ≠ 0 by omega]
 
-theorem abiAfterPreload (s : SpecState) (method : String) :
+theorem abiAfterPreload (s : SpecState) (method : EventIdentity) :
     lastInputHasAbi (afterPreloadMethod s method) = true := by
   rw [abiState]
   simp [afterPreloadMethod, Table.setBy]

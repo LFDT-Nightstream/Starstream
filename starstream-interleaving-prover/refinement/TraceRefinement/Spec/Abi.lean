@@ -5,7 +5,7 @@ open Starstream
 namespace TraceRefinement
 
 /-- The count measures the ordered list, including duplicate registrations. -/
-def AbiLengths (counts : Std.ExtHashMap CoroutineId Int) (lists : Std.ExtHashMap CoroutineId (List String)) : Prop :=
+def AbiLengths (counts : Std.ExtHashMap CoroutineId Int) (lists : Std.ExtHashMap CoroutineId (List EventIdentity)) : Prop :=
   ∀ c, c ∈ counts → Table.get counts c = Slots.length (Table.get lists c)
 
 theorem AbiLengths.put {counts lists c n xs} (h : AbiLengths counts lists)

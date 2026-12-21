@@ -7,10 +7,10 @@ open Starstream ProtogaLattice.Protocols.Memory.MemoryTrace
 namespace TraceRefinement
 
 /-- Registration is false beyond the current end of the append-only arena. -/
-def registeredAt (arena : List EffectScope) (i : Nat) (effect : String) : Prop :=
+def registeredAt (arena : List EffectScope) (i : Nat) (effect : EventIdentity) : Prop :=
   ∃ node : EffectScope, arena[i]? = some node ∧ effect ∈ node.effects
 
-structure ScopeTables (name : Int → String) (len : Int)
+structure ScopeTables (name : Int → EventIdentity) (len : Int)
     (m : MemoryState) (arena : List EffectScope) : Prop where
   metadata : ∀ (i : Nat) (node : EffectScope), arena[i]? = some node →
     (∀ v, m ScopeMemory.owner [i+1] = some v → v = coroutineCode node.owner) ∧
@@ -24,7 +24,7 @@ theorem ScopeTables.keep {name len m arena} (rep : ScopeTables name len m arena)
   · rw [owners, ids]; exact rep.metadata
   · rw [regs]; exact rep.registration
 
-private theorem insertEffects (s : Std.ExtHashSet String) (e x : String) :
+private theorem insertEffects (s : Std.ExtHashSet EventIdentity) (e x : EventIdentity) :
     x ∈ Std.ExtHashSet.insert s e ↔ x ∈ s ∨ x = e := by
   rw [Std.ExtHashSet.mem_insert, beq_iff_eq, eq_comm, or_comm]
 

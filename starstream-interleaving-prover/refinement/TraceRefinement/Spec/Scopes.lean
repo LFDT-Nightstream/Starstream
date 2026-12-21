@@ -42,7 +42,7 @@ theorem pushKeeps (s : SpecState) (id : Int) (i : Nat) (node : EffectScope)
   exact ⟨node, by simpa [afterPush, List.getElem?_append_left lt] using lookup, rfl⟩
 
 /-- Registering an effect changes one node's effect set and no parent link. -/
-theorem addKeeps (s : SpecState) (i : Nat) (effect : String) (j : Nat) (node : EffectScope)
+theorem addKeeps (s : SpecState) (i : Nat) (effect : EventIdentity) (j : Nat) (node : EffectScope)
     (lookup : s.effect_arena[j]? = some node) :
     ∃ node' : EffectScope, (afterAdd s i effect).effect_arena[j]? = some node' ∧ node'.parent = node.parent := by
   by_cases same : j = i
@@ -63,7 +63,7 @@ theorem LocalScopes.allocate {s : SpecState} (id : Int)
   · simp [afterPush]
   · exact path.transport (pushKeeps s id)
 
-theorem LocalScopes.register {s : SpecState} (i : Nat) (effect : String)
+theorem LocalScopes.register {s : SpecState} (i : Nat) (effect : EventIdentity)
     (path : LocalScopes s.effect_arena s.effect_head s.effect_local_depth) :
     LocalScopes (afterAdd s i effect).effect_arena s.effect_head s.effect_local_depth :=
   path.transport (addKeeps s i effect)
@@ -139,7 +139,7 @@ theorem ArenaLinks.allocate {s : SpecState} (id : Int)
     simp [afterPush]
     omega
 
-theorem ArenaLinks.register {s : SpecState} (i : Nat) (effect : String)
+theorem ArenaLinks.register {s : SpecState} (i : Nat) (effect : EventIdentity)
     (links : ArenaLinks s.effect_arena s.effect_head) :
     ArenaLinks (afterAdd s i effect).effect_arena s.effect_head := by
   have size : (afterAdd s i effect).effect_arena.length = s.effect_arena.length := by
@@ -210,7 +210,7 @@ theorem SavedFrames.allocate {s : SpecState} (id : Int)
     SavedFrames (afterPush s id).effect_arena s.call_stack :=
   saved.transport (by simp [afterPush]) (pushKeeps s id)
 
-theorem SavedFrames.register {s : SpecState} (i : Nat) (effect : String)
+theorem SavedFrames.register {s : SpecState} (i : Nat) (effect : EventIdentity)
     (saved : SavedFrames s.effect_arena s.call_stack) :
     SavedFrames (afterAdd s i effect).effect_arena s.call_stack :=
   saved.transport (by simp [afterAdd, Slots.replaceAt]) (addKeeps s i effect)

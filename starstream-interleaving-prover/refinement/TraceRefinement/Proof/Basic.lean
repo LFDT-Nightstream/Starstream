@@ -109,7 +109,7 @@ theorem scriptCallGuard {op w m s} (which : ExecutionRows.scriptCall op)
 theorem programFrames {op : ExecutionRows.Opcode} {w m f s} (which : op = .attach ∨ op = .callMethod ∨ op = .callCoordinator ∨ op = .beginExecution)
     (sel : ExecutionRows.Selected op w) (satisfied : circuit.Sat w)
     (replay : Replay m (circuit.events w) f)
-    (rep : Represents (registers (circuit.stateIn w)) m s) (args : List Int) (identity : Option String) :
+    (rep : Represents (registers (circuit.stateIn w)) m s) (args : List Int) (identity : Option EventIdentity) :
     CallFrames f (s.call_stack ++ [{
       kind := .ProgramCall, caller := s.curr,
       expected_arguments := args, expected_result := UNIT_VALUE,

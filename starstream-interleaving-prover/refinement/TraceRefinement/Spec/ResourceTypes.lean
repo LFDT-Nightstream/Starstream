@@ -8,7 +8,7 @@ namespace TraceRefinement
 
 abbrev TokenTypeTable := Std.ExtHashMap CoroutineId Int
 
-abbrev MethodTable := Std.ExtHashMap CoroutineId (Std.ExtHashSet String)
+abbrev MethodTable := Std.ExtHashMap CoroutineId (Std.ExtHashSet EventIdentity)
 
 /-- A bound token has a type ID and a bound UTXO has an enabled-method set, possibly empty. -/
 structure TypedResource (types : TokenTypeTable) (methods : MethodTable) (c : CoroutineId) : Prop where

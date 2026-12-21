@@ -5,7 +5,7 @@ open Starstream
 namespace TraceRefinement
 
 /-- A method call enters the resolved UTXO with a program frame for the coordinator. -/
-def afterCallMethod (s : SpecState) (resource : Int) (method : String) (arguments : List Int) : SpecState :=
+def afterCallMethod (s : SpecState) (resource : Int) (method : EventIdentity) (arguments : List Int) : SpecState :=
   let target := resolved s resource
   { s with
       curr := target

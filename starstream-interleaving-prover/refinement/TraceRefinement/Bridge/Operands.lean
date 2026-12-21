@@ -8,23 +8,12 @@ namespace Operands
 
 def effectFrameId (w : circuit.Assignment) := word w (column "COL_EFFECT_FRAME_ID")
 
-/-- Rust's EventIdentity::to_hex writes the high u32 first within each u64 pair. -/
-def decodeIdentity (limb : Nat → Nat) : String := String.ofList <|
-  [1, 0, 3, 2, 5, 4, 7, 6].flatMap fun i =>
-    let digits := Nat.toDigits 16 (limb i)
-    List.replicate (8 - digits.length) '0' ++ digits
+def decodeIdentity (limb : Nat → Nat) : Starstream.EventIdentity :=
+  Vector.ofFn fun i => limb i.val
 
-/-- An identity depends only on its eight limbs. -/
-theorem decodeIdentity_congr {f g : Nat → Nat} (same : ∀ i : Fin 8, f i = g i) : decodeIdentity f = decodeIdentity g := by
-  have agree : ∀ i ∈ [1, 0, 3, 2, 5, 4, 7, 6], f i = g i := by
-    intro i member
-    have bound : i < 8 := by simp at member; omega
-    exact same ⟨i, bound⟩
-  unfold decodeIdentity
-  congr 1
-  apply List.flatMap_congr
-  intro i member
-  simp only [agree i member]
+theorem decodeIdentity_congr {f g : Nat → Nat} (same : ∀ i : Fin 8, f i = g i) :
+    decodeIdentity f = decodeIdentity g := by
+  exact congrArg Vector.ofFn (funext same)
 
 def eventIdentity (w : circuit.Assignment) :=
   decodeIdentity fun i => (circuit.env w (column "COL_METHOD_HASH_VALUE" i)).val
@@ -43,9 +32,6 @@ def arguments (w : circuit.Assignment) :=
 results travel in carried registers and have no 32-bit limbs. -/
 def result (w : circuit.Assignment) :=
   (List.range 4).map (fun i => (word w (column "COL_RESULT_ROOT" i)))
-
-example : decodeIdentity (fun i => [0x89abcdef, 0x1234567, 0, 1, 2, 0, 0xffffffff, 0][i]!) =
-    "0123456789abcdef0000000100000000000000000000000200000000ffffffff" := by decide
 
 open RangeRows PGLApplication ProtogaLattice ProtogaLattice.Exec.Circuit
 open Starstream

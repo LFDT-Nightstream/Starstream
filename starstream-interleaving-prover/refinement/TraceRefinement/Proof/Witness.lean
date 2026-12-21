@@ -12,7 +12,7 @@ namespace TraceRefinement.Proof
 
 set_option maxRecDepth 8192
 
-private def witnessName (key : Int) : String :=
+private def witnessName (key : Int) : EventIdentity :=
   Operands.decodeIdentity fun i => if key = 1 ∧ i = 0 then 1 else 0
 
 private theorem witnessNode {i : Nat} {node : EffectScope}
@@ -27,7 +27,7 @@ private theorem witnessFrame {i : Nat} {frame : CallFrame}
     (lookup : witnessState.call_stack[i]? = some frame) :
     i = 0 ∧ frame =
       { kind := .ProgramCall, caller := .Coord 0, saved_phase := .Executing, saved_effect_head := none,
-        saved_effect_depth := 0, expected_identity := some "", expected_arguments := UNIT_VALUE
+        saved_effect_depth := 0, expected_identity := some default, expected_arguments := UNIT_VALUE
         expected_result := UNIT_VALUE } := by
   have bound := (List.getElem?_eq_some_iff.mp lookup).choose
   have first : i = 0 := by

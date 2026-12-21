@@ -108,7 +108,7 @@ theorem MethodMembership.reset {w m f s} (h : MethodMembership (length w) m s) (
     · simp [update, same] at gen
       simpa [afterYieldBegin, utxo, Table.get_put, same, Ne.symm same] using cells i g gen k lo hi v cell
 
-private theorem memInsert (xs : Std.ExtHashSet String) (x y : String) : x ∈ Std.ExtHashSet.insert xs y ↔ x ∈ xs ∨ x = y := by
+private theorem memInsert (xs : Std.ExtHashSet EventIdentity) (x y : EventIdentity) : x ∈ Std.ExtHashSet.insert xs y ↔ x ∈ xs ∨ x = y := by
   rw [Std.ExtHashSet.mem_insert, beq_iff_eq, eq_comm, or_comm]
 
 /-- Dictionary uniqueness ensures that adding this method changes no other slot. -/

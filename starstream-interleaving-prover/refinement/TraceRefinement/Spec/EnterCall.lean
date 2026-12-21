@@ -23,7 +23,7 @@ def FreshHandles (bindings : Std.ExtHashMap ResourceKey CoroutineId) (key : Int 
   ∀ i ∈ slots, ids i ≠ none → key i ∉ bindings ∧
     ∀ j ∈ slots, ids j ≠ none → key j = key i → j = i
 
-def afterEnterCall (s : SpecState) (_identity : String) (_arguments : List Int)
+def afterEnterCall (s : SpecState) (_identity : EventIdentity) (_arguments : List Int)
     (resources : List ResourceArgument) : SpecState :=
   { s with
       curr_cid_phase := .Executing

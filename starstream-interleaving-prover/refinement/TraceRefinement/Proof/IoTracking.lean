@@ -47,7 +47,7 @@ def specIoOf (s : SpecState) : SpecIo where
   coordCursor := s.next_coordinator_to_finalize
   finished := s.tx_phase == .Finished
 
-def decodeRecordIdentity (m : Fin 8 → F) : String :=
+def decodeRecordIdentity (m : Fin 8 → F) : EventIdentity :=
   Operands.decodeIdentity fun i => if h : i < 8 then (m ⟨i, h⟩).val else 0
 
 def decodeEntryIds (ids : Fin 4 → F) : List Int :=

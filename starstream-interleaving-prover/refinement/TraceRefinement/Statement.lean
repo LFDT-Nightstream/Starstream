@@ -264,18 +264,18 @@ def initialTransaction (owners : List UInt32) (signers : List UInt64) : SpecStat
 `new_tx`, begin execution, enter the entry script, and open one scope. -/
 
 def witnessBegin : Starstream.Event :=
-  .BeginExecution "" UNIT_VALUE (List.replicate resourceSlots EMPTY_ENTRY_SLOT)
+  .BeginExecution default UNIT_VALUE (List.replicate resourceSlots EMPTY_ENTRY_SLOT)
 
 def witnessEnter : Starstream.Event :=
-  .EnterCall "" UNIT_VALUE no_resources
+  .EnterCall default UNIT_VALUE no_resources
 
 def witnessFresh : SpecState := new_tx
 
 def witnessBegun : SpecState :=
-  { enter_fresh_coordinator new_tx "" UNIT_VALUE with
+  { enter_fresh_coordinator new_tx default UNIT_VALUE with
         tx_phase := .Running, pending_resources := empty_pending_resources,
         tx_entry := some {
-          script := "", arguments := UNIT_VALUE,
+          script := default, arguments := UNIT_VALUE,
           resource_ids := List.replicate resourceSlots EMPTY_ENTRY_SLOT } }
 
 def witnessEntered : SpecState :=

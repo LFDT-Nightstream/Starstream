@@ -48,11 +48,11 @@ fn statement(s: &TransactionStatement) -> String {
     )
 }
 
-// The expected statement uses the same canonical words and textual identities as replay.
+// The expected statement uses the same canonical words and identity limbs as replay.
 fn spec_statement(s: &TransactionStatement) -> String {
-    let methods = |ms: &[MethodHash]| list(ms, |m| format!("{:?}", m.to_hex()));
+    let methods = |ms: &[MethodHash]| list(ms, |m| format!("#v{:?}", m.0));
     format!(
-        "{{ inputs := {}, input_tokens := {}, entry := ⟨{:?}, {:?}, {:?}⟩, outputs := {}, output_tokens := {}, signers := $mkSet {:?} }}",
+        "{{ inputs := {}, input_tokens := {}, entry := ⟨#v{:?}, {:?}, {:?}⟩, outputs := {}, output_tokens := {}, signers := $mkSet {:?} }}",
         list(&s.inputs, |u| format!(
             "⟨{:?}, {}⟩",
             u.storage.0,
@@ -62,7 +62,7 @@ fn spec_statement(s: &TransactionStatement) -> String {
             "⟨{}, {:?}⟩",
             t.owner, t.storage.0
         )),
-        s.entry.script.to_hex(),
+        s.entry.script.0,
         s.entry.arguments.0,
         s.entry.resource_ids,
         list(&s.outputs, |u| format!(

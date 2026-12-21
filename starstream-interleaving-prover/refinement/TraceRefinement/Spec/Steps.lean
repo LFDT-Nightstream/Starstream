@@ -13,7 +13,7 @@ private theorem receiverPositive {s : SpecState} (wf : WellFormed s)
   rw [ite_eq_right top, wf.instances.count] at count
   omega
 
-theorem callCoordinatorStep (s : SpecState) (script : String) (arguments : List Int)
+theorem callCoordinatorStep (s : SpecState) (script : EventIdentity) (arguments : List Int)
     (resources : List ResourceArgument)
     (allowed : Allowed s .CallCoordinator) (valid : valid_value arguments = true)
     (shape : valid_resources resources = true)
@@ -49,7 +49,7 @@ theorem yieldBeginStep (s : SpecState) (allowed : Allowed s .YieldBegin)
     Starstream.step s (.YieldBegin) = some (afterYieldBegin s) := by
   evalStep; exact ⟨allowed, balanced, utxo, rfl⟩
 
-theorem registerMethodStep (s : SpecState) (method : String) (wf : WellFormed s)
+theorem registerMethodStep (s : SpecState) (method : EventIdentity) (wf : WellFormed s)
     (allowed : Allowed s .RegisterMethod) (utxo : is_utxo s.curr = true)
     (room : Table.get s.abi_method_count s.curr < 255) :
     Starstream.step s (.RegisterMethod method) = some (afterRegisterMethod s method) := by
@@ -60,7 +60,7 @@ theorem registerMethodStep (s : SpecState) (method : String) (wf : WellFormed s)
   evalStep
   exact ⟨allowed, utxo, count, room, methods, mem, rfl⟩
 
-theorem preloadMethodStep (s : SpecState) (method : String) (wf : WellFormed s)
+theorem preloadMethodStep (s : SpecState) (method : EventIdentity) (wf : WellFormed s)
     (loading : s.tx_phase = .Loading) (tokens : s.next_token_id = 0)
     (positive : 0 < s.next_utxo_id)
     (room : Table.get s.abi_method_count (.Utxo (s.next_utxo_id - 1)) < 255) :
@@ -77,23 +77,23 @@ theorem pushStep (s : SpecState) (id : Int) (allowed : Allowed s .PushEffectHand
     Starstream.step s (.PushEffectHandlerFrame id) = some (afterPush s id) := by
   evalStep; exact ⟨allowed, range, rfl⟩
 
-theorem addStep (s : SpecState) (i : Int) (effect : String) (allowed : Allowed s .AddEffectHandler) (wf : WellFormed s)
+theorem addStep (s : SpecState) (i : Int) (effect : EventIdentity) (allowed : Allowed s .AddEffectHandler) (wf : WellFormed s)
     (positive : 0 < s.effect_local_depth) (head : s.effect_head = some i) :
     Starstream.step s (.AddEffectHandler effect) = some (afterAdd s i effect) := by
   evalStep
   exact ⟨allowed, positive, bind_some.mpr ⟨i, head, (lookup_bind ..).mpr ⟨wf.links.visible i head, rfl⟩⟩⟩
 
-theorem raiseStep (s : SpecState) (effect : String) (args : List Int) (allowed : Allowed s .RaiseEffect)
+theorem raiseStep (s : SpecState) (effect : EventIdentity) (args : List Int) (allowed : Allowed s .RaiseEffect)
     (valid : valid_value args = true) :
     Starstream.step s (.RaiseEffect effect args) = some (afterRaise s effect args) := by
   evalStep; exact ⟨allowed, valid, rfl⟩
 
-theorem constructorStep (s : SpecState) (minting : Bool) (ctor : String) (args : List Int) (allowed : Allowed s .NewUtxo)
+theorem constructorStep (s : SpecState) (minting : Bool) (ctor : EventIdentity) (args : List Int) (allowed : Allowed s .NewUtxo)
     (valid : valid_value args = true) (coord : is_coord s.curr = true) :
     Starstream.step s (constructorEvent minting ctor args) = some (afterConstructor s minting ctor args) := by
   cases minting <;> simp only [constructorEvent, Bool.false_eq_true, ↓reduceIte] <;> evalStep <;> exact ⟨allowed, valid, coord, rfl⟩
 
-theorem enterConstructorStep (s : SpecState) (ctor : String) (args : List Int)
+theorem enterConstructorStep (s : SpecState) (ctor : EventIdentity) (args : List Int)
     (allowed : Allowed s .EnterConstructor) (utxo : is_utxo s.curr = true)
     (valid : valid_value args = true)
     (kind : (Slots.last s.call_stack).kind = .ConstructorCall)
@@ -102,7 +102,7 @@ theorem enterConstructorStep (s : SpecState) (ctor : String) (args : List Int)
     Starstream.step s (.EnterConstructor ctor args) = some (afterEnterConstructor s ctor args) := by
   evalStep; exact ⟨allowed, utxo, valid, stackPositive allowed, kind, arguments, identity, rfl⟩
 
-theorem enterMintStep (s : SpecState) (ctor : String) (args : List Int) (tokenTypeId : Int)
+theorem enterMintStep (s : SpecState) (ctor : EventIdentity) (args : List Int) (tokenTypeId : Int)
     (allowed : Allowed s .EnterConstructor) {i : Int} (token : s.curr = .Token i)
     (valid : valid_value args = true)
     (kind : (Slots.last s.call_stack).kind = .ConstructorCall)
@@ -111,7 +111,7 @@ theorem enterMintStep (s : SpecState) (ctor : String) (args : List Int) (tokenTy
     Starstream.step s (.EnterMint ctor args tokenTypeId) = some (afterEnterMint s ctor args tokenTypeId) := by
   evalStep; exact ⟨allowed, by rw [token]; rfl, valid, stackPositive allowed, kind, arguments, identity, rfl⟩
 
-theorem skipStep (s : SpecState) (i : Int) (effect : String) (allowed : Allowed s .SkipEffectHandler) (wf : WellFormed s)
+theorem skipStep (s : SpecState) (i : Int) (effect : EventIdentity) (allowed : Allowed s .SkipEffectHandler) (wf : WellFormed s)
     (kind : (Slots.last s.call_stack).kind = .EffectCall)
     (identity : (Slots.last s.call_stack).expected_identity = some effect)
     (head : s.effect_head = some i) (absent : effect ∉ (Slots.nth s.effect_arena i).effects) :
@@ -121,7 +121,7 @@ theorem skipStep (s : SpecState) (i : Int) (effect : String) (allowed : Allowed 
   rw [lookup_bind]
   exact ⟨wf.links.visible _ head, (guard_bind ..).mpr ⟨absent, rfl⟩⟩
 
-theorem enterStep (s : SpecState) (i id : Int) (effect : String) (args : List Int) (wf : WellFormed s)
+theorem enterStep (s : SpecState) (i id : Int) (effect : EventIdentity) (args : List Int) (wf : WellFormed s)
     (allowed : Allowed s .EnterEffectHandler) (valid : valid_value args = true)
     (kind : (Slots.last s.call_stack).kind = .EffectCall)
     (identity : (Slots.last s.call_stack).expected_identity = some effect)
@@ -222,7 +222,7 @@ theorem returnStep (s : SpecState) (result : List Int) (allowed : Allowed s .Ret
     cases eq : s.curr <;> rw [eq] at h <;> try contradiction
     rw [← eq]; exact wf.enabled.curr _ eq
 
-theorem beginExecutionStep (s : SpecState) (script : String) (arguments ids : List Int)
+theorem beginExecutionStep (s : SpecState) (script : EventIdentity) (arguments ids : List Int)
     (valid : valid_value arguments = true) (loading : s.tx_phase = .Loading)
     (abi : lastInputHasAbi s = true) (size : Slots.length ids = RESOURCE_SLOTS)
     (loaded : ∀ id ∈ ids, loadedEntry s id) :
@@ -230,7 +230,7 @@ theorem beginExecutionStep (s : SpecState) (script : String) (arguments ids : Li
   evalStep
   exact ⟨loading, valid, abi, by unfold Slots.length at size; omega, entryLoaded.mpr loaded, rfl⟩
 
-theorem callMethodStep (s : SpecState) (resource : Int) (method : String) (arguments : List Int) (wf : WellFormed s)
+theorem callMethodStep (s : SpecState) (resource : Int) (method : EventIdentity) (arguments : List Int) (wf : WellFormed s)
     (allowed : Allowed s .CallMethod) (valid : valid_value arguments = true)
     (coord : is_coord s.curr = true)
     (bound : handleKey s resource ∈ s.resource_resolver)
@@ -242,7 +242,7 @@ theorem callMethodStep (s : SpecState) (resource : Int) (method : String) (argum
   exact ⟨allowed, valid, coord, bound, registeredOfMethod enabled, enabled, idle,
     (wf.lifecycle.callable enabled).1, live, rfl⟩
 
-theorem enterCallStep (s : SpecState) (identity : String) (arguments : List Int)
+theorem enterCallStep (s : SpecState) (identity : EventIdentity) (arguments : List Int)
     (resources : List ResourceArgument) (allowed : Allowed s .EnterCall)
     (valid : valid_value arguments = true) (shape : valid_resources resources = true)
     (kind : (Slots.last s.call_stack).kind = .ProgramCall)

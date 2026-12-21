@@ -7,7 +7,7 @@ open StarstreamCircuit CircuitRow Starstream ProtogaLattice.Protocols.Memory.Mem
 namespace TraceRefinement
 
 /-- The effect identity and arguments of the top frame, which only a pending search reads. -/
-def Pending (name : Int → String) (m : MemoryState) (s : SpecState) : Prop :=
+def Pending (name : Int → EventIdentity) (m : MemoryState) (s : SpecState) : Prop :=
   s.curr_cid_phase = .EffectHandlerPending →
     (∀ i, s.curr ≠ .Token i) ∧
     ∃ slot limbs, EffectFrame.Stored m (Slots.length s.call_stack - 1) slot limbs ∧

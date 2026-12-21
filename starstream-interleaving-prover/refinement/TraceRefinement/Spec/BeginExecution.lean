@@ -5,7 +5,7 @@ open Starstream
 
 namespace TraceRefinement
 
-def afterBeginExecution (s : SpecState) (script : String) (arguments ids : List Int) : SpecState :=
+def afterBeginExecution (s : SpecState) (script : EventIdentity) (arguments ids : List Int) : SpecState :=
   { enter_fresh_coordinator s script arguments with
       tx_phase := .Running
       tx_entry := some { script, arguments, resource_ids := ids }

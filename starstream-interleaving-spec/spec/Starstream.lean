@@ -17,7 +17,12 @@ def UNIT_VALUE : StarstreamValue := [0, 0, 0, 0]
 def FIELD_MODULUS : Int := 18446744073709551557
 
 abbrev ResourceHandle := Int
-abbrev EventIdentity := String
+/-- Eight limbs in trace order. Rust supplies u32s. Keeping the whole natural
+number here lets circuit projections preserve even out-of-range operands. -/
+abbrev EventIdentity := Vector Nat 8
+instance : Hashable EventIdentity where
+  hash id := hash id.toArray
+
 abbrev MethodSelector := EventIdentity
 abbrev ConstructorIdentity := EventIdentity
 abbrev ScriptIdentity := EventIdentity

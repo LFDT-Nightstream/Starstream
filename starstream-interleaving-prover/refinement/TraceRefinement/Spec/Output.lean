@@ -66,7 +66,7 @@ theorem live (h : OutputInvariant s) (life : MethodLifecycle s)
   obtain ⟨known, status⟩ := life _ mem
   exact ⟨known, status (.inr (fun e => (Int.ne_of_gt positive) (empty.mpr e)))⟩
 
-theorem insertedNonempty (xs : Std.ExtHashSet String) (method : String) :
+theorem insertedNonempty (xs : Std.ExtHashSet EventIdentity) (method : EventIdentity) :
     Std.ExtHashSet.insert xs method ≠ (∅ : Std.ExtHashSet _) := by
   have mem : method ∈ Std.ExtHashSet.insert xs method := by
     simp

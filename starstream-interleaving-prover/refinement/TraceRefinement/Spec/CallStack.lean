@@ -225,7 +225,7 @@ theorem putKeeps {ν : Type} {methods : Std.ExtHashMap CoroutineId ν} {c k : Co
   Std.ExtHashMap.mem_insert.mpr (Or.inr member)
 
 /-- A lookup that finds a method finds the key: the default for a missing key is the empty set. -/
-theorem registeredOfMethod {methods : Std.ExtHashMap CoroutineId (Std.ExtHashSet String)} {c : CoroutineId} {method : String}
+theorem registeredOfMethod {methods : Std.ExtHashMap CoroutineId (Std.ExtHashSet EventIdentity)} {c : CoroutineId} {method : EventIdentity}
     (enabled : method ∈ Table.get methods c) : c ∈ methods := by
   by_contra absent
   rw [Table.get, Std.ExtHashMap.getD_eq_fallback absent] at enabled
@@ -265,7 +265,7 @@ theorem Enabled.pop {s : SpecState} (e : Enabled s) (n : Nat) :
   fun frame member => e.callers frame (List.mem_of_mem_take member)
 
 /-- Registering an effect keeps every scope's owner. -/
-theorem addOwner (s : SpecState) (i : Nat) (effect : String) (node : EffectScope)
+theorem addOwner (s : SpecState) (i : Nat) (effect : EventIdentity) (node : EffectScope)
     (member : node ∈ (afterAdd s i effect).effect_arena) :
     ∃ old ∈ s.effect_arena, node.owner = old.owner := by
   have size : (afterAdd s i effect).effect_arena.length = s.effect_arena.length := by
@@ -331,8 +331,8 @@ theorem Instances.pop {s t : SpecState} (nonempty : 0 < s.call_stack.length)
   exact Nat.add_right_cancel ((callsBelow nonempty).trans count)
 
 /-- Every enabled-method key is a UTXO below the allocator with a count and registration list. -/
-def MethodTargets (methods : Std.ExtHashMap CoroutineId (Std.ExtHashSet String))
-    (counts : Std.ExtHashMap CoroutineId Int) (registrations : Std.ExtHashMap CoroutineId (List String)) (next : Int) : Prop :=
+def MethodTargets (methods : Std.ExtHashMap CoroutineId (Std.ExtHashSet EventIdentity))
+    (counts : Std.ExtHashMap CoroutineId Int) (registrations : Std.ExtHashMap CoroutineId (List EventIdentity)) (next : Int) : Prop :=
   ∀ c, c ∈ methods → (∃ i, c = .Utxo i ∧ i < next) ∧ c ∈ counts ∧ c ∈ registrations
 
 theorem MethodTargets.put {methods counts registrations next limit k v n xs}

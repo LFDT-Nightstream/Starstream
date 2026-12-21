@@ -50,7 +50,7 @@ private theorem modify_append_last {α : Type} (acc : List α) (x : α) (f : α 
     exact congrArg (a :: ·) ih
 
 private theorem fold_inputMethods (q : SpecIo) (acc : List InputUtxo) (st : List Int)
-    (done : List String) (ms : List MethodHash) :
+    (done : List EventIdentity) (ms : List MethodHash) :
     (ms.map (fun m => IoRecord.inputMethod (encodeMethodF m))).foldl stepSpecIo
       { q with inputs := acc ++ [{ storage := st, methods := done }] } =
     { q with inputs := acc ++ [{ storage := st, methods := done ++ ms.map decodeMethod }] } := by
@@ -125,7 +125,7 @@ private theorem fold_inputTokens (q : SpecIo) (tokens : List VerifierInputToken)
 
 private theorem fold_outputMethods (inp : List InputUtxo) (inTok : List (List Int))
     (ent : Option EntryCall) (acc : List OutputUtxo) (outTok : List OutputToken)
-    (cur coord : Int) (fin : Bool) (u : Int) (st : List Int) (done : List String) (ms : List MethodHash) :
+    (cur coord : Int) (fin : Bool) (u : Int) (st : List Int) (done : List EventIdentity) (ms : List MethodHash) :
     (ms.map (fun m => IoRecord.outputMethod (encodeMethodF m))).foldl stepSpecIo
       { inputs := inp, inputTokens := inTok, entry := ent,
         outputs := acc ++ [{ utxo := u, storage := st, methods := done }],

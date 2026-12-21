@@ -445,7 +445,7 @@ theorem WellFormed.pop {s : SpecState} (wf : WellFormed s) (i : Int) (allowed : 
     fun _ _ top member kind => Above.pop (head ▸ wf.anchored.running resting.1 resting.running top member kind) positive,
     fun r => (resting.running r).elim, wf.anchored.below, wf.anchored.top⟩
 
-theorem WellFormed.add {s : SpecState} (wf : WellFormed s) (i : Int) (effect : String)
+theorem WellFormed.add {s : SpecState} (wf : WellFormed s) (i : Int) (effect : EventIdentity)
     (allowed : Allowed s .AddEffectHandler) (head : s.effect_head = some i) :
     WellFormed (afterAdd s i effect) := by
   obtain ⟨nonToken, resting⟩ := guestAllowed (Or.inr (Or.inl rfl)) allowed
@@ -468,7 +468,7 @@ theorem WellFormed.add {s : SpecState} (wf : WellFormed s) (i : Int) (effect : S
     fun _ _ top member kind => (wf.anchored.running resting.1 resting.running top member kind).transport (addKeeps s j effect),
     fun r => (resting.running r).elim, wf.anchored.below, wf.anchored.top⟩
 
-theorem WellFormed.raise {s : SpecState} (wf : WellFormed s) (effect : String) (args : List Int)
+theorem WellFormed.raise {s : SpecState} (wf : WellFormed s) (effect : EventIdentity) (args : List Int)
     (allowed : Allowed s .RaiseEffect) : WellFormed (afterRaise s effect args) := by
   obtain ⟨nonToken, resting⟩ := raiseAllowed allowed
   refine ⟨fun l => (started allowed l).elim, wf.links, fun h => (h rfl).elim, fun i hi => (nonToken i hi).elim,
@@ -512,7 +512,7 @@ theorem WellFormed.skip {s : SpecState} (wf : WellFormed s) (i : Int) (allowed :
     wf.anchored.linked, fun h => (h pending).elim, fun r => (pendingRuns pending r).elim,
     wf.anchored.below, wf.anchored.top⟩
 
-theorem WellFormed.enter {s : SpecState} (wf : WellFormed s) (i id : Int) (effect : String) (args : List Int)
+theorem WellFormed.enter {s : SpecState} (wf : WellFormed s) (i id : Int) (effect : EventIdentity) (args : List Int)
     (allowed : Allowed s .EnterEffectHandler) (kind : (Slots.last s.call_stack).kind = .EffectCall)
     (head : s.effect_head = some i) : WellFormed (afterEnter s i id effect args) := by
   have pending := searchAllowed (Or.inr rfl) allowed

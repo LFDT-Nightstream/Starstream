@@ -109,77 +109,15 @@ private theorem initialMemory_methodTable (methods : List MethodHash) (signers :
   congr 1
   exact congrArg (fun j => (methods[key.toNat] j).toNat) (Fin.ext modEq)
 
-private def hexValue (c : Char) : Nat := if c.toNat < 58 then c.toNat - 48 else c.toNat - 87
-
-private def hexNat (cs : List Char) : Nat := cs.foldl (fun a c => 16 * a + hexValue c) 0
-
-private theorem hexNat_toDigits (n : Nat) : hexNat (Nat.toDigits 16 n) = n := by
-  have digit : ∀ d < 16, hexValue (Nat.digitChar d) = d := by decide
-  induction n using Nat.strongRecOn with
-  | _ n ih =>
-    rw [Nat.toDigits_eq_ite (by decide)]
-    split
-    · simpa [hexNat] using digit n (by assumption)
-    · have prev := ih (n / 16) (by omega)
-      unfold hexNat at prev ⊢
-      rw [List.foldl_append, prev]
-      simp only [List.foldl_cons, List.foldl_nil, digit (n % 16) (by omega)]
-      omega
-
-private def hexChunk (n : Nat) : List Char :=
-  List.replicate (8 - (Nat.toDigits 16 n).length) '0' ++ Nat.toDigits 16 n
-
-private theorem hexNat_chunk (n : Nat) : hexNat (hexChunk n) = n := by
-  have pad : ∀ k, List.foldl (fun a c => 16 * a + hexValue c) 0 (List.replicate k '0') = 0 := by
-    intro k
-    induction k with
-    | zero => rfl
-    | succ k ih => rw [List.replicate_succ, List.foldl_cons]; exact ih
-  have h := hexNat_toDigits n
-  unfold hexNat hexChunk at *
-  rw [List.foldl_append, pad]
-  exact h
-
-private theorem hexChunk_length {n : Nat} (bound : n < 2^32) : (hexChunk n).length = 8 := by
-  have le : (Nat.toDigits 16 n).length ≤ 8 :=
-    (Nat.length_toDigits_le_iff (by decide) (by decide)).mpr (by omega)
-  simp only [hexChunk, List.length_append, List.length_replicate]
-  omega
-
-private theorem chunks_inj {f g : Nat → Nat} (l : List Nat)
-    (fb : ∀ i ∈ l, f i < 2^32) (gb : ∀ i ∈ l, g i < 2^32)
-    (same : l.flatMap (fun i => hexChunk (f i)) = l.flatMap (fun i => hexChunk (g i))) :
-    ∀ i ∈ l, f i = g i := by
-  induction l with
-  | nil => intro _ h; cases h
-  | cons x xs ih =>
-    simp only [List.flatMap_cons] at same
-    obtain ⟨head, tail⟩ := List.append_inj same
-      ((hexChunk_length (fb x List.mem_cons_self)).trans (hexChunk_length (gb x List.mem_cons_self)).symm)
-    intro i mem
-    rcases List.mem_cons.mp mem with rfl | rest
-    · rw [← hexNat_chunk (f i), ← hexNat_chunk (g i), head]
-    · exact ih (fun j hj => fb j (List.mem_cons_of_mem _ hj)) (fun j hj => gb j (List.mem_cons_of_mem _ hj)) tail i rest
-
-/-- Each limb is written as eight hex digits, so the name determines the hash. -/
 theorem decodeMethod_injective : Function.Injective decodeMethod := by
   intro a b same
-  have lists := congrArg String.toList same
-  simp only [EffectDictionary.decodeMethod, Operands.decodeIdentity, String.toList_ofList] at lists
-  have bound (m : MethodHash) : ∀ i ∈ [1, 0, 3, 2, 5, 4, 7, 6],
-      (if h : i < 8 then (m ⟨i, h⟩).toNat else 0) < 2^32 := by
-    intro i _
-    split
-    · exact UInt32.toNat_lt _
-    · decide
-  have limbs := chunks_inj [1, 0, 3, 2, 5, 4, 7, 6] (bound a) (bound b) lists
   funext i
-  have eq := limbs i.val (by fin_cases i <;> decide)
-  simp only [i.isLt, ↓reduceDIte] at eq
-  exact UInt32.toNat_inj.mp eq
+  have limb := congrArg (fun id : EventIdentity => id[i.val]) same
+  apply UInt32.toNat_inj.mp
+  simpa [EffectDictionary.decodeMethod, Operands.decodeIdentity, i.isLt] using limb
 
-private def methodName (methods : List MethodHash) (key : Int) : String :=
-  if h : 0 ≤ key ∧ key.toNat < methods.length then decodeMethod (methods[key.toNat]'h.2) else ""
+private def methodName (methods : List MethodHash) (key : Int) : EventIdentity :=
+  if h : 0 ≤ key ∧ key.toNat < methods.length then decodeMethod (methods[key.toNat]'h.2) else default
 
 private theorem initialDictionary (methods : List MethodHash) (signers : List UInt64) (owners : List UInt32)
     (nodup : (methods.map decodeMethod).Nodup) :

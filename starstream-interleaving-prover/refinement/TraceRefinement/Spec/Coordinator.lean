@@ -12,7 +12,7 @@ def HeldArgument (s : SpecState) (arg : ResourceArgument) : Prop :=
 def forwardedId (s : SpecState) (arg : ResourceArgument) : Option CoroutineId :=
   if arg.kind = 0 then none else some (resolved s arg.handle)
 
-def afterCallCoordinator (s : SpecState) (script : String) (arguments : List Int)
+def afterCallCoordinator (s : SpecState) (script : EventIdentity) (arguments : List Int)
     (resources : List ResourceArgument) : SpecState :=
   { enter_fresh_coordinator s script arguments with
       pending_resources := resources.map (forwardedId s) }

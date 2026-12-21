@@ -4,7 +4,7 @@ open Starstream
 
 namespace TraceRefinement
 
-def constructorEvent (minting : Bool) (ctor : String) (args : List Int) : Event :=
+def constructorEvent (minting : Bool) (ctor : EventIdentity) (args : List Int) : Event :=
   if minting then .Mint ctor args else .NewUtxo ctor args
 
 /-- Start a fresh registration set for the current UTXO. -/
@@ -16,7 +16,7 @@ def afterYieldBegin (s : SpecState) : SpecState :=
       enabled_methods := Std.ExtHashMap.insert s.enabled_methods s.curr ((∅ : Std.ExtHashSet _)) }
 
 /-- The ABI preserves order and duplicates, while method dispatch uses a set. -/
-def afterRegisterMethod (s : SpecState) (method : String) : SpecState :=
+def afterRegisterMethod (s : SpecState) (method : EventIdentity) : SpecState :=
   { s with
       curr_cid_phase := .Registering
       abi_method_count := Table.setBy s.abi_method_count s.curr (· + 1)
@@ -25,7 +25,7 @@ def afterRegisterMethod (s : SpecState) (method : String) : SpecState :=
         (fun prev => Std.ExtHashSet.insert prev method) }
 
 /-- Loading extends the last input's ABI without changing the coroutine phase. -/
-def afterPreloadMethod (s : SpecState) (method : String) : SpecState :=
+def afterPreloadMethod (s : SpecState) (method : EventIdentity) : SpecState :=
   let i := s.next_utxo_id - 1
   { s with
       abi_method_count := Table.setBy s.abi_method_count (.Utxo i) (· + 1)
@@ -42,7 +42,7 @@ def afterPush (s : SpecState) (id : Int) : SpecState :=
       effect_head := some (Slots.length s.effect_arena)
       effect_local_depth := s.effect_local_depth + 1 }
 
-def afterAdd (s : SpecState) (i : Int) (effect : String) : SpecState :=
+def afterAdd (s : SpecState) (i : Int) (effect : EventIdentity) : SpecState :=
   let scope := Slots.nth s.effect_arena i
   { s with
     effect_arena := Slots.replaceAt s.effect_arena i
@@ -53,7 +53,7 @@ def afterPopScope (s : SpecState) (i : Int) : SpecState :=
       effect_head := (Slots.nth s.effect_arena i).parent
       effect_local_depth := s.effect_local_depth - 1 }
 
-def afterRaise (s : SpecState) (effect : String) (args : List Int) : SpecState :=
+def afterRaise (s : SpecState) (effect : EventIdentity) (args : List Int) : SpecState :=
   { s with
       call_stack := s.call_stack ++ [{
         kind := .EffectCall, caller := s.curr,
@@ -67,7 +67,7 @@ def constructorTarget (s : SpecState) (minting : Bool) : CoroutineId :=
 
 /-- Both forms of `call_constructor` allocate an instance and push a constructor frame.
 Only a UTXO gets lifecycle and method-registration entries. -/
-def afterConstructor (s : SpecState) (minting : Bool) (ctor : String) (args : List Int) : SpecState :=
+def afterConstructor (s : SpecState) (minting : Bool) (ctor : EventIdentity) (args : List Int) : SpecState :=
   let target := constructorTarget s minting
   { s with
       next_token_id := if minting then s.next_token_id + 1 else s.next_token_id
@@ -87,11 +87,11 @@ def afterConstructor (s : SpecState) (minting : Bool) (ctor : String) (args : Li
       curr_cid_phase := .CtorEnterPending }
 
 /-- The UTXO enters the constructor named by the caller. Only the phase changes. -/
-def afterEnterConstructor (s : SpecState) (_ctor : String) (_args : List Int) : SpecState :=
+def afterEnterConstructor (s : SpecState) (_ctor : EventIdentity) (_args : List Int) : SpecState :=
   { s with curr_cid_phase := .ConstructorExecuting }
 
 /-- Mint entry records the type ID of the new token. -/
-def afterEnterMint (s : SpecState) (_ctor : String) (_args : List Int) (tokenTypeId : Int) : SpecState :=
+def afterEnterMint (s : SpecState) (_ctor : EventIdentity) (_args : List Int) (tokenTypeId : Int) : SpecState :=
   { s with
       curr_cid_phase := .ConstructorExecuting
       token_type_ids := Std.ExtHashMap.insert s.token_type_ids s.curr tokenTypeId }
@@ -100,7 +100,7 @@ def afterSkip (s : SpecState) (i : Int) : SpecState :=
   { s with
       effect_head := (Slots.nth s.effect_arena i).parent }
 
-def afterEnter (s : SpecState) (i _id : Int) (_effect : String) (_args : List Int) : SpecState :=
+def afterEnter (s : SpecState) (i _id : Int) (_effect : EventIdentity) (_args : List Int) : SpecState :=
   let scope := Slots.nth s.effect_arena i
   { s with
       curr := scope.owner, effect_head := scope.parent, effect_local_depth := 0, curr_cid_phase := .EffectHandlerExecuting }

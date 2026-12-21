@@ -22,7 +22,7 @@ private def after := column "COL_METHODS_AFTER_INDEX"
 /-- Eight 32-bit limbs of a method or effect identity in the verifier's method dictionary. -/
 abbrev MethodHash := Fin 8 → UInt32
 
-def decodeMethod (m : MethodHash) : String :=
+def decodeMethod (m : MethodHash) : Starstream.EventIdentity :=
   Operands.decodeIdentity fun i => if h : i < 8 then (m ⟨i, h⟩).toNat else 0
 
 /-- The method dictionary ROM with eight 32-bit limbs per entry, zero-padded
@@ -44,7 +44,7 @@ def withMethodROM (rest : MemoryState) (methods : List MethodHash) : MemoryState
 /-- The decoded entries below the dictionary length. Distinct slots name distinct
 effects, as required by Rust's method-table validation. Slots at or beyond the
 length are unconstrained: the ROM image pads them and no lookup reaches them. -/
-structure Dictionary (name : Int → String) (m : MemoryState) (len : Int) : Prop where
+structure Dictionary (name : Int → Starstream.EventIdentity) (m : MemoryState) (len : Int) : Prop where
   unique : ∀ a b : Int, 0 ≤ a → a < len → 0 ≤ b → b < len → name a = name b → a = b
   decodes : ∀ (key : Int) (limbs : Nat → Nat), 0 ≤ key → key < len →
     (∀ i : Fin 8, m MethodMemory.table [8*key+i] = some (limbs i : Int)) → name key = Operands.decodeIdentity limbs

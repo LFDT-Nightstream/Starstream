@@ -24,7 +24,7 @@ private theorem assertSignedByStep {w : circuit.Assignment}
   evalStep; exact ⟨allowed, hk, trivial⟩
 
 /-- HasMethod records the answer and leaves the abstract state unchanged. -/
-private theorem hasMethodStep (s : SpecState) (resource : Int) (method : String)
+private theorem hasMethodStep (s : SpecState) (resource : Int) (method : EventIdentity)
     (wf : WellFormed s) (present : Bool) (allowed : Allowed s .HasMethod)
     (bound : handleKey s resource ∈ s.resource_resolver)
     (utxo : is_utxo (Table.get s.resource_resolver (handleKey s resource)) = true)
