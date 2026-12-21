@@ -110,7 +110,9 @@ theorem verifiedTransactionRefinement {compress : Compress} {output : List F} {f
   Proof.verifiedTransactionRefinement methods stmt roots small unique valid run compressionCorrect committed
 
 /-- Unless the evaluated compression queries exhibit a hash break, the executable
-specification accepts a trace matching every non-padding row in order. -/
+specification accepts a trace matching every non-padding row in order.
+For every coroutine, its events in that replay are precisely the decoded
+events used to compute its trace commitment. -/
 theorem verifiedTraceAccepted {compress : Compress} {output : List F} {final : MemoryState}
     {rows : List circuit.Assignment}
     (methods : List MethodHash) (stmt : VerifierStatement) (roots : VerifierRoots)
@@ -123,11 +125,13 @@ theorem verifiedTraceAccepted {compress : Compress} {output : List F} {final : M
     (committed : ioDigest output = transactionCommitment compress stmt roots) :
     IoHashBreak compress rows stmt roots ∨
       ∃ events, List.Forall₂ MatchesEvent (eventRows rows) events ∧
-        Starstream.verify_trace (toSpecStatement stmt) events = true := by
+        Starstream.verify_trace (toSpecStatement stmt) events = true ∧
+        ∀ c, Starstream.owned_events (initialTransaction (statementOwners stmt) stmt.signers) events c =
+          some ((coroutineEvents rows c).map (·.toEvent)) := by
   rcases verifiedTransactionRefinement methods stmt roots small unique valid run compressionCorrect committed with
     brk | ⟨_, _, _, t, steps, _, _, _, _, observed, complete⟩
   · exact .inl brk
-  · exact .inr (Proof.verifyTraceOfSteps steps observed complete)
+  · exact .inr (Proof.verifyTraceOfSteps (fun w hw => (run.2.2.1 w hw).1) steps observed complete)
 
 /-- Compose a finalized per-coroutine root from `RootsMatch` with an external guest VM execution
 trace `guest` for coroutine `c`: if the guest VM commits to the same root

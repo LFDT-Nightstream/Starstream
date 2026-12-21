@@ -21,7 +21,7 @@ theorem guestAgreement {op w m f s t} (sel : ExecutionRows.Selected op w)
   have token : word w (column "COL_NEXT_TOKEN_ID_BEFORE") = s.next_token_id := before.tokens.allocator
   have cursor : word w OutputRows.cursor = s.output_cursor := before.output.1
   suffices owner : (opGuestEvent w op).map (fun _ => opEventOwner w op) =
-      (eventOwner s t (rowEvent w op)).map coroutineCode by
+      (event_owner s t (rowEvent w op)).map coroutineCode by
     have tagged := congrArg (Option.map fun id => (id, rowEvent w op)) owner
     simp only [Option.map_map, Function.comp_def] at tagged ⊢
     rw [← tagged]

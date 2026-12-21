@@ -23,7 +23,7 @@ A reviewer only needs to audit the theorem statements and definitions they refer
 
 - **[TraceRefinement.lean](TraceRefinement.lean)** — public theorems and axiom guards:
   - `verifiedTransactionRefinement`: end-to-end theorem. An accepted run whose final `COL_IO` digest matches `transactionCommitment compress stmt roots` either exhibits an explicit compression collision/zero-IV preimage (`IoHashBreak`), or refines a `TransactionComplete` execution matching `toSpecStatement stmt` with per-coroutine trace commitments matching `roots` (`RootsMatch`, `RootsComplete`).
-  - `verifiedTraceAccepted` derives an event list matching the non-padding rows in order and accepted by `Starstream.verify_trace`, subject to the same hash-break alternative. Both `verify_trace` and the Rust replay executable use `Starstream.verify`. JSON decoding is outside the proof.
+  - `verifiedTraceAccepted` derives an event list matching the non-padding rows in order and accepted by `Starstream.verify_trace`, subject to the same hash-break alternative. For every coroutine, `Starstream.owned_events` on that same replay yields exactly `(coroutineEvents rows c).map GuestEvent.toEvent`. Both `verify_trace` and the Rust replay executable use `Starstream.verify`. JSON decoding is outside the proof.
   - `coroutineTraceAgreement`: binds a finalized coroutine root to an external guest VM's `GuestEvent` stream up to `FoldBreak`.
   - `initialRepresented` proves `Fresh`, `Preloaded` and `Represents` for the initial state given a duplicate-free method dictionary shorter than the field modulus.
   - `transactionRefinement` proves forward simulation from `initialCarried` and `initialMemory` under the same dictionary assumptions. It assumes `ValidTransactionIds` for the run. `verifiedTransactionRefinement` derives this condition from IO record equality.
@@ -31,8 +31,8 @@ A reviewer only needs to audit the theorem statements and definitions they refer
   - `wellFormedInitial`, `wellFormedPreserved`, `wellFormedReachable` establish the invariant for native execution. `witnessConsistent` checks non-vacuity of `Represents`.
 - **[Statement.lean](TraceRefinement/Statement.lean)** (plus re-exported definitions in `Bridge/` and `Circuit/`) — proof-free theorem vocabulary: `Represents`, `MatchingStep`, `initialCarried`, `initialMemory`, `initialTransaction`, `ValidStatement`, `transactionCommitment`, `toSpecStatement`, `RootsMatch`, `RootsComplete`, `GuestEvent`, `coroutineEvents`, `ImplementsCompression`, `IoHashBreak`, and `FoldBreak`.
 - **[GuestEvents.lean](TraceRefinement/Bridge/GuestEvents.lean)** decodes the committed payload into a specification event. `rowEvent` calls `GuestEvent.toEvent` for all 27 guest opcodes. Only the seven opcodes without a guest payload use `hostEvent`.
-- **[Starstream.lean](../../starstream-interleaving-spec/spec/Starstream.lean)** defines the event and the executable transition. `MatchingStep` requires `MatchesEvent w e`, `Starstream.step s e = some t` and `GuestAgreement w s e t` for the same event.
-- **[Statement.lean](TraceRefinement/Statement.lean)** defines `eventOwner` from the specification states before and after the step. `GuestAgreement` equates the decoded guest entry with that owner and event, including the absence of an entry for host-only steps.
+- **[Starstream.lean](../../starstream-interleaving-spec/spec/Starstream.lean)** defines the event and the executable transition. `Starstream.event_owner` determines the owner from the event and the states before and after the step.
+- **[Statement.lean](TraceRefinement/Statement.lean)** defines `MatchingStep`, which requires `MatchesEvent w e`, `Starstream.step s e = some t` and `GuestAgreement w s e t` for the same event. `GuestAgreement` equates the decoded guest entry with that owner and event, including the absence of an entry for host-only steps.
 
 | Directory | Role |
 | --- | --- |

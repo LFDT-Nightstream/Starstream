@@ -705,6 +705,30 @@ def step (s : State) (event : Event) : Option State := do
       curr := frame.caller
       curr_cid_phase := frame.saved_phase }
 
+/-- Which coroutine's guest trace contains a specification event. Storage events
+belong to the instance being loaded or scanned. Handler entry and resume run in the
+coroutine receiving control. Host-only steps have no guest entry. -/
+def event_owner (s t : State) : Event → Option CoroutineId
+  | .SetStorage .. => some (.Utxo s.next_utxo_id)
+  | .SetTokenStorage .. => some (.Token s.next_token_id)
+  | .GetStorage .. => some (.Utxo s.output_cursor)
+  | .GetTokenStorage .. => some (.Token (s.output_cursor - s.next_utxo_id))
+  | .EnterEffectHandler .. | .ResumeEffect .. => some t.curr
+  | .BeginExecution .. | .PreloadMethod .. | .SkipEffectHandler | .ReadAbi ..
+  | .SkipConsumed | .FinalizeCoordinator | .FinishTransaction => none
+  | _ => some s.curr
+
+/-- Replay the full sequence, keeping only events owned by `c` in execution
+order. A rejected step invalidates the projection even if it belongs to another
+coroutine. A successful prefix need not be a complete transaction. -/
+def owned_events (s : State) (events : List Event) (c : CoroutineId) : Option (List Event) :=
+  match events with
+  | [] => some []
+  | e :: rest => do
+    let t ← step s e
+    let tail ← owned_events t rest c
+    return if event_owner s t e = some c then e :: tail else tail
+
 /-- Replay from event index `i`, reporting the first rejected event's zero-based index. -/
 def replay_from (s : State) (i : Nat) : List Event → Except Nat State
   | [] => .ok s

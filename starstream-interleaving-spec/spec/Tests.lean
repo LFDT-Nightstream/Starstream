@@ -168,6 +168,17 @@ private def root := do
   guard (s.effect_local_depth == 1 && s.effect_head == some 0)
   guard (execution_finished (← replay s [PopEffectHandlerFrame, Return unit]))
 
+-- The handler records entry and exit. The raiser records the resume.
+#guard succeeds do
+  let s ← root
+  let events := [call A, enter A, RaiseEffect E arg, EnterEffectHandler 1 E arg,
+    ExitEffectHandler result, ResumeEffect result]
+  let [CallCoordinator .., EnterEffectHandler .., ExitEffectHandler ..] ←
+    owned_events s events (Coord 1) | none
+  let [EnterCall .., RaiseEffect .., ResumeEffect ..] ← owned_events s events (Coord 2) | none
+  let [] ← owned_events s events (Coord 3) | none
+  guard (owned_events s [call A, Return unit] (Coord 3)).isNone
+
 /- Effect scopes -/
 
 private def raiseE := RaiseEffect E unit
