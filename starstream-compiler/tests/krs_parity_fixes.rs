@@ -1244,3 +1244,63 @@ utxo Counter {
         checked.err()
     );
 }
+
+#[test]
+fn yield_only_in_statement_position() {
+    let program = |body: &str| {
+        format!(
+            r"
+abi Example {{
+    event Value(pub x: i64);
+    effect Wait(x: i64);
+}}
+
+struct Pair {{
+    x: i64,
+    y: i64,
+}}
+
+fn double(x: i64) -> i64 {{ x + x }}
+
+utxo Foo {{
+    main fn new(a: bool) {{ {body} }}
+    pub fn add(x: i64) {{}}
+}}
+"
+        )
+    };
+
+    for body in [
+        "yield()",
+        "if (a) { yield(); } else { { yield() } }",
+        "while (a) { match a { true => { yield(); }, false => { yield() }, } }",
+        "let true = a else { yield(); return; };",
+        "try { yield(); } with Wait(x) {}",
+        "if (a) { yield(); 1 } else { 2 };",
+    ] {
+        assert_typechecks(&program(body));
+    }
+
+    for body in [
+        "let x = yield();",
+        "let x = { yield(); 1 };",
+        "let mut x = 1; x = if (a) { while (a) { yield(); } 1 } else { 2 };",
+        "double({ yield(); 1 });",
+        "Foo::new(a).add({ yield(); 1 });",
+        "emit Value({ yield(); 1 });",
+        "raise Wait({ yield(); 1 });",
+        "Pair { x: 1, y: { yield(); 1 } };",
+        "(1, { yield(); 1 });",
+        "Option::Some({ yield(); 1 });",
+        "1 + ({ yield(); 1 });",
+        "-({ yield(); 1 });",
+        "a && ({ yield(); true });",
+        "if ({ yield(); a }) {}",
+        "while ({ yield(); a }) {}",
+        "match { yield(); a } { _ => {}, }",
+        "return yield();",
+        "{ let x = { yield(); 1 }; }",
+    ] {
+        assert_typecheck_err(&program(body), "E0074", "`yield`");
+    }
+}

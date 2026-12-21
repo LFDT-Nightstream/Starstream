@@ -299,6 +299,8 @@ pub enum TypeErrorKind {
         binding_name: String,
         across_yield: bool,
     },
+    /// `yield` appears inside an expression whose value is used.
+    YieldInExpression,
     ImportWasm {
         path: PathBuf,
         inner: ImportWasmError,
@@ -377,6 +379,7 @@ impl TypeErrorKind {
             TypeErrorKind::DuplicateParameter { .. } => error_code!(E0068),
             TypeErrorKind::EffectHandlerCapture { .. } => error_code!(E0069),
             TypeErrorKind::StorageHandle { .. } => error_code!(E0070),
+            TypeErrorKind::YieldInExpression => error_code!(E0074),
         }
     }
 }
@@ -867,6 +870,12 @@ impl fmt::Display for TypeErrorKind {
                         "{owner_kind} `{owner_name}` storage cannot hold a handle, but field `{binding_name}` holds one"
                     )
                 }
+            }
+            TypeErrorKind::YieldInExpression => {
+                write!(
+                    f,
+                    "`yield` cannot be used inside an expression whose value is used"
+                )
             }
             TypeErrorKind::ImportWasm { path, .. } => {
                 write!(f, "error importing {path:?}")

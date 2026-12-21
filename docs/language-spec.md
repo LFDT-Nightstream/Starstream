@@ -752,7 +752,9 @@ visibility modifier:
   - `&&` and `||` are short-circuiting.
 - Structural records/enums are compared by shape, not name. Two structs with identical fields declared in the same order are interchangeable; enum variants must likewise line up by name, declaration order, and payload shape.
 - `yield` expressions mark points where a Utxo's execution can be suspended to the ledger.
-  They are only valid inside Utxo `main fn`s.
+  They are only valid inside Utxo `main fn`s, and only in statement position: as a statement or tail of the body, or of
+  a block, `if`, `match`, `while` or `try` that is itself in statement position. A `yield` inside an expression whose
+  value is used, such as `let x = { yield(); 1 };`, is an error (E0074).
 - UTXO and token `storage` blocks — as well as locals kept alive across a `yield` in `main fn` — cannot hold resource handles (`Utxo`, `Token`, concrete `utxo`/`token` types, or ABI handles), even nested in structs, tuples, or enums (E0070).
 - Narrowing a UTXO handle with `if x is MyAbi { ... }` grants at most one method call per check, tracked across aliases; calling a narrowed handle inside a `while` loop requires re-checking `if x is MyAbi` inside the loop (E0049).
 - Every `utxo` declaration within a single contract (including across non-`contract;` helper modules reachable from the same contract entry) must have a unique name (E0012). Separate contracts may define UTXOs with the same name.

@@ -537,6 +537,9 @@ struct FunctionCtx {
     /// Declaration spans for function parameters that are private (non-`pub`).
     private_param_decl_spans: Vec<Span>,
     is_coroutine: bool,
+    /// Whether the statements being checked are in statement position, where
+    /// `yield` is allowed.
+    in_statement_position: bool,
     /// Declared inside a `utxo`, where `resume` is allowed.
     in_utxo: bool,
     /// Name of the owning `utxo`, if inside one.
@@ -2434,6 +2437,7 @@ impl Inferencer {
             return_span,
             private_param_decl_spans,
             is_coroutine: function.export == Some(starstream_types::FunctionExport::UtxoMain),
+            in_statement_position: true,
             in_utxo,
             owner_utxo: owner_utxo.map(ToOwned::to_owned),
             fn_scope_depth,
@@ -2513,6 +2517,7 @@ impl Inferencer {
             return_span: DUMMY_SPAN,
             private_param_decl_spans: Default::default(),
             is_coroutine: false,
+            in_statement_position: true,
             in_utxo: false,
             owner_utxo: None,
             fn_scope_depth,
@@ -2912,7 +2917,7 @@ impl Inferencer {
                 ))
             }
             Statement::Expression(expr) => {
-                let (typed_expr, expr_trace) = self.infer_expr(env, expr, ctx)?;
+                let (typed_expr, expr_trace) = self.infer_statement_expr(env, expr, ctx)?;
                 let unit_result = self.maybe_string(|| "()".to_string());
                 let tree = self.make_trace("T-Expr", env_context, stmt_repr, unit_result, || {
                     vec![expr_trace]
@@ -3143,7 +3148,7 @@ impl Inferencer {
 
         let mut tail_expression = None;
         if let Some(expr) = &block.tail_expression {
-            let (mut typed_expr, expr_trace) = self.infer_expr(env, expr, ctx)?;
+            let (mut typed_expr, expr_trace) = self.infer_statement_expr(env, expr, ctx)?;
             let mut children = vec![expr_trace];
             // A tail that returns on every path never produces the function's
             // value, so its own type can't contradict the return type.
@@ -3242,8 +3247,23 @@ impl Inferencer {
         }
     }
 
-    /// Type-check an expression, returning the typed node and corresponding trace tree.
+    /// Type-check an expression whose value is used, returning the typed node
+    /// and corresponding trace tree.
     fn infer_expr(
+        &mut self,
+        env: &mut TypeEnv,
+        expr: &Spanned<Expr>,
+        ctx: &mut FunctionCtx,
+    ) -> Result<(Spanned<TypedExpr>, InferenceTree), TypeError> {
+        let in_statement_position = std::mem::replace(&mut ctx.in_statement_position, false);
+        let result = self.infer_statement_expr(env, expr, ctx);
+        ctx.in_statement_position = in_statement_position;
+        result
+    }
+
+    /// Like [`Self::infer_expr`], for a statement or the tail of a block, which
+    /// is in statement position if the block is.
+    fn infer_statement_expr(
         &mut self,
         env: &mut TypeEnv,
         expr: &Spanned<Expr>,
@@ -4017,6 +4037,12 @@ impl Inferencer {
                 // Assert that we are inside a `main fn`.
                 if !ctx.is_coroutine {
                     return Err(TypeError::new(TypeErrorKind::YieldOutsideMainFn, expr.span));
+                }
+                if !ctx.in_statement_position {
+                    return Err(TypeError::new(TypeErrorKind::YieldInExpression, expr.span)
+                        .with_help(
+                            "use a statement instead, and assign the value to a `let mut` variable",
+                        ));
                 }
                 // D18: locals live across `yield` are spilled to UTXO storage,
                 // so they cannot hold resource handles.
