@@ -31,7 +31,7 @@ use wasmtime::{AsContextMut, Engine, Store, StoreContextMut, bail};
 
 pub const MINIMAL_METHOD_CALL: &str = r#"
     abi MethodCall {
-        fn accept(pub value: u64);
+        fn accept(value: u64);
     }
 
     utxo MethodCallUtxo {
