@@ -526,7 +526,7 @@ async fn coordination_script_transactions_prove_and_verify() -> anyhow::Result<(
         "abi MethodCall { fn accept(value: u64); }
         utxo MethodCallUtxo {
             main fn new(initial: u64) { yield(MethodCall); }
-            impl MethodCall { fn accept(pub value: u64) {} }
+            impl MethodCall { fn accept(value: u64) {} }
         }
         script fn example() {
             let instance = MethodCallUtxo::new(55);

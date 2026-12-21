@@ -31,7 +31,7 @@ const UNIT: StarstreamValue = StarstreamValue::UNIT_VALUE;
 const EFFECT_REENTRY: &str = r#"
     abi Foo {
         effect Hello();
-        event Log(point: u32);
+        event Log(pub point: u32);
     }
 
     script fn main() {

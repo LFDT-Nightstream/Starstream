@@ -40,7 +40,7 @@ pub const MINIMAL_METHOD_CALL: &str = r#"
         }
 
         impl MethodCall {
-            fn accept(pub value: u64) {
+            fn accept(value: u64) {
             }
         }
     }
@@ -53,7 +53,7 @@ pub const MINIMAL_METHOD_CALL: &str = r#"
 
 pub const STORAGE_COUNTER: &str = r#"
     abi Counter {
-        fn add(value: u64);
+        fn add(pub value: u64);
     }
 
     utxo CounterUtxo {
