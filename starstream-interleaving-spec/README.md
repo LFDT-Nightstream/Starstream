@@ -182,3 +182,23 @@ npm test
 This also runs the differential trace tests against
 `starstream-interleaving-prover`. These tests are ignored by default by
 `cargo test` because they require Quint.
+
+### Lean replay
+
+[Starstream.lean](spec/Starstream.lean) defines the executable semantics.
+[Replay.lean](spec/Replay.lean) reads the Serde representation of a Rust
+`Trace` and an optional `TransactionStatement` from stdin. The Rust entry
+point is `lean::replay(&trace, statement.as_ref())`. Passing `None` checks
+execution only. Run the Lean adapter test without Quint from this directory.
+
+```sh
+(cd spec && lake build replay)
+cargo test --no-default-features --features lean --test lean_replay -- --include-ignored
+```
+
+With both Lean and the pinned Quint CLI installed, `npm run test_compare`
+builds the executable and runs the Rust spec and circuit conformance tests
+with the `compare-specs` feature. Each call to `QuintVerifier::verify` or
+`verify_transaction` must agree with Lean on acceptance, the index of the
+first rejected step, or failure of the final check. The comparison covers
+verdicts only. Intermediate state inspection still uses Quint's ITF output.

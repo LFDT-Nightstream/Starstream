@@ -190,10 +190,13 @@ fn coordinator_call_interleavings_satisfy_quint() {
         // The statement binds the entry call.
         let mut wrong = transaction.statement.clone();
         wrong.entry.script.0[0] ^= 1;
+        let result = verifier.verify_transaction(&transaction.trace, &wrong);
         assert!(
-            verifier
-                .verify_transaction(&transaction.trace, &wrong)
-                .is_err()
+            matches!(
+                result,
+                Err(starstream_interleaving_spec::QuintError::IncompleteExecution(_))
+            ),
+            "{result:?}"
         );
     }
 }

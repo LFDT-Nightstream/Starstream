@@ -1,5 +1,7 @@
 pub mod events;
 pub mod interleaver;
+#[cfg(feature = "lean")]
+pub mod lean;
 #[cfg(feature = "quint")]
 pub mod quint;
 pub mod trace;

@@ -1,0 +1,9 @@
+name = "starstream_spec"
+defaultTargets = ["replay"]
+
+[[lean_lib]]
+name = "Starstream"
+
+[[lean_exe]]
+name = "replay"
+root = "Replay"

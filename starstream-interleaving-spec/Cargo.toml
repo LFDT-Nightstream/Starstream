@@ -10,6 +10,8 @@ license.workspace = true
 [features]
 default = ["quint"]
 quint = ["dep:serde_json", "dep:tempfile"]
+lean = ["dep:serde_json"]
+compare-specs = ["quint", "lean"]
 
 [dependencies]
 serde = { workspace = true, features = ["derive"] }

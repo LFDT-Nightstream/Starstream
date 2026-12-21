@@ -39,6 +39,17 @@ pub struct VerificationFailure {
 
 #[derive(Debug, thiserror::Error)]
 pub enum QuintError {
+    #[cfg(feature = "compare-specs")]
+    #[error(transparent)]
+    Lean(#[from] crate::lean::ReplayError),
+
+    #[cfg(feature = "compare-specs")]
+    #[error("trace replay disagreement: Quint {quint:?}, Lean {lean:?}")]
+    Disagreement {
+        quint: crate::lean::Verdict,
+        lean: crate::lean::Verdict,
+    },
+
     #[error("failed to stage the Quint specification from {from} into {into}: {source}")]
     StageSpec {
         from: PathBuf,
@@ -188,8 +199,7 @@ impl QuintVerifier {
     /// was enabled by the specification and the execution reached its terminal
     /// coordinator state.
     pub fn verify(&self, trace: &Trace) -> Result<(), QuintError> {
-        let module = render(trace);
-        self.verify_module(trace, module).map(|_| ())
+        self.verify_trace(trace, None)
     }
 
     /// Replay explicit transaction boundaries against caller-supplied IO.
@@ -198,8 +208,33 @@ impl QuintVerifier {
         trace: &Trace,
         statement: &crate::TransactionStatement,
     ) -> Result<(), QuintError> {
-        self.verify_module(trace, render_with_statement(trace, Some(statement)))
-            .map(|_| ())
+        self.verify_trace(trace, Some(statement))
+    }
+
+    fn verify_trace(
+        &self,
+        trace: &Trace,
+        statement: Option<&crate::TransactionStatement>,
+    ) -> Result<(), QuintError> {
+        let result = self
+            .verify_module(trace, render_with_statement(trace, statement))
+            .map(|_| ());
+        #[cfg(feature = "compare-specs")]
+        {
+            use crate::lean::Verdict;
+
+            let quint = match &result {
+                Ok(()) => Verdict::Accepted,
+                Err(QuintError::RejectedStep { index, .. }) => Verdict::RejectedStep(*index),
+                Err(QuintError::IncompleteExecution(_)) => Verdict::Incomplete,
+                Err(_) => return result,
+            };
+            let lean = crate::lean::replay(trace, statement)?;
+            if lean != quint {
+                return Err(QuintError::Disagreement { quint, lean });
+            }
+        }
+        result
     }
 
     /// Verify an execution trace and deserialize Quint's ITF `state` after each concrete step.
