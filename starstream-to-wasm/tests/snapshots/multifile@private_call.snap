@@ -1,0 +1,329 @@
+---
+source: starstream-to-wasm/tests/snapshots.rs
+input_file: starstream-to-wasm/tests/multifile/private_call
+---
+==== Workspace ====
+ModuleGraph {
+    modules.len(): 2,
+    topo_order: [
+        ModuleId(1),
+        ModuleId(0),
+    ],
+    edges: {
+        ModuleId(0): [
+            PathImport {
+                def_index: 1,
+                target: ModuleId(1),
+                span: 49..63,
+            },
+        ],
+    },
+    contract_entries: [
+        ModuleId(0),
+        ModuleId(1),
+    ],
+}
+==== other.star ====
+package root:component;
+
+world root {
+  import starstream:std/builtin;
+  import starstream:std/utxo-context;
+  import starstream:contract/dynamic-utxo;
+  import starstream:effects/hooks;
+  import starstream:self/vault;
+  use starstream:std/builtin.{utxo as s-utxo, token as s-token};
+  use starstream:std/utxo-context.{utxo-context as s-utxo-context};
+  use starstream:self/vault.{utxo as u-vault};
+
+  export new-vault: func() -> s-utxo;
+  export raise-hook: func();
+  export vault: interface {
+    use starstream:std/utxo-context.{utxo-context as s-utxo-context};
+
+    resource utxo {
+      new: static func(utxo-context: s-utxo-context) -> utxo;
+      guarded: func();
+      guarded-from-handler: func();
+      guard-target: func();
+    }
+
+    record storage {
+      yield: s32,
+      yield1: s32,
+      yield1-v1: s32,
+    }
+
+    get-storage: func(self: borrow<utxo>) -> storage;
+
+    set-storage: func(ctx: s-utxo-context, storage: storage) -> utxo;
+  }
+  export starstream:effect-handler/hooks;
+}
+package starstream:std {
+  interface builtin {
+    resource utxo {
+      has-method: func(hash: tuple<u64, u64, u64, u64>) -> bool;
+    }
+
+    resource token;
+
+    attach: func(t: borrow<token>, u: borrow<utxo>);
+
+    push-effect-handler-frame: func(frame-id: u32);
+
+    add-effect-handler: func(hash: tuple<u64, u64, u64, u64>);
+
+    pop-effect-handler-frame: func();
+
+    assert-coordination-script-is-from-this-contract: func();
+  }
+  interface utxo-context {
+    resource utxo-context {
+      resume: func();
+      implements-method: func(hash: tuple<u64, u64, u64, u64>);
+      coroutine-id-self-seed0: func() -> u64;
+      coroutine-id-self-seed1: func() -> u64;
+      coroutine-id-self-seed2: func() -> u64;
+      coroutine-id-self-seed3: func() -> u64;
+      coroutine-id-self-index: func() -> u32;
+    }
+  }
+}
+
+
+package starstream:contract {
+  interface dynamic-utxo {
+    use starstream:std/builtin.{utxo as s-utxo};
+
+    guarded: func(self: borrow<s-utxo>);
+
+    guarded-from-handler: func(self: borrow<s-utxo>);
+
+    guard-target: func(self: borrow<s-utxo>);
+  }
+}
+
+
+package starstream:effects {
+  interface hooks {
+    use starstream:std/builtin.{utxo as s-utxo};
+
+    hook: func();
+
+    target: func() -> s-utxo;
+  }
+}
+
+
+package starstream:self {
+  interface vault {
+    use starstream:std/builtin.{utxo as s-utxo};
+
+    resource utxo {
+      new: static func() -> utxo;
+      guarded: func();
+      guarded-from-handler: func();
+      guard-target: func();
+    }
+
+    upcast: func(self: borrow<utxo>) -> s-utxo;
+  }
+}
+
+
+package starstream:effect-handler {
+  interface hooks {
+    hook: func(frame-id: u32);
+  }
+}
+
+==== main.star ====
+package root:component;
+
+world root {
+  import starstream:std/builtin;
+  import starstream:std/utxo-context;
+  import starstream:contract/dynamic-utxo;
+  import starstream:contract/scripts;
+  import starstream:effects/hooks;
+  import starstream:self/safe;
+  use starstream:std/builtin.{utxo as s-utxo, token as s-token};
+  use starstream:std/utxo-context.{utxo-context as s-utxo-context};
+  use starstream:self/safe.{utxo as u-safe};
+
+  @external-id("starstream:test:A handler may call private methods of its own contract")
+  export test7: func();
+  @external-id("starstream:test:A handler may not call private methods of the raising contract")
+  export test9: func();
+  @external-id("starstream:test:A handler in a method may not call private methods for an outside script")
+  export test11: func();
+  @external-id("starstream:test:A method of another contract may not call private methods for this script")
+  export test12: func();
+  export safe: interface {
+    use starstream:std/utxo-context.{utxo-context as s-utxo-context};
+
+    resource utxo {
+      new: static func(utxo-context: s-utxo-context) -> utxo;
+      guarded: func();
+    }
+
+    record storage {
+      yield: s32,
+      yield1: s32,
+      yield1-v1: s32,
+    }
+
+    get-storage: func(self: borrow<utxo>) -> storage;
+
+    set-storage: func(ctx: s-utxo-context, storage: storage) -> utxo;
+  }
+  export starstream:effect-handler/hooks;
+}
+package starstream:std {
+  interface builtin {
+    resource utxo {
+      has-method: func(hash: tuple<u64, u64, u64, u64>) -> bool;
+    }
+
+    resource token;
+
+    attach: func(t: borrow<token>, u: borrow<utxo>);
+
+    push-effect-handler-frame: func(frame-id: u32);
+
+    add-effect-handler: func(hash: tuple<u64, u64, u64, u64>);
+
+    pop-effect-handler-frame: func();
+
+    assert-coordination-script-is-from-this-contract: func();
+  }
+  interface utxo-context {
+    resource utxo-context {
+      resume: func();
+      implements-method: func(hash: tuple<u64, u64, u64, u64>);
+      coroutine-id-self-seed0: func() -> u64;
+      coroutine-id-self-seed1: func() -> u64;
+      coroutine-id-self-seed2: func() -> u64;
+      coroutine-id-self-seed3: func() -> u64;
+      coroutine-id-self-index: func() -> u32;
+    }
+  }
+}
+
+
+package starstream:contract {
+  interface dynamic-utxo {
+    use starstream:std/builtin.{utxo as s-utxo};
+
+    guarded: func(self: borrow<s-utxo>);
+
+    guarded-from-handler: func(self: borrow<s-utxo>);
+
+    guard-target: func(self: borrow<s-utxo>);
+  }
+  interface scripts {
+    use starstream:std/builtin.{utxo as s-utxo};
+
+    @external-id("bciqa2ssamlkdzsmkv7ggugxfx7fnxp5nmmsrzzmfzuflxma2plxdgda")
+    new-vault: func() -> s-utxo;
+
+    @external-id("bciqa2ssamlkdzsmkv7ggugxfx7fnxp5nmmsrzzmfzuflxma2plxdgda")
+    raise-hook: func();
+  }
+}
+
+
+package starstream:effects {
+  interface hooks {
+    use starstream:std/builtin.{utxo as s-utxo};
+
+    hook: func();
+
+    target: func() -> s-utxo;
+  }
+}
+
+
+package starstream:self {
+  interface safe {
+    use starstream:std/builtin.{utxo as s-utxo};
+
+    resource utxo {
+      new: static func() -> utxo;
+      guarded: func();
+    }
+
+    upcast: func(self: borrow<utxo>) -> s-utxo;
+  }
+}
+
+
+package starstream:effect-handler {
+  interface hooks {
+    use starstream:std/builtin.{utxo as s-utxo};
+
+    hook: func(frame-id: u32);
+
+    target: func(frame-id: u32) -> s-utxo;
+  }
+}
+
+==== Test: A handler may call private methods of its own contract ====
+events: []
+outputs: [
+    Ok(
+        UtxoCtx {
+            methods: [
+                (
+                    3290112307323067111,
+                    5644057994631791186,
+                    15339668702424809816,
+                    6566765155554807417,
+                ),
+            ],
+            dropped: false,
+        },
+    ),
+]
+
+==== Test: A handler may not call private methods of the raising contract ====
+panic: call_coordination_script: failed to call function
+
+Caused by:
+    0: failed to call function
+    1: failed to call function
+    2: failed to call function
+    3: error while executing at wasm backtrace:
+    0:    0xd61 - <unknown>!<wasm function 32>
+    1:    0xe34 - <unknown>!<wasm function 38>
+    2:    0xe41 - <unknown>!<wasm function 41>
+    3:    0xe6a - <unknown>!<wasm function 39>
+    4: private method called by or through another contract (`bciqij5w5b7hihzc3ibqkoabzwznns72xoe5sufxww4idu635ilccmci`)
+
+==== Test: A handler in a method may not call private methods for an outside script ====
+panic: call_coordination_script: failed to call function
+
+Caused by:
+    0: failed to call function
+    1: failed to call function
+    2: failed to call function
+    3: error while executing at wasm backtrace:
+    0:    0xd61 - <unknown>!<wasm function 32>
+    1:    0xd68 - <unknown>!<wasm function 33>
+    2:    0xd6d - <unknown>!<wasm function 34>
+    3:    0xda2 - <unknown>!<wasm function 35>
+    4:    0xee0 - <unknown>!<wasm function 40>
+    4: private method called from an effect handler that was not installed on behalf of a coordination script of its contract
+
+==== Test: A method of another contract may not call private methods for this script ====
+panic: call_coordination_script: failed to call function
+
+Caused by:
+    0: failed to call function
+    1: failed to call function
+    2: error while executing at wasm backtrace:
+    0:    0xd66 - <unknown>!<wasm function 32>
+    1:    0xdeb - <unknown>!<wasm function 36>
+    2:    0xf8d - <unknown>!<wasm function 42>
+    3: private method called by or through another contract (`bciqa2ssamlkdzsmkv7ggugxfx7fnxp5nmmsrzzmfzuflxma2plxdgda`)

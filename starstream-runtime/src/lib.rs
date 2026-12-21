@@ -210,13 +210,18 @@ pub enum CallKind {
     CoordinationScript,
     UtxoMethod,
     TokenMethod,
-    EffectHandler,
+    EffectHandler {
+        /// Whether the handler was installed on behalf of a coordination script of its own contract.
+        from_own_script: bool,
+    },
     Storage,
 }
 
 #[derive(Debug, Clone)]
 pub struct EffectStackFrame {
     pub instance: ContractInstance,
+    /// Whether the handlers were installed on behalf of a coordination script of their own contract.
+    pub from_own_script: bool,
     pub id: u32,
     pub effects_handled: HashSet<[u64; 4]>,
 }
@@ -400,6 +405,34 @@ impl<T: 'static> ImportedContract<T> {
             Self::External(contract) => Some(contract),
         }
     }
+}
+
+/// Check that every frame from the top of `stack` down to the nearest coordination script,
+/// inclusive, belongs to the same contract.
+///
+/// An effect handler stands in for the coordination script it was installed on behalf of.
+fn ensure_from_own_script(stack: &[InstanceStackFrame]) -> wasmtime::Result<()> {
+    let own_id = stack.last().map(|frame| &frame.instance.external_id);
+    for InstanceStackFrame { instance, kind } in stack.iter().rev() {
+        let id = &instance.external_id;
+        ensure!(
+            Some(id) == own_id,
+            "private method called by or through another contract (`{id}`)"
+        );
+        match kind {
+            CallKind::CoordinationScript
+            | CallKind::EffectHandler {
+                from_own_script: true,
+            } => return Ok(()),
+            CallKind::EffectHandler {
+                from_own_script: false,
+            } => bail!(
+                "private method called from an effect handler that was not installed on behalf of a coordination script of its contract"
+            ),
+            CallKind::UtxoMethod | CallKind::TokenMethod | CallKind::Storage => {}
+        }
+    }
+    bail!("private method called outside of a coordination script")
 }
 
 #[instrument(level = "trace", skip_all, ret)]
@@ -668,7 +701,7 @@ fn link_effect_function<T: Host>(
                 ensure_owned(&identity, &ty, params)?;
                 let stack = store.as_context_mut().data_mut().starstream().effect_stack.clone();
                 debug!(abi = ?abi_name, effect = ?name, ?params, stack_len = ?stack.len(), hash = ?hash, "raise_effect");
-                let Some((i, &EffectStackFrame { ref instance, id, .. })) = stack.iter().enumerate().rfind(|(.., frame)| frame.effects_handled.contains(&hash)) else {
+                let Some((i, &EffectStackFrame { ref instance, from_own_script, id, .. })) = stack.iter().enumerate().rfind(|(.., frame)| frame.effects_handled.contains(&hash)) else {
                     bail!("effect not handled: {abi_name}::{name}{params:?}")
                 };
                 let Some(interface) = instance.instance.get_export_index(store.as_context_mut(), None, &format!("starstream:effect-handler/{abi_name}")) else {
@@ -684,8 +717,9 @@ fn link_effect_function<T: Host>(
                 store.as_context_mut().data_mut().starstream().effect_stack = stack[..i].to_vec();
                 let mut params_with_id = vec![Val::U32(id)];
                 params_with_id.extend_from_slice(params);
+                let kind = CallKind::EffectHandler { from_own_script };
                 // Use call_func to also push the handler to the `instance_stack` in case of `try` within `with`.
-                let call_result = call_func(store.as_context_mut(), &instance, CallKind::EffectHandler, idx, &params_with_id, results).await;
+                let call_result = call_func(store.as_context_mut(), &instance, kind, idx, &params_with_id, results).await;
                 store.as_context_mut().data_mut().starstream().effect_stack = stack.to_vec();
                 call_result
             })
@@ -1620,16 +1654,19 @@ fn link_builtin<T: Host>(linker: &mut Linker<T>) -> wasmtime::Result<()> {
 
     // Effect handling.
     linker.func_wrap("push-effect-handler-frame", |mut store, (id,): (u32,)| {
-        let Some(frame) = store.data_mut().starstream().instance_stack.last() else {
+        let stack = &store.data_mut().starstream().instance_stack;
+        let Some(frame) = stack.last() else {
             bail!("no current instance on stack to associate with push-effect-handler-frame");
         };
         let instance = frame.instance.clone();
+        let from_own_script = ensure_from_own_script(stack).is_ok();
         store
             .data_mut()
             .starstream()
             .effect_stack
             .push(EffectStackFrame {
                 instance,
+                from_own_script,
                 id,
                 effects_handled: Default::default(),
             });
@@ -1702,25 +1739,14 @@ fn link_builtin<T: Host>(linker: &mut Linker<T>) -> wasmtime::Result<()> {
         "assert-coordination-script-is-from-this-contract",
         |mut store, ()| -> Result<(), wasmtime::Error> {
             // Check that top frame is Utxo or Token method.
-            let Some((last, rest)) = store.data_mut().starstream().instance_stack.split_last()
-            else {
+            let stack = &store.data_mut().starstream().instance_stack;
+            let Some(last) = stack.last() else {
                 bail!("no current instance on stack to associate with assert-coordination-script-is-from-this-contract");
             };
             if !matches!(last.kind, CallKind::UtxoMethod | CallKind::TokenMethod) {
                 bail!("assert-coordination-script-is-from-this-contract can only be called from a Utxo or Token method");
             }
-            let last_id = &last.instance.external_id;
-            // Walk stack for the calling coordination script.
-            let script = rest
-                .iter()
-                .rev()
-                .find(|f| f.kind == CallKind::CoordinationScript)
-                .context("private method called outside of a coordination script")?;
-            let script_id = &script.instance.external_id;
-            if last_id != script_id {
-                bail!("private method called by outside coordination script (assert-coordination-script-is-from-this-contract failed)");
-            }
-            Ok(())
+            ensure_from_own_script(stack)
         },
     )?;
 
