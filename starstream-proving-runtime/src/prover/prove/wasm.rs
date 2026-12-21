@@ -46,7 +46,7 @@ impl WasmProof {
     }
 }
 
-fn template(application: &WasmApplication, program: &Program) -> Result<Run> {
+pub(super) fn template(application: &WasmApplication, program: &Program) -> Result<Run> {
     application::template(
         program,
         application,

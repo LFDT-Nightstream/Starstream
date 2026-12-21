@@ -1,7 +1,8 @@
 use minicbor::{Decode, Encode};
 use starstream_proving_runtime::{
-    EncodedTransactionProof, EntryCall, InputUtxo, MethodHash, OutputUtxo, ProofSizes,
-    StarstreamValue, TransactionStatement, coordination_script_identity, flat_value_root,
+    EncodedJointTransactionProof, EncodedTransactionProof, EntryCall, InputUtxo, MethodHash,
+    OutputUtxo, ProofSizes, StarstreamValue, TransactionStatement, WasmSize,
+    coordination_script_identity, flat_value_root,
 };
 use wasmparser::ValType;
 
@@ -9,7 +10,7 @@ use super::proving::get_or_insert_program;
 use super::*;
 
 #[derive(Encode, Decode)]
-struct SubmittedProof {
+struct SubmittedProof<P> {
     #[cbor(
         n(0),
         encode_with = "crate::encode_cbor_digest",
@@ -23,9 +24,26 @@ struct SubmittedProof {
     #[n(3)]
     outputs: Vec<(u32, Vec<[u32; 8]>)>,
     #[n(4)]
-    proof: EncodedTransactionProof,
+    proof: P,
     #[n(5)]
     resource_ids: [u32; 4],
+}
+
+impl<P> SubmittedProof<P> {
+    fn new(contract: [u8; 32], script: &str, statement: &TransactionStatement, proof: P) -> Self {
+        Self {
+            contract,
+            script: script.into(),
+            arguments: statement.entry.arguments.0,
+            resource_ids: statement.entry.resource_ids,
+            outputs: statement
+                .outputs
+                .iter()
+                .map(|o| (o.utxo, o.methods.iter().map(|m| m.0).collect()))
+                .collect(),
+            proof,
+        }
+    }
 }
 
 pub fn attach_proof(
@@ -35,21 +53,23 @@ pub fn attach_proof(
     statement: &TransactionStatement,
     proof: &TransactionProof,
 ) -> anyhow::Result<ProofSizes> {
-    let submitted = SubmittedProof {
-        contract,
-        script: script.into(),
-        arguments: statement.entry.arguments.0,
-        resource_ids: statement.entry.resource_ids,
-        outputs: statement
-            .outputs
-            .iter()
-            .map(|o| (o.utxo, o.methods.iter().map(|m| m.0).collect()))
-            .collect(),
-        proof: proof.encode_proof()?,
-    };
+    let submitted = SubmittedProof::new(contract, script, statement, proof.encode_proof()?);
     let sizes = submitted.proof.component_sizes();
     transaction.proof = minicbor::to_vec(submitted)?.into();
     Ok(sizes)
+}
+
+/// Attach a joint proof, which only [`verify_joint_transaction_proof`] accepts.
+pub fn attach_joint_proof(
+    transaction: &mut Transaction,
+    contract: [u8; 32],
+    script: &str,
+    statement: &TransactionStatement,
+    proof: &JointTransactionProof,
+) -> anyhow::Result<()> {
+    let submitted = SubmittedProof::new(contract, script, statement, proof.encode_proof()?);
+    transaction.proof = minicbor::to_vec(submitted)?.into();
+    Ok(())
 }
 
 fn storage_root(
@@ -93,12 +113,55 @@ pub async fn verify_transaction_proof(
     engine: &Engine,
     wizer: &Wizer,
 ) -> anyhow::Result<()> {
+    let submitted = decode_submitted::<EncodedTransactionProof>(transaction)?;
+    let sizes = submitted.proof.circuit_sizes()?;
+    let (expected, statement) =
+        prepare_submitted(&submitted, sizes, transaction, client, engine, wizer).await?;
+    let proof = submitted.proof.decode_proof(&expected)?;
+    prover.verify(&proof, &expected, &statement)?;
+    Ok(())
+}
+
+/// Verify a transaction that must carry a joint proof, with the same trusted inputs and duties as
+/// [`verify_transaction_proof`]. Neither function accepts the other's proof.
+pub async fn verify_joint_transaction_proof(
+    prover: &mut JointTransactionProver,
+    transaction: &Transaction,
+    client: &impl Client,
+    engine: &Engine,
+    wizer: &Wizer,
+) -> anyhow::Result<()> {
+    let submitted = decode_submitted::<EncodedJointTransactionProof>(transaction)?;
+    let sizes = submitted.proof.circuit_sizes()?;
+    let (expected, statement) =
+        prepare_submitted(&submitted, sizes, transaction, client, engine, wizer).await?;
+    let proof = submitted.proof.decode_proof(&expected)?;
+    prover.verify(&proof, &expected, &statement)?;
+    Ok(())
+}
+
+fn decode_submitted<'b, P: Decode<'b, ()>>(
+    transaction: &'b Transaction,
+) -> anyhow::Result<SubmittedProof<P>> {
     let mut decoder = minicbor::Decoder::new(&transaction.proof);
-    let submitted: SubmittedProof = decoder.decode()?;
+    let submitted = decoder.decode()?;
     anyhow::ensure!(
         decoder.position() == transaction.proof.len(),
         "trailing transaction proof bytes"
     );
+    Ok(submitted)
+}
+
+/// Rebuild the programs and statement from the contract store and referenced outputs. `sizes`
+/// may come from the proof because they select fixed circuit profiles only.
+async fn prepare_submitted<P>(
+    submitted: &SubmittedProof<P>,
+    sizes: Vec<WasmSize>,
+    transaction: &Transaction,
+    client: &impl Client,
+    engine: &Engine,
+    wizer: &Wizer,
+) -> anyhow::Result<(PreparedVerification, TransactionStatement)> {
     anyhow::ensure!(
         submitted.outputs.len() == transaction.outputs.len(),
         "output count mismatch"
@@ -184,7 +247,8 @@ pub async fn verify_transaction_proof(
     }
 
     let mut outputs = Vec::with_capacity(transaction.outputs.len());
-    for (output, (utxo, registrations)) in transaction.outputs.iter().zip(submitted.outputs) {
+    for (output, (utxo, registrations)) in transaction.outputs.iter().zip(&submitted.outputs) {
+        let utxo = *utxo;
         // Input UTXOs receive the first local IDs in transaction order.
         if let Some((original, export)) = input_exports.get(utxo as usize) {
             anyhow::ensure!(
@@ -224,16 +288,14 @@ pub async fn verify_transaction_proof(
         let storage = storage_root(contract, output)?;
         outputs.push(OutputUtxo {
             utxo,
-            methods: registrations.into_iter().map(MethodHash).collect(),
+            methods: registrations.iter().copied().map(MethodHash).collect(),
             storage,
         });
     }
-    let expected = prepare_verification(&sources, submitted.proof.circuit_sizes()?)?;
-    let proof = submitted.proof.decode_proof(&expected)?;
-    prover.verify(
-        &proof,
-        &expected,
-        &TransactionStatement {
+    let expected = prepare_verification(&sources, sizes)?;
+    Ok((
+        expected,
+        TransactionStatement {
             input_tokens: Vec::new(),
             output_tokens: Vec::new(),
             signers: transaction.required_signers.clone(),
@@ -241,6 +303,5 @@ pub async fn verify_transaction_proof(
             inputs,
             outputs,
         },
-    )?;
-    Ok(())
+    ))
 }

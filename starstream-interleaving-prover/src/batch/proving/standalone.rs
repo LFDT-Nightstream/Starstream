@@ -2,19 +2,19 @@
 //! coroutine roots to its independently verified WASM executions.
 use std::{path::Path, time::Duration};
 
-use super::{LiveInterleaving, PreparedInterleaving, ProofConfig, check_final_state};
+use super::{LiveInterleaving, PreparedInterleaving, ProofConfig};
 use anyhow::{Result, ensure};
 use minicbor::{Decode, Encode};
 use pgl_starstream::{
-    Fq, Run,
+    Fq,
     live::{
         RunProof, RunProver, RunVerifier,
-        application::{canonical_state, run_start, template},
+        application::{canonical_state, run_start},
     },
 };
 use protogalattice::Cpu;
 
-use crate::{TraceCommitments, terminal::TerminalClaim, transaction_commitment};
+use crate::TraceCommitments;
 use starstream_interleaving_spec::{MethodHash, Trace, TransactionStatement};
 
 /// A single interleaving claim and its compressed argument, transferable to another verifier.
@@ -47,15 +47,6 @@ impl CompressedInterleavingProof {
 }
 
 impl LiveInterleaving {
-    fn template(&self, methods: &[MethodHash], statement: &TransactionStatement) -> Result<Run> {
-        Ok(template(
-            &self.program(methods, statement)?,
-            &self.app,
-            &self.app,
-            self.batch.relation.columns(),
-        )?)
-    }
-
     fn matches(
         &self,
         rom: &[u32],
@@ -233,8 +224,7 @@ impl LiveInterleaving {
         statement: &TransactionStatement,
         roots: &TraceCommitments,
     ) -> Result<()> {
-        let program = self.program(methods, statement)?;
-        let start = run_start(&program, &self.initial_words(methods))?;
+        let start = self.start(methods, statement)?;
         let field = |word| {
             Fq::from_canonical(word)
                 .ok_or_else(|| anyhow::anyhow!("noncanonical interleaving field word"))
@@ -247,9 +237,6 @@ impl LiveInterleaving {
             bytes: proof.proof.clone(),
         };
         verifier.verify(&start, &proof)?;
-        let state = &proof.final_state;
-        let commitment = transaction_commitment(statement, roots)?.map(Fq::reduce);
-        check_final_state(state, TerminalClaim::Transaction { commitment })?;
-        Ok(())
+        self.check_transaction(&proof.final_state, statement, roots)
     }
 }

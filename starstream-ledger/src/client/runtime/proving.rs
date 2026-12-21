@@ -1,10 +1,10 @@
 use std::collections::{HashMap, HashSet};
 
 use starstream_proving_runtime::{
-    CapturedExecution, ComponentTemplates, MethodHash, ProofTimings, ResourceHandle,
-    TransactionProof, TransactionProver, WasmSize, WasmTraceSink, WasmtimeTraceRegistry,
-    build_component_templates, check_captured_transaction, enable_tracing,
-    register_tracing_component,
+    CapturedExecution, ComponentTemplates, JointTransactionProof, JointTransactionProver,
+    MethodHash, ProofTimings, ResourceHandle, TransactionProof, TransactionProver, WasmSize,
+    WasmTraceSink, WasmtimeTraceRegistry, build_component_templates, check_captured_transaction,
+    enable_tracing, register_tracing_component,
 };
 use starstream_runtime::CoordinationScriptExport;
 use wasmtime::component::Type;
@@ -266,6 +266,18 @@ pub fn prove(
     execution: &CapturedExecution,
     prover: &mut TransactionProver,
 ) -> wasmtime::Result<(TransactionProof, ProofTimings)> {
+    prover.prove(&store.data().traces, execution)
+}
+
+/// Prove `execution` in one argument using the traces captured in `store`. Call
+/// [`super::call_coordination_script`] without a prover to capture them.
+///
+/// Use [`super::attach_joint_proof`] to include the result in a ledger transaction.
+pub fn prove_joint(
+    store: &Store<Ctx>,
+    execution: &CapturedExecution,
+    prover: &mut JointTransactionProver,
+) -> wasmtime::Result<JointTransactionProof> {
     prover.prove(&store.data().traces, execution)
 }
 

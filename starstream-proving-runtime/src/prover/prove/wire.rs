@@ -40,21 +40,12 @@ impl TransactionProof {
             .instances
             .iter()
             .map(|i| {
-                ensure!(
-                    i.last.is_terminal() && !i.last.trapped,
-                    "expected successful terminal Wasm state"
-                );
                 Ok(EncodedInstance {
                     coroutine: i.coroutine,
-                    profile: match i.size {
-                        WasmSize::Micro => 0,
-                        WasmSize::Small => 1,
-                        WasmSize::Medium => 2,
-                        WasmSize::Large => 3,
-                    },
+                    profile: profile(i.size),
                     program: program_id(&i.program),
                     entry_fref: i.initial.host_callee_fref,
-                    last: TerminalState::from(i.last),
+                    last: TerminalState::successful(i.last)?,
                     proof: i.proof.to_bytes()?,
                 })
             })
@@ -70,15 +61,22 @@ impl TransactionProof {
     }
 }
 
-impl EncodedInstance {
-    fn size(&self) -> wasmtime::Result<WasmSize> {
-        match self.profile {
-            0 => Ok(WasmSize::Micro),
-            1 => Ok(WasmSize::Small),
-            2 => Ok(WasmSize::Medium),
-            3 => Ok(WasmSize::Large),
-            _ => bail!("unknown Wasm circuit profile {}", self.profile),
-        }
+pub(super) fn profile(size: WasmSize) -> u8 {
+    match size {
+        WasmSize::Micro => 0,
+        WasmSize::Small => 1,
+        WasmSize::Medium => 2,
+        WasmSize::Large => 3,
+    }
+}
+
+pub(super) fn wasm_size(profile: u8) -> wasmtime::Result<WasmSize> {
+    match profile {
+        0 => Ok(WasmSize::Micro),
+        1 => Ok(WasmSize::Small),
+        2 => Ok(WasmSize::Medium),
+        3 => Ok(WasmSize::Large),
+        _ => bail!("unknown Wasm circuit profile {profile}"),
     }
 }
 
@@ -95,7 +93,10 @@ impl EncodedTransactionProof {
     }
 
     pub fn circuit_sizes(&self) -> wasmtime::Result<Vec<WasmSize>> {
-        self.instances.iter().map(EncodedInstance::size).collect()
+        self.instances
+            .iter()
+            .map(|i| wasm_size(i.profile))
+            .collect()
     }
 
     pub fn decode_proof(
@@ -106,7 +107,7 @@ impl EncodedTransactionProof {
             .instances
             .into_iter()
             .map(|i| {
-                let size = i.size()?;
+                let size = wasm_size(i.profile)?;
                 let (program, initial) =
                     expected.resolve(i.coroutine, size, i.program, i.entry_fref)?;
                 Ok(WasmInstanceProof {
@@ -130,7 +131,7 @@ impl EncodedTransactionProof {
 
 // Successful terminal states have fixed suspension, trap, and event-drain flags.
 #[derive(Encode, Decode)]
-struct TerminalState {
+pub(super) struct TerminalState {
     #[n(0)]
     pc: u64,
     #[n(1)]
@@ -169,9 +170,13 @@ struct TerminalState {
     args_base: u64,
 }
 
-impl From<WasmStepState> for TerminalState {
-    fn from(s: WasmStepState) -> Self {
-        Self {
+impl TerminalState {
+    pub(super) fn successful(s: WasmStepState) -> wasmtime::Result<Self> {
+        ensure!(
+            s.is_terminal() && !s.trapped,
+            "expected successful terminal Wasm state"
+        );
+        Ok(Self {
             pc: s.pc,
             sp: s.sp,
             stack_frame_base: s.stack_frame_base,
@@ -194,7 +199,7 @@ impl From<WasmStepState> for TerminalState {
             turn_export_fref: s.host_events.turn_export_fref,
             event_index: s.host_events.event_index,
             args_base: s.host_events.args_base,
-        }
+        })
     }
 }
 

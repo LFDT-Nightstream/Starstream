@@ -16,6 +16,8 @@ use wasmtime_wizer::Wizer;
 
 pub mod common;
 use common::{SCORE_WASM, SCORE_WASM_DIGEST};
+#[path = "proving/joint.rs"]
+mod joint;
 
 struct TestClient(Option<TransactionOutput>);
 
@@ -325,7 +327,7 @@ impl ProofFixture<'_> {
     }
 }
 
-async fn authorized_amount_workflow(proof_engine: Option<ProofEngine>) -> anyhow::Result<()> {
+fn authorized_amount_contract() -> anyhow::Result<Vec<u8>> {
     let wasm = common::compile_contract(
         r#"
         abi Amount {
@@ -366,6 +368,11 @@ async fn authorized_amount_workflow(proof_engine: Option<ProofEngine>) -> anyhow
         }
         "#,
     )?;
+    Ok(wasm)
+}
+
+async fn authorized_amount_workflow(proof_engine: Option<ProofEngine>) -> anyhow::Result<()> {
+    let wasm = authorized_amount_contract()?;
     let mut config = wasmtime::Config::default();
     starstream_ledger::configure_wasmtime(&mut config);
     let engine = Engine::new(&config)?;
