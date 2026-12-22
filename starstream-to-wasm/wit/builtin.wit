@@ -23,7 +23,9 @@ interface builtin {
     // ^ TODO: `own<token>` might be more proper, but could need extra compiler handling.
 
     /// Usable from within a Utxo or Token method to assert that the calling
-    /// coordination script is from the same contract as the Utxo or Token.
+    /// coordination script is from the same contract as the Utxo or Token, with
+    /// no code of another contract in between. An effect handler counts as the
+    /// code that installed it, whichever contract raised the effect.
     /// This allows some of the Utxo or Token's invariants to be actually
     /// enforced by a paired coordination script.
     ///
