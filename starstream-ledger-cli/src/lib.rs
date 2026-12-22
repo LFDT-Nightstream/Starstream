@@ -23,8 +23,8 @@ use starstream_ledger::client::{
 };
 use starstream_ledger::cose::read_envelope;
 use starstream_ledger::{
-    APPLICATION_WASM, CardanoCtx, CoroutineId, Fund, Publish, Transaction, TransactionInput,
-    TransactionOutput, encode_digest, encode_state, parse_digest,
+    APPLICATION_WASM, CardanoCtx, CoroutineId, Fund, Publish, TokenId, Transaction,
+    TransactionInput, TransactionOutput, encode_digest, encode_state, parse_digest,
 };
 use starstream_runtime::ScriptValueType;
 use tokio::try_join;
@@ -95,6 +95,10 @@ enum Command {
     /// Query coroutines.
     #[command(subcommand)]
     Coroutine(CoroutineCommand),
+
+    /// Query tokens.
+    #[command(subcommand)]
+    Token(TokenCommand),
 
     /// Compute the digest of a file.
     Digest {
@@ -311,6 +315,20 @@ enum CoroutineCommand {
         seed: [u8; 32],
 
         /// Index of the coroutine ID.
+        index: u32,
+    },
+}
+
+#[derive(Debug, Subcommand)]
+enum TokenCommand {
+    /// Print the ID of the coroutine holding a token, as `SEED INDEX`.
+    Coroutine {
+        /// Digest of the transaction that minted the token, as base32-lower multibase
+        /// multihash.
+        #[arg(value_parser = parse_digest)]
+        transaction: [u8; 32],
+
+        /// Mint index of the token in the transaction.
         index: u32,
     },
 }
@@ -743,6 +761,15 @@ where
             let transaction = encode_digest(&transaction);
             writeln!(std::io::stdout(), "{transaction}:{index}")
                 .context("failed to write coroutine tip to stdout")
+        }
+        Command::Token(TokenCommand::Coroutine { transaction, index }) => {
+            let id = TokenId { transaction, index };
+            let Some(CoroutineId { seed, index }) = client.get_token_coroutine(&id).await? else {
+                bail!("token not found")
+            };
+            let seed = encode_digest(&seed);
+            writeln!(std::io::stdout(), "{seed} {index}")
+                .context("failed to write token coroutine to stdout")
         }
         Command::Key(KeyCommand::Generate) => {
             let key = SigningKey::generate(&mut OsRng);

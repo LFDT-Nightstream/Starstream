@@ -1,4 +1,5 @@
 use core::net::SocketAddr;
+use core::slice;
 use core::str::FromStr as _;
 use core::time::Duration;
 
@@ -25,12 +26,15 @@ use starstream_ledger::client::http::{
     build_transaction_get_request,
 };
 use starstream_ledger::client::runtime::{Client, call_coordination_script, compile_contract};
-use starstream_ledger::client::{build_fund_envelope, build_publish_envelope};
+use starstream_ledger::client::{
+    CoordinationScriptArg, build_fund_envelope, build_publish_envelope,
+};
 use starstream_ledger::server::Ledger;
 use starstream_ledger::wrpc::LEDGER_BLOCK_INSTANCE;
 use starstream_ledger::{
-    APPLICATION_COSE, APPLICATION_WRPC, CardanoCtx, CoroutineId, Envelope, Fund, Message,
-    Transaction, TransactionInput, TransactionOutput, coroutine_seed, encode_digest,
+    APPLICATION_COSE, APPLICATION_WRPC, CardanoCtx, CoroutineId, Envelope, Fund, Message, TokenId,
+    TokenOrigin, Transaction, TransactionInput, TransactionOutput, TransactionToken,
+    coroutine_seed, encode_digest,
 };
 use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
 use tokio_util::codec::Encoder as _;
@@ -597,6 +601,7 @@ async fn http() {
                 outputs: outputs.clone(),
                 events: events.clone(),
                 required_signers: required_signers.clone(),
+                burned_tokens: Vec::default(),
                 proof: proof.clone(),
                 nonces: BTreeMap::default(),
             },
@@ -630,6 +635,7 @@ async fn http() {
                 outputs: setup_outputs.to_vec(),
                 events: events.clone(),
                 required_signers: required_signers.clone(),
+                burned_tokens: Vec::default(),
                 proof: proof.clone(),
                 nonces: admin_nonce(3),
             },
@@ -651,6 +657,7 @@ async fn http() {
                 outputs: outputs.clone(),
                 events: events.clone(),
                 required_signers: required_signers.clone(),
+                burned_tokens: Vec::default(),
                 proof: proof.clone(),
                 nonces: admin_nonce(4),
             },
@@ -673,6 +680,7 @@ async fn http() {
         required_signers,
         proof,
         nonces: admin_nonce(4),
+        burned_tokens: Vec::default(),
     };
     let tx_cbor = minicbor::to_vec(&tx).unwrap();
     let tx_digest: [u8; 32] = Sha256::digest(&tx_cbor).into();
@@ -797,6 +805,7 @@ async fn http() {
         proof: Box::default(),
         nonces: admin_nonce(5),
         required_signers: Default::default(),
+        burned_tokens: Vec::default(),
     };
     for output in &mut tx.outputs {
         output.input = Some(1);
@@ -894,6 +903,162 @@ async fn serve() -> (
         .unwrap();
 
     (client, shutdown, ledger)
+}
+
+#[tokio::test]
+async fn attached_tokens() {
+    let wasm = common::runtime::compile_contract(&format!(
+        "{}
+utxo Holder {{
+    main fn new() {{
+        yield();
+    }}
+
+    pub fn poke() {{}}
+}}
+
+script fn create() {{
+    MyToken::my_mint().attach(Holder::new());
+}}
+
+script fn touch(holder: Holder) {{
+    holder.poke();
+}}
+
+script fn move_token(source: Holder) {{
+    let Option::Some(token) = MyToken::detach(source) else {{
+        return;
+    }};
+    token.attach(Holder::new());
+}}
+
+script fn burn(holder: Holder) {{
+    let Option::Some(token) = MyToken::detach(holder) else {{
+        return;
+    }};
+    token.my_burn();
+}}
+",
+        include_str!("../../starstream-to-wasm/tests/inputs/token_mint_burn.star")
+    ))
+    .unwrap();
+    let digest: [u8; 32] = Sha256::digest(&wasm).into();
+    let (client, shutdown, ledger) = serve().await;
+    client
+        .publish_contract(ADMIN.clone(), NETWORK, 2, wasm.clone())
+        .await
+        .unwrap();
+    let contract = compile_contract(
+        &client,
+        client.engine(),
+        client.wizer(),
+        &wasm,
+        &digest,
+        &mut HashMap::default(),
+    )
+    .await
+    .unwrap();
+    let call = async |name: &str, input: Option<TransactionInput>, nonce: u64| {
+        let script = contract.get_coordination_script(name).unwrap();
+        client
+            .call_coordination_script(
+                &mut Store::new(
+                    client.engine(),
+                    starstream_ledger::client::runtime::Ctx::default(),
+                ),
+                &contract,
+                &wasm,
+                &script,
+                &mut HashMap::default(),
+                input.into_iter().map(CoordinationScriptArg::Utxo).collect(),
+                admin_nonce(nonce),
+                &mut [],
+                &mut Vec::default(),
+                None,
+            )
+            .await
+            .unwrap()
+    };
+
+    let mut tx = call("create", None, 3).await;
+    let token = TransactionToken {
+        contract: digest,
+        instance: "my-token".into(),
+        storage: Box::from([1]),
+        origin: TokenOrigin::Minted(0),
+    };
+    assert_eq!(tx.outputs[0].tokens, slice::from_ref(&token));
+    tx.outputs[0].tokens[0].contract = [0; 32];
+    let created = client.transact(ADMIN.clone(), NETWORK, tx).await.unwrap();
+
+    let tx = call("touch", Some(TransactionInput::new(created, 0)), 4).await;
+    let unavailable = TransactionToken {
+        contract: [0; 32],
+        origin: TokenOrigin::Carried(TokenId {
+            transaction: created,
+            index: 0,
+        }),
+        ..token.clone()
+    };
+    assert_eq!(tx.outputs[0].tokens, slice::from_ref(&unavailable));
+    let mut dropped = tx.clone();
+    dropped.outputs[0].tokens.clear();
+    let err = client
+        .transact(ADMIN.clone(), NETWORK, dropped)
+        .await
+        .unwrap_err();
+    assert_eq!(
+        err.to_string(),
+        "tokens attached to input 0 are neither carried over nor burned"
+    );
+    let touched = client
+        .transact(ADMIN.clone(), NETWORK, tx.clone())
+        .await
+        .unwrap();
+    let got = client.get_transaction(touched).await.unwrap();
+    assert_eq!(got, Some(tx));
+
+    let mut tx = call("create", None, 5).await;
+    tx.outputs[0].tokens.push(TransactionToken {
+        origin: TokenOrigin::Minted(1),
+        ..unavailable.clone()
+    });
+    let created = client.transact(ADMIN.clone(), NETWORK, tx).await.unwrap();
+    let id = TokenId {
+        transaction: created,
+        index: 0,
+    };
+    let tx = call("move-token", Some(TransactionInput::new(created, 0)), 6).await;
+    let [ref source, ref dest] = *tx.outputs else {
+        panic!("invalid outputs: {:?}", tx.outputs);
+    };
+    let unavailable = TransactionToken {
+        origin: TokenOrigin::Carried(TokenId {
+            index: 1,
+            ..id.clone()
+        }),
+        ..unavailable
+    };
+    assert_eq!(source.tokens, [unavailable]);
+    let carried = TransactionToken {
+        origin: TokenOrigin::Carried(id.clone()),
+        ..token
+    };
+    assert_eq!(dest.tokens, [carried]);
+    let holder = dest.coroutine;
+    let moved = client.transact(ADMIN.clone(), NETWORK, tx).await.unwrap();
+    let coroutine = client.get_token_coroutine(&id).await.unwrap();
+    assert_eq!(coroutine, Some(holder));
+
+    let tx = call("burn", Some(TransactionInput::new(moved, 1)), 7).await;
+    assert_eq!(tx.burned_tokens, slice::from_ref(&id));
+    assert_eq!(tx.outputs[0].tokens, []);
+    client.transact(ADMIN.clone(), NETWORK, tx).await.unwrap();
+    let coroutine = client.get_token_coroutine(&id).await.unwrap();
+    assert_eq!(coroutine, None);
+
+    shutdown.notify_one();
+    ledger.await.expect("ledger task panicked")
 }
 
 #[tokio::test]
@@ -1213,6 +1378,7 @@ utxo Counter {
             seed: coroutine_seed(&admin_nonce(3)),
             index: 0,
         },
+        tokens: Vec::default(),
     };
     let (client, shutdown, ledger) = serve().await;
     client
@@ -1230,6 +1396,7 @@ utxo Counter {
                 proof: Box::default(),
                 nonces: admin_nonce(3),
                 required_signers: Default::default(),
+                burned_tokens: Vec::default(),
             },
         )
         .await

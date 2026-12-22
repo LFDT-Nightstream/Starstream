@@ -333,6 +333,7 @@ function UtxoDetails({
           <Copy value={`${utxo.transaction}:${utxo.index}`} />
         </Field>
         <Field label="Storage">{utxo.storage} bytes</Field>
+        <Field label="Tokens">{utxo.tokens}</Field>
       </dl>
       {utxo.spentBy ? null : (
         <>
