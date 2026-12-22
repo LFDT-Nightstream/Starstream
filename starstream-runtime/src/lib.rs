@@ -2004,7 +2004,7 @@ impl<T: Host> Contract<T> {
 
     #[instrument(level = "trace", skip_all)]
     fn get_token_typed(
-        &self,
+        component: &Component,
         name: &str,
         instance_ty: types::ComponentInstance,
     ) -> wasmtime::Result<TokenExport> {
@@ -2115,8 +2115,7 @@ impl<T: Host> Contract<T> {
             Ok(())
         }
 
-        let engine = self.pre.engine();
-        let component = self.pre.component();
+        let engine = component.engine();
         let instance_idx = component
             .get_export_index(None, name)
             .context("export not found")?;
@@ -2164,7 +2163,7 @@ impl<T: Host> Contract<T> {
         let types::ComponentItem::ComponentInstance(ty) = ty else {
             bail!("export is not an instance")
         };
-        self.get_token_typed(name, ty)
+        Self::get_token_typed(self.pre.component(), name, ty)
     }
 
     /// Iterate over exported tokens along with their names
@@ -2181,7 +2180,7 @@ impl<T: Host> Contract<T> {
                     else {
                         return None;
                     };
-                    Some((name, self.get_token_typed(name, ty)))
+                    Some((name, Self::get_token_typed(self.pre.component(), name, ty)))
                 }
                 _ => None,
             },
@@ -2527,6 +2526,7 @@ impl<T: Host> Contract<T> {
         Ok(ContractInstance {
             component: self.pre.component().clone(),
             utxo_active: Arc::default(),
+            ty: self.ty.clone(),
             instance,
             external_id: Arc::clone(&self.external_id),
         })
@@ -2539,6 +2539,7 @@ pub struct ContractInstance {
     // Cloning or upcasting a handle must not create a new invocation slot.
     utxo_active: Arc<AtomicBool>,
     component: Component,
+    ty: types::Component,
     instance: Instance,
     external_id: Arc<str>,
 }
@@ -3094,6 +3095,20 @@ impl<T> Utxo<T> {
         self.ended.load(Ordering::Relaxed)
     }
 
+    /// Tokens attached to the UTXO, most recently attached last.
+    pub fn tokens(&self) -> wasmtime::Result<Vec<Token>> {
+        let tokens = self.tokens.lock().map_err(|err| format_err!("{err}"))?;
+        Ok(tokens.clone())
+    }
+
+    /// Put a token that is already attached to the UTXO on top of [`Self::tokens`], without
+    /// calling its `attach` hook.
+    pub fn push_token(&self, token: Token) -> wasmtime::Result<()> {
+        let mut tokens = self.tokens.lock().map_err(|err| format_err!("{err}"))?;
+        tokens.push(token);
+        Ok(())
+    }
+
     pub fn storage(&self, export: &StorageExport) -> Storage {
         Storage {
             instance: self.instance.clone(),
@@ -3158,6 +3173,20 @@ impl Token {
     #[must_use]
     pub fn resource(&self) -> ResourceAny {
         self.resource
+    }
+
+    /// Token export of the contract instance that created the token.
+    #[instrument(level = "trace", skip_all)]
+    pub fn export<T: Host>(&self) -> wasmtime::Result<TokenExport> {
+        let types::ComponentExtern { ty, .. } = self
+            .instance
+            .ty
+            .get_export(self.instance.component.engine(), &self.instance_name)
+            .context("export not found")?;
+        let types::ComponentItem::ComponentInstance(ty) = ty else {
+            bail!("export is not an instance")
+        };
+        Contract::<T>::get_token_typed(&self.instance.component, &self.instance_name, ty)
     }
 
     pub fn storage(&self, export: &StorageExport) -> Storage {
