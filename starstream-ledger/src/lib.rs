@@ -124,6 +124,22 @@ pub fn coroutine_seed(nonces: &BTreeMap<[u8; 32], u64>) -> [u8; 32] {
 }
 
 #[derive(Debug, Clone, Eq, PartialEq, Ord, PartialOrd, Encode, Decode, Serialize)]
+pub struct TransactionToken {
+    #[cbor(
+        n(0),
+        encode_with = "encode_cbor_digest",
+        decode_with = "decode_cbor_digest"
+    )]
+    #[serde(serialize_with = "serialize_digest")]
+    pub contract: [u8; 32],
+    #[n(1)]
+    pub instance: Box<str>,
+    #[cbor(n(2), with = "minicbor::bytes")]
+    #[serde(serialize_with = "serialize_bytes")]
+    pub storage: Box<[u8]>,
+}
+
+#[derive(Debug, Clone, Eq, PartialEq, Ord, PartialOrd, Encode, Decode, Serialize)]
 pub struct TransactionOutput {
     #[cbor(
         n(0),
@@ -146,6 +162,8 @@ pub struct TransactionOutput {
     pub input: Option<u32>,
     #[n(6)]
     pub coroutine: CoroutineId,
+    #[n(7)]
+    pub tokens: Vec<TransactionToken>,
 }
 
 #[derive(Debug, Clone, Eq, PartialEq, Ord, PartialOrd, Encode, Decode, Serialize)]
