@@ -342,7 +342,7 @@ impl TracedExecution {
 pub fn prepare_contract_verification(
     wasm: &[u8],
     script: &str,
-    proof: &starstream_proving_runtime::TransactionProof,
+    sizes: impl IntoIterator<Item = starstream_proving_runtime::WasmSize>,
 ) -> wasmtime::Result<starstream_proving_runtime::PreparedVerification> {
     use starstream_proving_runtime::{VerificationProgram, prepare_verification};
 
@@ -358,7 +358,7 @@ pub fn prepare_contract_verification(
             new_tokens: &[],
             contract_digest: &digest,
         }],
-        proof.instances.iter().map(|instance| instance.size),
+        sizes,
     )
 }
 

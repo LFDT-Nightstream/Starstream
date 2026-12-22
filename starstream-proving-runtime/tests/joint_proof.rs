@@ -282,7 +282,7 @@ async fn a_joint_proof_verifies_only_for_its_own_transaction() -> wasmtime::Resu
     let execution = decode_captured_execution(&registry, [])?;
     let statement = &execution.transaction.statement;
     let started = Instant::now();
-    let proof = JointTransactionProver::default().prove(&registry, &execution)?;
+    let (proof, _) = JointTransactionProver::default().prove(&registry, &execution)?;
     eprintln!("joint setup and proof: {:?}", started.elapsed());
     let bytes = minicbor::to_vec(proof.encode_proof()?)?;
     let honest = Item::decode(&bytes);

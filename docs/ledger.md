@@ -357,15 +357,28 @@ contract or transaction, and `413` for an oversized envelope.
 
 ## Native proof packages
 
-The native prover defaults to `ProofEngine::Optimized`. On an Apple Silicon Mac, enable the `starstream-proving-runtime/metal` Cargo feature and pass `ProofEngine::Metal` to `TransactionProver::new` to require GPU execution of the compression sum-check for every WASM and interleaving proof. A missing Metal device or a failed GPU operation returns a proving error. Witness preparation and proof verification run on the host. Selecting `ProofEngine::Cuda` returns an unsupported-engine error.
+`contract script call --prove` and `call_coordination_script` prove a
+transaction with `JointTransactionProver`: every WASM instance and the
+interleaving in one compressed argument. `prove_joint`, `attach_joint_proof`
+and `verify_joint_transaction_proof` do the same in separate steps.
 
-Each WASM instance and the interleaving have separate compressed proofs.
+The native prover defaults to `ProofEngine::Optimized`. On an Apple Silicon Mac, enable the `starstream-proving-runtime/metal` Cargo feature and pass `ProofEngine::Metal` to `JointTransactionProver::new` to require GPU execution. A missing Metal device or a failed GPU operation returns a proving error. Witness preparation and proof verification run on the host. Selecting `ProofEngine::Cuda` returns an unsupported-engine error.
+
+A joint proof publishes the final RAM of every instance. One argument holds
+32 runs of one step, the interleaving included. Up to 8 runs can take several
+steps. Each of them counts twice, and the limit is then 31. Proving a larger
+transaction returns an error.
+`TransactionProver` has no such limit. It proves each instance and the
+interleaving separately (`prove`, `attach_proof` and
+`verify_transaction_proof`), and each proof replaces the final RAM with four
+field elements that commit to it. The commitment permits offline guesses.
+Neither kind of proof is zero-knowledge, and neither verifier accepts the
+other's proof.
+
 Nightstream builds each DR-038 circuit from the application rows, geometry
 and program ROM. The verifier reconstructs the program and initial RAM
-from the expected inputs. Each proof binds the step count, final application
-state and four field elements committing to final RAM. The proof omits
-the raw final RAM image. The commitment permits offline guesses and
-Nightstream proofs are not zero-knowledge.
+from the expected inputs. Each proof binds the step counts and the final
+application states.
 
 Use the trusted F′ package from the pinned checkout for both proving and
 verification. The same package supports every WASM size and interleaving

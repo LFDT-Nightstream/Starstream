@@ -7,7 +7,8 @@ mod joint;
 mod wasm;
 mod wire;
 pub use joint::{
-    EncodedJointTransactionProof, JointTransactionProof, JointTransactionProver, JointWasmInstance,
+    EncodedJointTransactionProof, JointProofTimings, JointTransactionProof, JointTransactionProver,
+    JointWasmInstance,
 };
 pub use wasm::{WasmProof, WasmProofContext};
 pub use wire::EncodedTransactionProof;
@@ -56,6 +57,23 @@ impl Engine {
                 Self::Optimized | Self::Cuda => Metal::Auto,
             },
             ..Default::default()
+        }
+    }
+
+    fn require_supported(self) -> wasmtime::Result<()> {
+        match self {
+            Self::Optimized => Ok(()),
+            Self::Metal
+                if cfg!(all(
+                    feature = "metal",
+                    target_os = "macos",
+                    target_arch = "aarch64"
+                )) =>
+            {
+                Ok(())
+            }
+            Self::Metal => bail!("Metal requires the metal feature and an Apple Silicon Mac"),
+            Self::Cuda => bail!("the CUDA engine is not connected to this crate"),
         }
     }
 }
@@ -364,23 +382,6 @@ impl TransactionProver {
         }
     }
 
-    fn require_supported_engine(&self) -> wasmtime::Result<()> {
-        match self.engine {
-            Engine::Optimized => Ok(()),
-            Engine::Metal
-                if cfg!(all(
-                    feature = "metal",
-                    target_os = "macos",
-                    target_arch = "aarch64"
-                )) =>
-            {
-                Ok(())
-            }
-            Engine::Metal => bail!("Metal requires the metal feature and an Apple Silicon Mac"),
-            Engine::Cuda => bail!("the CUDA engine is not connected to this crate"),
-        }
-    }
-
     fn wasm_circuit(&mut self, input: &WasmInput) -> wasmtime::Result<&Arc<WasmProofContext>> {
         let key = circuit_id(input.size, &input.program);
         let shared = self
@@ -430,7 +431,7 @@ impl TransactionProver {
         registry: &pgl_wasm::WasmtimeTraceRegistry,
         execution: &CapturedExecution,
     ) -> wasmtime::Result<(TransactionProof, ProofTimings)> {
-        self.require_supported_engine()?;
+        self.engine.require_supported()?;
         let mut timings = ProofTimings::default();
         let transaction = &execution.transaction;
         let captured = captured_instances(registry, execution)?;
@@ -639,7 +640,7 @@ impl TransactionProver {
         expected: &PreparedVerification,
         statement: &TransactionStatement,
     ) -> wasmtime::Result<()> {
-        self.require_supported_engine()?;
+        self.engine.require_supported()?;
         check_resource_programs(
             expected,
             statement,

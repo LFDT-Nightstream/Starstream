@@ -1,10 +1,10 @@
 use std::collections::{HashMap, HashSet};
 
 use starstream_proving_runtime::{
-    CapturedExecution, ComponentTemplates, JointTransactionProof, JointTransactionProver,
-    MethodHash, ProofTimings, ResourceHandle, TransactionProof, TransactionProver, WasmSize,
-    WasmTraceSink, WasmtimeTraceRegistry, build_component_templates, check_captured_transaction,
-    enable_tracing, register_tracing_component,
+    CapturedExecution, ComponentTemplates, JointProofTimings, JointTransactionProof,
+    JointTransactionProver, MethodHash, ProofTimings, ResourceHandle, TransactionProof,
+    TransactionProver, WasmSize, WasmTraceSink, WasmtimeTraceRegistry, build_component_templates,
+    check_captured_transaction, enable_tracing, register_tracing_component,
 };
 use starstream_runtime::CoordinationScriptExport;
 use wasmtime::component::Type;
@@ -31,7 +31,7 @@ pub struct VerificationSource {
 pub struct TracedCall {
     pub execution: CapturedExecution,
     pub programs: Vec<VerificationSource>,
-    pub proof_stats: Option<(ProofTimings, starstream_proving_runtime::ProofSizes)>,
+    pub proof_timings: Option<JointProofTimings>,
 }
 
 pub(super) fn get_or_insert_program<'a>(
@@ -253,12 +253,13 @@ impl Tracing {
         Ok(TracedCall {
             execution,
             programs: self.programs,
-            proof_stats: None,
+            proof_timings: None,
         })
     }
 }
 
-/// Prove `execution` using the traces captured in `store`.
+/// Prove every run of `execution` on its own, using the traces captured in `store`. Call
+/// [`super::call_coordination_script`] without a prover to capture them.
 ///
 /// Use [`super::attach_proof`] to include the result in a ledger transaction.
 pub fn prove(
@@ -277,7 +278,7 @@ pub fn prove_joint(
     store: &Store<Ctx>,
     execution: &CapturedExecution,
     prover: &mut JointTransactionProver,
-) -> wasmtime::Result<JointTransactionProof> {
+) -> wasmtime::Result<(JointTransactionProof, JointProofTimings)> {
     prover.prove(&store.data().traces, execution)
 }
 

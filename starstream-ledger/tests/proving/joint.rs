@@ -6,8 +6,8 @@ use std::time::Instant;
 
 use minicbor::bytes::ByteVec;
 use starstream_ledger::client::runtime::{
-    CompiledContract, JointTransactionProver, attach_joint_proof, attach_proof, prove, prove_joint,
-    verify_joint_transaction_proof,
+    CompiledContract, TransactionProver, attach_joint_proof, attach_proof, prove, prove_joint,
+    verify_transaction_proof,
 };
 
 use super::*;
@@ -74,7 +74,7 @@ impl Fixture {
     ) -> anyhow::Result<Transaction> {
         let (store, call, mut transaction) = self.capture(script, previous).await?;
         let started = Instant::now();
-        let proof = prove_joint(&store, &call.execution, prover)?;
+        let (proof, _) = prove_joint(&store, &call.execution, prover)?;
         eprintln!("joint {script}: {:?}", started.elapsed());
         attach_joint_proof(
             &mut transaction,

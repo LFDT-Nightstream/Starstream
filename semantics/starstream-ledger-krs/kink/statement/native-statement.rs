@@ -14,8 +14,8 @@ use wasmtime_wizer::Wizer;
 
 use crate::client::CoordinationScriptArg;
 use crate::client::runtime::{
-    Client, CompiledContract, Contract, Ctx, ProofEngine, TracedCall, TransactionProver,
-    call_coordination_script, compile_contract, verify_transaction_proof,
+    Client, CompiledContract, Contract, Ctx, ProofEngine, TracedCall, JointTransactionProver,
+    call_coordination_script, compile_contract, verify_joint_transaction_proof,
 };
 use crate::{Transaction, TransactionInput, TransactionOutput};
 
@@ -132,7 +132,7 @@ impl Handoff {
     async fn run(
         &mut self,
         seed: i64,
-        prover: Option<&mut TransactionProver>,
+        prover: Option<&mut JointTransactionProver>,
     ) -> anyhow::Result<(Transaction, TracedCall)> {
         let mut arguments = vec![Val::S64(seed).into()];
         arguments.extend(
@@ -173,7 +173,7 @@ async fn declared_two_utxo_statements_before_proving() -> anyhow::Result<()> {
             fixture,
             ..
         } = &handoff;
-        assert!(transaction.proof.is_empty() && traced.proof_stats.is_none());
+        assert!(transaction.proof.is_empty() && traced.proof_timings.is_none());
         assert_eq!(
             statement.entry.script,
             coordination_script_identity(&contract.instrumented, digest, "run")?
@@ -302,16 +302,16 @@ async fn two_utxo_handoff_proof_rejects_changed_output_storage() -> anyhow::Resu
     let expected = observed.execution.transaction.statement;
     let alternate_statement = alternate_observed.execution.transaction.statement;
 
-    let mut prover = TransactionProver::new(ProofEngine::Optimized);
+    let mut prover = JointTransactionProver::new(ProofEngine::Optimized);
     let (proven, traced) = handoff.run(7, Some(&mut prover)).await?;
     assert_eq!(traced.execution.transaction.statement, expected);
-    assert!(!proven.proof.is_empty() && traced.proof_stats.is_some());
+    assert!(!proven.proof.is_empty() && traced.proof_timings.is_some());
     assert_eq!(proven.inputs, original.inputs);
     assert_eq!(proven.outputs, original.outputs);
     assert_eq!(proven.events, original.events);
     assert_eq!(proven.required_signers, original.required_signers);
 
-    verify_transaction_proof(
+    verify_joint_transaction_proof(
         &mut prover,
         &proven,
         &handoff.fixture,
@@ -327,7 +327,7 @@ async fn two_utxo_handoff_proof_rejects_changed_output_storage() -> anyhow::Resu
         &alternate_statement,
     )?;
     assert!(
-        verify_transaction_proof(
+        verify_joint_transaction_proof(
             &mut prover,
             &changed,
             &handoff.fixture,

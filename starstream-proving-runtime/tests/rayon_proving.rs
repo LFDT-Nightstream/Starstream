@@ -44,6 +44,10 @@ async fn warm_proof_on_the_only_global_rayon_worker_verifies() -> wasmtime::Resu
             .map(|item| item.coroutine)
             .eq([Coord(1), Utxo(0)].map(|id| id.encoded()))
     );
-    let verification = common::prepare_contract_verification(&wasm, "example", &warm)?;
+    let verification = common::prepare_contract_verification(
+        &wasm,
+        "example",
+        warm.instances.iter().map(|instance| instance.size),
+    )?;
     prover.verify(&warm, &verification, &execution.transaction.statement)
 }
