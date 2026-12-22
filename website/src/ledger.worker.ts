@@ -527,6 +527,7 @@ async function startNode(
       cardanoCurrentSlot: optional(config.cardanoCurrentSlot, (s) =>
         integer(s, "Cardano current slot", 64, true),
       ),
+      allowUnprovable: true,
     };
     const status = await ask<LedgerStatus>((port) => ({
       type: "start",

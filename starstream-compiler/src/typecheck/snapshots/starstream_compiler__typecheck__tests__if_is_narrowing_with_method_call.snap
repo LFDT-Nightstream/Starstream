@@ -1,19 +1,27 @@
 ---
 source: starstream-compiler/src/typecheck/tests.rs
-description: "Source:\n\nabi TokenAbi {\n    fn transfer(amount: i64) -> bool;\n}\n\nfn test(x: Utxo) {\n    if x is TokenAbi {\n        x.transfer(100);\n    }\n}\n"
+description: "Source:\n\nabi TokenAbi {\n    fn transfer(amount: i64) -> bool;\n}\n\nfn test(x: Utxo, t: Token) {\n    if x is TokenAbi {\n        t.attach(x);\n        x.transfer(100);\n    }\n}\n"
 ---
 T-Fn: test => ()
   T-ReturnTail: if x is TokenAbi {
+    t.attach(x);
     x.transfer(100);
 } => ()
-    T-If: {test: fn(x: Utxo) -> (), x: Utxo} ⊢ if x is TokenAbi {
+    T-If: {t: Token, test: fn(x: Utxo, t: Token) -> (), x: Utxo} ⊢ if x is TokenAbi {
+    t.attach(x);
     x.transfer(100);
 } ⇒ ()
-      T-Expr: {test: fn(x: Utxo) -> (), x: TokenAbi} ⊢ x.transfer(100); ⇒ ()
-        T-Call: {test: fn(x: Utxo) -> (), x: TokenAbi} ⊢ x.transfer(100) ⇒ bool
-          T-FieldAccess: {test: fn(x: Utxo) -> (), x: TokenAbi} ⊢ x.transfer ⇒ fn(amount: i64) -> bool
-            T-Var: {test: fn(x: Utxo) -> (), x: TokenAbi} ⊢ x ⇒ TokenAbi
-          T-Int: {test: fn(x: Utxo) -> (), x: TokenAbi} ⊢ 100 ⇒ i64
+      T-Expr: {t: Token, test: fn(x: Utxo, t: Token) -> (), x: TokenAbi} ⊢ t.attach(x); ⇒ ()
+        T-Call: {t: Token, test: fn(x: Utxo, t: Token) -> (), x: TokenAbi} ⊢ t.attach(x) ⇒ ()
+          T-FieldAccess: {t: Token, test: fn(x: Utxo, t: Token) -> (), x: TokenAbi} ⊢ t.attach ⇒ fn(utxo: Utxo) -> ()
+            T-Var: {t: Token, test: fn(x: Utxo, t: Token) -> (), x: TokenAbi} ⊢ t ⇒ Token
+          T-Var: {t: Token, test: fn(x: Utxo, t: Token) -> (), x: TokenAbi} ⊢ x ⇒ TokenAbi
+          Unify-Const: Utxo ~ Utxo => {}
+      T-Expr: {t: Token, test: fn(x: Utxo, t: Token) -> (), x: TokenAbi} ⊢ x.transfer(100); ⇒ ()
+        T-Call: {t: Token, test: fn(x: Utxo, t: Token) -> (), x: TokenAbi} ⊢ x.transfer(100) ⇒ bool
+          T-FieldAccess: {t: Token, test: fn(x: Utxo, t: Token) -> (), x: TokenAbi} ⊢ x.transfer ⇒ fn(amount: i64) -> bool
+            T-Var: {t: Token, test: fn(x: Utxo, t: Token) -> (), x: TokenAbi} ⊢ x ⇒ TokenAbi
+          T-Int: {t: Token, test: fn(x: Utxo, t: Token) -> (), x: TokenAbi} ⊢ 100 ⇒ i64
           Unify-Var: i64 ~ i64 => {i64/t3}
       Unify-Const: () ~ () => {}
     Unify-Const: () ~ () => {}

@@ -21,6 +21,8 @@ use crate::{
 #[derive(Default)]
 pub struct Builtins {
     pub has_method: Option<u32>,
+    pub utxo_attach: Option<u32>,
+    pub utxo_drop: Option<u32>,
 
     pub utxo_context_resource: Option<Rc<Resource>>,
     pub utxo_context_drop: Option<u32>,
@@ -51,13 +53,11 @@ impl Compiler {
         });
         self.star_to_component
             .insert(Type::UtxoAny, utxo_type.clone());
-        let utxo_drop = self.import_function(
+        self.builtins.utxo_drop = Some(self.import_function(
             module,
             "[resource-drop]utxo",
             &FuncType::new([ValType::I32], []),
-        );
-        self.resource_drop_fns
-            .push((utxo_resource.clone(), utxo_drop));
+        ));
         self.builtins.has_method = Some(self.import_function(
             module,
             "[method]utxo.has-method",
@@ -90,38 +90,19 @@ impl Compiler {
                 resource: token_resource.clone(),
             }),
         );
-        let token_drop = self.import_function(
-            module,
-            "[resource-drop]token",
-            &FuncType::new([ValType::I32], []),
-        );
-        self.resource_drop_fns
-            .push((token_resource.clone(), token_drop));
+        let token_type = Rc::new(ComponentAbiType::Own {
+            resource: token_resource,
+        });
 
         // Token attaching.
-        let attach = self.import_function(
+        self.builtins.utxo_attach = Some(self.import_function(
             module,
-            "attach",
+            "[method]utxo.attach",
             &FuncType::new([ValType::I32, ValType::I32], []),
-        );
-        self.method_callables
-            .insert((Type::from(Type::token()), NameId::TOKEN_ATTACH), attach);
+        ));
         builtin.export_fn_2(
-            "attach",
-            [
-                (
-                    "t",
-                    Rc::new(ComponentAbiType::Borrow {
-                        resource: token_resource.clone(),
-                    }),
-                ),
-                (
-                    "u",
-                    Rc::new(ComponentAbiType::Borrow {
-                        resource: utxo_resource.clone(),
-                    }),
-                ),
-            ],
+            "[method]utxo.attach",
+            [("self", utxo_type.clone()), ("t", token_type)],
             None,
         );
 
@@ -333,7 +314,7 @@ impl Compiler {
         );
 
         // Component import
-        let sig = self.star_to_effect_signature(params, result);
+        let sig = self.star_to_component_signature(None, params, result);
         imported_interfaces
             .entry(interface)
             .or_insert_with(|| TypeBuilder::new_interface(&self.world_type))
