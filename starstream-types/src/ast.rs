@@ -435,6 +435,8 @@ pub enum FunctionExport {
     TokenMint,
     /// `token { burn fn }`
     TokenBurn,
+    /// `token { pub fn }`
+    TokenPublic,
 }
 
 impl FunctionExport {
@@ -445,6 +447,7 @@ impl FunctionExport {
             FunctionExport::UtxoPublic => "pub",
             FunctionExport::TokenMint => "mint",
             FunctionExport::TokenBurn => "burn",
+            FunctionExport::TokenPublic => "pub",
         }
     }
 }

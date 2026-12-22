@@ -2115,6 +2115,26 @@ fn token_mint_takes_own_token_error() {
 }
 
 #[test]
+fn token_method_returns_own_token_error() {
+    assert_typecheck_snapshot!(
+        r#"
+        token MyToken {
+            mint fn mint() {}
+
+            pub fn copy() -> MyToken {
+                MyToken::mint()
+            }
+
+            impl Token {
+                fn attach(to: Utxo) {}
+                fn detach(source: Utxo) {}
+            }
+        }
+        "#
+    );
+}
+
+#[test]
 fn token_hook_holder_by_value_error() {
     assert_typecheck_snapshot!(
         r#"
