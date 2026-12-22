@@ -106,6 +106,10 @@ impl Wasm {
             std::process::exit(1);
         };
 
+        let component_wasm = compile_result
+            .to_component()
+            .wrap_err("Error linking component")?;
+
         if let Some(output_core) = &self.output_core {
             fs.write(output_core, wasm)
                 .expect("Error writing Wasm output");
@@ -120,34 +124,28 @@ impl Wasm {
                 .expect("Error writing binary WIT output");
         }
 
-        if self.output_component.is_some() || self.output_wit.is_some() {
-            let component_wasm = compile_result
-                .to_component()
-                .wrap_err("Error linking component")?;
+        if let Some(output_component) = &self.output_component {
+            fs.write(output_component, &component_wasm)
+                .expect("Error writing Wasm output");
+        }
 
-            if let Some(output_component) = &self.output_component {
-                fs.write(output_component, &component_wasm)
-                    .expect("Error writing Wasm output");
-            }
-
-            if let Some(output_wit) = &self.output_wit {
-                let decoded = wit_component::decode(&component_wasm).unwrap();
-                let mut printer = wit_component::WitPrinter::default();
-                printer.emit_docs(true);
-                let ids: Vec<_> = decoded
-                    .resolve()
-                    .packages
-                    .iter()
-                    .map(|(id, _)| id)
-                    .filter(|id| *id != decoded.package())
-                    .collect();
-                printer
-                    .print(decoded.resolve(), decoded.package(), &ids)
-                    .unwrap();
-                let output = printer.output.to_string();
-                fs.write(output_wit, output.as_bytes())
-                    .expect("Error writing WIT output");
-            }
+        if let Some(output_wit) = &self.output_wit {
+            let decoded = wit_component::decode(&component_wasm).unwrap();
+            let mut printer = wit_component::WitPrinter::default();
+            printer.emit_docs(true);
+            let ids: Vec<_> = decoded
+                .resolve()
+                .packages
+                .iter()
+                .map(|(id, _)| id)
+                .filter(|id| *id != decoded.package())
+                .collect();
+            printer
+                .print(decoded.resolve(), decoded.package(), &ids)
+                .unwrap();
+            let output = printer.output.to_string();
+            fs.write(output_wit, output.as_bytes())
+                .expect("Error writing WIT output");
         }
 
         if let Some(depfile) = self.depfile {
