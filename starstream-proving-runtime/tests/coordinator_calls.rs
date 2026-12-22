@@ -3,7 +3,7 @@ mod common;
 use common::Ctx;
 use sha2::{Digest, Sha256};
 use starstream_compiler::{ModuleGraph, TypecheckOptions, typecheck_modules};
-use starstream_interleaving_spec::{QuintVerifier, ResourceArguments, Step};
+use starstream_interleaving_spec::{ResourceArguments, Step, lean};
 use starstream_proving_runtime::{
     WasmTraceSink, build_component_templates, decode_captured_execution, enable_tracing,
     flat_value_root, register_tracing_component,
@@ -203,13 +203,12 @@ async fn nested_and_repeated_calls_have_separate_traces_and_match_boundaries()
 }
 
 #[tokio::test]
-#[ignore = "requires repository-pinned Quint"]
-async fn captured_coordinator_calls_replay_in_quint() -> wasmtime::Result<()> {
+#[ignore = "requires lake build replay in starstream-interleaving-spec/spec"]
+async fn captured_coordinator_calls_replay_in_lean() -> wasmtime::Result<()> {
     let execution = execute("main.star", "main").await?;
-    let verifier = QuintVerifier::new()?;
     let effects = execute("effect_main.star", "effect-main").await?;
-    verifier.verify_transaction(&effects.transaction.trace, &effects.transaction.statement)?;
-    verifier.verify_transaction(
+    lean::verify_transaction(&effects.transaction.trace, &effects.transaction.statement)?;
+    lean::verify_transaction(
         &execution.transaction.trace,
         &execution.transaction.statement,
     )?;
@@ -228,22 +227,20 @@ async fn captured_coordinator_calls_replay_in_quint() -> wasmtime::Result<()> {
             panic!("step {index} must be an entry event");
         };
         method.0[0] ^= 1;
-        assert!(
-            verifier
-                .verify_transaction(&wrong, &execution.transaction.statement)
-                .is_err()
+        assert_eq!(
+            lean::replay(&wrong, Some(&execution.transaction.statement))?,
+            lean::Verdict::RejectedStep(index)
         );
     }
     let mut wrong = execution.transaction.statement.clone();
     wrong.entry.script.0[0] ^= 1;
-    assert!(
-        verifier
-            .verify_transaction(&execution.transaction.trace, &wrong)
-            .is_err()
+    assert_eq!(
+        lean::replay(&execution.transaction.trace, Some(&wrong))?,
+        lean::Verdict::Incomplete
     );
     let (entry, called) = poke_as_entry_and_callee().await?;
     for execution in [entry, called] {
-        verifier.verify_transaction(
+        lean::verify_transaction(
             &execution.transaction.trace,
             &execution.transaction.statement,
         )?;
@@ -462,10 +459,10 @@ async fn cross_instance_payment_proof_round_trip() -> wasmtime::Result<()> {
 }
 
 #[tokio::test]
-#[ignore = "requires repository-pinned Quint"]
-async fn cross_instance_payment_replays_in_quint() -> wasmtime::Result<()> {
+#[ignore = "requires lake build replay in starstream-interleaving-spec/spec"]
+async fn cross_instance_payment_replays_in_lean() -> wasmtime::Result<()> {
     let (_, _, execution) = trace_payment().await?;
-    QuintVerifier::new()?.verify_transaction(
+    lean::verify_transaction(
         &execution.transaction.trace,
         &execution.transaction.statement,
     )?;

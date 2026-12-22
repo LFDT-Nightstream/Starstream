@@ -1,11 +1,9 @@
 pub mod events;
 pub mod interleaver;
-#[cfg(feature = "quint")]
-pub mod quint;
+#[cfg(feature = "lean")]
+pub mod lean;
 pub mod trace;
 
-#[cfg(feature = "quint")]
-pub use quint::{QuintError, QuintVerifier, VerificationFailure};
 pub use trace::{
     ConstructorIdentity, EffectHash, EffectIdentity, EntryCall, EventIdentity, InputToken,
     InputUtxo, MethodHash, MethodSelector, Out, OutputToken, OutputUtxo, ResourceArguments,

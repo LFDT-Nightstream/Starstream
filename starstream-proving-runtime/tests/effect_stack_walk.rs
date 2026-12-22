@@ -143,10 +143,8 @@ async fn outer_handler_can_construct_a_utxo_that_raises_through_it() -> wasmtime
 }
 
 #[tokio::test]
-#[ignore = "requires Quint; run with --include-ignored"]
-async fn traced_scope_walks_satisfy_the_quint_specification() -> wasmtime::Result<()> {
-    let verifier = starstream_interleaving_spec::QuintVerifier::new()
-        .map_err(|error| wasmtime::format_err!("Quint is unavailable: {error}"))?;
+#[ignore = "requires lake build replay in starstream-interleaving-spec/spec"]
+async fn traced_scope_walks_satisfy_the_lean_specification() -> wasmtime::Result<()> {
     let constructed = OUTER_HANDLER.replace(
         "raise Nested();\n        }",
         "let nested = NestedRaiser::new();\n        }",
@@ -155,9 +153,8 @@ async fn traced_scope_walks_satisfy_the_quint_specification() -> wasmtime::Resul
         let transaction = trace_coordination_script(&source, "main")
             .await?
             .transaction;
-        verifier
-            .verify(&transaction.execution)
-            .map_err(|error| wasmtime::format_err!("Quint rejected the execution: {error}"))?;
+        starstream_interleaving_spec::lean::verify(&transaction.execution)
+            .map_err(|error| wasmtime::format_err!("Lean rejected the execution: {error}"))?;
     }
     Ok(())
 }

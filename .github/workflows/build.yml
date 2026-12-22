@@ -11,20 +11,11 @@ jobs:
     steps:
       - run: echo "Linux CI checks temporarily commented out"
       # - uses: actions/checkout@v4
-      # - name: Install the pinned Quint CLI
-      #   run: npm ci
-      #   working-directory: starstream-interleaving-spec
       # - run: rustup component add clippy rustfmt
       # # Enforce lockfile correctness.
       # - run: cargo check --locked
       # # Test all crates, except those that force-target WASM.
       # - run: cargo test --workspace
-      # - name: Test Rust-to-Quint trace verification
-      #   run: npm run test_rust
-      #   working-directory: starstream-interleaving-spec
-      # - name: Test circuit-to-Quint conformance
-      #   run: npm run test_circuit
-      #   working-directory: starstream-interleaving-spec
       # - uses: actions/setup-node@v4
       #   with:
       #     node-version: 24

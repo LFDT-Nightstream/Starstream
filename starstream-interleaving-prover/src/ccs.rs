@@ -1325,7 +1325,7 @@ fn instance_stack_constraints(b: &mut TaggedR1csBuilder<'_, ConstraintScope>) {
 
 /// Explicit `try` scopes as a cactus stack: an append-only arena of nodes
 /// linked by parent, a visible head, and a count of the scopes the current
-/// invocation pushed. Mirrors the Quint `effect_arena`/`effect_head`/
+/// invocation pushed. Mirrors the Lean `effect_arena`/`effect_head`/
 /// `effect_local_depth` state, with the head encoded as node id + 1.
 fn effect_scope_constraints(b: &mut TaggedR1csBuilder<'_, ConstraintScope>) {
     use layout::*;

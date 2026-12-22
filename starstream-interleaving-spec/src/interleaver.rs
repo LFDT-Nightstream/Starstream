@@ -275,7 +275,7 @@ fn schedule_execution(
     let mut active = vec![false; traces.len()];
     active[0] = true;
     // Scope bookkeeping mirrors the spec only far enough to route control:
-    // ownership and balance are checked by Quint and the circuit, not here.
+    // ownership and balance are checked by Lean and the circuit, not here.
     let mut arena = Vec::<EffectScope>::new();
     // The visible chain while executing; the search cursor while an effect is pending.
     let mut head = None::<usize>;
@@ -682,7 +682,7 @@ fn schedule_execution(
     })
 }
 
-/// Scheduling failure. Quint or the circuit must still validate the merged trace.
+/// Scheduling failure. Lean or the circuit must still validate the merged trace.
 #[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
 pub enum InterleavingError {
     #[error("each loaded token needs an input UTXO owner")]
@@ -979,14 +979,11 @@ mod tests {
     }
 
     #[test]
-    #[cfg(feature = "quint")]
-    #[ignore = "requires Quint; run through npm test"]
-    fn quint_accepts_loaded_input_transaction() {
+    #[cfg(feature = "lean")]
+    #[ignore = "requires lake build replay in starstream-interleaving-spec/spec"]
+    fn lean_accepts_loaded_input_transaction() {
         let transaction = loaded_input_transaction();
-        crate::QuintVerifier::new()
-            .unwrap()
-            .verify_transaction(&transaction.trace, &transaction.statement)
-            .unwrap();
+        crate::lean::verify_transaction(&transaction.trace, &transaction.statement).unwrap();
     }
 
     #[test]
@@ -1177,24 +1174,19 @@ mod tests {
     }
 
     #[test]
-    #[cfg(feature = "quint")]
-    #[ignore = "requires Quint; run through npm test"]
-    fn positive_interleavings_satisfy_quint() {
-        let verifier = crate::QuintVerifier::new().unwrap();
+    #[cfg(feature = "lean")]
+    #[ignore = "requires lake build replay in starstream-interleaving-spec/spec"]
+    fn positive_interleavings_satisfy_lean() {
         for (name, traces) in [
             ("reentered methods", reentered_method_traces()),
             ("separate handle bindings", two_utxo_traces()),
         ] {
             let merged = interleave_execution_only(&traces).unwrap();
-            verifier
-                .verify(&merged)
-                .unwrap_or_else(|error| panic!("{name}: {error}"));
+            crate::lean::verify(&merged).unwrap_or_else(|error| panic!("{name}: {error}"));
         }
         let transaction = interleave_transaction(&transaction_traces()).unwrap();
-        verifier.verify(&transaction.execution).unwrap();
-        verifier
-            .verify_transaction(&transaction.trace, &transaction.statement)
-            .unwrap();
+        crate::lean::verify(&transaction.execution).unwrap();
+        crate::lean::verify_transaction(&transaction.trace, &transaction.statement).unwrap();
     }
 
     fn effect(value: u32) -> MethodHash {
@@ -1343,18 +1335,15 @@ mod tests {
     }
 
     #[test]
-    #[cfg(feature = "quint")]
-    #[ignore = "requires Quint; run through npm test"]
-    fn effect_interleavings_satisfy_quint() {
-        let verifier = crate::QuintVerifier::new().unwrap();
+    #[cfg(feature = "lean")]
+    #[ignore = "requires lake build replay in starstream-interleaving-spec/spec"]
+    fn effect_interleavings_satisfy_lean() {
         for (name, traces) in [
             ("skipped scope", skipped_scope_traces()),
             ("nested handler", nested_handler_traces()),
         ] {
             let merged = interleave_execution_only(&traces).unwrap();
-            verifier
-                .verify(&merged)
-                .unwrap_or_else(|error| panic!("{name}: {error}"));
+            crate::lean::verify(&merged).unwrap_or_else(|error| panic!("{name}: {error}"));
         }
     }
 

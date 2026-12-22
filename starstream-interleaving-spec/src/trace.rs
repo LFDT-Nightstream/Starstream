@@ -89,7 +89,7 @@ impl EventIdentity {
         }))
     }
 
-    /// Stable textual form used by the Quint model. Preserve the original
+    /// Stable textual form for display. Preserve the original
     /// four-u64 formatting: high half then low half within each pair.
     #[must_use]
     pub fn to_hex(self) -> String {
