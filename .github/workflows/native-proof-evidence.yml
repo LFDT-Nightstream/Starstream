@@ -1,8 +1,8 @@
 # Inactive reference.
-# name: Native proof evidence
+name: Native proof evidence
 
-# on:
-#   workflow_dispatch:
+on:
+  workflow_dispatch:
 #   pull_request:
 #     paths:
 #       - '.github/workflows/native-proof-evidence.yml'
@@ -11,12 +11,12 @@
 # permissions:
 #   contents: read
 
-# jobs:
-#   release-proofs:
-#     runs-on: ubuntu-24.04
+jobs:
+  release-proofs:
+    runs-on: ubuntu-24.04
 #     timeout-minutes: 120
-#     steps:
-#       - uses: actions/checkout@v4
+    steps:
+      - uses: actions/checkout@v4
 #         with:
 #           persist-credentials: false
 #       - name: Check out the pinned native reference
