@@ -1406,7 +1406,9 @@ impl DocumentState {
                     self.collect_expr(arg, scopes);
                 }
             }
-            TypedExprKind::Disclose { expr: inner } | TypedExprKind::Upcast { expr: inner } => {
+            TypedExprKind::Disclose { expr: inner }
+            | TypedExprKind::Upcast { expr: inner }
+            | TypedExprKind::Downcast { expr: inner } => {
                 self.collect_expr(inner, scopes);
             }
             TypedExprKind::Emit { callee, args } => {
@@ -1651,22 +1653,26 @@ impl DocumentState {
     fn add_field_access_usage(&mut self, span: Option<Span>, ty: &Type, field_name: &str) {
         let Some(usage_span) = span else { return };
 
-        if let Type::Utxo(utxo) = ty {
-            if let Some(method) = utxo
+        let method = match ty {
+            Type::Utxo(utxo) => utxo
                 .public_methods
                 .iter()
                 .chain(utxo.always_abis.iter().flat_map(|abi| &abi.methods))
-                .find(|method| method.name.as_str() == field_name)
-            {
-                if let Some(target) = method.name.opt_span() {
-                    self.definition_entries.push(DefinitionEntry {
-                        usage: usage_span,
-                        target,
-                    });
-                }
-                self.add_hover_span(usage_span, &Type::Function(method.ty.clone()));
+                .find(|method| method.name.as_str() == field_name),
+            Type::Token(token) => token
+                .methods
+                .iter()
+                .find(|method| method.name.as_str() == field_name),
+            _ => None,
+        };
+        if let Some(method) = method {
+            if let Some(target) = method.name.opt_span() {
+                self.definition_entries.push(DefinitionEntry {
+                    usage: usage_span,
+                    target,
+                });
             }
-            return;
+            self.add_hover_span(usage_span, &Type::Function(method.ty.clone()));
         }
         if !matches!(ty, Type::Record(_)) {
             return;

@@ -264,6 +264,7 @@ fn function_export_to_doc<'a>(export: &FunctionExport, _source: &'a str) -> RcDo
         FunctionExport::UtxoPublic => RcDoc::text("pub"),
         FunctionExport::TokenMint => RcDoc::text("mint"),
         FunctionExport::TokenBurn => RcDoc::text("burn"),
+        FunctionExport::TokenPublic => RcDoc::text("pub"),
     }
 }
 

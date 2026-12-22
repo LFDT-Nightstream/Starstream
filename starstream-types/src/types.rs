@@ -118,6 +118,10 @@ pub enum StaticFunction {
     Named(NameId),
     /// Tuple variant constructor for the given variant of the function's return type.
     Constructor { variant: usize },
+    /// `Foo::downcast` of a `utxo` or `token` type `Foo`.
+    Downcast,
+    /// `Foo::detach` of a `token` type `Foo`.
+    Detach,
 }
 
 /// Type of a `struct`.
@@ -179,7 +183,7 @@ pub struct TokenType {
     pub name: String,
     pub id: NameId,
     // TODO: ownership/linearity not reflected here
-    /// Methods declared with `burn fn`.
+    /// Methods declared with `burn fn` or `pub fn`.
     pub methods: Vec<TypedAbiMethodDecl>,
     /// [AbiType]s whose methods can be called on a handle of this token.
     /// Currently only the built-in `Token` ABI (`attach`/`detach`); tokens
