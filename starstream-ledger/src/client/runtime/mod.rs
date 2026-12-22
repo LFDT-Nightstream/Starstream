@@ -234,6 +234,7 @@ pub async fn call_coordination_script(
     cx.events.clear();
     cx.outputs.clear();
     cx.tokens.clear();
+    cx.burned_tokens.clear();
     cx.stored_tokens.clear();
     cx.next_token = 0;
     cx.starstream = StarstreamCtx::default();
@@ -494,6 +495,7 @@ pub async fn call_coordination_script(
         proof: Box::default(),
         nonces,
         required_signers: mem::take(&mut store.data_mut().required_signers),
+        burned_tokens: mem::take(&mut store.data_mut().burned_tokens),
     };
     #[cfg(feature = "proving")]
     if let Some(prover) = prover {
@@ -561,6 +563,8 @@ pub struct Ctx {
     pub next_coroutine: CoroutineId,
     /// Tokens loaded or minted in this transaction, until burned or recorded on an output.
     pub tokens: Vec<(TokenOrigin, Token)>,
+    /// Loaded tokens burned in this transaction.
+    pub burned_tokens: Vec<TokenId>,
     /// Tokens attached to each input that are not loaded, most recently attached last.
     pub stored_tokens: HashMap<u32, Vec<StoredToken>>,
     /// The mint index of the next token minted.
@@ -767,7 +771,10 @@ impl starstream_runtime::Host for Ctx {
         let resource = store.data_mut().table.get(&token)?;
         let resource = resource.resource();
         f(&mut store, token).await?;
-        store.data_mut().take_token(resource);
+        let cx = store.data_mut();
+        if let Some(TokenOrigin::Carried(id)) = cx.take_token(resource) {
+            cx.burned_tokens.push(id);
+        }
         Ok(())
     }
 

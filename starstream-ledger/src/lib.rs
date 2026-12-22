@@ -216,6 +216,9 @@ pub struct Transaction {
     pub nonces: BTreeMap<[u8; 32], u64>,
     #[n(5)]
     pub required_signers: BTreeSet<u64>,
+    /// Tokens of the inputs burned in this transaction.
+    #[n(6)]
+    pub burned_tokens: Vec<TokenId>,
 }
 
 fn encode_nonces<C, W: minicbor::encode::Write>(
@@ -462,6 +465,7 @@ mod tests {
             proof: proof.into(),
             nonces: BTreeMap::from([([1; 32], 1), ([2; 32], 2)]),
             required_signers: Default::default(),
+            burned_tokens: Vec::default(),
         }
     }
 
