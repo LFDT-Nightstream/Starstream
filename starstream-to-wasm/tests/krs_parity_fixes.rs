@@ -206,3 +206,70 @@ script fn run() -> i64 {
     });
     assert_eq!(result, ComponentVal::S64(42));
 }
+
+#[test]
+fn branching_operands() {
+    let wasm = compile_program(
+        r"
+struct Pair {
+    x: i64,
+    y: i64,
+}
+
+enum Payload {
+    Fields { x: i64, y: i64 },
+}
+
+fn digits(x: i64, y: i64, z: i64) -> i64 {
+    100 * x + 10 * y + z
+}
+
+fn pick(x: i64, p: bool, q: bool) -> i64 {
+    if (p && q) { x } else { 0 }
+}
+
+script fn binary(x: i64) -> i64 {
+    1 + (if (x == 0) { 2 } else { 3 })
+}
+
+script fn negation(x: i64) -> i64 {
+    -(match x { 0 => { 2 }, _ => { 3 }, })
+}
+
+script fn arguments(x: i64) -> i64 {
+    let mut n = 1;
+    digits(n, ({ n = 2; if (x == 0) { 5 } else { 6 } }), n)
+}
+
+script fn logical(x: i64) -> i64 {
+    pick(7, x == 0 || x == 1, x == 1 && true)
+}
+
+script fn constructors(x: i64) -> i64 {
+    let Pair { x: a, y: b } = Pair { x: 1, y: if (x == 0) { 2 } else { 3 } };
+    let Payload::Fields { x: c, y: d } = Payload::Fields {
+        x: 4,
+        y: if (x == 0) { 5 } else { 6 },
+    };
+    let (e, Option::Some(f)) = (7, Option::Some(if (x == 0) { 8 } else { 9 })) else {
+        return 0;
+    };
+    1000 * digits(a, b, c) + digits(d, e, f)
+}
+",
+    );
+    for (name, x, expected) in [
+        ("binary", 0, 3),
+        ("binary", 1, 4),
+        ("negation", 0, -2),
+        ("negation", 1, -3),
+        ("arguments", 0, 152),
+        ("arguments", 1, 162),
+        ("logical", 0, 0),
+        ("logical", 1, 7),
+        ("constructors", 0, 124_578),
+        ("constructors", 1, 134_679),
+    ] {
+        assert_eq!(eval_i64(&wasm, name, &[x]), Ok(expected), "{name}({x})");
+    }
+}

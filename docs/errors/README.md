@@ -50,3 +50,4 @@ Looking for non-fatal diagnostics? See [Warning Codes](../warnings/README.md).
 | [E0068](./E0068.md) | Duplicate parameter name |
 | [E0069](./E0069.md) | Enclosing variable accessed in effect handler |
 | [E0070](./E0070.md) | Handle stored in storage or across `yield` |
+| [E0074](./E0074.md) | `yield` inside an expression whose value is used |
