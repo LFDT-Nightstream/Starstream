@@ -1155,6 +1155,60 @@ fn link_token_burn<T: Host>(
     })
 }
 
+/// Link typed token method in a [`LinkerInstance`]
+#[instrument(level = "trace", skip_all)]
+fn link_token_method<T: Host>(
+    linker: &mut LinkerInstance<T>,
+    ty: types::ComponentFunc,
+    name: &str,
+) -> wasmtime::Result<()> {
+    let Some((_, Type::Borrow(token_ty))) = ty.params().next() else {
+        bail!("function does not take borrowed resource type as first parameter");
+    };
+    ensure!(
+        !ty.params()
+            .skip(1)
+            .map(|(.., ty)| ty)
+            .chain(ty.results())
+            .any(|ty| holds(&ty, &|ty| *ty == Type::Own(token_ty))),
+        "typed token method must not take or return an owned token of its own type"
+    );
+    let export_name = Arc::<str>::from(name);
+    linker.func_new_async(name, move |mut store, ty, params, results| {
+        let export_name = Arc::clone(&export_name);
+        Box::new(async move {
+            ensure_owned(&export_name, &ty, params)?;
+            let Some(Val::Resource(token)) = params.first() else {
+                bail!("first parameter is not a resource")
+            };
+            let token = token.try_into_resource::<Token>(&mut store)?;
+            let &Token {
+                ref instance,
+                instance_idx,
+                resource,
+                ..
+            } = store.data_mut().table().get(&token)?;
+            let instance = instance.clone();
+            let idx = instance
+                .instance
+                .get_export_index(&mut store, Some(&instance_idx), &export_name)
+                .with_context(|| format!("`{export_name}` export was not found"))?;
+            let params = iter::once(Val::Resource(resource))
+                .chain(params[1..].iter().cloned())
+                .collect::<Vec<_>>();
+            call_func(
+                &mut store,
+                &instance,
+                CallKind::TokenMethod,
+                idx,
+                &params,
+                results,
+            )
+            .await
+        })
+    })
+}
+
 /// Link token type test.
 #[instrument(level = "trace", skip_all)]
 fn link_token_is<T: Host>(
@@ -1303,6 +1357,10 @@ fn link_typed_token_function<T: Host>(
                 _ => bail!("failed to classify typed token function"),
             }
         }
+        Some(("[method", "token.attach" | "token.detach")) => {
+            bail!("token hook `{name}` cannot be imported")
+        }
+        Some(("[method", ..)) => link_token_method(linker, ty, name),
         _ => bail!("unexpected typed token instance function import `{name}`"),
     }
 }

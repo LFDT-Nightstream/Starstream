@@ -183,7 +183,7 @@ pub struct TokenType {
     pub name: String,
     pub id: NameId,
     // TODO: ownership/linearity not reflected here
-    /// Methods declared with `burn fn`.
+    /// Methods declared with `burn fn` or `pub fn`.
     pub methods: Vec<TypedAbiMethodDecl>,
     /// [AbiType]s whose methods can be called on a handle of this token.
     /// Currently only the built-in `Token` ABI (`attach`/`detach`); tokens

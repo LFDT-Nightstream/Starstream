@@ -1201,6 +1201,22 @@ impl Inferencer {
         })
     }
 
+    /// Fails if a function other than `public` in `functions` has its name.
+    fn check_public_name(public: &FunctionDef, functions: &[FunctionDef]) -> Result<(), TypeError> {
+        for other in functions {
+            if !std::ptr::eq(public, other) && public.name == other.name {
+                return Err(TypeError::new(
+                    TypeErrorKind::Redeclaration {
+                        name: public.name.to_string(),
+                    },
+                    public.name.span,
+                )
+                .with_secondary(other.name.span, "also defined here"));
+            }
+        }
+        Ok(())
+    }
+
     fn register_utxo(&mut self, env: &mut TypeEnv, def: &UtxoDef) -> Result<(), TypeError> {
         let mut yields = Vec::new();
         let mut possible_abis = Vec::new();
@@ -1251,22 +1267,12 @@ impl Inferencer {
             // exposed at only some yield points.
             for public in &public_functions {
                 for part in &def.parts {
-                    let functions: Vec<&FunctionDef> = match part {
-                        UtxoPart::Function(function) => vec![function.as_ref()],
-                        UtxoPart::AbiImpl { parts, .. } => parts.iter().collect(),
-                        UtxoPart::Storage(_) => vec![],
+                    let functions = match part {
+                        UtxoPart::Function(function) => slice::from_ref(function.as_ref()),
+                        UtxoPart::AbiImpl { parts, .. } => parts,
+                        UtxoPart::Storage(_) => &[],
                     };
-                    for other in functions {
-                        if !std::ptr::eq(*public, other) && public.name == other.name {
-                            return Err(TypeError::new(
-                                TypeErrorKind::Redeclaration {
-                                    name: public.name.to_string(),
-                                },
-                                public.name.span,
-                            )
-                            .with_secondary(other.name.span, "also defined here"));
-                        }
-                    }
+                    Self::check_public_name(public, functions)?;
                 }
             }
             for function in public_functions {
@@ -1367,7 +1373,8 @@ impl Inferencer {
         )
     }
 
-    /// Reject a `mint fn` or `burn fn` named like an `impl Token` function.
+    /// Reject a `mint fn`, `burn fn` or `pub fn` named like an `impl Token`
+    /// function.
     fn check_token_function_name(name: &Identifier) -> Result<(), TypeError> {
         if !matches!(name.as_str(), "attach" | "detach") {
             return Ok(());
@@ -1491,10 +1498,28 @@ impl Inferencer {
         let mut methods = Vec::new();
         for part in &def.parts {
             if let TokenPart::Function(function_def) = part
-                && let Some(FunctionExport::TokenBurn) = function_def.export
+                && let Some(FunctionExport::TokenBurn | FunctionExport::TokenPublic) =
+                    function_def.export
             {
                 Self::check_token_function_name(&function_def.name)?;
-                let ty = self.function_def_to_type(env, function_def)?;
+                if function_def.export == Some(FunctionExport::TokenPublic) {
+                    for part in &def.parts {
+                        let functions = match part {
+                            TokenPart::Function(function) => slice::from_ref(function.as_ref()),
+                            TokenPart::AbiImpl { parts, .. } => parts,
+                            TokenPart::Storage(_) => &[],
+                        };
+                        Self::check_public_name(function_def, functions)?;
+                    }
+                }
+                let ty = self.function_def_to_type(env, function_def).map_err(
+                    |error| match &*error {
+                        TypeErrorKind::UnknownTypeAnnotation { name } if *name == def.name.name => {
+                            error.with_help("a token method cannot take or return its own token")
+                        }
+                        _ => error,
+                    },
+                )?;
                 let Some(StaticFunction::Named(id)) = ty.callee else {
                     unreachable!()
                 };

@@ -14,7 +14,7 @@ ModuleGraph {
             PathImport {
                 def_index: 1,
                 target: ModuleId(0),
-                span: 35..51,
+                span: 41..57,
             },
         ],
     },
@@ -30,13 +30,18 @@ world root {
   import starstream:std/utxo-context;
   import starstream:events/observations;
   import starstream:self/counter;
+  import starstream:self/coin;
   use starstream:std/builtin.{utxo as s-utxo, token as s-token};
   use starstream:std/utxo-context.{utxo-context as s-utxo-context};
   use starstream:self/counter.{utxo as u-counter};
+  use starstream:self/coin.{token as t-coin};
 
   export run: func() -> s64;
   @external-id("starstream:test:Call a public method on an imported UTXO")
-  export test8: func();
+  export test16: func();
+  export run-token: func() -> s64;
+  @external-id("starstream:test:Call a public method on an imported token")
+  export test18: func();
   export counter: interface {
     use starstream:std/utxo-context.{utxo-context as s-utxo-context};
 
@@ -54,6 +59,24 @@ world root {
     get-storage: func(self: borrow<utxo>) -> storage;
 
     set-storage: func(ctx: s-utxo-context, storage: storage) -> utxo;
+  }
+  export coin: interface {
+    use starstream:std/builtin.{utxo as s-utxo};
+
+    resource token {
+      mint: static func(value: s64) -> token;
+      value: func() -> s64;
+      attach: func(to: borrow<s-utxo>);
+      detach: func(source: borrow<s-utxo>);
+    }
+
+    record storage {
+      amount: s64,
+    }
+
+    get-storage: func(self: borrow<token>) -> storage;
+
+    set-storage: func(storage: storage) -> token;
   }
 }
 package starstream:std {
@@ -105,6 +128,16 @@ package starstream:self {
 
     upcast: func(self: borrow<utxo>) -> s-utxo;
   }
+  interface coin {
+    use starstream:std/builtin.{token as s-token};
+
+    resource token {
+      mint: static func(value: s64) -> token;
+      value: func() -> s64;
+    }
+
+    upcast: func(self: token) -> s-token;
+  }
 }
 
 ==== Test: Call a public method on an imported UTXO ====
@@ -134,3 +167,17 @@ outputs: [
         },
     ),
 ]
+
+==== Test: Call a public method on an imported token ====
+events: [
+    Event {
+        abi_name: "observations",
+        name: "value",
+        params: [
+            S64(
+                7,
+            ),
+        ],
+    },
+]
+outputs: []

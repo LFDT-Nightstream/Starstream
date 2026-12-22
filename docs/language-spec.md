@@ -128,7 +128,7 @@ storage_token_part ::= "storage" "{" token_global* "}"
 
 token_global ::= ("indexed")? "let" "mut" identifier ":" type_annotation ";"
 
-fn_token_part ::= ("mint" | "burn")? function
+fn_token_part ::= ("mint" | "burn" | "pub")? function
 
 abi_impl_token_part ::= "impl" identifier "{" impl_part* "}"
 
@@ -489,13 +489,18 @@ displayed in IDE hover tooltips above the type information.
     (see [Handle ownership](#handle-ownership)).
 - `token Foo` syntax declares a token type. A `token` block bundles storage
   fields (optionally `indexed`), one or more `mint` functions, zero or more
-  `burn` functions, an `impl Token { … }` block (with `attach`/`detach`), and
-  ordinary functions.
+  `burn` functions, zero or more `pub` methods, an `impl Token { … }` block
+  (with `attach`/`detach`), and ordinary functions.
   - `mint fn` items act as this type's constructors (analogous to a `utxo`'s
     `main fn`); each produces a handle to the newly minted token.
   - `burn fn` items are called on a handle of the token type and consume it:
     `t.burn(amount)`. A `burn fn` takes the token first, then its declared
     parameters, which may be values or handles like a `mint fn`'s.
+  - `pub fn` items are methods called on a handle of the token type, not on a
+    root `Token`: `t.amount()`. They borrow the token, so the handle stays
+    usable, and can read and write its storage. Their names must not conflict
+    with another function of the `token`, and they can neither take nor return
+    a handle of their own token type.
   - The `attach` and `detach` functions of the `impl Token` block are hooks:
     the runtime calls them when a token is attached to or detached from a
     Utxo.
@@ -523,8 +528,8 @@ displayed in IDE hover tooltips above the type information.
   - A token's `mint fn` cannot take a handle of its own token type, also
     nested in a struct, tuple or enum: such a `mint fn` is a type error
     (E0071), and a contract with one fails to load.
-  - A `mint fn` or `burn fn` cannot be named `attach` or `detach` (E0002),
-    which the token's `impl Token` block defines.
+  - A `mint fn`, `burn fn` or `pub fn` cannot be named `attach` or `detach`
+    (E0002), which the token's `impl Token` block defines.
 
 No user-defined generics at this time.
 
@@ -947,5 +952,5 @@ can advance execution from any yield point. Public methods cannot themselves
 A public method's name must not conflict with another function (including
 constructors and private helpers) or an ABI implementation method in the same
 UTXO. Public methods do not declare a named ABI.
-`pub fn` is only permitted directly inside a `utxo`, not at the top level,
-in a token, or inside an ABI declaration or implementation.
+`pub fn` is only permitted directly inside a `utxo` or `token`, not at the top
+level or inside an ABI declaration or implementation.

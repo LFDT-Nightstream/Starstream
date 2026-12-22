@@ -126,6 +126,8 @@ Token `mint fn`s work like UTXO `main fn`s and have the signature `static func(.
 
 Token `burn fn`s have the signature `static func(this: token) -> ...`.
 
+Token `pub fn`s work like UTXO methods and have the signature `func(...) -> ...`.
+
 Every token implements the built-in `Token` ABI, so the exported `resource token`
 always has `attach` and `detach` methods taking a borrowed builtin `utxo`
 and returning nothing. The runtime calls them when a contract attaches or
@@ -141,6 +143,7 @@ world root {
         resource token {
             my-mint-fn: static func() -> token;
             my-burn-fn: static func(this: token);
+            my-pub-fn: func();
             attach: func(utxo: borrow<builtin-utxo>);
             detach: func(utxo: borrow<builtin-utxo>);
         }
@@ -155,6 +158,8 @@ Importing tokens is similar to importing Utxos, but the imported resource is nam
 Token `mint fn`s work like UTXO `main fn`s and have the signature `static func(...) -> token`.
 
 Token `burn fn`s have the signature `static func(this: token) -> ...`.
+
+Token `pub fn`s work like UTXO methods and have the signature `func(...) -> ...`.
 
 The import does not include the `attach` and `detach` methods of the built-in
 `Token` ABI. A contract attaches a token of any type to a UTXO with the builtin
@@ -180,6 +185,7 @@ package starstream:self {
 
         resource token {
             my-mint-fn: static func() -> token;
+            my-pub-fn: func();
         }
 
         is: func(self: borrow<builtin-token>) -> bool;
