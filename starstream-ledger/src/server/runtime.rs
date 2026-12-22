@@ -137,6 +137,8 @@ impl starstream_runtime::Host for Ctx {
     async fn detach_token<'a>(
         _store: StoreContextMut<'a, Self>,
         _utxo: Resource<Utxo<Self::UtxoContext>>,
+        _external_id: &Arc<str>,
+        _instance_name: &Arc<str>,
         _f: impl for<'b> FnOnce(
             &'b mut StoreContextMut<'a, Self>,
             Resource<Utxo<Self::UtxoContext>>,

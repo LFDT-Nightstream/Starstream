@@ -22,9 +22,6 @@ use crate::{
 pub struct Builtins {
     pub has_method: Option<u32>,
     pub utxo_attach: Option<u32>,
-    pub utxo_detach: Option<u32>,
-    /// Return slot of `utxo_detach`.
-    pub utxo_detach_slot: Option<u32>,
     pub utxo_drop: Option<u32>,
 
     pub utxo_context_resource: Option<Rc<Resource>>,
@@ -42,7 +39,7 @@ pub struct Builtins {
 
 impl Compiler {
     /// Implicit `starstream:std/builtin` import.
-    pub fn import_builtin(&mut self, detach: bool) {
+    pub fn import_builtin(&mut self) {
         let module = "starstream:std/builtin";
         if self.world_type.has_imported(module) {
             return;
@@ -105,23 +102,9 @@ impl Compiler {
         ));
         builtin.export_fn_2(
             "[method]utxo.attach",
-            [("self", utxo_type.clone()), ("t", token_type.clone())],
+            [("self", utxo_type.clone()), ("t", token_type)],
             None,
         );
-        if detach {
-            let token_option = Rc::new(ComponentAbiType::Option { inner: token_type });
-            self.builtins.utxo_detach = Some(self.import_function(
-                module,
-                "[method]utxo.detach",
-                &FuncType::new([ValType::I32, ValType::I32], []),
-            ));
-            self.builtins.utxo_detach_slot = Some(self.alloc_static(8, 4));
-            builtin.export_fn_2(
-                "[method]utxo.detach",
-                [("self", utxo_type.clone())],
-                Some(&token_option),
-            );
-        }
 
         // Effect handling.
         self.builtins.push_effect_handler_frame = Some(self.import_function(

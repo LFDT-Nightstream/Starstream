@@ -60,7 +60,7 @@ script fn mint(destination: Utxo, collection: Collection, amount: u16) {
     let mut start = 0;
 
     while (start < amount) {
-        destination.attach(collection.mint_nft());
+        collection.mint_nft().attach(destination);
 
         start = start + 1;
     }

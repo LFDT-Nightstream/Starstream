@@ -6,10 +6,8 @@ interface builtin {
     /// A generic handle to any Utxo.
     resource utxo {
         has-method: func(hash: tuple<u64, u64, u64, u64>) -> bool;
-        /// Attach a Token to this Utxo, on top of its stack of attached tokens.
+        /// Attach a Token to this Utxo.
         attach: func(t: token);
-        /// Detach the Token most recently attached to this Utxo, if any.
-        detach: func() -> option<token>;
     }
 
     /// A generic handle to any Token.

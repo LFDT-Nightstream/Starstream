@@ -66,7 +66,7 @@ script fn number(u: Utxo) -> Numbered {
 
 test "Returning a struct holding a handle moves the handle" {
     let numbered = number(Holder::new());
-    numbered.u.detach();
+    keep(numbered.u);
 }
 
 utxo Other {

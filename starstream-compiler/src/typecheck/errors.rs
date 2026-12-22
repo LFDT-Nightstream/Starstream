@@ -899,7 +899,7 @@ impl fmt::Display for TypeErrorKind {
             TypeErrorKind::TokenHookAttachDetach { method } => {
                 write!(
                     f,
-                    "a token's `attach` and `detach` hooks cannot call `{method}` on a UTXO"
+                    "a token's `attach` and `detach` hooks cannot call `{method}`"
                 )
             }
             TypeErrorKind::ImportWasm { path, .. } => {

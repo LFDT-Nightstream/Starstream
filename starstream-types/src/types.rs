@@ -120,6 +120,8 @@ pub enum StaticFunction {
     Constructor { variant: usize },
     /// `Foo::downcast` of a `utxo` or `token` type `Foo`.
     Downcast,
+    /// `Foo::detach` of a `token` type `Foo`.
+    Detach,
 }
 
 /// Type of a `struct`.

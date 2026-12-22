@@ -1066,7 +1066,6 @@ impl Inferencer {
                 AbiPart::Event(event) => functions.push(self.register_event(env, event)?),
                 AbiPart::Effect(effect) => functions.push(self.register_effect(env, effect)?),
                 AbiPart::FnDecl(method) => {
-                    self.check_method_name(&method.name)?;
                     Self::check_unique_params(
                         "ABI method",
                         &format!("{}::{}", def.name, method.name),
@@ -1208,15 +1207,11 @@ impl Inferencer {
         for part in &def.parts {
             match part {
                 UtxoPart::Function(def) => {
-                    if def.export == Some(FunctionExport::UtxoPublic) {
-                        self.check_method_name(&def.name)?;
-                    }
                     Self::collect_yields(&mut yields, &def.body);
                 }
                 UtxoPart::AbiImpl { abi, parts } => {
                     possible_abis.push(env.root.get_abi(abi)?.clone());
                     for part in parts {
-                        self.check_method_name(&part.name)?;
                         Self::collect_yields(&mut yields, &part.body);
                     }
                 }
@@ -1305,8 +1300,9 @@ impl Inferencer {
         let mut ns = Namespace::default();
         ns.insert_constant(
             &Identifier::new("downcast", def.name.span()),
-            self.downcast_constant(
+            self.handle_constant(
                 def.name.span(),
+                StaticFunction::Downcast,
                 Type::UtxoAny,
                 "Option",
                 slice::from_ref(&ty),
@@ -1342,12 +1338,18 @@ impl Inferencer {
         Ok(())
     }
 
-    /// `Foo::downcast`, taking a `root` handle and returning the prelude type
-    /// `result` applied to `args`: `Option<Foo>` for a UTXO, which borrows the
-    /// root, and `Result<Foo, Token>` for a token, which moves it.
-    fn downcast_constant(
+    /// The built-in function `callee` of a `utxo` or `token` type `Foo`, taking
+    /// a `root` handle and returning the prelude type `result` applied to
+    /// `args`:
+    ///
+    /// - `Foo::downcast` of a UTXO borrows the root and returns `Option<Foo>`.
+    /// - `Foo::downcast` of a token moves the root and returns
+    ///   `Result<Foo, Token>`.
+    /// - `Foo::detach` of a token borrows a UTXO and returns `Option<Foo>`.
+    fn handle_constant(
         &self,
         span: Span,
+        callee: StaticFunction,
         root: Type,
         result: &str,
         args: &[Type],
@@ -1360,41 +1362,14 @@ impl Inferencer {
                 name_span: span,
                 params: vec![TypedFunctionParam::anon("handle", root)],
                 result: Self::apply_type_args(&result.ty, &result.type_params, args),
-                callee: Some(StaticFunction::Downcast),
+                callee: Some(callee),
             }),
         )
     }
 
-    /// The built-in method `name` of every UTXO handle: `attach` moves a token
-    /// onto the UTXO's stack of attached tokens, `detach` pops the most
-    /// recently attached one, if any.
-    fn utxo_method(&self, name: &str) -> Option<Arc<FunctionType>> {
-        let token = Type::from(Type::token());
-        let (id, params, result) = match name {
-            "attach" => (
-                NameId::UTXO_ATTACH,
-                vec![TypedFunctionParam::anon("token", token)],
-                Type::Unit,
-            ),
-            "detach" => {
-                let option = &self.builtins.prelude().types["Option"];
-                let result = Self::apply_type_args(&option.ty, &option.type_params, &[token]);
-                (NameId::UTXO_DETACH, Vec::default(), result)
-            }
-            _ => return None,
-        };
-        Some(Arc::new(FunctionType {
-            kind: FunctionKind::Normal,
-            name_span: DUMMY_SPAN,
-            params,
-            result,
-            callee: Some(StaticFunction::Named(id)),
-        }))
-    }
-
-    /// Reject a UTXO, ABI or token function named like a built-in UTXO method.
-    fn check_method_name(&self, name: &Identifier) -> Result<(), TypeError> {
-        if self.utxo_method(name.as_str()).is_none() {
+    /// Reject a `mint fn` or `burn fn` named like an `impl Token` function.
+    fn check_token_function_name(name: &Identifier) -> Result<(), TypeError> {
+        if !matches!(name.as_str(), "attach" | "detach") {
             return Ok(());
         }
         Err(TypeError::new(
@@ -1404,27 +1379,8 @@ impl Inferencer {
             name.span(),
         )
         .with_help(format!(
-            "`{name}` is reserved for the built-in method of every UTXO handle"
+            "`{name}` is already defined by the `impl Token` of every token"
         )))
-    }
-
-    /// A token has no method named `field`: its `attach` and `detach` hooks
-    /// are called by the runtime, and a UTXO attaches and detaches tokens.
-    fn token_method_not_found(token_name: &str, field: &Identifier) -> TypeError {
-        let error = TypeError::new(
-            TypeErrorKind::AbiMethodNotFound {
-                abi_name: token_name.to_owned(),
-                method_name: field.name.clone(),
-            },
-            field.span(),
-        );
-        match field.name.as_str() {
-            "attach" => error.with_help("attach the token to a UTXO `u` with `u.attach(t)`"),
-            "detach" => error.with_help(
-                "detach the token most recently attached to a UTXO `u`, if any, with `u.detach()`",
-            ),
-            _ => error,
-        }
     }
 
     fn collect_yields<'a>(dest: &mut Vec<&'a Vec<Identifier>>, block: &'a Block) {
@@ -1537,7 +1493,7 @@ impl Inferencer {
             if let TokenPart::Function(function_def) = part
                 && let Some(FunctionExport::TokenBurn) = function_def.export
             {
-                self.check_method_name(&function_def.name)?;
+                Self::check_token_function_name(&function_def.name)?;
                 let ty = self.function_def_to_type(env, function_def)?;
                 let Some(StaticFunction::Named(id)) = ty.callee else {
                     unreachable!()
@@ -1552,8 +1508,8 @@ impl Inferencer {
 
         let mut abis = Vec::new();
         for part in &def.parts {
-            // Only the built-in `Token` ABI is recorded, and the runtime calls
-            // its hooks; the runtime has no linking for other `impl <Abi>` blocks.
+            // Only the built-in `Token` ABI is callable on a token handle for
+            // now; the runtime has no linking for other `impl <Abi>` blocks.
             if let TokenPart::AbiImpl { abi, .. } = part
                 && abi.as_str() == "Token"
             {
@@ -1581,11 +1537,22 @@ impl Inferencer {
         let mut ns = Namespace::default();
         ns.insert_constant(
             &Identifier::new("downcast", def.name.span()),
-            self.downcast_constant(
+            self.handle_constant(
                 def.name.span(),
+                StaticFunction::Downcast,
                 Type::from(Type::token()),
                 "Result",
                 &[ty.clone(), Type::from(Type::token())],
+            ),
+        )?;
+        ns.insert_constant(
+            &Identifier::new("detach", def.name.span()),
+            self.handle_constant(
+                def.name.span(),
+                StaticFunction::Detach,
+                Type::UtxoAny,
+                "Option",
+                slice::from_ref(&ty),
             ),
         )?;
 
@@ -1593,7 +1560,7 @@ impl Inferencer {
             if let TokenPart::Function(function_def) = part
                 && let Some(FunctionExport::TokenMint) = function_def.export
             {
-                self.check_method_name(&function_def.name)?;
+                Self::check_token_function_name(&function_def.name)?;
                 let mut func_ty = self.function_def_to_type(env, function_def)?;
                 func_ty.result = ty.clone();
                 ns.insert_constant(
@@ -4328,6 +4295,18 @@ impl Inferencer {
         self.borrowed_operand = true;
         let (typed_target, target_trace) = self.infer_expr(env, target, ctx)?;
         let target_ty = self.apply_for_display(&typed_target.node.ty);
+        if field.as_str() == "detach"
+            && (matches!(target_ty, Type::Token(..)) || target_ty == Type::from(Type::token()))
+        {
+            return Err(TypeError::new(
+                TypeErrorKind::AbiMethodNotFound {
+                    abi_name: "Token".to_owned(),
+                    method_name: field.name.clone(),
+                },
+                field.span(),
+            )
+            .with_help("detach a `MyToken` from a UTXO `u` with `MyToken::detach(u)`"));
+        }
         let field_ty = match &target_ty {
             Type::Record(record) => record
                 .fields
@@ -4343,16 +4322,11 @@ impl Inferencer {
                         field.span(),
                     )
                 })?,
-            Type::Abi(abi) if allow_method && *abi == Type::token() => {
-                return Err(Self::token_method_not_found(abi.name.as_str(), field));
-            }
             Type::Abi(abi) if allow_method => {
                 let method = abi
                     .methods
                     .iter()
                     .find(|m| m.name.as_str() == field.name)
-                    .map(|method| method.ty.clone())
-                    .or_else(|| self.utxo_method(&field.name))
                     .ok_or_else(|| {
                         TypeError::new(
                             TypeErrorKind::AbiMethodNotFound {
@@ -4362,19 +4336,7 @@ impl Inferencer {
                             field.span(),
                         )
                     })?;
-                Type::Function(method)
-            }
-            Type::UtxoAny if allow_method => {
-                let method = self.utxo_method(&field.name).ok_or_else(|| {
-                    TypeError::new(
-                        TypeErrorKind::AbiMethodNotFound {
-                            abi_name: "Utxo".to_owned(),
-                            method_name: field.name.clone(),
-                        },
-                        field.span(),
-                    )
-                })?;
-                Type::Function(method)
+                Type::Function(method.ty.clone())
             }
             Type::Utxo(utxo) if allow_method => 'method: {
                 if let Some(method) = utxo
@@ -4382,10 +4344,8 @@ impl Inferencer {
                     .iter()
                     .chain(utxo.always_abis.iter().flat_map(|abi| &abi.methods))
                     .find(|method| method.name.as_str() == field.name)
-                    .map(|method| method.ty.clone())
-                    .or_else(|| self.utxo_method(&field.name))
                 {
-                    break 'method Type::Function(method);
+                    break 'method Type::Function(method.ty.clone());
                 }
                 return Err(TypeError::new(
                     TypeErrorKind::AbiMethodNotFound {
@@ -4395,15 +4355,22 @@ impl Inferencer {
                     field.span(),
                 ));
             }
-            Type::Token(token) if allow_method => {
-                let Some(method) = token
+            Type::Token(token) if allow_method => 'method: {
+                if let Some(method) = token
                     .methods
                     .iter()
+                    .chain(token.abis.iter().flat_map(|abi| &abi.methods))
                     .find(|method| method.name.as_str() == field.name)
-                else {
-                    return Err(Self::token_method_not_found(&token.name, field));
-                };
-                Type::Function(method.ty.clone())
+                {
+                    break 'method Type::Function(method.ty.clone());
+                }
+                return Err(TypeError::new(
+                    TypeErrorKind::AbiMethodNotFound {
+                        abi_name: token.name.to_string(),
+                        method_name: field.name.clone(),
+                    },
+                    field.span(),
+                ));
             }
             Type::Abi(abi) => {
                 let mut err = TypeError::new(
@@ -4412,10 +4379,7 @@ impl Inferencer {
                     },
                     field.span(),
                 );
-                if *abi != Type::token()
-                    && (abi.methods.iter().any(|m| m.name.as_str() == field.name)
-                        || self.utxo_method(&field.name).is_some())
-                {
+                if abi.methods.iter().any(|m| m.name.as_str() == field.name) {
                     err = err.with_help(format!(
                         "`{}` is a method on ABI `{}`; call it with `(...)`",
                         field.name, abi.name
@@ -4435,7 +4399,6 @@ impl Inferencer {
                     .iter()
                     .chain(utxo.always_abis.iter().flat_map(|abi| &abi.methods))
                     .any(|m| m.name.as_str() == field.name)
-                    || self.utxo_method(&field.name).is_some()
                 {
                     err = err.with_help(format!(
                         "`{}` is a method on UTXO `{}`; call it with `(...)`",
@@ -4451,7 +4414,12 @@ impl Inferencer {
                     },
                     field.span(),
                 );
-                if token.methods.iter().any(|m| m.name.as_str() == field.name) {
+                if token
+                    .methods
+                    .iter()
+                    .chain(token.abis.iter().flat_map(|abi| &abi.methods))
+                    .any(|m| m.name.as_str() == field.name)
+                {
                     err = err.with_help(format!(
                         "`{}` is a method on token `{}`; call it with `(...)`",
                         field.name, token.name
@@ -4468,19 +4436,6 @@ impl Inferencer {
                 ));
             }
         };
-
-        if self.in_token_hook
-            && let Type::Function(method) = &field_ty
-            && let Some(StaticFunction::Named(NameId::UTXO_ATTACH | NameId::UTXO_DETACH)) =
-                method.callee
-        {
-            return Err(TypeError::new(
-                TypeErrorKind::TokenHookAttachDetach {
-                    method: field.name.clone(),
-                },
-                field.span(),
-            ));
-        }
 
         let result_repr = self.maybe_string(|| self.format_type(&field_ty));
         let typed = Spanned::new(
@@ -4614,15 +4569,26 @@ impl Inferencer {
             }
         }
 
+        let attach_detach = match func.callee {
+            Some(StaticFunction::Named(NameId::TOKEN_ATTACH)) => Some("attach"),
+            Some(StaticFunction::Detach) => Some("detach"),
+            _ => None,
+        };
+        if self.in_token_hook
+            && let Some(method) = attach_detach
+        {
+            return Err(TypeError::new(
+                TypeErrorKind::TokenHookAttachDetach {
+                    method: method.to_owned(),
+                },
+                callee.span,
+            ));
+        }
+
         // D17: enforce the linear one-method-call constraint on narrowed ABI
         // handles, tracking through aliases and rejecting loop reuse without
         // re-checking `if x is Abi` inside the loop.
-        if !matches!(
-            func.callee,
-            Some(StaticFunction::Named(
-                NameId::UTXO_ATTACH | NameId::UTXO_DETACH
-            ))
-        ) && let TypedExprKind::FieldAccess { target, .. } = &typed_callee.node.kind
+        if let TypedExprKind::FieldAccess { target, .. } = &typed_callee.node.kind
             && let Type::Abi(_) = &target.node.ty
         {
             for narrow_id in self.expr_abi_narrow_ids(env, &target.node) {
@@ -4671,10 +4637,26 @@ impl Inferencer {
         let mut typed_args = Vec::with_capacity(args.len());
 
         for (index, (arg, param)) in args.iter().zip(func.params.iter()).enumerate() {
-            self.borrowed_operand =
-                func.callee == Some(StaticFunction::Downcast) && param.ty == Type::UtxoAny;
+            self.borrowed_operand = attach_detach.is_some()
+                || func.callee == Some(StaticFunction::Downcast) && param.ty == Type::UtxoAny;
             let (typed_arg, arg_trace) = self.infer_expr(env, arg, ctx)?;
-            let typed_arg = self.coerce(typed_arg, &param.ty);
+            let typed_arg = if attach_detach.is_some()
+                && let Type::Abi(abi) = self.apply(&typed_arg.node.ty)
+                && abi != Type::token()
+            {
+                let span = typed_arg.span;
+                Spanned::new(
+                    TypedExpr::new(
+                        param.ty.clone(),
+                        TypedExprKind::Upcast {
+                            expr: Box::new(typed_arg),
+                        },
+                    ),
+                    span,
+                )
+            } else {
+                self.coerce(typed_arg, &param.ty)
+            };
             let actual_ty = &typed_arg.node.ty;
 
             let (_, unify_trace) = self

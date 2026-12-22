@@ -264,7 +264,8 @@ pub enum TypedExprKind {
     },
     /// Implicit upcast of a concrete `utxo Foo` handle to the root `Utxo`
     /// handle, inserted by the type checker where a `Utxo` is expected.
-    /// Also for `token` upcasts.
+    /// Also for `token` upcasts, and for a UTXO ABI handle that a token is
+    /// attached to or detached from.
     Upcast {
         expr: Box<Spanned<TypedExpr>>,
     },
@@ -413,9 +414,7 @@ impl NameId {
     pub const TOKEN_DETACH: NameId = NameId(u32::MAX - 2);
     pub const ASSERT_COORDINATION_SCRIPT_IS_FROM_THIS_CONTRACT: NameId = NameId(u32::MAX - 3);
     pub const COROUTINE_ID_SELF: NameId = NameId(u32::MAX - 4);
-    pub const UTXO_ATTACH: NameId = NameId(u32::MAX - 5);
-    pub const UTXO_DETACH: NameId = NameId(u32::MAX - 6);
-    const MAX: u32 = u32::MAX - 7;
+    const MAX: u32 = u32::MAX - 5;
 }
 
 pub struct NameIdGen(NameId);

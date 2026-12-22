@@ -39,7 +39,7 @@ utxo PayToPublicKey {
 // contract, but this serves as a demonstration and standard entry point.
 script fn send_single_token(pub recipient: PublicKey, t: Token) {
     let send_to = PayToPublicKey::new(recipient);
-    send_to.attach(t);
+    t.attach(send_to);
 }
 
 // TODO: "subtract" method

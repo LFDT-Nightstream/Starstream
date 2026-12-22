@@ -157,7 +157,7 @@ script fn attach_after_end() {
 }
 
 script fn detach_after_end() {
-    let Option::None = Ended::new().detach() else {
+    let Option::None = MyToken::detach(Ended::new()) else {
         return;
     };
 }
@@ -198,7 +198,10 @@ token Finisher {
 }
 
 script fn attach_ending() {
-    Endable::new().attach(Finisher::mint());
+    let holder: Utxo = Endable::new();
+    if holder is Ending {
+        Finisher::mint().attach(holder);
+    }
 }
 ",
     ]

@@ -31,11 +31,11 @@ utxo Holder {
 }
 
 script fn attach_any(t: Token, to: Utxo) {
-    to.attach(t);
+    t.attach(to);
 }
 
 script fn move_token(source: Utxo, dest: Utxo) {
-    source.attach(MyToken::my_mint());
+    MyToken::my_mint().attach(source);
     attach_any(MyToken::my_mint(), dest);
 }
 
@@ -44,12 +44,12 @@ test "Attach a token to concrete utxos" {
 }
 
 script fn reuse_holder(holder: Utxo, dest: Utxo) -> Utxo {
-    holder.attach(MyToken::my_mint());
-    let Option::Some(t) = holder.detach() else {
+    MyToken::my_mint().attach(holder);
+    let Option::Some(t) = MyToken::detach(holder) else {
         return holder;
     };
-    holder.attach(t);
-    holder.attach(MyToken::my_mint());
+    t.attach(holder);
+    MyToken::my_mint().attach(holder);
     attach_any(MyToken::my_mint(), dest);
     holder
 }
@@ -60,11 +60,11 @@ test "Reuse a holder across attach and detach" {
 
 script fn attach_typed() {
     let h = Holder::new();
-    h.attach(MyToken::my_mint());
-    let Option::Some(t) = h.detach() else {
+    MyToken::my_mint().attach(h);
+    let Option::Some(t) = MyToken::detach(h) else {
         return;
     };
-    h.attach(t);
+    t.attach(h);
 }
 
 test "Attach to and detach from a typed holder" {
@@ -81,7 +81,7 @@ script fn downcast_token(holder: Utxo) {
             error
         },
     };
-    holder.attach(back);
+    back.attach(holder);
 }
 
 test "Downcasting a token to its type moves it into `Ok`" {
@@ -101,10 +101,10 @@ fn unwrap(result: Result<MyToken, Token>) -> MyToken {
 
 script fn attach_downcast(holder: Utxo) {
     let t: Token = MyToken::my_mint();
-    holder.attach(unwrap(MyToken::downcast(t)));
+    unwrap(MyToken::downcast(t)).attach(holder);
 }
 
-test "Downcasting a token in an argument of `attach`" {
+test "Downcasting a token to attach it" {
     attach_downcast(Holder::new());
 }
 
@@ -123,80 +123,20 @@ token Marker {
     }
 }
 
-script fn detach_last(holder: Utxo) {
-    holder.attach(MyToken::my_mint());
-    holder.attach(Marker::mark());
-    let Option::Some(last) = holder.detach() else {
-        return;
-    };
-    holder.attach(last);
-}
-
-test "Detach the most recently attached token" {
-    detach_last(Holder::new());
-}
-
-script fn detach_empty(holder: Utxo) {
-    let Option::None = holder.detach() else {
-        return;
-    };
-    holder.attach(MyToken::my_mint());
-    let Option::Some(t) = holder.detach() else {
-        return;
-    };
-    let Option::None = holder.detach() else {
-        return;
-    };
-    holder.attach(t);
-}
-
-test "Detaching from a UTXO without tokens gives `None`" {
-    detach_empty(Holder::new());
-}
-
-script fn attach_twice(holder: Utxo) {
-    let t = MyToken::my_mint();
-    holder.attach(t);
-    holder.attach(t);
-}
-
-test "Attaching a moved token traps" {
-    attach_twice(Holder::new());
-}
-
-script fn attach_through_branches(a: Utxo, b: Utxo, first: bool) {
-    (if (first) {
-        a
-    } else {
-        b
-    }).attach(MyToken::my_mint());
-    a.attach(MyToken::my_mint());
-    b.attach(MyToken::my_mint());
-}
-
-test "A branching receiver borrows its handles" {
-    attach_through_branches(Holder::new(), Holder::new(), true);
-}
-
-utxo Keeper {
-    main fn new() {
-        yield();
-    }
-
-    pub fn keep(h: Holder) { }
-}
-
-script fn attach_to_replaced() {
-    let keeper = Keeper::new();
-    let mut h = Holder::new();
-    h.attach({
-        keeper.keep(h);
-        h = Holder::new();
-        MyToken::my_mint()
-    });
-    match h.detach() {
+script fn detach_below(holder: Utxo) {
+    MyToken::my_mint().attach(holder);
+    Marker::mark().attach(holder);
+    match MyToken::detach(holder) {
         Option::Some(t) => {
-            h.attach(t);
+            t.attach(holder);
+        },
+        Option::None => {
+            error
+        },
+    }
+    match Marker::detach(holder) {
+        Option::Some(marker) => {
+            marker.attach(holder);
         },
         Option::None => {
             error
@@ -204,6 +144,44 @@ script fn attach_to_replaced() {
     }
 }
 
-test "Attaching to a replaced holder uses its new handle" {
-    attach_to_replaced();
+test "Detach the last token of a type from under one of another type" {
+    detach_below(Holder::new());
+}
+
+script fn detach_missing(holder: Utxo) {
+    Marker::mark().attach(holder);
+    match MyToken::detach(holder) {
+        Option::Some(t) => {
+            error
+        },
+        Option::None => { },
+    }
+}
+
+test "Detaching from a UTXO without a token of the type gives `None`" {
+    detach_missing(Holder::new());
+}
+
+script fn attach_twice(holder: Utxo) {
+    let t = MyToken::my_mint();
+    t.attach(holder);
+    t.attach(holder);
+}
+
+test "Attaching a moved token traps" {
+    attach_twice(Holder::new());
+}
+
+script fn attach_through_branches(a: Utxo, b: Utxo, first: bool) {
+    MyToken::my_mint().attach(if (first) {
+        a
+    } else {
+        b
+    });
+    MyToken::my_mint().attach(a);
+    MyToken::my_mint().attach(b);
+}
+
+test "A branching holder borrows its handles" {
+    attach_through_branches(Holder::new(), Holder::new(), true);
 }

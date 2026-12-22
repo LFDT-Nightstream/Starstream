@@ -498,32 +498,33 @@ displayed in IDE hover tooltips above the type information.
     parameters, which may be values or handles like a `mint fn`'s.
   - The `attach` and `detach` functions of the `impl Token` block are hooks:
     the runtime calls them when a token is attached to or detached from a
-    Utxo, and they cannot be called on the token handle directly.
-    `u.attach(t)` moves the token `t` onto the Utxo `u`'s stack of attached
-    tokens and calls the token's `attach` hook with `u`; it traps if the hook
-    makes `u`'s `main fn` return. `u.detach()`
-    pops the token most recently attached to `u`, calls its `detach` hook
-    with `u` and returns it as `Option::Some(Token)`, or returns
-    `Option::None` if no token is attached to `u`. The hooks
-    themselves cannot attach or detach tokens: calling `attach` or `detach`
-    in a hook body is a type error (E0073), and the runtime traps on any
-    such call made by the hook, also through a plain function it calls.
-    `u.attach(t)` and `u.detach()` do not count as method invocations of
-    `u`: they also work while a method of `u` is active, but then a hook
-    that calls a method of `u` traps.
+    Utxo.
+  - `t.attach(u)` moves the token `t`, a `Token` or a handle of any token
+    type, onto the Utxo `u` and calls the token's `attach` hook with `u`. It
+    traps if the hook makes `u`'s `main fn` return.
+  - `Foo::detach(u)` takes the `Foo` most recently attached to `u` off it,
+    calls its `detach` hook with `u` and returns it as `Option::Some(Foo)`, or
+    returns `Option::None` if no `Foo` is attached to `u`. The other tokens
+    attached to `u` stay attached in the same order, and none of their code
+    runs. A root `Token` cannot be detached without naming its type.
+  - In both, `u` is a `Utxo`, a handle of any `utxo` type or a UTXO ABI
+    handle, and is borrowed. They are not method invocations of `u`: they
+    also work while a method of `u` is active, but then a hook that calls a
+    method of `u` traps.
+  - The hooks themselves cannot attach or detach tokens: calling `attach` or
+    `detach` in a hook body is a type error (E0073), and the runtime traps on
+    any such call made by the hook, also through a plain function it calls.
+    The holder passed to a hook is borrowed: there it can only be used as a
+    method receiver, an `is` operand or a `downcast` operand, and any other
+    use is a type error (E0072).
   - Casts to and from the root `Token` handle move the handle, unlike those
     of a `utxo`: the upcast is unconditional, and `Foo::downcast(t)` returns
     `Result<Foo, Token>`, whose `Err` holds the original handle.
   - A token's `mint fn` cannot take a handle of its own token type, also
     nested in a struct, tuple or enum: such a `mint fn` is a type error
     (E0071), and a contract with one fails to load.
-  - `attach` and `detach` are methods of every `Utxo`, `utxo` and UTXO ABI
-    handle, but not of a `Token`. Both names are reserved: declaring a
-    `pub fn` of a `utxo`, a function of an `abi` or a `mint fn` or `burn fn`
-    of a `token` with one of them is a type error (E0002). The holder passed
-    to the `impl Token` methods is borrowed: there it can only be used as a
-    method receiver, an `is` operand or a `downcast` operand, and any other
-    use is a type error (E0072).
+  - A `mint fn` or `burn fn` cannot be named `attach` or `detach` (E0002),
+    which the token's `impl Token` block defines.
 
 No user-defined generics at this time.
 
@@ -537,14 +538,13 @@ one gives a new handle, so there can be several handles to one Utxo.
   passing it as a function argument, whatever the callee (script, UTXO or
   token method, `main fn`, `mint fn`, plain function, or effect), binding it
   to another variable, returning it, or casting a token. Burning a token with a `burn fn` moves
-  it too.
-- The receiver of a method call (`u.foo()`, also `u` in `u.attach(t)` and
-  `u.detach()`), the operand of an `is` test and the operand of a Utxo cast
-  are borrowed and remain usable. A Utxo cast is `Foo::downcast(u)` or the
+  it too, and so does attaching it with `t.attach(u)`.
+- The receiver of a UTXO method call (`u.foo()`), the Utxo `u` in
+  `t.attach(u)` and `Foo::detach(u)`, the operand of an `is` test and the
+  operand of a Utxo cast are borrowed and remain usable. A Utxo cast is `Foo::downcast(u)` or the
   implicit upcast of a `Foo` used where a `Utxo` is expected: passed as an
   argument, bound or assigned to a `Utxo` variable, or returned as a `Utxo`.
-  It gives a new handle to the same Utxo. `u.attach(t)` moves the token
-  `t`.
+  It gives a new handle to the same Utxo.
 - The arguments of a method call must not move or reassign the variable the
   method is called on: the call then traps, or runs on the variable's new
   handle. Nor may they move the handle that a receiver given as an `if`,
@@ -818,7 +818,7 @@ visibility modifier:
 - `yield` expressions mark points where a Utxo's execution can be suspended to the ledger.
   They are only valid inside Utxo `main fn`s.
 - UTXO and token `storage` blocks — as well as locals kept alive across a `yield` in `main fn` — cannot hold resource handles (`Utxo`, `Token`, concrete `utxo`/`token` types, or ABI handles), even nested in structs, tuples, or enums (E0070).
-- Narrowing a UTXO handle with `if x is MyAbi { ... }` grants at most one method call per check, tracked across aliases (the built-in `attach` and `detach` do not count); calling a narrowed handle inside a `while` loop requires re-checking `if x is MyAbi` inside the loop (E0049).
+- Narrowing a UTXO handle with `if x is MyAbi { ... }` grants at most one method call per check, tracked across aliases; calling a narrowed handle inside a `while` loop requires re-checking `if x is MyAbi` inside the loop (E0049).
 - Every `utxo` declaration within a single contract (including across non-`contract;` helper modules reachable from the same contract entry) must have a unique name (E0012). Separate contracts may define UTXOs with the same name.
 
 | Syntax rule                 | Type rule                                                                                        | Value rule                        |

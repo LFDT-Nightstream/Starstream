@@ -1865,13 +1865,8 @@ fn if_is_narrowing_with_method_call() {
 
         fn test(x: Utxo, t: Token) {
             if x is TokenAbi {
-                x.attach(t);
+                t.attach(x);
                 x.transfer(100);
-                let mut n = 0;
-                while (n < 2) {
-                    x.detach();
-                    n = n + 1;
-                }
             }
         }
         "#
@@ -2082,11 +2077,11 @@ fn token_attach_detach_call() {
         }
 
         script fn move_token(source: Utxo, dest: Utxo) {
-            source.attach(MyToken::mint());
-            let Option::Some(t) = source.detach() else {
+            MyToken::mint().attach(source);
+            let Option::Some(t) = MyToken::detach(source) else {
                 return;
             };
-            dest.attach(t);
+            t.attach(dest);
         }
         "#
     );
@@ -3037,8 +3032,7 @@ fn module_exports_all_local_definition_kinds() {
                     let u = Counter::new();
                     u.tick();
                     let t = Coin::create();
-                    let holder: Utxo = u;
-                    holder.attach(t);
+                    t.attach(u);
                     emit Ping(disclose(1));
                     let _ = defs::answer();
                     match c1 {

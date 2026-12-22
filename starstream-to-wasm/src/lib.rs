@@ -281,6 +281,12 @@ struct Compiler {
     is_fns: HashMap<Type, u32>,
     /// Imported trapping `downcast` function of each type in `downcasts`.
     downcast_fns: HashMap<Type, u32>,
+    /// `token` types that the program detaches.
+    detaches: HashSet<Type>,
+    /// Imported `detach` function of each type in `detaches`.
+    detach_fns: HashMap<Type, u32>,
+    /// Return slot shared by all `detach_fns`.
+    detach_slot: Option<u32>,
     intrinsics: intrinsics::Intrinsics,
     builtins: world_spec::Builtins,
     effect_handlers: BTreeMap<NameId, Effect>,
@@ -1326,20 +1332,18 @@ impl Compiler {
         // Core Wasm requires that all imported functions must precede all
         // defined functions, so import everything first.
 
-        // Find the types that are downcast to, which import the casts, and
-        // whether a UTXO's token is detached, which imports `detach`.
-        let mut detach = false;
+        // Find the types that are downcast to or detached, which import the
+        // casts and `detach`.
         for &(.., definition) in definitions {
             let mut visit = |expr: &TypedExpr| match &expr.kind {
                 TypedExprKind::Downcast { .. } => {
-                    self.downcasts
-                        .insert(Self::downcast_target(&expr.ty).clone());
+                    self.downcasts.insert(Self::result_target(&expr.ty).clone());
                 }
                 TypedExprKind::Call { callee, .. } => {
                     if let Type::Function(function) = &callee.node.ty
-                        && function.callee == Some(StaticFunction::Named(NameId::UTXO_DETACH))
+                        && function.callee == Some(StaticFunction::Detach)
                     {
-                        detach = true;
+                        self.detaches.insert(Self::result_target(&expr.ty).clone());
                     }
                 }
                 _ => {}
@@ -1388,7 +1392,7 @@ impl Compiler {
         }
 
         // Then, import builtins.
-        self.import_builtin(detach);
+        self.import_builtin();
 
         // Utxo context methods needed if the program contains any UTXOs.
         if definitions
@@ -1958,16 +1962,16 @@ impl Compiler {
     }
 
     /// The `Foo` of the `Option<Foo>` or `Result<Foo, _>` that
-    /// `Foo::downcast` returns.
-    fn downcast_target(ty: &Type) -> &Type {
+    /// `Foo::downcast` or `Foo::detach` returns.
+    fn result_target(ty: &Type) -> &Type {
         let Type::Enum(result) = ty else {
-            panic!("`downcast` returns an `Option` or a `Result`, not {ty:?}");
+            panic!("expected an `Option` or a `Result`, not {ty:?}");
         };
         result
             .variants
             .iter()
             .find_map(|variant| Self::payload(variant).first().copied())
-            .expect("`downcast` result has a payload")
+            .expect("`Option` or `Result` has a payload")
     }
 
     /// Handles all imports for a Utxo definition, including the WIT import
@@ -2373,6 +2377,27 @@ impl Compiler {
             &Type::TokenAny,
         );
 
+        if self.detaches.contains(&this_ty) {
+            let detach_fn = self.import_function(
+                &import_interface_name,
+                "detach",
+                &FuncType::new([ValType::I32, ValType::I32], []),
+            );
+            self.detach_fns.insert(this_ty.clone(), detach_fn);
+            if self.detach_slot.is_none() {
+                self.detach_slot = Some(self.alloc_static(8, 4));
+            }
+            iface.export_fn_2(
+                "detach",
+                [("source", self.star_to_component[&Type::UtxoAny].clone())],
+                Some(&Rc::new(ComponentAbiType::Option {
+                    inner: Rc::new(ComponentAbiType::Own {
+                        resource: resource.clone(),
+                    }),
+                })),
+            );
+        }
+
         // Allocate imports for `mint fn`s, `burn fn`s, and ABI impl fns.
         for part in &token.parts {
             match part {
@@ -2460,7 +2485,7 @@ impl Compiler {
                     }
                 }
                 // The runtime calls the built-in `Token` ABI's `attach` and
-                // `detach` hooks; they cannot be called on a token handle.
+                // `detach` hooks.
                 TypedTokenPart::AbiImpl { .. } => {}
             }
         }
@@ -3940,15 +3965,26 @@ impl Compiler {
                 self.visit_expr_stack(func, bb, locals, inner.span, &inner.node)
             }
             TypedExprKind::Upcast { expr: inner } => {
-                if let Type::Utxo(..) = inner.node.ty {
-                    self.visit_receiver_stack(func, bb, locals, inner.span, &inner.node)?;
-                } else {
-                    self.visit_expr_stack(func, bb, locals, inner.span, &inner.node)?;
+                match &inner.node.ty {
+                    // An ABI handle is a root handle already.
+                    Type::Abi(..) => {
+                        return self.visit_receiver_stack(
+                            func,
+                            bb,
+                            locals,
+                            inner.span,
+                            &inner.node,
+                        );
+                    }
+                    Type::Utxo(..) => {
+                        self.visit_receiver_stack(func, bb, locals, inner.span, &inner.node)?;
+                    }
+                    _ => self.visit_expr_stack(func, bb, locals, inner.span, &inner.node)?,
                 }
                 self.upcast_stack(func, bb, inner)
             }
             TypedExprKind::Downcast { expr: inner } => {
-                let target = Self::downcast_target(&expr.ty);
+                let target = Self::result_target(&expr.ty);
                 let (Some(&is_fn), Some(&downcast_fn)) =
                     (self.is_fns.get(target), self.downcast_fns.get(target))
                 else {
@@ -4064,54 +4100,20 @@ impl Compiler {
                 match &func_ty.callee {
                     Some(StaticFunction::Named(name)) => {
                         if let TypedExprKind::FieldAccess { target, .. } = &callee.node.kind {
-                            if *name == NameId::UTXO_ATTACH {
-                                self.visit_receiver_stack(
-                                    func,
-                                    bb,
-                                    locals,
-                                    target.span,
-                                    &target.node,
-                                )?;
-                                self.visit_method_args(func, bb, locals, &target.node, args)?;
-                                if let Type::Utxo(..) = target.node.ty {
-                                    let token = func.add_temporary(ValType::I32);
-                                    func.instructions(bb).local_set(token);
-                                    self.upcast_stack(func, bb, target)?;
-                                    func.instructions(bb).local_get(token);
-                                }
-                                let attach = self.builtins.utxo_attach.unwrap();
-                                func.instructions(bb).call(attach);
-                                Ok(())
-                            } else if *name == NameId::UTXO_DETACH {
-                                self.visit_receiver_stack(
-                                    func,
-                                    bb,
-                                    locals,
-                                    target.span,
-                                    &target.node,
-                                )?;
-                                if let Type::Utxo(..) = target.node.ty {
+                            if *name == NameId::TOKEN_ATTACH {
+                                let [utxo] = &args[..] else {
+                                    panic!("`attach` takes one argument");
+                                };
+                                self.visit_expr_stack(func, bb, locals, target.span, &target.node)?;
+                                if let Type::Token(..) = target.node.ty {
                                     self.upcast_stack(func, bb, target)?;
                                 }
-                                let slot = self.builtins.utxo_detach_slot.unwrap();
-                                let slot = i32::try_from(slot).unwrap();
+                                let token = func.add_temporary(ValType::I32);
+                                func.instructions(bb).local_set(token);
+                                self.visit_receiver_stack(func, bb, locals, utxo.span, &utxo.node)?;
                                 func.instructions(bb)
-                                    .i32_const(slot)
-                                    .call(self.builtins.utxo_detach.unwrap())
-                                    .i32_const(slot)
-                                    .i32_load8_u(MemArg {
-                                        offset: 0,
-                                        align: 0,
-                                        target: MemArgTarget::Memory(0),
-                                        ordering: None,
-                                    })
-                                    .i32_const(slot)
-                                    .i32_load(MemArg {
-                                        offset: 4,
-                                        align: 2,
-                                        target: MemArgTarget::Memory(0),
-                                        ordering: None,
-                                    });
+                                    .local_get(token)
+                                    .call(self.builtins.utxo_attach.unwrap());
                                 Ok(())
                             } else if let Some(&core_fn_idx) =
                                 self.method_callables.get(&(target.node.ty.clone(), *name))
@@ -4211,6 +4213,40 @@ impl Compiler {
                             zero(func.instructions(bb), ty);
                         }
 
+                        Ok(())
+                    }
+                    Some(StaticFunction::Detach) => {
+                        let target = Self::result_target(&expr.ty);
+                        let (Some(&detach_fn), Some(slot)) =
+                            (self.detach_fns.get(target), self.detach_slot)
+                        else {
+                            return Err(self.push_error(
+                                callee_span,
+                                format!("no detach function found for type {target}"),
+                            ));
+                        };
+                        let slot = i32::try_from(slot).unwrap();
+                        let [utxo] = &args[..] else {
+                            panic!("`detach` takes one argument");
+                        };
+                        self.visit_receiver_stack(func, bb, locals, utxo.span, &utxo.node)?;
+                        func.instructions(bb)
+                            .i32_const(slot)
+                            .call(detach_fn)
+                            .i32_const(slot)
+                            .i32_load8_u(MemArg {
+                                offset: 0,
+                                align: 0,
+                                target: MemArgTarget::Memory(0),
+                                ordering: None,
+                            })
+                            .i32_const(slot)
+                            .i32_load(MemArg {
+                                offset: 4,
+                                align: 2,
+                                target: MemArgTarget::Memory(0),
+                                ordering: None,
+                            });
                         Ok(())
                     }
                     Some(StaticFunction::Downcast) | None => {

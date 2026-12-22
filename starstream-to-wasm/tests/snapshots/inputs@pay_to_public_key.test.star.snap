@@ -397,12 +397,12 @@ T-Fn: send_single_token => ()
       T-Var: {recipient: PublicKey, send_single_token: fn(recipient: PublicKey, t: Token) -> (), t: Token} ⊢ PayToPublicKey::new ⇒ fn(recipient: PublicKey) -> PayToPublicKey
       T-Var: {recipient: PublicKey, send_single_token: fn(recipient: PublicKey, t: Token) -> (), t: Token} ⊢ recipient ⇒ PublicKey
       Unify-Const: PublicKey ~ PublicKey => {}
-  T-Expr: {recipient: PublicKey, send_single_token: fn(recipient: PublicKey, t: Token) -> (), send_to: PayToPublicKey, t: Token} ⊢ send_to.attach(t); ⇒ ()
-    T-Call: {recipient: PublicKey, send_single_token: fn(recipient: PublicKey, t: Token) -> (), send_to: PayToPublicKey, t: Token} ⊢ send_to.attach(t) ⇒ ()
-      T-FieldAccess: {recipient: PublicKey, send_single_token: fn(recipient: PublicKey, t: Token) -> (), send_to: PayToPublicKey, t: Token} ⊢ send_to.attach ⇒ fn(token: Token) -> ()
-        T-Var: {recipient: PublicKey, send_single_token: fn(recipient: PublicKey, t: Token) -> (), send_to: PayToPublicKey, t: Token} ⊢ send_to ⇒ PayToPublicKey
-      T-Var: {recipient: PublicKey, send_single_token: fn(recipient: PublicKey, t: Token) -> (), send_to: PayToPublicKey, t: Token} ⊢ t ⇒ Token
-      Unify-Const: Token ~ Token => {}
+  T-Expr: {recipient: PublicKey, send_single_token: fn(recipient: PublicKey, t: Token) -> (), send_to: PayToPublicKey, t: Token} ⊢ t.attach(send_to); ⇒ ()
+    T-Call: {recipient: PublicKey, send_single_token: fn(recipient: PublicKey, t: Token) -> (), send_to: PayToPublicKey, t: Token} ⊢ t.attach(send_to) ⇒ ()
+      T-FieldAccess: {recipient: PublicKey, send_single_token: fn(recipient: PublicKey, t: Token) -> (), send_to: PayToPublicKey, t: Token} ⊢ t.attach ⇒ fn(utxo: Utxo) -> ()
+        T-Var: {recipient: PublicKey, send_single_token: fn(recipient: PublicKey, t: Token) -> (), send_to: PayToPublicKey, t: Token} ⊢ t ⇒ Token
+      T-Var: {recipient: PublicKey, send_single_token: fn(recipient: PublicKey, t: Token) -> (), send_to: PayToPublicKey, t: Token} ⊢ send_to ⇒ PayToPublicKey
+      Unify-Const: Utxo ~ Utxo => {}
 
 T-Token: TestToken => 
   T-Fn: new => ()
@@ -1852,30 +1852,23 @@ TypedProgram {
         (i32.const 0)))
   )
   (func (;35;) (type 14) (param i64 i32)
-    (local i32 i32 i32)
+    (local i32 i32)
+    (local.set 2
+      (call 21
+        (local.get 0)))
+    (local.set 3
+      (local.get 1)
+      (if ;; label = @1
+        (i32.eqz
+          (local.get 1))
+        (then
+          (unreachable)))
+      (local.set 1
+        (i32.const 0)))
     (call 2
       (call 20
-        (local.tee 2
-          (call 21
-            (local.get 0)))
-        (local.set 3
-          (local.get 2))
-        (local.set 4
-          (local.get 1)
-          (if ;; label = @1
-            (i32.eqz
-              (local.get 1))
-            (then
-              (unreachable)))
-          (local.set 1
-            (i32.const 0))
-          (if ;; label = @1
-            (i32.ne
-              (local.get 2)
-              (local.get 3))
-            (then
-              (unreachable)))))
-      (local.get 4))
+        (local.get 2))
+      (local.get 3))
   )
   (func (;36;) (type 10) (result i32)
     (call 23

@@ -18,7 +18,8 @@ interface between the Starstream runtime (host) and Starstream contract (guest).
 
 A function parameter holding a `utxo` or `token` handle is `own`: passing the
 handle moves it to the callee. Only the `self` receiver of a method, the `utxo`
-holder passed to a token's `attach` and `detach` hooks, the operand of `is` and
+holder passed to a token's `attach` and `detach` hooks, the `source` that a
+token is detached from, the operand of `is` and
 the operand of a `utxo` `upcast` or `downcast` are `borrow`s. There is at most one handle to
 each token, but casting a `utxo` handle gives a new handle to the same Utxo.
 A call or effect traps if it passes a borrowed handle in any other parameter,
@@ -127,8 +128,8 @@ Token `burn fn`s have the signature `static func(this: token) -> ...`.
 
 Every token implements the built-in `Token` ABI, so the exported `resource token`
 always has `attach` and `detach` methods taking a borrowed builtin `utxo`
-and returning nothing. The runtime calls them from the builtin `utxo`'s
-`attach` and `detach` methods, with the token and the UTXO borrowed.
+and returning nothing. The runtime calls them when a contract attaches or
+detaches the token, with the token and the UTXO borrowed.
 
 For example:
 
@@ -156,14 +157,15 @@ Token `mint fn`s work like UTXO `main fn`s and have the signature `static func(.
 Token `burn fn`s have the signature `static func(this: token) -> ...`.
 
 The import does not include the `attach` and `detach` methods of the built-in
-`Token` ABI: a contract attaches a token to a UTXO, or detaches the token most
-recently attached to it, with the builtin `utxo`'s `attach` and `detach`
-methods.
+`Token` ABI. A contract attaches a token of any type to a UTXO with the builtin
+`utxo`'s `attach` method.
 
-If needed, the import may also include `is`, `downcast` and `upcast`
+If needed, the import may also include `is`, `downcast`, `upcast` and `detach`
 functions, which the runtime will provide. `is` borrows a handle and
 tells whether it is of this type. `downcast` and `upcast` take ownership of the
-handle; `downcast` traps if the handle is of another type.
+handle; `downcast` traps if the handle is of another type. `detach` borrows a
+UTXO and takes the token of this type most recently attached to it off it, if
+there is one.
 
 For example:
 
@@ -183,6 +185,7 @@ package starstream:self {
         is: func(self: borrow<builtin-token>) -> bool;
         downcast: func(self: builtin-token) -> token;
         upcast: func(self: token) -> builtin-token;
+        detach: func(source: borrow<builtin-utxo>) -> option<token>;
     }
 }
 ```

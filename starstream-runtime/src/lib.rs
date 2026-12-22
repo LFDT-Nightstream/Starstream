@@ -306,7 +306,7 @@ pub trait Host:
     }
 
     /// Attach `token` to `utxo` by passing them to `f`, which calls the token contract's `attach`
-    /// method and pushes `token` onto the stack of tokens attached to `utxo`.
+    /// method and adds `token` to the tokens attached to `utxo`.
     fn attach_token<'a>(
         mut store: StoreContextMut<'a, Self>,
         token: Resource<Token>,
@@ -322,12 +322,17 @@ pub trait Host:
         async move { f(&mut store, token, utxo).await }
     }
 
-    /// Detach the token most recently attached to `utxo`, if any, by passing `utxo` to `f`, which
-    /// pops the token off the stack of tokens attached to `utxo` and calls the token contract's
-    /// `detach` method.
+    /// Detach the token of the requested type most recently attached to `utxo`, if any, by passing
+    /// `utxo` to `f`, which removes the token from the tokens attached to `utxo` and calls the
+    /// token contract's `detach` method.
+    ///
+    /// The requested type is the token instance `instance_name` exported by the contract
+    /// `external_id`, see [`Token::external_id`] and [`Token::instance_name`].
     fn detach_token<'a>(
         mut store: StoreContextMut<'a, Self>,
         utxo: Resource<Utxo<Self::UtxoContext>>,
+        external_id: &Arc<str>,
+        instance_name: &Arc<str>,
         f: impl for<'b> FnOnce(
             &'b mut StoreContextMut<'a, Self>,
             Resource<Utxo<Self::UtxoContext>>,
@@ -335,6 +340,7 @@ pub trait Host:
             Box<dyn Future<Output = wasmtime::Result<Option<Resource<Token>>>> + Send + 'b>,
         > + Send,
     ) -> impl Future<Output = wasmtime::Result<Option<Resource<Token>>>> + Send {
+        _ = (external_id, instance_name);
         async move { f(&mut store, utxo).await }
     }
 
@@ -1194,6 +1200,67 @@ fn link_token_upcast<T: Host>(linker: &mut LinkerInstance<T>) -> wasmtime::Resul
     })
 }
 
+/// Link token detach.
+#[instrument(level = "trace", skip_all)]
+fn link_token_detach<T: Host>(
+    target: &ContractImportTarget<'_, T>,
+    linker: &mut LinkerInstance<T>,
+    instance_name: &Arc<str>,
+) -> wasmtime::Result<()> {
+    let external_id = Arc::clone(target.external_id());
+    let instance_name = Arc::clone(instance_name);
+    linker.func_wrap_async(
+        "detach",
+        move |mut store, (utxo,): (Resource<Utxo<T::UtxoContext>>,)| {
+            let external_id = Arc::clone(&external_id);
+            let instance_name = Arc::clone(&instance_name);
+            Box::new(async move {
+                ensure_outside_token_hook(store.data_mut())?;
+                let ended = store.data_mut().table().get(&utxo).map(Utxo::has_ended)?;
+                ensure!(!ended, "UTXO has ended");
+                let store = store.as_context_mut();
+                let token = T::detach_token(store, utxo, &external_id, &instance_name, {
+                    let external_id = Arc::clone(&external_id);
+                    let instance_name = Arc::clone(&instance_name);
+                    |store, utxo| {
+                        Box::pin(async move {
+                            let Utxo { tokens, .. } = store.data_mut().table().get(&utxo)?;
+                            let tokens = Arc::clone(tokens);
+                            let token = {
+                                let mut tokens =
+                                    tokens.lock().map_err(|err| format_err!("{err}"))?;
+                                let idx = tokens.iter().rposition(|token| {
+                                    token.external_id == external_id
+                                        && token.instance_name == instance_name
+                                });
+                                idx.map(|idx| tokens.remove(idx))
+                            };
+                            let Some(token) = token else {
+                                return Ok(None);
+                            };
+                            let idx = token
+                                .instance
+                                .instance
+                                .get_export_index(
+                                    &mut *store,
+                                    Some(&token.instance_idx),
+                                    "[method]token.detach",
+                                )
+                                .context("`[method]token.detach` export was not found")?;
+                            let utxo = utxo.try_into_resource_any(&mut *store)?;
+                            call_token_hook(&mut *store, &token, idx, utxo).await?;
+                            let token = store.data_mut().table().push(token)?;
+                            Ok(Some(token))
+                        })
+                    }
+                })
+                .await?;
+                Ok((token,))
+            })
+        },
+    )
+}
+
 /// Link typed token [`types::ComponentFunc`] in a [`LinkerInstance`]
 #[instrument(level = "trace", skip(target, linker, ty, instance_idx))]
 fn link_typed_token_function<T: Host>(
@@ -1271,6 +1338,9 @@ fn link_typed_token_instance<T: Host>(
             }
             types::ComponentItem::ComponentFunc(..) if name == "upcast" => {
                 link_token_upcast(linker)?;
+            }
+            types::ComponentItem::ComponentFunc(..) if name == "detach" => {
+                link_token_detach(&target, linker, &instance_name)?;
             }
             types::ComponentItem::ComponentFunc(ty) => {
                 link_typed_token_function(
@@ -1646,46 +1716,6 @@ fn link_builtin<T: Host>(linker: &mut Linker<T>) -> wasmtime::Result<()> {
                     })
                 })
                 .await
-            })
-        },
-    )?;
-
-    // Token detach.
-    linker.func_wrap_async(
-        "[method]utxo.detach",
-        |mut store, (utxo,): (Resource<Utxo<T::UtxoContext>>,)| {
-            Box::new(async move {
-                ensure_outside_token_hook(store.data_mut())?;
-                let ended = store.data_mut().table().get(&utxo).map(Utxo::has_ended)?;
-                ensure!(!ended, "UTXO has ended");
-                let token = T::detach_token(store.as_context_mut(), utxo, |store, utxo| {
-                    Box::pin(async move {
-                        let Utxo { tokens, .. } = store.data_mut().table().get(&utxo)?;
-                        let tokens = Arc::clone(tokens);
-                        let token = {
-                            let mut tokens = tokens.lock().map_err(|err| format_err!("{err}"))?;
-                            tokens.pop()
-                        };
-                        let Some(token) = token else {
-                            return Ok(None);
-                        };
-                        let idx = token
-                            .instance
-                            .instance
-                            .get_export_index(
-                                &mut *store,
-                                Some(&token.instance_idx),
-                                "[method]token.detach",
-                            )
-                            .context("`[method]token.detach` export was not found")?;
-                        let utxo = utxo.try_into_resource_any(&mut *store)?;
-                        call_token_hook(&mut *store, &token, idx, utxo).await?;
-                        let token = store.data_mut().table().push(token)?;
-                        Ok(Some(token))
-                    })
-                })
-                .await?;
-                Ok((token,))
             })
         },
     )?;
@@ -3101,7 +3131,7 @@ impl<T> Utxo<T> {
         Ok(tokens.clone())
     }
 
-    /// Put a token that is already attached to the UTXO on top of [`Self::tokens`], without
+    /// Add a token that is already attached to the UTXO at the end of [`Self::tokens`], without
     /// calling its `attach` hook.
     pub fn push_token(&self, token: Token) -> wasmtime::Result<()> {
         let mut tokens = self.tokens.lock().map_err(|err| format_err!("{err}"))?;

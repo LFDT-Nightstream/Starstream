@@ -20,7 +20,7 @@ script fn spin() {
 }
 
 script fn attach(t: Token, prog: ScoreProgress) {
-    prog.attach(t);
+    t.attach(prog);
 }
 
 token Chip {
@@ -39,7 +39,7 @@ token Chip {
 }
 
 script fn attach_chip(c: Chip, prog: ScoreProgress) {
-    prog.attach(c);
+    c.attach(prog);
 }
 
 test "nothing" { }

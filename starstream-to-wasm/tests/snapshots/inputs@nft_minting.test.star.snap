@@ -369,12 +369,12 @@ T-Fn: send_single_token => ()
       T-Var: {recipient: PublicKey, send_single_token: fn(recipient: PublicKey, t: Token) -> (), t: Token} ⊢ PayToPublicKey::new ⇒ fn(recipient: PublicKey) -> PayToPublicKey
       T-Var: {recipient: PublicKey, send_single_token: fn(recipient: PublicKey, t: Token) -> (), t: Token} ⊢ recipient ⇒ PublicKey
       Unify-Const: PublicKey ~ PublicKey => {}
-  T-Expr: {recipient: PublicKey, send_single_token: fn(recipient: PublicKey, t: Token) -> (), send_to: PayToPublicKey, t: Token} ⊢ send_to.attach(t); ⇒ ()
-    T-Call: {recipient: PublicKey, send_single_token: fn(recipient: PublicKey, t: Token) -> (), send_to: PayToPublicKey, t: Token} ⊢ send_to.attach(t) ⇒ ()
-      T-FieldAccess: {recipient: PublicKey, send_single_token: fn(recipient: PublicKey, t: Token) -> (), send_to: PayToPublicKey, t: Token} ⊢ send_to.attach ⇒ fn(token: Token) -> ()
-        T-Var: {recipient: PublicKey, send_single_token: fn(recipient: PublicKey, t: Token) -> (), send_to: PayToPublicKey, t: Token} ⊢ send_to ⇒ PayToPublicKey
-      T-Var: {recipient: PublicKey, send_single_token: fn(recipient: PublicKey, t: Token) -> (), send_to: PayToPublicKey, t: Token} ⊢ t ⇒ Token
-      Unify-Const: Token ~ Token => {}
+  T-Expr: {recipient: PublicKey, send_single_token: fn(recipient: PublicKey, t: Token) -> (), send_to: PayToPublicKey, t: Token} ⊢ t.attach(send_to); ⇒ ()
+    T-Call: {recipient: PublicKey, send_single_token: fn(recipient: PublicKey, t: Token) -> (), send_to: PayToPublicKey, t: Token} ⊢ t.attach(send_to) ⇒ ()
+      T-FieldAccess: {recipient: PublicKey, send_single_token: fn(recipient: PublicKey, t: Token) -> (), send_to: PayToPublicKey, t: Token} ⊢ t.attach ⇒ fn(utxo: Utxo) -> ()
+        T-Var: {recipient: PublicKey, send_single_token: fn(recipient: PublicKey, t: Token) -> (), send_to: PayToPublicKey, t: Token} ⊢ t ⇒ Token
+      T-Var: {recipient: PublicKey, send_single_token: fn(recipient: PublicKey, t: Token) -> (), send_to: PayToPublicKey, t: Token} ⊢ send_to ⇒ PayToPublicKey
+      Unify-Const: Utxo ~ Utxo => {}
 
 T-Token: Nft => 
   T-Fn: create => ()
@@ -457,7 +457,7 @@ T-Fn: mint => ()
   T-Let: {amount: u16, collection: Collection, destination: Utxo, initialize: fn(total: u16) -> Collection, mint: fn(destination: Utxo, collection: Collection, amount: u16) -> ()} ⊢ let mut start = 0; ⇒ i64
     T-Int: {amount: u16, collection: Collection, destination: Utxo, initialize: fn(total: u16) -> Collection, mint: fn(destination: Utxo, collection: Collection, amount: u16) -> ()} ⊢ 0 ⇒ i64
   T-While: {amount: u16, collection: Collection, destination: Utxo, initialize: fn(total: u16) -> Collection, mint: fn(destination: Utxo, collection: Collection, amount: u16) -> (), start: i64} ⊢ while (start < amount) {
-    destination.attach(collection.mint_nft());
+    collection.mint_nft().attach(destination);
     start = start + 1;
 } ⇒ ()
     T-Bin-Lt: {amount: u16, collection: Collection, destination: Utxo, initialize: fn(total: u16) -> Collection, mint: fn(destination: Utxo, collection: Collection, amount: u16) -> (), start: i64} ⊢ start < amount ⇒ bool
@@ -466,14 +466,14 @@ T-Fn: mint => ()
       Check-Compare: u16 vs u16 => ok (int)
         Unify-Var: i64 ~ u16 => {u16/t5}
     Check-Bool: bool => ok
-    T-Expr: {amount: u16, collection: Collection, destination: Utxo, initialize: fn(total: u16) -> Collection, mint: fn(destination: Utxo, collection: Collection, amount: u16) -> (), start: u16} ⊢ destination.attach(collection.mint_nft()); ⇒ ()
-      T-Call: {amount: u16, collection: Collection, destination: Utxo, initialize: fn(total: u16) -> Collection, mint: fn(destination: Utxo, collection: Collection, amount: u16) -> (), start: u16} ⊢ destination.attach(collection.mint_nft()) ⇒ ()
-        T-FieldAccess: {amount: u16, collection: Collection, destination: Utxo, initialize: fn(total: u16) -> Collection, mint: fn(destination: Utxo, collection: Collection, amount: u16) -> (), start: u16} ⊢ destination.attach ⇒ fn(token: Token) -> ()
-          T-Var: {amount: u16, collection: Collection, destination: Utxo, initialize: fn(total: u16) -> Collection, mint: fn(destination: Utxo, collection: Collection, amount: u16) -> (), start: u16} ⊢ destination ⇒ Utxo
-        T-Call: {amount: u16, collection: Collection, destination: Utxo, initialize: fn(total: u16) -> Collection, mint: fn(destination: Utxo, collection: Collection, amount: u16) -> (), start: u16} ⊢ collection.mint_nft() ⇒ Nft
-          T-FieldAccess: {amount: u16, collection: Collection, destination: Utxo, initialize: fn(total: u16) -> Collection, mint: fn(destination: Utxo, collection: Collection, amount: u16) -> (), start: u16} ⊢ collection.mint_nft ⇒ fn() -> Nft
-            T-Var: {amount: u16, collection: Collection, destination: Utxo, initialize: fn(total: u16) -> Collection, mint: fn(destination: Utxo, collection: Collection, amount: u16) -> (), start: u16} ⊢ collection ⇒ Collection
-        Unify-Const: Token ~ Token => {}
+    T-Expr: {amount: u16, collection: Collection, destination: Utxo, initialize: fn(total: u16) -> Collection, mint: fn(destination: Utxo, collection: Collection, amount: u16) -> (), start: u16} ⊢ collection.mint_nft().attach(destination); ⇒ ()
+      T-Call: {amount: u16, collection: Collection, destination: Utxo, initialize: fn(total: u16) -> Collection, mint: fn(destination: Utxo, collection: Collection, amount: u16) -> (), start: u16} ⊢ collection.mint_nft().attach(destination) ⇒ ()
+        T-FieldAccess: {amount: u16, collection: Collection, destination: Utxo, initialize: fn(total: u16) -> Collection, mint: fn(destination: Utxo, collection: Collection, amount: u16) -> (), start: u16} ⊢ collection.mint_nft().attach ⇒ fn(utxo: Utxo) -> ()
+          T-Call: {amount: u16, collection: Collection, destination: Utxo, initialize: fn(total: u16) -> Collection, mint: fn(destination: Utxo, collection: Collection, amount: u16) -> (), start: u16} ⊢ collection.mint_nft() ⇒ Nft
+            T-FieldAccess: {amount: u16, collection: Collection, destination: Utxo, initialize: fn(total: u16) -> Collection, mint: fn(destination: Utxo, collection: Collection, amount: u16) -> (), start: u16} ⊢ collection.mint_nft ⇒ fn() -> Nft
+              T-Var: {amount: u16, collection: Collection, destination: Utxo, initialize: fn(total: u16) -> Collection, mint: fn(destination: Utxo, collection: Collection, amount: u16) -> (), start: u16} ⊢ collection ⇒ Collection
+        T-Var: {amount: u16, collection: Collection, destination: Utxo, initialize: fn(total: u16) -> Collection, mint: fn(destination: Utxo, collection: Collection, amount: u16) -> (), start: u16} ⊢ destination ⇒ Utxo
+        Unify-Const: Utxo ~ Utxo => {}
     T-Assign: {amount: u16, collection: Collection, destination: Utxo, initialize: fn(total: u16) -> Collection, mint: fn(destination: Utxo, collection: Collection, amount: u16) -> (), start: u16} ⊢ start = start + 1; ⇒ u16
       T-Bin-Add: {amount: u16, collection: Collection, destination: Utxo, initialize: fn(total: u16) -> Collection, mint: fn(destination: Utxo, collection: Collection, amount: u16) -> (), start: u16} ⊢ start + 1 ⇒ u16
         T-Var: {amount: u16, collection: Collection, destination: Utxo, initialize: fn(total: u16) -> Collection, mint: fn(destination: Utxo, collection: Collection, amount: u16) -> (), start: u16} ⊢ start ⇒ u16
@@ -2461,30 +2461,23 @@ TypedProgram {
         (i32.const 0)))
   )
   (func (;40;) (type 14) (param i64 i32)
-    (local i32 i32 i32)
+    (local i32 i32)
+    (local.set 2
+      (call 21
+        (local.get 0)))
+    (local.set 3
+      (local.get 1)
+      (if ;; label = @1
+        (i32.eqz
+          (local.get 1))
+        (then
+          (unreachable)))
+      (local.set 1
+        (i32.const 0)))
     (call 2
       (call 20
-        (local.tee 2
-          (call 21
-            (local.get 0)))
-        (local.set 3
-          (local.get 2))
-        (local.set 4
-          (local.get 1)
-          (if ;; label = @1
-            (i32.eqz
-              (local.get 1))
-            (then
-              (unreachable)))
-          (local.set 1
-            (i32.const 0))
-          (if ;; label = @1
-            (i32.ne
-              (local.get 2)
-              (local.get 3))
-            (then
-              (unreachable)))))
-      (local.get 4))
+        (local.get 2))
+      (local.get 3))
   )
   (func (;41;) (type 10) (param i64 i64 i64 i64 i32 i32) (result i32)
     (local i32)
@@ -2759,19 +2752,13 @@ TypedProgram {
             (i32.lt_u
               (local.get 3)
               (local.get 2))))
-        (call 2
-          (local.get 0)
-          (local.set 4
-            (local.get 0))
+        (local.set 4
           (call 25
             (call 31
-              (local.get 1)))
-          (if ;; label = @3
-            (i32.ne
-              (local.get 0)
-              (local.get 4))
-            (then
-              (unreachable))))
+              (local.get 1))))
+        (call 2
+          (local.get 0)
+          (local.get 4))
         (local.set 3
           (call 52
             (local.get 3)
