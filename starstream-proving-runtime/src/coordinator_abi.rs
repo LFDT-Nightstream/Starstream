@@ -213,17 +213,21 @@ impl CoordinatorAbis {
 }
 
 /// Reject a handle nested in a parameter or the result of any function `world` imports or exports,
-/// except in a parameter of an imported effect.
+/// except in a parameter of an imported effect. Uses of a token type's `detach` are rejected with the
+/// other imports that the proof system does not model.
 fn reject_nested_handles(resolve: &Resolve, world: WorldId) -> Result<(), TemplateBuildError> {
     let world = &resolve.worlds[world];
     for (imported, items) in [(true, &world.imports), (false, &world.exports)] {
         for (key, item) in items {
             let name = resolve.name_world_key(key);
             let effect = imported && name.starts_with(EFFECT_INTERFACE_PREFIX);
+            let typed = imported
+                && (name.starts_with("starstream:self/") || name.starts_with("starstream:token/"));
             let functions = match item {
                 WorldItem::Interface { id, .. } => resolve.interfaces[*id]
                     .functions
                     .iter()
+                    .filter(|(function, ..)| !typed || *function != "detach")
                     .map(|(function, ty)| (format!("{name}#{function}"), ty))
                     .collect(),
                 WorldItem::Function(function) => vec![(name, function)],

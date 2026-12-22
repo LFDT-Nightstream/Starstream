@@ -1,10 +1,14 @@
-use std::collections::BTreeSet;
+use core::convert::Infallible;
+
+use std::collections::{BTreeSet, HashSet};
 
 use sha2::{Digest as _, Sha256};
 use starstream_interleaving_spec::{
     ConstructorIdentity, EffectIdentity, METHOD_WORDS, MethodSelector, StorageKind,
 };
-use wasmparser::{CompositeInnerType, Parser, Payload, TypeRef, ValType};
+use wasm_encoder::Module;
+use wasm_encoder::reencode::{self, Reencode};
+use wasmparser::{CompositeInnerType, CustomSectionReader, Parser, Payload, TypeRef, ValType};
 
 use crate::coordinator_abi::{
     CoordinatorAbis, SCRIPT_INTERFACE, TYPED_UTXO_INTERFACE_PREFIX, hash_constructor,
@@ -75,7 +79,6 @@ pub(crate) enum ExportKind {
 pub(crate) enum ImportKind {
     HasMethod,
     Upcast,
-    Attach,
     AssertSignedBy,
     YieldBegin,
     RegisterMethod,
@@ -142,18 +145,51 @@ pub(crate) fn classify_exports(
     Ok((exports, export_kinds))
 }
 
-/// Classify the function imports of the core `module`.
+/// Classify the function imports of the core `module`, rejecting those it uses that the proof
+/// system does not model.
 pub(crate) fn classify_imports(
     module: &[u8],
     types: &[FunctionSignature],
     coordinator_abis: &CoordinatorAbis,
 ) -> Result<Vec<(FunctionImport, ImportKind)>, TemplateBuildError> {
+    let referenced = referenced_functions(module)?;
     let mut imports = Vec::default();
-    for import in parse_function_imports(module, types)? {
-        let kind = classify_import(&import, coordinator_abis)?;
+    for (index, import) in (0..).zip(parse_function_imports(module, types)?) {
+        let kind = match classify_import(&import, coordinator_abis) {
+            Err(TemplateBuildError::UnsupportedImport { .. }) if !referenced.contains(&index) => {
+                ImportKind::Advice
+            }
+            kind => kind?,
+        };
         imports.push((import, kind));
     }
     Ok(imports)
+}
+
+/// Indices of the functions that the core `module` calls, exports or takes a reference to.
+fn referenced_functions(module: &[u8]) -> Result<HashSet<u32>, TemplateBuildError> {
+    struct References(HashSet<u32>);
+
+    impl Reencode for References {
+        type Error = Infallible;
+
+        fn function_index(&mut self, index: u32) -> Result<u32, reencode::Error> {
+            self.0.insert(index);
+            Ok(index)
+        }
+
+        fn parse_custom_section(
+            &mut self,
+            _: &mut Module,
+            _: CustomSectionReader<'_>,
+        ) -> Result<(), reencode::Error> {
+            Ok(())
+        }
+    }
+
+    let mut references = References(HashSet::default());
+    references.parse_core_module(&mut Module::default(), Parser::new(0), module)?;
+    Ok(references.0)
 }
 
 /// SHA-256 method identity as eight little-endian `u32` limbs.
@@ -289,13 +325,6 @@ fn classify_import(
     {
         return Ok(ImportKind::Upcast);
     }
-    if (import.module == BUILTIN_INTERFACE && import.field == "attach")
-        || ((import.module.starts_with(SELF_INTERFACE_PREFIX)
-            || import.module.starts_with("starstream:token/"))
-            && import.field == "[method]token.attach")
-    {
-        return Ok(ImportKind::Attach);
-    }
     if import.module == UTXO_CONTEXT_INTERFACE {
         return Ok(match import.field.as_str() {
             RESUME_METHOD => ImportKind::YieldBegin,
@@ -353,7 +382,7 @@ fn classify_import(
         if let Some(method) = import.field.strip_prefix(METHOD_PREFIX) {
             return Ok(ImportKind::CallMethod(method_hash_from_segment(method)?));
         }
-        return Ok(ImportKind::Advice);
+        return resource_intrinsic(import);
     }
     if import.module == DYNAMIC_UTXO_INTERFACE {
         return Ok(ImportKind::CallMethod(method_hash_from_segment(
@@ -361,12 +390,12 @@ fn classify_import(
         )?));
     }
     if import.module == BUILTIN_INTERFACE {
-        return Ok(match import.field.as_str() {
-            PUSH_EFFECT_HANDLER_FRAME => ImportKind::PushEffectHandlerFrame,
-            ADD_EFFECT_HANDLER => ImportKind::AddEffectHandler,
-            POP_EFFECT_HANDLER_FRAME => ImportKind::PopEffectHandlerFrame,
-            _ => ImportKind::Advice,
-        });
+        return match import.field.as_str() {
+            PUSH_EFFECT_HANDLER_FRAME => Ok(ImportKind::PushEffectHandlerFrame),
+            ADD_EFFECT_HANDLER => Ok(ImportKind::AddEffectHandler),
+            POP_EFFECT_HANDLER_FRAME => Ok(ImportKind::PopEffectHandlerFrame),
+            _ => resource_intrinsic(import),
+        };
     }
     if let Some(abi) = import.module.strip_prefix(EFFECT_INTERFACE_PREFIX) {
         let name = format!("{}#{}", import.module, import.field);
@@ -387,6 +416,17 @@ fn classify_import(
         )));
     }
     Ok(ImportKind::Advice)
+}
+
+/// Classify an import of a resource interface that is no modelled operation: only the canonical
+/// ABI's own `[resource-*]` functions are supported.
+fn resource_intrinsic(import: &FunctionImport) -> Result<ImportKind, TemplateBuildError> {
+    if import.field.starts_with("[resource-") {
+        return Ok(ImportKind::Advice);
+    }
+    Err(TemplateBuildError::UnsupportedImport {
+        name: format!("{}#{}", import.module, import.field),
+    })
 }
 
 /// SHA-256 identity shared by an effect import and its generated handler export.
@@ -579,6 +619,9 @@ pub enum TemplateBuildError {
     #[error("failed to parse core Wasm: {0}")]
     Wasm(#[from] wasmparser::BinaryReaderError),
 
+    #[error("failed to find the functions the core module uses: {0}")]
+    FunctionReferences(#[from] reencode::Error),
+
     #[error("component contains no embedded core module")]
     MissingCoreModule,
 
@@ -654,6 +697,9 @@ pub enum TemplateBuildError {
 
     #[error("token burn `{name}` cannot be proven: the proof system does not model burns yet")]
     UnsupportedTokenBurn { name: String },
+
+    #[error("`{name}` cannot be proven: the proof system does not model it yet")]
+    UnsupportedImport { name: String },
 
     #[error("function export `{name}` has too many flattened input limbs")]
     ExportArityOverflow { name: String },

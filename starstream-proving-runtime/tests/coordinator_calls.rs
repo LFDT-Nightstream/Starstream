@@ -304,6 +304,12 @@ fn scripts_with_by_value_signatures_can_be_an_entry() {
         let wasm = common::compile_contract(source);
         build_component_templates(&wasm, &["helper"], &[0; 32]).unwrap();
     }
+    let wasm = common::compile_contract("script fn helper(u: Utxo, t: Token) { t.attach(u); }");
+    let err = build_component_templates(&wasm, &["helper"], &[0; 32]).expect_err("attach");
+    assert_eq!(
+        err.to_string(),
+        "`starstream:std/builtin#[method]utxo.attach` cannot be proven: the proof system does not model it yet"
+    );
     // The compiler cannot emit a signature passed through memory yet; the
     // identity unit tests cover their rejection.
 }
