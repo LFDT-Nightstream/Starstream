@@ -11,7 +11,7 @@ use crate::{
     AbiType, DUMMY_SPAN, EnumType, FunctionExport, FunctionType, ImportSource, ModuleId,
     RecordType, ScopedName, Span, Spanned, StringLiteral, TokenType, TypedAbiMethodDecl, UtxoType,
     ast::{BinaryOp, Identifier, Literal, UnaryOp},
-    types::Type,
+    types::{StaticFunction, Type},
 };
 
 /// Entire program with types attached.
@@ -19,6 +19,8 @@ use crate::{
 pub struct TypedProgram {
     /// List of elements in the program.
     pub definitions: Vec<TypedDefinition>,
+    /// The `Foo::downcast` and `Foo::detach` functions called in the program.
+    pub handle_calls: Vec<StaticFunction>,
 }
 
 #[derive(Clone, Debug)]

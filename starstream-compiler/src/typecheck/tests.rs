@@ -1863,8 +1863,9 @@ fn if_is_narrowing_with_method_call() {
             fn transfer(amount: i64) -> bool;
         }
 
-        fn test(x: Utxo) {
+        fn test(x: Utxo, t: Token) {
             if x is TokenAbi {
+                t.attach(x);
                 x.transfer(100);
             }
         }
@@ -2076,9 +2077,10 @@ fn token_attach_detach_call() {
         }
 
         script fn move_token(source: Utxo, dest: Utxo) {
-            let t = MyToken::mint();
-            t.attach(source);
-            t.detach(source);
+            MyToken::mint().attach(source);
+            let Option::Some(t) = MyToken::detach(source) else {
+                return;
+            };
             t.attach(dest);
         }
         "#
@@ -2091,6 +2093,52 @@ fn event_handle_param_error() {
         r#"
         abi Events {
             event Moved(pub source: Option<Utxo>);
+        }
+        "#
+    );
+}
+
+#[test]
+fn token_mint_takes_own_token_error() {
+    assert_typecheck_snapshot!(
+        r#"
+        token MyToken {
+            mint fn merge(a: Option<MyToken>) {}
+
+            impl Token {
+                fn attach(to: Utxo) {}
+                fn detach(source: Utxo) {}
+            }
+        }
+        "#
+    );
+}
+
+#[test]
+fn token_hook_holder_by_value_error() {
+    assert_typecheck_snapshot!(
+        r#"
+        abi Wallet {
+            fn deposit();
+        }
+
+        fn keep(u: Utxo) {}
+
+        utxo Holder {}
+
+        token MyToken {
+            mint fn mint() {}
+
+            impl Token {
+                fn attach(to: Utxo) {
+                    if to is Wallet {
+                        to.deposit();
+                    }
+                    let held = Holder::downcast(to);
+                    keep(to);
+                }
+                fn detach(source: Utxo) {}
+            }
         }
         "#
     );

@@ -64,7 +64,7 @@ package starstream:std {
 
     resource token;
 
-    attach: func(t: borrow<token>, u: borrow<utxo>);
+    attach: func(t: token, u: borrow<utxo>);
 
     push-effect-handler-frame: func(frame-id: u32);
 

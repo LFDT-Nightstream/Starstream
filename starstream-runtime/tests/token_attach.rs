@@ -54,8 +54,8 @@ async fn new_holder(
     Ok(Val::Resource(utxo))
 }
 
-/// A script calling `.attach`/`.detach` on a `token`-declared value runs the
-/// token's own `impl Token` methods.
+/// A script attaching a token to a UTXO, or detaching it, runs the token's own
+/// `impl Token` hooks.
 #[test_log::test(tokio::test)]
 async fn move_token() -> wasmtime::Result<()> {
     let mut store = Store::new(&ENGINE, Ctx::default());
@@ -127,7 +127,8 @@ async fn attach_minted_token() -> wasmtime::Result<()> {
     Ok(())
 }
 
-/// Calls through a handle to a UTXO whose `main fn` has returned trap.
+/// Calls through a handle to a UTXO whose `main fn` has returned trap, and so does an attach whose
+/// hook makes it return.
 #[test_log::test(tokio::test)]
 async fn ended_utxo_traps() -> wasmtime::Result<()> {
     let source = [
@@ -148,6 +149,51 @@ script fn get_after_end() -> i64 {
 script fn attach_after_end() {
     attach_any(MyToken::my_mint(), Ended::new());
 }
+
+script fn detach_after_end() {
+    let Option::None = MyToken::detach(Ended::new()) else {
+        return;
+    };
+}
+
+abi Ending {
+    fn finish();
+}
+
+utxo Endable {
+    main fn new() {
+        yield(Ending);
+    }
+
+    impl Ending {
+        fn finish() {
+            resume;
+        }
+    }
+}
+
+token Finisher {
+    storage {
+        let mut minted: bool;
+    }
+
+    mint fn mint() {
+        minted = true;
+    }
+
+    impl Token {
+        fn attach(to: Utxo) {
+            if to is Ending {
+                to.finish();
+            }
+        }
+        fn detach(source: Utxo) {}
+    }
+}
+
+script fn attach_ending() {
+    Finisher::mint().attach(Endable::new());
+}
 ",
     ]
     .concat();
@@ -156,7 +202,12 @@ script fn attach_after_end() {
     let external_id = encode_digest(&Sha256::digest(&wasm).into());
     let contract = Contract::new(&component, &external_id, NoopContractLookup)?;
 
-    for name in ["get-after-end", "attach-after-end"] {
+    for name in [
+        "get-after-end",
+        "attach-after-end",
+        "detach-after-end",
+        "attach-ending",
+    ] {
         let script = contract.get_coordination_script(name)?;
         let mut store = Store::new(&ENGINE, Ctx::default());
         let instance = contract.instantiate(&mut store).await?;

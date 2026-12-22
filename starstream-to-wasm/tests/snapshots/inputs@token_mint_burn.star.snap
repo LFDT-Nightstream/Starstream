@@ -1621,6 +1621,7 @@ TypedProgram {
             },
         ),
     ],
+    handle_calls: [],
 }
 
 ==== Core WebAssembly ====
@@ -1650,17 +1651,15 @@ TypedProgram {
   (import "starstream:self/my-token" "upcast" (func (;12;) (type 6) (param i32) (result i32)))
   (import "starstream:self/my-token" "[static]token.my-mint" (func (;13;) (type 7) (result i32)))
   (import "starstream:self/my-token" "[static]token.my-burn" (func (;14;) (type 8) (param i32) (result i64)))
-  (import "starstream:self/my-token" "[method]token.attach" (func (;15;) (type 2) (param i32 i32)))
-  (import "starstream:self/my-token" "[method]token.detach" (func (;16;) (type 2) (param i32 i32)))
   (global (;0;) (mut i64) (i64.const 0))
-  (export "my-token#[static]token.my-mint" (func 17))
-  (export "my-token#[static]token.my-burn" (func 18))
-  (export "my-token#[method]token.attach" (func 20))
-  (export "my-token#[method]token.detach" (func 22))
-  (export "my-token#get-storage" (func 23))
-  (export "my-token#set-storage" (func 24))
-  (export "call-token-mint" (func 25))
-  (func (;17;) (type 7) (result i32)
+  (export "my-token#[static]token.my-mint" (func 15))
+  (export "my-token#[static]token.my-burn" (func 16))
+  (export "my-token#[method]token.attach" (func 18))
+  (export "my-token#[method]token.detach" (func 20))
+  (export "my-token#get-storage" (func 21))
+  (export "my-token#set-storage" (func 22))
+  (export "call-token-mint" (func 23))
+  (func (;15;) (type 7) (result i32)
     (local i32)
     (local.set 0
       (call 10
@@ -1669,10 +1668,18 @@ TypedProgram {
       (i64.const 1))
     (local.get 0)
   )
-  (func (;18;) (type 8) (param i32) (result i64)
+  (func (;16;) (type 8) (param i32) (result i64)
     (call 8
       (global.get 0))
     (global.get 0)
+  )
+  (func (;17;) (type 2) (param i32 i32))
+  (func (;18;) (type 2) (param i32 i32)
+    (call 17
+      (local.get 0)
+      (local.get 1))
+    (call 0
+      (local.get 1))
   )
   (func (;19;) (type 2) (param i32 i32))
   (func (;20;) (type 2) (param i32 i32)
@@ -1682,25 +1689,17 @@ TypedProgram {
     (call 0
       (local.get 1))
   )
-  (func (;21;) (type 2) (param i32 i32))
-  (func (;22;) (type 2) (param i32 i32)
-    (call 21
-      (local.get 0)
-      (local.get 1))
-    (call 0
-      (local.get 1))
-  )
-  (func (;23;) (type 8) (param i32) (result i64)
+  (func (;21;) (type 8) (param i32) (result i64)
     (global.get 0)
   )
-  (func (;24;) (type 9) (param i64) (result i32)
+  (func (;22;) (type 9) (param i64) (result i32)
     (global.set 0
       (local.get 0))
     (return
       (call 10
         (i32.const 0)))
   )
-  (func (;25;) (type 4)
+  (func (;23;) (type 4)
     (local i32 i64)
     (local.set 0
       (call 13))
@@ -1708,7 +1707,14 @@ TypedProgram {
       (i64.const 10))
     (local.set 1
       (call 14
-        (local.get 0)))
+        (local.get 0)
+        (if ;; label = @1
+          (i32.eqz
+            (local.get 0))
+          (then
+            (unreachable)))
+        (local.set 0
+          (i32.const 0))))
     (call 8
       (i64.const 20))
     (call 8
@@ -1732,7 +1738,7 @@ TypedProgram {
                   (export (;5;) "token" (type (sub resource)))
                   (type (;6;) (borrow 5))
                   (type (;7;) (own 5))
-                  (type (;8;) (func (param "t" 6) (param "u" 1)))
+                  (type (;8;) (func (param "t" 7) (param "u" 1)))
                   (export (;1;) "attach" (func (type 8)))
                   (type (;9;) (func (param "frame-id" u32)))
                   (export (;2;) "push-effect-handler-frame" (func (type 9)))
@@ -1769,20 +1775,12 @@ TypedProgram {
                   (export (;4;) "s-token" (type (eq 3)))
                   (type (;5;) (borrow 4))
                   (type (;6;) (own 4))
-                  (type (;7;) (func (param "self" 1) (result 6)))
+                  (type (;7;) (func (param "self" 2) (result 6)))
                   (export (;0;) "upcast" (func (type 7)))
                   (type (;8;) (func (result 2)))
                   (export (;1;) "[static]token.my-mint" (func (type 8)))
                   (type (;9;) (func (param "self" 2) (result u64)))
                   (export (;2;) "[static]token.my-burn" (func (type 9)))
-                  (alias outer 1 1 (type (;10;)))
-                  (export (;11;) "s-utxo" (type (eq 10)))
-                  (type (;12;) (borrow 11))
-                  (type (;13;) (own 11))
-                  (type (;14;) (func (param "self" 1) (param "to" 12)))
-                  (export (;3;) "[method]token.attach" (func (type 14)))
-                  (type (;15;) (func (param "self" 1) (param "source" 12)))
-                  (export (;4;) "[method]token.detach" (func (type 15)))
                 )
               )
               (import "starstream:self/my-token" (instance (;2;) (type 10)))
@@ -1866,7 +1864,7 @@ package starstream:std {
 
     resource token;
 
-    attach: func(t: borrow<token>, u: borrow<utxo>);
+    attach: func(t: token, u: borrow<utxo>);
 
     push-effect-handler-frame: func(frame-id: u32);
 
@@ -1888,15 +1886,13 @@ package starstream:events {
 
 package starstream:self {
   interface my-token {
-    use starstream:std/builtin.{token as s-token, utxo as s-utxo};
+    use starstream:std/builtin.{token as s-token};
 
     resource token {
       my-mint: static func() -> token;
       my-burn: static func(self: token) -> u64;
-      attach: func(to: borrow<s-utxo>);
-      detach: func(source: borrow<s-utxo>);
     }
 
-    upcast: func(self: borrow<token>) -> s-token;
+    upcast: func(self: token) -> s-token;
   }
 }

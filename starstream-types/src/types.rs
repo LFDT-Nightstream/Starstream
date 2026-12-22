@@ -118,6 +118,40 @@ pub enum StaticFunction {
     Named(NameId),
     /// Tuple variant constructor for the given variant of the function's return type.
     Constructor { variant: usize },
+    /// `Foo::downcast` of a `utxo` or `token` type `Foo`.
+    Downcast(NameId),
+    /// `Foo::detach` of a `token` type `Foo`.
+    Detach(NameId),
+}
+
+/// Whether a value of this type is or holds a value of a type that `f` matches.
+pub fn holds(ty: &Type, f: &dyn Fn(&Type) -> bool) -> bool {
+    f(ty)
+        || match ty {
+            Type::Tuple(types) => types.iter().any(|ty| holds(ty, f)),
+            Type::Record(record) => record.fields.iter().any(|field| holds(&field.ty, f)),
+            Type::Enum(enum_) => {
+                enum_.type_args.iter().any(|ty| holds(ty, f))
+                    || enum_.variants.iter().any(|variant| match &variant.kind {
+                        EnumVariantKind::Unit => false,
+                        EnumVariantKind::Tuple(types) => types.iter().any(|ty| holds(ty, f)),
+                        EnumVariantKind::Struct(fields) => {
+                            fields.iter().any(|field| holds(&field.ty, f))
+                        }
+                    })
+            }
+            _ => false,
+        }
+}
+
+/// Whether a value of this type is or holds a UTXO or token handle.
+pub fn has_handle(ty: &Type) -> bool {
+    holds(ty, &|ty| {
+        matches!(
+            ty,
+            Type::UtxoAny | Type::Utxo(..) | Type::TokenAny | Type::Token(..) | Type::Abi(..)
+        )
+    })
 }
 
 /// Type of a `struct`.
@@ -181,9 +215,8 @@ pub struct TokenType {
     // TODO: ownership/linearity not reflected here
     /// Methods declared with `burn fn`.
     pub methods: Vec<TypedAbiMethodDecl>,
-    /// [AbiType]s whose methods can be called on a handle of this token.
-    /// Currently only the built-in `Token` ABI (`attach`/`detach`); tokens
-    /// never yield, so it is always callable.
+    /// [AbiType]s this token implements. Currently only the built-in `Token`
+    /// ABI, whose `attach` can be called on a handle of this token.
     pub abis: Vec<Arc<AbiType>>,
 }
 
