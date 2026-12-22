@@ -572,14 +572,8 @@ impl Parser<'_> {
                         if let Some(func) = p.parse_function_def(Some(FunctionExport::TokenBurn)) {
                             parts.push(TokenPart::Function(Box::new(func)));
                         }
-                    } else if let Some(pub_tok) = p.eat(TokenKind::KwPub) {
-                        p.error(ParseError::pub_fn_wrong_place(
-                            pub_tok.span,
-                            "inside a `token` definition",
-                            "Token definitions support `mint fn`, `burn fn`, `impl Abi { ... }`, or plain helper `fn`.",
-                        ));
-                        if p.at(TokenKind::KwFn)
-                            && let Some(func) = p.parse_function_def(None)
+                    } else if p.eat(TokenKind::KwPub).is_some() {
+                        if let Some(func) = p.parse_function_def(Some(FunctionExport::TokenPublic))
                         {
                             parts.push(TokenPart::Function(Box::new(func)));
                         }
@@ -589,7 +583,7 @@ impl Parser<'_> {
                         }
                     } else {
                         p.error_unexpected(
-                            "a `token` member (`storage`, `mint fn`, `burn fn`, `fn`, or `impl`)",
+                            "a `token` member (`storage`, `mint fn`, `burn fn`, `pub fn`, `fn`, or `impl`)",
                         );
                         p.sync_to_member_or_rbrace();
                     }

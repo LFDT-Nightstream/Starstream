@@ -264,8 +264,16 @@ pub enum TypedExprKind {
     },
     /// Implicit upcast of a concrete `utxo Foo` handle to the root `Utxo`
     /// handle, inserted by the type checker where a `Utxo` is expected.
-    /// Also for `token` upcasts.
+    /// Also for `token` upcasts, and for a UTXO ABI handle that a token is
+    /// attached to or detached from.
     Upcast {
+        expr: Box<Spanned<TypedExpr>>,
+    },
+    /// `Foo::downcast(expr)` of a `utxo` or `token` type `Foo`: borrows a
+    /// root UTXO handle and gives a new handle in `Some`, or `None` if it is
+    /// of another type; moves a root token handle into `Ok`, or back into
+    /// `Err` if it is of another type.
+    Downcast {
         expr: Box<Spanned<TypedExpr>>,
     },
     /// Event emission expression: `emit some_emit_fn(args...)`

@@ -51,6 +51,11 @@ export interface WasmLedgerOptions {
   cardanoBlockHeight?: bigint;
   /** Cardano current slot reported to contracts (`cardano#current-slot`). */
   cardanoCurrentSlot?: bigint;
+  /**
+   * Accept contracts that fail the publish check for proof system support.
+   * Defaults to `false`.
+   */
+  allowUnprovable?: boolean;
 }
 
 function clientImport(): never {
@@ -157,6 +162,7 @@ export class WasmLedger {
       fuel,
       cardanoBlockHeight,
       cardanoCurrentSlot,
+      allowUnprovable,
     }: WasmLedgerOptions,
   ): Promise<WasmLedger> {
     const config = encoder.encode(
@@ -174,6 +180,7 @@ export class WasmLedger {
           cardanoCurrentSlot === undefined
             ? undefined
             : rawJSON(String(cardanoCurrentSlot)),
+        allow_unprovable: allowUnprovable,
       }),
     );
     const ledger = new WasmLedger();

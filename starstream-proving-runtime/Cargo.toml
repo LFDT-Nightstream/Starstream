@@ -36,7 +36,7 @@ starstream-runtime = { workspace = true, optional = true }
 starstream-types = { workspace = true }
 starstream-interleaving-prover = { path = "../starstream-interleaving-prover", optional = true }
 thiserror = { workspace = true }
-wasm-encoder = { workspace = true }
+wasm-encoder = { workspace = true, features = ["wasmparser"] }
 wasmparser = { workspace = true }
 wit-component = { workspace = true }
 wit-parser = { workspace = true, features = ["decoding"] }

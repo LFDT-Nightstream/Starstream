@@ -1,0 +1,14 @@
+---
+source: starstream-compiler/src/typecheck/tests.rs
+description: "Source:\n\ntoken MyToken {\n    mint fn mint() {}\n\n    pub fn copy() -> MyToken {\n        MyToken::mint()\n    }\n\n    impl Token {\n        fn attach(to: Utxo) {}\n        fn detach(source: Utxo) {}\n    }\n}\n"
+---
+E0011 (https://starstream.nightstream.dev/errors/E0011)
+
+  x unknown type annotation `MyToken`
+   ,-[test.star:4:22]
+ 3 | 
+ 4 |     pub fn copy() -> MyToken {
+   :                      ^^^^^^^
+ 5 |         MyToken::mint()
+   `----
+  help: a token method cannot take or return its own token

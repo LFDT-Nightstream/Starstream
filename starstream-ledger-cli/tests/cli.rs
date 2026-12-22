@@ -222,7 +222,7 @@ async fn cli() {
         engine.clone(),
         128,
         u64::MAX,
-        false,
+        true,
         NETWORK,
         ADMIN.verifying_key(),
         decode_state(&state[..]),

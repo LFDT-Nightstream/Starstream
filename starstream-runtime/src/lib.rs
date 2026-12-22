@@ -197,6 +197,7 @@ impl<T> ContractLookup<T> for &dyn ContractLookup<T> {
 pub struct StarstreamCtx {
     pub instance_stack: Vec<InstanceStackFrame>,
     pub effect_stack: Vec<EffectStackFrame>,
+    in_token_hook: bool,
 }
 
 #[derive(Debug)]
@@ -304,7 +305,8 @@ pub trait Host:
         async move { f(&mut store, token).await }
     }
 
-    /// Attach `token` to `utxo` by passing them to `f`, which calls the token contract's `attach` method.
+    /// Attach `token` to `utxo` by passing them to `f`, which calls the token contract's `attach`
+    /// method and adds `token` to the tokens attached to `utxo`.
     fn attach_token<'a>(
         mut store: StoreContextMut<'a, Self>,
         token: Resource<Token>,
@@ -320,20 +322,26 @@ pub trait Host:
         async move { f(&mut store, token, utxo).await }
     }
 
-    /// Detach `token` from `utxo` by passing them to `f`, which calls the token contract's `detach` method.
+    /// Detach the token of the requested type most recently attached to `utxo`, if any, by passing
+    /// `utxo` to `f`, which removes the token from the tokens attached to `utxo` and calls the
+    /// token contract's `detach` method.
+    ///
+    /// The requested type is the token instance `instance_name` exported by the contract
+    /// `external_id`, see [`Token::external_id`] and [`Token::instance_name`].
     fn detach_token<'a>(
         mut store: StoreContextMut<'a, Self>,
-        token: Resource<Token>,
         utxo: Resource<Utxo<Self::UtxoContext>>,
+        external_id: &Arc<str>,
+        instance_name: &Arc<str>,
         f: impl for<'b> FnOnce(
             &'b mut StoreContextMut<'a, Self>,
-            Resource<Token>,
             Resource<Utxo<Self::UtxoContext>>,
-        )
-            -> Pin<Box<dyn Future<Output = wasmtime::Result<()>> + Send + 'b>>
-        + Send,
-    ) -> impl Future<Output = wasmtime::Result<()>> + Send {
-        async move { f(&mut store, token, utxo).await }
+        ) -> Pin<
+            Box<dyn Future<Output = wasmtime::Result<Option<Resource<Token>>>> + Send + 'b>,
+        > + Send,
+    ) -> impl Future<Output = wasmtime::Result<Option<Resource<Token>>>> + Send {
+        _ = (external_id, instance_name);
+        async move { f(&mut store, utxo).await }
     }
 
     fn emit_event(
@@ -471,56 +479,28 @@ async fn call_func<T: Host>(
     Ok(())
 }
 
-/// Prepares a [`Val`] lifted by a host function for passing into another instance.
-///
-/// Borrowed host resources are turned into borrows without host table state, which
-/// would otherwise outlive the host call.
-fn forward_param<T: Host>(
-    mut store: impl AsContextMut<Data = T>,
-    param: &Val,
-) -> wasmtime::Result<Val> {
-    let Val::Resource(resource) = param else {
-        return Ok(param.clone());
-    };
-    if resource.owned() {
-        return Ok(param.clone());
+/// Whether a value of this type is or holds a value of a type that `f` matches.
+fn holds(ty: &Type, f: &dyn Fn(&Type) -> bool) -> bool {
+    if f(ty) {
+        return true;
     }
-    let resource = match resource.ty() {
-        ty if ty == ResourceType::host::<Utxo<T::UtxoContext>>() => {
-            let resource = resource.try_into_resource::<Utxo<T::UtxoContext>>(&mut store)?;
-            resource.try_into_resource_any(&mut store)?
-        }
-        ty if ty == ResourceType::host::<Token>() => {
-            let resource = resource.try_into_resource::<Token>(&mut store)?;
-            resource.try_into_resource_any(&mut store)?
-        }
-        _ => bail!("borrowed resource of unsupported type cannot be forwarded"),
-    };
-    Ok(Val::Resource(resource))
-}
-
-/// Whether a value of this type is or holds a resource handle.
-fn has_handle(ty: &Type) -> bool {
     match ty {
-        Type::List(ty) => has_handle(&ty.ty()),
-        Type::FixedLengthList(ty) => has_handle(&ty.ty()),
-        Type::Map(ty) => has_handle(&ty.key()) || has_handle(&ty.value()),
-        Type::Record(ty) => ty.fields().any(|field| has_handle(&field.ty)),
-        Type::Tuple(ty) => ty.types().any(|ty| has_handle(&ty)),
+        Type::List(ty) => holds(&ty.ty(), f),
+        Type::FixedLengthList(ty) => holds(&ty.ty(), f),
+        Type::Map(ty) => holds(&ty.key(), f) || holds(&ty.value(), f),
+        Type::Record(ty) => ty.fields().any(|field| holds(&field.ty, f)),
+        Type::Tuple(ty) => ty.types().any(|ty| holds(&ty, f)),
         Type::Variant(ty) => ty
             .cases()
             .filter_map(|case| case.ty)
-            .any(|ty| has_handle(&ty)),
-        Type::Option(ty) => has_handle(&ty.ty()),
-        Type::Result(ty) => ty
-            .ok()
-            .into_iter()
-            .chain(ty.err())
-            .any(|ty| has_handle(&ty)),
-        Type::Future(ty) => ty.ty().is_some_and(|ty| has_handle(&ty)),
-        Type::Stream(ty) => ty.ty().is_some_and(|ty| has_handle(&ty)),
-        Type::Own(..) | Type::Borrow(..) => true,
-        Type::Bool
+            .any(|ty| holds(&ty, f)),
+        Type::Option(ty) => holds(&ty.ty(), f),
+        Type::Result(ty) => ty.ok().into_iter().chain(ty.err()).any(|ty| holds(&ty, f)),
+        Type::Future(ty) => ty.ty().is_some_and(|ty| holds(&ty, f)),
+        Type::Stream(ty) => ty.ty().is_some_and(|ty| holds(&ty, f)),
+        Type::Own(..)
+        | Type::Borrow(..)
+        | Type::Bool
         | Type::S8
         | Type::U8
         | Type::S16
@@ -537,6 +517,11 @@ fn has_handle(ty: &Type) -> bool {
         | Type::Flags(..)
         | Type::ErrorContext => false,
     }
+}
+
+/// Whether a value of this type is or holds a resource handle.
+fn has_handle(ty: &Type) -> bool {
+    holds(ty, &|ty| matches!(ty, Type::Own(..) | Type::Borrow(..)))
 }
 
 /// Link ABI event [`types::ComponentFunc`] in a [`LinkerInstance`]
@@ -628,9 +613,13 @@ fn has_borrows(val: &Val) -> bool {
     }
 }
 
-/// Fails if a parameter of function `name` holds a borrowed handle.
+/// Fails if a parameter of function `name` holds a borrowed handle, other than a `[method]` receiver.
 fn ensure_owned(name: &str, ty: &types::ComponentFunc, params: &[Val]) -> wasmtime::Result<()> {
-    for ((param, ..), val) in ty.params().zip(params) {
+    let mut params = ty.params().zip(params);
+    if name.starts_with("[method]") {
+        params.next();
+    }
+    for ((param, ..), val) in params {
         if has_borrows(val) {
             bail!(
                 "`{name}` was passed a borrowed handle in parameter `{param}`, handles must be owned"
@@ -727,7 +716,27 @@ fn link_effect_instance<T: Host>(
     Ok(())
 }
 
-/// Link UTXO downcast.
+/// Link UTXO type test.
+#[instrument(level = "trace", skip_all)]
+fn link_utxo_is<T: Host>(
+    target: &ContractImportTarget<'_, T>,
+    linker: &mut LinkerInstance<T>,
+    instance_name: &Arc<str>,
+) -> wasmtime::Result<()> {
+    let external_id = Arc::clone(target.external_id());
+    let instance_name = Arc::clone(instance_name);
+    linker.func_wrap(
+        "is",
+        move |mut store, (utxo,): (Resource<Utxo<T::UtxoContext>>,)| {
+            let entry = store.data_mut().table().get(&utxo)?;
+            Ok((entry.external_id == external_id && entry.instance_name == instance_name,))
+        },
+    )
+}
+
+/// Link UTXO downcast, which traps if the UTXO has another type.
+///
+/// The result is a new handle to the borrowed UTXO.
 #[instrument(level = "trace", skip_all)]
 fn link_utxo_downcast<T: Host>(
     target: &ContractImportTarget<'_, T>,
@@ -736,32 +745,37 @@ fn link_utxo_downcast<T: Host>(
 ) -> wasmtime::Result<()> {
     let external_id = Arc::clone(target.external_id());
     let instance_name = Arc::clone(instance_name);
-    linker.func_wrap("downcast", move |mut store, (utxo,)| {
-        let utxo = store
-            .data_mut()
-            .table()
-            .get::<Utxo<T::UtxoContext>>(&utxo)?;
-        if utxo.external_id != external_id || utxo.instance_name != instance_name {
-            return Ok((None,));
-        }
-        let utxo = utxo.clone();
-        let utxo = store.data_mut().table().push(utxo)?;
-        Ok((Some(utxo),))
-    })
+    linker.func_wrap(
+        "downcast",
+        move |mut store, (utxo,): (Resource<Utxo<T::UtxoContext>>,)| {
+            ensure!(!utxo.owned(), "a UTXO cast borrows its operand");
+            let entry = store.data_mut().table().get(&utxo)?;
+            let entry = entry.clone();
+            ensure!(
+                entry.external_id == external_id && entry.instance_name == instance_name,
+                "cannot downcast a UTXO of another type"
+            );
+            let utxo = store.data_mut().table().push(entry)?;
+            Ok((utxo,))
+        },
+    )
 }
 
 /// Link UTXO upcast.
+///
+/// The result is a new handle to the borrowed UTXO.
 #[instrument(level = "trace", skip_all)]
 fn link_utxo_upcast<T: Host>(linker: &mut LinkerInstance<T>) -> wasmtime::Result<()> {
-    linker.func_wrap("upcast", move |mut store, (utxo,)| {
-        let utxo = store
-            .data_mut()
-            .table()
-            .get::<Utxo<T::UtxoContext>>(&utxo)
-            .cloned()?;
-        let utxo = store.data_mut().table().push(utxo)?;
-        Ok((utxo,))
-    })
+    linker.func_wrap(
+        "upcast",
+        |mut store, (utxo,): (Resource<Utxo<T::UtxoContext>>,)| {
+            ensure!(!utxo.owned(), "a UTXO cast borrows its operand");
+            let entry = store.data_mut().table().get(&utxo)?;
+            let entry = entry.clone();
+            let utxo = store.data_mut().table().push(entry)?;
+            Ok((utxo,))
+        },
+    )
 }
 
 /// Link typed UTXO main in a [`LinkerInstance`]
@@ -781,10 +795,13 @@ fn link_typed_utxo_main<T: Host>(
     };
     let contract = ImportedContract::from(target);
     let instance_name = instance_name.clone();
-    linker.func_new_async(name, move |mut store, _ty, params, results| {
+    let export_name = Arc::<str>::from(name);
+    linker.func_new_async(name, move |mut store, ty, params, results| {
         let contract = contract.clone();
         let instance_name = instance_name.clone();
+        let export_name = Arc::clone(&export_name);
         Box::new(async move {
+            ensure_owned(&export_name, &ty, params)?;
             let contract = contract
                 .as_contract()
                 .context("contract was not initialized")?;
@@ -794,8 +811,7 @@ fn link_typed_utxo_main<T: Host>(
                 let mut ps = Vec::with_capacity(params.len().saturating_add(1));
                 ps.push(Val::Bool(false));
                 for p in params {
-                    let p = forward_param(store.as_context_mut(), p)?;
-                    ps.push(p);
+                    ps.push(p.clone());
                 }
                 ps
             };
@@ -831,9 +847,10 @@ fn link_typed_utxo_method<T: Host>(
     };
     linker.func_new_async(name, {
         let name = Arc::<str>::from(name);
-        move |mut store: StoreContextMut<'_, T>, _ty, params, results| {
+        move |mut store: StoreContextMut<'_, T>, ty, params, results| {
             let name = Arc::clone(&name);
             Box::new(async move {
+                ensure_owned(&name, &ty, params)?;
                 let Some(Val::Resource(utxo)) = params.first() else {
                     bail!("first parameter is not a resource")
                 };
@@ -855,8 +872,7 @@ fn link_typed_utxo_method<T: Host>(
                     let mut ps = Vec::with_capacity(params.len());
                     ps.push(Val::Resource(resource));
                     for p in &params[1..] {
-                        let p = forward_param(&mut store, p)?;
-                        ps.push(p);
+                        ps.push(p.clone());
                     }
                     ps
                 };
@@ -914,6 +930,9 @@ fn link_typed_utxo_instance<T: Host>(
     for (name, types::ComponentExtern { ty, .. }) in ty.exports(component.engine()) {
         debug!(name, "linking typed UTXO instance item");
         match ty {
+            types::ComponentItem::ComponentFunc(..) if name == "is" => {
+                link_utxo_is(&target, linker, &instance_name)?;
+            }
             types::ComponentItem::ComponentFunc(..) if name == "downcast" => {
                 link_utxo_downcast(&target, linker, &instance_name)?;
             }
@@ -965,10 +984,11 @@ fn link_dynamic_utxo_function<T: Host>(
     let Some((_, Type::Borrow(..))) = ty.params().next() else {
         bail!("function does not take borrowed resource type as first parameter");
     };
-    let export_name = Arc::from(format!("[method]utxo.{name}"));
-    linker.func_new_async(name, move |mut store, _ty, params, results| {
+    let export_name = Arc::<str>::from(format!("[method]utxo.{name}"));
+    linker.func_new_async(name, move |mut store, ty, params, results| {
         let export_name = Arc::clone(&export_name);
         Box::new(async move {
+            ensure_owned(&export_name, &ty, params)?;
             let Some(Val::Resource(utxo)) = params.first() else {
                 bail!("first parameter is not a resource")
             };
@@ -990,8 +1010,7 @@ fn link_dynamic_utxo_function<T: Host>(
                 let mut ps = Vec::with_capacity(params.len());
                 ps.push(Val::Resource(resource));
                 for p in &params[1..] {
-                    let p = forward_param(&mut store, p)?;
-                    ps.push(p);
+                    ps.push(p.clone());
                 }
                 ps
             };
@@ -1057,17 +1076,16 @@ fn link_token_mint<T: Host>(
     };
     let contract = ImportedContract::from(target);
     let instance_name = Arc::clone(instance_name);
-    linker.func_new_async(name, move |mut store, _ty, params, results| {
+    let export_name = Arc::<str>::from(name);
+    linker.func_new_async(name, move |mut store, ty, params, results| {
         let contract = contract.clone();
         let instance_name = Arc::clone(&instance_name);
+        let export_name = Arc::clone(&export_name);
         Box::new(async move {
+            ensure_owned(&export_name, &ty, params)?;
             let contract = contract
                 .as_contract()
                 .context("contract was not initialized")?;
-            let params = params
-                .iter()
-                .map(|param| forward_param(store.as_context_mut(), param))
-                .collect::<wasmtime::Result<Vec<_>>>()?;
             let token = T::mint_token(store.as_context_mut(), |store| {
                 Box::pin(async move {
                     let instance = contract.instantiate(&mut *store).await?;
@@ -1096,17 +1114,15 @@ fn link_token_burn<T: Host>(
         bail!("function does not take owned resource type as the first parameter");
     };
     let export_name = Arc::<str>::from(name);
-    linker.func_new_async(name, move |mut store, _ty, params, results| {
+    linker.func_new_async(name, move |mut store, ty, params, results| {
         let export_name = Arc::clone(&export_name);
         Box::new(async move {
+            ensure_owned(&export_name, &ty, params)?;
             let Some(Val::Resource(token)) = params.first() else {
                 bail!("first parameter is not a resource")
             };
             let token = token.try_into_resource::<Token>(&mut store)?;
-            let params = params[1..]
-                .iter()
-                .map(|param| forward_param(store.as_context_mut(), param))
-                .collect::<wasmtime::Result<Vec<_>>>()?;
+            let params = params[1..].to_vec();
             T::burn_token(store.as_context_mut(), token, |store, token| {
                 Box::pin(async move {
                     let &Token {
@@ -1139,91 +1155,76 @@ fn link_token_burn<T: Host>(
     })
 }
 
-/// Link the built-in `Token` ABI `attach` method in a [`LinkerInstance`]
+/// Link typed token method in a [`LinkerInstance`]
 #[instrument(level = "trace", skip_all)]
-fn link_token_attach<T: Host>(linker: &mut LinkerInstance<T>, name: &str) -> wasmtime::Result<()> {
+fn link_token_method<T: Host>(
+    linker: &mut LinkerInstance<T>,
+    ty: types::ComponentFunc,
+    name: &str,
+) -> wasmtime::Result<()> {
+    let Some((_, Type::Borrow(token_ty))) = ty.params().next() else {
+        bail!("function does not take borrowed resource type as first parameter");
+    };
+    ensure!(
+        !ty.params()
+            .skip(1)
+            .map(|(.., ty)| ty)
+            .chain(ty.results())
+            .any(|ty| holds(&ty, &|ty| *ty == Type::Own(token_ty))),
+        "typed token method must not take or return an owned token of its own type"
+    );
     let export_name = Arc::<str>::from(name);
-    linker.func_wrap_async(
-        name,
-        move |mut store, (token, utxo): (Resource<Token>, Resource<Utxo<T::UtxoContext>>)| {
-            let export_name = Arc::clone(&export_name);
-            Box::new(async move {
-                let ended = store.data_mut().table().get(&utxo).map(Utxo::has_ended)?;
-                ensure!(!ended, "UTXO has ended");
-                T::attach_token(store.as_context_mut(), token, utxo, |store, token, utxo| {
-                    Box::pin(async move {
-                        let &Token {
-                            ref instance,
-                            instance_idx,
-                            resource,
-                            ..
-                        } = store.data_mut().table().get(&token)?;
-                        let instance = instance.clone();
-                        let idx = instance
-                            .instance
-                            .get_export_index(&mut *store, Some(&instance_idx), &export_name)
-                            .with_context(|| format!("`{export_name}` export was not found"))?;
-                        let utxo = utxo.try_into_resource_any(&mut *store)?;
-                        call_func(
-                            store,
-                            &instance,
-                            CallKind::TokenMethod,
-                            idx,
-                            &[Val::Resource(resource), Val::Resource(utxo)],
-                            &mut [],
-                        )
-                        .await
-                    })
-                })
-                .await
-            })
-        },
-    )
+    linker.func_new_async(name, move |mut store, ty, params, results| {
+        let export_name = Arc::clone(&export_name);
+        Box::new(async move {
+            ensure_owned(&export_name, &ty, params)?;
+            let Some(Val::Resource(token)) = params.first() else {
+                bail!("first parameter is not a resource")
+            };
+            let token = token.try_into_resource::<Token>(&mut store)?;
+            let &Token {
+                ref instance,
+                instance_idx,
+                resource,
+                ..
+            } = store.data_mut().table().get(&token)?;
+            let instance = instance.clone();
+            let idx = instance
+                .instance
+                .get_export_index(&mut store, Some(&instance_idx), &export_name)
+                .with_context(|| format!("`{export_name}` export was not found"))?;
+            let params = iter::once(Val::Resource(resource))
+                .chain(params[1..].iter().cloned())
+                .collect::<Vec<_>>();
+            call_func(
+                &mut store,
+                &instance,
+                CallKind::TokenMethod,
+                idx,
+                &params,
+                results,
+            )
+            .await
+        })
+    })
 }
 
-/// Link the built-in `Token` ABI `detach` method in a [`LinkerInstance`]
+/// Link token type test.
 #[instrument(level = "trace", skip_all)]
-fn link_token_detach<T: Host>(linker: &mut LinkerInstance<T>, name: &str) -> wasmtime::Result<()> {
-    let export_name = Arc::<str>::from(name);
-    linker.func_wrap_async(
-        name,
-        move |mut store, (token, utxo): (Resource<Token>, Resource<Utxo<T::UtxoContext>>)| {
-            let export_name = Arc::clone(&export_name);
-            Box::new(async move {
-                let ended = store.data_mut().table().get(&utxo).map(Utxo::has_ended)?;
-                ensure!(!ended, "UTXO has ended");
-                T::detach_token(store.as_context_mut(), token, utxo, |store, token, utxo| {
-                    Box::pin(async move {
-                        let &Token {
-                            ref instance,
-                            instance_idx,
-                            resource,
-                            ..
-                        } = store.data_mut().table().get(&token)?;
-                        let instance = instance.clone();
-                        let idx = instance
-                            .instance
-                            .get_export_index(&mut *store, Some(&instance_idx), &export_name)
-                            .with_context(|| format!("`{export_name}` export was not found"))?;
-                        let utxo = utxo.try_into_resource_any(&mut *store)?;
-                        call_func(
-                            store,
-                            &instance,
-                            CallKind::TokenMethod,
-                            idx,
-                            &[Val::Resource(resource), Val::Resource(utxo)],
-                            &mut [],
-                        )
-                        .await
-                    })
-                })
-                .await
-            })
-        },
-    )
+fn link_token_is<T: Host>(
+    target: &ContractImportTarget<'_, T>,
+    linker: &mut LinkerInstance<T>,
+    instance_name: &Arc<str>,
+) -> wasmtime::Result<()> {
+    let external_id = Arc::clone(target.external_id());
+    let instance_name = Arc::clone(instance_name);
+    linker.func_wrap("is", move |mut store, (token,): (Resource<Token>,)| {
+        let entry = store.data_mut().table().get(&token)?;
+        Ok((entry.external_id == external_id && entry.instance_name == instance_name,))
+    })
 }
 
-/// Link token downcast.
+/// Link token downcast, which traps if the token has another type.
 #[instrument(level = "trace", skip_all)]
 fn link_token_downcast<T: Host>(
     target: &ContractImportTarget<'_, T>,
@@ -1232,25 +1233,86 @@ fn link_token_downcast<T: Host>(
 ) -> wasmtime::Result<()> {
     let external_id = Arc::clone(target.external_id());
     let instance_name = Arc::clone(instance_name);
-    linker.func_wrap("downcast", move |mut store, (token,)| {
-        let token = store.data_mut().table().get::<Token>(&token)?;
-        if token.external_id != external_id || token.instance_name != instance_name {
-            return Ok((None,));
-        }
-        let token = token.clone();
-        let token = store.data_mut().table().push(token)?;
-        Ok((Some(token),))
-    })
+    linker.func_wrap(
+        "downcast",
+        move |mut store, (token,): (Resource<Token>,)| {
+            let entry = store.data_mut().table().get(&token)?;
+            ensure!(
+                entry.external_id == external_id && entry.instance_name == instance_name,
+                "cannot downcast a token of another type"
+            );
+            Ok((token,))
+        },
+    )
 }
 
 /// Link token upcast.
 #[instrument(level = "trace", skip_all)]
 fn link_token_upcast<T: Host>(linker: &mut LinkerInstance<T>) -> wasmtime::Result<()> {
-    linker.func_wrap("upcast", move |mut store, (token,)| {
-        let token = store.data_mut().table().get::<Token>(&token).cloned()?;
-        let token = store.data_mut().table().push(token)?;
+    linker.func_wrap("upcast", |_store, (token,): (Resource<Token>,)| {
         Ok((token,))
     })
+}
+
+/// Link token detach.
+#[instrument(level = "trace", skip_all)]
+fn link_token_detach<T: Host>(
+    target: &ContractImportTarget<'_, T>,
+    linker: &mut LinkerInstance<T>,
+    instance_name: &Arc<str>,
+) -> wasmtime::Result<()> {
+    let external_id = Arc::clone(target.external_id());
+    let instance_name = Arc::clone(instance_name);
+    linker.func_wrap_async(
+        "detach",
+        move |mut store, (utxo,): (Resource<Utxo<T::UtxoContext>>,)| {
+            let external_id = Arc::clone(&external_id);
+            let instance_name = Arc::clone(&instance_name);
+            Box::new(async move {
+                ensure_outside_token_hook(store.data_mut())?;
+                let ended = store.data_mut().table().get(&utxo).map(Utxo::has_ended)?;
+                ensure!(!ended, "UTXO has ended");
+                let store = store.as_context_mut();
+                let token = T::detach_token(store, utxo, &external_id, &instance_name, {
+                    let external_id = Arc::clone(&external_id);
+                    let instance_name = Arc::clone(&instance_name);
+                    |store, utxo| {
+                        Box::pin(async move {
+                            let Utxo { tokens, .. } = store.data_mut().table().get(&utxo)?;
+                            let tokens = Arc::clone(tokens);
+                            let token = {
+                                let mut tokens =
+                                    tokens.lock().map_err(|err| format_err!("{err}"))?;
+                                let idx = tokens.iter().rposition(|token| {
+                                    token.external_id == external_id
+                                        && token.instance_name == instance_name
+                                });
+                                idx.map(|idx| tokens.remove(idx))
+                            };
+                            let Some(token) = token else {
+                                return Ok(None);
+                            };
+                            let idx = token
+                                .instance
+                                .instance
+                                .get_export_index(
+                                    &mut *store,
+                                    Some(&token.instance_idx),
+                                    "[method]token.detach",
+                                )
+                                .context("`[method]token.detach` export was not found")?;
+                            let utxo = utxo.try_into_resource_any(&mut *store)?;
+                            call_token_hook(&mut *store, &token, idx, utxo).await?;
+                            let token = store.data_mut().table().push(token)?;
+                            Ok(Some(token))
+                        })
+                    }
+                })
+                .await?;
+                Ok((token,))
+            })
+        },
+    )
 }
 
 /// Link typed token [`types::ComponentFunc`] in a [`LinkerInstance`]
@@ -1261,6 +1323,7 @@ fn link_typed_token_function<T: Host>(
     ty: types::ComponentFunc,
     instance_idx: &ComponentExportIndex,
     instance_name: &Arc<str>,
+    token_ty: Option<ResourceType>,
     name: &str,
 ) -> wasmtime::Result<()> {
     let idx = target
@@ -1269,27 +1332,35 @@ fn link_typed_token_function<T: Host>(
         .with_context(|| format!("`{name}` export was not found"))?;
     match name.split_once(']') {
         Some(("[static", ..)) => {
-            let params = {
-                let mut ty = ty.params().map(|(_, ty)| ty);
-                (ty.next(), ty.next())
-            };
+            let first_param = ty.params().next().map(|(.., ty)| ty);
             let results = {
                 let mut ty = ty.results();
                 (ty.next(), ty.next())
             };
-            match (params, results) {
-                ((Some(Type::Own(..)), ..), (Some(Type::Own(..)), ..)) => {
-                    bail!("typed token function must not both take and return an owned resource")
-                }
-                ((..), (Some(Type::Own(..)), None)) => {
+            match (first_param, results) {
+                (.., (Some(Type::Own(result_ty)), None)) if Some(result_ty) == token_ty => {
+                    ensure!(
+                        !ty.params()
+                            .any(|(.., ty)| holds(&ty, &|ty| *ty == Type::Own(result_ty))),
+                        "typed token function must not both take and return an owned token"
+                    );
                     link_token_mint(target, linker, ty, *instance_idx, instance_name, idx, name)
                 }
-                ((Some(Type::Own(..)), ..), (..)) => link_token_burn(linker, ty, name),
+                (Some(Type::Own(param_ty)), ..) if Some(param_ty) == token_ty => {
+                    ensure!(
+                        !ty.results()
+                            .any(|ty| holds(&ty, &|ty| *ty == Type::Own(param_ty))),
+                        "typed token function must not both take and return an owned token"
+                    );
+                    link_token_burn(linker, ty, name)
+                }
                 _ => bail!("failed to classify typed token function"),
             }
         }
-        Some(("[method", "token.attach")) => link_token_attach(linker, name),
-        Some(("[method", "token.detach")) => link_token_detach(linker, name),
+        Some(("[method", "token.attach" | "token.detach")) => {
+            bail!("token hook `{name}` cannot be imported")
+        }
+        Some(("[method", ..)) => link_token_method(linker, ty, name),
         _ => bail!("unexpected typed token instance function import `{name}`"),
     }
 }
@@ -1307,14 +1378,27 @@ fn link_typed_token_instance<T: Host>(
         .get_export_index(None, name)
         .with_context(|| format!("`{name}` export was not found"))?;
     let instance_name = Arc::<str>::from(name);
+    let token_ty = match ty.get_export(component.engine(), "token") {
+        Some(types::ComponentExtern {
+            ty: types::ComponentItem::Resource(ty),
+            ..
+        }) => Some(ty),
+        _ => None,
+    };
     for (name, types::ComponentExtern { ty, .. }) in ty.exports(component.engine()) {
         debug!(name, "linking typed token instance item");
         match ty {
+            types::ComponentItem::ComponentFunc(..) if name == "is" => {
+                link_token_is(&target, linker, &instance_name)?;
+            }
             types::ComponentItem::ComponentFunc(..) if name == "downcast" => {
                 link_token_downcast(&target, linker, &instance_name)?;
             }
             types::ComponentItem::ComponentFunc(..) if name == "upcast" => {
                 link_token_upcast(linker)?;
+            }
+            types::ComponentItem::ComponentFunc(..) if name == "detach" => {
+                link_token_detach(&target, linker, &instance_name)?;
             }
             types::ComponentItem::ComponentFunc(ty) => {
                 link_typed_token_function(
@@ -1323,6 +1407,7 @@ fn link_typed_token_instance<T: Host>(
                     ty,
                     &instance_idx,
                     &instance_name,
+                    token_ty,
                     name,
                 )?;
             }
@@ -1358,14 +1443,13 @@ fn link_coordination_script_function<T: Host>(
     name: &str,
 ) -> wasmtime::Result<()> {
     let export = contract.get_coordination_script(name)?;
-    linker.func_new_async(name, move |mut store, _ty, params, results| {
+    let export_name = Arc::<str>::from(name);
+    linker.func_new_async(name, move |mut store, ty, params, results| {
         let export = export.clone();
         let contract = contract.clone();
+        let export_name = Arc::clone(&export_name);
         Box::new(async move {
-            let params = params
-                .iter()
-                .map(|param| forward_param(&mut store, param))
-                .collect::<wasmtime::Result<Vec<_>>>()?;
+            ensure_owned(&export_name, &ty, params)?;
             let instance = contract.instantiate(&mut store).await?;
             instance
                 .call_coordination_script(&mut store, &export, params, results)
@@ -1656,46 +1740,43 @@ fn link_builtin<T: Host>(linker: &mut Linker<T>) -> wasmtime::Result<()> {
 
     // Token attach.
     linker.func_wrap_async(
-        "attach",
-        |mut store, (token, utxo): (Resource<Token>, Resource<Utxo<T::UtxoContext>>)| {
+        "[method]utxo.attach",
+        |mut store, (utxo, token): (Resource<Utxo<T::UtxoContext>>, Resource<Token>)| {
             Box::new(async move {
+                ensure_outside_token_hook(store.data_mut())?;
                 let ended = store.data_mut().table().get(&utxo).map(Utxo::has_ended)?;
                 ensure!(!ended, "UTXO has ended");
+                ensure!(
+                    token.owned(),
+                    "`[method]utxo.attach` was passed a borrowed handle in parameter `t`, handles must be owned"
+                );
                 T::attach_token(store.as_context_mut(), token, utxo, |store, token, utxo| {
                     Box::pin(async move {
-                        let &Token {
-                            ref instance,
-                            instance_idx,
-                            resource,
-                            ..
-                        } = store.data_mut().table().get(&token)?;
-                        let instance = instance.clone();
-                        let idx = instance
+                        let token = store.data_mut().table().delete(token)?;
+                        let idx = token
+                            .instance
                             .instance
                             .get_export_index(
                                 &mut *store,
-                                Some(&instance_idx),
+                                Some(&token.instance_idx),
                                 "[method]token.attach",
                             )
                             .context("`[method]token.attach` export was not found")?;
+                        let Utxo { ended, tokens, .. } = store.data_mut().table().get(&utxo)?;
+                        let ended = Arc::clone(ended);
+                        let tokens = Arc::clone(tokens);
                         let utxo = utxo.try_into_resource_any(&mut *store)?;
-                        call_func(
-                            store,
-                            &instance,
-                            CallKind::TokenMethod,
-                            idx,
-                            &[Val::Resource(resource), Val::Resource(utxo)],
-                            &mut [],
-                        )
-                        .await
+                        call_token_hook(&mut *store, &token, idx, utxo).await?;
+                        ensure!(!ended.load(Ordering::Relaxed), "UTXO has ended");
+                        let mut tokens = tokens.lock().map_err(|err| format_err!("{err}"))?;
+                        tokens.push(token);
+                        Ok(())
                     })
                 })
                 .await
             })
         },
     )?;
-
-    // TODO: Token detach.
 
     // Assert same contract.
     linker.func_wrap(
@@ -1725,6 +1806,33 @@ fn link_builtin<T: Host>(linker: &mut Linker<T>) -> wasmtime::Result<()> {
     )?;
 
     Ok(())
+}
+
+fn ensure_outside_token_hook(host: &mut impl Host) -> wasmtime::Result<()> {
+    if host.starstream().in_token_hook {
+        bail!("a token `attach` or `detach` hook cannot attach or detach tokens");
+    }
+    Ok(())
+}
+
+async fn call_token_hook<T: Host>(
+    store: &mut StoreContextMut<'_, T>,
+    token: &Token,
+    idx: ComponentExportIndex,
+    utxo: ResourceAny,
+) -> wasmtime::Result<()> {
+    store.data_mut().starstream().in_token_hook = true;
+    let result = call_func(
+        &mut *store,
+        &token.instance,
+        CallKind::TokenMethod,
+        idx,
+        &[Val::Resource(token.resource), Val::Resource(utxo)],
+        &mut [],
+    )
+    .await;
+    store.data_mut().starstream().in_token_hook = false;
+    result
 }
 
 fn link_utxo_context<T: Host>(linker: &mut Linker<T>) -> wasmtime::Result<()> {
@@ -1802,7 +1910,7 @@ fn lookup_get_storage_export(
 impl<T: Host> Contract<T> {
     /// Pre-instantiate a Starstream [Contract]
     ///
-    /// `external_id` identifies the contract: `downcast` accepts UTXOs and tokens
+    /// `external_id` identifies the contract: `is` and `downcast` accept UTXOs and tokens
     /// constructed by any [Contract] with the same `external_id` and export name.
     /// The ledger identifies a contract by the `encode_digest` of the sha2-256 digest of its original component Wasm.
     #[instrument(level = "trace", skip_all)]
@@ -1984,7 +2092,7 @@ impl<T: Host> Contract<T> {
 
     #[instrument(level = "trace", skip_all)]
     fn get_token_typed(
-        &self,
+        component: &Component,
         name: &str,
         instance_ty: types::ComponentInstance,
     ) -> wasmtime::Result<TokenExport> {
@@ -2023,8 +2131,8 @@ impl<T: Host> Contract<T> {
             instance: ComponentExportIndex,
             token_ty: ResourceType,
             utxo_ty: ResourceType,
-        ) -> wasmtime::Result<ComponentExportIndex> {
-            let idx = component
+        ) -> wasmtime::Result<()> {
+            component
                 .get_export_index(Some(&instance), "[method]token.attach")
                 .context("`[method]token.attach` export index not found")?;
             let types::ComponentExtern { ty, .. } = instance_ty
@@ -2053,7 +2161,7 @@ impl<T: Host> Contract<T> {
                 ty.results().len() == 0,
                 "`[method]token.attach` should not return anything"
             );
-            Ok(idx)
+            Ok(())
         }
 
         fn detach(
@@ -2062,8 +2170,8 @@ impl<T: Host> Contract<T> {
             instance: ComponentExportIndex,
             token_ty: ResourceType,
             utxo_ty: ResourceType,
-        ) -> wasmtime::Result<ComponentExportIndex> {
-            let idx = component
+        ) -> wasmtime::Result<()> {
+            component
                 .get_export_index(Some(&instance), "[method]token.detach")
                 .context("`[method]token.detach` export index not found")?;
             let types::ComponentExtern { ty, .. } = instance_ty
@@ -2092,11 +2200,10 @@ impl<T: Host> Contract<T> {
                 ty.results().len() == 0,
                 "`[method]token.detach` should not return anything"
             );
-            Ok(idx)
+            Ok(())
         }
 
-        let engine = self.pre.engine();
-        let component = self.pre.component();
+        let engine = component.engine();
         let instance_idx = component
             .get_export_index(None, name)
             .context("export not found")?;
@@ -2119,8 +2226,8 @@ impl<T: Host> Contract<T> {
         let set_storage = set_storage(component, instance_idx, token_ty, &storage_ty)?;
 
         let utxo_ty = ResourceType::host::<Utxo<T::UtxoContext>>();
-        let attach = attach(component, &instance_ty, instance_idx, token_ty, utxo_ty)?;
-        let detach = detach(component, &instance_ty, instance_idx, token_ty, utxo_ty)?;
+        attach(component, &instance_ty, instance_idx, token_ty, utxo_ty)?;
+        detach(component, &instance_ty, instance_idx, token_ty, utxo_ty)?;
         Ok(TokenExport {
             resource_ty: token_ty,
             instance_ty,
@@ -2131,8 +2238,6 @@ impl<T: Host> Contract<T> {
                 get: get_storage,
                 set: set_storage,
             },
-            attach,
-            detach,
         })
     }
 
@@ -2146,7 +2251,7 @@ impl<T: Host> Contract<T> {
         let types::ComponentItem::ComponentInstance(ty) = ty else {
             bail!("export is not an instance")
         };
-        self.get_token_typed(name, ty)
+        Self::get_token_typed(self.pre.component(), name, ty)
     }
 
     /// Iterate over exported tokens along with their names
@@ -2163,7 +2268,7 @@ impl<T: Host> Contract<T> {
                     else {
                         return None;
                     };
-                    Some((name, self.get_token_typed(name, ty)))
+                    Some((name, Self::get_token_typed(self.pre.component(), name, ty)))
                 }
                 _ => None,
             },
@@ -2295,6 +2400,11 @@ impl<T: Host> Contract<T> {
         if resource_ty != token.resource_ty {
             bail!("function return value does not match token resource type");
         }
+        ensure!(
+            !ty.params()
+                .any(|(.., ty)| holds(&ty, &|ty| *ty == Type::Own(resource_ty))),
+            "typed token function must not both take and return an owned token"
+        );
         Ok(TokenMintExport { ty, idx })
     }
 
@@ -2324,9 +2434,12 @@ impl<T: Host> Contract<T> {
         token.instance_ty.exports(self.pre.engine()).filter_map(
             move |(name, types::ComponentExtern { ty, .. })| match ty {
                 types::ComponentItem::ComponentFunc(ty) if name.starts_with("[static]") => {
-                    let Type::Own(..) = ty.results().next()? else {
+                    let Type::Own(resource_ty) = ty.results().next()? else {
                         return None;
                     };
+                    if resource_ty != token.resource_ty {
+                        return None;
+                    }
                     Some((name, self.get_token_mint_typed(token, name, ty)))
                 }
                 _ => None,
@@ -2352,6 +2465,11 @@ impl<T: Host> Contract<T> {
         if resource_ty != token.resource_ty {
             bail!("resource type does not match token resource type");
         }
+        ensure!(
+            !ty.results()
+                .any(|ty| holds(&ty, &|ty| *ty == Type::Own(resource_ty))),
+            "typed token function must not both take and return an owned token"
+        );
         Ok(TokenBurnExport { ty, idx })
     }
 
@@ -2381,9 +2499,12 @@ impl<T: Host> Contract<T> {
         token.instance_ty.exports(self.pre.engine()).filter_map(
             move |(name, types::ComponentExtern { ty, .. })| match ty {
                 types::ComponentItem::ComponentFunc(ty) if name.starts_with("[static]") => {
-                    let (_, Type::Own(..)) = ty.params().next()? else {
+                    let (.., Type::Own(resource_ty)) = ty.params().next()? else {
                         return None;
                     };
+                    if resource_ty != token.resource_ty {
+                        return None;
+                    }
                     Some((name, self.get_token_burn_typed(token, name, ty)))
                 }
                 _ => None,
@@ -2493,6 +2614,7 @@ impl<T: Host> Contract<T> {
         Ok(ContractInstance {
             component: self.pre.component().clone(),
             utxo_active: Arc::default(),
+            ty: self.ty.clone(),
             instance,
             external_id: Arc::clone(&self.external_id),
         })
@@ -2505,6 +2627,7 @@ pub struct ContractInstance {
     // Cloning or upcasting a handle must not create a new invocation slot.
     utxo_active: Arc<AtomicBool>,
     component: Component,
+    ty: types::Component,
     instance: Instance,
     external_id: Arc<str>,
 }
@@ -2572,6 +2695,7 @@ impl ContractInstance {
             resource,
             cx,
             ended,
+            tokens: Arc::default(),
         })
     }
 
@@ -2755,8 +2879,6 @@ pub struct TokenExport {
     instance_idx: ComponentExportIndex,
     instance_name: Arc<str>,
     storage: StorageExport,
-    attach: ComponentExportIndex,
-    detach: ComponentExportIndex,
 }
 
 impl TokenExport {
@@ -2838,9 +2960,9 @@ pub enum ScriptValueType {
         ok: Option<Box<ScriptValueType>>,
         err: Option<Box<ScriptValueType>>,
     },
-    /// An owned or borrowed UTXO handle.
+    /// An owned UTXO handle.
     Utxo,
-    /// An owned or borrowed token handle.
+    /// An owned token handle.
     Token,
 }
 
@@ -2911,15 +3033,10 @@ impl ScriptValueType {
                     err: err.map(Box::new),
                 })
             }
-            Type::Own(ty) | Type::Borrow(ty)
-                if ty == ResourceType::host::<Utxo<T::UtxoContext>>() =>
-            {
-                Ok(Self::Utxo)
-            }
-            Type::Own(ty) | Type::Borrow(ty) if ty == ResourceType::host::<Token>() => {
-                Ok(Self::Token)
-            }
-            Type::Own(..) | Type::Borrow(..) => bail!("resource is neither a UTXO nor a token"),
+            Type::Own(ty) if ty == ResourceType::host::<Utxo<T::UtxoContext>>() => Ok(Self::Utxo),
+            Type::Own(ty) if ty == ResourceType::host::<Token>() => Ok(Self::Token),
+            Type::Own(..) => bail!("resource is neither a UTXO nor a token"),
+            Type::Borrow(..) => bail!("script handles must be owned"),
             Type::Float32 => bail!("unsupported type `f32`"),
             Type::Float64 => bail!("unsupported type `f64`"),
             Type::Char => bail!("unsupported type `char`"),
@@ -3028,6 +3145,8 @@ pub struct Utxo<T> {
     resource: ResourceAny,
     cx: T,
     ended: Arc<AtomicBool>,
+    /// Attached tokens, most recently attached last, shared by every handle to the UTXO.
+    tokens: Arc<std::sync::Mutex<Vec<Token>>>,
 }
 
 impl<T> Utxo<T> {
@@ -3062,6 +3181,20 @@ impl<T> Utxo<T> {
     #[must_use]
     pub fn has_ended(&self) -> bool {
         self.ended.load(Ordering::Relaxed)
+    }
+
+    /// Tokens attached to the UTXO, most recently attached last.
+    pub fn tokens(&self) -> wasmtime::Result<Vec<Token>> {
+        let tokens = self.tokens.lock().map_err(|err| format_err!("{err}"))?;
+        Ok(tokens.clone())
+    }
+
+    /// Add a token that is already attached to the UTXO at the end of [`Self::tokens`], without
+    /// calling its `attach` hook.
+    pub fn push_token(&self, token: Token) -> wasmtime::Result<()> {
+        let mut tokens = self.tokens.lock().map_err(|err| format_err!("{err}"))?;
+        tokens.push(token);
+        Ok(())
     }
 
     pub fn storage(&self, export: &StorageExport) -> Storage {
@@ -3130,6 +3263,20 @@ impl Token {
         self.resource
     }
 
+    /// Token export of the contract instance that created the token.
+    #[instrument(level = "trace", skip_all)]
+    pub fn export<T: Host>(&self) -> wasmtime::Result<TokenExport> {
+        let types::ComponentExtern { ty, .. } = self
+            .instance
+            .ty
+            .get_export(self.instance.component.engine(), &self.instance_name)
+            .context("export not found")?;
+        let types::ComponentItem::ComponentInstance(ty) = ty else {
+            bail!("export is not an instance")
+        };
+        Contract::<T>::get_token_typed(&self.instance.component, &self.instance_name, ty)
+    }
+
     pub fn storage(&self, export: &StorageExport) -> Storage {
         Storage {
             instance: self.instance.clone(),
@@ -3156,42 +3303,6 @@ impl Token {
             idx,
             params,
             results,
-        )
-        .await
-    }
-
-    #[instrument(level = "trace", skip_all)]
-    pub async fn call_attach(
-        &self,
-        store: impl AsContextMut<Data: Host>,
-        TokenExport { attach, .. }: &TokenExport,
-        utxo: ResourceAny,
-    ) -> wasmtime::Result<()> {
-        call_func(
-            store,
-            &self.instance,
-            CallKind::TokenMethod,
-            attach,
-            &[Val::Resource(self.resource), Val::Resource(utxo)],
-            &mut [],
-        )
-        .await
-    }
-
-    #[instrument(level = "trace", skip_all)]
-    pub async fn call_detach(
-        &self,
-        store: impl AsContextMut<Data: Host>,
-        TokenExport { detach, .. }: &TokenExport,
-        utxo: ResourceAny,
-    ) -> wasmtime::Result<()> {
-        call_func(
-            store,
-            &self.instance,
-            CallKind::TokenMethod,
-            detach,
-            &[Val::Resource(self.resource), Val::Resource(utxo)],
-            &mut [],
         )
         .await
     }

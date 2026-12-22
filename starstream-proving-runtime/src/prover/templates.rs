@@ -820,20 +820,6 @@ fn build_import_template(
             );
             Ok(events)
         }
-        ImportKind::Attach => {
-            require_signature(import, &[ValType::I32, ValType::I32], &[])?;
-            return Ok(ImportEvents {
-                call: Sequence::op(EventKind::Attach)
-                    .arg_i32(0)?
-                    .arg_i32(1)?
-                    .finish()?,
-                return_: Some(
-                    Sequence::op(EventKind::ReceiveCallResult)
-                        .root(Root::unit())?
-                        .finish()?,
-                ),
-            });
-        }
         ImportKind::AssertSignedBy => {
             require_signature(import, &[ValType::I64], &[])?;
             Ok(Sequence::op(EventKind::AssertSignedBy)
