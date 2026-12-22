@@ -636,10 +636,10 @@ pub fn check_wasm_constraints(execution: &TracedExecution) -> wasmtime::Result<(
 
 pub fn prover_options() -> pgl_starstream::live::ProverOptions {
     pgl_starstream::live::ProverOptions {
-        metal: if cfg!(feature = "metal") {
-            pgl_starstream::live::Metal::Required
+        engine: if cfg!(feature = "metal") {
+            pgl_starstream::live::Engine::Metal
         } else {
-            pgl_starstream::live::Metal::Auto
+            pgl_starstream::live::Engine::Auto
         },
         ..Default::default()
     }

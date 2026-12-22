@@ -491,7 +491,7 @@ async fn authorized_amount_execution_is_checked() -> anyhow::Result<()> {
 #[tokio::test]
 #[ignore = "Nebula proofs; run with --release -- --ignored --nocapture"]
 async fn authorized_amount_transactions_prove_and_verify() -> anyhow::Result<()> {
-    authorized_amount_workflow(Some(ProofEngine::Optimized)).await
+    authorized_amount_workflow(Some(ProofEngine::Auto)).await
 }
 
 #[tokio::test]
@@ -545,7 +545,7 @@ async fn coordination_script_transactions_prove_and_verify() -> anyhow::Result<(
         &mut imports,
     )
     .await?;
-    let mut prover = JointTransactionProver::new(ProofEngine::Optimized);
+    let mut prover = JointTransactionProver::new(ProofEngine::Auto);
 
     let example = contract.get_coordination_script("example")?;
     let mut store = Store::new(&engine, Ctx::default());
@@ -606,7 +606,7 @@ async fn coordination_script_transactions_prove_and_verify() -> anyhow::Result<(
 
 async fn pay_to_public_key_workflow(prove: bool) -> anyhow::Result<()> {
     use starstream_ledger::client::runtime::ProofEngine;
-    let mut prover = prove.then(|| JointTransactionProver::new(ProofEngine::Optimized));
+    let mut prover = prove.then(|| JointTransactionProver::new(ProofEngine::Auto));
     let wasm = common::compile_contract(&format!(
         "{}\nscript fn create() {{ let output = PayToPublicKey::new(PublicKey {{ dummy: 17 }}); }}\nscript fn spend(input: PayToPublicKey) {{ input.consume(); }}",
         include_str!("../../examples/pay_to_public_key.star"),

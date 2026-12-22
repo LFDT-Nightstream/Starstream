@@ -11,7 +11,7 @@ async fn warm_proof_on_the_only_global_rayon_worker_verifies() -> wasmtime::Resu
         common::trace_coordination_script_with_registry(common::MINIMAL_METHOD_CALL, "example")
             .await?;
     let execution = decode_captured_execution(&registry, [])?;
-    let mut prover = TransactionProver::new(Engine::Optimized);
+    let mut prover = TransactionProver::new(Engine::Auto);
     let (cold, _) = ThreadPoolBuilder::new()
         .build()?
         .install(|| prover.prove(&registry, &execution))?;

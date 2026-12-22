@@ -1045,7 +1045,7 @@ mod proving {
         let (traced, registry) =
             common::trace_coordination_script_with_registry(&long_counters(1), "example").await?;
         let execution = decode_captured_execution(&registry, [])?;
-        let mut prover = JointTransactionProver::new(Engine::Optimized);
+        let mut prover = JointTransactionProver::new(Engine::Auto);
         let (proof, _) = prover.prove(&registry, &execution)?;
         let rows = traced.instances[1].trace.len();
         assert!(rows > proof.instances[1].size.segment_rows());
@@ -1082,7 +1082,7 @@ mod proving {
         let (_, registry) =
             common::trace_coordination_script_with_registry(&long_counters(8), "example").await?;
         let execution = decode_captured_execution(&registry, [])?;
-        let error = JointTransactionProver::new(Engine::Optimized)
+        let error = JointTransactionProver::new(Engine::Auto)
             .prove(&registry, &execution)
             .err()
             .expect("nine runs of several steps");
@@ -1102,7 +1102,7 @@ mod proving {
         let execution = decode_captured_execution(&registry, [])?;
         let rows = traced.instances[1].trace.len();
         eprintln!("counter rows={rows}");
-        let mut prover = TransactionProver::new(Engine::Optimized);
+        let mut prover = TransactionProver::new(Engine::Auto);
         let (proof, timings) = prover.prove(&registry, &execution)?;
         let size = proof.instances[1].size;
         eprintln!(
@@ -1125,13 +1125,13 @@ mod proving {
         let (traced, registry) =
             common::trace_coordination_script_with_registry(MINT_PAYMENT, "mint-payment").await?;
         let execution = decode_captured_execution(&registry, [])?;
-        let mut prover = TransactionProver::new(Engine::Optimized);
+        let mut prover = TransactionProver::new(Engine::Auto);
         let (proof, _) = prover.prove(&registry, &execution)?;
         let verification =
             minted_payment_verification(&traced.wasm, proof.instances.iter().map(|p| p.size))?;
         prover.verify(&proof, &verification, &execution.transaction.statement)?;
         drop(prover);
-        TransactionProver::new(Engine::Optimized).verify(
+        TransactionProver::new(Engine::Auto).verify(
             &proof,
             &verification,
             &execution.transaction.statement,
@@ -1165,7 +1165,7 @@ mod proving {
         let ids = [Coord(1), Utxo(0), Utxo(1)].map(|id| id.encoded());
         assert_ne!(traced.commitments[&ids[1]], traced.commitments[&ids[2]]);
         let wasm = traced.wasm;
-        let mut prover = TransactionProver::new(Engine::Optimized);
+        let mut prover = TransactionProver::new(Engine::Auto);
         let (cold, _) = prover.prove(&registry, &execution)?;
         let expected = cold
             .interleaving

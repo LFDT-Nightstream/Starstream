@@ -112,7 +112,7 @@ impl FoldedWasm<'_> {
 }
 
 impl WasmProofContext {
-    /// Load the trusted F′ package. `Metal::Required` fails if the backend is unavailable.
+    /// Load the trusted F′ package. `Engine::Metal` fails if the GPU is unavailable.
     pub fn new(size: WasmSize, program: &Program, options: ProverOptions) -> Result<Self> {
         Self::load(size, program, options, None)
     }

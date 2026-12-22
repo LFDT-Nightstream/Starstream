@@ -180,7 +180,7 @@ async fn one_transaction_proves_in_both_modes_and_neither_verifier_takes_the_oth
 -> anyhow::Result<()> {
     let fixture = Fixture::new().await?;
     let mut joint = JointTransactionProver::default();
-    let mut independent = TransactionProver::new(ProofEngine::Optimized);
+    let mut independent = TransactionProver::new(ProofEngine::Auto);
 
     let joint_transaction = fixture.prove(&mut joint, "create", None).await?;
     let repeated = fixture.prove(&mut joint, "create", None).await?;

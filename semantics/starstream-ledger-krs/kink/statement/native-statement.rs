@@ -302,7 +302,7 @@ async fn two_utxo_handoff_proof_rejects_changed_output_storage() -> anyhow::Resu
     let expected = observed.execution.transaction.statement;
     let alternate_statement = alternate_observed.execution.transaction.statement;
 
-    let mut prover = JointTransactionProver::new(ProofEngine::Optimized);
+    let mut prover = JointTransactionProver::new(ProofEngine::Auto);
     let (proven, traced) = handoff.run(7, Some(&mut prover)).await?;
     assert_eq!(traced.execution.transaction.statement, expected);
     assert!(!proven.proof.is_empty() && traced.proof_timings.is_some());

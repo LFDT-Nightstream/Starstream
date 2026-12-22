@@ -8,7 +8,7 @@ use wasmtime_wizer::Wizer;
 
 /// Prover of the transaction of a coordination script call, if `prove` is set.
 pub fn prover(prove: bool) -> Option<JointTransactionProver> {
-    prove.then(|| JointTransactionProver::new(ProofEngine::Optimized))
+    prove.then(|| JointTransactionProver::new(ProofEngine::Auto))
 }
 
 /// Verify the proof `prover` attached to `tx` and log its timings, failing if

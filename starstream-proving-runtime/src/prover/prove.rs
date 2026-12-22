@@ -19,7 +19,7 @@ use std::thread::{ScopedJoinHandle, scope};
 use std::time::{Duration, Instant};
 
 use pgl_application::nebula;
-use pgl_starstream::live::{Metal, ProverOptions};
+use pgl_starstream::live::{self, ProverOptions};
 use pgl_wasm::nebula::{WasmApplication, WasmSize, WasmStep};
 use pgl_wasm::{CommChainState, WasmStepState, WasmVmStep, WasmtimeTraceState};
 use starstream_interleaving_prover::proving::{
@@ -40,11 +40,13 @@ const BATCH_SIZE: usize = 16;
 
 const MAX_CONCURRENT_WASM_PROOFS: usize = 2;
 
-/// Proving backend requested by the caller.
+/// Proving backend requested by the caller. A prover keeps the backend that it starts with, and
+/// that backend's failure is an error.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum Engine {
+    /// The fastest backend that opens on this host: Metal, or else the CPU.
     #[default]
-    Optimized,
+    Auto,
     Metal,
     Cuda,
 }
@@ -52,9 +54,9 @@ pub enum Engine {
 impl Engine {
     fn options(self) -> ProverOptions {
         ProverOptions {
-            metal: match self {
-                Self::Metal => Metal::Required,
-                Self::Optimized | Self::Cuda => Metal::Auto,
+            engine: match self {
+                Self::Metal => live::Engine::Metal,
+                Self::Auto | Self::Cuda => live::Engine::Auto,
             },
             ..Default::default()
         }
@@ -62,7 +64,7 @@ impl Engine {
 
     fn require_supported(self) -> wasmtime::Result<()> {
         match self {
-            Self::Optimized => Ok(()),
+            Self::Auto => Ok(()),
             Self::Metal
                 if cfg!(all(
                     feature = "metal",
@@ -449,11 +451,7 @@ impl TransactionProver {
         let cached = self
             .interleaving
             .as_ref()
-            .filter(|_| {
-                self.engine == Engine::Optimized
-                    && !captured.is_empty()
-                    && rayon::current_thread_index().is_none()
-            })
+            .filter(|_| !captured.is_empty() && rayon::current_thread_index().is_none())
             .cloned();
         let mut early_interleaving = None;
         let mut proof_wall = Duration::ZERO;

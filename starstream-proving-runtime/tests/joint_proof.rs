@@ -467,7 +467,7 @@ async fn a_joint_proof_verifies_only_for_its_own_transaction() -> wasmtime::Resu
     claim_commitment(&mut forged, statement, at);
     rejects("duplicated run", &contract, &forged, statement, INVALID);
 
-    let mut independent = TransactionProver::new(Engine::Optimized);
+    let mut independent = TransactionProver::new(Engine::Auto);
     let (proof, _) = independent.prove(&registry, &execution)?;
     let independent_bytes = minicbor::to_vec(proof.encode_proof()?)?;
     drop(proof);

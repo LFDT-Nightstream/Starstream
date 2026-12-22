@@ -362,7 +362,7 @@ transaction with `JointTransactionProver`: every WASM instance and the
 interleaving in one compressed argument. `prove_joint`, `attach_joint_proof`
 and `verify_joint_transaction_proof` do the same in separate steps.
 
-The native prover defaults to `ProofEngine::Optimized`. On an Apple Silicon Mac, enable the `starstream-proving-runtime/metal` Cargo feature and pass `ProofEngine::Metal` to `JointTransactionProver::new` to require GPU execution. A missing Metal device or a failed GPU operation returns a proving error. Witness preparation and proof verification run on the host. Selecting `ProofEngine::Cuda` returns an unsupported-engine error.
+The native prover defaults to `ProofEngine::Auto`, the fastest engine that opens on the host: Metal on an Apple Silicon Mac, or else the CPU. To require the GPU there, enable the `starstream-proving-runtime/metal` Cargo feature and pass `ProofEngine::Metal` to `JointTransactionProver::new`. A missing Metal device is then an error. With either engine, a GPU operation that fails during a proof returns a proving error, and the CPU does not take over. Witness preparation and proof verification run on the host. Selecting `ProofEngine::Cuda` returns an unsupported-engine error.
 
 A joint proof publishes the final RAM of every instance. One argument holds
 32 runs of one step, the interleaving included. Up to 8 runs can take several
