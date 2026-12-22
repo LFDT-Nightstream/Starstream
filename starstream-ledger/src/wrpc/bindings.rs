@@ -241,6 +241,7 @@ impl From<types::Transaction> for Transaction {
             proof: Box::from(&*v.proof),
             nonces: v.nonces.into_iter().collect(),
             required_signers: v.required_signers.into_iter().collect(),
+            burned_tokens: v.burned_tokens.into_iter().map(Into::into).collect(),
         }
     }
 }
@@ -254,6 +255,7 @@ impl From<Transaction> for types::Transaction {
             proof: Bytes::from(v.proof),
             nonces: v.nonces.into_iter().collect(),
             required_signers: v.required_signers.into_iter().collect(),
+            burned_tokens: v.burned_tokens.into_iter().map(Into::into).collect(),
         }
     }
 }

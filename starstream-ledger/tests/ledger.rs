@@ -601,6 +601,7 @@ async fn http() {
                 outputs: outputs.clone(),
                 events: events.clone(),
                 required_signers: required_signers.clone(),
+                burned_tokens: Vec::default(),
                 proof: proof.clone(),
                 nonces: BTreeMap::default(),
             },
@@ -634,6 +635,7 @@ async fn http() {
                 outputs: setup_outputs.to_vec(),
                 events: events.clone(),
                 required_signers: required_signers.clone(),
+                burned_tokens: Vec::default(),
                 proof: proof.clone(),
                 nonces: admin_nonce(3),
             },
@@ -655,6 +657,7 @@ async fn http() {
                 outputs: outputs.clone(),
                 events: events.clone(),
                 required_signers: required_signers.clone(),
+                burned_tokens: Vec::default(),
                 proof: proof.clone(),
                 nonces: admin_nonce(4),
             },
@@ -677,6 +680,7 @@ async fn http() {
         required_signers,
         proof,
         nonces: admin_nonce(4),
+        burned_tokens: Vec::default(),
     };
     let tx_cbor = minicbor::to_vec(&tx).unwrap();
     let tx_digest: [u8; 32] = Sha256::digest(&tx_cbor).into();
@@ -801,6 +805,7 @@ async fn http() {
         proof: Box::default(),
         nonces: admin_nonce(5),
         required_signers: Default::default(),
+        burned_tokens: Vec::default(),
     };
     for output in &mut tx.outputs {
         output.input = Some(1);
@@ -926,6 +931,13 @@ script fn move_token(source: Holder) {{
     }};
     token.attach(Holder::new());
 }}
+
+script fn burn(holder: Holder) {{
+    let Option::Some(token) = MyToken::detach(holder) else {{
+        return;
+    }};
+    token.my_burn();
+}}
 ",
         include_str!("../../starstream-to-wasm/tests/inputs/token_mint_burn.star")
     ))
@@ -997,7 +1009,7 @@ script fn move_token(source: Holder) {{
         .unwrap_err();
     assert_eq!(
         err.to_string(),
-        "tokens attached to input 0 are not carried over"
+        "tokens attached to input 0 are neither carried over nor burned"
     );
     let touched = client
         .transact(ADMIN.clone(), NETWORK, tx.clone())
@@ -1034,9 +1046,16 @@ script fn move_token(source: Holder) {{
     };
     assert_eq!(dest.tokens, [carried]);
     let holder = dest.coroutine;
-    client.transact(ADMIN.clone(), NETWORK, tx).await.unwrap();
+    let moved = client.transact(ADMIN.clone(), NETWORK, tx).await.unwrap();
     let coroutine = client.get_token_coroutine(&id).await.unwrap();
     assert_eq!(coroutine, Some(holder));
+
+    let tx = call("burn", Some(TransactionInput::new(moved, 1)), 7).await;
+    assert_eq!(tx.burned_tokens, slice::from_ref(&id));
+    assert_eq!(tx.outputs[0].tokens, []);
+    client.transact(ADMIN.clone(), NETWORK, tx).await.unwrap();
+    let coroutine = client.get_token_coroutine(&id).await.unwrap();
+    assert_eq!(coroutine, None);
 
     shutdown.notify_one();
     ledger.await.expect("ledger task panicked")
@@ -1377,6 +1396,7 @@ utxo Counter {
                 proof: Box::default(),
                 nonces: admin_nonce(3),
                 required_signers: Default::default(),
+                burned_tokens: Vec::default(),
             },
         )
         .await

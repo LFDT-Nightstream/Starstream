@@ -175,11 +175,11 @@ pub enum TransactionPostError {
     OutputCoroutineMismatch(u32),
     #[error("output {0} creates a coroutine with another seed or a duplicate index")]
     OutputCoroutineInvalid(u32),
-    #[error("tokens attached to input {0} are not carried over")]
+    #[error("tokens attached to input {0} are neither carried over nor burned")]
     InputTokensDropped(u32),
     #[error("token mint index {0} is used more than once")]
     TokenMintDuplicate(u32),
-    #[error("token `{0}` is not attached to an input or is carried over more than once")]
+    #[error("token `{0}` is not attached to an input or is carried over or burned more than once")]
     TokenUnavailable(TokenId),
     #[error("token `{0}` is carried over with a different contract or instance")]
     TokenMismatch(TokenId),

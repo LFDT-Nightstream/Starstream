@@ -482,6 +482,19 @@ impl Ledger {
                 }
             }
         }
+        let burned_tokens: Vec<_> = transaction
+            .burned_tokens
+            .iter()
+            .map(|id| TokenRef {
+                transaction: id.transaction,
+                index: id.index,
+            })
+            .collect();
+        for (token_id, id) in zip(&transaction.burned_tokens, &burned_tokens) {
+            if spent_tokens.remove(id).is_none() {
+                return Err(TransactionPostError::TokenUnavailable((*token_id).into()));
+            }
+        }
         if let Some((input, ..)) = spent_tokens.into_values().min_by_key(|(input, ..)| *input) {
             return Err(TransactionPostError::InputTokensDropped(input));
         }
@@ -498,6 +511,9 @@ impl Ledger {
         }
         for spent in &spent_outputs {
             coroutines.remove(&spent.coroutine);
+        }
+        for id in &burned_tokens {
+            tokens.remove(id);
         }
         let outputs = (0..)
             .zip(transaction.outputs)

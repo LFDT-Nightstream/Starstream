@@ -244,7 +244,8 @@ fuel.
   is `minted` with the mint index in that transaction and `carried` with
   the token ID after. The client needs the contract of a token only to
   detach it. It carries the other tokens over unchanged, without running
-  their code. The ledger tracks the coroutine holding each token.
+  their code. A transaction lists the tokens of its inputs that it
+  burned. The ledger tracks the coroutine holding each token.
 - **Blocks.** Every accepted posted envelope is a new block, and every
   block of the initial state is one block holding its envelopes. Block `0`
   is the first one.
@@ -342,7 +343,7 @@ payload is a CBOR array `[network, context, message]`:
 | --------- | ----------- | ------------------------------------------------- | --------------------- |
 | `0`       | fund        | `[nonce, account: bytes(32), amount]`             | `200 OK`              |
 | `1`       | publish     | `[nonce, wasm: bytes]`                            | `201 Created`, digest |
-| `2`       | transaction | `[inputs, outputs, events, proof: bytes, nonces, required_signers: [u64]]` | `201 Created`, digest |
+| `2`       | transaction | `[inputs, outputs, events, proof: bytes, nonces, required_signers: [u64], burned_tokens: [token ID]]` | `201 Created`, digest |
 
 - **Fund** is signed by the admin alone and creates the account if needed.
 - **Publish** has one signer with an account. The Wasm must be a component
@@ -360,8 +361,9 @@ payload is a CBOR array `[network, context, message]`:
   transaction's seed, with distinct indices. Mint indices are unique
   within the transaction. A carried token's ID is
   `[transaction: multihash, index]`. Each token attached to an input is
-  attached to exactly one output, with the same contract and instance, and
-  every carried token comes from an input.
+  either attached to exactly one output, with the same contract and
+  instance, or listed once in `burned_tokens`, and every carried or burned
+  token comes from an input.
   Script calls collect required signer IDs during execution. The ledger rejects
   nonempty requirements until the contract ABI can represent envelope public keys.
 

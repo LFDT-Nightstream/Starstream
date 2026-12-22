@@ -103,6 +103,11 @@ pub async fn verify_transaction_proof(
         submitted.outputs.len() == transaction.outputs.len(),
         "output count mismatch"
     );
+    // TODO: prove `burned_tokens`.
+    anyhow::ensure!(
+        transaction.burned_tokens.is_empty(),
+        "the proof does not cover burned tokens"
+    );
     let wasm = client.get_contract(submitted.contract).await?;
     anyhow::ensure!(
         <[u8; 32]>::from(Sha256::digest(&wasm)) == submitted.contract,
