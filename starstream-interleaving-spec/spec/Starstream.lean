@@ -766,7 +766,11 @@ def verify_execution (events : List Event) : Bool :=
 def verify_trace (expected : TransactionStatement) (events : List Event) : Bool :=
   decide (verify (some expected) events = .accepted)
 
-/- Simulation predicates. These are checks, not step guards. -/
+/- Predicates retained from Quint simulation. Tests.lean checks
+   abi_method_count_matches_registrations and mutable_effect_scopes_belong_to_current
+   on specific traces. The others are currently unchecked. Replay does not enforce
+   these predicates. The refinement proves preservation of a separate WellFormed
+   invariant that overlaps with some of them. -/
 
 def scope_ids (arena : List EffectScope) (start : Option Int) : Option (List Int) := do
   let mut cursor := start

@@ -12,6 +12,7 @@ on:
       - 'scripts/fetch-nightstream'
       - 'starstream-interleaving-spec/**'
       - 'starstream-interleaving-prover/**'
+      - 'starstream-proving-runtime/**'
   push:
     branches: [main]
     paths:
@@ -23,6 +24,7 @@ on:
       - 'scripts/fetch-nightstream'
       - 'starstream-interleaving-spec/**'
       - 'starstream-interleaving-prover/**'
+      - 'starstream-proving-runtime/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
@@ -42,6 +44,16 @@ jobs:
         run: lake build
       - run: scripts/fetch-nightstream
       - run: cargo test --locked -p starstream-interleaving-spec -- --include-ignored
+      - name: Compare circuit and Lean verdicts
+        run: |
+          cargo test --locked -p starstream-interleaving-prover \
+            --lib --test spec_conformance --test transaction_conformance \
+            -- --ignored lean
+      - name: Replay runtime traces in Lean
+        run: |
+          cargo test --locked -p starstream-proving-runtime \
+            --test coordinator_calls --test effect_stack_walk --test runtime_e2e \
+            -- --ignored lean
 
   refinement:
     runs-on: ubuntu-24.04

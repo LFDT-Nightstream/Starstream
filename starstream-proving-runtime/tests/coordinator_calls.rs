@@ -227,11 +227,17 @@ async fn captured_coordinator_calls_replay_in_lean() -> wasmtime::Result<()> {
             panic!("step {index} must be an entry event");
         };
         method.0[0] ^= 1;
-        assert!(lean::verify_transaction(&wrong, &execution.transaction.statement).is_err());
+        assert_eq!(
+            lean::replay(&wrong, Some(&execution.transaction.statement))?,
+            lean::Verdict::RejectedStep(index)
+        );
     }
     let mut wrong = execution.transaction.statement.clone();
     wrong.entry.script.0[0] ^= 1;
-    assert!(lean::verify_transaction(&execution.transaction.trace, &wrong).is_err());
+    assert_eq!(
+        lean::replay(&execution.transaction.trace, Some(&wrong))?,
+        lean::Verdict::Incomplete
+    );
     let (entry, called) = poke_as_entry_and_callee().await?;
     for execution in [entry, called] {
         lean::verify_transaction(

@@ -352,7 +352,12 @@ fn script_calls_match_lean() {
     lean::verify(&nested_calls()).unwrap();
     lean::verify(&effect_across_calls()).unwrap();
     lean::verify_transaction(&transaction(4), &statement()).unwrap();
-    for finalized in [3, 5] {
-        assert!(lean::verify_transaction(&transaction(finalized), &statement()).is_err());
+    // Reject the premature FinishTransaction or the fifth FinalizeCoordinator.
+    let start = nested_calls().0.len();
+    for (finalized, rejected) in [(3, start + 3), (5, start + 4)] {
+        assert_eq!(
+            lean::replay(&transaction(finalized), Some(&statement())).unwrap(),
+            lean::Verdict::RejectedStep(rejected)
+        );
     }
 }
