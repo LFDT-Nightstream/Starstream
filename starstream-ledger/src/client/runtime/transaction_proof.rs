@@ -222,6 +222,11 @@ pub async fn verify_transaction_proof(
             "output method set mismatch"
         );
         let storage = storage_root(contract, output)?;
+        // TODO: prove the output's attached `tokens`.
+        anyhow::ensure!(
+            output.tokens.is_empty(),
+            "the proof does not cover attached tokens"
+        );
         outputs.push(OutputUtxo {
             utxo,
             methods: registrations.into_iter().map(MethodHash).collect(),

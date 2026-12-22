@@ -3,7 +3,10 @@
 use bytes::Bytes;
 
 use crate::runtime::{DataState, GlobalValue, ModuleState};
-use crate::{CoroutineId, Transaction, TransactionEvent, TransactionInput, TransactionOutput};
+use crate::{
+    CoroutineId, Transaction, TransactionEvent, TransactionInput, TransactionOutput,
+    TransactionToken,
+};
 
 wrpc::generate!();
 
@@ -141,6 +144,26 @@ impl From<CoroutineId> for types::CoroutineId {
     }
 }
 
+impl From<types::TransactionToken> for TransactionToken {
+    fn from(v: types::TransactionToken) -> Self {
+        Self {
+            contract: v.contract,
+            instance: v.instance.into(),
+            storage: Box::from(&*v.storage),
+        }
+    }
+}
+
+impl From<TransactionToken> for types::TransactionToken {
+    fn from(v: TransactionToken) -> Self {
+        Self {
+            contract: v.contract,
+            instance: v.instance.into(),
+            storage: Bytes::from(v.storage),
+        }
+    }
+}
+
 impl From<types::TransactionOutput> for TransactionOutput {
     fn from(v: types::TransactionOutput) -> Self {
         Self {
@@ -151,6 +174,7 @@ impl From<types::TransactionOutput> for TransactionOutput {
             state: v.state.into_iter().map(Into::into).collect(),
             input: v.input,
             coroutine: v.coroutine.into(),
+            tokens: v.tokens.into_iter().map(Into::into).collect(),
         }
     }
 }
@@ -165,6 +189,7 @@ impl From<TransactionOutput> for types::TransactionOutput {
             state: v.state.into_iter().map(Into::into).collect(),
             input: v.input,
             coroutine: v.coroutine.into(),
+            tokens: v.tokens.into_iter().map(Into::into).collect(),
         }
     }
 }

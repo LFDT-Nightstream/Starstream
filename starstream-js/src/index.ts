@@ -28,6 +28,7 @@ export type {
   Transaction,
   TransactionEvent,
   TransactionOutput,
+  TransactionToken,
 } from "./bindings/starstream/ledger/types.js";
 export { TransactionInput } from "./bindings/starstream/ledger/types.js";
 
