@@ -38,9 +38,17 @@ utxo Counter {
         count
     }
 
+    pub fn spawn() {
+        report(Counter::other().add(2));
+    }
+
     impl Extra {
         fn extra() { }
     }
+}
+
+fn report(pub value: i64) {
+    emit Value(value);
 }
 
 test "Public methods at an empty yield" {
@@ -70,4 +78,10 @@ test "Public methods in another constructor's nested yield" {
 
 test "Constructor call chaining" {
     emit Value(Counter::new().add(5));
+}
+
+test "Constructor call from a method of the same type" {
+    let counter = Counter::new();
+    counter.spawn();
+    report(counter.add(5));
 }
