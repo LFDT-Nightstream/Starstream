@@ -779,13 +779,13 @@ async fn http() {
     assert_eq!(body, include_str!("../wit/ledger.wit"));
 
     let rx = client
-        .call_utxo_method(&TransactionInput::new(setup, 1), "get-chips", &[])
+        .call_utxo_method(&TransactionInput::new(setup, 1), "score-get-chips", &[])
         .await
         .expect("unspent output must remain callable");
     assert_eq!(rx, [42].as_slice());
 
     let rx = client
-        .call_utxo_method(&TransactionInput::new(tx_digest, 0), "get-chips", &[])
+        .call_utxo_method(&TransactionInput::new(tx_digest, 0), "score-get-chips", &[])
         .await
         .expect("transaction output must be callable");
     assert_eq!(rx, [42].as_slice());

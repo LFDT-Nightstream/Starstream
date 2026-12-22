@@ -52,12 +52,12 @@ pub static SCORE_WASM_DIGEST: LazyLock<[u8; 32]> =
 
 pub static SCORE_EXAMPLE_METHODS: LazyLock<BTreeSet<(u64, u64, u64, u64)>> = LazyLock::new(|| {
     hash_methods([
-        "get_chips",
-        "get_mult",
-        "plus_chips",
-        "plus_mult",
-        "mult_mult",
-        "finish",
+        "score#get-chips",
+        "score#get-mult",
+        "score#plus-chips",
+        "score#plus-mult",
+        "score#mult-mult",
+        "score#finish",
     ])
 });
 
@@ -89,7 +89,7 @@ pub static REQUIRE_HASH_PREIMAGE_WASM_DIGEST: LazyLock<[u8; 32]> =
     LazyLock::new(|| Sha256::digest(&*REQUIRE_HASH_PREIMAGE_WASM).into());
 
 pub static REQUIRE_HASH_PREIMAGE_CREATE_METHODS: LazyLock<BTreeSet<(u64, u64, u64, u64)>> =
-    LazyLock::new(|| hash_methods(["consume"]));
+    LazyLock::new(|| hash_methods(["irequire-hash-preimage#consume"]));
 
 pub async fn bind_tcp_listener() -> anyhow::Result<(TcpListener, SocketAddr)> {
     let lis = TcpListener::bind((Ipv6Addr::LOCALHOST, 0))

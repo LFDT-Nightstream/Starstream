@@ -960,12 +960,16 @@ fn link_typed_utxo_instance<T: Host>(
 fn link_dynamic_utxo_function<T: Host>(
     linker: &mut LinkerInstance<T>,
     ty: types::ComponentFunc,
+    abi_name: Option<&str>,
     name: &str,
 ) -> wasmtime::Result<()> {
     let Some((_, Type::Borrow(..))) = ty.params().next() else {
         bail!("function does not take borrowed resource type as first parameter");
     };
-    let export_name = Arc::from(format!("[method]utxo.{name}"));
+    let export_name = match abi_name {
+        Some(abi) => Arc::from(format!("[method]utxo.{abi}-{name}")),
+        None => Arc::from(format!("[method]utxo.{name}")),
+    };
     linker.func_new_async(name, move |mut store, _ty, params, results| {
         let export_name = Arc::clone(&export_name);
         Box::new(async move {
@@ -1015,12 +1019,13 @@ fn link_dynamic_utxo_instance<T: Host>(
     engine: &Engine,
     linker: &mut LinkerInstance<T>,
     ty: &types::ComponentInstance,
+    abi_name: Option<&str>,
 ) -> wasmtime::Result<()> {
     for (name, types::ComponentExtern { ty, .. }) in ty.exports(engine) {
-        debug!(name, "linking dynamic UTXO instance item");
+        debug!(name, abi_name, "linking dynamic UTXO instance item");
         match ty {
             types::ComponentItem::ComponentFunc(ty) => {
-                link_dynamic_utxo_function(linker, ty, name)?
+                link_dynamic_utxo_function(linker, ty, abi_name, name)?
             }
             types::ComponentItem::CoreFunc(..) => {
                 bail!("dynamic UTXO instance core function imports unsupported")
@@ -1514,8 +1519,12 @@ fn link_instance<T: Host>(
 
         (Some(("starstream:effects", name)), ..) => link_effect_instance(engine, linker, ty, name),
 
+        (Some(("starstream:abi", abi_name)), ..) => {
+            link_dynamic_utxo_instance(engine, linker, ty, Some(abi_name))
+        }
+
         (Some(("starstream:contract", "dynamic-utxo")), ..) => {
-            link_dynamic_utxo_instance(engine, linker, ty)
+            link_dynamic_utxo_instance(engine, linker, ty, None)
         }
 
         (Some(("starstream:contract", "scripts")), ..) => {

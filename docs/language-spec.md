@@ -756,6 +756,8 @@ visibility modifier:
 - UTXO and token `storage` blocks — as well as locals kept alive across a `yield` in `main fn` — cannot hold resource handles (`Utxo`, `Token`, concrete `utxo`/`token` types, or ABI handles), even nested in structs, tuples, or enums (E0070).
 - Narrowing a UTXO handle with `if x is MyAbi { ... }` grants at most one method call per check, tracked across aliases; calling a narrowed handle inside a `while` loop requires re-checking `if x is MyAbi` inside the loop (E0049).
 - Every `utxo` declaration within a single contract (including across non-`contract;` helper modules reachable from the same contract entry) must have a unique name (E0012). Separate contracts may define UTXOs with the same name.
+- UTXO ABI method identity includes the declaring ABI name (`<abi>#<method>` in kebab-case, exported as `[method]utxo.<abi>-<method>` and dynamically imported under `starstream:abi/<abi>`). Two ABIs implemented on the same UTXO may declare methods with the same name (even with different signatures); calling such a method on a concrete UTXO handle is ambiguous (E0071) and must be disambiguated with `if handle is MyAbi`.
+- Because WIT converts identifiers to kebab-case, distinct Starstream names in the same WIT export or member namespace that normalize to the same kebab-case name (for example `fooBar` and `foo_bar`) are rejected during Wasm compilation with a source-attributed diagnostic.
 
 | Syntax rule                 | Type rule                                                                                        | Value rule                        |
 | --------------------------- | ------------------------------------------------------------------------------------------------ | --------------------------------- |

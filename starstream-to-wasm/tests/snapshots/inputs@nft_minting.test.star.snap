@@ -2303,13 +2303,13 @@ TypedProgram {
   (import "starstream:std/utxo-context" "[method]utxo-context.coroutine-id-self-index" (func (;15;) (type 7) (param i32) (result i32)))
   (import "starstream:std/ledger" "assert-transaction-signed-by" (func (;16;) (type 8) (param i64)))
   (import "starstream:effects/std" "token-released" (func (;17;) (type 0) (param i32)))
-  (import "starstream:contract/dynamic-utxo" "consume" (func (;18;) (type 0) (param i32)))
+  (import "starstream:abi/ipay-to-public-key" "consume" (func (;18;) (type 0) (param i32)))
   (import "starstream:self/pay-to-public-key" "[resource-drop]utxo" (func (;19;) (type 0) (param i32)))
   (import "[export]pay-to-public-key" "[resource-new]utxo" (func (;20;) (type 7) (param i32) (result i32)))
   (import "[export]pay-to-public-key" "[resource-drop]utxo" (func (;21;) (type 0) (param i32)))
   (import "starstream:self/pay-to-public-key" "upcast" (func (;22;) (type 7) (param i32) (result i32)))
   (import "starstream:self/pay-to-public-key" "[static]utxo.new" (func (;23;) (type 9) (param i64) (result i32)))
-  (import "starstream:self/pay-to-public-key" "[method]utxo.consume" (func (;24;) (type 0) (param i32)))
+  (import "starstream:self/pay-to-public-key" "[method]utxo.ipay-to-public-key-consume" (func (;24;) (type 0) (param i32)))
   (import "starstream:self/nft" "[resource-drop]token" (func (;25;) (type 0) (param i32)))
   (import "[export]nft" "[resource-new]token" (func (;26;) (type 7) (param i32) (result i32)))
   (import "[export]nft" "[resource-drop]token" (func (;27;) (type 0) (param i32)))
@@ -2343,7 +2343,7 @@ TypedProgram {
   (global (;15;) (mut i32) (i32.const 0))
   (global (;16;) (mut i32) (i32.const 0))
   (export "pay-to-public-key#[static]utxo.new" (func 40))
-  (export "pay-to-public-key#[method]utxo.consume" (func 42))
+  (export "pay-to-public-key#[method]utxo.ipay-to-public-key-consume" (func 42))
   (export "pay-to-public-key#get-storage" (func 44))
   (export "pay-to-public-key#set-storage" (func 45))
   (export "send-single-token" (func 47))
@@ -2391,10 +2391,10 @@ TypedProgram {
       (local.get 2))
     (call 10
       (global.get 1)
-      (i64.const -8176306661852515434)
-      (i64.const -6925212332898645045)
-      (i64.const -908562153280790436)
-      (i64.const -2385339763266749307))
+      (i64.const 4819215217727175802)
+      (i64.const 1281675022172184109)
+      (i64.const 7912562069248189649)
+      (i64.const -7441754943056327566))
     (local.get 2)
   )
   (func (;41;) (type 4)
@@ -2605,16 +2605,16 @@ TypedProgram {
       (local.get 2))
     (call 10
       (global.get 1)
-      (i64.const -7999386621096060259)
-      (i64.const -7873313623244412603)
-      (i64.const 891560959405775813)
-      (i64.const 325952469394846856))
+      (i64.const -2514336558799985491)
+      (i64.const -488885447539005155)
+      (i64.const -4277952621439345323)
+      (i64.const -4944135859045267074))
     (call 10
       (global.get 1)
-      (i64.const -8447611041305934833)
-      (i64.const 9210687620666134328)
-      (i64.const -147711670851912294)
-      (i64.const 2662964441257559120))
+      (i64.const 3419836472200534603)
+      (i64.const 244810433581308755)
+      (i64.const -3329720472136849961)
+      (i64.const 7105643209506143544))
     (local.get 2)
   )
   (func (;58;) (type 4)
@@ -2868,7 +2868,7 @@ TypedProgram {
                   (export (;0;) "consume" (func (type 4)))
                 )
               )
-              (import "starstream:contract/dynamic-utxo" (instance (;2;) (type 14)))
+              (import "starstream:abi/ipay-to-public-key" (instance (;2;) (type 14)))
               (type (;15;)
                 (instance
                   (alias outer 1 5 (type (;0;)))
@@ -2909,7 +2909,7 @@ TypedProgram {
                   (type (;10;) (func (param "recipient" 9) (result 2)))
                   (export (;1;) "[static]utxo.new" (func (type 10)))
                   (type (;11;) (func (param "self" 1)))
-                  (export (;2;) "[method]utxo.consume" (func (type 11)))
+                  (export (;2;) "[method]utxo.ipay-to-public-key-consume" (func (type 11)))
                 )
               )
               (import "starstream:self/pay-to-public-key" (instance (;5;) (type 21)))
@@ -2989,7 +2989,7 @@ TypedProgram {
                   (type (;9;) (func (param "utxo-context" 6) (param "recipient" 8) (result 2)))
                   (export (;0;) "[static]utxo.new" (func (type 9)))
                   (type (;10;) (func (param "self" 1)))
-                  (export (;1;) "[method]utxo.consume" (func (type 10)))
+                  (export (;1;) "[method]utxo.ipay-to-public-key-consume" (func (type 10)))
                   (type (;11;) (record (field "yield" s32) (field "recipient" s64) (field "yield1" s32) (field "yield1-v1" s64) (field "yield1-v2" s32)))
                   (export (;12;) "storage" (type (eq 11)))
                   (type (;13;) (func (param "self" 1) (result 12)))
@@ -3077,7 +3077,7 @@ package root:component;
 world root {
   import starstream:std/builtin;
   import starstream:std/utxo-context;
-  import starstream:contract/dynamic-utxo;
+  import starstream:abi/ipay-to-public-key;
   import starstream:effects/std;
   import starstream:std/ledger;
   import starstream:self/pay-to-public-key;
@@ -3100,7 +3100,7 @@ world root {
 
     resource utxo {
       new: static func(utxo-context: s-utxo-context, recipient: public-key) -> utxo;
-      consume: func();
+      ipay-to-public-key-consume: func();
     }
 
     record public-key {
@@ -3212,8 +3212,8 @@ package starstream:std {
 }
 
 
-package starstream:contract {
-  interface dynamic-utxo {
+package starstream:abi {
+  interface ipay-to-public-key {
     use starstream:std/builtin.{utxo as s-utxo};
 
     consume: func(self: borrow<s-utxo>);
@@ -3236,7 +3236,7 @@ package starstream:self {
 
     resource utxo {
       new: static func(recipient: public-key) -> utxo;
-      consume: func();
+      ipay-to-public-key-consume: func();
     }
 
     record public-key {
@@ -3285,10 +3285,10 @@ outputs: [
         UtxoCtx {
             methods: [
                 (
-                    10270437411857036182,
-                    11521531740810906571,
-                    17538181920428761180,
-                    16061404310442802309,
+                    4819215217727175802,
+                    1281675022172184109,
+                    7912562069248189649,
+                    11004989130653224050,
                 ),
             ],
             dropped: false,
@@ -3298,16 +3298,16 @@ outputs: [
         UtxoCtx {
             methods: [
                 (
-                    10447357452613491357,
-                    10573430450465139013,
-                    891560959405775813,
-                    325952469394846856,
+                    15932407514909566125,
+                    17957858626170546461,
+                    14168791452270206293,
+                    13502608214664284542,
                 ),
                 (
-                    9999133032403616783,
-                    9210687620666134328,
-                    18299032402857639322,
-                    2662964441257559120,
+                    3419836472200534603,
+                    244810433581308755,
+                    15117023601572701655,
+                    7105643209506143544,
                 ),
             ],
             dropped: false,
