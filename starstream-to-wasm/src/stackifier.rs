@@ -341,7 +341,12 @@ fn find_depth_forwards(seq: &[SeqItem], target_depth: usize) -> usize {
                 }
                 depth += 1;
             }
-            SeqItem::EndLoop(_) | SeqItem::EndBlock(_) => depth -= 1,
+            SeqItem::EndLoop(_) | SeqItem::EndBlock(_) => {
+                depth -= 1;
+                if depth < target_depth {
+                    last = seq.len();
+                }
+            }
         }
     }
     last
