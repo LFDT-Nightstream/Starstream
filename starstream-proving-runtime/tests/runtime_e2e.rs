@@ -20,7 +20,8 @@ use wasmparser::ValType;
 use wasmtime::bail;
 
 use crate::common::{
-    MINIMAL_METHOD_CALL, SCORE, STORAGE_COUNTER, TracedExecution, trace_coordination_script,
+    MINIMAL_METHOD_CALL, SCORE, STORAGE_COUNTER, TracedExecution, prover_options,
+    trace_coordination_script,
 };
 
 /// Batch size of the interleaving relation used by the checks below.
@@ -1016,26 +1017,92 @@ async fn explicit_metal_proving_rejects_an_unsupported_build() -> wasmtime::Resu
 mod proving {
     use super::*;
 
-    #[tokio::test]
-    #[ignore = "requires the trusted F′ package and a release build"]
-    async fn multi_segment_counter_proves_and_verifies() -> wasmtime::Result<()> {
-        use starstream_proving_runtime::{Engine, TransactionProver, decode_captured_execution};
-        let source = STORAGE_COUNTER
-            .replace(
-                "count = count + value;",
-                "let mut i = 0;
+    /// Each counter takes several steps.
+    fn long_counters(count: usize) -> String {
+        let (contract, _) = STORAGE_COUNTER
+            .split_once("script fn example()")
+            .expect("the counter followed by the example script");
+        let contract = contract.replace(
+            "count = count + value;",
+            "let mut i = 0;
              while (i < value) {
                  count = count + 1;
                  i = i + 1;
              }",
-            )
-            .replace("counter.add(13)", "counter.add(90)");
+        );
+        let calls = (0..count)
+            .map(|i| format!("let c{i} = CounterUtxo::new(55); c{i}.add(90);"))
+            .collect::<String>();
+        format!("{contract}script fn example() {{ {calls} }}")
+    }
+
+    #[tokio::test]
+    #[ignore = "requires the trusted F′ package; run with --release --features proof-tests -- --ignored"]
+    async fn a_long_run_and_a_minted_token_prove_jointly() -> wasmtime::Result<()> {
+        use starstream_proving_runtime::{
+            Engine, JointTransactionProver, decode_captured_execution,
+        };
         let (traced, registry) =
-            common::trace_coordination_script_with_registry(&source, "example").await?;
+            common::trace_coordination_script_with_registry(&long_counters(1), "example").await?;
+        let execution = decode_captured_execution(&registry, [])?;
+        let mut prover = JointTransactionProver::new(Engine::Auto);
+        let (proof, _) = prover.prove(&registry, &execution)?;
+        let rows = traced.instances[1].trace.len();
+        assert!(rows > proof.instances[1].size.segment_rows());
+        let verification = common::prepare_contract_verification(
+            &traced.wasm,
+            "example",
+            proof.instances.iter().map(|instance| instance.size),
+        )?;
+        prover.verify(&proof, &verification, &execution.transaction.statement)?;
+
+        let (traced, registry) =
+            common::trace_coordination_script_with_registry(MINT_PAYMENT, "mint-payment").await?;
+        let execution = decode_captured_execution(&registry, [])?;
+        assert_eq!(execution.transaction.statement.output_tokens.len(), 1);
+        let (proof, _) = prover.prove(&registry, &execution)?;
+        let verification =
+            minted_payment_verification(&traced.wasm, proof.instances.iter().map(|p| p.size))?;
+        prover.verify(&proof, &verification, &execution.transaction.statement)?;
+
+        let mut other = execution.transaction.statement.clone();
+        other.output_tokens.clear();
+        prover
+            .verify(&proof, &verification, &other)
+            .expect_err("a statement without the minted token");
+        Ok(())
+    }
+
+    #[tokio::test]
+    #[ignore = "requires the trusted F′ package; run with --release --features proof-tests -- --ignored"]
+    async fn more_long_runs_than_one_argument_holds_are_refused() -> wasmtime::Result<()> {
+        use starstream_proving_runtime::{
+            Engine, JointTransactionProver, decode_captured_execution,
+        };
+        let (_, registry) =
+            common::trace_coordination_script_with_registry(&long_counters(8), "example").await?;
+        let execution = decode_captured_execution(&registry, [])?;
+        let error = JointTransactionProver::new(Engine::Auto)
+            .prove(&registry, &execution)
+            .err()
+            .expect("nine runs of several steps");
+        assert!(
+            format!("{error:#}").contains("no pinned Akita row holds the claims"),
+            "{error:#}"
+        );
+        Ok(())
+    }
+
+    #[tokio::test]
+    #[ignore = "requires the trusted F′ package and a release build"]
+    async fn multi_segment_counter_proves_and_verifies() -> wasmtime::Result<()> {
+        use starstream_proving_runtime::{Engine, TransactionProver, decode_captured_execution};
+        let (traced, registry) =
+            common::trace_coordination_script_with_registry(&long_counters(1), "example").await?;
         let execution = decode_captured_execution(&registry, [])?;
         let rows = traced.instances[1].trace.len();
         eprintln!("counter rows={rows}");
-        let mut prover = TransactionProver::new(Engine::Optimized);
+        let mut prover = TransactionProver::new(Engine::Auto);
         let (proof, timings) = prover.prove(&registry, &execution)?;
         let size = proof.instances[1].size;
         eprintln!(
@@ -1043,7 +1110,11 @@ mod proving {
             rows.div_ceil(size.segment_rows())
         );
         assert!(rows > size.segment_rows());
-        let verification = common::prepare_contract_verification(&traced.wasm, "example", &proof)?;
+        let verification = common::prepare_contract_verification(
+            &traced.wasm,
+            "example",
+            proof.instances.iter().map(|instance| instance.size),
+        )?;
         prover.verify(&proof, &verification, &execution.transaction.statement)
     }
 
@@ -1054,13 +1125,13 @@ mod proving {
         let (traced, registry) =
             common::trace_coordination_script_with_registry(MINT_PAYMENT, "mint-payment").await?;
         let execution = decode_captured_execution(&registry, [])?;
-        let mut prover = TransactionProver::new(Engine::Optimized);
+        let mut prover = TransactionProver::new(Engine::Auto);
         let (proof, _) = prover.prove(&registry, &execution)?;
         let verification =
             minted_payment_verification(&traced.wasm, proof.instances.iter().map(|p| p.size))?;
         prover.verify(&proof, &verification, &execution.transaction.statement)?;
         drop(prover);
-        TransactionProver::new(Engine::Optimized).verify(
+        TransactionProver::new(Engine::Auto).verify(
             &proof,
             &verification,
             &execution.transaction.statement,
@@ -1094,7 +1165,7 @@ mod proving {
         let ids = [Coord(1), Utxo(0), Utxo(1)].map(|id| id.encoded());
         assert_ne!(traced.commitments[&ids[1]], traced.commitments[&ids[2]]);
         let wasm = traced.wasm;
-        let mut prover = TransactionProver::new(Engine::Optimized);
+        let mut prover = TransactionProver::new(Engine::Auto);
         let (cold, _) = prover.prove(&registry, &execution)?;
         let expected = cold
             .interleaving
@@ -1116,7 +1187,11 @@ mod proving {
                 .map_err(wasmtime::Error::from_anyhow)?
                 == expected
         );
-        let verification = common::prepare_contract_verification(&wasm, "spend", &warm)?;
+        let verification = common::prepare_contract_verification(
+            &wasm,
+            "spend",
+            warm.instances.iter().map(|instance| instance.size),
+        )?;
         prover.verify(&warm, &verification, &execution.transaction.statement)?;
         drop(warm);
 
@@ -1187,7 +1262,7 @@ mod proving {
             &fprime,
             &methods,
             &transaction.statement,
-            cfg!(feature = "metal"),
+            prover_options(),
         )?;
         let verifier =
             InterleavingVerifier::new(config, &fprime, &methods, &transaction.statement)?;

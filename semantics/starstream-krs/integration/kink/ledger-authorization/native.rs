@@ -66,7 +66,7 @@ async fn main() -> anyhow::Result<()> {
         "creation has one retained program"
     );
     ensure!(
-        created.proof.is_empty() && call.proof_stats.is_none(),
+        created.proof.is_empty() && call.proof_timings.is_none(),
         "proving must be disabled"
     );
     let [stored] = created.outputs.as_slice() else {

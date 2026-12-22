@@ -35,19 +35,22 @@ mod proving;
 #[cfg(feature = "proving")]
 mod transaction_proof;
 #[cfg(feature = "proving")]
-pub use transaction_proof::{attach_proof, verify_transaction_proof};
+pub use transaction_proof::{
+    attach_joint_proof, attach_proof, verify_joint_transaction_proof, verify_transaction_proof,
+};
 
 #[cfg(feature = "proving")]
-pub use proving::{TracedCall, VerificationSource, prepare_verification, prove};
+pub use proving::{TracedCall, VerificationSource, prepare_verification, prove, prove_joint};
 #[cfg(feature = "proving")]
 pub use starstream_proving_runtime::{
-    CapturedExecution, Engine as ProofEngine, PreparedVerification, ProofPhaseTimings,
-    ProofTimings, TransactionProof, TransactionProver, WasmProofTimings,
+    CapturedExecution, Engine as ProofEngine, JointProofTimings, JointTransactionProof,
+    JointTransactionProver, PreparedVerification, ProofPhaseTimings, ProofTimings,
+    TransactionProof, TransactionProver, WasmProofTimings,
 };
 
 /// Without the proving backend, callers can only pass `None` as the prover.
 #[cfg(not(feature = "proving"))]
-pub enum TransactionProver {}
+pub enum JointTransactionProver {}
 
 /// The tracing result when proving is disabled.
 #[cfg(not(feature = "proving"))]
@@ -191,7 +194,7 @@ pub async fn compile_contract(
 /// With proving enabled, the tracing result includes the loaded program sources
 /// needed for independent verification preparation.
 ///
-/// Supplying a prover attaches a proof and propagates tracing and proving errors.
+/// Supplying a prover attaches one joint proof and propagates tracing and proving errors.
 /// Otherwise the trace check is best-effort and its result accompanies the transaction.
 ///
 /// A failed call can leave entries in `store`'s resource table, so use a fresh `Store` after an
@@ -209,7 +212,7 @@ pub async fn call_coordination_script(
     nonces: BTreeMap<[u8; 32], u64>,
     results: &mut [Val],
     utxos: &mut Vec<Utxo<Arc<std::sync::Mutex<UtxoCtx>>>>,
-    prover: Option<&mut TransactionProver>,
+    prover: Option<&mut JointTransactionProver>,
 ) -> wasmtime::Result<(Transaction, wasmtime::Result<TracedCall>)> {
     let cx = store.data_mut();
     cx.next_coroutine.seed = coroutine_seed(&nonces);
@@ -409,9 +412,9 @@ pub async fn call_coordination_script(
     if let Some(prover) = prover {
         let mut call = execution.context("failed to check execution trace")?;
         let (proof, timings) =
-            prove(store, &call.execution, prover).context("failed to prove transaction")?;
+            prove_joint(store, &call.execution, prover).context("failed to prove transaction")?;
         let mut transaction = transaction;
-        let sizes = attach_proof(
+        attach_joint_proof(
             &mut transaction,
             digest,
             export.name(),
@@ -420,7 +423,7 @@ pub async fn call_coordination_script(
         )
         .map_err(wasmtime::Error::from_anyhow)
         .context("failed to attach transaction proof")?;
-        call.proof_stats = Some((timings, sizes));
+        call.proof_timings = Some(timings);
         return Ok((transaction, Ok(call)));
     }
     Ok((transaction, execution))

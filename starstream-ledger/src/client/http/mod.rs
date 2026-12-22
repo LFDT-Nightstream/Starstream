@@ -471,7 +471,7 @@ where
         nonces: BTreeMap<[u8; 32], u64>,
         results: &mut [Val],
         utxos: &mut Vec<Utxo<Arc<std::sync::Mutex<UtxoCtx>>>>,
-        prover: Option<&mut crate::client::runtime::TransactionProver>,
+        prover: Option<&mut crate::client::runtime::JointTransactionProver>,
     ) -> anyhow::Result<Transaction> {
         let (tx, execution) = call_coordination_script(
             store,

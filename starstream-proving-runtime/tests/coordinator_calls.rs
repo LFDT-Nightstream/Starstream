@@ -420,7 +420,7 @@ async fn cross_instance_payment_proof_round_trip() -> wasmtime::Result<()> {
         Engine, TransactionProver, VerificationProgram, prepare_verification,
     };
     let (store, contracts, execution) = trace_payment().await?;
-    let mut prover = TransactionProver::new(Engine::Optimized);
+    let mut prover = TransactionProver::new(Engine::Auto);
     let (proof, _) = prover.prove(store.data().wasm_trace_registry(), &execution)?;
     let find_image = |script| {
         let (id, _) = contracts

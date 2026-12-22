@@ -3,8 +3,13 @@
 //! Verification uses independently prepared programs and entry states.
 //! The caller still authenticates the component bytes and transaction statement.
 
+mod joint;
 mod wasm;
 mod wire;
+pub use joint::{
+    EncodedJointTransactionProof, JointProofTimings, JointTransactionProof, JointTransactionProver,
+    JointWasmInstance,
+};
 pub use wasm::{WasmProof, WasmProofContext};
 pub use wire::EncodedTransactionProof;
 
@@ -14,7 +19,8 @@ use std::thread::{ScopedJoinHandle, scope};
 use std::time::{Duration, Instant};
 
 use pgl_application::nebula;
-use pgl_wasm::nebula::{WasmSize, WasmStep};
+use pgl_starstream::live::{self, ProverOptions};
+use pgl_wasm::nebula::{WasmApplication, WasmSize, WasmStep};
 use pgl_wasm::{CommChainState, WasmStepState, WasmVmStep, WasmtimeTraceState};
 use starstream_interleaving_prover::proving::{
     CompressedInterleavingProof, InterleavingProver, InterleavingVerifier, Limits, ProofConfig,
@@ -34,13 +40,44 @@ const BATCH_SIZE: usize = 16;
 
 const MAX_CONCURRENT_WASM_PROOFS: usize = 2;
 
-/// Proving backend requested by the caller.
+/// Proving backend requested by the caller. A prover keeps the backend that it starts with, and
+/// that backend's failure is an error.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum Engine {
+    /// The fastest backend that opens on this host: Metal, or else the CPU.
     #[default]
-    Optimized,
+    Auto,
     Metal,
     Cuda,
+}
+
+impl Engine {
+    fn options(self) -> ProverOptions {
+        ProverOptions {
+            engine: match self {
+                Self::Metal => live::Engine::Metal,
+                Self::Auto | Self::Cuda => live::Engine::Auto,
+            },
+            ..Default::default()
+        }
+    }
+
+    fn require_supported(self) -> wasmtime::Result<()> {
+        match self {
+            Self::Auto => Ok(()),
+            Self::Metal
+                if cfg!(all(
+                    feature = "metal",
+                    target_os = "macos",
+                    target_arch = "aarch64"
+                )) =>
+            {
+                Ok(())
+            }
+            Self::Metal => bail!("Metal requires the metal feature and an Apple Silicon Mac"),
+            Self::Cuda => bail!("the CUDA engine is not connected to this crate"),
+        }
+    }
 }
 
 fn package(name: &str) -> wasmtime::Result<PathBuf> {
@@ -209,10 +246,11 @@ struct ProvedInstance {
 }
 
 impl WasmInput {
-    fn from_capture(
+    /// `loaded` returns the application of a size that the caller has built already.
+    fn from_capture<'a>(
         index: u32,
         captured: &WasmtimeTraceState,
-        circuits: &BTreeMap<CircuitId, Arc<WasmProofContext>>,
+        loaded: impl FnOnce(WasmSize) -> Option<&'a WasmApplication>,
     ) -> wasmtime::Result<Self> {
         let artifacts = captured.artifacts();
         let trace = pgl_wasm::traces_from_wasmtime_steps_with_host_events(
@@ -263,12 +301,8 @@ impl WasmInput {
 
         let size = WasmSize::for_run(&preload, &trace)
             .map_err(|error| wasmtime::format_err!("instance {index}: {error}"))?;
-        let program = match circuits
-            .iter()
-            .find(|((profile, _), _)| *profile == size)
-            .map(|(_, circuit)| circuit)
-        {
-            Some(circuit) => circuit.application.program(&preload)?,
+        let program = match loaded(size) {
+            Some(application) => application.program(&preload)?,
             None => size.application()?.program(&preload)?,
         };
         Ok(Self {
@@ -350,23 +384,6 @@ impl TransactionProver {
         }
     }
 
-    fn require_supported_engine(&self) -> wasmtime::Result<()> {
-        match self.engine {
-            Engine::Optimized => Ok(()),
-            Engine::Metal
-                if cfg!(all(
-                    feature = "metal",
-                    target_os = "macos",
-                    target_arch = "aarch64"
-                )) =>
-            {
-                Ok(())
-            }
-            Engine::Metal => bail!("Metal requires the metal feature and an Apple Silicon Mac"),
-            Engine::Cuda => bail!("the CUDA engine is not connected to this crate"),
-        }
-    }
-
     fn wasm_circuit(&mut self, input: &WasmInput) -> wasmtime::Result<&Arc<WasmProofContext>> {
         let key = circuit_id(input.size, &input.program);
         let shared = self
@@ -381,7 +398,7 @@ impl TransactionProver {
                 let context = WasmProofContext::load(
                     input.size,
                     &input.program,
-                    self.engine == Engine::Metal,
+                    self.engine.options(),
                     shared.as_ref().map(|c| &c.prover),
                 )?;
                 entry.insert(Arc::new(context))
@@ -402,7 +419,7 @@ impl TransactionProver {
                 &package("PGL_LIVE_FPRIME")?,
                 methods,
                 statement,
-                self.engine == Engine::Metal,
+                self.engine.options(),
             )
             .map_err(wasmtime::Error::from_anyhow)?;
             self.interleaving = Some(Arc::new(context));
@@ -416,25 +433,11 @@ impl TransactionProver {
         registry: &pgl_wasm::WasmtimeTraceRegistry,
         execution: &CapturedExecution,
     ) -> wasmtime::Result<(TransactionProof, ProofTimings)> {
-        self.require_supported_engine()?;
+        self.engine.require_supported()?;
         let mut timings = ProofTimings::default();
         let transaction = &execution.transaction;
-        let coroutines = coroutine_ids(execution)?;
-
-        let mut instances = Vec::with_capacity(coroutines.len());
-        let captured = registry
-            .instances()
-            .map_err(|error| wasmtime::format_err!("trace capture failed: {error}"))?
-            .collect::<Vec<_>>();
-        // Checked before any proof: an instance captured after `execution`
-        // was decoded must not be left out, and a missing one must not
-        // shift the others onto the wrong coroutine.
-        ensure!(
-            captured.len() == coroutines.len(),
-            "the registry holds {} instances but the execution has {} coroutines",
-            captured.len(),
-            coroutines.len()
-        );
+        let captured = captured_instances(registry, execution)?;
+        let mut instances = Vec::with_capacity(captured.len());
         let methods = method_dictionary(&transaction.trace);
         let started = Instant::now();
         if let Some(context) = &self.interleaving
@@ -448,15 +451,11 @@ impl TransactionProver {
         let cached = self
             .interleaving
             .as_ref()
-            .filter(|_| {
-                self.engine == Engine::Optimized
-                    && !coroutines.is_empty()
-                    && rayon::current_thread_index().is_none()
-            })
+            .filter(|_| !captured.is_empty() && rayon::current_thread_index().is_none())
             .cloned();
         let mut early_interleaving = None;
         let mut proof_wall = Duration::ZERO;
-        let mut inputs = captured.into_iter().zip(coroutines);
+        let mut inputs = captured.into_iter();
         let count = inputs.len();
         let leading = if cached.is_some() {
             count.saturating_sub(MAX_CONCURRENT_WASM_PROOFS)
@@ -508,7 +507,12 @@ impl TransactionProver {
                         .by_ref()
                         .take(count)
                         .try_for_each(|((index, captured), coroutine)| {
-                            let input = WasmInput::from_capture(index, captured, &self.wasm);
+                            let input = WasmInput::from_capture(index, captured, |size| {
+                                self.wasm
+                                    .iter()
+                                    .find(|((loaded, _), _)| *loaded == size)
+                                    .map(|(_, circuit)| &circuit.application)
+                            });
                             let circuit_reused = input.as_ref().is_ok_and(|input| {
                                 self.wasm
                                     .contains_key(&circuit_id(input.size, &input.program))
@@ -634,32 +638,12 @@ impl TransactionProver {
         expected: &PreparedVerification,
         statement: &TransactionStatement,
     ) -> wasmtime::Result<()> {
-        self.require_supported_engine()?;
-        ensure!(
-            expected.input_count() == statement.inputs.len(),
-            "missing verification program for a transaction input"
-        );
-        let token_count = statement.output_tokens.len();
-        ensure!(
-            expected.token_count() == token_count,
-            "token program bindings must cover every output token"
-        );
-        ensure!(
-            expected.input_token_count() == statement.input_tokens.len(),
-            "token program bindings must cover exactly the transaction input tokens"
-        );
-        ensure!(
-            proof
-                .instances
-                .iter()
-                .filter(|instance| matches!(
-                    CoroutineId::from_packed(instance.coroutine),
-                    Some(CoroutineId::Token(_))
-                ))
-                .count()
-                == token_count,
-            "missing or unexpected token instance"
-        );
+        self.engine.require_supported()?;
+        check_resource_programs(
+            expected,
+            statement,
+            proof.instances.iter().map(|instance| instance.coroutine),
+        )?;
         self.wasm_verifiers.retain(|key, _| {
             proof
                 .instances
@@ -687,15 +671,8 @@ impl TransactionProver {
                     }
                 },
             };
-            wasm::verify(
-                verifier,
-                instance.size,
-                program,
-                *initial,
-                instance.last,
-                &instance.proof,
-            )
-            .with_context(|| format!("instance {index} has an invalid proof"))?;
+            wasm::verify(verifier, program, *initial, instance.last, &instance.proof)
+                .with_context(|| format!("instance {index} has an invalid proof"))?;
         }
         let roots = trace_commitments(&proof.instances);
         if roots.len() != proof.instances.len() {
@@ -734,6 +711,63 @@ impl TransactionProver {
             .context("the interleaving proof is invalid")?;
         Ok(())
     }
+}
+
+/// Each input and token of the expected statement needs a verifier-selected program, and each
+/// token needs one proved instance.
+fn check_resource_programs(
+    expected: &PreparedVerification,
+    statement: &TransactionStatement,
+    coroutines: impl Iterator<Item = u32>,
+) -> wasmtime::Result<()> {
+    ensure!(
+        expected.input_count() == statement.inputs.len(),
+        "missing verification program for a transaction input"
+    );
+    let token_count = statement.output_tokens.len();
+    ensure!(
+        expected.token_count() == token_count,
+        "token program bindings must cover every output token"
+    );
+    ensure!(
+        expected.input_token_count() == statement.input_tokens.len(),
+        "token program bindings must cover exactly the transaction input tokens"
+    );
+    ensure!(
+        coroutines
+            .filter(|&coroutine| matches!(
+                CoroutineId::from_packed(coroutine),
+                Some(CoroutineId::Token(_))
+            ))
+            .count()
+            == token_count,
+        "missing or unexpected token instance"
+    );
+    Ok(())
+}
+
+type CapturedInstance<'a> = ((u32, &'a WasmtimeTraceState), CoroutineId);
+
+/// The captured instances and their coroutine IDs, in capture order.
+fn captured_instances<'a>(
+    registry: &'a pgl_wasm::WasmtimeTraceRegistry,
+    execution: &CapturedExecution,
+) -> wasmtime::Result<Vec<CapturedInstance<'a>>> {
+    let coroutines = coroutine_ids(execution)?;
+    let captured = registry
+        .instances()
+        .map_err(|error| wasmtime::format_err!("trace capture failed: {error}"))?
+        .collect::<Vec<_>>();
+    // Checked before any proof: an instance captured after `execution`
+    // was decoded must not be left out, and a missing one must not
+    // shift the others onto the wrong coroutine.
+    ensure!(
+        captured.len() == coroutines.len(),
+        "the registry holds {} instances but the execution has {} coroutines",
+        captured.len(),
+        coroutines.len()
+    );
+    Ok(captured.into_iter().zip(coroutines).collect())
 }
 
 /// Coroutine IDs in captured instance order.

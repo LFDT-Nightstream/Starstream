@@ -342,7 +342,7 @@ impl TracedExecution {
 pub fn prepare_contract_verification(
     wasm: &[u8],
     script: &str,
-    proof: &starstream_proving_runtime::TransactionProof,
+    sizes: impl IntoIterator<Item = starstream_proving_runtime::WasmSize>,
 ) -> wasmtime::Result<starstream_proving_runtime::PreparedVerification> {
     use starstream_proving_runtime::{VerificationProgram, prepare_verification};
 
@@ -358,7 +358,7 @@ pub fn prepare_contract_verification(
             new_tokens: &[],
             contract_digest: &digest,
         }],
-        proof.instances.iter().map(|instance| instance.size),
+        sizes,
     )
 }
 
@@ -634,6 +634,17 @@ pub fn check_wasm_constraints(execution: &TracedExecution) -> wasmtime::Result<(
     Ok(())
 }
 
+pub fn prover_options() -> pgl_starstream::live::ProverOptions {
+    pgl_starstream::live::ProverOptions {
+        engine: if cfg!(feature = "metal") {
+            pgl_starstream::live::Engine::Metal
+        } else {
+            pgl_starstream::live::Engine::Auto
+        },
+        ..Default::default()
+    }
+}
+
 /// Prove each WASM instance independently after checking its circuit constraints.
 pub fn prove_wasm_instances(execution: &TracedExecution) -> wasmtime::Result<()> {
     use pgl_wasm::nebula::WasmSize;
@@ -683,7 +694,7 @@ pub fn prove_wasm_instances(execution: &TracedExecution) -> wasmtime::Result<()>
         )) {
             std::collections::btree_map::Entry::Occupied(entry) => entry.into_mut(),
             std::collections::btree_map::Entry::Vacant(entry) => {
-                let context = WasmProofContext::new(size, &program, cfg!(feature = "metal"))?;
+                let context = WasmProofContext::new(size, &program, prover_options())?;
                 entry.insert(context)
             }
         };

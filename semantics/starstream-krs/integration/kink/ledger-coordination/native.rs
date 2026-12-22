@@ -36,7 +36,7 @@ impl Client for Input {
 }
 
 fn observe(transaction: &Transaction, call: &TracedCall, argument: u64) -> anyhow::Result<Value> {
-    ensure!(transaction.proof.is_empty() && call.proof_stats.is_none());
+    ensure!(transaction.proof.is_empty() && call.proof_timings.is_none());
     let [output] = transaction.outputs.as_slice() else {
         anyhow::bail!("expected one surviving output")
     };

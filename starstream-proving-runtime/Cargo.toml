@@ -81,3 +81,7 @@ required-features = ["prover"]
 [[test]]
 name = "rayon_proving"
 required-features = ["proof-tests"]
+
+[[test]]
+name = "joint_proof"
+required-features = ["proof-tests"]

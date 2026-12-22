@@ -12,8 +12,10 @@ pub use pgl_wasm::nebula::WasmSize;
 pub use pgl_wasm::{WasmTraceSink, WasmtimeTraceRegistry};
 
 pub use prove::{
-    EncodedTransactionProof, Engine, ProofPhaseTimings, ProofSizes, ProofTimings, TransactionProof,
-    TransactionProver, WasmInstanceProof, WasmProof, WasmProofContext, WasmProofTimings,
+    EncodedJointTransactionProof, EncodedTransactionProof, Engine, JointProofTimings,
+    JointTransactionProof, JointTransactionProver, JointWasmInstance, ProofPhaseTimings,
+    ProofSizes, ProofTimings, TransactionProof, TransactionProver, WasmInstanceProof, WasmProof,
+    WasmProofContext, WasmProofTimings,
 };
 pub use runtime::{enable_tracing, register_tracing_component};
 pub use templates::{

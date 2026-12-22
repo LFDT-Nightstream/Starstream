@@ -4,24 +4,19 @@ use minicbor::{Decode, Encode};
 use pgl_application::nebula::{Program, live as capture};
 use pgl_starstream::{
     Fq, Run,
-    live::{RunFold, RunProof, RunProver, RunVerifier},
+    live::{
+        ProverOptions, RunFold, RunProof, RunProver, RunVerifier,
+        application::{self, canonical_state, run_start},
+    },
 };
 use pgl_wasm::WasmStepState;
 use pgl_wasm::nebula::{WasmApplication, WasmSize, WasmStep, state_words};
 use protogalattice::Cpu;
-use starstream_interleaving_prover::proving::capture_inputs;
 use wasmtime::error::Context as _;
 use wasmtime::{Result, ensure};
 
 fn error(e: impl std::fmt::Debug) -> wasmtime::Error {
     wasmtime::format_err!("{e:?}")
-}
-
-fn canonical_state(state: WasmStepState) -> Result<Vec<Fq>> {
-    state_words(state)
-        .into_iter()
-        .map(|word| Fq::from_canonical(word).context("noncanonical WASM state"))
-        .collect()
 }
 
 /// Compressed argument for a single WASM instance and its final RAM commitment.
@@ -51,36 +46,32 @@ impl WasmProof {
     }
 }
 
-fn template(size: WasmSize, application: &WasmApplication, program: &Program) -> Result<Run> {
-    let geometry = size.geometry();
-    let circuit = capture::circuit(
-        &geometry,
+pub(super) fn template(application: &WasmApplication, program: &Program) -> Result<Run> {
+    application::template(
+        program,
         application,
         application.r1cs(),
         &WasmApplication::columns(),
-    )?;
-    capture_inputs::template(&geometry, circuit, capture::program_images(program).0)
-        .map_err(wasmtime::Error::from_anyhow)
+    )
+    .map_err(error)
 }
 
 pub(super) fn verifier(size: WasmSize, program: &Program) -> Result<RunVerifier> {
     RunVerifier::load(
         &super::package("PGL_LIVE_FPRIME")?,
-        &template(size, &size.application()?, program)?,
+        &template(&size.application()?, program)?,
     )
     .map_err(error)
 }
 
 pub(super) fn verify(
     verifier: &RunVerifier,
-    size: WasmSize,
     program: &Program,
     initial: WasmStepState,
     last: WasmStepState,
     proof: &WasmProof,
 ) -> Result<()> {
-    let start = capture_inputs::run_start(size.geometry(), program, state_words(initial))
-        .map_err(wasmtime::Error::from_anyhow)?;
+    let start = run_start(program, &state_words(initial)).map_err(error)?;
     let field = |word| Fq::from_canonical(word).context("noncanonical WASM RAM commitment");
     let [a, b, c, d] = proof.ram_commitment;
     verifier
@@ -88,7 +79,7 @@ pub(super) fn verify(
             &start,
             &RunProof {
                 steps: proof.steps,
-                final_state: canonical_state(last)?,
+                final_state: canonical_state(&state_words(last)).map_err(error)?,
                 ram_commitment: [field(a)?, field(b)?, field(c)?, field(d)?],
                 bytes: proof.argument.clone(),
             },
@@ -100,8 +91,6 @@ pub(super) fn verify(
 pub struct WasmProofContext {
     pub(super) application: WasmApplication,
     pub(super) prover: RunProver,
-    size: WasmSize,
-    template: Run,
 }
 
 pub(super) struct FoldedWasm<'a> {
@@ -123,33 +112,28 @@ impl FoldedWasm<'_> {
 }
 
 impl WasmProofContext {
-    /// Load the trusted F′ package. Requiring Metal fails if the backend is unavailable.
-    pub fn new(size: WasmSize, program: &Program, metal: bool) -> Result<Self> {
-        Self::load(size, program, metal, None)
+    /// Load the trusted F′ package. `Engine::Metal` fails if the GPU is unavailable.
+    pub fn new(size: WasmSize, program: &Program, options: ProverOptions) -> Result<Self> {
+        Self::load(size, program, options, None)
     }
 
     pub(super) fn load(
         size: WasmSize,
         program: &Program,
-        metal: bool,
+        options: ProverOptions,
         shared: Option<&RunProver>,
     ) -> Result<Self> {
         let application = size.application()?;
-        let mut template = template(size, &application, program)?;
         let prover = RunProver::load(
             &super::package("PGL_LIVE_FPRIME")?,
-            &template,
-            metal,
+            &template(&application, program)?,
+            options,
             shared,
         )
         .map_err(error)?;
-        template.rows = Vec::new();
-        template.declared_boolean = Vec::new();
         Ok(Self {
             application,
             prover,
-            size,
-            template,
         })
     }
 
@@ -176,11 +160,8 @@ impl WasmProofContext {
     ) -> Result<FoldedWasm<'a>> {
         let started = Instant::now();
         let mut captured = capture::Run::new(self.application.clone(), program, initial);
-        let geometry = self.size.geometry();
-        let start = capture_inputs::run_start(geometry, program, state_words(initial))
-            .map_err(wasmtime::Error::from_anyhow)?;
+        let start = run_start(program, &state_words(initial)).map_err(error)?;
         let mut fold = self.prover.start(cpu, &start).map_err(error)?;
-        let mut segment = self.template.clone();
         let mut proving = started.elapsed();
         let mut preparation = Duration::ZERO;
         let mut segments = segments.into_iter();
@@ -190,13 +171,12 @@ impl WasmProofContext {
             let part = part?;
             preparation += started.elapsed();
             let started = Instant::now();
-            capture_inputs::fill(&mut segment, captured.steps(&part)?);
-            fold.push(&segment).map_err(error)?;
+            fold.push_steps(&captured.steps(&part)?).map_err(error)?;
             proving += started.elapsed();
         }
         Ok(FoldedWasm {
             fold,
-            last: canonical_state(last)?,
+            last: canonical_state(&state_words(last)).map_err(error)?,
             proving,
             preparation,
         })
@@ -210,14 +190,7 @@ impl WasmProofContext {
         last: WasmStepState,
         proof: &WasmProof,
     ) -> Result<()> {
-        verify(
-            self.prover.verifier(),
-            self.size,
-            program,
-            initial,
-            last,
-            proof,
-        )
+        verify(self.prover.verifier(), program, initial, last, proof)
     }
 }
 

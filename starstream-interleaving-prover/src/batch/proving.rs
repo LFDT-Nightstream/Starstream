@@ -339,26 +339,19 @@ fn prepare_transaction(
 
 type PreparedInterleaving = (nebula::Program, PackedWitness, Vec<u64>);
 
-struct LiveInterleaving {
+/// The interleaving circuit of one configuration, with its trusted relation, starts and executions
+/// for a joint transaction proof.
+pub struct LiveInterleaving {
     batch: Batch,
     config: ProofConfig,
     app: R1csApplication<MemoryId>,
 }
 
 impl LiveInterleaving {
-    fn new(config: ProofConfig) -> Result<Self, ProvingError> {
+    pub fn new(config: ProofConfig) -> Result<Self, ProvingError> {
         let batch = Batch::new(config.batch_size)?;
         let app = application(&batch, &config)?;
         Ok(Self { batch, config, app })
-    }
-
-    fn circuit(&self) -> Result<nebula::live::Circuit, ProvingError> {
-        Ok(nebula::live::circuit(
-            &self.config.geometry,
-            &self.app,
-            &self.app,
-            self.batch.relation.columns(),
-        )?)
     }
 
     fn geometry(&self) -> nebula::Geometry {
@@ -530,6 +523,6 @@ fn check_final_state(
 #[cfg(test)]
 mod tests;
 
-pub mod capture_inputs;
+mod joint;
 mod standalone;
 pub use standalone::{CompressedInterleavingProof, InterleavingProver, InterleavingVerifier};

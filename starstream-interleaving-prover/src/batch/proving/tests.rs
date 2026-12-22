@@ -1,4 +1,5 @@
 use super::*;
+use pgl_starstream::live::ProverOptions;
 
 fn transaction_fixture() -> (Trace, TransactionStatement, crate::TraceCommitments) {
     use crate::ivc_state::CoroutineId::{Coord, Utxo};
@@ -128,8 +129,13 @@ fn transaction_proof_round_trip() -> anyhow::Result<()> {
     let config = ProofConfig::for_limits(Limits::SMALL_DEFAULTS, 3)?;
     let fprime = std::env::var("PGL_LIVE_FPRIME")?;
     let methods = method_dictionary(&trace);
-    let prover =
-        InterleavingProver::new(config.clone(), fprime.as_ref(), &methods, &statement, false)?;
+    let prover = InterleavingProver::new(
+        config.clone(),
+        fprime.as_ref(),
+        &methods,
+        &statement,
+        ProverOptions::default(),
+    )?;
     let proof = prover.prove(&trace, &statement, &roots)?;
     drop(prover);
     let verifier = InterleavingVerifier::new(config, fprime.as_ref(), &methods, &statement)?;
@@ -525,7 +531,13 @@ fn transaction_proof_timings() -> anyhow::Result<()> {
     let fprime = std::path::PathBuf::from(std::env::var("PGL_LIVE_FPRIME")?);
     let methods = method_dictionary(&trace);
     let start = std::time::Instant::now();
-    let prover = InterleavingProver::new(config.clone(), &fprime, &methods, &statement, false)?;
+    let prover = InterleavingProver::new(
+        config.clone(),
+        &fprime,
+        &methods,
+        &statement,
+        ProverOptions::default(),
+    )?;
     eprintln!("prover setup: {:?}", start.elapsed());
     let start = std::time::Instant::now();
     let proof = prover.prove(&trace, &statement, &roots)?;

@@ -247,7 +247,8 @@ enum ScriptCommand {
         #[arg(long, requires_all = ["network", "nonce", "output_envelope"])]
         sign_only: bool,
 
-        /// Attach and verify an execution proof. Circuit setup takes about a minute.
+        /// Attach and verify one proof of the whole execution, which publishes the final memory of
+        /// every contract instance it ran. Circuit setup takes about a minute.
         //
         // TODO: cache the circuits?
         #[cfg(feature = "proving")]
