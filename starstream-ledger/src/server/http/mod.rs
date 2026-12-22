@@ -27,19 +27,19 @@ use wrpc::{Codec, Decode, Header, RawCodec};
 use crate::cose::read_envelope;
 use crate::runtime::apply_state;
 use crate::server::wit::{self, ComponentExports};
-use crate::server::{Contract, Ctx, Ledger, OutputRef, Transaction, UtxoCtx};
+use crate::server::{Contract, Ctx, Ledger, OutputRef, TokenRef, Transaction, UtxoCtx};
 use crate::wrpc::bindings;
 use crate::wrpc::bindings::starstream::ledger::types::GetError;
 use crate::wrpc::unpack_val;
 use crate::wrpc::{
     LEDGER_ACCOUNT_INSTANCE, LEDGER_ADMIN_INSTANCE, LEDGER_BLOCK_INSTANCE,
     LEDGER_CONTRACT_INSTANCE, LEDGER_COROUTINE_INSTANCE, LEDGER_NETWORK_INSTANCE,
-    LEDGER_TRANSACTION_INSTANCE, LEDGER_UTXO_INSTANCE,
+    LEDGER_TOKEN_INSTANCE, LEDGER_TRANSACTION_INSTANCE, LEDGER_UTXO_INSTANCE,
 };
 use crate::{
     APPLICATION_COSE, APPLICATION_WASM, APPLICATION_WRPC, Action, Block, CoroutineId, Fund,
-    Message, Publish, TransactionInput, TransactionOutput, coroutine_seed, encode_digest,
-    parse_digest,
+    Message, Publish, TokenOrigin, TransactionInput, TransactionOutput, coroutine_seed,
+    encode_digest, parse_digest,
 };
 
 mod accept;
@@ -375,6 +375,30 @@ impl Ledger {
                 return Err(TransactionPostError::OutputCoroutineInvalid(index));
             }
         }
+        let mut minted: HashSet<_> = HashSet::default();
+        let mut output_token_ids = Vec::with_capacity(outputs.len());
+        for output in outputs {
+            let mut token_ids = Vec::with_capacity(output.tokens.len());
+            for token in &output.tokens {
+                let id = match &token.origin {
+                    TokenOrigin::Minted(index) => {
+                        if !minted.insert(*index) {
+                            return Err(TransactionPostError::TokenMintDuplicate(*index));
+                        }
+                        TokenRef {
+                            transaction: digest,
+                            index: *index,
+                        }
+                    }
+                    TokenOrigin::Carried(id) => TokenRef {
+                        transaction: id.transaction,
+                        index: id.index,
+                    },
+                };
+                token_ids.push(id);
+            }
+            output_token_ids.push(token_ids);
+        }
         let transaction = bindings::starstream::ledger::types::Transaction::from(transaction);
         let mut encoded = BytesMut::new();
         wrpc::pack((Ok::<_, GetError>(&transaction),), &mut encoded)
@@ -386,6 +410,7 @@ impl Ledger {
         }
         let mut accounts = self.accounts.write().await;
         let mut coroutines = self.coroutines.write().await;
+        let mut tokens = self.tokens.write().await;
         let mut blocks = self.blocks.write().await;
         for &(key, nonce) in &signer_nonces {
             let last_nonce = accounts
@@ -425,20 +450,40 @@ impl Ledger {
             {
                 return Err(TransactionPostError::OutputCoroutineMismatch(input));
             }
-            if output.tokens.len() < spent.tokens.len()
-                || !zip(&output.tokens, &spent.tokens).all(|(token, spent)| {
-                    token.contract == spent.contract
-                        && *token.instance == *spent.instance
-                        && *token.storage == *spent.storage
-                })
-            {
-                return Err(TransactionPostError::InputTokensDropped(input));
+        }
+        let mut spent_tokens: HashMap<_, _> = HashMap::default();
+        for ((input, spent), (tx, ..)) in zip(zip(0.., &spent_outputs), &resolved_inputs) {
+            for token in &spent.tokens {
+                let id = match &token.origin {
+                    TokenOrigin::Minted(index) => TokenRef {
+                        transaction: *tx,
+                        index: *index,
+                    },
+                    TokenOrigin::Carried(id) => TokenRef {
+                        transaction: id.transaction,
+                        index: id.index,
+                    },
+                };
+                spent_tokens.insert(id, (input, token));
             }
         }
-        for (input, spent) in zip(0.., &spent_outputs) {
-            if !spent.tokens.is_empty() && !continued_inputs.contains(&input) {
-                return Err(TransactionPostError::InputTokensDropped(input));
+        for (output, ids) in zip(&transaction.outputs, &output_token_ids) {
+            for (token, id) in zip(&output.tokens, ids) {
+                let bindings::starstream::ledger::types::TokenOrigin::Carried(token_id) =
+                    &token.origin
+                else {
+                    continue;
+                };
+                let Some((.., spent)) = spent_tokens.remove(id) else {
+                    return Err(TransactionPostError::TokenUnavailable((*token_id).into()));
+                };
+                if token.contract != spent.contract || *token.instance != *spent.instance {
+                    return Err(TransactionPostError::TokenMismatch((*token_id).into()));
+                }
             }
+        }
+        if let Some((input, ..)) = spent_tokens.into_values().min_by_key(|(input, ..)| *input) {
+            return Err(TransactionPostError::InputTokensDropped(input));
         }
         // TODO: Verify sum(inputs) >= sum(outputs) + fee
         for (key, nonce) in signer_nonces {
@@ -456,13 +501,17 @@ impl Ledger {
         }
         let outputs = (0..)
             .zip(transaction.outputs)
-            .map(|(index, output)| {
+            .zip(output_token_ids)
+            .map(|((index, output), ids)| {
                 let output = TransactionOutput::from(output);
                 let tip = OutputRef {
                     transaction: digest,
                     index,
                 };
                 coroutines.insert(output.coroutine, tip);
+                for id in ids {
+                    tokens.insert(id, output.coroutine);
+                }
                 Some(Arc::new(output))
             })
             .collect();
@@ -799,6 +848,26 @@ impl Ledger {
                             )
                             .ok_or(GetError::NotFound);
                         Ok((tip,))
+                    },
+                )
+                .await?
+            }
+            (LEDGER_TOKEN_INSTANCE, "get-coroutine") => {
+                reject_query(query)?;
+                wrpc::serve(
+                    req,
+                    async move |(id,): (bindings::starstream::ledger::types::TokenId,)| {
+                        let tokens = self.tokens.read().await;
+                        let coroutine = tokens
+                            .get(&TokenRef {
+                                transaction: id.transaction,
+                                index: id.index,
+                            })
+                            .map(|coroutine| {
+                                bindings::starstream::ledger::types::CoroutineId::from(*coroutine)
+                            })
+                            .ok_or(GetError::NotFound);
+                        Ok((coroutine,))
                     },
                 )
                 .await?

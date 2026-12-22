@@ -40,10 +40,23 @@ interface types {
         index: u32,
     }
 
+    record token-id {
+        transaction: list<u8, 32>,
+        index: u32,
+    }
+
+    variant token-origin {
+        /// Minted in this transaction, numbered in mint order.
+        minted(u32),
+        /// Minted in an earlier transaction.
+        carried(token-id),
+    }
+
     record transaction-token {
         contract: list<u8, 32>,
         instance: string,
         storage: list<u8>,
+        origin: token-origin,
     }
 
     record transaction-output {
@@ -112,6 +125,12 @@ interface coroutine {
     get-tip: func(id: coroutine-id) -> result<transaction-input, get-error>;
 }
 
+interface token {
+    use types.{coroutine-id, get-error, token-id};
+
+    get-coroutine: func(id: token-id) -> result<coroutine-id, get-error>;
+}
+
 interface network {
     get-name: func() -> string;
 }
@@ -123,5 +142,6 @@ world client {
     import contract;
     import transaction;
     import coroutine;
+    import token;
     import network;
 }

@@ -622,6 +622,22 @@ test("contract and UTXO method calls", async () => {
       [],
     ),
   ).toBe(52n);
+  const attach = await client.callCoordinationScript(
+    contract,
+    "attach-new-chip",
+    [{ transaction: spent, index: 0 }],
+    { signer: ADMIN_PUBLIC_KEY },
+  );
+  const attached = await client.submitTransaction(
+    ADMIN_SEED,
+    attach.transaction,
+  );
+  expect(
+    (await ledger.getTransaction(attached))?.outputs[0].tokens,
+  ).toMatchObject([{ instance: "chip", origin: { kind: "minted", value: 0 } }]);
+  expect(
+    await ledger.getTokenCoroutine({ transaction: attached, index: 0 }),
+  ).toEqual(output.coroutine);
   disposeOnFetch = true;
   await client.fund(ADMIN_SEED, ADMIN_PUBLIC_KEY, 1n);
   await expect(client.publishContract(ADMIN_SEED, wasm)).rejects.toThrow(

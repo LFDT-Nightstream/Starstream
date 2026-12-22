@@ -32,9 +32,9 @@ use starstream_ledger::client::{
 use starstream_ledger::server::Ledger;
 use starstream_ledger::wrpc::LEDGER_BLOCK_INSTANCE;
 use starstream_ledger::{
-    APPLICATION_COSE, APPLICATION_WRPC, CardanoCtx, CoroutineId, Envelope, Fund, Message,
-    Transaction, TransactionInput, TransactionOutput, TransactionToken, coroutine_seed,
-    encode_digest,
+    APPLICATION_COSE, APPLICATION_WRPC, CardanoCtx, CoroutineId, Envelope, Fund, Message, TokenId,
+    TokenOrigin, Transaction, TransactionInput, TransactionOutput, TransactionToken,
+    coroutine_seed, encode_digest,
 };
 use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
 use tokio_util::codec::Encoder as _;
@@ -919,6 +919,13 @@ script fn create() {{
 script fn touch(holder: Holder) {{
     holder.poke();
 }}
+
+script fn move_token(source: Holder) {{
+    let Option::Some(token) = MyToken::detach(source) else {{
+        return;
+    }};
+    token.attach(Holder::new());
+}}
 ",
         include_str!("../../starstream-to-wasm/tests/inputs/token_mint_burn.star")
     ))
@@ -966,6 +973,7 @@ script fn touch(holder: Holder) {{
         contract: digest,
         instance: "my-token".into(),
         storage: Box::from([1]),
+        origin: TokenOrigin::Minted(0),
     };
     assert_eq!(tx.outputs[0].tokens, slice::from_ref(&token));
     tx.outputs[0].tokens[0].contract = [0; 32];
@@ -974,9 +982,13 @@ script fn touch(holder: Holder) {{
     let tx = call("touch", Some(TransactionInput::new(created, 0)), 4).await;
     let unavailable = TransactionToken {
         contract: [0; 32],
-        ..token
+        origin: TokenOrigin::Carried(TokenId {
+            transaction: created,
+            index: 0,
+        }),
+        ..token.clone()
     };
-    assert_eq!(tx.outputs[0].tokens, [unavailable]);
+    assert_eq!(tx.outputs[0].tokens, slice::from_ref(&unavailable));
     let mut dropped = tx.clone();
     dropped.outputs[0].tokens.clear();
     let err = client
@@ -993,6 +1005,38 @@ script fn touch(holder: Holder) {{
         .unwrap();
     let got = client.get_transaction(touched).await.unwrap();
     assert_eq!(got, Some(tx));
+
+    let mut tx = call("create", None, 5).await;
+    tx.outputs[0].tokens.push(TransactionToken {
+        origin: TokenOrigin::Minted(1),
+        ..unavailable.clone()
+    });
+    let created = client.transact(ADMIN.clone(), NETWORK, tx).await.unwrap();
+    let id = TokenId {
+        transaction: created,
+        index: 0,
+    };
+    let tx = call("move-token", Some(TransactionInput::new(created, 0)), 6).await;
+    let [ref source, ref dest] = *tx.outputs else {
+        panic!("invalid outputs: {:?}", tx.outputs);
+    };
+    let unavailable = TransactionToken {
+        origin: TokenOrigin::Carried(TokenId {
+            index: 1,
+            ..id.clone()
+        }),
+        ..unavailable
+    };
+    assert_eq!(source.tokens, [unavailable]);
+    let carried = TransactionToken {
+        origin: TokenOrigin::Carried(id.clone()),
+        ..token
+    };
+    assert_eq!(dest.tokens, [carried]);
+    let holder = dest.coroutine;
+    client.transact(ADMIN.clone(), NETWORK, tx).await.unwrap();
+    let coroutine = client.get_token_coroutine(&id).await.unwrap();
+    assert_eq!(coroutine, Some(holder));
 
     shutdown.notify_one();
     ledger.await.expect("ledger task panicked")
