@@ -42,4 +42,8 @@ script fn attach_chip(c: Chip, prog: ScoreProgress) {
     c.attach(prog);
 }
 
+script fn attach_new_chip(prog: ScoreProgress) {
+    Chip::mint().attach(prog);
+}
+
 test "nothing" { }
