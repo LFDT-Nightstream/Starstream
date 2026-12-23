@@ -959,12 +959,15 @@ fn link_dynamic_utxo_function<T: Host>(
     let Some((_, Type::Borrow(..))) = ty.params().next() else {
         bail!("function does not take borrowed resource type as first parameter");
     };
-    let export_name = match abi_name {
+    let expected_external_id =
+        abi_name.map(|abi| Arc::<str>::from(format!("starstream:abi/{abi}#{name}")));
+    let fallback_export_name = match abi_name {
         Some(abi) => Arc::from(format!("[method]utxo.{abi}-{name}")),
         None => Arc::from(format!("[method]utxo.{name}")),
     };
     linker.func_new_async(name, move |mut store, _ty, params, results| {
-        let export_name = Arc::clone(&export_name);
+        let expected_external_id = expected_external_id.clone();
+        let fallback_export_name = Arc::clone(&fallback_export_name);
         Box::new(async move {
             let Some(Val::Resource(utxo)) = params.first() else {
                 bail!("first parameter is not a resource")
@@ -973,15 +976,36 @@ fn link_dynamic_utxo_function<T: Host>(
             let &Utxo {
                 ref instance,
                 instance_idx,
+                ref instance_name,
                 resource,
                 ref ended,
                 ..
             } = store.data_mut().table().get(&utxo)?;
             ensure!(!ended.load(Ordering::Relaxed), "UTXO has ended");
             let instance = instance.clone();
+            let instance_name = Arc::clone(instance_name);
+            let resolved_export_name = expected_external_id.as_deref().and_then(|target_id| {
+                let component = instance.component();
+                let engine = component.engine();
+                let types::ComponentExtern {
+                    ty: types::ComponentItem::ComponentInstance(inst_ty),
+                    ..
+                } = component
+                    .component_type()
+                    .get_export(engine, &instance_name)?
+                else {
+                    return None;
+                };
+                inst_ty.exports(engine).find_map(|(export_name, ext)| {
+                    (ext.external_id == Some(target_id)).then(|| export_name.to_owned())
+                })
+            });
+            let export_name = resolved_export_name
+                .as_deref()
+                .unwrap_or(&fallback_export_name);
             let idx = instance
                 .instance
-                .get_export_index(&mut store, Some(&instance_idx), &export_name)
+                .get_export_index(&mut store, Some(&instance_idx), export_name)
                 .context("method export index not found")?;
             let params = {
                 let mut ps = Vec::with_capacity(params.len());
@@ -1512,8 +1536,8 @@ fn link_instance<T: Host>(
 
         (Some(("starstream:effects", name)), ..) => link_effect_instance(engine, linker, ty, name),
 
-        (Some(("starstream:abi", abi_name)), ..) => {
-            link_dynamic_utxo_instance(engine, linker, ty, Some(abi_name))
+        (Some(("starstream:abi", name)), ..) => {
+            link_dynamic_utxo_instance(engine, linker, ty, Some(name))
         }
 
         (Some(("starstream:contract", "dynamic-utxo")), ..) => {
@@ -2230,6 +2254,7 @@ impl<T: Host> Contract<T> {
         utxo: &UtxoExport,
         name: &str,
         ty: types::ComponentFunc,
+        external_id: Option<&str>,
     ) -> wasmtime::Result<MethodExport> {
         let idx = self
             .pre
@@ -2242,20 +2267,26 @@ impl<T: Host> Contract<T> {
         if resource_ty != utxo.resource_ty {
             bail!("resource type does not match UTXO resource type");
         }
-        Ok(MethodExport { ty, idx })
+        Ok(MethodExport {
+            ty,
+            idx,
+            external_id: external_id.map(Arc::from),
+        })
     }
 
     /// Get a method of an exported UTXO by name
     #[instrument(level = "trace", skip_all)]
     pub fn get_utxo_method(&self, utxo: &UtxoExport, name: &str) -> wasmtime::Result<MethodExport> {
-        let types::ComponentExtern { ty, .. } = utxo
+        let types::ComponentExtern {
+            ty, external_id, ..
+        } = utxo
             .instance_ty
             .get_export(self.pre.engine(), name)
             .context("export not found")?;
         let types::ComponentItem::ComponentFunc(ty) = ty else {
             bail!("export is not a function")
         };
-        self.get_utxo_method_typed(utxo, name, ty)
+        self.get_utxo_method_typed(utxo, name, ty, external_id)
     }
 
     /// Iterate over exported UTXO methods along with their names
@@ -2265,10 +2296,16 @@ impl<T: Host> Contract<T> {
         utxo: &'a UtxoExport,
     ) -> impl Iterator<Item = (&'a str, wasmtime::Result<MethodExport>)> {
         utxo.instance_ty.exports(self.pre.engine()).filter_map(
-            move |(name, types::ComponentExtern { ty, .. })| match ty {
-                types::ComponentItem::ComponentFunc(ty) if name.starts_with("[method]") => {
-                    Some((name, self.get_utxo_method_typed(utxo, name, ty)))
-                }
+            move |(
+                name,
+                types::ComponentExtern {
+                    ty, external_id, ..
+                },
+            )| match ty {
+                types::ComponentItem::ComponentFunc(ty) if name.starts_with("[method]") => Some((
+                    name,
+                    self.get_utxo_method_typed(utxo, name, ty, external_id),
+                )),
                 _ => None,
             },
         )
@@ -2791,12 +2828,18 @@ impl TokenBurnExport {
 pub struct MethodExport {
     ty: types::ComponentFunc,
     idx: ComponentExportIndex,
+    external_id: Option<Arc<str>>,
 }
 
 impl MethodExport {
     #[must_use]
     pub fn ty(&self) -> &types::ComponentFunc {
         &self.ty
+    }
+
+    #[must_use]
+    pub fn external_id(&self) -> Option<&str> {
+        self.external_id.as_deref()
     }
 }
 

@@ -970,7 +970,7 @@ script fn create() {
 
     let input = TransactionInput::new(digest, 0);
     let err = client
-        .call_utxo_method(&input, "spin", &[])
+        .call_utxo_method(&input, "spin-spin", &[])
         .await
         .expect_err("non-terminating method must run out of fuel");
     assert_eq!(
@@ -979,7 +979,7 @@ script fn create() {
     );
 
     let err = client
-        .call_utxo_method(&input, "fail", &[])
+        .call_utxo_method(&input, "spin-fail", &[])
         .await
         .expect_err("`error` must trap");
     assert_eq!(
@@ -988,7 +988,7 @@ script fn create() {
     );
 
     let rx = client
-        .call_utxo_method(&input, "get", &[])
+        .call_utxo_method(&input, "spin-get", &[])
         .await
         .expect("ledger must keep serving after a trap");
     assert_eq!(rx, [0].as_slice());

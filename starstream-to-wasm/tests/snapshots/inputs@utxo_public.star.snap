@@ -5410,10 +5410,10 @@ TypedProgram {
       (local.get 1))
     (call 10
       (global.get 1)
-      (i64.const -3824756719554253005)
-      (i64.const 3926599756108778538)
-      (i64.const 1945651990798822377)
-      (i64.const -9107062775009857187))
+      (i64.const 7544893295689332710)
+      (i64.const 3756817848686107752)
+      (i64.const -3842148324894509885)
+      (i64.const 1842568391963131513))
     (call 10
       (global.get 1)
       (i64.const -4992487955248509468)
@@ -5491,10 +5491,10 @@ TypedProgram {
         (local.get 1))
       (call 10
         (global.get 1)
-        (i64.const -3824756719554253005)
-        (i64.const 3926599756108778538)
-        (i64.const 1945651990798822377)
-        (i64.const -9107062775009857187))
+        (i64.const 7544893295689332710)
+        (i64.const 3756817848686107752)
+        (i64.const -3842148324894509885)
+        (i64.const 1842568391963131513))
       (call 10
         (global.get 1)
         (i64.const -4992487955248509468)
@@ -5835,7 +5835,7 @@ TypedProgram {
                   (type (;10;) (func (param "self" 1) (param "x" s64) (result s64)))
                   (export (;3;) "[method]utxo.add" (func (type 10)))
                   (type (;11;) (func (param "self" 1)))
-                  (export (;4;) "[method]utxo.extra-extra" (func (type 11)))
+                  (export (;4;) "[method]utxo.extra-extra" (external-id "starstream:abi/extra#extra") (func (type 11)))
                   (type (;12;) (record (field "yield" s32) (field "count" s64) (field "yield1" s32) (field "yield1-v1" s32) (field "yield2" s32) (field "yield2-v1" s32) (field "yield3" s32) (field "yield3-v1" s32) (field "yield4" s32) (field "yield4-v1" s32) (field "yield5" s32) (field "yield5-v1" s32)))
                   (export (;13;) "storage" (type (eq 12)))
                   (type (;14;) (func (param "self" 1) (result 13)))
@@ -5896,6 +5896,7 @@ world root {
       new: static func(utxo-context: s-utxo-context) -> utxo;
       other: static func(utxo-context: s-utxo-context) -> utxo;
       add: func(x: s64) -> s64;
+      @external-id("starstream:abi/extra\u{23}extra")
       extra-extra: func();
     }
 
@@ -6033,10 +6034,10 @@ outputs: [
         UtxoCtx {
             methods: [
                 (
-                    14621987354155298611,
-                    3926599756108778538,
-                    1945651990798822377,
-                    9339681298699694429,
+                    7544893295689332710,
+                    3756817848686107752,
+                    14604595748815041731,
+                    1842568391963131513,
                 ),
                 (
                     13454256118461042148,

@@ -439,14 +439,14 @@ test("contract and UTXO method calls", async () => {
   expect(await ledger.getBlockHeight()).toBe(height + 3n);
 
   expect(await ledger.getUtxoWit(example)).toContain(
-    "get-chips: func() -> u64;",
+    "score-get-chips: func() -> u64;",
   );
   const utxoWitWasm = await ledger.getUtxoWitWasm(example);
   expect(utxoWitWasm?.subarray(0, 4)).toEqual(WASM_MAGIC);
   expect(
     await ledger.callUtxoMethod(
       example,
-      "get-chips",
+      "score-get-chips",
       { result: starstream.t.u64 },
       [],
     ),
@@ -454,7 +454,7 @@ test("contract and UTXO method calls", async () => {
   expect(
     await ledger.callUtxoMethod(
       example,
-      "get-mult",
+      "score-get-mult",
       { result: starstream.t.u64 },
       [],
     ),
@@ -462,7 +462,7 @@ test("contract and UTXO method calls", async () => {
   expect(
     await ledger.callUtxoMethod(
       example,
-      "plus-chips",
+      "score-plus-chips",
       { params: [starstream.t.u64] },
       [1n],
     ),
@@ -470,12 +470,12 @@ test("contract and UTXO method calls", async () => {
   expect(
     await ledger.callUtxoMethod(
       example,
-      "get-chips",
+      "score-get-chips",
       { result: starstream.t.u64 },
       [],
     ),
   ).toBe(42n);
-  const methods = ["get-chips", "get-mult"];
+  const methods = ["score-get-chips", "score-get-mult"];
   expect(
     await Promise.all(
       Array.from({ length: 32 }, (_, i) =>
@@ -491,7 +491,7 @@ test("contract and UTXO method calls", async () => {
   await expect(
     ledger.callUtxoMethod(
       example,
-      "plus-chips",
+      "score-plus-chips",
       { params: [starstream.t.u64] },
       [],
     ),
@@ -541,12 +541,12 @@ test("contract and UTXO method calls", async () => {
   );
   const utxoMethods = await client.getUtxoMethods(contract, "score-progress");
   expect(utxoMethods).toContainEqual({
-    name: "get-chips",
+    name: "score-get-chips",
     params: [],
     result: starstream.t.u64,
   });
   expect(utxoMethods).toContainEqual({
-    name: "plus-chips",
+    name: "score-plus-chips",
     params: [{ name: expect.any(String), ty: starstream.t.u64 }],
     result: undefined,
   });
@@ -596,12 +596,12 @@ test("contract and UTXO method calls", async () => {
     index: 0,
   });
   expect(await ledger.getUtxoWit({ transaction, index: 0 })).toContain(
-    "get-chips: func() -> u64;",
+    "score-get-chips: func() -> u64;",
   );
   expect(
     await ledger.callUtxoMethod(
       { transaction, index: 0 },
-      "get-chips",
+      "score-get-chips",
       { result: starstream.t.u64 },
       [],
     ),
@@ -616,7 +616,7 @@ test("contract and UTXO method calls", async () => {
   expect(
     await ledger.callUtxoMethod(
       { transaction: spent, index: 0 },
-      "get-chips",
+      "score-get-chips",
       { result: starstream.t.u64 },
       [],
     ),

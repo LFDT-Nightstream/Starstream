@@ -123,12 +123,12 @@ static PROGRESS_UTXO: LazyLock<ProgressUtxo> =
 /// The methods of the `Score` ABI, in declaration (and `yield`) order.
 static METHODS: LazyLock<[(u64, u64, u64, u64); 6]> = LazyLock::new(|| {
     [
-        "score#get-chips",
-        "score#get-mult",
-        "score#plus-chips",
-        "score#plus-mult",
-        "score#mult-mult",
-        "score#finish",
+        "starstream:abi/score#get-chips",
+        "starstream:abi/score#get-mult",
+        "starstream:abi/score#plus-chips",
+        "starstream:abi/score#plus-mult",
+        "starstream:abi/score#mult-mult",
+        "starstream:abi/score#finish",
     ]
     .map(method_hash)
 });

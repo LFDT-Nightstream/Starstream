@@ -3600,10 +3600,10 @@ TypedProgram {
       (local.get 2))
     (call 11
       (global.get 1)
-      (i64.const 3783594067928913189)
-      (i64.const -7714832414612386457)
-      (i64.const -634622205720318113)
-      (i64.const 7108548367103976468))
+      (i64.const 863732761967313904)
+      (i64.const -8878968352286072573)
+      (i64.const 4207354863841221575)
+      (i64.const -5877618903569215934))
     (local.get 2)
   )
   (func (;26;) (type 5)
@@ -3814,7 +3814,7 @@ TypedProgram {
                   (type (;8;) (func (param "hash" u64) (result 2)))
                   (export (;1;) "[static]utxo.create" (func (type 8)))
                   (type (;9;) (func (param "self" 1) (param "preimage" u64)))
-                  (export (;2;) "[method]utxo.irequire-hash-preimage-consume" (func (type 9)))
+                  (export (;2;) "[method]utxo.irequire-hash-preimage-consume" (external-id "starstream:abi/irequire-hash-preimage#consume") (func (type 9)))
                 )
               )
               (import "starstream:self/require-hash-preimage" (instance (;4;) (type 16)))
@@ -3834,7 +3834,7 @@ TypedProgram {
                   (type (;7;) (func (param "utxo-context" 6) (param "hash" u64) (result 2)))
                   (export (;0;) "[static]utxo.create" (func (type 7)))
                   (type (;8;) (func (param "self" 1) (param "preimage" u64)))
-                  (export (;1;) "[method]utxo.irequire-hash-preimage-consume" (func (type 8)))
+                  (export (;1;) "[method]utxo.irequire-hash-preimage-consume" (external-id "starstream:abi/irequire-hash-preimage#consume") (func (type 8)))
                   (type (;9;) (record (field "yield" s32) (field "hash" s64) (field "yield1" s32) (field "yield1-v1" s64) (field "yield1-v2" s32)))
                   (export (;10;) "storage" (type (eq 9)))
                   (type (;11;) (func (param "self" 1) (result 10)))
@@ -3889,6 +3889,7 @@ world root {
 
     resource utxo {
       create: static func(utxo-context: s-utxo-context, hash: u64) -> utxo;
+      @external-id("starstream:abi/irequire-hash-preimage\u{23}consume")
       irequire-hash-preimage-consume: func(preimage: u64);
     }
 
@@ -3952,6 +3953,7 @@ package starstream:self {
 
     resource utxo {
       create: static func(hash: u64) -> utxo;
+      @external-id("starstream:abi/irequire-hash-preimage\u{23}consume")
       irequire-hash-preimage-consume: func(preimage: u64);
     }
 
@@ -3976,9 +3978,9 @@ panic: call_coordination_script: failed to call function
 Caused by:
     0: failed to call function
     1: error while executing at wasm backtrace:
-    0:    0xc50 - <unknown>!<wasm function 27>
-    1:    0xcd3 - <unknown>!<wasm function 32>
-    2:    0xcf6 - <unknown>!<wasm function 35>
+    0:    0xc80 - <unknown>!<wasm function 27>
+    1:    0xd03 - <unknown>!<wasm function 32>
+    2:    0xd26 - <unknown>!<wasm function 35>
     2: wasm trap: wasm `unreachable` instruction executed
 
 ==== Test: Alive UTXO ====
@@ -3988,10 +3990,10 @@ outputs: [
         UtxoCtx {
             methods: [
                 (
-                    3783594067928913189,
-                    10731911659097165159,
-                    17812121867989233503,
-                    7108548367103976468,
+                    863732761967313904,
+                    9567775721423479043,
+                    4207354863841221575,
+                    12569125170140335682,
                 ),
             ],
             dropped: false,

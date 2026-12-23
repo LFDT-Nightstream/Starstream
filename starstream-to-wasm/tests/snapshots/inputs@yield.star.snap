@@ -471,10 +471,10 @@ TypedProgram {
       (local.get 2))
     (call 10
       (global.get 1)
-      (i64.const -5461871915843048432)
-      (i64.const 5384013540281465619)
-      (i64.const -6769111387692766055)
-      (i64.const 5711944671961274459))
+      (i64.const 8215578706038299462)
+      (i64.const -2177019401848739170)
+      (i64.const -5307386856897904888)
+      (i64.const 1652143886770903756))
     (local.get 2)
   )
   (func (;25;) (type 4)
@@ -628,7 +628,7 @@ TypedProgram {
                   (type (;8;) (func (param "x" s32) (result 2)))
                   (export (;1;) "[static]utxo.hello-utxo" (func (type 8)))
                   (type (;9;) (func (param "self" 1)))
-                  (export (;2;) "[method]utxo.foo-foo" (func (type 9)))
+                  (export (;2;) "[method]utxo.foo-foo" (external-id "starstream:abi/foo#foo") (func (type 9)))
                 )
               )
               (import "starstream:self/my-utxo" (instance (;3;) (type 15)))
@@ -648,7 +648,7 @@ TypedProgram {
                   (type (;7;) (func (param "utxo-context" 6) (param "x" s32) (result 2)))
                   (export (;0;) "[static]utxo.hello-utxo" (func (type 7)))
                   (type (;8;) (func (param "self" 1)))
-                  (export (;1;) "[method]utxo.foo-foo" (func (type 8)))
+                  (export (;1;) "[method]utxo.foo-foo" (external-id "starstream:abi/foo#foo") (func (type 8)))
                   (type (;9;) (record (field "yield" s32) (field "yield1" s32) (field "yield1-v1" s32) (field "yield1-v2" s32)))
                   (export (;10;) "storage" (type (eq 9)))
                   (type (;11;) (func (param "self" 1) (result 10)))
@@ -685,6 +685,7 @@ world root {
 
     resource utxo {
       hello-utxo: static func(utxo-context: s-utxo-context, x: s32) -> utxo;
+      @external-id("starstream:abi/foo\u{23}foo")
       foo-foo: func();
     }
 
@@ -747,6 +748,7 @@ package starstream:self {
 
     resource utxo {
       hello-utxo: static func(x: s32) -> utxo;
+      @external-id("starstream:abi/foo\u{23}foo")
       foo-foo: func();
     }
 

@@ -55,6 +55,9 @@ pub(crate) struct CoordinatorAbis {
     /// Effect imports whose result, and effect handler exports whose
     /// parameters or result, hold a handle or pass through memory.
     pub unsupported_effects: HashSet<String>,
+    /// Method identities (`external-id`) keyed by `(interface_name, function_name)`
+    /// for imported and exported resource methods.
+    pub method_identities: BTreeMap<(String, String), String>,
 }
 
 fn error(message: impl Into<String>) -> TemplateBuildError {
@@ -115,6 +118,12 @@ impl CoordinatorAbis {
                 || name.starts_with("starstream:token/"))
                 && let WorldItem::Interface { id, .. } = item
             {
+                for (func_name, function) in &resolve.interfaces[*id].functions {
+                    if let Some(external_id) = &function.external_id {
+                        abis.method_identities
+                            .insert((name.clone(), func_name.clone()), external_id.clone());
+                    }
+                }
                 abis.constructor_imports
                     .insert(name.clone(), types.signatures(*id, false)?);
             }
@@ -173,6 +182,12 @@ impl CoordinatorAbis {
                     && interface.types.get("token") == Some(&resource)
                 {
                     abis.token_interfaces.insert(name.clone());
+                }
+                for (func_name, function) in &interface.functions {
+                    if let Some(external_id) = &function.external_id {
+                        abis.method_identities
+                            .insert((name.clone(), func_name.clone()), external_id.clone());
+                    }
                 }
                 abis.constructor_exports
                     .insert(name.clone(), types.signatures(*id, true)?);

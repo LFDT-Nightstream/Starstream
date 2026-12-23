@@ -446,7 +446,7 @@ TypedProgram {
                   (type (;1;) (borrow 0))
                   (type (;2;) (own 0))
                   (type (;3;) (func (param "self" 1) (result s32)))
-                  (export (;0;) "[method]utxo.my-abi-hello" (func (type 3)))
+                  (export (;0;) "[method]utxo.my-abi-hello" (external-id "starstream:abi/my-abi#hello") (func (type 3)))
                   (type (;4;) (record (field "yield" s32)))
                   (export (;5;) "storage" (type (eq 4)))
                   (type (;6;) (func (param "self" 1) (result 5)))
@@ -486,6 +486,7 @@ world root {
     use starstream:std/utxo-context.{utxo-context as s-utxo-context};
 
     resource utxo {
+      @external-id("starstream:abi/my-abi\u{23}hello")
       my-abi-hello: func() -> s32;
     }
 

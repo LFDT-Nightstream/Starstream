@@ -31,7 +31,7 @@ const UNIT: StarstreamValue = StarstreamValue::UNIT_VALUE;
 const EFFECT_REENTRY: &str = r#"
     abi Foo {
         effect Hello();
-        event Log(point: u32);
+        event Log(pub point: u32);
     }
 
     script fn main() {
@@ -471,7 +471,7 @@ fn expected_minimal_method_call_traces(
         Step::ReceiveNewResourceHandle {
             resource: Out(resource),
         },
-        call(resource, "accept", 13),
+        call(resource, "starstream:abi/method-call#accept", 13),
         receive_call_result(),
         ret(),
     ]);
@@ -480,9 +480,9 @@ fn expected_minimal_method_call_traces(
             constructor,
             arguments: u64_root(55),
         },
-        register("accept"),
+        register("starstream:abi/method-call#accept"),
         ret(),
-        enter("accept", 13),
+        enter("starstream:abi/method-call#accept", 13),
         ret(),
     ]);
     [coordinator, utxo]
@@ -491,7 +491,11 @@ fn expected_minimal_method_call_traces(
 /// What the runtime emits for `examples/score.star`'s `example` script.
 fn expected_score_traces(execution: &TracedExecution, resource: ResourceHandle) -> [Trace; 2] {
     let constructor = constructor(execution, "score-progress");
-    let calls = [("plus_chips", 42), ("plus_mult", 2), ("mult_mult", 200)];
+    let calls = [
+        ("starstream:abi/score#plus-chips", 42),
+        ("starstream:abi/score#plus-mult", 2),
+        ("starstream:abi/score#mult-mult", 200),
+    ];
     let mut coordinator = vec![
         Step::NewUtxo {
             constructor,
@@ -512,12 +516,12 @@ fn expected_score_traces(execution: &TracedExecution, resource: ResourceHandle) 
     }];
     utxo.extend(
         [
-            "get_chips",
-            "get_mult",
-            "plus_chips",
-            "plus_mult",
-            "mult_mult",
-            "finish",
+            "starstream:abi/score#get-chips",
+            "starstream:abi/score#get-mult",
+            "starstream:abi/score#plus-chips",
+            "starstream:abi/score#plus-mult",
+            "starstream:abi/score#mult-mult",
+            "starstream:abi/score#finish",
         ]
         .map(register),
     );
@@ -612,7 +616,7 @@ fn check_transaction(
 async fn minimal_method_call_transaction_satisfies_the_circuit() -> wasmtime::Result<()> {
     let execution = trace_coordination_script(MINIMAL_METHOD_CALL, "example").await?;
     let storage = check_execution(&execution, expected_minimal_method_call_traces)?;
-    check_transaction(&execution, storage, &["accept"])
+    check_transaction(&execution, storage, &["starstream:abi/method-call#accept"])
 }
 
 #[tokio::test]
@@ -646,8 +650,14 @@ async fn abi_checks_bind_both_guest_branches() -> wasmtime::Result<()> {
     assert_eq!(
         queries,
         [
-            (method_hash_from_name("missing"), false),
-            (method_hash_from_name("accept"), true)
+            (
+                method_hash_from_name("starstream:abi/absent#missing"),
+                false
+            ),
+            (
+                method_hash_from_name("starstream:abi/available#accept"),
+                true
+            )
         ]
     );
     verify_transaction_sat(&tx.trace, BATCH_SIZE, &tx.statement, &execution.commitments)?;
@@ -662,12 +672,12 @@ async fn score_transaction_satisfies_the_circuit() -> wasmtime::Result<()> {
         &execution,
         storage,
         &[
-            "get_chips",
-            "get_mult",
-            "plus_chips",
-            "plus_mult",
-            "mult_mult",
-            "finish",
+            "starstream:abi/score#get-chips",
+            "starstream:abi/score#get-mult",
+            "starstream:abi/score#plus-chips",
+            "starstream:abi/score#plus-mult",
+            "starstream:abi/score#mult-mult",
+            "starstream:abi/score#finish",
         ],
     )
 }
@@ -798,15 +808,19 @@ async fn multiple_utxos_finalize_in_allocation_order_with_consumed_gap() -> wasm
                 constructor,
                 arguments: u64_root(initial),
             },
-            register("increment"),
-            register("finish"),
+            register("starstream:abi/counter#increment"),
+            register("starstream:abi/counter#finish"),
             ret(),
             Step::ReceiveNewResourceHandle {
                 resource: Out(*handle),
             },
         ]);
     }
-    for (utxo, method) in [(2, "increment"), (0, "increment"), (1, "finish")] {
+    for (utxo, method) in [
+        (2, "starstream:abi/counter#increment"),
+        (0, "starstream:abi/counter#increment"),
+        (1, "starstream:abi/counter#finish"),
+    ] {
         expected.extend([
             Step::CallMethod {
                 resource: handles[utxo],
@@ -819,7 +833,7 @@ async fn multiple_utxos_finalize_in_allocation_order_with_consumed_gap() -> wasm
                 arguments: UNIT,
             },
         ]);
-        if method == "finish" {
+        if method == "starstream:abi/counter#finish" {
             expected.push(Step::YieldBegin);
         }
         expected.push(ret());
@@ -862,12 +876,18 @@ async fn multiple_utxos_finalize_in_allocation_order_with_consumed_gap() -> wasm
                 OutputUtxo {
                     utxo: 0,
                     storage: a.clone(),
-                    methods: vec![method_hash("increment"), method_hash("finish")]
+                    methods: vec![
+                        method_hash("starstream:abi/counter#increment"),
+                        method_hash("starstream:abi/counter#finish"),
+                    ],
                 },
                 OutputUtxo {
                     utxo: 2,
                     storage: c.clone(),
-                    methods: vec![method_hash("increment"), method_hash("finish")]
+                    methods: vec![
+                        method_hash("starstream:abi/counter#increment"),
+                        method_hash("starstream:abi/counter#finish"),
+                    ],
                 },
             ],
         }
@@ -877,18 +897,18 @@ async fn multiple_utxos_finalize_in_allocation_order_with_consumed_gap() -> wasm
         &[
             Step::GetStorage { storage: Out(a) },
             Step::ReadAbi {
-                method: method_hash("increment")
+                method: method_hash("starstream:abi/counter#increment")
             },
             Step::ReadAbi {
-                method: method_hash("finish")
+                method: method_hash("starstream:abi/counter#finish")
             },
             Step::SkipConsumed,
             Step::GetStorage { storage: Out(c) },
             Step::ReadAbi {
-                method: method_hash("increment")
+                method: method_hash("starstream:abi/counter#increment")
             },
             Step::ReadAbi {
-                method: method_hash("finish")
+                method: method_hash("starstream:abi/counter#finish")
             },
             Step::FinalizeCoordinator,
             Step::FinishTransaction,
@@ -911,7 +931,7 @@ fn call_other_types_method(trace: &Trace) -> (Trace, usize) {
         .iter()
         .position(|step| {
             matches!(step,
-                Step::CallMethod { method, .. } if *method == method_hash("reset")
+                Step::CallMethod { method, .. } if *method == method_hash("starstream:abi/resettable#reset")
             )
         })
         .expect("call to ResettableCounter.reset");
@@ -920,7 +940,7 @@ fn call_other_types_method(trace: &Trace) -> (Trace, usize) {
     for step in &mut invalid.0[index..=index + 1] {
         match step {
             Step::CallMethod { method, .. } | Step::EnterCall { method, .. } => {
-                *method = method_hash("finish")
+                *method = method_hash("starstream:abi/finishable#finish")
             }
             other => panic!("expected call/enter pair, got {other:?}"),
         }
@@ -948,7 +968,16 @@ async fn distinct_utxo_types_route_shared_methods_and_reject_foreign_methods()
         .statement
         .outputs
         .iter()
-        .zip([["bump", "finish"], ["advance", "reset"]])
+        .zip([
+            [
+                "starstream:abi/finishable#bump",
+                "starstream:abi/finishable#finish",
+            ],
+            [
+                "starstream:abi/resettable#advance",
+                "starstream:abi/resettable#reset",
+            ],
+        ])
         .enumerate()
     {
         assert_eq!(output.utxo, index as u32);
@@ -962,12 +991,12 @@ async fn distinct_utxo_types_route_shared_methods_and_reject_foreign_methods()
             })
             .collect();
         let expected = if index == 0 {
-            vec![method_hash("bump"); 2]
+            vec![method_hash("starstream:abi/finishable#bump"); 2]
         } else {
             vec![
-                method_hash("advance"),
-                method_hash("reset"),
-                method_hash("advance"),
+                method_hash("starstream:abi/resettable#advance"),
+                method_hash("starstream:abi/resettable#reset"),
+                method_hash("starstream:abi/resettable#advance"),
             ]
         };
         assert_eq!(entered, expected);

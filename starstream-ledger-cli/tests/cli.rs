@@ -396,17 +396,17 @@ async fn cli() {
         r#"package starstream:ledger;
 
 interface utxo {
-  get-chips: func() -> u64;
+  score-get-chips: func() -> u64;
 
-  get-mult: func() -> u64;
+  score-get-mult: func() -> u64;
 
-  plus-chips: func(chips2: u64);
+  score-plus-chips: func(chips2: u64);
 
-  plus-mult: func(mult2: u64);
+  score-plus-mult: func(mult2: u64);
 
-  mult-mult: func(mult-pct: u64);
+  score-mult-mult: func(mult-pct: u64);
 
-  finish: func();
+  score-finish: func();
 }
 
 "#
@@ -419,7 +419,7 @@ interface utxo {
         "call",
         &tx_digest,
         "0",
-        "get-chips",
+        "score-get-chips",
     ])
     .await
     .unwrap();
@@ -432,7 +432,7 @@ interface utxo {
         "call",
         &tx_digest,
         "0",
-        "plus-chips",
+        "score-plus-chips",
         "1",
     ])
     .await

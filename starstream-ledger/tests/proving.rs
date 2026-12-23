@@ -523,7 +523,7 @@ async fn coordination_script_transactions_prove_and_verify() -> anyhow::Result<(
     use starstream_ledger::client::runtime::{ProofEngine, TransactionProver};
 
     let wasm = common::compile_contract(
-        "abi MethodCall { fn accept(value: u64); }
+        "abi MethodCall { fn accept(pub value: u64); }
         utxo MethodCallUtxo {
             main fn new(initial: u64) { yield(MethodCall); }
             impl MethodCall { fn accept(pub value: u64) {} }

@@ -1299,10 +1299,10 @@ TypedProgram {
       (local.get 1))
     (call 10
       (global.get 1)
-      (i64.const -6247555098816766345)
-      (i64.const -1992423813616358620)
-      (i64.const -2179699124817942132)
-      (i64.const 7572583496994931087))
+      (i64.const -3399279176548426091)
+      (i64.const 4832845456004554921)
+      (i64.const 2842854635145591392)
+      (i64.const 8929163657119194643))
     (local.get 1)
   )
   (func (;27;) (type 4)
@@ -1492,7 +1492,7 @@ TypedProgram {
                   (type (;8;) (func (result 2)))
                   (export (;1;) "[static]utxo.new" (func (type 8)))
                   (type (;9;) (func (param "self" 1)))
-                  (export (;2;) "[method]utxo.trigger-trigger" (func (type 9)))
+                  (export (;2;) "[method]utxo.trigger-trigger" (external-id "starstream:abi/trigger#trigger") (func (type 9)))
                 )
               )
               (import "starstream:self/trigger-utxo" (instance (;5;) (type 17)))
@@ -1512,7 +1512,7 @@ TypedProgram {
                   (type (;7;) (func (param "utxo-context" 6) (result 2)))
                   (export (;0;) "[static]utxo.new" (func (type 7)))
                   (type (;8;) (func (param "self" 1)))
-                  (export (;1;) "[method]utxo.trigger-trigger" (func (type 8)))
+                  (export (;1;) "[method]utxo.trigger-trigger" (external-id "starstream:abi/trigger#trigger") (func (type 8)))
                   (type (;9;) (record (field "yield" s32) (field "yield1" s32) (field "yield1-v1" s32)))
                   (export (;10;) "storage" (type (eq 9)))
                   (type (;11;) (func (param "self" 1) (result 10)))
@@ -1565,6 +1565,7 @@ world root {
 
     resource utxo {
       new: static func(utxo-context: s-utxo-context) -> utxo;
+      @external-id("starstream:abi/trigger\u{23}trigger")
       trigger-trigger: func();
     }
 
@@ -1641,6 +1642,7 @@ package starstream:self {
 
     resource utxo {
       new: static func() -> utxo;
+      @external-id("starstream:abi/trigger\u{23}trigger")
       trigger-trigger: func();
     }
 
@@ -1672,10 +1674,10 @@ outputs: [
         UtxoCtx {
             methods: [
                 (
-                    12199188974892785271,
-                    16454320260093192996,
-                    16267044948891609484,
-                    7572583496994931087,
+                    15047464897161125525,
+                    4832845456004554921,
+                    2842854635145591392,
+                    8929163657119194643,
                 ),
             ],
             dropped: false,

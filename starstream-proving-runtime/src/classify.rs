@@ -14,6 +14,7 @@ const UTXO_CONTEXT_INTERFACE: &str = "starstream:std/utxo-context";
 const RESUME_METHOD: &str = "[method]utxo-context.resume";
 const IMPLEMENTS_METHOD: &str = "[method]utxo-context.implements-method";
 const DYNAMIC_UTXO_INTERFACE: &str = "starstream:contract/dynamic-utxo";
+const ABI_INTERFACE_PREFIX: &str = "starstream:abi/";
 const SELF_INTERFACE_PREFIX: &str = "starstream:self/";
 pub(crate) const EFFECT_INTERFACE_PREFIX: &str = "starstream:effects/";
 pub(crate) const EFFECT_HANDLER_INTERFACE_PREFIX: &str = "starstream:effect-handler/";
@@ -157,14 +158,15 @@ pub(crate) fn classify_imports(
 }
 
 /// SHA-256 method identity as eight little-endian `u32` limbs.
-/// WIT's kebab-case names are converted back to snake_case before hashing.
 ///
-/// TODO: this needs to use the full ABI
+/// ABI methods are identified by `starstream:abi/<kebab-abi>#<kebab-method>`,
+/// and public UTXO methods by their kebab-case `<method>` name.
+///
+/// TODO: this needs to include the full ABI signature
 /// TODO: and probably we want to share this logic with the compiler somehow
-///
 // A codegen mismatch causes registered-method lookup to fail.
 pub fn method_hash_from_name(name: &str) -> MethodSelector {
-    let digest = Sha256::digest(name.replace('-', "_").as_bytes());
+    let digest = Sha256::digest(name.as_bytes());
     let mut words = [0; METHOD_WORDS];
     for (word, bytes) in words.iter_mut().zip(digest.as_chunks::<4>().0) {
         *word = u32::from_le_bytes(*bytes);
@@ -204,7 +206,12 @@ pub(crate) fn classify_export(
             )?));
         }
         if let Some(method) = item.strip_prefix(METHOD_PREFIX) {
-            return Ok(ExportKind::Method(method_hash_from_segment(method)?));
+            let identity = abis
+                .method_identities
+                .get(&(instance.to_owned(), item.to_owned()))
+                .map(String::as_str)
+                .unwrap_or(method);
+            return Ok(ExportKind::Method(method_hash_from_segment(identity)?));
         }
         let storage_kind = if let Some(index) = abis
             .token_interfaces
@@ -237,7 +244,12 @@ pub(crate) fn classify_export(
                 return Ok(ExportKind::EnterAttach(interface));
             }
             if let Some(method) = item.strip_prefix("[method]token.") {
-                return Ok(ExportKind::Method(method_hash_from_segment(method)?));
+                let identity = abis
+                    .method_identities
+                    .get(&(instance.to_owned(), item.to_owned()))
+                    .map(String::as_str)
+                    .unwrap_or(method);
+                return Ok(ExportKind::Method(method_hash_from_segment(identity)?));
             }
             StorageKind::Token { interface }
         } else {
@@ -351,9 +363,21 @@ fn classify_import(
             });
         }
         if let Some(method) = import.field.strip_prefix(METHOD_PREFIX) {
-            return Ok(ImportKind::CallMethod(method_hash_from_segment(method)?));
+            let identity = abis
+                .method_identities
+                .get(&(import.module.clone(), import.field.clone()))
+                .map(String::as_str)
+                .unwrap_or(method);
+            return Ok(ImportKind::CallMethod(method_hash_from_segment(identity)?));
         }
         return Ok(ImportKind::Advice);
+    }
+    if import.module.starts_with(ABI_INTERFACE_PREFIX) {
+        if import.field.is_empty() {
+            return Err(TemplateBuildError::InvalidMethodName(import.field.clone()));
+        }
+        let identity = format!("{}#{}", import.module, import.field);
+        return Ok(ImportKind::CallMethod(method_hash_from_name(&identity)));
     }
     if import.module == DYNAMIC_UTXO_INTERFACE {
         return Ok(ImportKind::CallMethod(method_hash_from_segment(

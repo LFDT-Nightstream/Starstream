@@ -1187,7 +1187,10 @@ impl Inferencer {
         let mut always_abis = Vec::new();
         if let Some((first, rest)) = yields.split_first() {
             for abi in first.iter() {
-                always_abis.push(env.root.get_abi(abi)?.clone());
+                let abi_ty = env.root.get_abi(abi)?.clone();
+                if !always_abis.contains(&abi_ty) {
+                    always_abis.push(abi_ty);
+                }
             }
             for &expr in rest {
                 let mut abis = Vec::new();
@@ -4170,16 +4173,15 @@ impl Inferencer {
                         .map(|method| (abi, method))
                 });
                 if let Some((first_abi, first_method)) = abi_matches.next() {
-                    let rest: Vec<_> = abi_matches.collect();
-                    if rest.is_empty() {
-                        break 'method Type::Function(first_method.ty.clone());
-                    }
                     let mut abi_names = vec![first_abi.name.to_string()];
-                    for (abi, _) in rest {
+                    for (abi, _) in abi_matches {
                         let name = abi.name.to_string();
                         if !abi_names.contains(&name) {
                             abi_names.push(name);
                         }
+                    }
+                    if abi_names.len() == 1 {
+                        break 'method Type::Function(first_method.ty.clone());
                     }
                     let first_hint = abi_names[0].clone();
                     return Err(TypeError::new(

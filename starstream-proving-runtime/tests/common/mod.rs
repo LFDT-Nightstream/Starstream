@@ -31,7 +31,7 @@ use wasmtime::{AsContextMut, Engine, Store, StoreContextMut, bail};
 
 pub const MINIMAL_METHOD_CALL: &str = r#"
     abi MethodCall {
-        fn accept(value: u64);
+        fn accept(pub value: u64);
     }
 
     utxo MethodCallUtxo {
@@ -53,7 +53,7 @@ pub const MINIMAL_METHOD_CALL: &str = r#"
 
 pub const STORAGE_COUNTER: &str = r#"
     abi Counter {
-        fn add(value: u64);
+        fn add(pub value: u64);
     }
 
     utxo CounterUtxo {
@@ -578,7 +578,7 @@ pub fn storage_counter_statement(
             utxo: 0,
             // yield, count, saved context, saved initial argument, saved resource.
             storage: flat_value_root(&[I32, I64, I32, I64, I32], &[1, 68, 1, 55, 2]),
-            methods: vec![method_hash_from_name("add")],
+            methods: vec![method_hash_from_name("starstream:abi/counter#add")],
         }],
     }
 }

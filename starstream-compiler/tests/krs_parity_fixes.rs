@@ -1315,4 +1315,28 @@ script fn run() -> i64 {
 }
 ",
     );
+
+    // Repeating the same ABI in `yield(A, A)` must NOT report ambiguity.
+    assert_typechecks(
+        r"
+abi A {
+    fn value() -> i64;
+}
+
+utxo Repeated {
+    main fn new() {
+        yield(A, A);
+    }
+
+    impl A {
+        fn value() -> i64 { 7 }
+    }
+}
+
+script fn run() -> i64 {
+    let u = Repeated::new();
+    u.value()
+}
+",
+    );
 }

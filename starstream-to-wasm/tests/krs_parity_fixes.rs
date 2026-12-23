@@ -227,7 +227,8 @@ fn assert_wit_collision_error(source: &str, expected_wit_name: &str) {
     );
     let err = &compiled.errors[0];
     assert!(
-        err.message.contains(expected_wit_name) && err.message.contains("collision"),
+        err.message.contains(expected_wit_name)
+            && (err.message.contains("collision") || err.message.contains("duplicate WIT")),
         "expected user-friendly collision diagnostic mentioning `{expected_wit_name}`, got: {}",
         err.message
     );
@@ -274,6 +275,15 @@ enum Choice {
         "foo-bar",
     );
 
+    // Canonical Component Model collision ignoring hyphens: `foo_bar` (`foo-bar`) vs `foobar`.
+    assert_wit_collision_error(
+        r"
+script fn foo_bar() {}
+script fn foobar() {}
+",
+        "foobar",
+    );
+
     // Parameter collision on exported script.
     assert_wit_collision_error(
         r"
@@ -284,17 +294,30 @@ script fn take(fooBar: i64, foo_bar: i64) -> i64 {
         "foo-bar",
     );
 
-    // ABI interface collision.
+    // ABI member collision across ABIs with the same canonical WIT interface name.
     assert_wit_collision_error(
         r"
 abi FooBar {
     fn ping();
 }
 abi Foo_Bar {
+    fn ping();
+}
+",
+        "ping",
+    );
+
+    // ABI interface collision when distinct kebab names share a canonical key in the same package.
+    assert_wit_collision_error(
+        r"
+abi FooBar {
+    fn ping();
+}
+abi Foobar {
     fn pong();
 }
 ",
-        "foo-bar",
+        "foobar",
     );
 
     // UTXO storage field collision.
@@ -336,6 +359,158 @@ utxo Clash {
 ",
         "foo-bar-baz",
     );
+
+    // Canonical UTXO ABI-prefixed method collision ignoring hyphens (`A::bvalue` vs `Ab::value`).
+    assert_wit_collision_error(
+        r"
+abi A {
+    fn bvalue();
+}
+abi Ab {
+    fn value();
+}
+utxo Clash {
+    main fn new() {
+        yield(A, Ab);
+    }
+    impl A {
+        fn bvalue() {}
+    }
+    impl Ab {
+        fn value() {}
+    }
+}
+",
+        "ab-value",
+    );
+
+    // UTXO static constructor vs instance method collision (`[static]utxo.a-value` vs `[method]utxo.a-value`).
+    assert_wit_collision_error(
+        r"
+abi A {
+    fn value();
+}
+utxo Clash {
+    main fn a_value() {
+        yield(A);
+    }
+    impl A {
+        fn value() {}
+    }
+}
+",
+        "a-value",
+    );
+
+    // Token `mint fn` vs `burn fn` collision.
+    assert_wit_collision_error(
+        r"
+token Coin {
+    storage {
+        let mut amount: u64;
+    }
+    mint fn destroy() {
+        amount = 1;
+    }
+    burn fn destroy() {}
+    impl Token {
+        fn attach(to: Utxo) {}
+        fn detach(source: Utxo) {}
+    }
+}
+",
+        "destroy",
+    );
+
+    // Reserved parameter name on token `burn fn` (`this`) and `effect` (`frame-id`).
+    for (source, reserved) in [
+        (
+            r"
+token Coin {
+    storage { let mut amount: u64; }
+    mint fn new() { amount = 1; }
+    burn fn end(this: u64) {}
+    impl Token {
+        fn attach(to: Utxo) {}
+        fn detach(source: Utxo) {}
+    }
+}
+",
+            "this",
+        ),
+        (
+            r"
+abi E {
+    effect Ping(frame_id: i64);
+}
+",
+            "frame-id",
+        ),
+    ] {
+        let parsed = parse_program(source);
+        assert!(parsed.errors().is_empty(), "{:?}", parsed.errors());
+        let checked = typecheck_program(parsed.program().unwrap(), TypecheckOptions::default())
+            .expect("expected program to typecheck");
+        let compiled = starstream_to_wasm::compile(&checked.program);
+        assert!(
+            compiled.wasm.is_none()
+                && compiled
+                    .errors
+                    .iter()
+                    .any(|e| e.message.contains(reserved) && e.message.contains("reserved")),
+            "expected reserved-parameter error mentioning `{reserved}`, got: {:?}",
+            compiled.errors
+        );
+    }
+
+    // Valid cases that MUST NOT falsely collide:
+    // 1. Struct and script function sharing a kebab-case name.
+    let _ = common::compile_contract(
+        r"
+struct Transfer { x: i64 }
+script fn transfer(t: Transfer) -> i64 { t.x }
+",
+    )
+    .expect("struct + script fn with same kebab-case name should compile");
+
+    // 2. Separate ABIs with the same kebab-case name (`foo-bar`) and non-overlapping members.
+    let _ = common::compile_contract(
+        r"
+abi FooBar { fn ping(); }
+abi Foo_Bar { fn pong(); }
+script fn run(u: Utxo) {
+    if u is FooBar { u.ping(); }
+    if u is Foo_Bar { u.pong(); }
+}
+",
+    )
+    .expect("non-overlapping ABIs with same kebab-case name should compile");
+
+    // 3. Cross-module collision includes the other module's path in `help`.
+    {
+        use starstream_compiler::{ModuleGraph, typecheck_modules};
+        use starstream_types::{FileSystem, MemoryFs};
+        use std::path::Path;
+
+        let mut mem = MemoryFs::new();
+        mem.insert("/ws/helper.star", &b"script fn fooBar() {}\n"[..]);
+        mem.insert(
+            "/ws/main.star",
+            &b"contract;\nimport { fooBar } from \"./helper.star\";\nscript fn foo_bar() {}\n"[..],
+        );
+        let mut fs = FileSystem::with_vfs(mem);
+        let (graph, entry) = ModuleGraph::from_entry(&mut fs, Path::new("/ws/main.star")).unwrap();
+        let checked = typecheck_modules(&graph, TypecheckOptions::default()).unwrap();
+        let compiled = starstream_to_wasm::compile_contract(&checked, entry);
+        assert!(compiled.wasm.is_none());
+        let err = &compiled.errors[0];
+        assert!(
+            err.help
+                .as_deref()
+                .is_some_and(|h| h.contains("helper.star")),
+            "expected cross-module collision help to mention `helper.star`, got: {err:?}"
+        );
+    }
 }
 
 #[test]

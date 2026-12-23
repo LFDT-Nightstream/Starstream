@@ -3006,28 +3006,28 @@ TypedProgram {
       (local.get 1))
     (call 10
       (global.get 1)
-      (i64.const -644162456990309777)
-      (i64.const 1446685275112490114)
-      (i64.const -3836343241410650315)
-      (i64.const -8213099243551087650))
+      (i64.const -6695297500861247517)
+      (i64.const -7267760757255094408)
+      (i64.const 3948573786387384285)
+      (i64.const 1790135445992073361))
     (call 10
       (global.get 1)
-      (i64.const -6817674331995094144)
-      (i64.const -2421574623296670077)
-      (i64.const -9144814741275665786)
-      (i64.const 8679600657516993175))
+      (i64.const 279062283785088229)
+      (i64.const 4121426618380758475)
+      (i64.const 8802750456459361603)
+      (i64.const 2328304177265753643))
     (call 10
       (global.get 1)
-      (i64.const 336935974615996582)
-      (i64.const 6075814770664622809)
-      (i64.const 1324276523448767141)
-      (i64.const -2180405704617570143))
+      (i64.const 3654613119645356930)
+      (i64.const -5559443841510076748)
+      (i64.const 4144627989916499840)
+      (i64.const 6458920838090402555))
     (call 10
       (global.get 1)
-      (i64.const -8219847846331809713)
-      (i64.const -6482224730398440114)
-      (i64.const -5975551093484800026)
-      (i64.const 4039227331995853097))
+      (i64.const 6297486439621301055)
+      (i64.const 7703020255348217901)
+      (i64.const 5446671051767251130)
+      (i64.const 3422204665891962568))
     (local.get 1)
   )
   (func (;33;) (type 4)
@@ -3244,13 +3244,13 @@ TypedProgram {
                   (type (;8;) (func (result 2)))
                   (export (;1;) "[static]utxo.new" (func (type 8)))
                   (type (;9;) (func (param "self" 1) (param "chips2" u64)))
-                  (export (;2;) "[method]utxo.score-plus-chips" (func (type 9)))
+                  (export (;2;) "[method]utxo.score-plus-chips" (external-id "starstream:abi/score#plus-chips") (func (type 9)))
                   (type (;10;) (func (param "self" 1) (param "mult2" u64)))
-                  (export (;3;) "[method]utxo.score-plus-mult" (func (type 10)))
+                  (export (;3;) "[method]utxo.score-plus-mult" (external-id "starstream:abi/score#plus-mult") (func (type 10)))
                   (type (;11;) (func (param "self" 1) (param "mult-pct" u64)))
-                  (export (;4;) "[method]utxo.score-mult-mult" (func (type 11)))
+                  (export (;4;) "[method]utxo.score-mult-mult" (external-id "starstream:abi/score#mult-mult") (func (type 11)))
                   (type (;12;) (func (param "self" 1)))
-                  (export (;5;) "[method]utxo.score-finish" (func (type 12)))
+                  (export (;5;) "[method]utxo.score-finish" (external-id "starstream:abi/score#finish") (func (type 12)))
                 )
               )
               (import "starstream:self/score-progress" (instance (;4;) (type 16)))
@@ -3270,13 +3270,13 @@ TypedProgram {
                   (type (;7;) (func (param "utxo-context" 6) (result 2)))
                   (export (;0;) "[static]utxo.new" (func (type 7)))
                   (type (;8;) (func (param "self" 1) (param "chips2" u64)))
-                  (export (;1;) "[method]utxo.score-plus-chips" (func (type 8)))
+                  (export (;1;) "[method]utxo.score-plus-chips" (external-id "starstream:abi/score#plus-chips") (func (type 8)))
                   (type (;9;) (func (param "self" 1) (param "mult2" u64)))
-                  (export (;2;) "[method]utxo.score-plus-mult" (func (type 9)))
+                  (export (;2;) "[method]utxo.score-plus-mult" (external-id "starstream:abi/score#plus-mult") (func (type 9)))
                   (type (;10;) (func (param "self" 1) (param "mult-pct" u64)))
-                  (export (;3;) "[method]utxo.score-mult-mult" (func (type 10)))
+                  (export (;3;) "[method]utxo.score-mult-mult" (external-id "starstream:abi/score#mult-mult") (func (type 10)))
                   (type (;11;) (func (param "self" 1)))
-                  (export (;4;) "[method]utxo.score-finish" (func (type 11)))
+                  (export (;4;) "[method]utxo.score-finish" (external-id "starstream:abi/score#finish") (func (type 11)))
                   (type (;12;) (record (field "yield" s32) (field "chips" s64) (field "mult" s64) (field "yield1" s32) (field "yield1-v1" s32)))
                   (export (;13;) "storage" (type (eq 12)))
                   (type (;14;) (func (param "self" 1) (result 13)))
@@ -3321,9 +3321,13 @@ world root {
 
     resource utxo {
       new: static func(utxo-context: s-utxo-context) -> utxo;
+      @external-id("starstream:abi/score\u{23}plus-chips")
       score-plus-chips: func(chips2: u64);
+      @external-id("starstream:abi/score\u{23}plus-mult")
       score-plus-mult: func(mult2: u64);
+      @external-id("starstream:abi/score\u{23}mult-mult")
       score-mult-mult: func(mult-pct: u64);
+      @external-id("starstream:abi/score\u{23}finish")
       score-finish: func();
     }
 
@@ -3400,9 +3404,13 @@ package starstream:self {
 
     resource utxo {
       new: static func() -> utxo;
+      @external-id("starstream:abi/score\u{23}plus-chips")
       score-plus-chips: func(chips2: u64);
+      @external-id("starstream:abi/score\u{23}plus-mult")
       score-plus-mult: func(mult2: u64);
+      @external-id("starstream:abi/score\u{23}mult-mult")
       score-mult-mult: func(mult-pct: u64);
+      @external-id("starstream:abi/score\u{23}finish")
       score-finish: func();
     }
 
@@ -3417,28 +3425,28 @@ outputs: [
         UtxoCtx {
             methods: [
                 (
-                    17802581616719241839,
-                    1446685275112490114,
-                    14610400832298901301,
-                    10233644830158463966,
+                    11751446572848304099,
+                    11178983316454457208,
+                    3948573786387384285,
+                    1790135445992073361,
                 ),
                 (
-                    11629069741714457472,
-                    16025169450412881539,
-                    9301929332433885830,
-                    8679600657516993175,
+                    279062283785088229,
+                    4121426618380758475,
+                    8802750456459361603,
+                    2328304177265753643,
                 ),
                 (
-                    336935974615996582,
-                    6075814770664622809,
-                    1324276523448767141,
-                    16266338369091981473,
+                    3654613119645356930,
+                    12887300232199474868,
+                    4144627989916499840,
+                    6458920838090402555,
                 ),
                 (
-                    10226896227377741903,
-                    11964519343311111502,
-                    12471192980224751590,
-                    4039227331995853097,
+                    6297486439621301055,
+                    7703020255348217901,
+                    5446671051767251130,
+                    3422204665891962568,
                 ),
             ],
             dropped: false,

@@ -597,7 +597,7 @@ fn handle_call(input_len: usize) -> wasmtime::Result<()> {
         let export = dep.contract.get_utxo_method(&handle.export, &method)?;
 
         // Only callable if the UTXO declared this method via `implements-method`.
-        let hash = method_hash(&method);
+        let hash = method_hash(&method, export.external_id());
         if !lock(handle.utxo.context())?.methods.contains(&hash) {
             bail!(
                 "method `{method}` is not callable: this UTXO did not declare it via `implements-method`"
@@ -687,8 +687,9 @@ fn handle_implemented_methods(digest: u32, handle: u32) -> wasmtime::Result<()> 
         let names: Vec<&str> = dep
             .contract
             .utxo_methods(&handle.export)
-            .filter_map(|(name, method)| method.ok().map(|_| name))
-            .filter(|name| declared.contains(&method_hash(name)))
+            .filter_map(|(name, method)| method.ok().map(|method| (name, method)))
+            .filter(|(name, method)| declared.contains(&method_hash(name, method.external_id())))
+            .map(|(name, _)| name)
             .collect();
         let json = serde_json::to_string(&names)?;
         unsafe { set_implemented(json.as_ptr(), json.len()) };
@@ -818,15 +819,12 @@ fn func_json(export: &str, ty: &types::ComponentFunc, skip: usize) -> Value {
 }
 
 /// The `implements-method` hash for `export`: `sha256` of the method's
-/// `snake_case` source name as four little-endian `u64` words. WIT exports it
-/// `kebab-case` (`[method]utxo.plus-chips`), so undo the mangling (`-` → `_`).
-fn method_hash(export: &str) -> MethodHash {
-    let name = export
-        .rsplit('.')
-        .next()
-        .unwrap_or(export)
-        .replace('-', "_");
-    let digest = Sha256::digest(name.as_bytes());
+/// identity as four little-endian `u64` words. ABI methods carry their
+/// `starstream:abi/<abi>#<method>` identity in `external_id`; public UTXO
+/// methods hash their kebab-case WIT method name directly.
+fn method_hash(export: &str, external_id: Option<&str>) -> MethodHash {
+    let identity = external_id.unwrap_or_else(|| export.rsplit('.').next().unwrap_or(export));
+    let digest = Sha256::digest(identity.as_bytes());
     let word = |i: usize| {
         u64::from_le_bytes(
             digest[i * 8..i * 8 + 8]

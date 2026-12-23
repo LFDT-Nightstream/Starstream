@@ -1781,10 +1781,10 @@ TypedProgram {
       (local.get 2))
     (call 10
       (global.get 1)
-      (i64.const 4819215217727175802)
-      (i64.const 1281675022172184109)
-      (i64.const 7912562069248189649)
-      (i64.const -7441754943056327566))
+      (i64.const 8372255004645267838)
+      (i64.const -3303654419832970728)
+      (i64.const -6549245676546357297)
+      (i64.const -5933930856975019817))
     (local.get 2)
   )
   (func (;35;) (type 4)
@@ -2032,7 +2032,7 @@ TypedProgram {
                   (type (;10;) (func (param "recipient" 9) (result 2)))
                   (export (;1;) "[static]utxo.new" (func (type 10)))
                   (type (;11;) (func (param "self" 1)))
-                  (export (;2;) "[method]utxo.ipay-to-public-key-consume" (func (type 11)))
+                  (export (;2;) "[method]utxo.ipay-to-public-key-consume" (external-id "starstream:abi/ipay-to-public-key#consume") (func (type 11)))
                 )
               )
               (import "starstream:self/pay-to-public-key" (instance (;5;) (type 21)))
@@ -2084,7 +2084,7 @@ TypedProgram {
                   (type (;9;) (func (param "utxo-context" 6) (param "recipient" 8) (result 2)))
                   (export (;0;) "[static]utxo.new" (func (type 9)))
                   (type (;10;) (func (param "self" 1)))
-                  (export (;1;) "[method]utxo.ipay-to-public-key-consume" (func (type 10)))
+                  (export (;1;) "[method]utxo.ipay-to-public-key-consume" (external-id "starstream:abi/ipay-to-public-key#consume") (func (type 10)))
                   (type (;11;) (record (field "yield" s32) (field "recipient" s64) (field "yield1" s32) (field "yield1-v1" s64) (field "yield1-v2" s32)))
                   (export (;12;) "storage" (type (eq 11)))
                   (type (;13;) (func (param "self" 1) (result 12)))
@@ -2159,6 +2159,7 @@ world root {
 
     resource utxo {
       new: static func(utxo-context: s-utxo-context, recipient: public-key) -> utxo;
+      @external-id("starstream:abi/ipay-to-public-key\u{23}consume")
       ipay-to-public-key-consume: func();
     }
 
@@ -2260,6 +2261,7 @@ package starstream:self {
 
     resource utxo {
       new: static func(recipient: public-key) -> utxo;
+      @external-id("starstream:abi/ipay-to-public-key\u{23}consume")
       ipay-to-public-key-consume: func();
     }
 
@@ -2290,10 +2292,10 @@ outputs: [
         UtxoCtx {
             methods: [
                 (
-                    4819215217727175802,
-                    1281675022172184109,
-                    7912562069248189649,
-                    11004989130653224050,
+                    8372255004645267838,
+                    15143089653876580888,
+                    11897498397163194319,
+                    12512813216734531799,
                 ),
             ],
             dropped: false,
