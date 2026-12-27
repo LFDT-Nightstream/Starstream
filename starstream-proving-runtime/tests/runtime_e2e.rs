@@ -1216,7 +1216,8 @@ mod proving {
             ProofConfig::for_limits(Limits::SMALL_DEFAULTS, batch_size)?
                 .with_segment_batches(segment_batches)?
         };
-        let fprime = std::path::PathBuf::from(std::env::var("PGL_LIVE_FPRIME")?);
+        let fprime = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../.deps/nightstream/vectors/lane_package");
         eprintln!(
             "interleaving: {} rows, batch {batch_size}, {:?}",
             transaction.trace.0.len(),

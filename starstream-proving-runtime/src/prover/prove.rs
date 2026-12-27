@@ -1,5 +1,4 @@
 //! One compressed argument for the transaction's Wasm runs and interleaving.
-//! The caller authenticates the component bytes and transaction statement.
 
 mod wire;
 pub use wire::EncodedTransactionProof;
@@ -40,10 +39,8 @@ pub enum Engine {
     Cuda,
 }
 
-fn package(name: &str) -> wasmtime::Result<PathBuf> {
-    std::env::var_os(name)
-        .map(PathBuf::from)
-        .with_context(|| format!("missing trusted package directory {name}"))
+fn lane_package() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../.deps/nightstream/vectors/lane_package")
 }
 
 pub struct WasmInstance {
@@ -329,7 +326,7 @@ impl TransactionProver {
         });
         if !reused {
             self.cached = None;
-            let package = package("PGL_LIVE_FPRIME")?;
+            let package = lane_package();
             let mut templates = Vec::<Run>::new();
             for ((size, _), program) in programs {
                 let app = self.applications.wasm(size)?;
@@ -445,6 +442,7 @@ impl TransactionProver {
     }
 
     /// Verify against independently prepared programs and the expected statement.
+    /// The caller must authenticate the component bytes and the transaction statement.
     pub fn verify(
         &mut self,
         proof: &TransactionProof,
@@ -557,7 +555,7 @@ fn all_wasm_sizes_fit_the_verifier() -> wasmtime::Result<()> {
         let app = applications.wasm(size)?;
         let template =
             application::template(&program, app, app.r1cs(), &WasmApplication::columns())?;
-        live::TransactionVerifier::load(&package("PGL_LIVE_FPRIME")?, &[], &template)
+        live::TransactionVerifier::load(&lane_package(), &[], &template)
             .with_context(|| format!("loading {size:?}"))?;
     }
     Ok(())

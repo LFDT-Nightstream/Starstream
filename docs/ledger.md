@@ -378,7 +378,6 @@ batch size.
 
 ```sh
 ./scripts/fetch-nightstream
-export PGL_LIVE_FPRIME="$PWD/.deps/nightstream/vectors/lane_package"
 cargo test --locked --release -p starstream-interleaving-prover transaction_proof_ -- --ignored --test-threads=1
 ```
 
