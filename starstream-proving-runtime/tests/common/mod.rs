@@ -6,7 +6,7 @@
 #![allow(dead_code)]
 
 mod compile;
-pub use compile::{compile_component, compile_contract};
+pub use compile::*;
 
 use std::pin::Pin;
 use std::sync::{Arc, Mutex};

@@ -1010,20 +1010,29 @@ async fn explicit_metal_proving_rejects_an_unsupported_build() -> wasmtime::Resu
 mod proving {
     use super::*;
 
-    #[tokio::test]
-    #[ignore = "requires the trusted F′ package and a release build"]
-    async fn multi_segment_counter_proves_and_verifies() -> wasmtime::Result<()> {
-        use starstream_proving_runtime::{Engine, TransactionProver, decode_captured_execution};
-        let source = STORAGE_COUNTER
-            .replace(
-                "count = count + value;",
-                "let mut i = 0;
+    fn long_counters(count: usize) -> String {
+        let (contract, _) = STORAGE_COUNTER
+            .split_once("script fn example()")
+            .expect("the counter followed by the example script");
+        let contract = contract.replace(
+            "count = count + value;",
+            "let mut i = 0;
              while (i < value) {
                  count = count + 1;
                  i = i + 1;
              }",
-            )
-            .replace("counter.add(13)", "counter.add(90)");
+        );
+        let calls = (0..count)
+            .map(|i| format!("let c{i} = CounterUtxo::new(55); c{i}.add(90);"))
+            .collect::<String>();
+        format!("{contract}script fn example() {{ {calls} }}")
+    }
+
+    #[tokio::test]
+    #[ignore = "requires the trusted F′ package and a release build"]
+    async fn multi_segment_counter_proves_and_verifies() -> wasmtime::Result<()> {
+        use starstream_proving_runtime::{Engine, TransactionProver, decode_captured_execution};
+        let source = long_counters(1);
         let (traced, registry) =
             common::trace_coordination_script_with_registry(&source, "example").await?;
         let execution = decode_captured_execution(&registry, [])?;
@@ -1043,6 +1052,32 @@ mod proving {
 
     #[tokio::test]
     #[ignore = "requires the trusted F′ package; run with --release --features proof-tests -- --ignored"]
+    async fn nine_multi_step_runs_exceed_joint_proof_capacity() -> wasmtime::Result<()> {
+        use pgl_starstream::live::LiveError;
+        use protogalattice::compress::CompressError;
+        use starstream_proving_runtime::{Engine, TransactionProver, decode_captured_execution};
+
+        let (traced, registry) =
+            common::trace_coordination_script_with_registry(&long_counters(8), "example").await?;
+        assert_eq!(traced.instances.len(), 9);
+        let execution = decode_captured_execution(&registry, [])?;
+        let error = TransactionProver::new(Engine::Optimized)
+            .prove(&registry, &execution)
+            .err()
+            .expect("nine multi-step runs must exceed the pinned key's capacity");
+        assert!(
+            matches!(
+                error.downcast_ref::<LiveError>(),
+                Some(LiveError::Compression(CompressError::Layout(reason)))
+                    if reason.starts_with("no pinned Akita row holds the claims")
+            ),
+            "{error:#}"
+        );
+        Ok(())
+    }
+
+    #[tokio::test]
+    #[ignore = "requires the trusted F′ package; run with --release --features proof-tests -- --ignored"]
     async fn minted_payment_proof_round_trip() -> wasmtime::Result<()> {
         use starstream_proving_runtime::{Engine, TransactionProver, decode_captured_execution};
         let (traced, registry) =
@@ -1053,6 +1088,12 @@ mod proving {
         let verification =
             minted_payment_verification(&traced.wasm, proof.instances.iter().map(|p| p.size))?;
         prover.verify(&proof, &verification, &execution.transaction.statement)?;
+        let mut without_token = execution.transaction.statement.clone();
+        assert_eq!(without_token.output_tokens.len(), 1);
+        without_token.output_tokens.clear();
+        prover
+            .verify(&proof, &verification, &without_token)
+            .expect_err("a statement without the minted token");
         drop(prover);
         TransactionProver::new(Engine::Optimized).verify(
             &proof,

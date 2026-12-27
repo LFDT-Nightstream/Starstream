@@ -304,9 +304,10 @@ impl ProofFixture<'_> {
                 )
                 .await
                 .unwrap_err();
-                ensure!(
-                    format!("{err:#}").contains("interleaving proof is invalid"),
-                    "expected a rejected input commitment, got {err:#}"
+                assert_eq!(
+                    err.root_cause().to_string(),
+                    "transaction commitment does not match the statement",
+                    "{err:#}"
                 );
             }
         }
@@ -509,7 +510,29 @@ async fn explicit_cuda_proving_returns_an_unsupported_backend_error() {
 #[tokio::test]
 #[ignore = "Nebula proofs; run with --release -- --ignored --nocapture"]
 async fn coordination_script_transactions_prove_and_verify() -> anyhow::Result<()> {
-    use starstream_ledger::client::runtime::{ProofEngine, TransactionProver};
+    use minicbor::bytes::ByteVec;
+    use std::{env, fs, path::Path, process};
+
+    const SAVED: &str = "create-and-spend.cbor";
+    let mut engine_config = wasmtime::Config::default();
+    starstream_ledger::configure_wasmtime(&mut engine_config);
+    let engine = Engine::new(&engine_config)?;
+    let wizer = Wizer::new();
+    let mut prover = TransactionProver::new(ProofEngine::Optimized);
+    let tmp = Path::new(env!("CARGO_TARGET_TMPDIR")).canonicalize()?;
+    if env::current_dir()?.parent() == Some(tmp.as_path()) {
+        let (wasm, created, spent): (ByteVec, Transaction, Transaction) =
+            minicbor::decode(&fs::read(SAVED)?)?;
+        for (transaction, previous) in [(&created, None), (&spent, Some(&created))] {
+            let ledger = ProofFixture {
+                wasm: &wasm,
+                previous,
+            };
+            verify_transaction_proof(&mut prover, transaction, &ledger, &engine, &wizer).await?;
+        }
+        fs::remove_file(SAVED)?;
+        return Ok(());
+    }
 
     let wasm = common::compile_contract(
         "abi MethodCall { fn accept(value: u64); }
@@ -525,10 +548,6 @@ async fn coordination_script_transactions_prove_and_verify() -> anyhow::Result<(
             instance.accept(21);
         }",
     )?;
-    let mut engine_config = wasmtime::Config::default();
-    starstream_ledger::configure_wasmtime(&mut engine_config);
-    let engine = Engine::new(&engine_config)?;
-    let wizer = Wizer::new();
     let mut imports = HashMap::new();
     let contract = compile_contract(
         &TestClient(None),
@@ -539,8 +558,6 @@ async fn coordination_script_transactions_prove_and_verify() -> anyhow::Result<(
         &mut imports,
     )
     .await?;
-    let mut prover = TransactionProver::new(ProofEngine::Optimized);
-
     let example = contract.get_coordination_script("example")?;
     let mut store = Store::new(&engine, Ctx::default());
     let (transaction, execution) = call_coordination_script(
@@ -589,12 +606,29 @@ async fn coordination_script_transactions_prove_and_verify() -> anyhow::Result<(
     )
     .await?;
     assert_eq!(transaction.inputs.len(), 1);
-    ProofFixture {
+    let spent = ProofFixture {
         wasm: &wasm,
         previous: Some(&created),
     }
     .round_trip(&mut prover, store, execution?, transaction)
     .await?;
+    drop(prover);
+    let directory = tmp.join(format!("create-and-spend-{}", process::id()));
+    fs::create_dir(&directory)?;
+    fs::write(
+        directory.join(SAVED),
+        minicbor::to_vec((ByteVec::from(wasm), created, spent))?,
+    )?;
+    let status = process::Command::new(env::current_exe()?)
+        .current_dir(&directory)
+        .args([
+            "--ignored",
+            "--exact",
+            "coordination_script_transactions_prove_and_verify",
+        ])
+        .status()?;
+    ensure!(status.success(), "fresh ledger verification failed");
+    fs::remove_dir(directory)?;
     Ok(())
 }
 

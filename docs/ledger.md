@@ -360,7 +360,9 @@ contract or transaction, and `413` for an oversized envelope.
 The native prover defaults to `ProofEngine::Optimized`. On Apple Silicon
 macOS, build with `starstream-proving-runtime/metal` to enable GPU
 acceleration. Selecting `ProofEngine::Metal` checks that the build supports
-Metal. Selecting `ProofEngine::Cuda` returns an unsupported-engine error.
+Metal. Both engines use the CPU if Nightstream cannot initialize Metal.
+Once initialized, Metal reports device failures to the caller. Selecting
+`ProofEngine::Cuda` returns an unsupported-engine error.
 
 Nightstream compresses all WASM instances and the interleaving into one
 transaction proof. It builds each DR-038 circuit from the application rows,

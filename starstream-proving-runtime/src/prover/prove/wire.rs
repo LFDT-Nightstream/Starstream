@@ -1,3 +1,6 @@
+#[cfg(all(test, feature = "proof-tests"))]
+mod tests;
+
 use super::super::verification::program_id;
 use minicbor::{Decode, Encode};
 use pgl_wasm::{
