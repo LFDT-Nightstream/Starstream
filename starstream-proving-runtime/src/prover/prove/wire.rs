@@ -6,6 +6,10 @@ use pgl_wasm::{
 };
 
 use super::*;
+use pgl_starstream::{
+    Fq,
+    live::{MemoryOpening, RunClaim},
+};
 
 /// Public proof data. Program images and initial states are selected from the verifier's inputs.
 #[derive(Encode, Decode)]
@@ -15,7 +19,11 @@ pub struct EncodedTransactionProof {
     #[n(1)]
     methods: Vec<[u32; 8]>,
     #[cbor(n(2), with = "minicbor::bytes")]
-    interleaving: Vec<u8>,
+    joint: Vec<u8>,
+    #[n(3)]
+    interleaving: EncodedRun,
+    #[n(4)]
+    final_state: Vec<u64>,
 }
 
 #[derive(Encode, Decode)]
@@ -30,20 +38,48 @@ struct EncodedInstance {
     entry_fref: u32,
     #[n(4)]
     last: TerminalState,
-    #[cbor(n(5), with = "minicbor::bytes")]
-    proof: Vec<u8>,
+    #[n(5)]
+    run: EncodedRun,
+}
+
+#[derive(Encode, Decode)]
+struct EncodedRun {
+    #[n(0)]
+    steps: u32,
+    #[n(1)]
+    ram_commitment: [u64; 4],
+}
+
+impl EncodedRun {
+    fn encode_claim(claim: &RunClaim) -> wasmtime::Result<Self> {
+        let MemoryOpening::Commitment(commitment) = claim.memory else {
+            bail!("transaction proof must commit to RAM")
+        };
+        Ok(Self {
+            steps: claim.steps,
+            ram_commitment: commitment.map(Fq::get),
+        })
+    }
+
+    fn claim(self, words: &[u64]) -> wasmtime::Result<RunClaim> {
+        let field = |word| Fq::from_canonical(word).context("noncanonical RAM commitment");
+        let [a, b, c, d] = self.ram_commitment;
+        Ok(RunClaim {
+            steps: self.steps,
+            memory: MemoryOpening::Commitment([field(a)?, field(b)?, field(c)?, field(d)?]),
+            final_state: application::canonical_state(words)?,
+        })
+    }
 }
 
 impl TransactionProof {
     pub fn encode_proof(&self) -> wasmtime::Result<EncodedTransactionProof> {
+        let (il, wasm) = self.claims()?;
         let instances = self
             .instances
             .iter()
-            .map(|i| {
-                ensure!(
-                    i.last.is_terminal() && !i.last.trapped,
-                    "expected successful terminal Wasm state"
-                );
+            .zip(wasm)
+            .map(|(i, claim)| {
                 Ok(EncodedInstance {
                     coroutine: i.coroutine,
                     profile: match i.size {
@@ -55,17 +91,16 @@ impl TransactionProof {
                     program: program_id(&i.program),
                     entry_fref: i.initial.host_callee_fref,
                     last: TerminalState::from(i.last),
-                    proof: i.proof.to_bytes()?,
+                    run: EncodedRun::encode_claim(claim)?,
                 })
             })
             .collect::<wasmtime::Result<_>>()?;
         Ok(EncodedTransactionProof {
             instances,
             methods: self.methods.iter().map(|m| m.0).collect(),
-            interleaving: self
-                .interleaving
-                .to_bytes()
-                .map_err(wasmtime::Error::from_anyhow)?,
+            joint: self.proof.joint.clone(),
+            interleaving: EncodedRun::encode_claim(il)?,
+            final_state: il.final_state.iter().copied().map(Fq::get).collect(),
         })
     }
 }
@@ -85,12 +120,7 @@ impl EncodedInstance {
 impl EncodedTransactionProof {
     pub fn component_sizes(&self) -> ProofSizes {
         ProofSizes {
-            wasm: self
-                .instances
-                .iter()
-                .map(|instance| instance.proof.len())
-                .collect(),
-            interleaving: self.interleaving.len(),
+            joint: self.joint.len(),
         }
     }
 
@@ -102,6 +132,7 @@ impl EncodedTransactionProof {
         self,
         expected: &PreparedVerification,
     ) -> wasmtime::Result<TransactionProof> {
+        let mut runs = Vec::with_capacity(self.instances.len() + 1);
         let instances = self
             .instances
             .into_iter()
@@ -109,26 +140,30 @@ impl EncodedTransactionProof {
                 let size = i.size()?;
                 let (program, initial) =
                     expected.resolve(i.coroutine, size, i.program, i.entry_fref)?;
-                Ok(WasmInstanceProof {
+                let last = i.last.into();
+                runs.push(i.run.claim(&state_words(last))?);
+                Ok(WasmInstance {
                     coroutine: i.coroutine,
                     size,
                     program: program.clone(),
                     initial: *initial,
-                    last: i.last.into(),
-                    proof: WasmProof::from_bytes(&i.proof)?,
+                    last,
                 })
             })
             .collect::<wasmtime::Result<_>>()?;
+        runs.push(self.interleaving.claim(&self.final_state)?);
         Ok(TransactionProof {
             instances,
             methods: self.methods.into_iter().map(MethodHash).collect(),
-            interleaving: CompressedInterleavingProof::from_bytes(&self.interleaving)
-                .map_err(wasmtime::Error::from_anyhow)?,
+            proof: live::TransactionProof {
+                joint: self.joint,
+                runs,
+                timings: Default::default(),
+            },
         })
     }
 }
 
-// Successful terminal states have fixed suspension, trap, and event-drain flags.
 #[derive(Encode, Decode)]
 struct TerminalState {
     #[n(0)]
@@ -240,4 +275,23 @@ impl From<TerminalState> for WasmStepState {
             },
         }
     }
+}
+
+#[test]
+fn run_claims_round_trip_only_canonical_committed_memory() -> wasmtime::Result<()> {
+    let mut claim = RunClaim {
+        steps: 3,
+        final_state: vec![Fq::ZERO],
+        memory: MemoryOpening::Commitment([Fq::ZERO; 4]),
+    };
+    let wire = minicbor::to_vec(EncodedRun::encode_claim(&claim)?)?;
+    let run = || minicbor::decode::<EncodedRun>(&wire).unwrap();
+    assert_eq!(run().claim(&[0])?, claim);
+    assert!(run().claim(&[u64::MAX]).is_err());
+    let mut altered = run();
+    altered.ram_commitment[2] = u64::MAX;
+    assert!(altered.claim(&[0]).is_err());
+    claim.memory = MemoryOpening::Ram(vec![1, 2, 3]);
+    assert!(EncodedRun::encode_claim(&claim).is_err());
+    Ok(())
 }

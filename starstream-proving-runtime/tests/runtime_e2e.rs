@@ -1090,25 +1090,16 @@ mod proving {
         let wasm = traced.wasm;
         let mut prover = TransactionProver::new(Engine::Optimized);
         let (cold, _) = prover.prove(&registry, &execution)?;
-        let expected = cold
-            .interleaving
-            .to_bytes()
-            .map_err(wasmtime::Error::from_anyhow)?;
+        let expected = minicbor::to_vec(cold.encode_proof()?)?;
         drop(cold);
         let (warm, timings) = prover.prove(&registry, &execution)?;
-        assert!(timings.interleaving_circuit_reused);
-        assert!(timings.wasm.iter().all(|timing| timing.circuit_reused));
+        assert!(timings.circuit_reused);
+        assert_eq!(minicbor::to_vec(warm.encode_proof()?)?, expected);
         assert!(
             warm.instances
                 .iter()
                 .map(|instance| instance.coroutine)
                 .eq(ids)
-        );
-        assert!(
-            warm.interleaving
-                .to_bytes()
-                .map_err(wasmtime::Error::from_anyhow)?
-                == expected
         );
         let verification = common::prepare_contract_verification(&wasm, "spend", &warm)?;
         prover.verify(&warm, &verification, &execution.transaction.statement)?;
@@ -1134,10 +1125,66 @@ mod proving {
 
     #[tokio::test]
     #[ignore = "requires the trusted F′ package; run with --release --features proof-tests -- --ignored"]
-    async fn minimal_method_call_wasm_and_interleaving_proofs_verify() -> wasmtime::Result<()> {
-        let execution = trace_coordination_script(MINIMAL_METHOD_CALL, "example").await?;
-        common::prove_wasm_instances(&execution)?;
-        prove_interleaving(&execution).map_err(wasmtime::Error::from_anyhow)
+    async fn minimal_method_call_joint_proof_round_trip() -> wasmtime::Result<()> {
+        use starstream_proving_runtime::{
+            EncodedTransactionProof, Engine, TransactionProver, decode_captured_execution,
+        };
+        let (traced, registry) =
+            common::trace_coordination_script_with_registry(MINIMAL_METHOD_CALL, "example").await?;
+        common::check_wasm_constraints(&traced)?;
+        let execution = decode_captured_execution(&registry, [])?;
+        let mut prover = TransactionProver::new(Engine::Optimized);
+        let (proof, _) = prover.prove(&registry, &execution)?;
+        let verification = common::prepare_contract_verification(&traced.wasm, "example", &proof)?;
+        let encoded = proof.encode_proof()?;
+        let bytes = minicbor::to_vec(&encoded)?;
+        drop(prover);
+        let mut verifier = TransactionProver::new(Engine::Optimized);
+        let decode = |bytes: &[u8]| -> wasmtime::Result<_> {
+            minicbor::decode::<EncodedTransactionProof>(bytes)?.decode_proof(&verification)
+        };
+        let statement = &execution.transaction.statement;
+        let mut decoded = decode(&bytes)?;
+        verifier.verify(&decoded, &verification, statement)?;
+        decoded.instances.swap(0, 1);
+        assert!(verifier.verify(&decoded, &verification, statement).is_err());
+        let mut changed = statement.clone();
+        changed.outputs[0].storage.0[0] ^= 1;
+        assert!(verifier.verify(&proof, &verification, &changed).is_err());
+        let field = |path: &[usize]| -> wasmtime::Result<usize> {
+            let mut decoder = minicbor::Decoder::new(&bytes);
+            for index in path {
+                decoder.array()?;
+                for _ in 0..*index {
+                    decoder.skip()?;
+                }
+            }
+            Ok(decoder.position())
+        };
+        let joint = field(&[2])?;
+        let argument = minicbor::Decoder::new(&bytes[joint..]).bytes()?;
+        assert_eq!(argument.len(), encoded.component_sizes().joint);
+        assert!(!argument.is_empty());
+        let alter = |offset| -> wasmtime::Result<_> {
+            let mut decoder = minicbor::Decoder::new(&bytes);
+            decoder.set_position(offset);
+            decoder.skip()?;
+            let mut changed = bytes.clone();
+            changed[decoder.position() - 1] ^= 1;
+            decode(&changed)
+        };
+        let program_id = field(&[0, 0, 2])?;
+        assert!(alter(program_id).is_err());
+        let wasm_ram = field(&[0, 0, 5, 1])?;
+        let interleaving_ram = field(&[3, 1])?;
+        for offset in [wasm_ram, interleaving_ram, joint] {
+            assert!(
+                verifier
+                    .verify(&alter(offset)?, &verification, statement)
+                    .is_err()
+            );
+        }
+        Ok(())
     }
 
     fn prove_interleaving(execution: &TracedExecution) -> wasmtime::anyhow::Result<()> {
@@ -1176,13 +1223,8 @@ mod proving {
             config.geometry
         );
         let methods = method_dictionary(&transaction.trace);
-        let prover = InterleavingProver::new(
-            config.clone(),
-            &fprime,
-            &methods,
-            &transaction.statement,
-            cfg!(feature = "metal"),
-        )?;
+        let prover =
+            InterleavingProver::new(config.clone(), &fprime, &methods, &transaction.statement)?;
         let verifier =
             InterleavingVerifier::new(config, &fprime, &methods, &transaction.statement)?;
         eprintln!("interleaving preprocessing: {:?}", start.elapsed());

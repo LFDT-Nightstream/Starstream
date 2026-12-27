@@ -267,18 +267,7 @@ impl ProofFixture<'_> {
             .proof_stats
             .as_ref()
             .context("missing attached proof statistics")?;
-        for instance in &timings.wasm {
-            eprintln!(
-                "{:?} ({:?}, circuit reused: {}): {:?}",
-                instance.coroutine, instance.size, instance.circuit_reused, instance.phases
-            );
-        }
-        eprintln!(
-            "interleaving (circuit reused: {}): {:?}",
-            timings.interleaving_circuit_reused, timings.interleaving
-        );
-        eprintln!("total: {:?}", timings.total);
-        eprintln!("prove and compress wall: {:?}", timings.prove_compress_wall);
+        eprintln!("joint transaction proof: {timings:?}");
         eprintln!("{} proof bytes: {sizes:?}", sizes.total());
         drop(call);
         let engine = store.engine().clone();

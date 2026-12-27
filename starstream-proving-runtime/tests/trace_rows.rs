@@ -40,7 +40,7 @@ const CONTRACTS: &[(&str, &str, &str)] = &[
     ("examples/score.star", SCORE, "example"),
 ];
 
-/// Rows per folding step in `prove_wasm_instances`; the last batch is padded.
+/// Rows per folding step in the Wasm circuit; the last batch is padded.
 const BATCH_SIZE: usize = 16;
 
 /// Functions listed per contract, by total rows.

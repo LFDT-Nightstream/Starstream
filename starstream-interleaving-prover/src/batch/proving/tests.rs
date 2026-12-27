@@ -128,8 +128,7 @@ fn transaction_proof_round_trip() -> anyhow::Result<()> {
     let config = ProofConfig::for_limits(Limits::SMALL_DEFAULTS, 3)?;
     let fprime = std::env::var("PGL_LIVE_FPRIME")?;
     let methods = method_dictionary(&trace);
-    let prover =
-        InterleavingProver::new(config.clone(), fprime.as_ref(), &methods, &statement, false)?;
+    let prover = InterleavingProver::new(config.clone(), fprime.as_ref(), &methods, &statement)?;
     let proof = prover.prove(&trace, &statement, &roots)?;
     drop(prover);
     let verifier = InterleavingVerifier::new(config, fprime.as_ref(), &methods, &statement)?;
@@ -195,7 +194,9 @@ fn transaction_proof_round_trip() -> anyhow::Result<()> {
     assert!(
         matches!(
             rejected.downcast_ref::<LiveError>(),
-            Some(LiveError::Standalone { .. })
+            Some(LiveError::Transaction(
+                pgl_starstream::TransactionReject::Proof(_)
+            ))
         ),
         "{rejected:#}"
     );
@@ -525,7 +526,7 @@ fn transaction_proof_timings() -> anyhow::Result<()> {
     let fprime = std::path::PathBuf::from(std::env::var("PGL_LIVE_FPRIME")?);
     let methods = method_dictionary(&trace);
     let start = std::time::Instant::now();
-    let prover = InterleavingProver::new(config.clone(), &fprime, &methods, &statement, false)?;
+    let prover = InterleavingProver::new(config.clone(), &fprime, &methods, &statement)?;
     eprintln!("prover setup: {:?}", start.elapsed());
     let start = std::time::Instant::now();
     let proof = prover.prove(&trace, &statement, &roots)?;

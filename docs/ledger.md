@@ -357,13 +357,18 @@ contract or transaction, and `413` for an oversized envelope.
 
 ## Native proof packages
 
-The native prover defaults to `ProofEngine::Optimized`. On an Apple Silicon Mac, enable the `starstream-proving-runtime/metal` Cargo feature and pass `ProofEngine::Metal` to `TransactionProver::new` to require GPU execution of the compression sum-check for every WASM and interleaving proof. A missing Metal device or a failed GPU operation returns a proving error. Witness preparation and proof verification run on the host. Selecting `ProofEngine::Cuda` returns an unsupported-engine error.
+The native prover defaults to `ProofEngine::Optimized`. On Apple Silicon
+macOS, build with `starstream-proving-runtime/metal` to enable GPU
+acceleration. Selecting `ProofEngine::Metal` checks that the build supports
+Metal. Selecting `ProofEngine::Cuda` returns an unsupported-engine error.
 
-Each WASM instance and the interleaving have separate compressed proofs.
-Nightstream builds each DR-038 circuit from the application rows, geometry
-and program ROM. The verifier reconstructs the program and initial RAM
-from the expected inputs. Each proof binds the step count, final application
-state and four field elements committing to final RAM. The proof omits
+Nightstream compresses all WASM instances and the interleaving into one
+transaction proof. It builds each DR-038 circuit from the application rows,
+geometry and program ROM. The verifier reconstructs each program and its
+initial RAM from the expected inputs. For every run, the proof binds the
+step count, final application state and four field elements committing to
+final RAM. The verifier checks the transaction commitment against the
+expected statement and the final WASM communication roots. The proof omits
 the raw final RAM image. The commitment permits offline guesses and
 Nightstream proofs are not zero-knowledge.
 
