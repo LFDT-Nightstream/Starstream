@@ -116,21 +116,8 @@ fn transaction_claim_binds_statement_roots_and_finished_phase() {
 #[ignore = "requires the trusted F′ package; run in release mode"]
 fn transaction_proof_round_trip() -> anyhow::Result<()> {
     use crate::ivc_state::CoroutineId::{Coord, Utxo};
-    use pgl_starstream::live::{LiveError, TransactionVerifier};
+    use pgl_starstream::live::LiveError;
     use starstream_interleaving_spec::Step;
-
-    fn assert_invalid_proof(rejected: anyhow::Error) {
-        assert!(
-            matches!(
-                rejected.downcast_ref::<LiveError>(),
-                Some(LiveError::Transaction(
-                    pgl_starstream::TransactionReject::Proof(_)
-                ))
-            ),
-            "{rejected:#}"
-        );
-    }
-
     let (mut trace, mut statement) = crate::transaction::tests::fixture();
     trace.0.insert(4, Step::AssertSignedBy { key: 17 });
     statement.signers.extend([0, 17]);
@@ -146,21 +133,6 @@ fn transaction_proof_round_trip() -> anyhow::Result<()> {
     let proof = prover.prove(&trace, &statement, &roots)?;
     prover.verify(&methods, &proof, &statement, &roots)?;
     drop(prover);
-    {
-        let application = LiveInterleaving::new(config.clone())?;
-        let template = application.template(&application.program(&methods, &statement)?)?;
-        let load_other = if option_env!("STARSTREAM_PROOF_CIRCUIT") == Some("committed") {
-            TransactionVerifier::load_ordered
-        } else {
-            TransactionVerifier::load
-        };
-        let other = load_other(&fprime, &[], &template)?;
-        assert_invalid_proof(
-            application
-                .verify(&other, &methods, &proof, &statement, &roots)
-                .unwrap_err(),
-        );
-    }
     let verifier = InterleavingVerifier::new(config, fprime.as_ref(), &methods, &statement)?;
     verifier.verify(&methods, &proof, &statement, &roots)?;
     let wire = proof.to_bytes()?;
@@ -218,10 +190,17 @@ fn transaction_proof_round_trip() -> anyhow::Result<()> {
     );
     decoded.ram_commitment[0] ^= 1;
     decoded.final_state[carried_index(COL_EFFECT_ARENA_LEN_AFTER)] ^= 1;
-    assert_invalid_proof(
-        verifier
-            .verify(&methods, &decoded, &statement, &roots)
-            .unwrap_err(),
+    let rejected = verifier
+        .verify(&methods, &decoded, &statement, &roots)
+        .unwrap_err();
+    assert!(
+        matches!(
+            rejected.downcast_ref::<LiveError>(),
+            Some(LiveError::Transaction(
+                pgl_starstream::TransactionReject::Proof(_)
+            ))
+        ),
+        "{rejected:#}"
     );
     Ok(())
 }

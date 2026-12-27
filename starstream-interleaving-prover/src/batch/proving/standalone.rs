@@ -14,15 +14,6 @@ use pgl_starstream::{
 use starstream_interleaving_spec::{MethodHash, Trace, TransactionStatement};
 use std::path::Path;
 
-const ORDERED_CIRCUIT: bool = match option_env!("STARSTREAM_PROOF_CIRCUIT") {
-    None => true,
-    Some(name) => match name.as_bytes() {
-        b"ordered" => true,
-        b"committed" => false,
-        _ => panic!("STARSTREAM_PROOF_CIRCUIT must be ordered or committed"),
-    },
-};
-
 /// A single interleaving claim and its compressed argument, transferable to another verifier.
 #[derive(Encode, Decode)]
 pub struct CompressedInterleavingProof {
@@ -67,12 +58,7 @@ impl InterleavingProver {
     ) -> Result<Self> {
         let application = LiveInterleaving::new(config)?;
         let template = application.template(&application.program(methods, statement)?)?;
-        let load = if ORDERED_CIRCUIT {
-            TransactionProver::load_ordered
-        } else {
-            TransactionProver::load
-        };
-        let context = load(fprime, &[], &template)?;
+        let context = TransactionProver::load_ordered(fprime, &[], &template)?;
         Ok(Self {
             application,
             context,
@@ -136,12 +122,7 @@ impl InterleavingVerifier {
     ) -> Result<Self> {
         let application = LiveInterleaving::new(config)?;
         let template = application.template(&application.program(methods, statement)?)?;
-        let load = if ORDERED_CIRCUIT {
-            TransactionVerifier::load_ordered
-        } else {
-            TransactionVerifier::load
-        };
-        let verifier = load(fprime, &[], &template)?;
+        let verifier = TransactionVerifier::load_ordered(fprime, &[], &template)?;
         Ok(Self {
             application,
             verifier,
@@ -163,7 +144,7 @@ impl InterleavingVerifier {
 }
 
 impl LiveInterleaving {
-    pub(super) fn verify(
+    fn verify(
         &self,
         verifier: &TransactionVerifier,
         methods: &[MethodHash],
