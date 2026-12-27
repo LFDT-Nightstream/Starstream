@@ -100,6 +100,10 @@ The fixture does not submit a transaction, prove it, or verify its proof.
 Run those comparisons through their existing ledger and interleaving boundaries when those claims are in scope.
 
 Build the transaction observer from the Starstream KRS workspace with `cargo build --locked --manifest-path integration/kink/handoffs/native-ledger-oracle/Cargo.toml`.
+For the native signer and token checks, also run `(cd ../../starstream-interleaving-spec/spec && lake build replay)`.
+These checks use Lean. It checks the token interface at the storage getter and compares the output ID, owner and storage at transaction completion.
+The native observer expects the current trace format, including `resources` on `enter_call`. The historical guest projections below use the older format.
+
 The native client resolves the root's coordinator import against a map keyed by the actual emitted callee digest, so the successful transactions exercise the packaged link as well as the WIT snapshot.
 The replay view requires the pinned Quint CLI from the [interleaving specification](../../../../../starstream-interleaving-spec/README.md).
 The typed checked artifact carries unavailable source locations explicitly until KRS exposes [typed parser source origins](../../../docs/krs-typed-source-origins.md).

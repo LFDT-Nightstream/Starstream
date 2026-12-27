@@ -1,70 +1,38 @@
-//! Observe token resource bindings in states of the pinned Quint replay.
-
 use anyhow::{Context, Result, bail, ensure};
-use serde::{Deserialize, Deserializer};
 use serde_json::{Value, json};
+use starstream_interleaving_prover::CoroutineId;
 use starstream_interleaving_spec::interleaver::interleave_execution_only;
+use starstream_interleaving_spec::lean::{VerificationError, verify, verify_transaction};
 use starstream_interleaving_spec::{
-    QuintError, QuintVerifier, ResourceHandle, Step, StorageKind, Trace, TransactionStatement,
+    ResourceHandle, Step, StorageKind, Trace, TransactionStatement,
 };
 
 use super::{loaded_token_trace, mixed_token_trace};
 
-#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
-struct ItfId {
-    #[serde(rename = "#bigint", deserialize_with = "decode_id")]
-    number: u32,
-}
-
-fn decode_id<'de, D: Deserializer<'de>>(decoder: D) -> std::result::Result<u32, D::Error> {
-    let decimal = String::deserialize(decoder)?;
-    decimal.parse().map_err(serde::de::Error::custom)
-}
-
-#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
-#[serde(tag = "tag", content = "value")]
-enum Process {
-    Coord(ItfId),
-    Utxo(ItfId),
-    Token(ItfId),
-}
-
-const ENTRY: Process = Process::Coord(ItfId { number: 1 });
-
-#[derive(Deserialize, PartialEq, Eq)]
-struct ResourceKey {
-    holder: Process,
-    handle: ItfId,
-}
-
-#[derive(Deserialize)]
-struct ItfMap<K, V> {
-    #[serde(rename = "#map")]
-    entries: Vec<(K, V)>,
-}
-
-impl<K: PartialEq, V: Copy> ItfMap<K, V> {
-    fn get(&self, key: K) -> Option<V> {
-        self.entries
-            .iter()
-            .find_map(|(k, v)| (*k == key).then_some(*v))
-    }
-}
-
-#[derive(Deserialize)]
-struct State {
-    curr: Process,
-    resource_resolver: ItfMap<ResourceKey, Process>,
-    token_owners: ItfMap<Process, Process>,
-}
-
-impl State {
-    fn resolve(&self, holder: Process, handle: ResourceHandle) -> Option<Process> {
-        self.resource_resolver.get(ResourceKey {
-            holder,
-            handle: ItfId { number: handle.0 },
+fn entry_resource(trace: &Trace, handle: ResourceHandle) -> Result<CoroutineId> {
+    let Some(
+        [
+            Step::BeginExecution { resource_ids, .. },
+            Step::EnterCall { resources, .. },
+        ],
+    ) = trace
+        .0
+        .windows(2)
+        .find(|steps| matches!(steps[0], Step::BeginExecution { .. }))
+    else {
+        bail!("missing entry call");
+    };
+    resource_ids
+        .iter()
+        .enumerate()
+        .find_map(|(lane, id)| {
+            if resources.kind(lane) != 0 && resources.handles[lane] == handle.0 {
+                CoroutineId::from_packed(*id)
+            } else {
+                None
+            }
         })
-    }
+        .context("unbound entry handle")
 }
 
 pub(super) async fn observe_native(inputs: &Value) -> Result<Value> {
@@ -73,14 +41,14 @@ pub(super) async fn observe_native(inputs: &Value) -> Result<Value> {
         observe_entry(&capture.transaction.trace, &capture.transaction.statement)
     } else {
         let capture = loaded_token_trace::capture(inputs).await?;
-        observe_attachment(&interleave_execution_only(&capture.traces)?)
+        observe_attachment(&capture.traces)
     }
 }
 
 pub(super) fn observe_projection(inputs: &Value) -> Result<Value> {
     if let Some(instances) = inputs.get("instances") {
         let traces: Vec<Trace> = serde_json::from_value(instances.clone())?;
-        observe_attachment(&interleave_execution_only(&traces)?)
+        observe_attachment(&traces)
     } else {
         let trace = serde_json::from_value(inputs["steps"].clone())?;
         let statement = serde_json::from_value(inputs["statement"].clone())?;
@@ -89,22 +57,21 @@ pub(super) fn observe_projection(inputs: &Value) -> Result<Value> {
 }
 
 fn expect_rejection(
-    result: std::result::Result<(), QuintError>,
+    result: std::result::Result<(), VerificationError>,
     step: usize,
     change: &str,
 ) -> Result<()> {
     match result {
-        Err(QuintError::RejectedStep { index, .. }) if index == step => Ok(()),
+        Err(VerificationError::RejectedStep { index }) if index == step => Ok(()),
         Err(error) => {
             Err(error).with_context(|| format!("{change}: expected rejection at step {step}"))
         }
-        Ok(()) => bail!("{change}: Quint accepted the changed trace"),
+        Ok(()) => bail!("{change}: Lean accepted the changed trace"),
     }
 }
 
 fn observe_entry(trace: &Trace, statement: &TransactionStatement) -> Result<Value> {
-    let verifier = QuintVerifier::new()?;
-    let states: Vec<State> = verifier.transaction_step_states(trace, statement)?;
+    verify_transaction(trace, statement)?;
     let utxo_alias = trace
         .0
         .iter()
@@ -117,29 +84,31 @@ fn observe_entry(trace: &Trace, statement: &TransactionStatement) -> Result<Valu
             _ => None,
         })
         .context("missing UTXO storage setter")?;
-    let (load, token_alias) = trace
+    let token_alias = trace
         .0
         .iter()
-        .enumerate()
-        .find_map(|(index, step)| match step {
+        .find_map(|step| match step {
             Step::SetStorage {
                 kind: StorageKind::Token { .. },
                 entry_handle,
                 ..
-            } => Some((index, *entry_handle)),
+            } => Some(*entry_handle),
             _ => None,
         })
         .context("missing token storage setter")?;
 
-    let state = &states[load];
-    let (Some(utxo @ Process::Utxo(utxo_id)), Some(token @ Process::Token(token_id))) = (
-        state.resolve(ENTRY, utxo_alias),
-        state.resolve(ENTRY, token_alias),
+    let (CoroutineId::Utxo(utxo_id), CoroutineId::Token(token_id)) = (
+        entry_resource(trace, utxo_alias)?,
+        entry_resource(trace, token_alias)?,
     ) else {
         bail!("input setters did not bind the UTXO and token to the entry coordinator");
     };
+    let input = statement
+        .input_tokens
+        .get(token_id as usize)
+        .context("missing token input")?;
     ensure!(
-        state.token_owners.get(token) == Some(utxo),
+        input.owner == utxo_id,
         "the restored token did not retain its input owner"
     );
 
@@ -157,7 +126,7 @@ fn observe_entry(trace: &Trace, statement: &TransactionStatement) -> Result<Valu
         },
     );
     expect_rejection(
-        verifier.verify_transaction(&changed, statement),
+        verify_transaction(&changed, statement),
         entry + 1,
         "attach an owned input token",
     )?;
@@ -166,9 +135,9 @@ fn observe_entry(trace: &Trace, statement: &TransactionStatement) -> Result<Valu
         "end": "final",
         "cells": {
             "bindings": { "Input": {
-                "utxo": utxo_id.number,
-                "token": token_id.number,
-                "owner": utxo_id.number,
+                "utxo": utxo_id,
+                "token": token_id,
+                "owner": input.owner,
                 "owned_attach_rejected": true,
             } },
             "aliases": [utxo_alias.0, token_alias.0],
@@ -177,9 +146,9 @@ fn observe_entry(trace: &Trace, statement: &TransactionStatement) -> Result<Valu
     }))
 }
 
-fn observe_attachment(trace: &Trace) -> Result<Value> {
-    let verifier = QuintVerifier::new()?;
-    let states: Vec<State> = verifier.execution_step_states(trace)?;
+fn observe_attachment(traces: &[Trace]) -> Result<Value> {
+    let trace = &interleave_execution_only(traces)?;
+    verify(trace)?;
     let (attach, token_alias, caller_alias) = trace
         .0
         .iter()
@@ -203,25 +172,36 @@ fn observe_attachment(trace: &Trace) -> Result<Value> {
         bail!("expected an attachment entry, return, and receipt");
     };
     let (entered, received) = (attach + 1, attach + 3);
-    let (Some(token @ Process::Token(token_id)), Some(utxo @ Process::Utxo(utxo_id))) = (
-        states[attach].resolve(ENTRY, token_alias),
-        states[attach].resolve(ENTRY, caller_alias),
-    ) else {
-        bail!("attachment did not resolve its two coordinator handles");
+    let CoroutineId::Token(token_id) = entry_resource(trace, token_alias)? else {
+        bail!("attachment did not resolve its token handle");
     };
-    let callback = &states[entered];
+    let mut payments = traces
+        .iter()
+        .filter(|local| matches!(local.0.first(), Some(Step::EnterConstructor { .. })))
+        .enumerate()
+        .filter_map(|(id, local)| {
+            local.0.iter().find_map(|step| match step {
+                Step::RegisterMethod { method } => Some((id, *method)),
+                _ => None,
+            })
+        });
+    let (utxo_id, method) = payments.next().context("missing payment UTXO method")?;
     ensure!(
-        callback.curr == token && callback.token_owners.get(token) == Some(utxo),
-        "the attachment owner was absent when the token callback entered"
+        payments.next().is_none(),
+        "expected one payment UTXO with a method"
     );
-    let Some(callback_utxo @ Process::Utxo(callback_id)) = callback.resolve(token, *callback_alias)
-    else {
-        bail!("the callback destination handle is unbound");
-    };
-    ensure!(
-        callback_utxo == utxo && states[received].token_owners.get(token) == Some(utxo),
-        "attachment destination and owner did not agree across the callback"
-    );
+    let mut probe = trace.clone();
+    for (index, resource) in [(entered + 1, *callback_alias), (attach, caller_alias)] {
+        probe.0.insert(
+            index,
+            Step::HasMethod {
+                resource,
+                method,
+                present: true.into(),
+            },
+        );
+    }
+    verify(&probe).context("attachment handles did not both resolve to the payment UTXO")?;
 
     let mut wrong_interface = trace.clone();
     let Step::EnterAttach { token_type_id, .. } = &mut wrong_interface.0[entered] else {
@@ -229,14 +209,14 @@ fn observe_attachment(trace: &Trace) -> Result<Value> {
     };
     *token_type_id ^= 1;
     expect_rejection(
-        verifier.verify(&wrong_interface),
+        verify(&wrong_interface),
         entered,
         "wrong attachment interface",
     )?;
     let mut repeated = trace.clone();
     repeated.0.insert(received + 1, trace.0[attach].clone());
     expect_rejection(
-        verifier.verify(&repeated),
+        verify(&repeated),
         received + 1,
         "repeat the completed attachment",
     )?;
@@ -245,9 +225,9 @@ fn observe_attachment(trace: &Trace) -> Result<Value> {
         "end": "final",
         "cells": {
             "bindings": { "Attachment": {
-                "token": token_id.number,
-                "owner": utxo_id.number,
-                "callback_destination": callback_id.number,
+                "token": token_id,
+                "owner": utxo_id,
+                "callback_destination": utxo_id,
                 "wrong_interface_rejected": true,
                 "repeat_attach_rejected": true,
             } },

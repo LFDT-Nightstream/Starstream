@@ -1,12 +1,13 @@
 //! Observe signer collection and statement binding through the native ledger.
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 
 use anyhow::{Context, Result, bail, ensure};
 use bytes::Bytes;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
-use starstream_interleaving_spec::{QuintError, QuintVerifier, Step, Trace, TransactionStatement};
+use starstream_interleaving_spec::lean::{VerificationError, verify_transaction};
+use starstream_interleaving_spec::{Step, Trace, TransactionStatement};
 use starstream_ledger::client::runtime::{Client, Ctx, call_coordination_script, compile_contract};
 use starstream_ledger::{Transaction, TransactionInput, TransactionOutput};
 use wasmtime::{Engine, Store};
@@ -41,19 +42,20 @@ impl Client for Fixture<'_> {
 }
 
 fn verify_signer_removal(trace: &Trace, statement: &TransactionStatement) -> Result<(u64, usize)> {
-    let verifier = QuintVerifier::new()?;
-    verifier.verify_transaction(trace, statement)?;
+    verify_transaction(trace, statement)?;
     let mut omitted = statement.clone();
     let removed = omitted
         .signers
         .pop_first()
         .context("fixture statement has no signer")?;
-    match verifier.verify_transaction(trace, &omitted) {
-        Err(QuintError::RejectedStep { index, step, .. }) if matches!(*step, Step::AssertSignedBy { key } if key == removed) => {
+    match verify_transaction(trace, &omitted) {
+        Err(VerificationError::RejectedStep { index })
+            if trace.0.get(index) == Some(&Step::AssertSignedBy { key: removed }) =>
+        {
             Ok((removed, index))
         }
         Err(error) => Err(error.into()),
-        Ok(()) => bail!("Quint accepted the statement with its signer removed"),
+        Ok(()) => bail!("Lean accepted the statement with its signer removed"),
     }
 }
 
@@ -100,6 +102,7 @@ pub(super) async fn observe(inputs: &Value) -> Result<Value> {
         &contract.get_coordination_script(create)?,
         &mut imports,
         vec![],
+        BTreeMap::new(),
         &mut [],
         &mut vec![],
         None,
@@ -122,6 +125,7 @@ pub(super) async fn observe(inputs: &Value) -> Result<Value> {
         &contract.get_coordination_script(spend)?,
         &mut imports,
         vec![input.clone().into()],
+        BTreeMap::new(),
         &mut [],
         &mut vec![],
         None,

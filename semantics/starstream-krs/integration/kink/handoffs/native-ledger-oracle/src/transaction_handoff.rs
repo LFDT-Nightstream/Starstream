@@ -78,6 +78,7 @@ impl NativeHost {
             &export,
             &mut self.imports,
             arguments,
+            BTreeMap::new(),
             &mut [],
             &mut Vec::new(),
             None,
