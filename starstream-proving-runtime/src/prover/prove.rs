@@ -30,6 +30,15 @@ use crate::{CapturedExecution, PreparedVerification};
 /// Interleaving rows of one proof step.
 const BATCH_SIZE: usize = 16;
 
+const ORDERED_CIRCUIT: bool = match option_env!("STARSTREAM_PROOF_CIRCUIT") {
+    None => true,
+    Some(name) => match name.as_bytes() {
+        b"ordered" => true,
+        b"committed" => false,
+        _ => panic!("STARSTREAM_PROOF_CIRCUIT must be ordered or committed"),
+    },
+};
+
 /// Proving backend requested by the caller.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum Engine {
@@ -355,13 +364,19 @@ impl TransactionProver {
                 .template(interleaving)
                 .map_err(wasmtime::Error::from_anyhow)?;
             let backend = if proving {
-                Backend::Prover(Box::new(live::TransactionProver::load(
-                    &package, &wasm, &il,
-                )?))
+                let load = if ORDERED_CIRCUIT {
+                    live::TransactionProver::load_ordered
+                } else {
+                    live::TransactionProver::load
+                };
+                Backend::Prover(Box::new(load(&package, &wasm, &il)?))
             } else {
-                Backend::Verifier(Box::new(live::TransactionVerifier::load(
-                    &package, &wasm, &il,
-                )?))
+                let load = if ORDERED_CIRCUIT {
+                    live::TransactionVerifier::load_ordered
+                } else {
+                    live::TransactionVerifier::load
+                };
+                Backend::Verifier(Box::new(load(&package, &wasm, &il)?))
             };
             self.cached = Some((circuits, backend));
         }
@@ -587,8 +602,12 @@ fn all_wasm_sizes_fit_the_verifier() -> wasmtime::Result<()> {
         let app = applications.wasm(size)?;
         let template =
             application::template(&program, app, app.r1cs(), &WasmApplication::columns())?;
-        live::TransactionVerifier::load(&lane_package(), &[], &template)
-            .with_context(|| format!("loading {size:?}"))?;
+        for load in [
+            live::TransactionVerifier::load_ordered,
+            live::TransactionVerifier::load,
+        ] {
+            load(&lane_package(), &[], &template).with_context(|| format!("loading {size:?}"))?;
+        }
     }
     Ok(())
 }

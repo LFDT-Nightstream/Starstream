@@ -156,6 +156,20 @@ Interfaces:
 [Visual Studio Code]: https://code.visualstudio.com/
 [Zed]: https://zed.dev/
 
+## Choosing the proof circuit
+
+The proving runtime and standalone interleaving prover use
+[Nightstream DR-041](https://github.com/LFDT-Nightstream/Nightstream/pull/30)
+by default. Each submission still contains one execution. The CBOR fields
+and compressed argument encoding are unchanged. The new circuit uses
+different keys and produces different proof bytes.
+
+Build the prover and verifier with the same circuit. For existing DR-040
+proofs, build the relevant binaries with `STARSTREAM_PROOF_CIRCUIT=committed`.
+For DR-041, leave the variable unset or set it to `ordered`. Cargo reads the
+choice at compile time. Other values fail compilation. A running verifier
+accepts only the configured circuit. The proof carries no selector.
+
 ## Tests
 
 ```bash
