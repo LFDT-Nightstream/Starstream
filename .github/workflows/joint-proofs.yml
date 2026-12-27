@@ -1,0 +1,31 @@
+name: Joint proofs
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/joint-proofs.yml'
+      - 'nightstream.rev'
+      - 'starstream-proving-runtime/src/prover/prove.rs'
+      - 'starstream-proving-runtime/src/prover/prove/**'
+      - 'starstream-interleaving-prover/src/batch/proving.rs'
+      - 'starstream-interleaving-prover/src/batch/proving/**'
+
+permissions:
+  contents: read
+
+jobs:
+  proof-compatibility:
+    runs-on: ubuntu-24.04
+    env:
+      MALLOC_ARENA_MAX: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - run: scripts/fetch-nightstream
+      - name: Check the standalone interleaving proof
+        run: >-
+          cargo test --locked --release -p starstream-interleaving-prover --lib
+          transaction_proof_round_trip -- --ignored
+      - name: Check the joint proof and reject rewritten claims
+        run: >-
+          cargo test --locked --release -p starstream-proving-runtime --lib --features proof-tests
+          verifier_rejects_rewritten_claims_even_with_a_matching_commitment -- --ignored
