@@ -1,3 +1,10 @@
+#[cfg(all(test, feature = "prover"))]
+extern crate self as starstream_proving_runtime;
+
+#[cfg(all(test, feature = "prover"))]
+#[path = "../tests/common/mod.rs"]
+mod common;
+
 mod classify;
 mod constructor_types;
 mod coordinator_abi;

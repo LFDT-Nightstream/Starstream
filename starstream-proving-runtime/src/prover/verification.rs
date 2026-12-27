@@ -308,10 +308,6 @@ pub fn prepare_verification(
 }
 
 #[cfg(test)]
-#[path = "../../tests/common/compile.rs"]
-mod compile;
-
-#[cfg(test)]
 mod tests {
     use super::*;
 
@@ -482,8 +478,9 @@ mod tests {
         "#
             )
         };
-        let wasm =
-            compile::compile_component(&(definition("PaymentToken") + &definition("OtherToken")))?;
+        let wasm = crate::common::compile_component(
+            &(definition("PaymentToken") + &definition("OtherToken")),
+        )?;
         let size = WasmSize::Large;
         let digest = &[0; 32];
         let expected = prepare_verification(

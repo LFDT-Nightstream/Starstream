@@ -40,8 +40,7 @@ const CONTRACTS: &[(&str, &str, &str)] = &[
     ("examples/score.star", SCORE, "example"),
 ];
 
-/// Rows per folding step in `prove_wasm_instances`; the last batch is padded.
-const BATCH_SIZE: usize = 16;
+const WASM_ROWS_PER_STEP: usize = 16;
 
 /// Functions listed per contract, by total rows.
 const TOP_FUNCTIONS: usize = 12;
@@ -321,7 +320,7 @@ fn instance_label(index: usize) -> String {
 }
 
 fn padded(rows: usize) -> usize {
-    rows.div_ceil(BATCH_SIZE) * BATCH_SIZE
+    rows.div_ceil(WASM_ROWS_PER_STEP) * WASM_ROWS_PER_STEP
 }
 
 fn percent(part: usize, whole: usize) -> f64 {
@@ -417,7 +416,7 @@ fn report_contract(
     }
     let rows = traces.iter().map(|trace| trace.len()).collect::<Vec<_>>();
     print_line("rows", &rows);
-    let padded_label = format!("padded to batch of {BATCH_SIZE}");
+    let padded_label = format!("padded to batch of {WASM_ROWS_PER_STEP}");
     print!("{padded_label:<28}");
     for trace in &traces {
         print!("{:>9}", padded(trace.len()));

@@ -4,7 +4,7 @@ use anyhow::{Context, Result, ensure};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use starstream_interleaving_spec::interleaver::interleave_execution_only;
-use starstream_interleaving_spec::{Out, QuintVerifier, ResourceHandle, Step, StorageKind, Trace};
+use starstream_interleaving_spec::{Out, ResourceHandle, Step, StorageKind, Trace, lean};
 use starstream_proving_runtime::{
     WasmTraceSink, build_component_templates, decode_captured_instance, enable_tracing,
     flat_value_root, register_tracing_component,
@@ -19,7 +19,7 @@ use super::proving_harness::{Ctx, NoopContractLookup, compile_component};
 
 fn verify_execution(traces: &[Trace]) -> Result<()> {
     let execution = interleave_execution_only(traces)?;
-    QuintVerifier::new()?.verify(&execution)?;
+    lean::verify(&execution)?;
     Ok(())
 }
 
@@ -110,17 +110,20 @@ pub(super) async fn capture(inputs: &Value) -> Result<LoadedTokenCapture> {
         .next()
         .context("missing coordinator")?;
     let root = decode_captured_instance(root, &mut std::iter::empty())?;
-    let Some(Step::EnterCall { arguments, .. }) = root.0.first() else {
+    let Some(Step::EnterCall {
+        arguments,
+        resources,
+        ..
+    }) = root.0.first()
+    else {
         anyhow::bail!("missing payment entry");
     };
-    let [entry_recipient, 0, token_handle, 0] = arguments.0 else {
-        anyhow::bail!("unexpected payment entry arguments {arguments:?}");
-    };
     ensure!(
-        entry_recipient == recipient,
+        *arguments == flat_value_root(&[ValType::I64], &[recipient]),
         "the entry changed the recipient"
     );
-    let token_handle = ResourceHandle(u32::try_from(token_handle)?);
+    ensure!(resources.kinds == 2, "expected one token argument");
+    let token_handle = ResourceHandle(resources.handles[0]);
     let constructed = root
         .0
         .iter()
@@ -259,7 +262,7 @@ pub(super) async fn capture(inputs: &Value) -> Result<LoadedTokenCapture> {
         traces,
         entry_storage: json!({
             "entry_binding": {
-                "recipient": { "argument": 0, "value": entry_recipient },
+                "recipient": { "argument": 0, "value": recipient },
                 "token": { "argument": 1, "index": 0, "process": token_process },
             },
             "storage_boundary": {

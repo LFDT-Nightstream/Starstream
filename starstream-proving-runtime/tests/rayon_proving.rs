@@ -15,11 +15,7 @@ async fn warm_proof_on_the_only_global_rayon_worker_verifies() -> wasmtime::Resu
     let (cold, _) = ThreadPoolBuilder::new()
         .build()?
         .install(|| prover.prove(&registry, &execution))?;
-    let expected = cold
-        .interleaving
-        .to_bytes()
-        .map_err(wasmtime::Error::from_anyhow)?;
-    let cold_sizes = cold.through_bytes()?.1;
+    let expected = minicbor::to_vec(cold.encode_proof()?)?;
     drop(cold);
 
     let (warm, timings) = rayon::scope(|_| {
@@ -27,16 +23,8 @@ async fn warm_proof_on_the_only_global_rayon_worker_verifies() -> wasmtime::Resu
         assert_eq!(rayon::current_num_threads(), 1);
         prover.prove(&registry, &execution)
     })?;
-    assert!(timings.interleaving_circuit_reused);
-    assert!(timings.wasm.iter().all(|phase| phase.circuit_reused));
-    let (warm, warm_sizes) = warm.through_bytes()?;
-    assert_eq!(warm_sizes.wasm, cold_sizes.wasm);
-    assert!(
-        warm.interleaving
-            .to_bytes()
-            .map_err(wasmtime::Error::from_anyhow)?
-            == expected
-    );
+    assert!(timings.circuit_reused);
+    assert_eq!(minicbor::to_vec(warm.encode_proof()?)?, expected);
     use starstream_interleaving_prover::CoroutineId::{Coord, Utxo};
     assert!(
         warm.instances

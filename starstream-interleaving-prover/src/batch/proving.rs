@@ -7,6 +7,13 @@ use crate::terminal::TerminalClaim;
 use pgl_application::FieldOps;
 use pgl_application::MemoryPortActivation;
 use pgl_application::nebula::{self, R1csApplication, RowRelation, Size};
+use pgl_starstream::{
+    Fq, Run,
+    live::{
+        RunStart,
+        application::{self as live, Execution},
+    },
+};
 use starstream_interleaving_spec::{MethodHash, TransactionStatement};
 use std::num::NonZeroUsize;
 
@@ -339,40 +346,57 @@ fn prepare_transaction(
 
 type PreparedInterleaving = (nebula::Program, PackedWitness, Vec<u64>);
 
-struct LiveInterleaving {
+pub struct LiveInterleaving {
     batch: Batch,
     config: ProofConfig,
     app: R1csApplication<MemoryId>,
 }
 
 impl LiveInterleaving {
-    fn new(config: ProofConfig) -> Result<Self, ProvingError> {
+    pub fn new(config: ProofConfig) -> Result<Self, ProvingError> {
         let batch = Batch::new(config.batch_size)?;
         let app = application(&batch, &config)?;
         Ok(Self { batch, config, app })
     }
 
-    fn circuit(&self) -> Result<nebula::live::Circuit, ProvingError> {
-        Ok(nebula::live::circuit(
-            &self.config.geometry,
+    /// The program of a transaction with the verifier's method dictionary `methods`: its ROM
+    /// holds the dictionary and the statement's preloads, such as its signers and input tokens.
+    pub fn program(
+        &self,
+        methods: &[MethodHash],
+        statement: &TransactionStatement,
+    ) -> Result<nebula::Program, ProvingError> {
+        program(&self.app, methods, statement)
+    }
+
+    pub fn template(&self, program: &nebula::Program) -> anyhow::Result<Run> {
+        Ok(live::template(
+            program,
             &self.app,
             &self.app,
             self.batch.relation.columns(),
         )?)
     }
 
-    fn geometry(&self) -> nebula::Geometry {
-        self.config.geometry
+    pub fn start(
+        &self,
+        program: &nebula::Program,
+        methods: &[MethodHash],
+    ) -> anyhow::Result<RunStart> {
+        Ok(live::run_start(program, &self.initial_words(methods))?)
     }
 
-    /// The program of a transaction with the verifier's method dictionary `methods`: its ROM
-    /// holds the dictionary and the statement's preloads, such as its signers and input tokens.
-    fn program(
+    fn execution(
         &self,
-        methods: &[MethodHash],
-        statement: &TransactionStatement,
-    ) -> Result<nebula::Program, ProvingError> {
-        program(&self.app, methods, statement)
+        (program, packed, initial): PreparedInterleaving,
+    ) -> anyhow::Result<Execution> {
+        let start = live::run_start(&program, &initial)?;
+        let mut run = nebula::live::Run::new(self.app.clone(), &program, initial);
+        let mut steps = Vec::new();
+        for rows in packed.rows.chunks(self.config.geometry.n * self.batch.size) {
+            steps.extend(run.steps(&step_inputs(&self.batch, rows)?)?);
+        }
+        Ok(Execution { start, steps })
     }
 
     fn initial_words(&self, methods: &[MethodHash]) -> Vec<u64> {
@@ -388,15 +412,15 @@ impl LiveInterleaving {
         self.prepare_roots(trace, statement, super::Roots::Expected(Some(roots)))
     }
 
-    fn prepare_with_finalized_roots(
+    pub fn execution_with_finalized_roots(
         &self,
         trace: &Trace,
         statement: &TransactionStatement,
-    ) -> Result<(PreparedInterleaving, crate::TraceCommitments), ProvingError> {
+    ) -> anyhow::Result<(Execution, crate::TraceCommitments)> {
         let mut roots = crate::TraceCommitments::new();
         let prepared =
             self.prepare_roots(trace, statement, super::Roots::FromFinalization(&mut roots))?;
-        Ok((prepared, roots))
+        Ok((self.execution(prepared)?, roots))
     }
 
     fn prepare_roots(
@@ -502,6 +526,17 @@ enum FinalClaimError {
     Terminal(#[from] Unsatisfied),
 }
 
+/// Require a completed transaction with the expected statement and the verified Wasm roots.
+pub fn check_transaction_state(
+    state: &[Fq],
+    statement: &TransactionStatement,
+    roots: &crate::TraceCommitments,
+) -> anyhow::Result<()> {
+    let commitment = crate::transaction_commitment(statement, roots)?.map(Fq::reduce);
+    check_final_state(state, TerminalClaim::Transaction { commitment })?;
+    Ok(())
+}
+
 fn check_final_state(
     final_state: &[F],
     expected_terminal: TerminalClaim,
@@ -530,6 +565,5 @@ fn check_final_state(
 #[cfg(test)]
 mod tests;
 
-pub mod capture_inputs;
 mod standalone;
 pub use standalone::{CompressedInterleavingProof, InterleavingProver, InterleavingVerifier};

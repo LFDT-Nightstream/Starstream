@@ -28,22 +28,14 @@ pub async fn verify(
     verify_transaction_proof(&mut prover, tx, client, engine, wizer)
         .await
         .context("the attached transaction proof does not verify")?;
-    let (timings, ..) = call.proof_stats.as_ref().context("missing proof timings")?;
-    for instance in &timings.wasm {
-        info!(coroutine = ?instance.coroutine, size = ?instance.size,
-                circuit_reused = instance.circuit_reused,
-                setup = ?instance.phases.setup, proving = ?instance.phases.proving,
-                compression = ?instance.phases.compression, "Wasm proof timings");
-    }
-    info!(circuit_reused = timings.interleaving_circuit_reused,
-            setup = ?timings.interleaving.setup, proving = ?timings.interleaving.proving,
-            compression = ?timings.interleaving.compression, "interleaving proof timings");
+    let (timings, sizes) = call.proof_stats.as_ref().context("missing proof timings")?;
     info!(
-        instances = timings.wasm.len(),
-        setup = ?timings.total.setup,
-        proving = ?timings.total.proving,
-        compression = ?timings.total.compression,
-        prove_compress_wall = ?timings.prove_compress_wall,
+        instances = timings.instances,
+        circuit_reused = timings.circuit_reused,
+        setup = ?timings.setup,
+        proving = ?timings.proving,
+        compression = ?timings.compression,
+        joint_bytes = sizes.joint,
         "proved and verified the transaction"
     );
     Ok(Ok(call))

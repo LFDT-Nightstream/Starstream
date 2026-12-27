@@ -2,11 +2,11 @@
 
 use anyhow::{Context, Result, bail, ensure};
 use serde_json::{Value, json};
-use starstream_interleaving_spec::{
-    QuintError, QuintVerifier, Step, StorageKind, Trace, TransactionStatement,
-};
+use starstream_interleaving_spec::lean::{VerificationError, verify_transaction};
+use starstream_interleaving_spec::{Step, StorageKind, Trace, TransactionStatement};
 
 use super::mixed_token_trace::capture_loaded;
+use super::token_finalization::expect_output_mismatch;
 
 pub(super) async fn observe_native(inputs: &Value) -> Result<Value> {
     let captured = capture_loaded(inputs, "confirm-payment", None).await?;
@@ -20,29 +20,25 @@ pub(super) fn observe_trace(inputs: &Value) -> Result<Value> {
 }
 
 fn expect_rejection(
-    verifier: &QuintVerifier,
     trace: &Trace,
     statement: &TransactionStatement,
     expected: usize,
     mutation: &str,
 ) -> Result<()> {
-    match verifier.verify_transaction(trace, statement) {
-        Err(QuintError::RejectedStep { index, .. }) if index == expected => Ok(()),
+    match verify_transaction(trace, statement) {
+        Err(VerificationError::RejectedStep { index }) if index == expected => Ok(()),
         Err(error) => Err(error).with_context(|| {
             format!(
                 "{mutation}: expected rejection at {:?} (step {expected})",
                 trace.0[expected]
             )
         }),
-        Ok(()) => bail!("{mutation}: Quint accepted the changed transaction"),
+        Ok(()) => bail!("{mutation}: Lean accepted the changed transaction"),
     }
 }
 
 fn check(trace: &Trace, statement: &TransactionStatement) -> Result<Value> {
-    let verifier = QuintVerifier::new()?;
-    verifier
-        .verify_transaction(trace, statement)
-        .context("baseline signed token transaction")?;
+    verify_transaction(trace, statement).context("baseline signed token transaction")?;
 
     let [input] = statement.input_tokens.as_slice() else {
         bail!("expected one loaded token input");
@@ -80,11 +76,13 @@ fn check(trace: &Trace, statement: &TransactionStatement) -> Result<Value> {
             )
         })
         .context("expected the token input storage setter")?;
-    let getter = trace
-        .0
-        .iter()
-        .position(|step| matches!(step, Step::GetTokenStorage { .. }))
-        .context("expected the token output storage getter")?;
+    ensure!(
+        trace
+            .0
+            .iter()
+            .any(|step| matches!(step, Step::GetTokenStorage { .. })),
+        "expected the token output storage getter"
+    );
 
     let mut missing_input = trace.clone();
     missing_input.0.remove(setter);
@@ -94,7 +92,6 @@ fn check(trace: &Trace, statement: &TransactionStatement) -> Result<Value> {
         .position(|step| matches!(step, Step::BeginExecution { .. }))
         .context("expected transaction entry")?;
     expect_rejection(
-        &verifier,
         &missing_input,
         statement,
         begin,
@@ -103,17 +100,11 @@ fn check(trace: &Trace, statement: &TransactionStatement) -> Result<Value> {
 
     let mut missing_signer = statement.clone();
     missing_signer.signers.remove(&signer);
-    expect_rejection(
-        &verifier,
-        trace,
-        &missing_signer,
-        assertion,
-        "missing signer",
-    )?;
+    expect_rejection(trace, &missing_signer, assertion, "missing signer")?;
 
     let mut wrong_id = statement.clone();
     wrong_id.output_tokens[0].token = 1;
-    expect_rejection(&verifier, trace, &wrong_id, getter, "wrong output token ID")?;
+    expect_output_mismatch(trace, &wrong_id, "wrong output token ID")?;
 
     Ok(json!({
         "end": "final",

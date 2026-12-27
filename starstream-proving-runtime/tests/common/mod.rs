@@ -6,7 +6,7 @@
 #![allow(dead_code)]
 
 mod compile;
-pub use compile::{compile_component, compile_contract};
+pub use compile::*;
 
 use std::pin::Pin;
 use std::sync::{Arc, Mutex};
@@ -630,92 +630,6 @@ pub fn check_wasm_constraints(execution: &TracedExecution) -> wasmtime::Result<(
                 wasmtime::format_err!("Wasm instance {instance_index}, row {row_index}: {error}")
             })?;
         }
-    }
-    Ok(())
-}
-
-/// Prove each WASM instance independently after checking its circuit constraints.
-pub fn prove_wasm_instances(execution: &TracedExecution) -> wasmtime::Result<()> {
-    use pgl_wasm::nebula::WasmSize;
-    use starstream_proving_runtime::{WasmProof, WasmProofContext};
-
-    check_wasm_constraints(execution)?;
-    let mut preload = pgl_wasm::preload_from_program_artifacts(&execution.artifacts);
-    pgl_wasm::memory_semantics::preload_host_event_tables(
-        &mut preload,
-        &execution.templates.bindings,
-        &execution.artifacts,
-    );
-    let mut compiled = std::collections::BTreeMap::new();
-    for (index, instance) in execution.instances.iter().enumerate() {
-        let entry_pc = execution
-            .templates
-            .program_tables
-            .function_entries
-            .iter()
-            .find(|&&(fref, _)| fref == u64::from(instance.entry_fref))
-            .map(|&(_, pc)| pc)
-            .ok_or_else(|| wasmtime::format_err!("missing entry function"))?;
-        let initial = pgl_wasm::host_event_top_level_initial_state(
-            &execution.templates.program_tables,
-            entry_pc,
-            &execution.templates.bindings,
-            instance.entry_fref,
-            CommChainState::default(),
-        )?;
-        assert_eq!(instance.trace[0].state_before, initial);
-        let size = WasmSize::for_run(&preload, &instance.trace)?;
-        let app = size.application()?;
-        let program = app.program(&preload)?;
-        let segments = size
-            .segments(&instance.trace)?
-            .collect::<Result<Vec<_>, _>>()?;
-        eprintln!(
-            "Wasm instance {index}: {} rows, {size:?}, {} segments",
-            instance.trace.len(),
-            segments.len()
-        );
-        let context = match compiled.entry((
-            size,
-            pgl_application::nebula::live::program_images(&program)
-                .0
-                .to_vec(),
-        )) {
-            std::collections::btree_map::Entry::Occupied(entry) => entry.into_mut(),
-            std::collections::btree_map::Entry::Vacant(entry) => {
-                let context = WasmProofContext::new(size, &program, cfg!(feature = "metal"))?;
-                entry.insert(context)
-            }
-        };
-        let final_state = instance.trace.last().expect("nonempty trace").state_after;
-        assert!(final_state.is_terminal() && !final_state.trapped);
-        assert_eq!(
-            final_state.comm_chain,
-            execution.commitments[&coroutine_id(&execution.transaction, index)]
-        );
-        let proof = context.prove(&program, initial, final_state, segments.into_iter().map(Ok))?;
-        context.verify(&program, initial, final_state, &proof)?;
-        let (rom, ram) = pgl_application::nebula::live::program_images(&program);
-        let mut changed_ram = ram.to_vec();
-        changed_ram[0] ^= 1;
-        let changed_program =
-            pgl_application::nebula::Program::new(size.geometry(), rom.to_vec(), changed_ram)?;
-        assert!(
-            context
-                .verify(&changed_program, initial, final_state, &proof)
-                .is_err()
-        );
-        let mut changed = final_state;
-        changed.comm_chain[0] ^= 1;
-        assert!(context.verify(&program, initial, changed, &proof).is_err());
-
-        let decoded = WasmProof::from_bytes(&proof.to_bytes()?)?;
-        context.verify(&program, initial, final_state, &decoded)?;
-        assert!(
-            context
-                .verify(&program, initial, changed, &decoded)
-                .is_err()
-        );
     }
     Ok(())
 }

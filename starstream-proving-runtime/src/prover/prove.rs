@@ -1,27 +1,25 @@
-//! Compressed Wasm instance proofs linked by an interleaving proof.
-//!
-//! Verification uses independently prepared programs and entry states.
-//! The caller still authenticates the component bytes and transaction statement.
+//! One compressed argument for the transaction's Wasm runs and interleaving.
 
-mod wasm;
 mod wire;
-pub use wasm::{WasmProof, WasmProofContext};
 pub use wire::EncodedTransactionProof;
 
-use std::collections::{BTreeMap, VecDeque};
-use std::sync::Arc;
-use std::thread::{ScopedJoinHandle, scope};
+use std::collections::{BTreeMap, btree_map::Entry};
 use std::time::{Duration, Instant};
 
 use pgl_application::nebula;
-use pgl_wasm::nebula::{WasmSize, WasmStep};
+use pgl_starstream::{
+    Run,
+    live::{
+        self,
+        application::{self, Execution},
+    },
+};
+use pgl_wasm::nebula::{WasmApplication, WasmSize, WasmStep, state_words};
 use pgl_wasm::{CommChainState, WasmStepState, WasmVmStep, WasmtimeTraceState};
 use starstream_interleaving_prover::proving::{
-    CompressedInterleavingProof, InterleavingProver, InterleavingVerifier, Limits, ProofConfig,
-    ProvingError, method_dictionary,
+    Limits, LiveInterleaving, ProofConfig, ProvingError, check_transaction_state, method_dictionary,
 };
 use starstream_interleaving_prover::{CoroutineId, TraceCommitments, Unsatisfied};
-use starstream_interleaving_spec::interleaver::InterleavedTransaction;
 use starstream_interleaving_spec::{MethodHash, TransactionStatement};
 use std::path::PathBuf;
 use wasmtime::error::Context as _;
@@ -32,8 +30,6 @@ use crate::{CapturedExecution, PreparedVerification};
 /// Interleaving rows of one proof step.
 const BATCH_SIZE: usize = 16;
 
-const MAX_CONCURRENT_WASM_PROOFS: usize = 2;
-
 /// Proving backend requested by the caller.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum Engine {
@@ -43,154 +39,79 @@ pub enum Engine {
     Cuda,
 }
 
-fn package(name: &str) -> wasmtime::Result<PathBuf> {
-    std::env::var_os(name)
-        .map(PathBuf::from)
-        .with_context(|| format!("missing trusted package directory {name}"))
+fn lane_package() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../.deps/nightstream/vectors/lane_package")
 }
 
-struct InterleavingResult {
-    proof: CompressedInterleavingProof,
-    proving: Duration,
-    compression: Duration,
-}
-
-fn prove_finalized(
-    interleaving: &InterleavingProver,
-    transaction: &InterleavedTransaction,
-) -> wasmtime::Result<(TraceCommitments, InterleavingResult)> {
-    let started = Instant::now();
-    let (proof, roots, compression) = interleaving
-        .prove_with_finalized_roots(&transaction.trace, &transaction.statement)
-        .map_err(wasmtime::Error::from_anyhow)
-        .context("failed to prove the interleaving")?;
-    Ok((
-        roots,
-        InterleavingResult {
-            proof,
-            proving: started.elapsed() - compression,
-            compression,
-        },
-    ))
-}
-
-/// A core Wasm instance proof and its verification inputs.
-pub struct WasmInstanceProof {
-    /// The packed coroutine id whose trace commitment this instance proves.
+pub struct WasmInstance {
     pub coroutine: u32,
     pub size: WasmSize,
     program: nebula::Program,
     initial: WasmStepState,
     last: WasmStepState,
-    proof: WasmProof,
-}
-
-impl WasmInstanceProof {
-    fn uses_circuit(&self, (size, rom): &CircuitId) -> bool {
-        self.size == *size && nebula::live::program_images(&self.program).0 == rom
-    }
 }
 
 pub struct TransactionProof {
-    pub instances: Vec<WasmInstanceProof>,
-    pub interleaving: CompressedInterleavingProof,
+    pub instances: Vec<WasmInstance>,
+    proof: live::TransactionProof,
     methods: Vec<MethodHash>,
 }
 
-/// Compressed proof sizes in bytes, excluding copied verification inputs.
-#[derive(Clone, Debug)]
+impl TransactionProof {
+    fn claims(&self) -> wasmtime::Result<(&live::RunClaim, &[live::RunClaim])> {
+        let Some((interleaving, wasm)) = self.proof.runs.split_last() else {
+            bail!("missing interleaving claim");
+        };
+        ensure!(
+            wasm.len() == self.instances.len(),
+            "wrong number of Wasm claims"
+        );
+        for (instance, claim) in self.instances.iter().zip(wasm) {
+            ensure!(
+                instance.last.is_terminal() && !instance.last.trapped,
+                "Wasm execution did not finish successfully"
+            );
+            ensure!(
+                application::canonical_state(&state_words(instance.last))? == claim.final_state,
+                "unexpected final Wasm state"
+            );
+        }
+        Ok((interleaving, wasm))
+    }
+
+    fn check_claims(&self, statement: &TransactionStatement) -> wasmtime::Result<()> {
+        let (interleaving, _) = self.claims()?;
+        let roots = trace_commitments(&self.instances);
+        ensure!(
+            roots.len() == self.instances.len(),
+            "two instances claim the same coroutine"
+        );
+        check_transaction_state(&interleaving.final_state, statement, &roots)
+            .map_err(wasmtime::Error::from_anyhow)
+    }
+}
+
+/// Size of the compressed argument in bytes, excluding public claims.
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ProofSizes {
-    /// One entry per Wasm instance, in instance order.
-    pub wasm: Vec<usize>,
-    pub interleaving: usize,
+    pub joint: usize,
 }
 
 impl ProofSizes {
     pub fn total(&self) -> usize {
-        self.wasm.iter().sum::<usize>() + self.interleaving
+        self.joint
     }
-}
-
-impl TransactionProof {
-    /// Round-trip compressed proofs through bytes and report their sizes.
-    ///
-    /// Programs, Wasm states, coroutine metadata, and the method dictionary
-    /// are copied, not serialized; this is not a transaction wire format.
-    pub fn through_bytes(&self) -> wasmtime::Result<(Self, ProofSizes)> {
-        let mut sizes = ProofSizes {
-            wasm: Vec::with_capacity(self.instances.len()),
-            interleaving: 0,
-        };
-        let mut instances = Vec::with_capacity(self.instances.len());
-        for instance in &self.instances {
-            let bytes = instance.proof.to_bytes()?;
-            sizes.wasm.push(bytes.len());
-            instances.push(WasmInstanceProof {
-                coroutine: instance.coroutine,
-                size: instance.size,
-                program: instance.program.clone(),
-                initial: instance.initial,
-                last: instance.last,
-                proof: WasmProof::from_bytes(&bytes)?,
-            });
-        }
-        let bytes = self
-            .interleaving
-            .to_bytes()
-            .map_err(wasmtime::Error::from_anyhow)?;
-        sizes.interleaving = bytes.len();
-        Ok((
-            Self {
-                instances,
-                interleaving: CompressedInterleavingProof::from_bytes(&bytes)
-                    .map_err(wasmtime::Error::from_anyhow)?,
-                methods: self.methods.clone(),
-            },
-            sizes,
-        ))
-    }
-}
-
-#[derive(Clone, Copy, Debug, Default)]
-pub struct ProofPhaseTimings {
-    /// Circuit and compression-key setup, including cache lookups.
-    pub setup: Duration,
-    /// WASM proving excludes construction of the input segments on both cold and reused circuits.
-    pub proving: Duration,
-    pub compression: Duration,
 }
 
 #[derive(Clone, Debug)]
-pub struct WasmProofTimings {
-    pub coroutine: CoroutineId,
-    pub size: WasmSize,
-    pub circuit_reused: bool,
-    pub phases: ProofPhaseTimings,
-}
-
-#[derive(Clone, Debug, Default)]
 pub struct ProofTimings {
-    pub wasm: Vec<WasmProofTimings>,
-    pub interleaving: ProofPhaseTimings,
-    pub interleaving_circuit_reused: bool,
-    /// Sum of the component phases, including phases that ran at the same time.
-    pub total: ProofPhaseTimings,
-    /// Elapsed time for proving and compression, including worker scheduling.
-    pub prove_compress_wall: Duration,
-}
-
-impl ProofPhaseTimings {
-    fn accumulate(&mut self, other: Self) {
-        self.setup += other.setup;
-        self.proving += other.proving;
-        self.compression += other.compression;
-    }
-}
-
-type CircuitId = (WasmSize, Vec<u32>);
-
-fn circuit_id(size: WasmSize, program: &nebula::Program) -> CircuitId {
-    (size, nebula::live::program_images(program).0.to_vec())
+    pub instances: usize,
+    pub circuit_reused: bool,
+    /// Load the joint circuit set or reuse it from a previous transaction.
+    pub setup: Duration,
+    /// Fold the prepared executions, excluding trace capture and input preparation.
+    pub proving: Duration,
+    pub compression: Duration,
 }
 
 struct WasmInput {
@@ -202,17 +123,11 @@ struct WasmInput {
     trace: Vec<WasmVmStep>,
 }
 
-struct ProvedInstance {
-    proof: WasmInstanceProof,
-    timings: WasmProofTimings,
-    preparation: Duration,
-}
-
 impl WasmInput {
     fn from_capture(
         index: u32,
         captured: &WasmtimeTraceState,
-        circuits: &BTreeMap<CircuitId, Arc<WasmProofContext>>,
+        applications: &mut Applications,
     ) -> wasmtime::Result<Self> {
         let artifacts = captured.artifacts();
         let trace = pgl_wasm::traces_from_wasmtime_steps_with_host_events(
@@ -263,14 +178,7 @@ impl WasmInput {
 
         let size = WasmSize::for_run(&preload, &trace)
             .map_err(|error| wasmtime::format_err!("instance {index}: {error}"))?;
-        let program = match circuits
-            .iter()
-            .find(|((profile, _), _)| *profile == size)
-            .map(|(_, circuit)| circuit)
-        {
-            Some(circuit) => circuit.application.program(&preload)?,
-            None => size.application()?.program(&preload)?,
-        };
+        let program = applications.wasm(size)?.program(&preload)?;
         Ok(Self {
             index,
             size,
@@ -290,63 +198,102 @@ impl WasmInput {
         }))
     }
 
-    fn prove(
+    fn capture(
         self,
-        circuit: &WasmProofContext,
-        mut timings: WasmProofTimings,
-    ) -> wasmtime::Result<ProvedInstance> {
-        let cpu = protogalattice::Cpu::default().with_threads(rayon::current_num_threads());
-        let run = circuit.fold(
-            &cpu,
-            &self.program,
-            self.initial,
-            self.last,
-            self.segments()?,
-        )?;
-        drop(self.trace);
-        timings.phases.proving = run.proving;
-        let started = Instant::now();
-        let preparation = run.preparation;
-        let proof = run.compress()?;
-        timings.phases.compression = started.elapsed();
-        Ok(ProvedInstance {
-            proof: WasmInstanceProof {
-                coroutine: timings.coroutine.encoded(),
+        application: &WasmApplication,
+        coroutine: u32,
+    ) -> wasmtime::Result<(WasmInstance, Execution)> {
+        let start = application::run_start(&self.program, &state_words(self.initial))?;
+        let mut run = nebula::live::Run::new(application.clone(), &self.program, self.initial);
+        let mut steps = Vec::new();
+        for segment in self.segments()? {
+            steps.extend(run.steps(&segment?)?);
+        }
+        Ok((
+            WasmInstance {
+                coroutine,
                 size: self.size,
                 program: self.program,
                 initial: self.initial,
                 last: self.last,
-                proof,
             },
-            timings,
-            preparation,
+            Execution { start, steps },
+        ))
+    }
+}
+
+#[derive(Default)]
+struct Applications {
+    wasm: BTreeMap<WasmSize, WasmApplication>,
+    interleaving: Option<LiveInterleaving>,
+}
+
+impl Applications {
+    fn wasm(&mut self, size: WasmSize) -> wasmtime::Result<&WasmApplication> {
+        Ok(match self.wasm.entry(size) {
+            Entry::Occupied(entry) => entry.into_mut(),
+            Entry::Vacant(entry) => entry.insert(size.application()?),
+        })
+    }
+
+    fn interleaving(&mut self) -> wasmtime::Result<&LiveInterleaving> {
+        Ok(match &mut self.interleaving {
+            Some(app) => app,
+            slot @ None => slot.insert(LiveInterleaving::new(ProofConfig::for_limits(
+                Limits::SMALL_DEFAULTS,
+                BATCH_SIZE,
+            )?)?),
         })
     }
 }
 
-fn join<T>(worker: ScopedJoinHandle<'_, T>) -> T {
-    worker
-        .join()
-        .unwrap_or_else(|panic| std::panic::resume_unwind(panic))
+type WasmPrograms<'a> = BTreeMap<(WasmSize, &'a [u32]), &'a nebula::Program>;
+
+#[derive(PartialEq, Eq)]
+struct CircuitSet {
+    wasm: Vec<(WasmSize, Vec<u32>)>,
+    interleaving: Vec<u32>,
+}
+
+impl CircuitSet {
+    fn new(programs: &WasmPrograms<'_>, interleaving: &nebula::Program) -> Self {
+        Self {
+            wasm: programs
+                .keys()
+                .map(|(size, rom)| (*size, rom.to_vec()))
+                .collect(),
+            interleaving: nebula::live::program_images(interleaving).0.to_vec(),
+        }
+    }
+}
+
+enum Backend {
+    Prover(Box<live::TransactionProver>),
+    Verifier(Box<live::TransactionVerifier>),
+}
+
+impl Backend {
+    fn verifier(&self) -> &live::TransactionVerifier {
+        match self {
+            Self::Prover(p) => p.verifier(),
+            Self::Verifier(v) => v,
+        }
+    }
 }
 
 /// Reuse across transactions to amortize circuit compilation and key setup.
 pub struct TransactionProver {
     engine: Engine,
-    wasm: BTreeMap<CircuitId, Arc<WasmProofContext>>,
-    interleaving: Option<Arc<InterleavingProver>>,
-    interleaving_verifier: Option<InterleavingVerifier>,
-    wasm_verifiers: BTreeMap<CircuitId, pgl_starstream::live::RunVerifier>,
+    applications: Applications,
+    cached: Option<(CircuitSet, Backend)>,
 }
 
 impl TransactionProver {
     pub fn new(engine: Engine) -> Self {
         Self {
             engine,
-            wasm: BTreeMap::new(),
-            interleaving: None,
-            interleaving_verifier: None,
-            wasm_verifiers: BTreeMap::new(),
+            applications: Applications::default(),
+            cached: None,
         }
     }
 
@@ -367,47 +314,47 @@ impl TransactionProver {
         }
     }
 
-    fn wasm_circuit(&mut self, input: &WasmInput) -> wasmtime::Result<&Arc<WasmProofContext>> {
-        let key = circuit_id(input.size, &input.program);
-        let shared = self
-            .wasm
-            .iter()
-            .find(|((size, _), _)| *size == input.size)
-            .map(|(_, circuit)| Arc::clone(circuit));
-        Ok(match self.wasm.entry(key) {
-            std::collections::btree_map::Entry::Occupied(entry) => entry.into_mut(),
-            std::collections::btree_map::Entry::Vacant(entry) => {
-                self.wasm_verifiers.remove(entry.key());
-                let context = WasmProofContext::load(
-                    input.size,
-                    &input.program,
-                    self.engine == Engine::Metal,
-                    shared.as_ref().map(|c| &c.prover),
-                )?;
-                entry.insert(Arc::new(context))
-            }
-        })
-    }
-
-    fn interleaving(
+    fn setup(
         &mut self,
-        methods: &[MethodHash],
-        statement: &TransactionStatement,
-    ) -> wasmtime::Result<&InterleavingProver> {
-        if self.interleaving.is_none() {
-            let config = ProofConfig::for_limits(Limits::SMALL_DEFAULTS, BATCH_SIZE)?;
-            self.interleaving_verifier = None;
-            let context = InterleavingProver::new(
-                config,
-                &package("PGL_LIVE_FPRIME")?,
-                methods,
-                statement,
-                self.engine == Engine::Metal,
-            )
-            .map_err(wasmtime::Error::from_anyhow)?;
-            self.interleaving = Some(Arc::new(context));
+        programs: WasmPrograms<'_>,
+        interleaving: &nebula::Program,
+        proving: bool,
+    ) -> wasmtime::Result<(&Backend, bool)> {
+        let circuits = CircuitSet::new(&programs, interleaving);
+        let reused = self.cached.as_ref().is_some_and(|(key, backend)| {
+            key == &circuits && (!proving || matches!(backend, Backend::Prover(_)))
+        });
+        if !reused {
+            self.cached = None;
+            let package = lane_package();
+            let mut templates = Vec::<Run>::new();
+            for ((size, _), program) in programs {
+                let app = self.applications.wasm(size)?;
+                templates.push(application::template(
+                    program,
+                    app,
+                    app.r1cs(),
+                    &WasmApplication::columns(),
+                )?);
+            }
+            let wasm = templates.iter().collect::<Vec<_>>();
+            let il = self
+                .applications
+                .interleaving()?
+                .template(interleaving)
+                .map_err(wasmtime::Error::from_anyhow)?;
+            let backend = if proving {
+                Backend::Prover(Box::new(live::TransactionProver::load(
+                    &package, &wasm, &il,
+                )?))
+            } else {
+                Backend::Verifier(Box::new(live::TransactionVerifier::load(
+                    &package, &wasm, &il,
+                )?))
+            };
+            self.cached = Some((circuits, backend));
         }
-        Ok(self.interleaving.as_deref().expect("initialized above"))
+        Ok((&self.cached.as_ref().expect("loaded circuit set").1, reused))
     }
 
     /// `execution` must have been decoded from `registry`.
@@ -417,7 +364,6 @@ impl TransactionProver {
         execution: &CapturedExecution,
     ) -> wasmtime::Result<(TransactionProof, ProofTimings)> {
         self.require_supported_engine()?;
-        let mut timings = ProofTimings::default();
         let transaction = &execution.transaction;
         let coroutines = coroutine_ids(execution)?;
 
@@ -426,9 +372,6 @@ impl TransactionProver {
             .instances()
             .map_err(|error| wasmtime::format_err!("trace capture failed: {error}"))?
             .collect::<Vec<_>>();
-        // Checked before any proof: an instance captured after `execution`
-        // was decoded must not be left out, and a missing one must not
-        // shift the others onto the wrong coroutine.
         ensure!(
             captured.len() == coroutines.len(),
             "the registry holds {} instances but the execution has {} coroutines",
@@ -436,198 +379,70 @@ impl TransactionProver {
             coroutines.len()
         );
         let methods = method_dictionary(&transaction.trace);
-        let started = Instant::now();
-        if let Some(context) = &self.interleaving
-            && !context
-                .matches(&methods, &transaction.statement)
-                .map_err(wasmtime::Error::from_anyhow)?
-        {
-            self.interleaving = None;
+
+        let mut wasm = Vec::with_capacity(captured.len());
+        for ((index, captured), id) in captured.into_iter().zip(coroutines) {
+            let input = WasmInput::from_capture(index, captured, &mut self.applications)?;
+            let app = self.applications.wasm(input.size)?;
+            let coroutine = id.checked_encoded().context("coroutine ID out of range")?;
+            let (instance, execution) = input.capture(app, coroutine)?;
+            instances.push(instance);
+            wasm.push((coroutine, execution));
         }
-        timings.interleaving.setup = started.elapsed();
-        let cached = self
-            .interleaving
-            .as_ref()
-            .filter(|_| {
-                self.engine == Engine::Optimized
-                    && !coroutines.is_empty()
-                    && rayon::current_thread_index().is_none()
-            })
-            .cloned();
-        let mut early_interleaving = None;
-        let mut proof_wall = Duration::ZERO;
-        let mut inputs = captured.into_iter().zip(coroutines);
-        let count = inputs.len();
-        let leading = if cached.is_some() {
-            count.saturating_sub(MAX_CONCURRENT_WASM_PROOFS)
-        } else {
-            0
-        };
-        let mut all_reused = true;
-        for (count, tail) in [(leading, false), (count - leading, true)] {
-            if count == 0 {
-                continue;
-            }
-            let context = cached.as_ref().filter(|_| tail && all_reused);
-            let started = Instant::now();
-            let pools = context.and_then(|_| {
-                let share = if leading == 0 { 16 } else { 18 };
-                let threads = std::num::NonZeroUsize::new(
-                    rayon::current_num_threads()
-                        .saturating_mul(share)
-                        .div_ceil(30),
-                )?;
-                let pool = || {
-                    rayon::ThreadPoolBuilder::new()
-                        .num_threads(threads.get())
-                        .build()
-                        .ok()
-                };
-                pool().zip(pool())
-            });
-            let pools = pools.as_ref();
-            scope(|workers| -> wasmtime::Result<()> {
-                let mut early = context.map(|context| {
-                    workers.spawn(move || {
-                        let job = || prove_finalized(context, transaction);
-                        match pools {
-                            Some((_, pool)) => pool.install(job),
-                            None => job(),
-                        }
-                    })
-                });
-                let mut overlap = early.is_some();
-                let mut pending: VecDeque<ScopedJoinHandle<'_, _>> = VecDeque::new();
-                let mut record = |instance: ProvedInstance| {
-                    timings.total.accumulate(instance.timings.phases);
-                    timings.wasm.push(instance.timings);
-                    instances.push(instance.proof);
-                };
-                let mut wasm_result =
-                    inputs
-                        .by_ref()
-                        .take(count)
-                        .try_for_each(|((index, captured), coroutine)| {
-                            let input = WasmInput::from_capture(index, captured, &self.wasm);
-                            let circuit_reused = input.as_ref().is_ok_and(|input| {
-                                self.wasm
-                                    .contains_key(&circuit_id(input.size, &input.program))
-                            });
-                            if !circuit_reused {
-                                all_reused = false;
-                                while let Some(worker) = pending.pop_front() {
-                                    record(join(worker)?);
-                                }
-                                if let Some(worker) = early.take() {
-                                    early_interleaving = Some(worker.join());
-                                    proof_wall += started.elapsed();
-                                }
-                                overlap = false;
-                            }
-                            let input = input?;
-                            let started = Instant::now();
-                            let circuit = Arc::clone(self.wasm_circuit(&input)?);
-                            let timing = WasmProofTimings {
-                                coroutine,
-                                size: input.size,
-                                circuit_reused,
-                                phases: ProofPhaseTimings {
-                                    setup: started.elapsed(),
-                                    ..Default::default()
-                                },
-                            };
-                            let job = move || input.prove(&circuit, timing);
-                            if overlap {
-                                pending.push_back(workers.spawn(move || match pools {
-                                    Some((pool, _)) => pool.install(job),
-                                    None => job(),
-                                }));
-                            } else {
-                                let started = Instant::now();
-                                let result = job()?;
-                                let elapsed = started.elapsed();
-                                proof_wall += if tail || !all_reused {
-                                    elapsed - result.preparation
-                                } else {
-                                    elapsed
-                                };
-                                record(result);
-                            }
-                            Ok(())
-                        });
-                for worker in pending {
-                    let joined = worker.join();
-                    if wasm_result.is_ok() {
-                        wasm_result = joined
-                            .unwrap_or_else(|panic| std::panic::resume_unwind(panic))
-                            .map(&mut record);
-                    }
-                }
-                if let Some(worker) = early {
-                    early_interleaving = Some(worker.join());
-                    proof_wall += started.elapsed();
-                }
-                wasm_result
-            })
-            .inspect_err(|_| self.wasm.clear())?;
+        let app = self.applications.interleaving()?;
+        let (interleaving, roots) = app
+            .execution_with_finalized_roots(&transaction.trace, &transaction.statement)
+            .map_err(wasmtime::Error::from_anyhow)?;
+        if roots != trace_commitments(&instances) || roots.len() != instances.len() {
+            return Err(ProvingError::Circuit(
+                Unsatisfied::TransactionCommitment.into(),
+            ))
+            .context("failed to prove the interleaving");
         }
-        self.wasm
-            .retain(|key, _| instances.iter().any(|instance| instance.uses_circuit(key)));
-        timings.interleaving_circuit_reused = self.interleaving.is_some();
         let started = Instant::now();
-        let interleaving = self.interleaving(&methods, &transaction.statement)?;
-        timings.interleaving.setup += started.elapsed();
-
-        let result = match early_interleaving {
-            Some(result) => {
-                let (finalized, result) =
-                    result.unwrap_or_else(|panic| std::panic::resume_unwind(panic))?;
-                if finalized.len() != instances.len()
-                    || instances.iter().any(|instance| {
-                        finalized.get(&instance.coroutine) != Some(&instance.last.comm_chain)
-                    })
-                {
-                    return Err(ProvingError::Circuit(
-                        Unsatisfied::TransactionCommitment.into(),
-                    ))
-                    .context("failed to prove the interleaving");
-                }
-                result
-            }
-            None => {
-                let roots = trace_commitments(&instances);
-                let started = Instant::now();
-                let (proof, compression) = interleaving
-                    .prove_timed(&transaction.trace, &transaction.statement, &roots)
-                    .map_err(wasmtime::Error::from_anyhow)
-                    .context("failed to prove the interleaving")?;
-                let result = InterleavingResult {
-                    proof,
-                    proving: started.elapsed() - compression,
-                    compression,
-                };
-                proof_wall += started.elapsed();
-                result
-            }
+        let program = app.program(&methods, &transaction.statement)?;
+        let programs = instances
+            .iter()
+            .map(|instance| {
+                (
+                    (
+                        instance.size,
+                        nebula::live::program_images(&instance.program).0,
+                    ),
+                    &instance.program,
+                )
+            })
+            .collect();
+        let (Backend::Prover(prover), circuit_reused) = self.setup(programs, &program, true)?
+        else {
+            unreachable!()
         };
-        let proof = result.proof;
-        timings.prove_compress_wall = proof_wall;
-        timings.interleaving.proving = result.proving;
-        timings.interleaving.compression = result.compression;
-
-        timings.total.accumulate(timings.interleaving);
-
-        Ok((
-            TransactionProof {
-                instances,
-                interleaving: proof,
-                methods,
-            },
-            timings,
-        ))
+        let setup = started.elapsed();
+        let started = Instant::now();
+        let mut run = prover.start();
+        run.push(&live::Transaction::new(&wasm, &interleaving))?;
+        drop((wasm, interleaving));
+        let proving = started.elapsed();
+        let started = Instant::now();
+        let proof = run.compress()?;
+        let timings = ProofTimings {
+            instances: instances.len(),
+            circuit_reused,
+            setup,
+            proving,
+            compression: started.elapsed(),
+        };
+        let proof = TransactionProof {
+            instances,
+            proof,
+            methods,
+        };
+        proof.check_claims(&transaction.statement)?;
+        Ok((proof, timings))
     }
 
     /// Verify against independently prepared programs and the expected statement.
+    /// The caller must authenticate the component bytes and the transaction statement.
     pub fn verify(
         &mut self,
         proof: &TransactionProof,
@@ -660,78 +475,36 @@ impl TransactionProver {
                 == token_count,
             "missing or unexpected token instance"
         );
-        self.wasm_verifiers.retain(|key, _| {
-            proof
-                .instances
-                .iter()
-                .any(|instance| instance.uses_circuit(key))
-        });
-        for (index, instance) in proof.instances.iter().enumerate() {
+
+        proof.check_claims(statement)?;
+        let mut programs = WasmPrograms::new();
+        let mut wasm = Vec::with_capacity(proof.instances.len());
+        for instance in &proof.instances {
             let (program, initial) = expected.instance(
                 instance.coroutine,
                 instance.size,
                 &instance.program,
                 &instance.initial,
             )?;
-            ensure!(
-                instance.last.is_terminal() && !instance.last.trapped,
-                "instance {index} did not run to completion"
-            );
-            let key = circuit_id(instance.size, program);
-            let verifier = match self.wasm.get(&key) {
-                Some(circuit) => circuit.prover.verifier(),
-                None => match self.wasm_verifiers.entry(key) {
-                    std::collections::btree_map::Entry::Occupied(entry) => entry.into_mut(),
-                    std::collections::btree_map::Entry::Vacant(entry) => {
-                        entry.insert(wasm::verifier(instance.size, program)?)
-                    }
-                },
-            };
-            wasm::verify(
-                verifier,
-                instance.size,
+            programs.insert(
+                (instance.size, nebula::live::program_images(program).0),
                 program,
-                *initial,
-                instance.last,
-                &instance.proof,
-            )
-            .with_context(|| format!("instance {index} has an invalid proof"))?;
+            );
+            wasm.push((
+                instance.coroutine,
+                application::run_start(program, &state_words(*initial))?,
+            ));
         }
-        let roots = trace_commitments(&proof.instances);
-        if roots.len() != proof.instances.len() {
-            bail!("two instances claim the same coroutine");
-        }
-        let result = if let Some(prover) = &self.interleaving
-            && prover
-                .matches(&proof.methods, statement)
-                .map_err(wasmtime::Error::from_anyhow)?
-        {
-            prover.verify(&proof.methods, &proof.interleaving, statement, &roots)
-        } else {
-            if let Some(verifier) = &self.interleaving_verifier
-                && !verifier
-                    .matches(&proof.methods, statement)
-                    .map_err(wasmtime::Error::from_anyhow)?
-            {
-                self.interleaving_verifier = None;
-            }
-            let verifier = match &mut self.interleaving_verifier {
-                Some(verifier) => verifier,
-                slot @ None => slot.insert(
-                    InterleavingVerifier::new(
-                        ProofConfig::for_limits(Limits::SMALL_DEFAULTS, BATCH_SIZE)?,
-                        &package("PGL_LIVE_FPRIME")?,
-                        &proof.methods,
-                        statement,
-                    )
-                    .map_err(wasmtime::Error::from_anyhow)?,
-                ),
-            };
-            verifier.verify(&proof.methods, &proof.interleaving, statement, &roots)
-        };
-        result
-            .map_err(wasmtime::Error::from_anyhow)
-            .context("the interleaving proof is invalid")?;
+        let app = self.applications.interleaving()?;
+        let program = app.program(&proof.methods, statement)?;
+        let start = app
+            .start(&program, &proof.methods)
+            .map_err(wasmtime::Error::from_anyhow)?;
+        let (backend, _) = self.setup(programs, &program, false)?;
+        backend
+            .verifier()
+            .verify(&[live::Statement::new(&wasm, &start)], &proof.proof)
+            .context("invalid joint transaction proof")?;
         Ok(())
     }
 }
@@ -756,9 +529,34 @@ fn coroutine_ids(execution: &CapturedExecution) -> wasmtime::Result<Vec<Coroutin
         .collect()
 }
 
-fn trace_commitments(instances: &[WasmInstanceProof]) -> TraceCommitments {
+fn trace_commitments(instances: &[WasmInstance]) -> TraceCommitments {
     instances
         .iter()
         .map(|instance| (instance.coroutine, instance.last.comm_chain))
         .collect()
+}
+
+#[test]
+#[ignore = "requires the trusted F′ package and a release build"]
+fn all_wasm_sizes_fit_the_verifier() -> wasmtime::Result<()> {
+    let mut applications = Applications::default();
+    for size in [
+        WasmSize::Micro,
+        WasmSize::Small,
+        WasmSize::Medium,
+        WasmSize::Large,
+    ] {
+        let geometry = size.geometry();
+        let program = nebula::Program::new(
+            geometry,
+            vec![0; geometry.rom_size()],
+            vec![0; geometry.ram_size()],
+        )?;
+        let app = applications.wasm(size)?;
+        let template =
+            application::template(&program, app, app.r1cs(), &WasmApplication::columns())?;
+        live::TransactionVerifier::load(&lane_package(), &[], &template)
+            .with_context(|| format!("loading {size:?}"))?;
+    }
+    Ok(())
 }

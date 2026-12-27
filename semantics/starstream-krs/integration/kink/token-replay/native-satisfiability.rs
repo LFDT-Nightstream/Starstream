@@ -5,9 +5,7 @@ use serde_json::{Value, json};
 use starstream_interleaving_prover::{
     CoroutineId, Error, TraceCommitments, Unsatisfied, verify_sat, verify_transaction_sat,
 };
-use starstream_interleaving_spec::{
-    QuintVerifier, Step, Trace, interleaver::InterleavedTransaction,
-};
+use starstream_interleaving_spec::{Step, Trace, interleaver::InterleavedTransaction, lean};
 
 use super::{proving_harness::encoded_chain, token_trace};
 
@@ -78,9 +76,8 @@ fn observation(transaction: &InterleavedTransaction, roots: &TraceCommitments) -
 fn observe_projected(instances: Vec<Trace>) -> Result<Value> {
     let transaction =
         starstream_interleaving_spec::interleaver::interleave_transaction(&instances)?;
-    QuintVerifier::new()?
-        .verify_transaction(&transaction.trace, &transaction.statement)
-        .context("original guest transaction must replay in Quint")?;
+    lean::verify_transaction(&transaction.trace, &transaction.statement)
+        .context("original guest transaction must replay in Lean")?;
     // These roots bind the original logical guest histories for this diagnostic.
     let roots = transaction
         .coordinators

@@ -41,8 +41,8 @@ pub use transaction_proof::{attach_proof, verify_transaction_proof};
 pub use proving::{TracedCall, VerificationSource, prepare_verification, prove};
 #[cfg(feature = "proving")]
 pub use starstream_proving_runtime::{
-    CapturedExecution, Engine as ProofEngine, PreparedVerification, ProofPhaseTimings,
-    ProofTimings, TransactionProof, TransactionProver, WasmProofTimings,
+    CapturedExecution, Engine as ProofEngine, PreparedVerification, ProofTimings, TransactionProof,
+    TransactionProver,
 };
 
 /// Without the proving backend, callers can only pass `None` as the prover.

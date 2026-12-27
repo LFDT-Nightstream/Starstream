@@ -7,12 +7,12 @@ use std::sync::{Arc, Mutex};
 
 use anyhow::{Context, Result, ensure};
 use serde_json::{Value, json};
-use starstream_interleaving_spec::{MethodHash, QuintVerifier, ResourceHandle, Step};
+use starstream_interleaving_spec::{MethodHash, ResourceHandle, StarstreamValue, Step, lean};
 use starstream_proving_runtime::{
     CapturedExecution, WasmTraceSink, decode_captured_instance, decode_captured_transaction,
     enable_tracing,
 };
-use starstream_runtime::{Host, StarstreamCtx, Token, Utxo, UtxoExport, bindings};
+use starstream_runtime::{Host, StarstreamCtx, Token, Utxo, UtxoContext, UtxoExport, bindings};
 use wasmtime::component::{Resource, ResourceTable, Val, types};
 use wasmtime::{Engine, Store, StoreContextMut};
 
@@ -67,7 +67,7 @@ impl Host for CaptureHost {
         _: UtxoExport,
         _: impl for<'b> FnOnce(
             &'b mut StoreContextMut<'a, Self>,
-            Self::UtxoContext,
+            UtxoContext<Self::UtxoContext>,
         ) -> Pin<
             Box<dyn Future<Output = wasmtime::Result<Utxo<Self::UtxoContext>>> + Send + 'b>,
         > + Send,
@@ -101,7 +101,7 @@ impl Host for CaptureHost {
 
     fn implements_method(
         mut store: StoreContextMut<Self>,
-        cx: Resource<Self::UtxoContext>,
+        cx: Resource<UtxoContext<Self::UtxoContext>>,
         hash: (u64, u64, u64, u64),
     ) -> wasmtime::Result<()> {
         store
@@ -117,7 +117,7 @@ impl Host for CaptureHost {
 
     fn resume(
         mut store: StoreContextMut<Self>,
-        cx: Resource<Self::UtxoContext>,
+        cx: Resource<UtxoContext<Self::UtxoContext>>,
     ) -> wasmtime::Result<()> {
         store
             .data_mut()
@@ -132,7 +132,7 @@ impl Host for CaptureHost {
 
     fn drop_utxo_context(
         mut store: StoreContextMut<Self>,
-        cx: Resource<Self::UtxoContext>,
+        cx: Resource<UtxoContext<Self::UtxoContext>>,
     ) -> wasmtime::Result<()> {
         store.data_mut().table.delete(cx)?;
         Ok(())
@@ -270,18 +270,13 @@ pub(super) async fn capture_loaded(
     let context = Arc::new(Mutex::new(UtxoCtx {
         methods: saved.methods.clone(),
     }));
-    let context_handle = store.data_mut().table().push(context.clone())?;
-    let context_handle = context_handle.try_into_resource_any(&mut store)?;
     let utxo = utxo_instance
         .load_utxo(
             &mut store,
             &utxo_export,
             utxo_storage,
-            context,
-            [
-                Val::Resource(context_handle),
-                Val::Record(saved.utxo_fields),
-            ],
+            UtxoContext::new([0; 32], 0, context),
+            Val::Record(saved.utxo_fields),
         )
         .await?;
     let token_export = token_contract.get_token("my-token")?;
@@ -330,16 +325,20 @@ pub(super) async fn capture_loaded(
         .context("missing entry coordinator")?;
     let root = decode_captured_instance(root, &mut std::iter::empty())
         .map_err(|error| error.context("decode the entry coordinator"))?;
-    let Some(Step::EnterCall { arguments, .. }) = root.0.first() else {
+    let Some(Step::EnterCall {
+        arguments,
+        resources,
+        ..
+    }) = root.0.first()
+    else {
         anyhow::bail!("missing mixed-token entry");
     };
-    let [utxo_alias, token_alias, 0, 0] = arguments.0 else {
-        anyhow::bail!("unexpected mixed-token entry arguments {arguments:?}");
-    };
-    let aliases = [
-        ResourceHandle(u32::try_from(utxo_alias)?),
-        ResourceHandle(u32::try_from(token_alias)?),
-    ];
+    ensure!(
+        *arguments == StarstreamValue::UNIT_VALUE && resources.kinds == 0b10_01,
+        "expected only a UTXO and a token argument"
+    );
+    let [utxo, token, ..] = resources.handles;
+    let aliases = [ResourceHandle(utxo), ResourceHandle(token)];
     let methods = saved
         .methods
         .into_iter()
@@ -357,7 +356,7 @@ pub(super) async fn capture_loaded(
 pub(super) async fn observe(inputs: &Value) -> Result<Value> {
     let captured = capture(inputs).await?;
     let transaction = &captured.transaction;
-    QuintVerifier::new()?.verify_transaction(&transaction.trace, &transaction.statement)?;
+    lean::verify_transaction(&transaction.trace, &transaction.statement)?;
     let inputs = transaction
         .statement
         .input_tokens

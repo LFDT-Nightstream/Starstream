@@ -1,10 +1,7 @@
-//! Verify mutations of a captured transaction at its first token storage getter.
-
 use anyhow::{Context, Result, bail, ensure};
 use serde_json::{Value, json};
-use starstream_interleaving_spec::{
-    Out, QuintError, QuintVerifier, Step, Trace, TransactionStatement,
-};
+use starstream_interleaving_spec::lean::{VerificationError, verify_transaction};
+use starstream_interleaving_spec::{Out, Step, Trace, TransactionStatement};
 
 use super::{mixed_token_trace, token_trace};
 
@@ -30,15 +27,15 @@ pub(super) fn observe_trace(inputs: &Value) -> Result<Value> {
 }
 
 fn expect_getter_rejection(
-    verifier: &QuintVerifier,
     trace: &Trace,
     statement: &TransactionStatement,
     getter: usize,
     mutation: &str,
 ) -> Result<()> {
-    match verifier.verify_transaction(trace, statement) {
-        Err(QuintError::RejectedStep { index, step, .. })
-            if index == getter && matches!(*step, Step::GetTokenStorage { .. }) =>
+    match verify_transaction(trace, statement) {
+        Err(VerificationError::RejectedStep { index })
+            if index == getter
+                && matches!(trace.0.get(index), Some(Step::GetTokenStorage { .. })) =>
         {
             Ok(())
         }
@@ -46,6 +43,18 @@ fn expect_getter_rejection(
         Err(error) => Err(error).with_context(|| {
             format!("{mutation} must first reject at GetTokenStorage at step {getter}")
         }),
+    }
+}
+
+pub(super) fn expect_output_mismatch(
+    trace: &Trace,
+    statement: &TransactionStatement,
+    mutation: &str,
+) -> Result<()> {
+    match verify_transaction(trace, statement) {
+        Err(VerificationError::IncompleteExecution) => Ok(()),
+        Err(error) => Err(error).with_context(|| format!("{mutation} must fail at completion")),
+        Ok(()) => bail!("{mutation} replay unexpectedly succeeded"),
     }
 }
 
@@ -78,10 +87,7 @@ fn without_attachment(trace: &Trace, getter: usize) -> Result<(Trace, usize)> {
 }
 
 fn check(trace: &Trace, statement: &TransactionStatement) -> Result<Value> {
-    let verifier = QuintVerifier::new()?;
-    verifier
-        .verify_transaction(trace, statement)
-        .context("baseline token replay")?;
+    verify_transaction(trace, statement).context("baseline token replay")?;
 
     let output = statement
         .output_tokens
@@ -94,8 +100,6 @@ fn check(trace: &Trace, statement: &TransactionStatement) -> Result<Value> {
         .context("expected a token storage getter")?;
     let loaded = (output.token as usize) < statement.input_tokens.len();
     let missing_owner = if loaded {
-        // A loaded token receives its owner from the input statement at SetStorage.
-        // The pinned Quint selector exercises an ownerless loaded state directly.
         "RequiresStateMutation"
     } else {
         ensure!(
@@ -103,26 +107,20 @@ fn check(trace: &Trace, statement: &TransactionStatement) -> Result<Value> {
             "missing-owner trace mutation expects the single minted token"
         );
         let (changed, getter) = without_attachment(trace, getter)?;
-        expect_getter_rejection(&verifier, &changed, statement, getter, "missing owner")?;
+        expect_getter_rejection(&changed, statement, getter, "missing owner")?;
         "RejectedAtGetter"
     };
 
     let mut wrong_owner = statement.clone();
     wrong_owner.output_tokens[0].owner ^= 1;
-    expect_getter_rejection(&verifier, trace, &wrong_owner, getter, "wrong owner")?;
+    expect_output_mismatch(trace, &wrong_owner, "wrong owner")?;
 
     let mut wrong_interface = trace.clone();
     let Step::GetTokenStorage { token_type_id, .. } = &mut wrong_interface.0[getter] else {
         unreachable!("getter index was determined by its step kind");
     };
     *token_type_id ^= 1;
-    expect_getter_rejection(
-        &verifier,
-        &wrong_interface,
-        statement,
-        getter,
-        "wrong interface",
-    )?;
+    expect_getter_rejection(&wrong_interface, statement, getter, "wrong interface")?;
 
     let mut wrong_storage = trace.clone();
     let Step::GetTokenStorage {
@@ -133,13 +131,7 @@ fn check(trace: &Trace, statement: &TransactionStatement) -> Result<Value> {
         unreachable!("getter index was determined by its step kind");
     };
     storage.0[0] ^= 1;
-    expect_getter_rejection(
-        &verifier,
-        &wrong_storage,
-        statement,
-        getter,
-        "wrong storage",
-    )?;
+    expect_output_mismatch(&wrong_storage, statement, "wrong storage")?;
 
     Ok(json!({
         "end": "final",

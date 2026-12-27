@@ -17,14 +17,12 @@ prover = [
     "dep:pgl-application",
     "dep:pgl-starstream",
     "dep:protogalattice",
-    "dep:rayon",
     "dep:starstream-interleaving-prover",
     "dep:starstream-runtime",
     "dep:wasmtime",
 ]
 
 [dependencies]
-rayon = { version = "1.12", optional = true }
 minicbor = { workspace = true, optional = true, features = ["derive", "std"] }
 pgl-wasm = { workspace = true, optional = true }
 pgl-application = { workspace = true, optional = true }
@@ -52,6 +50,7 @@ wasmtime = { workspace = true, optional = true, features = [
 [dev-dependencies]
 multibase = { workspace = true }
 multihash = { workspace = true, features = ["alloc"] }
+rayon = "1.12"
 starstream-compiler = { workspace = true }
 starstream-interleaving-spec = { path = "../starstream-interleaving-spec", features = ["lean"] }
 starstream-to-wasm = { workspace = true }
