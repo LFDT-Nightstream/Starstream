@@ -196,9 +196,7 @@ fn transaction_proof_round_trip() -> anyhow::Result<()> {
     assert!(
         matches!(
             rejected.downcast_ref::<LiveError>(),
-            Some(LiveError::Transaction(
-                pgl_starstream::TransactionReject::Proof(_)
-            ))
+            Some(LiveError::Verification(_))
         ),
         "{rejected:#}"
     );
