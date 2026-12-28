@@ -355,11 +355,11 @@ impl TransactionProver {
                 .template(interleaving)
                 .map_err(wasmtime::Error::from_anyhow)?;
             let backend = if proving {
-                Backend::Prover(Box::new(live::TransactionProver::load_ordered(
+                Backend::Prover(Box::new(live::TransactionProver::load(
                     &package, &wasm, &il,
                 )?))
             } else {
-                Backend::Verifier(Box::new(live::TransactionVerifier::load_ordered(
+                Backend::Verifier(Box::new(live::TransactionVerifier::load(
                     &package, &wasm, &il,
                 )?))
             };
@@ -587,7 +587,7 @@ fn all_wasm_sizes_fit_the_verifier() -> wasmtime::Result<()> {
         let app = applications.wasm(size)?;
         let template =
             application::template(&program, app, app.r1cs(), &WasmApplication::columns())?;
-        live::TransactionVerifier::load_ordered(&lane_package(), &[], &template)
+        live::TransactionVerifier::load(&lane_package(), &[], &template)
             .with_context(|| format!("loading {size:?}"))?;
     }
     Ok(())

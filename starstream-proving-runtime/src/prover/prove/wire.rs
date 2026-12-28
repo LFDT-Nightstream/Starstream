@@ -9,10 +9,7 @@ use pgl_wasm::{
 };
 
 use super::*;
-use pgl_starstream::{
-    Fq,
-    live::{MemoryOpening, RunClaim},
-};
+use pgl_starstream::{Fq, live::RunClaim};
 
 /// Public proof data. Program images and initial states are selected from the verifier's inputs.
 #[derive(Encode, Decode)]
@@ -54,14 +51,11 @@ struct EncodedRun {
 }
 
 impl EncodedRun {
-    fn encode_claim(claim: &RunClaim) -> wasmtime::Result<Self> {
-        let MemoryOpening::Commitment(commitment) = claim.memory else {
-            bail!("transaction proof must commit to RAM")
-        };
-        Ok(Self {
+    fn encode_claim(claim: &RunClaim) -> Self {
+        Self {
             steps: claim.steps,
-            ram_commitment: commitment.map(Fq::get),
-        })
+            ram_commitment: claim.memory.map(Fq::get),
+        }
     }
 
     fn claim(self, words: &[u64]) -> wasmtime::Result<RunClaim> {
@@ -69,7 +63,7 @@ impl EncodedRun {
         let [a, b, c, d] = self.ram_commitment;
         Ok(RunClaim {
             steps: self.steps,
-            memory: MemoryOpening::Commitment([field(a)?, field(b)?, field(c)?, field(d)?]),
+            memory: [field(a)?, field(b)?, field(c)?, field(d)?],
             final_state: application::canonical_state(words)?,
         })
     }
@@ -82,27 +76,25 @@ impl TransactionProof {
             .instances
             .iter()
             .zip(wasm)
-            .map(|(i, claim)| {
-                Ok(EncodedInstance {
-                    coroutine: i.coroutine,
-                    profile: match i.size {
-                        WasmSize::Micro => 0,
-                        WasmSize::Small => 1,
-                        WasmSize::Medium => 2,
-                        WasmSize::Large => 3,
-                    },
-                    program: program_id(&i.program),
-                    entry_fref: i.initial.host_callee_fref,
-                    last: TerminalState::from(i.last),
-                    run: EncodedRun::encode_claim(claim)?,
-                })
+            .map(|(i, claim)| EncodedInstance {
+                coroutine: i.coroutine,
+                profile: match i.size {
+                    WasmSize::Micro => 0,
+                    WasmSize::Small => 1,
+                    WasmSize::Medium => 2,
+                    WasmSize::Large => 3,
+                },
+                program: program_id(&i.program),
+                entry_fref: i.initial.host_callee_fref,
+                last: TerminalState::from(i.last),
+                run: EncodedRun::encode_claim(claim),
             })
-            .collect::<wasmtime::Result<_>>()?;
+            .collect();
         Ok(EncodedTransactionProof {
             instances,
             methods: self.methods.iter().map(|m| m.0).collect(),
             joint: self.proof.joint.clone(),
-            interleaving: EncodedRun::encode_claim(il)?,
+            interleaving: EncodedRun::encode_claim(il),
             final_state: il.final_state.iter().copied().map(Fq::get).collect(),
         })
     }
@@ -282,19 +274,19 @@ impl From<TerminalState> for WasmStepState {
 
 #[test]
 fn run_claims_round_trip_only_canonical_committed_memory() -> wasmtime::Result<()> {
-    let mut claim = RunClaim {
+    let claim = RunClaim {
         steps: 3,
         final_state: vec![Fq::ZERO],
-        memory: MemoryOpening::Commitment([Fq::ZERO; 4]),
+        memory: [Fq::ZERO; 4],
     };
-    let wire = minicbor::to_vec(EncodedRun::encode_claim(&claim)?)?;
+    let wire = minicbor::to_vec(EncodedRun::encode_claim(&claim))?;
     let run = || minicbor::decode::<EncodedRun>(&wire).unwrap();
     assert_eq!(run().claim(&[0])?, claim);
     assert!(run().claim(&[u64::MAX]).is_err());
     let mut altered = run();
     altered.ram_commitment[2] = u64::MAX;
     assert!(altered.claim(&[0]).is_err());
-    claim.memory = MemoryOpening::Ram(vec![1, 2, 3]);
-    assert!(EncodedRun::encode_claim(&claim).is_err());
+    let short = minicbor::to_vec((claim.steps, [0_u64; 3]))?;
+    assert!(minicbor::decode::<EncodedRun>(&short).is_err());
     Ok(())
 }

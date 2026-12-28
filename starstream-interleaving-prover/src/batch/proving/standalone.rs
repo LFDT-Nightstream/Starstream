@@ -7,8 +7,8 @@ use minicbor::{Decode, Encode};
 use pgl_starstream::{
     Fq,
     live::{
-        MemoryOpening, RunClaim, Statement, Transaction, TransactionProof, TransactionProver,
-        TransactionVerifier, application::canonical_state,
+        RunClaim, Statement, Transaction, TransactionProof, TransactionProver, TransactionVerifier,
+        application::canonical_state,
     },
 };
 use starstream_interleaving_spec::{MethodHash, Trace, TransactionStatement};
@@ -58,7 +58,7 @@ impl InterleavingProver {
     ) -> Result<Self> {
         let application = LiveInterleaving::new(config)?;
         let template = application.template(&application.program(methods, statement)?)?;
-        let context = TransactionProver::load_ordered(fprime, &[], &template)?;
+        let context = TransactionProver::load(fprime, &[], &template)?;
         Ok(Self {
             application,
             context,
@@ -95,13 +95,10 @@ impl InterleavingProver {
             .runs
             .pop()
             .ok_or_else(|| anyhow::anyhow!("missing interleaving claim"))?;
-        let MemoryOpening::Commitment(commitment) = claim.memory else {
-            anyhow::bail!("expected committed RAM")
-        };
         Ok(CompressedInterleavingProof {
             steps: claim.steps,
             final_state: claim.final_state.into_iter().map(Fq::get).collect(),
-            ram_commitment: commitment.map(Fq::get),
+            ram_commitment: claim.memory.map(Fq::get),
             proof: proof.joint,
         })
     }
@@ -122,7 +119,7 @@ impl InterleavingVerifier {
     ) -> Result<Self> {
         let application = LiveInterleaving::new(config)?;
         let template = application.template(&application.program(methods, statement)?)?;
-        let verifier = TransactionVerifier::load_ordered(fprime, &[], &template)?;
+        let verifier = TransactionVerifier::load(fprime, &[], &template)?;
         Ok(Self {
             application,
             verifier,
@@ -161,7 +158,7 @@ impl LiveInterleaving {
         let claim = RunClaim {
             steps: proof.steps,
             final_state: canonical_state(&proof.final_state)?,
-            memory: MemoryOpening::Commitment([field(a)?, field(b)?, field(c)?, field(d)?]),
+            memory: [field(a)?, field(b)?, field(c)?, field(d)?],
         };
         let proof = TransactionProof {
             runs: vec![claim],
