@@ -14,6 +14,10 @@ use starstream_ledger::{TransactionInput, TransactionOutput, encode_digest};
 use wasmtime::{Engine, Store};
 use wasmtime_wizer::Wizer;
 
+#[path = "proving/benchmark.rs"]
+mod benchmark;
+#[path = "proving/coin.rs"]
+mod coin;
 pub mod common;
 use common::{SCORE_WASM, SCORE_WASM_DIGEST};
 
@@ -315,9 +319,7 @@ impl ProofFixture<'_> {
     }
 }
 
-async fn authorized_amount_workflow(proof_engine: Option<ProofEngine>) -> anyhow::Result<()> {
-    let wasm = common::compile_contract(
-        r#"
+const AUTHORIZED_AMOUNT: &str = r#"
         abi Amount {
             fn amount() -> u64;
             fn spend();
@@ -354,8 +356,10 @@ async fn authorized_amount_workflow(proof_engine: Option<ProofEngine>) -> anyhow
         script fn denied(instance: StoredAmount) {
             instance.spend();
         }
-        "#,
-    )?;
+        "#;
+
+async fn authorized_amount_workflow(proof_engine: Option<ProofEngine>) -> anyhow::Result<()> {
+    let wasm = common::compile_contract(AUTHORIZED_AMOUNT)?;
     let mut config = wasmtime::Config::default();
     starstream_ledger::configure_wasmtime(&mut config);
     let engine = Engine::new(&config)?;

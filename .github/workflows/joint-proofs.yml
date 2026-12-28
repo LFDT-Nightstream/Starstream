@@ -7,6 +7,8 @@ on:
       - 'nightstream.rev'
       - 'starstream-ledger/src/client/runtime/transaction_proof.rs'
       - 'starstream-ledger/tests/proving.rs'
+      - 'starstream-ledger/tests/proving/**'
+      - 'scripts/benchmark-create'
       - 'starstream-proving-runtime/src/prover/prove.rs'
       - 'starstream-proving-runtime/src/prover/prove/**'
       - 'starstream-interleaving-prover/src/batch/proving.rs'
@@ -33,3 +35,9 @@ jobs:
         run: >-
           cargo test --locked --release -p starstream-ledger --test proving
           coordination_script_transactions_prove_and_verify -- --ignored --exact
+      - name: Verify three linked Coin spends against ledger snapshots
+        run: >-
+          cargo test --locked --release -p starstream-ledger --test proving
+          coin::three_spends_of_change -- --ignored --exact
+      - name: Check the native create benchmark and saved submission
+        run: scripts/benchmark-create "$RUNNER_TEMP/create"
