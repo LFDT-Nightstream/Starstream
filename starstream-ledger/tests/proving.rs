@@ -14,12 +14,27 @@ use starstream_ledger::{TransactionInput, TransactionOutput, encode_digest};
 use wasmtime::{Engine, Store};
 use wasmtime_wizer::Wizer;
 
-#[path = "proving/benchmark.rs"]
-mod benchmark;
 #[path = "proving/coin.rs"]
 mod coin;
 pub mod common;
+#[path = "proving/benchmark.rs"]
+mod create_benchmark;
+#[path = "proving/fixture.rs"]
+mod fixture;
 use common::{SCORE_WASM, SCORE_WASM_DIGEST};
+use fixture::{AUTHORIZED_AMOUNT, ProofFixture};
+
+mod benchmark {
+    use super::create_benchmark;
+
+    #[tokio::test]
+    #[ignore = "proves and replays a live create in release mode"]
+    async fn create() -> anyhow::Result<()> {
+        let output = tempfile::tempdir()?;
+        create_benchmark::measure(output.path()).await?;
+        create_benchmark::verify(output.path()).await
+    }
+}
 
 struct TestClient(Option<TransactionOutput>);
 
@@ -233,32 +248,6 @@ async fn coordination_script_calls_utxo_from_another_contract() -> anyhow::Resul
     Ok(())
 }
 
-struct ProofFixture<'a> {
-    wasm: &'a [u8],
-    previous: Option<&'a Transaction>,
-}
-
-impl Client for ProofFixture<'_> {
-    async fn get_contract(&self, digest: [u8; 32]) -> anyhow::Result<Bytes> {
-        ensure!(
-            <[u8; 32]>::from(Sha256::digest(self.wasm)) == digest,
-            "unknown fixture contract"
-        );
-        Ok(Bytes::copy_from_slice(self.wasm))
-    }
-
-    async fn get_input_utxo(&self, input: &TransactionInput) -> anyhow::Result<TransactionOutput> {
-        let previous = self.previous.context("missing previous transaction")?;
-        let digest = previous.digest()?;
-        ensure!(input.transaction == digest, "unknown fixture transaction");
-        previous
-            .outputs
-            .get(input.index as usize)
-            .cloned()
-            .context("unknown fixture output")
-    }
-}
-
 impl ProofFixture<'_> {
     async fn round_trip(
         &self,
@@ -318,45 +307,6 @@ impl ProofFixture<'_> {
         Ok(decoded)
     }
 }
-
-const AUTHORIZED_AMOUNT: &str = r#"
-        abi Amount {
-            fn amount() -> u64;
-            fn spend();
-            effect Authorize(owner: u64);
-            event Observed(pub value: u64);
-        }
-        utxo StoredAmount {
-            storage {
-                let mut balance: u64;
-                let mut owner: u64;
-            }
-            main fn new(pub value: u64, pub recipient: u64) {
-                balance = value;
-                owner = recipient;
-                yield(Amount);
-            }
-            impl Amount {
-                fn amount() -> u64 { return balance; }
-                fn spend() {
-                    raise Authorize(owner);
-                    resume;
-                }
-            }
-        }
-        script fn create() { let instance = StoredAmount::new(100, 42); }
-        script fn spend(instance: StoredAmount) {
-            let value = instance.amount();
-            emit Observed(value);
-            try {
-                instance.spend();
-            } with Authorize(owner) {
-            }
-        }
-        script fn denied(instance: StoredAmount) {
-            instance.spend();
-        }
-        "#;
 
 async fn authorized_amount_workflow(proof_engine: Option<ProofEngine>) -> anyhow::Result<()> {
     let wasm = common::compile_contract(AUTHORIZED_AMOUNT)?;

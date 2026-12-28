@@ -17,28 +17,17 @@ def build():
     subprocess.run([ROOT / "scripts/fetch-nightstream"], cwd=ROOT, check=True)
     result = subprocess.check_output(
         [
-            "cargo", "test", "--locked", "--release", "-p", "starstream-ledger",
-            "--test", "proving", "--no-run", "--message-format=json-render-diagnostics",
+            "cargo", "build", "--locked", "--release", "-p", "starstream-ledger",
+            "--example", "benchmark-create", "--message-format=json-render-diagnostics",
         ],
         cwd=ROOT, text=True,
     )
     artifacts = map(json.loads, result.splitlines())
     executable, = (
         item["executable"] for item in artifacts
-        if item.get("executable") and item["target"]["name"] == "proving"
+        if item.get("executable") and item["target"]["name"] == "benchmark-create"
     )
     return executable
-
-
-def run(directory, command):
-    result = subprocess.run(
-        command, cwd=directory, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-    )
-    print(result.stdout, end="")
-    result.check_returncode()
-    if "test result: ok. 1 passed" not in result.stdout:
-        raise RuntimeError("expected one ledger test to pass")
-    return result.stdout
 
 
 def main():
@@ -54,9 +43,14 @@ def main():
         ["git", "describe", "--always", "--abbrev=40", "--dirty"], cwd=ROOT, text=True,
     ).strip()
     darwin = system == "Darwin"
-    test = [binary, "--ignored", "--exact", "--nocapture"]
-    log = run(output, ["/usr/bin/time", "-l" if darwin else "-v", *test, "benchmark::create"])
-    run(output, [*test, "benchmark::verify_saved_create"])
+    measured = subprocess.run(
+        ["/usr/bin/time", "-l" if darwin else "-v", binary, "measure", output],
+        text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+    )
+    log = measured.stdout
+    print(log, end="")
+    measured.check_returncode()
+    subprocess.run([binary, "verify", output], check=True)
     pattern = r"(\d+)\s+maximum resident set size" if darwin else r"Maximum resident set size \(kbytes\):\s*(\d+)"
     peak = re.search(pattern, log)
     if not peak:

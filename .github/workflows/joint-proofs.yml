@@ -6,6 +6,8 @@ on:
       - '.github/workflows/joint-proofs.yml'
       - 'nightstream.rev'
       - 'starstream-ledger/src/client/runtime/transaction_proof.rs'
+      - 'starstream-ledger/Cargo.toml'
+      - 'starstream-ledger/examples/benchmark-create.rs'
       - 'starstream-ledger/tests/proving.rs'
       - 'starstream-ledger/tests/proving/**'
       - 'scripts/benchmark-create'
@@ -39,5 +41,9 @@ jobs:
         run: >-
           cargo test --locked --release -p starstream-ledger --test proving
           coin::three_spends_of_change -- --ignored --exact
+      - name: Run the create benchmark test from Cargo
+        run: >-
+          cargo test --locked --release -p starstream-ledger --test proving
+          benchmark::create -- --ignored --exact
       - name: Check the native create benchmark and saved submission
         run: scripts/benchmark-create "$RUNNER_TEMP/create"

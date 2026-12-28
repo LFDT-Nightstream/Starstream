@@ -1,14 +1,25 @@
-use super::*;
-use std::{fs, io::Write, time::Instant};
+use std::collections::{BTreeMap, HashMap};
+use std::{fs, io::Write, path::Path, time::Instant};
+
+use anyhow::{Context as _, ensure};
+use sha2::{Digest as _, Sha256};
+use starstream_ledger::Transaction;
+use starstream_ledger::client::runtime::{
+    Ctx, ProofEngine, TransactionProver, call_coordination_script, compile_contract,
+    verify_transaction_proof,
+};
+use wasmtime::Store;
+use wasmtime_wizer::Wizer;
+
+use crate::common;
+use crate::fixture::{AUTHORIZED_AMOUNT, ProofFixture};
 
 const WASM: &str = "authorized-amount.wasm";
 const SUBMISSION: &str = "create.cbor";
 
-#[tokio::test]
-#[ignore = "run with scripts/benchmark-create in a fresh output directory"]
-async fn create() -> anyhow::Result<()> {
+pub(super) async fn measure(output: &Path) -> anyhow::Result<()> {
     ensure!(
-        fs::read_dir(".")?.next().is_none(),
+        fs::read_dir(output)?.next().is_none(),
         "expected an empty output directory"
     );
     let engine = &*common::ENGINE;
@@ -88,16 +99,14 @@ async fn create() -> anyhow::Result<()> {
             }
         }
     }
-    fs::File::create_new(WASM)?.write_all(&wasm)?;
-    fs::File::create_new(SUBMISSION)?.write_all(&cold)?;
+    fs::File::create_new(output.join(WASM))?.write_all(&wasm)?;
+    fs::File::create_new(output.join(SUBMISSION))?.write_all(&cold)?;
     Ok(())
 }
 
-#[tokio::test]
-#[ignore = "run with scripts/benchmark-create after benchmark::create"]
-async fn verify_saved_create() -> anyhow::Result<()> {
-    let wasm = fs::read(WASM)?;
-    let transaction = minicbor::decode(&fs::read(SUBMISSION)?)?;
+pub(super) async fn verify(output: &Path) -> anyhow::Result<()> {
+    let wasm = fs::read(output.join(WASM))?;
+    let transaction = minicbor::decode(&fs::read(output.join(SUBMISSION))?)?;
     let ledger = ProofFixture {
         wasm: &wasm,
         previous: None,

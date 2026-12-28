@@ -7,6 +7,10 @@ rust-version.workspace = true
 repository.workspace = true
 license.workspace = true
 
+[[example]]
+name = "benchmark-create"
+required-features = ["proving"]
+
 [[test]]
 name = "proving"
 required-features = ["proving"]
@@ -102,6 +106,7 @@ wit-parser = { workspace = true, optional = true }
 [dev-dependencies]
 starstream-compiler = { workspace = true }
 starstream-to-wasm = { workspace = true }
+tempfile = { workspace = true }
 tokio = { workspace = true, features = [
     "io-util",
     "macros",

@@ -3746,6 +3746,7 @@ dependencies = [
  "starstream-runtime",
  "starstream-to-wasm",
  "starstream-types",
+ "tempfile",
  "thiserror 2.0.21",
  "tokio",
  "tokio-io-timeout",

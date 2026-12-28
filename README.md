@@ -179,6 +179,14 @@ and verifies the saved transaction in a separate process. The output includes
 capture through the first ledger verification, including CBOR encoding and
 decoding. Peak RSS includes setup and excludes the separate replay.
 
+To check the same workflow without keeping the files, run the self-contained
+test after `scripts/fetch-nightstream`. It creates a temporary directory
+and verifies the saved transaction with a fresh verifier.
+
+```sh
+cargo test --locked --release -p starstream-ledger --test proving benchmark::create -- --ignored --exact
+```
+
 For linked spends, run `scripts/fetch-nightstream` followed by
 `cargo test --locked --release -p starstream-ledger --test proving coin::three_spends_of_change -- --ignored --exact`.
 Starting from a trusted issuance of 100, the test verifies three payments
