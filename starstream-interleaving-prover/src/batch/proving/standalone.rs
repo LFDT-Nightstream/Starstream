@@ -163,7 +163,6 @@ impl LiveInterleaving {
         let proof = TransactionProof {
             runs: vec![claim],
             joint: proof.proof.clone(),
-            timings: Default::default(),
         };
         verifier.verify(&[Statement::new(&[], &start)], &proof)?;
         check_transaction_state(&proof.runs[0].final_state, statement, roots)

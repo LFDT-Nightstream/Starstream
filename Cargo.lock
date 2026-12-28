@@ -3854,6 +3854,7 @@ dependencies = [
  "pgl-wasm",
  "protogalattice",
  "rayon",
+ "serde_json",
  "sha2",
  "starstream-compiler",
  "starstream-interleaving-prover",

@@ -1,5 +1,7 @@
 //! One compressed argument for the transaction's Wasm runs and interleaving.
 
+#[cfg(all(test, feature = "proof-tests"))]
+mod ordered_create;
 mod wire;
 pub use wire::EncodedTransactionProof;
 
@@ -228,7 +230,76 @@ struct Applications {
     interleaving: Option<LiveInterleaving>,
 }
 
+struct NativeExecution {
+    instances: Vec<WasmInstance>,
+    wasm: Vec<(u32, Execution)>,
+    interleaving: Execution,
+    methods: Vec<MethodHash>,
+}
+
 impl Applications {
+    fn capture(
+        &mut self,
+        registry: &pgl_wasm::WasmtimeTraceRegistry,
+        execution: &CapturedExecution,
+    ) -> wasmtime::Result<NativeExecution> {
+        let transaction = &execution.transaction;
+        let coroutines = coroutine_ids(execution)?;
+
+        let mut instances = Vec::with_capacity(coroutines.len());
+        let captured = registry
+            .instances()
+            .map_err(|error| wasmtime::format_err!("trace capture failed: {error}"))?
+            .collect::<Vec<_>>();
+        ensure!(
+            captured.len() == coroutines.len(),
+            "the registry holds {} instances but the execution has {} coroutines",
+            captured.len(),
+            coroutines.len()
+        );
+        let methods = method_dictionary(&transaction.trace);
+
+        let mut wasm = Vec::with_capacity(captured.len());
+        for ((index, captured), id) in captured.into_iter().zip(coroutines) {
+            let input = WasmInput::from_capture(index, captured, self)?;
+            let app = self.wasm(input.size)?;
+            let coroutine = id.checked_encoded().context("coroutine ID out of range")?;
+            let (instance, execution) = input.capture(app, coroutine)?;
+            instances.push(instance);
+            wasm.push((coroutine, execution));
+        }
+        let app = self.interleaving()?;
+        let (interleaving, roots) = app
+            .execution_with_finalized_roots(&transaction.trace, &transaction.statement)
+            .map_err(wasmtime::Error::from_anyhow)?;
+        if roots != trace_commitments(&instances) || roots.len() != instances.len() {
+            return Err(ProvingError::Circuit(
+                Unsatisfied::TransactionCommitment.into(),
+            ))
+            .context("failed to prove the interleaving");
+        }
+        Ok(NativeExecution {
+            instances,
+            wasm,
+            interleaving,
+            methods,
+        })
+    }
+
+    fn wasm_template(
+        &mut self,
+        size: WasmSize,
+        program: &nebula::Program,
+    ) -> wasmtime::Result<Run> {
+        let app = self.wasm(size)?;
+        Ok(application::template(
+            program,
+            app,
+            app.r1cs(),
+            &WasmApplication::columns(),
+        )?)
+    }
+
     fn wasm(&mut self, size: WasmSize) -> wasmtime::Result<&WasmApplication> {
         Ok(match self.wasm.entry(size) {
             Entry::Occupied(entry) => entry.into_mut(),
@@ -340,13 +411,7 @@ impl TransactionProver {
             let package = lane_package();
             let mut templates = Vec::<Run>::new();
             for ((size, _), program) in wasm_templates.programs {
-                let app = self.applications.wasm(size)?;
-                templates.push(application::template(
-                    program,
-                    app,
-                    app.r1cs(),
-                    &WasmApplication::columns(),
-                )?);
+                templates.push(self.applications.wasm_template(size, program)?);
             }
             let wasm = templates.iter().collect::<Vec<_>>();
             let il = self
@@ -375,41 +440,14 @@ impl TransactionProver {
         execution: &CapturedExecution,
     ) -> wasmtime::Result<(TransactionProof, ProofTimings)> {
         self.require_supported_engine()?;
+        let NativeExecution {
+            instances,
+            wasm,
+            interleaving,
+            methods,
+        } = self.applications.capture(registry, execution)?;
         let transaction = &execution.transaction;
-        let coroutines = coroutine_ids(execution)?;
-
-        let mut instances = Vec::with_capacity(coroutines.len());
-        let captured = registry
-            .instances()
-            .map_err(|error| wasmtime::format_err!("trace capture failed: {error}"))?
-            .collect::<Vec<_>>();
-        ensure!(
-            captured.len() == coroutines.len(),
-            "the registry holds {} instances but the execution has {} coroutines",
-            captured.len(),
-            coroutines.len()
-        );
-        let methods = method_dictionary(&transaction.trace);
-
-        let mut wasm = Vec::with_capacity(captured.len());
-        for ((index, captured), id) in captured.into_iter().zip(coroutines) {
-            let input = WasmInput::from_capture(index, captured, &mut self.applications)?;
-            let app = self.applications.wasm(input.size)?;
-            let coroutine = id.checked_encoded().context("coroutine ID out of range")?;
-            let (instance, execution) = input.capture(app, coroutine)?;
-            instances.push(instance);
-            wasm.push((coroutine, execution));
-        }
         let app = self.applications.interleaving()?;
-        let (interleaving, roots) = app
-            .execution_with_finalized_roots(&transaction.trace, &transaction.statement)
-            .map_err(wasmtime::Error::from_anyhow)?;
-        if roots != trace_commitments(&instances) || roots.len() != instances.len() {
-            return Err(ProvingError::Circuit(
-                Unsatisfied::TransactionCommitment.into(),
-            ))
-            .context("failed to prove the interleaving");
-        }
         let started = Instant::now();
         let program = app.program(&methods, &transaction.statement)?;
         let mut templates = WasmTemplates::default();

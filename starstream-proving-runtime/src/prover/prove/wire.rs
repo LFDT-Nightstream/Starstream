@@ -153,7 +153,6 @@ impl EncodedTransactionProof {
             proof: live::TransactionProof {
                 joint: self.joint,
                 runs,
-                timings: Default::default(),
             },
         })
     }

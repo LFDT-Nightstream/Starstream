@@ -51,6 +51,7 @@ wasmtime = { workspace = true, optional = true, features = [
 multibase = { workspace = true }
 multihash = { workspace = true, features = ["alloc"] }
 rayon = "1.12"
+serde_json = { workspace = true }
 starstream-compiler = { workspace = true }
 starstream-interleaving-spec = { path = "../starstream-interleaving-spec", features = ["lean"] }
 starstream-to-wasm = { workspace = true }

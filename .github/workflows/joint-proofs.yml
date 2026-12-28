@@ -11,6 +11,7 @@ on:
       - 'starstream-ledger/tests/proving.rs'
       - 'starstream-ledger/tests/proving/**'
       - 'scripts/benchmark-create'
+      - 'starstream-proving-runtime/Cargo.toml'
       - 'starstream-proving-runtime/src/prover/prove.rs'
       - 'starstream-proving-runtime/src/prover/prove/**'
       - 'starstream-interleaving-prover/src/batch/proving.rs'
@@ -33,6 +34,10 @@ jobs:
         run: >-
           cargo test --locked --release -p starstream-proving-runtime --lib --features proof-tests
           verifier_rejects_rewritten_claims_even_with_a_matching_commitment -- --ignored
+      - name: Compare one and three native creates byte for byte with Lean
+        run: >-
+          cargo test --locked --release -p starstream-proving-runtime --lib --features proof-tests
+          native_ordered_create_matches_lean -- --ignored
       - name: Verify creation and spending in a fresh ledger process
         run: >-
           cargo test --locked --release -p starstream-ledger --test proving
