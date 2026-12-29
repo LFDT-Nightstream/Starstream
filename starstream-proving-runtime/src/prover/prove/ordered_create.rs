@@ -38,7 +38,7 @@ async fn record_ordered_create() -> wasmtime::Result<()> {
         common::trace_coordination_script_with_registry(SOURCE, "create").await?;
     let execution = decode_captured_execution(&registry, [])?;
     let mut apps = Applications::default();
-    let native = apps.capture(&registry, &execution)?;
+    let native = apps.capture(&registry, &execution, &mut WasmScratch::default())?;
     let [coord, utxo] = native.instances.as_slice() else {
         bail!("expected two Wasm lanes")
     };
@@ -122,7 +122,11 @@ async fn native_ordered_create_matches_lean() -> wasmtime::Result<()> {
     compare("direct.bin", &direct.proof.joint)?;
     let captures = executions
         .iter()
-        .map(|(registry, execution)| runtime.applications.capture(registry, execution))
+        .map(|(registry, execution)| {
+            runtime
+                .applications
+                .capture(registry, execution, &mut runtime.scratch)
+        })
         .collect::<wasmtime::Result<Vec<_>>>()?;
     let Some((_, Backend::Prover(prover))) = &runtime.cached else {
         bail!("missing native create setup")

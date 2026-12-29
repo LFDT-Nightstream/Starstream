@@ -116,6 +116,53 @@ pub struct ProofTimings {
     pub compression: Duration,
 }
 
+const SCRATCH_BYTES: usize = 128 << 20;
+
+#[derive(Default)]
+struct WasmScratch {
+    batch: Vec<pgl_application::F>,
+    witness: Vec<pgl_application::F>,
+}
+
+impl WasmScratch {
+    fn reset(&mut self) {
+        self.clear_with_limit(SCRATCH_BYTES);
+    }
+
+    fn clear_with_limit(&mut self, bytes: usize) {
+        let mut remaining = bytes / size_of::<pgl_application::F>();
+        for words in [&mut self.batch, &mut self.witness] {
+            words.fill(pgl_application::F::default());
+            std::hint::black_box(words.as_mut_slice());
+            words.clear();
+            if words.capacity() > remaining {
+                *words = Vec::new();
+            }
+            remaining -= words.capacity();
+        }
+    }
+}
+
+fn owned_step(
+    application: &WasmApplication,
+    state: &WasmStepState,
+    input: WasmStep,
+    memory: &nebula::Memory,
+) -> Result<nebula::Transition<WasmStepState>, pgl_wasm::nebula::WasmStepError> {
+    use pgl_wasm::nebula::WasmStepError;
+    let transition = application
+        .r1cs()
+        .step_owned(&state_words(*state), input.z, memory)?;
+    if transition.next != state_words(input.next) {
+        return Err(WasmStepError::Next);
+    }
+    Ok(nebula::Transition {
+        next: input.next,
+        ports: transition.ports,
+        aux: transition.aux,
+    })
+}
+
 struct WasmInput {
     index: u32,
     size: WasmSize,
@@ -191,25 +238,23 @@ impl WasmInput {
         })
     }
 
-    fn segments(
-        &self,
-    ) -> wasmtime::Result<impl Iterator<Item = wasmtime::Result<Vec<WasmStep>>> + '_> {
-        let index = self.index;
-        Ok(self.size.segments(&self.trace)?.map(move |segment| {
-            segment.map_err(|error| wasmtime::format_err!("instance {index}: {error}"))
-        }))
-    }
-
     fn capture(
         self,
         application: &WasmApplication,
         coroutine: u32,
+        scratch: &mut WasmScratch,
     ) -> wasmtime::Result<(WasmInstance, Execution)> {
         let start = application::run_start(&self.program, &state_words(self.initial))?;
         let mut run = nebula::live::Run::new(application.clone(), &self.program, self.initial);
         let mut steps = Vec::new();
-        for segment in self.segments()? {
-            steps.extend(run.steps(&segment?)?);
+        let index = self.index;
+        for segment in
+            self.size
+                .segments_into(&self.trace, &mut scratch.batch, &mut scratch.witness)?
+        {
+            let inputs =
+                segment.map_err(|error| wasmtime::format_err!("instance {index}: {error}"))?;
+            steps.extend(run.steps_with(inputs, &mut scratch.witness, owned_step)?);
         }
         Ok((
             WasmInstance {
@@ -242,6 +287,7 @@ impl Applications {
         &mut self,
         registry: &pgl_wasm::WasmtimeTraceRegistry,
         execution: &CapturedExecution,
+        scratch: &mut WasmScratch,
     ) -> wasmtime::Result<NativeExecution> {
         let transaction = &execution.transaction;
         let coroutines = coroutine_ids(execution)?;
@@ -264,7 +310,9 @@ impl Applications {
             let input = WasmInput::from_capture(index, captured, self)?;
             let app = self.wasm(input.size)?;
             let coroutine = id.checked_encoded().context("coroutine ID out of range")?;
-            let (instance, execution) = input.capture(app, coroutine)?;
+            let result = input.capture(app, coroutine, scratch);
+            scratch.reset();
+            let (instance, execution) = result?;
             instances.push(instance);
             wasm.push((coroutine, execution));
         }
@@ -367,6 +415,7 @@ impl Backend {
 pub struct TransactionProver {
     engine: Engine,
     applications: Applications,
+    scratch: WasmScratch,
     cached: Option<(CircuitSet, Backend)>,
 }
 
@@ -375,6 +424,7 @@ impl TransactionProver {
         Self {
             engine,
             applications: Applications::default(),
+            scratch: WasmScratch::default(),
             cached: None,
         }
     }
@@ -445,7 +495,9 @@ impl TransactionProver {
             wasm,
             interleaving,
             methods,
-        } = self.applications.capture(registry, execution)?;
+        } = self
+            .applications
+            .capture(registry, execution, &mut self.scratch)?;
         let transaction = &execution.transaction;
         let app = self.applications.interleaving()?;
         let started = Instant::now();
@@ -629,4 +681,26 @@ fn all_wasm_sizes_fit_the_verifier() -> wasmtime::Result<()> {
             .with_context(|| format!("loading {size:?}"))?;
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn scratch_charges_capacity_and_discards_oversized_storage() {
+        let mut lane = WasmScratch {
+            batch: Vec::with_capacity(30),
+            witness: Vec::with_capacity(20),
+        };
+        lane.batch.push(Default::default());
+        lane.witness.push(Default::default());
+        let bytes = size_of::<pgl_application::F>();
+        lane.clear_with_limit(40 * bytes);
+        assert_eq!(lane.batch.capacity(), 30);
+        assert_eq!(lane.witness.capacity(), 0);
+        assert!(lane.batch.is_empty());
+        lane.clear_with_limit(10 * bytes);
+        assert_eq!(lane.batch.capacity(), 0);
+    }
 }
