@@ -1,5 +1,7 @@
 //! Starstream ledger
 
+use core::fmt;
+
 use std::collections::{BTreeMap, BTreeSet};
 
 use bytes::Bytes;
@@ -123,6 +125,54 @@ pub fn coroutine_seed(nonces: &BTreeMap<[u8; 32], u64>) -> [u8; 32] {
     hasher.finalize().into()
 }
 
+/// Token minted as the `index`-th token of `transaction`.
+#[derive(Debug, Clone, Eq, PartialEq, Ord, PartialOrd, Encode, Decode, Serialize)]
+pub struct TokenId {
+    #[cbor(
+        n(0),
+        encode_with = "encode_cbor_digest",
+        decode_with = "decode_cbor_digest"
+    )]
+    #[serde(serialize_with = "serialize_digest")]
+    pub transaction: [u8; 32],
+    #[n(1)]
+    pub index: u32,
+}
+
+#[derive(Debug, Clone, Eq, PartialEq, Ord, PartialOrd, Encode, Decode, Serialize)]
+pub enum TokenOrigin {
+    /// Minted in this transaction, numbered in mint order.
+    #[n(0)]
+    Minted(#[n(0)] u32),
+    /// Minted in an earlier transaction.
+    #[n(1)]
+    Carried(#[n(0)] TokenId),
+}
+
+#[derive(Debug, Clone, Eq, PartialEq, Ord, PartialOrd, Encode, Decode, Serialize)]
+pub struct TransactionToken {
+    #[cbor(
+        n(0),
+        encode_with = "encode_cbor_digest",
+        decode_with = "decode_cbor_digest"
+    )]
+    #[serde(serialize_with = "serialize_digest")]
+    pub contract: [u8; 32],
+    #[n(1)]
+    pub instance: Box<str>,
+    #[cbor(n(2), with = "minicbor::bytes")]
+    #[serde(serialize_with = "serialize_bytes")]
+    pub storage: Box<[u8]>,
+    #[n(3)]
+    pub origin: TokenOrigin,
+}
+
+impl fmt::Display for TokenId {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}:{}", encode_digest(&self.transaction), self.index)
+    }
+}
+
 #[derive(Debug, Clone, Eq, PartialEq, Ord, PartialOrd, Encode, Decode, Serialize)]
 pub struct TransactionOutput {
     #[cbor(
@@ -146,6 +196,8 @@ pub struct TransactionOutput {
     pub input: Option<u32>,
     #[n(6)]
     pub coroutine: CoroutineId,
+    #[n(7)]
+    pub tokens: Vec<TransactionToken>,
 }
 
 #[derive(Debug, Clone, Eq, PartialEq, Ord, PartialOrd, Encode, Decode, Serialize)]
@@ -164,6 +216,9 @@ pub struct Transaction {
     pub nonces: BTreeMap<[u8; 32], u64>,
     #[n(5)]
     pub required_signers: BTreeSet<u64>,
+    /// Tokens of the inputs burned in this transaction.
+    #[n(6)]
+    pub burned_tokens: Vec<TokenId>,
 }
 
 fn encode_nonces<C, W: minicbor::encode::Write>(
@@ -410,6 +465,7 @@ mod tests {
             proof: proof.into(),
             nonces: BTreeMap::from([([1; 32], 1), ([2; 32], 2)]),
             required_signers: Default::default(),
+            burned_tokens: Vec::default(),
         }
     }
 

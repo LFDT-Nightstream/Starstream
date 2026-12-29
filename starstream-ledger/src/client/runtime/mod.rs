@@ -16,7 +16,7 @@ use starstream_runtime::{
 };
 use tokio_util::codec::Encoder as _;
 use tracing::error;
-use wasmtime::component::{Component, Resource, ResourceTable, Type, Val, types};
+use wasmtime::component::{Component, Resource, ResourceAny, ResourceTable, Type, Val, types};
 use wasmtime::error::Context as _;
 use wasmtime::{AsContextMut as _, Engine, Store, StoreContextMut, bail, ensure, format_err};
 use wasmtime_wizer::{WasmtimeWizerComponent, Wizer};
@@ -26,8 +26,8 @@ use crate::client::CoordinationScriptArg;
 use crate::runtime::{apply_state, parse_state};
 use crate::wrpc::unpack_val;
 use crate::{
-    CardanoCtx, CoroutineId, Transaction, TransactionEvent, TransactionInput, TransactionOutput,
-    coroutine_seed, encode_digest, parse_digest,
+    CardanoCtx, CoroutineId, TokenId, TokenOrigin, Transaction, TransactionEvent, TransactionInput,
+    TransactionOutput, TransactionToken, coroutine_seed, encode_digest, parse_digest,
 };
 
 #[cfg(feature = "proving")]
@@ -140,31 +140,7 @@ pub async fn compile_contract(
         let digest = parse_digest(external_id).with_context(|| {
             format!("failed to parse `external-id` `{external_id}` as a digest")
         })?;
-        let wasm = match imports.get(&digest) {
-            Some(Contract {
-                contract: Some(..), ..
-            }) => continue,
-            Some(Contract {
-                contract: None,
-                wasm,
-            }) => wasm.clone(),
-            None => client
-                .get_contract(digest)
-                .await
-                .map_err(wasmtime::Error::from_anyhow)
-                .with_context(|| format!("failed to get contract `{external_id}`"))?,
-        };
-        let contract = Box::pin(compile_contract(
-            client, engine, wizer, &wasm, &digest, imports,
-        ))
-        .await?;
-        imports.insert(
-            digest,
-            Contract {
-                contract: Some(contract),
-                wasm,
-            },
-        );
+        compile_import(client, engine, wizer, digest, imports).await?;
     }
     let contract = starstream_runtime::Contract::new(
         &component,
@@ -177,10 +153,51 @@ pub async fn compile_contract(
     })
 }
 
+async fn compile_import(
+    client: &(impl Client + ?Sized),
+    engine: &Engine,
+    wizer: &Wizer,
+    digest: [u8; 32],
+    imports: &mut HashMap<[u8; 32], Contract>,
+) -> wasmtime::Result<CompiledContract> {
+    let wasm = match imports.get(&digest) {
+        Some(Contract {
+            contract: Some(contract),
+            ..
+        }) => return Ok(contract.clone()),
+        Some(Contract {
+            contract: None,
+            wasm,
+        }) => wasm.clone(),
+        None => client
+            .get_contract(digest)
+            .await
+            .map_err(wasmtime::Error::from_anyhow)
+            .with_context(|| format!("failed to get contract `{}`", encode_digest(&digest)))?,
+    };
+    let contract = Box::pin(compile_contract(
+        client, engine, wizer, &wasm, &digest, imports,
+    ))
+    .await?;
+    imports.insert(
+        digest,
+        Contract {
+            contract: Some(contract.clone()),
+            wasm,
+        },
+    );
+    Ok(contract)
+}
+
 /// Call the coordination script `export` exported by `contract` with `args`,
 /// loading UTXO arguments through `client`.
 /// A value cannot fill a UTXO or token parameter, a UTXO fills only a UTXO
 /// parameter, the same input cannot be passed twice, and token parameters cannot be filled.
+/// The call fails if a minted or detached token is neither attached nor burned, or a UTXO's
+/// coroutine ends while it holds tokens.
+///
+/// A token attached to a UTXO argument is loaded only when a script detaches it, which fails if
+/// its contract is not available. Otherwise it stays attached with its storage unchanged.
 ///
 /// `nonces` are the transaction's, one per signer. The coroutines the call creates are
 /// identified by their [coroutine_seed] and indices continuing from [Ctx::next_coroutine].
@@ -216,6 +233,10 @@ pub async fn call_coordination_script(
     cx.required_signers.clear();
     cx.events.clear();
     cx.outputs.clear();
+    cx.tokens.clear();
+    cx.burned_tokens.clear();
+    cx.stored_tokens.clear();
+    cx.next_token = 0;
     cx.starstream = StarstreamCtx::default();
     #[cfg(feature = "proving")]
     {
@@ -290,6 +311,15 @@ pub async fn call_coordination_script(
                     );
                     apply_state(&wasm, &utxo.state).map_err(wasmtime::Error::from_anyhow)?
                 };
+                let mut token_contracts = Vec::with_capacity(utxo.tokens.len());
+                for token in &utxo.tokens {
+                    let contract = if token.contract == digest {
+                        Ok(contract.clone())
+                    } else {
+                        compile_import(client, engine, wizer, token.contract, &mut *imports).await
+                    };
+                    token_contracts.push(contract);
+                }
                 let contract =
                     compile_contract(client, engine, wizer, &wasm, &utxo.contract, &mut *imports)
                         .await?;
@@ -307,6 +337,20 @@ pub async fn call_coordination_script(
                 let storage = unpack_val(Type::Record(storage_export.ty().clone()), &utxo.storage)
                     .context("failed to decode UTXO storage")?;
                 let index = u32::try_from(inputs.len())?;
+                let stored_tokens = zip(utxo.tokens, token_contracts)
+                    .map(|(token, contract)| {
+                        let origin = match token.origin {
+                            TokenOrigin::Minted(index) => TokenOrigin::Carried(TokenId {
+                                transaction: input.transaction,
+                                index,
+                            }),
+                            origin @ TokenOrigin::Carried(..) => origin,
+                        };
+                        let token = TransactionToken { origin, ..token };
+                        StoredToken { token, contract }
+                    })
+                    .collect();
+                store.data_mut().stored_tokens.insert(index, stored_tokens);
                 let cx = Arc::new(std::sync::Mutex::new(UtxoCtx {
                     export: utxo_export.clone(),
                     methods: utxo.methods.into_iter().collect(),
@@ -335,17 +379,27 @@ pub async fn call_coordination_script(
         outputs, events, ..
     } = store.data_mut();
     let events = mem::take(events);
-    let mut tx_outputs = Vec::with_capacity(outputs.len());
+    // Snapshotting grows memory outside the trace; read all storage first
+    // so the Wasm proof sees no unexplained memory-size change.
+    let mut pending_outputs = Vec::with_capacity(outputs.len());
     for utxo in mem::take(outputs) {
-        if utxo.has_ended() {
-            continue;
-        }
-        let cx = {
+        let attached_tokens = utxo.tokens()?;
+        let (cx, stored_tokens) = {
             let cx = lock(utxo.context())?;
-            cx.clone()
+            let stored_tokens = cx
+                .input
+                .and_then(|input| store.data_mut().stored_tokens.remove(&input))
+                .unwrap_or_default();
+            if utxo.has_ended() {
+                ensure!(
+                    stored_tokens.is_empty() && attached_tokens.is_empty(),
+                    "UTXO `{}` ended with tokens attached",
+                    utxo.instance_name()
+                );
+                continue;
+            }
+            (cx.clone(), stored_tokens)
         };
-        // Snapshotting grows memory outside the trace; read storage first
-        // so the Wasm proof sees no unexplained memory-size change.
         let storage = if let Some(export) = cx.export.storage() {
             let storage = utxo.storage(export).call_get(&mut *store).await?;
             let mut buf = BytesMut::new();
@@ -356,6 +410,42 @@ pub async fn call_coordination_script(
         } else {
             Box::default()
         };
+        let mut tokens: Vec<_> = stored_tokens
+            .into_iter()
+            .map(|StoredToken { token, .. }| token)
+            .collect();
+        for token in attached_tokens {
+            let token_digest = parse_digest(token.external_id())?;
+            let export = token.export::<Ctx>()?;
+            let storage = token
+                .storage(export.storage())
+                .call_get(&mut *store)
+                .await?;
+            let mut buf = BytesMut::default();
+            ValEncoder::new(Type::Record(export.storage().ty().clone()))
+                .encode(&Val::Record(storage), &mut buf)
+                .context("failed to encode token storage")?;
+            let origin = store
+                .data_mut()
+                .take_token(token.resource())
+                .with_context(|| format!("unknown `{}` token attached", token.instance_name()))?;
+            tokens.push(TransactionToken {
+                contract: token_digest,
+                instance: token.instance_name().as_ref().into(),
+                storage: buf.to_vec().into(),
+                origin,
+            });
+        }
+        pending_outputs.push((utxo, cx, storage, tokens));
+    }
+    if let Some((.., token)) = store.data().tokens.first() {
+        bail!(
+            "`{}` token must be attached to a UTXO or burned",
+            token.instance_name()
+        );
+    }
+    let mut tx_outputs = Vec::with_capacity(pending_outputs.len());
+    for (utxo, cx, storage, tokens) in pending_outputs {
         let mut instance = WasmtimeWizerComponent {
             store,
             instance: utxo.instance(),
@@ -387,6 +477,7 @@ pub async fn call_coordination_script(
             state,
             input: cx.input,
             coroutine: cx.coroutine,
+            tokens,
         });
         utxos.push(utxo);
     }
@@ -404,6 +495,7 @@ pub async fn call_coordination_script(
         proof: Box::default(),
         nonces,
         required_signers: mem::take(&mut store.data_mut().required_signers),
+        burned_tokens: mem::take(&mut store.data_mut().burned_tokens),
     };
     #[cfg(feature = "proving")]
     if let Some(prover) = prover {
@@ -458,7 +550,7 @@ pub fn resolve_utxo_results<'a>(
     Ok(())
 }
 
-#[derive(Debug, Default)]
+#[derive(Default)]
 pub struct Ctx {
     // TODO: replace u64 with a proper public key type eventually
     // that requires changing the compiler and the std wit import
@@ -469,9 +561,52 @@ pub struct Ctx {
     pub outputs: Vec<starstream_runtime::Utxo<<Self as starstream_runtime::Host>::UtxoContext>>,
     /// The ID of the next coroutine created.
     pub next_coroutine: CoroutineId,
+    /// Tokens loaded or minted in this transaction, until burned or recorded on an output.
+    pub tokens: Vec<(TokenOrigin, Token)>,
+    /// Loaded tokens burned in this transaction.
+    pub burned_tokens: Vec<TokenId>,
+    /// Tokens attached to each input that are not loaded, most recently attached last.
+    pub stored_tokens: HashMap<u32, Vec<StoredToken>>,
+    /// The mint index of the next token minted.
+    pub next_token: u32,
     #[cfg(feature = "proving")]
     pub traces: starstream_proving_runtime::WasmtimeTraceRegistry,
     pub cardano: CardanoCtx,
+}
+
+impl Ctx {
+    fn take_token(&mut self, resource: ResourceAny) -> Option<TokenOrigin> {
+        let index = self
+            .tokens
+            .iter()
+            .position(|(.., token)| token.resource() == resource)?;
+        let (origin, ..) = self.tokens.swap_remove(index);
+        Some(origin)
+    }
+}
+
+/// Token attached to an input that is loaded when it is detached.
+pub struct StoredToken {
+    pub token: TransactionToken,
+    /// The token's contract, or why it is not available.
+    pub contract: wasmtime::Result<CompiledContract>,
+}
+
+impl StoredToken {
+    async fn load(self, store: &mut StoreContextMut<'_, Ctx>) -> wasmtime::Result<Token> {
+        let contract = self.contract?;
+        let export = contract.get_token(&self.token.instance)?;
+        let ty = Type::Record(export.storage().ty().clone());
+        let storage =
+            unpack_val(ty, &self.token.storage).context("failed to decode token storage")?;
+        let Val::Record(storage) = storage else {
+            bail!("token storage is not a record")
+        };
+        let instance = contract.instantiate(&mut *store).await?;
+        instance
+            .load_token(store, &export, export.storage(), storage)
+            .await
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -591,12 +726,100 @@ impl starstream_runtime::Host for Ctx {
         mut store: StoreContextMut<Self>,
         cx: Resource<UtxoContext<Self::UtxoContext>>,
     ) -> wasmtime::Result<()> {
+        // TODO: raise `TokenReleased` for each token attached to the ending UTXO,
+        // failing the transaction if the script does not handle it.
         store.data_mut().table.delete(cx)?;
         Ok(())
     }
 
-    fn drop_token(_store: StoreContextMut<Self>, _token: Resource<Token>) -> wasmtime::Result<()> {
-        bail!("TODO")
+    fn drop_token(
+        mut store: StoreContextMut<Self>,
+        token: Resource<Token>,
+    ) -> wasmtime::Result<()> {
+        store.data_mut().table.delete(token)?;
+        Ok(())
+    }
+
+    async fn mint_token<'a>(
+        mut store: StoreContextMut<'a, Self>,
+        f: impl for<'b> FnOnce(
+            &'b mut StoreContextMut<'a, Self>,
+        )
+            -> Pin<Box<dyn Future<Output = wasmtime::Result<Token>> + Send + 'b>>
+        + Send,
+    ) -> wasmtime::Result<Token> {
+        let index = store.data().next_token;
+        store.data_mut().next_token = index.checked_add(1).context("too many tokens")?;
+        let token = f(&mut store).await?;
+        store
+            .data_mut()
+            .tokens
+            .push((TokenOrigin::Minted(index), token.clone()));
+        Ok(token)
+    }
+
+    async fn burn_token<'a>(
+        mut store: StoreContextMut<'a, Self>,
+        token: Resource<Token>,
+        f: impl for<'b> FnOnce(
+            &'b mut StoreContextMut<'a, Self>,
+            Resource<Token>,
+        )
+            -> Pin<Box<dyn Future<Output = wasmtime::Result<()>> + Send + 'b>>
+        + Send,
+    ) -> wasmtime::Result<()> {
+        let resource = store.data_mut().table.get(&token)?;
+        let resource = resource.resource();
+        f(&mut store, token).await?;
+        let cx = store.data_mut();
+        if let Some(TokenOrigin::Carried(id)) = cx.take_token(resource) {
+            cx.burned_tokens.push(id);
+        }
+        Ok(())
+    }
+
+    async fn detach_token<'a>(
+        mut store: StoreContextMut<'a, Self>,
+        utxo: Resource<Utxo<Self::UtxoContext>>,
+        external_id: &Arc<str>,
+        instance_name: &Arc<str>,
+        f: impl for<'b> FnOnce(
+            &'b mut StoreContextMut<'a, Self>,
+            Resource<Utxo<Self::UtxoContext>>,
+        ) -> Pin<
+            Box<dyn Future<Output = wasmtime::Result<Option<Resource<Token>>>> + Send + 'b>,
+        > + Send,
+    ) -> wasmtime::Result<Option<Resource<Token>>> {
+        let Ctx {
+            table,
+            stored_tokens,
+            ..
+        } = store.data_mut();
+        let holder = table.get(&utxo)?.clone();
+        let attached = holder.tokens()?.iter().any(|token| {
+            token.external_id() == external_id && token.instance_name() == instance_name
+        });
+        let input = {
+            let cx = lock(holder.context())?;
+            cx.input
+        };
+        let contract = parse_digest(external_id)?;
+        if !attached
+            && let Some(stored_tokens) = input.and_then(|input| stored_tokens.get_mut(&input))
+            && let Some(index) = stored_tokens.iter().rposition(|StoredToken { token, .. }| {
+                token.contract == contract && *token.instance == **instance_name
+            })
+        {
+            let stored = stored_tokens.remove(index);
+            let origin = stored.token.origin.clone();
+            let context = format!(
+                "failed to load attached `{instance_name}` token of contract `{external_id}`"
+            );
+            let token = stored.load(&mut store).await.context(context)?;
+            store.data_mut().tokens.push((origin, token.clone()));
+            holder.push_token(token)?;
+        }
+        f(&mut store, utxo).await
     }
 
     fn emit_event(

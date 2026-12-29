@@ -103,6 +103,11 @@ pub async fn verify_transaction_proof(
         submitted.outputs.len() == transaction.outputs.len(),
         "output count mismatch"
     );
+    // TODO: prove `burned_tokens`.
+    anyhow::ensure!(
+        transaction.burned_tokens.is_empty(),
+        "the proof does not cover burned tokens"
+    );
     let wasm = client.get_contract(submitted.contract).await?;
     anyhow::ensure!(
         <[u8; 32]>::from(Sha256::digest(&wasm)) == submitted.contract,
@@ -222,6 +227,11 @@ pub async fn verify_transaction_proof(
             "output method set mismatch"
         );
         let storage = storage_root(contract, output)?;
+        // TODO: prove the output's attached `tokens`.
+        anyhow::ensure!(
+            output.tokens.is_empty(),
+            "the proof does not cover attached tokens"
+        );
         outputs.push(OutputUtxo {
             utxo,
             methods: registrations.into_iter().map(MethodHash).collect(),

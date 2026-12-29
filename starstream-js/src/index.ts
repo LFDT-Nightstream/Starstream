@@ -25,9 +25,12 @@ export type {
   DataState,
   GlobalValue,
   ModuleState,
+  TokenId,
+  TokenOrigin,
   Transaction,
   TransactionEvent,
   TransactionOutput,
+  TransactionToken,
 } from "./bindings/starstream/ledger/types.js";
 export { TransactionInput } from "./bindings/starstream/ledger/types.js";
 

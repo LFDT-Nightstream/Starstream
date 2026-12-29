@@ -501,7 +501,8 @@ displayed in IDE hover tooltips above the type information.
     Utxo.
   - `t.attach(u)` moves the token `t`, a `Token` or a handle of any token
     type, onto the Utxo `u` and calls the token's `attach` hook with `u`. It
-    traps if the hook makes `u`'s `main fn` return.
+    traps if the hook makes `u`'s `main fn` return. Tokens stay attached to a
+    Utxo across transactions.
   - `Foo::detach(u)` takes the `Foo` most recently attached to `u` off it,
     calls its `detach` hook with `u` and returns it as `Option::Some(Foo)`, or
     returns `Option::None` if no `Foo` is attached to `u`. The other tokens

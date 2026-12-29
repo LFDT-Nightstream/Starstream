@@ -89,6 +89,13 @@ struct OutputRef {
     index: u32,
 }
 
+/// Token minted as the `index`-th token of `transaction`.
+#[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
+struct TokenRef {
+    transaction: [u8; 32],
+    index: u32,
+}
+
 #[derive(Clone, Debug)]
 struct Transaction {
     outputs: Vec<Option<Arc<TransactionOutput>>>,
@@ -105,6 +112,8 @@ pub struct Ledger {
     transactions: RwLock<HashMap<[u8; 32], Transaction>>,
     /// Tips of the unspent coroutines.
     coroutines: RwLock<HashMap<CoroutineId, OutputRef>>,
+    /// Coroutines holding the unspent tokens.
+    tokens: RwLock<HashMap<TokenRef, CoroutineId>>,
     admin: AdminAccount,
     network: Arc<str>,
     cardano: CardanoCtx,
@@ -148,6 +157,7 @@ impl Ledger {
             accounts: RwLock::default(),
             transactions: RwLock::default(),
             coroutines: RwLock::default(),
+            tokens: RwLock::default(),
             admin,
             network: network.into(),
             cardano,
