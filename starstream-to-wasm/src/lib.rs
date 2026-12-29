@@ -280,6 +280,8 @@ struct Compiler {
     upcast_fns: HashMap<Type, u32>,
     /// Built-in functions of `utxo` and `token` types that the program calls.
     handle_calls: Vec<StaticFunction>,
+    /// `burn fn`s, which move the token they are called on.
+    burn_fns: HashSet<NameId>,
     /// Imported `is` and trapping `downcast` functions of each type in `handle_calls`.
     downcast_fns: HashMap<NameId, (u32, u32)>,
     /// Imported `detach` function of each type in `handle_calls` and its return slot.
@@ -2148,9 +2150,10 @@ impl Compiler {
                             iface.export_fn(&wit_name, &sig);
                         }
                     } else if function.export == Some(FunctionExport::UtxoPublic) {
-                        self.export_utxo_method(
+                        self.export_resource_method(
                             &mut iface,
                             &export_interface_name,
+                            resource_name,
                             &this_ty,
                             function,
                             &(&() as &dyn Locals, &utxo_storage),
@@ -2172,9 +2175,10 @@ impl Compiler {
                 } => {
                     // TODO: generate cast functions
                     for function in parts {
-                        self.export_utxo_method(
+                        self.export_resource_method(
                             &mut iface,
                             &export_interface_name,
+                            resource_name,
                             &this_ty,
                             function,
                             &(&() as &dyn Locals, &utxo_storage),
@@ -2209,11 +2213,13 @@ impl Compiler {
         self.current_resource = None;
     }
 
-    /// Export a UTXO method using the same receiver convention for public and ABI methods.
-    fn export_utxo_method(
+    /// Export a method of a UTXO or token resource using the same receiver convention for public
+    /// and ABI methods.
+    fn export_resource_method(
         &mut self,
         iface: &mut TypeBuilder<InstanceType>,
         export_interface_name: &str,
+        resource_name: &str,
         this_ty: &Type,
         function: &TypedFunctionDef,
         locals: &dyn Locals,
@@ -2225,7 +2231,10 @@ impl Compiler {
             &function.ty.params,
             &function.ty.result,
         );
-        let wit_name = format!("[method]utxo.{}", to_kebab_case(function.name.as_str()));
+        let wit_name = format!(
+            "[method]{resource_name}.{}",
+            to_kebab_case(function.name.as_str())
+        );
         if let Some(func_idx) = self.make_component_export_wrapper_fn(
             function.name.span,
             &sig,
@@ -2318,7 +2327,7 @@ impl Compiler {
             );
         }
 
-        // Allocate imports for `mint fn`s, `burn fn`s, and ABI impl fns.
+        // Allocate imports for `mint fn`s, `burn fn`s, and `pub fn`s.
         for part in &token.parts {
             match part {
                 TypedTokenPart::Storage(..) => {}
@@ -2391,6 +2400,7 @@ impl Compiler {
                         );
                         self.method_callables
                             .insert((this_ty.clone(), function.id), idx);
+                        self.burn_fns.insert(function.id);
 
                         // Component import.
                         let mut sig = self.star_to_component_signature(
@@ -2401,6 +2411,15 @@ impl Compiler {
                         // `burn fn`s accept `own<token>`
                         sig.params[0].1 = sig.params[0].1.convert_resource_to_owned();
                         iface.export_fn(&wit_name, &sig);
+                    } else if function.export == Some(FunctionExport::TokenPublic) {
+                        self.import_resource_method(
+                            &mut iface,
+                            &import_interface_name,
+                            resource_name,
+                            &this_ty,
+                            function,
+                            function.id,
+                        );
                     }
                 }
                 // The runtime calls the built-in `Token` ABI's `attach` and
@@ -2528,6 +2547,16 @@ impl Compiler {
                                 );
                                 iface.export_fn(&wit_name, &sig);
                             }
+                        }
+                        Some(FunctionExport::TokenPublic) => {
+                            self.export_resource_method(
+                                &mut iface,
+                                &export_interface_name,
+                                resource_name,
+                                &this_ty,
+                                function,
+                                &(&() as &dyn Locals, &token_storage),
+                            );
                         }
                         // Plain helper functions are compiled but not exported,
                         // matching `utxo` non-`main` functions.
@@ -4253,7 +4282,8 @@ impl Compiler {
         Ok(())
     }
 
-    /// Compile a method call, which borrows a UTXO but moves a token.
+    /// Compile a method call, which borrows its receiver unless it is an
+    /// `attach` or a `burn fn`.
     fn visit_method_call(
         &mut self,
         func: &mut StFunction,
@@ -4285,8 +4315,7 @@ impl Compiler {
             Type::Abi(abi) => abi.methods.iter().find(|method| method.id == name),
             _ => None,
         };
-        // `burn` moves the token.
-        let borrowed = !matches!(target.node.ty, Type::Token(..));
+        let borrowed = !self.burn_fns.contains(&name);
         let place = if borrowed && !args.is_empty() {
             Self::place(locals, &target.node)
         } else {
