@@ -40,7 +40,7 @@ package starstream:std {
 
     resource token;
 
-    attach: func(t: borrow<token>, u: borrow<utxo>);
+    attach: func(t: token, u: borrow<utxo>);
 
     push-effect-handler-frame: func(frame-id: u32);
 
@@ -72,7 +72,7 @@ package starstream:std {
 
     resource token;
 
-    attach: func(t: borrow<token>, u: borrow<utxo>);
+    attach: func(t: token, u: borrow<utxo>);
 
     push-effect-handler-frame: func(frame-id: u32);
 
@@ -87,7 +87,7 @@ package starstream:std {
 
 package starstream:contract {
   interface scripts {
-    @external-id("bciqlfaumg4j3ugqymj7xaqbwulobuxnbdc7qobbki5iwqwjpdry6n2i")
+    @external-id("bciqdqxoga67da643gxgcov3rrpdd52xrz7jrgd7npatvawatp3e2upy")
     helper: func() -> s64;
   }
 }

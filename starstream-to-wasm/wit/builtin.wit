@@ -19,8 +19,7 @@ interface builtin {
     pop-effect-handler-frame: func();
 
     /// Attempt to attach a Token to a Utxo.
-    attach: func(t: borrow<token>, u: borrow<utxo>);
-    // ^ TODO: `own<token>` might be more proper, but could need extra compiler handling.
+    attach: func(t: token, u: borrow<utxo>);
 
     /// Usable from within a Utxo or Token method to assert that the calling
     /// coordination script is from the same contract as the Utxo or Token.

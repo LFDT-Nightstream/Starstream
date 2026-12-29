@@ -872,7 +872,7 @@ async fn serve() -> (
         engine,
         128,
         1_000_000,
-        false,
+        true,
         NETWORK,
         ADMIN.verifying_key(),
         stream::empty(),

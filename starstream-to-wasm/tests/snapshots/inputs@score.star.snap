@@ -2894,6 +2894,7 @@ TypedProgram {
             },
         ),
     ],
+    handle_calls: [],
 }
 
 ==== Core WebAssembly ====
@@ -3133,9 +3134,18 @@ TypedProgram {
         (i32.const 0)))
   )
   (func (;42;) (type 4)
+    (local i32 i32)
     (call 26
-      (call 25)
-      (i64.const 10))
+      (local.tee 1
+        (local.tee 0
+          (call 25)))
+      (i64.const 10)
+      (if ;; label = @1
+        (i32.ne
+          (local.get 0)
+          (local.get 1))
+        (then
+          (unreachable))))
   )
   (func (;43;) (type 4)
     (call 42)
@@ -3158,7 +3168,7 @@ TypedProgram {
                   (export (;5;) "token" (type (sub resource)))
                   (type (;6;) (borrow 5))
                   (type (;7;) (own 5))
-                  (type (;8;) (func (param "t" 6) (param "u" 1)))
+                  (type (;8;) (func (param "t" 7) (param "u" 1)))
                   (export (;1;) "attach" (func (type 8)))
                   (type (;9;) (func (param "frame-id" u32)))
                   (export (;2;) "push-effect-handler-frame" (func (type 9)))
@@ -3348,7 +3358,7 @@ package starstream:std {
 
     resource token;
 
-    attach: func(t: borrow<token>, u: borrow<utxo>);
+    attach: func(t: token, u: borrow<utxo>);
 
     push-effect-handler-frame: func(frame-id: u32);
 

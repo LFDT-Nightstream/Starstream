@@ -4788,6 +4788,7 @@ TypedProgram {
             },
         ),
     ],
+    handle_calls: [],
 }
 
 ==== Core WebAssembly ====
@@ -4907,9 +4908,18 @@ TypedProgram {
       (local.get 0))
   )
   (func (;37;) (type 0) (param i32)
+    (local i32)
     (call 17
-      (call 31
-        (call 32)))
+      (local.tee 1
+        (call 31
+          (call 32)))
+      (if ;; label = @1
+        (i32.eqz
+          (local.get 1))
+        (then
+          (unreachable)))
+      (local.set 1
+        (i32.const 0)))
   )
   (func (;38;) (type 9) (param i32) (result i32 i32 i32)
     (global.get 0)
@@ -5036,6 +5046,7 @@ TypedProgram {
       (i32.const 1))
   )
   (func (;49;) (type 0) (param i32)
+    (local i32)
     (block ;; label = @1
       (block ;; label = @2
         (br_if 0 (;@2;)
@@ -5056,7 +5067,18 @@ TypedProgram {
         (i64.const 6971151319575858812)
         (i64.const 7575422253805601197))
       (call 20
-        (local.get 0))
+        (local.tee 1
+          (local.get 0))
+        (if ;; label = @2
+          (i32.eqz
+            (call 1
+              (local.get 1)
+              (i64.const -5521765347682078104)
+              (i64.const 3280860043420341656)
+              (i64.const 8199434769496639849)
+              (i64.const 3465127222637580594)))
+          (then
+            (unreachable))))
       (call 6))
   )
   (func (;50;) (type 4)
@@ -5072,7 +5094,14 @@ TypedProgram {
       (i64.const -967088287658394360)
       (i64.const 7410606011425551250))
     (call 17
-      (local.get 0))
+      (local.get 0)
+      (if ;; label = @1
+        (i32.eqz
+          (local.get 0))
+        (then
+          (unreachable)))
+      (local.set 0
+        (i32.const 0)))
     (call 6)
   )
   (func (;51;) (type 4)
@@ -5083,7 +5112,7 @@ TypedProgram {
       (i32.const 2))
   )
   (func (;53;) (type 2) (param i32 i32)
-    (local i32 i32 i32)
+    (local i32 i32 i32 i32)
     (block ;; label = @1
       (block ;; label = @2
         (block ;; label = @3
@@ -5093,7 +5122,14 @@ TypedProgram {
                 (local.tee 2
                   (local.get 0)
                   (local.set 3
-                    (local.get 1)))
+                    (local.get 1)
+                    (if ;; label = @5
+                      (i32.eq
+                        (local.get 0)
+                        (i32.const 1))
+                      (then
+                        (local.set 1
+                          (i32.const 0))))))
                 (i32.const 1)))
             (block ;; label = @5
               (br_if 0 (;@5;)
@@ -5122,7 +5158,18 @@ TypedProgram {
           (i64.const 6971151319575858812)
           (i64.const 7575422253805601197))
         (call 20
-          (local.get 4))
+          (local.tee 5
+            (local.get 4))
+          (if ;; label = @3
+            (i32.eqz
+              (call 1
+                (local.get 5)
+                (i64.const -5521765347682078104)
+                (i64.const 3280860043420341656)
+                (i64.const 8199434769496639849)
+                (i64.const 3465127222637580594)))
+            (then
+              (unreachable))))
         (call 6)))
   )
   (func (;54;) (type 4)
@@ -5139,7 +5186,14 @@ TypedProgram {
       (i64.const 8159196978436499357))
     (call 18
       (i32.const 1)
-      (local.get 0))
+      (local.get 0)
+      (if ;; label = @1
+        (i32.eqz
+          (local.get 0))
+        (then
+          (unreachable)))
+      (local.set 0
+        (i32.const 0)))
     (call 6)
   )
   (func (;55;) (type 4)
@@ -5150,6 +5204,7 @@ TypedProgram {
       (i32.const 3))
   )
   (func (;57;) (type 0) (param i32)
+    (local i32)
     (block ;; label = @1
       (block ;; label = @2
         (br_if 0 (;@2;)
@@ -5170,11 +5225,22 @@ TypedProgram {
         (i64.const 6971151319575858812)
         (i64.const 7575422253805601197))
       (call 20
-        (local.get 0))
+        (local.tee 1
+          (local.get 0))
+        (if ;; label = @2
+          (i32.eqz
+            (call 1
+              (local.get 1)
+              (i64.const -5521765347682078104)
+              (i64.const 3280860043420341656)
+              (i64.const 8199434769496639849)
+              (i64.const 3465127222637580594)))
+          (then
+            (unreachable))))
       (call 6))
   )
   (func (;58;) (type 4)
-    (local i32)
+    (local i32 i32)
     (block ;; label = @1
       (block ;; label = @2
         (local.set 0
@@ -5198,7 +5264,18 @@ TypedProgram {
         (i64.const -967088287658394360)
         (i64.const 7410606011425551250))
       (call 21
-        (local.get 0))
+        (local.tee 1
+          (local.get 0))
+        (if ;; label = @2
+          (i32.eqz
+            (call 1
+              (local.get 1)
+              (i64.const -4521789619867215885)
+              (i64.const 7421336594547513078)
+              (i64.const 6484414684862981452)
+              (i64.const 5835783294918514047)))
+          (then
+            (unreachable))))
       (call 6))
   )
   (func (;59;) (type 4)
@@ -5271,7 +5348,7 @@ TypedProgram {
                   (export (;5;) "token" (type (sub resource)))
                   (type (;6;) (borrow 5))
                   (type (;7;) (own 5))
-                  (type (;8;) (func (param "t" 6) (param "u" 1)))
+                  (type (;8;) (func (param "t" 7) (param "u" 1)))
                   (export (;1;) "attach" (func (type 8)))
                   (type (;9;) (func (param "frame-id" u32)))
                   (export (;2;) "push-effect-handler-frame" (func (type 9)))
@@ -5552,7 +5629,7 @@ package starstream:std {
 
     resource token;
 
-    attach: func(t: borrow<token>, u: borrow<utxo>);
+    attach: func(t: token, u: borrow<utxo>);
 
     push-effect-handler-frame: func(frame-id: u32);
 

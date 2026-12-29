@@ -233,7 +233,15 @@ async fn call_token_mint() -> wasmtime::Result<()> {
     assert!(table.is_empty());
     assert_eq!(
         events,
-        [test_event(10), test_event(1), test_event(20), test_event(1)]
+        [
+            test_event(10),
+            test_event(6),
+            test_event(1),
+            test_event(1),
+            test_event(4),
+            test_event(20),
+            test_event(4)
+        ]
     );
     assert!(outputs.is_empty());
     assert!(starstream.instance_stack.is_empty());

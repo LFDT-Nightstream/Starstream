@@ -3511,6 +3511,7 @@ TypedProgram {
             },
         ),
     ],
+    handle_calls: [],
 }
 
 ==== Core WebAssembly ====
@@ -3565,10 +3566,10 @@ TypedProgram {
   (export "require-hash-preimage#get-storage" (func 29))
   (export "require-hash-preimage#set-storage" (func 30))
   (export "create-hash" (func 31))
-  (export "consume-hash" (func 33))
+  (export "consume-hash" (func 32))
+  (export "test9" (func 33))
   (export "test10" (func 34))
   (export "test11" (func 35))
-  (export "test12" (func 36))
   (export "memory" (memory 0))
   (func (;24;) (type 5)
     (call 10
@@ -3688,30 +3689,49 @@ TypedProgram {
         (local.get 0)))
   )
   (func (;32;) (type 9) (param i32 i64)
+    (local i32)
     (call 23
-      (local.get 0)
-      (local.get 1))
+      (local.tee 2
+        (local.get 0))
+      (local.get 1)
+      (if ;; label = @1
+        (i32.ne
+          (local.get 0)
+          (local.get 2))
+        (then
+          (unreachable))))
   )
-  (func (;33;) (type 9) (param i32 i64)
+  (func (;33;) (type 5)
+    (local i32)
     (call 32
-      (local.get 0)
-      (local.get 1))
-    (call 18
-      (local.get 0))
-  )
-  (func (;34;) (type 5)
-    (call 32
-      (call 31
-        (i64.const 1))
+      (local.tee 0
+        (call 31
+          (i64.const 1)))
+      (if ;; label = @1
+        (i32.eqz
+          (local.get 0))
+        (then
+          (unreachable)))
+      (local.set 0
+        (i32.const 0))
       (i64.const 1))
   )
-  (func (;35;) (type 5)
+  (func (;34;) (type 5)
+    (local i32)
     (call 32
-      (call 31
-        (i64.const 1))
+      (local.tee 0
+        (call 31
+          (i64.const 1)))
+      (if ;; label = @1
+        (i32.eqz
+          (local.get 0))
+        (then
+          (unreachable)))
+      (local.set 0
+        (i32.const 0))
       (i64.const 2))
   )
-  (func (;36;) (type 5)
+  (func (;35;) (type 5)
     (drop
       (call 31
         (i64.const 1)))
@@ -3741,7 +3761,7 @@ TypedProgram {
                   (export (;5;) "token" (type (sub resource)))
                   (type (;6;) (borrow 5))
                   (type (;7;) (own 5))
-                  (type (;8;) (func (param "t" 6) (param "u" 1)))
+                  (type (;8;) (func (param "t" 7) (param "u" 1)))
                   (export (;1;) "attach" (func (type 8)))
                   (type (;9;) (func (param "frame-id" u32)))
                   (export (;2;) "push-effect-handler-frame" (func (type 9)))
@@ -3846,14 +3866,14 @@ TypedProgram {
               (export (;5;) "require-hash-preimage" (instance (type 21)))
               (type (;22;) (func (param "input" u64) (result 20)))
               (export (;0;) "create-hash" (func (type 22)))
-              (type (;23;) (func (param "utxo" 19) (param "input" u64)))
+              (type (;23;) (func (param "utxo" 20) (param "input" u64)))
               (export (;1;) "consume-hash" (func (type 23)))
               (type (;24;) (func))
-              (export (;2;) "test10" (external-id "starstream:test:Succeeds when matching") (func (type 24)))
+              (export (;2;) "test9" (external-id "starstream:test:Succeeds when matching") (func (type 24)))
               (type (;25;) (func))
-              (export (;3;) "test11" (external-id "starstream:test:Fails when not matching") (func (type 25)))
+              (export (;3;) "test10" (external-id "starstream:test:Fails when not matching") (func (type 25)))
               (type (;26;) (func))
-              (export (;4;) "test12" (external-id "starstream:test:Alive UTXO") (func (type 26)))
+              (export (;4;) "test11" (external-id "starstream:test:Alive UTXO") (func (type 26)))
             )
           )
           (export (;0;) "my-namespace:my-package/my-world" (component (type 0)))
@@ -3877,13 +3897,13 @@ world root {
   use starstream:self/require-hash-preimage.{utxo as u-require-hash-preimage};
 
   export create-hash: func(input: u64) -> u-require-hash-preimage;
-  export consume-hash: func(utxo: borrow<u-require-hash-preimage>, input: u64);
+  export consume-hash: func(utxo: u-require-hash-preimage, input: u64);
   @external-id("starstream:test:Succeeds when matching")
-  export test10: func();
+  export test9: func();
   @external-id("starstream:test:Fails when not matching")
-  export test11: func();
+  export test10: func();
   @external-id("starstream:test:Alive UTXO")
-  export test12: func();
+  export test11: func();
   export require-hash-preimage: interface {
     use starstream:std/utxo-context.{utxo-context as s-utxo-context};
 
@@ -3913,7 +3933,7 @@ package starstream:std {
 
     resource token;
 
-    attach: func(t: borrow<token>, u: borrow<utxo>);
+    attach: func(t: token, u: borrow<utxo>);
 
     push-effect-handler-frame: func(frame-id: u32);
 
@@ -3976,9 +3996,9 @@ panic: call_coordination_script: failed to call function
 Caused by:
     0: failed to call function
     1: error while executing at wasm backtrace:
-    0:    0xc01 - <unknown>!<wasm function 27>
-    1:    0xc84 - <unknown>!<wasm function 32>
-    2:    0xca7 - <unknown>!<wasm function 35>
+    0:    0xbff - <unknown>!<wasm function 27>
+    1:    0xc8f - <unknown>!<wasm function 32>
+    2:    0xcc3 - <unknown>!<wasm function 34>
     2: wasm trap: wasm `unreachable` instruction executed
 
 ==== Test: Alive UTXO ====
