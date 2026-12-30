@@ -2,7 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 use starstream_interleaving_spec::{
-    MethodHash, QuintError, QuintVerifier, Step, Trace, TransactionStatement,
+    MethodHash, lean::{self, VerificationError}, Step, Trace, TransactionStatement,
     interleaver::{InterleavedTransaction, InterleavingError, interleave_transaction_with_inputs},
 };
 
@@ -67,16 +67,15 @@ pub(super) fn interleave(input: Input) -> Result<Output, InterleavingError> {
     })
 }
 
-fn semantic_rejection(error: &QuintError) -> bool {
-    matches!(error, QuintError::RejectedStep { .. } | QuintError::IncompleteExecution(..))
+fn semantic_rejection(error: &VerificationError) -> bool {
+    matches!(error, VerificationError::RejectedStep { .. } | VerificationError::IncompleteExecution)
 }
 
 fn rejects(
-    verifier: &QuintVerifier,
     trace: &Trace,
     statement: &TransactionStatement,
-) -> Result<bool, QuintError> {
-    match verifier.verify_transaction(trace, statement) {
+) -> Result<bool, VerificationError> {
+    match lean::verify_transaction(trace, statement) {
         Ok(()) => Ok(false),
         Err(error) if semantic_rejection(&error) => Ok(true),
         Err(error) => Err(error),
@@ -84,7 +83,6 @@ fn rejects(
 }
 
 fn token_finalization(
-    verifier: &QuintVerifier,
     trace: &Trace,
     statement: &TransactionStatement,
 ) -> Result<Option<TokenFinalization>, Box<dyn std::error::Error>> {
@@ -93,24 +91,24 @@ fn token_finalization(
     };
     let mut changed_statement = statement.clone();
     changed_statement.output_tokens.remove(0);
-    let missing_output_rejected = rejects(verifier, trace, &changed_statement)?;
+    let missing_output_rejected = rejects(trace, &changed_statement)?;
     changed_statement.output_tokens = statement.output_tokens.clone();
     changed_statement.output_tokens[0].token ^= 1;
-    let wrong_id_rejected = rejects(verifier, trace, &changed_statement)?;
+    let wrong_id_rejected = rejects(trace, &changed_statement)?;
     changed_statement.output_tokens[0] = output.clone();
     changed_statement.output_tokens[0].owner ^= 1;
-    let wrong_owner_rejected = rejects(verifier, trace, &changed_statement)?;
+    let wrong_owner_rejected = rejects(trace, &changed_statement)?;
     changed_statement.output_tokens[0] = output.clone();
     changed_statement.output_tokens[0].storage.0[0] ^= 1;
-    let wrong_storage_rejected = rejects(verifier, trace, &changed_statement)?;
+    let wrong_storage_rejected = rejects(trace, &changed_statement)?;
 
     let mut changed_trace = trace.clone();
-    let Some(Step::GetTokenStorage { interface, .. }) = changed_trace.0.iter_mut()
+    let Some(Step::GetTokenStorage { token_type_id, .. }) = changed_trace.0.iter_mut()
         .find(|step| matches!(step, Step::GetTokenStorage { .. })) else {
         return Err("the token output has no final storage read".into());
     };
-    *interface ^= 1;
-    let wrong_interface_rejected = rejects(verifier, &changed_trace, statement)?;
+    *token_type_id ^= 1;
+    let wrong_interface_rejected = rejects(&changed_trace, statement)?;
     Ok(Some(TokenFinalization {
         missing_output_rejected,
         wrong_id_rejected,
@@ -121,11 +119,7 @@ fn token_finalization(
 }
 
 fn verify(trace: &Trace, statement: &TransactionStatement) -> Replay {
-    let verifier = match QuintVerifier::new() {
-        Ok(verifier) => verifier,
-        Err(error) => return Replay::Unavailable { reason: error.to_string() },
-    };
-    if let Err(error) = verifier.verify_transaction(trace, statement) {
+    if let Err(error) = lean::verify_transaction(trace, statement) {
         return if semantic_rejection(&error) {
             Replay::Rejected { reason: error.to_string() }
         } else {
@@ -139,8 +133,8 @@ fn verify(trace: &Trace, statement: &TransactionStatement) -> Replay {
     mutated.0.remove(last);
     let checked = (|| {
         Ok::<_, Box<dyn std::error::Error>>(Replay::Verified {
-            removed_finalization_rejected: rejects(&verifier, &mutated, statement)?,
-            token_finalization: token_finalization(&verifier, trace, statement)?,
+            removed_finalization_rejected: rejects(&mutated, statement)?,
+            token_finalization: token_finalization(trace, statement)?,
         })
     })();
     checked.unwrap_or_else(|error| Replay::Unavailable { reason: error.to_string() })

@@ -13,15 +13,15 @@ use crate::{
 
 // 32-bit tag: ASCII "ST" in the high two bytes, record kind in the low two bytes.
 const RECORD_PREFIX: u64 = ((b'S' as u64) << 24) | ((b'T' as u64) << 16);
-const INPUT: u64 = RECORD_PREFIX | 1;
-const INPUT_METHOD: u64 = RECORD_PREFIX | 2;
-const OUTPUT: u64 = RECORD_PREFIX | 3;
-const OUTPUT_METHOD: u64 = RECORD_PREFIX | 4;
-const CONSUMED: u64 = RECORD_PREFIX | 5;
-const COORDINATOR: u64 = RECORD_PREFIX | 6;
-const FINISH: u64 = RECORD_PREFIX | 7;
-const ENTRY: u64 = RECORD_PREFIX | 8;
-const OUTPUT_TOKEN: u64 = RECORD_PREFIX | 9;
+pub(crate) const INPUT: u64 = RECORD_PREFIX | 1;
+pub(crate) const INPUT_METHOD: u64 = RECORD_PREFIX | 2;
+pub(crate) const OUTPUT: u64 = RECORD_PREFIX | 3;
+pub(crate) const OUTPUT_METHOD: u64 = RECORD_PREFIX | 4;
+pub(crate) const CONSUMED: u64 = RECORD_PREFIX | 5;
+pub(crate) const COORDINATOR: u64 = RECORD_PREFIX | 6;
+pub(crate) const FINISH: u64 = RECORD_PREFIX | 7;
+pub(crate) const ENTRY: u64 = RECORD_PREFIX | 8;
+pub(crate) const OUTPUT_TOKEN: u64 = RECORD_PREFIX | 9;
 
 pub(crate) fn schema(op: Opcode) -> Vec<(usize, F)> {
     let (tag, columns): (_, Vec<usize>) = match op {
@@ -74,15 +74,6 @@ pub(crate) fn schema(op: Opcode) -> Vec<(usize, F)> {
         .collect()
 }
 
-fn absorb(mut chain: [F; 4], words: &[F]) -> [F; 4] {
-    for chunk in words.chunks(8) {
-        let mut block = [F::ZERO; 8];
-        block[..chunk.len()].copy_from_slice(chunk);
-        chain = pgl_application::event_commitment::commit_block(chain, block);
-    }
-    chain
-}
-
 /// Compute the verifier's transaction digest from ledger inputs, the entry
 /// script call, and proposed outputs/instance roots. All allocated UTXOs (including consumed ones),
 /// tokens and coordinators must be represented, each as a contiguous range: UTXOs and tokens from 0, coordinators from
@@ -91,6 +82,19 @@ pub fn transaction_commitment(
     statement: &TransactionStatement,
     roots: &TraceCommitments,
 ) -> Result<[u64; 4], Error> {
+    let mut chain = [F::ZERO; 4];
+    transaction_blocks(statement, roots, |block| {
+        chain = pgl_application::event_commitment::commit_block(chain, block);
+    })?;
+    Ok(chain.map(|x| x.as_canonical_u64()))
+}
+
+/// Stream the exact padded blocks absorbed by the verifier, in commitment order.
+pub(crate) fn transaction_blocks(
+    statement: &TransactionStatement,
+    roots: &TraceCommitments,
+    mut absorb: impl FnMut([F; 8]),
+) -> Result<(), Error> {
     let reject = || Error::from(Unsatisfied::TransactionCommitment);
     let canonical = |values: &[u64]| -> Result<Vec<F>, Error> {
         values
@@ -128,14 +132,15 @@ pub fn transaction_commitment(
     {
         return Err(reject());
     }
-    let mut chain = [F::ZERO; 4];
     let mut record = |tag: u64, values: Vec<F>| {
-        chain = absorb(
-            chain,
-            &std::iter::once(F::new(tag))
-                .chain(values)
-                .collect::<Vec<_>>(),
-        );
+        let words = std::iter::once(F::new(tag))
+            .chain(values)
+            .collect::<Vec<_>>();
+        for chunk in words.chunks(8) {
+            let mut block = [F::ZERO; 8];
+            block[..chunk.len()].copy_from_slice(chunk);
+            absorb(block);
+        }
     };
     for (id, input) in statement.inputs.iter().enumerate() {
         let id = u32::try_from(id).map_err(|_| reject())?;
@@ -252,7 +257,7 @@ pub fn transaction_commitment(
         );
     }
     record(FINISH, vec![]);
-    Ok(chain.map(|x| x.as_canonical_u64()))
+    Ok(())
 }
 
 #[cfg(test)]

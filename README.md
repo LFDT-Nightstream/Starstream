@@ -132,9 +132,9 @@ folding scheme and related apis are in
 bindings for wasm proofs, which encode which functions and which arguments have
 to be included in the transcript of host call operations, computed out of custom
 tags and the component ABI convention.
-- `starstream-interleaving-spec/` - Has a
-[Quint](https://github.com/quint-co/quint) model of the semantics of the
-interleaving circuit.
+- [`starstream-interleaving-spec/`](starstream-interleaving-spec/) - Executable Lean
+  specification shared by Rust trace replay and the
+  [circuit refinement proofs](starstream-interleaving-prover/refinement/).
 
 Interfaces:
 

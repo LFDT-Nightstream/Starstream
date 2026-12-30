@@ -4,7 +4,7 @@ use pgl_application::{ContinuityGroup, ContinuityLink};
 
 use crate::ccs::layout::*;
 
-/// Circuit encoding of Quint's `CurrPhase` variants.
+/// Circuit encoding of Lean's `CurrPhase` variants.
 ///
 /// The bits make the multi-phase opcode predicates linear:
 ///
@@ -42,7 +42,7 @@ pub(crate) enum TxPhase {
     Finished = 2,
 }
 
-/// Packed circuit refinement of Quint's tagged `CoroutineId` union.
+/// Packed circuit refinement of Lean's tagged `CoroutineId` union.
 ///
 /// The low two bits encode the kind (coordinator 0, UTXO 1, token 2).
 /// The upper 30 bits hold the transaction-local index.

@@ -102,8 +102,8 @@ fn storage_loads_bind_each_kind_in_its_own_index_space() {
             Step::PreloadMethod {
                 method: MethodHash([1; 8]),
             },
-            load(StorageKind::Token { interface: 2 }, 7),
-            load(StorageKind::Token { interface: 2 }, 9),
+            load(StorageKind::Token { token_type_id: 2 }, 7),
+            load(StorageKind::Token { token_type_id: 2 }, 9),
         ],
         [Step::Return {
             result: StarstreamValue::UNIT_VALUE.into(),
@@ -160,7 +160,7 @@ fn attach_resolves_both_handles_and_requires_a_detached_token() {
         destination: ResourceHandle(9),
     };
     let enter = Step::EnterAttach {
-        interface: 3,
+        token_type_id: 3,
         destination: ResourceHandle(42),
     };
     let receive = Step::ReceiveCallResult {
@@ -176,7 +176,7 @@ fn attach_resolves_both_handles_and_requires_a_detached_token() {
             Step::PreloadMethod {
                 method: MethodHash([1; 8]),
             },
-            load(StorageKind::Token { interface: 3 }, 8),
+            load(StorageKind::Token { token_type_id: 3 }, 8),
         ],
         [
             upcast.clone(),
@@ -258,7 +258,7 @@ fn attach_resolves_both_handles_and_requires_a_detached_token() {
         (
             entry,
             Step::EnterAttach {
-                interface: 4,
+                token_type_id: 4,
                 destination: ResourceHandle(42),
             },
         ),
@@ -284,7 +284,7 @@ fn attach_resolves_both_handles_and_requires_a_detached_token() {
         [
             attach,
             Step::EnterAttach {
-                interface: 3,
+                token_type_id: 3,
                 destination: ResourceHandle(43),
             },
             done,
@@ -330,7 +330,7 @@ fn token_finalization_reads_the_owner_written_by_attach() {
             },
             Step::PreloadMethod { method },
             Step::SetStorage {
-                kind: StorageKind::Token { interface: 3 },
+                kind: StorageKind::Token { token_type_id: 3 },
                 entry_handle: ResourceHandle(8),
                 storage: unit.clone(),
             },
@@ -341,7 +341,7 @@ fn token_finalization_reads_the_owner_written_by_attach() {
                 destination: ResourceHandle(7),
             },
             Step::EnterAttach {
-                interface: 3,
+                token_type_id: 3,
                 destination: ResourceHandle(42),
             },
             done.clone(),
@@ -354,7 +354,7 @@ fn token_finalization_reads_the_owner_written_by_attach() {
             },
             Step::ReadAbi { method },
             Step::GetTokenStorage {
-                interface: 3,
+                token_type_id: 3,
                 storage: unit.clone().into(),
             },
             Step::FinalizeCoordinator,
@@ -376,7 +376,7 @@ fn token_finalization_reads_the_owner_written_by_attach() {
 }
 
 #[test]
-fn mint_requires_token_entry_matching_attach_interface_and_a_final_owner() {
+fn mint_requires_token_entry_matching_attach_type_and_a_final_owner() {
     use crate::CoroutineId::{Token, Utxo};
     use crate::memory::MemoryId;
     use pgl_application::MemoryCheckError::{ReadMismatch, ZeroReadMismatch};
@@ -387,18 +387,18 @@ fn mint_requires_token_entry_matching_attach_interface_and_a_final_owner() {
     let mint_entry = Step::EnterMint {
         constructor: CONSTRUCTOR,
         arguments: unit.clone(),
-        interface: 3,
+        token_type_id: 3,
     };
     let attach = Step::Attach {
         token: ResourceHandle(1),
         destination: ResourceHandle(0),
     };
     let enter_attach = Step::EnterAttach {
-        interface: 3,
+        token_type_id: 3,
         destination: ResourceHandle(7),
     };
     let getter = Step::GetTokenStorage {
-        interface: 3,
+        token_type_id: 3,
         storage: unit.clone().into(),
     };
     let (mut trace, _) = crate::transaction::tests::fixture();
@@ -441,14 +441,14 @@ fn mint_requires_token_entry_matching_attach_interface_and_a_final_owner() {
         "{error}"
     );
 
-    let mut wrong_interface = trace.clone();
-    let Step::EnterMint { interface, .. } = &mut wrong_interface.0[entry] else {
+    let mut wrong_token_type = trace.clone();
+    let Step::EnterMint { token_type_id, .. } = &mut wrong_token_type.0[entry] else {
         unreachable!()
     };
-    *interface = 4;
-    let error = check_token_output(&wrong_interface, 0).unwrap_err();
+    *token_type_id = 4;
+    let error = check_token_output(&wrong_token_type, 0).unwrap_err();
     let Error::Unsatisfied(Unsatisfied::Memory(ReadMismatch {
-        memory: MemoryId::TokenInterface,
+        memory: MemoryId::TokenTypeId,
         address,
         row,
         expected,
@@ -504,8 +504,8 @@ fn coordinator_passes_four_handles_in_wit_order() {
         [
             load(StorageKind::Utxo, 0),
             Step::PreloadMethod { method },
-            load(StorageKind::Token { interface: 1 }, 7),
-            load(StorageKind::Token { interface: 1 }, 8),
+            load(StorageKind::Token { token_type_id: 1 }, 7),
+            load(StorageKind::Token { token_type_id: 1 }, 8),
         ],
         [
             Step::CallCoordinator {

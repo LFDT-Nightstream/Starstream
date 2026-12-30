@@ -73,7 +73,7 @@ pub(crate) fn assign_base_columns(input: &Wit) -> Vec<F> {
         };
         wit[load] = F::ONE;
     }
-    wit[COL_TOKEN_INTERFACE_WRITE] = wit[COL_TOKEN_LOAD] + wit[COL_SEL_ENTER_MINT];
+    wit[COL_TOKEN_TYPE_ID_WRITE] = wit[COL_TOKEN_LOAD] + wit[COL_SEL_ENTER_MINT];
     wit[COL_EVENT_ACTIVE] = F::from_bool(input.opcode.has_event());
     wit[COL_EVENT_OWNER] = input.event_owner.field();
     wit[COL_BOUNDARY_COROUTINE_ID] = input.boundary_coroutine_id.field();
@@ -160,7 +160,7 @@ pub(crate) fn assign_base_columns(input: &Wit) -> Vec<F> {
     wit[COL_ABI_GENERATION_BEFORE] = F::new(u64::from(input.abi_generation_before));
     wit[COL_ABI_GENERATION_AFTER] = F::new(u64::from(input.abi_generation_after));
 
-    wit[COL_TOKEN_INTERFACE] = F::from_u32(input.token_interface);
+    wit[COL_TOKEN_TYPE_ID] = F::from_u32(input.token_type_id);
     wit[COL_RESOLVER_SECOND_READ] =
         F::from_bool(matches!(input.opcode, Opcode::Upcast | Opcode::Attach));
     wit[COL_RESOURCE_RESOLVER_SECOND_ADDR_HANDLE] = F::from_u32(input.second_handle.0);

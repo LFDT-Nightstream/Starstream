@@ -53,7 +53,7 @@ wasmtime = { workspace = true, optional = true, features = [
 multibase = { workspace = true }
 multihash = { workspace = true, features = ["alloc"] }
 starstream-compiler = { workspace = true }
-starstream-interleaving-spec = { path = "../starstream-interleaving-spec", features = ["quint"] }
+starstream-interleaving-spec = { path = "../starstream-interleaving-spec", features = ["lean"] }
 starstream-to-wasm = { workspace = true }
 tokio = { workspace = true, features = ["macros", "rt"] }
 wat = "1"

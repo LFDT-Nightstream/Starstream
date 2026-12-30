@@ -422,6 +422,13 @@ async fn call_func<T: Host>(
     params: impl AsRef<[Val]>,
     mut results: impl AsMut<[Val]>,
 ) -> wasmtime::Result<()> {
+    // A callback can run on a suspended instance, but cannot start another
+    // UTXO method on it. Keep the guard across host calls and suspension.
+    let _invocation = if kind == CallKind::UtxoMethod {
+        Some(UtxoInvocation::enter(&instance.utxo_active)?)
+    } else {
+        None
+    };
     let f = get_func(store.as_context_mut(), &instance.instance, name)?;
     let effect_stack_len = store
         .as_context_mut()
@@ -1728,18 +1735,20 @@ fn link_builtin<T: Host>(linker: &mut Linker<T>) -> wasmtime::Result<()> {
         "assert-coordination-script-is-from-this-contract",
         |mut store, ()| -> Result<(), wasmtime::Error> {
             // Check that top frame is Utxo or Token method.
-            let (last, rest) = store
-                .data_mut()
-                .starstream()
-                .instance_stack
-                .split_last()
-                .unwrap();
+            let Some((last, rest)) = store.data_mut().starstream().instance_stack.split_last()
+            else {
+                bail!("no current instance on stack to associate with assert-coordination-script-is-from-this-contract");
+            };
             if !matches!(last.kind, CallKind::UtxoMethod | CallKind::TokenMethod) {
                 bail!("assert-coordination-script-is-from-this-contract can only be called from a Utxo or Token method");
             }
             let last_id = &last.instance.external_id;
             // Walk stack for the calling coordination script.
-            let script = rest.iter().rev().find(|f| f.kind == CallKind::CoordinationScript).unwrap();
+            let script = rest
+                .iter()
+                .rev()
+                .find(|f| f.kind == CallKind::CoordinationScript)
+                .context("private method called outside of a coordination script")?;
             let script_id = &script.instance.external_id;
             if last_id != script_id {
                 bail!("private method called by outside coordination script (assert-coordination-script-is-from-this-contract failed)");
@@ -2529,6 +2538,7 @@ impl<T: Host> Contract<T> {
             .context("failed to instantiate component")?;
         Ok(ContractInstance {
             component: self.pre.component().clone(),
+            utxo_active: Arc::default(),
             instance,
             external_id: Arc::clone(&self.external_id),
         })
@@ -2538,9 +2548,26 @@ impl<T: Host> Contract<T> {
 /// Single instantiation of a [Contract]
 #[derive(Debug, Clone)]
 pub struct ContractInstance {
+    // Cloning or upcasting a handle must not create a new invocation slot.
+    utxo_active: Arc<AtomicBool>,
     component: Component,
     instance: Instance,
     external_id: Arc<str>,
+}
+
+struct UtxoInvocation<'a>(&'a AtomicBool);
+
+impl<'a> UtxoInvocation<'a> {
+    fn enter(active: &'a AtomicBool) -> wasmtime::Result<Self> {
+        ensure!(!active.swap(true, Ordering::Relaxed), "UTXO method reentry");
+        Ok(Self(active))
+    }
+}
+
+impl Drop for UtxoInvocation<'_> {
+    fn drop(&mut self) {
+        self.0.store(false, Ordering::Relaxed);
+    }
 }
 
 impl ContractInstance {

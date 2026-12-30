@@ -112,10 +112,10 @@ fn check(trace: &Trace, statement: &TransactionStatement) -> Result<Value> {
     expect_getter_rejection(&verifier, trace, &wrong_owner, getter, "wrong owner")?;
 
     let mut wrong_interface = trace.clone();
-    let Step::GetTokenStorage { interface, .. } = &mut wrong_interface.0[getter] else {
+    let Step::GetTokenStorage { token_type_id, .. } = &mut wrong_interface.0[getter] else {
         unreachable!("getter index was determined by its step kind");
     };
-    *interface ^= 1;
+    *token_type_id ^= 1;
     expect_getter_rejection(
         &verifier,
         &wrong_interface,

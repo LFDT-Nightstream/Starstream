@@ -2,7 +2,7 @@ mod batch;
 use std::collections::BTreeMap;
 use std::collections::BTreeSet;
 
-pub use batch::proving;
+pub use batch::{lean::export_lean, proving};
 mod ccs;
 mod commitment;
 mod transaction_commitment;
@@ -37,6 +37,8 @@ const _: () = assert!(starstream_interleaving_spec::FIELD_MODULUS == F::ORDER_U6
 
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
+    #[error(transparent)]
+    LeanExport(#[from] pgl_application::LeanExportError),
     #[error("batch size must be positive and its dimensions must fit usize")]
     InvalidBatchSize,
     #[error(transparent)]

@@ -165,7 +165,7 @@ pub(crate) fn normalize_with_inputs(
         let mut method_index = 0;
         let mut curr_after = curr_before;
         let mut call_target = CoroutineId::Coord(0);
-        let mut token_interface = 0;
+        let mut row_token_type_id = 0;
         let mut second_handle = ResourceHandle(0);
         let mut second_target = CoroutineId::Coord(0);
         let mut resolver_address = (CoroutineId::Coord(0), ResourceHandle(0));
@@ -264,8 +264,8 @@ pub(crate) fn normalize_with_inputs(
             Step::SetStorage { kind, storage, .. } => {
                 expected_arguments = Some(storage.words32().map(|x| F::new(u64::from(x))).to_vec());
                 match kind {
-                    starstream_interleaving_spec::StorageKind::Token { interface } => {
-                        token_interface = *interface;
+                    starstream_interleaving_spec::StorageKind::Token { token_type_id } => {
+                        row_token_type_id = *token_type_id;
                         next_token_id = next_token_id
                             .checked_add(1)
                             .expect("token allocator fits u32")
@@ -279,8 +279,11 @@ pub(crate) fn normalize_with_inputs(
                 }
             }
             Step::FinishTransaction => tx.phase = TxPhase::Finished,
-            Step::GetTokenStorage { storage, interface } => {
-                token_interface = *interface;
+            Step::GetTokenStorage {
+                storage,
+                token_type_id,
+            } => {
+                row_token_type_id = *token_type_id;
                 let index = tx.output_cursor.saturating_sub(next_utxo_id);
                 second_target = output_tokens
                     .get(index as usize)
@@ -361,8 +364,8 @@ pub(crate) fn normalize_with_inputs(
                 arguments,
             } => {
                 event_identity = Some(identity_limbs(*constructor));
-                if let Step::EnterMint { interface, .. } = step {
-                    token_interface = *interface;
+                if let Step::EnterMint { token_type_id, .. } = step {
+                    row_token_type_id = *token_type_id;
                 }
                 call_frame_constructor = callers
                     .last()
@@ -492,9 +495,9 @@ pub(crate) fn normalize_with_inputs(
             }
             Step::EnterAttach {
                 destination,
-                interface,
+                token_type_id,
             } => {
-                token_interface = *interface;
+                row_token_type_id = *token_type_id;
                 resolver_address = (curr_before, *destination);
                 resolver_value = callers
                     .last()
@@ -574,7 +577,8 @@ pub(crate) fn normalize_with_inputs(
                 dynamic_phase_after = Some(frame.saved_phase);
             }
             Step::ReceiveCallResult { result } => {
-                instance_stack.pop();
+                // Both receive rows use the resolver value column for the popped ID.
+                resolver_value = instance_stack.pop().unwrap_or(CoroutineId::Coord(0));
                 expected_result = Some(result.0.words32().map(|x| F::new(u64::from(x))).to_vec());
                 let frame = callers
                     .pop()
@@ -838,7 +842,7 @@ pub(crate) fn normalize_with_inputs(
             next_utxo_id_after: next_utxo_id,
             next_coordinator_id_before,
             next_coordinator_id_after: next_coordinator_id,
-            token_interface,
+            token_type_id: row_token_type_id,
             second_handle,
             second_target,
             resolver_address,
@@ -971,7 +975,7 @@ pub(crate) struct Wit {
     pub(crate) next_utxo_id_after: u32,
     pub(crate) next_coordinator_id_before: u32,
     pub(crate) next_coordinator_id_after: u32,
-    pub(crate) token_interface: u32,
+    pub(crate) token_type_id: u32,
     pub(crate) second_handle: ResourceHandle,
     pub(crate) second_target: CoroutineId,
     pub(crate) resolver_address: (CoroutineId, ResourceHandle),
@@ -1052,7 +1056,7 @@ impl Wit {
             next_utxo_id_after: self.next_utxo_id_after,
             next_coordinator_id_before: self.next_coordinator_id_after,
             next_coordinator_id_after: self.next_coordinator_id_after,
-            token_interface: 0,
+            token_type_id: 0,
             second_handle: ResourceHandle(0),
             second_target: CoroutineId::Coord(0),
             resolver_address: (CoroutineId::Coord(0), ResourceHandle(0)),

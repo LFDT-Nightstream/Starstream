@@ -5,8 +5,9 @@ use starstream_interleaving_prover::{
     CoroutineId, Error, TraceCommitments, Unsatisfied, verify_transaction_sat,
 };
 use starstream_interleaving_spec::{
-    EntryCall, InputUtxo, MethodHash, OutputUtxo, QuintError, QuintVerifier, ResourceArguments,
-    ResourceHandle, StarstreamValue, Step, Trace, TransactionStatement, events,
+    EntryCall, InputUtxo, MethodHash, OutputUtxo, ResourceArguments, ResourceHandle,
+    StarstreamValue, Step, Trace, TransactionStatement, events,
+    lean::{self, VerificationError},
 };
 
 /// The entry script call that every fixture runs, with a non-unit argument root.
@@ -38,9 +39,8 @@ const OTHER: MethodHash = MethodHash([5, 0, 6, 0, 7, 0, 8, 0]);
 const UNIT: StarstreamValue = StarstreamValue::UNIT_VALUE;
 
 #[test]
-#[ignore = "requires Quint; run through npm test"]
-fn registration_count_bound_matches_quint() {
-    let verifier = QuintVerifier::new().unwrap();
+#[ignore = "requires lake build replay in starstream-interleaving-spec/spec"]
+fn registration_count_bound_matches_lean() {
     for count in [255, 256] {
         let (mut trace, mut statement, commitments) = fixture(false);
         // Preloads have no program event: the original commitments still apply.
@@ -54,14 +54,14 @@ fn registration_count_bound_matches_quint() {
             trace.0.len() - 2..trace.0.len() - 2,
             std::iter::repeat_n(Step::ReadAbi { method: METHOD }, count - 1),
         );
-        let spec = verifier.verify_transaction(&trace, &statement);
+        let spec = lean::verify_transaction(&trace, &statement);
         let circuit = verify_transaction_sat(&trace, 3, &statement, &commitments);
         if count == 255 {
             spec.unwrap();
             circuit.unwrap();
         } else {
             assert!(
-                matches!(spec, Err(QuintError::RejectedStep { .. })),
+                matches!(spec, Err(VerificationError::RejectedStep { .. })),
                 "{spec:?}"
             );
             assert!(
@@ -889,42 +889,43 @@ fn storage_transaction_rejects_invalid_boundaries_and_statements() {
 }
 
 #[test]
-#[ignore = "requires Quint; run npm test in starstream-interleaving-spec"]
-fn transaction_circuit_and_quint_agree() {
-    let verifier = QuintVerifier::new().unwrap();
+#[ignore = "requires lake build replay in starstream-interleaving-spec/spec"]
+fn transaction_circuit_and_lean_agree() {
     for (trace, statement, commitments) in positive_cases() {
-        verifier.verify_transaction(&trace, &statement).unwrap();
+        lean::verify_transaction(&trace, &statement).unwrap();
         verify_transaction_sat(&trace, 3, &statement, &commitments).unwrap();
     }
     for (name, trace, statement, commitments) in negative_cases() {
-        match verifier.verify_transaction(&trace, &statement) {
-            Err(QuintError::RejectedStep { index, .. })
-                if matches!(
-                    name,
-                    "undeclared preload"
-                        | "missing declared method"
-                        | "preload sequence order"
-                        | "extra duplicate preload"
-                ) =>
-            {
-                assert_eq!(
-                    index,
-                    trace.0.len() - 1,
-                    "{name}: ABI binding must be deferred until finish_transaction"
-                );
-            }
-            Err(QuintError::RejectedStep { .. } | QuintError::IncompleteExecution(_)) => {}
-            result => panic!("{name}: expected a semantic rejection, got {result:?}"),
+        let result = lean::verify_transaction(&trace, &statement);
+        if matches!(
+            name,
+            "undeclared preload"
+                | "missing declared method"
+                | "preload sequence order"
+                | "extra duplicate preload"
+        ) {
+            assert!(
+                matches!(result, Err(VerificationError::IncompleteExecution)),
+                "{name}: expected a mismatch at the final statement check, got {result:?}"
+            );
+        } else {
+            assert!(
+                matches!(
+                    result,
+                    Err(VerificationError::RejectedStep { .. }
+                        | VerificationError::IncompleteExecution)
+                ),
+                "{name}: expected a semantic rejection, got {result:?}"
+            );
         }
         rejects(name, &trace, &statement, &commitments);
     }
 }
 
 #[test]
-#[ignore = "requires Quint; run through npm test"]
-fn signer_and_token_statement_matches_quint() {
+#[ignore = "requires lake build replay in starstream-interleaving-spec/spec"]
+fn signer_and_token_statement_matches_lean() {
     use starstream_interleaving_spec::{InputToken, OutputToken, StarstreamValue};
-    let verifier = QuintVerifier::new().unwrap();
     let (mut trace, mut statement, _) = fixture(false);
     trace.0.insert(4, Step::AssertSignedBy { key: 17 });
     statement.signers.insert(17);
@@ -938,14 +939,16 @@ fn signer_and_token_statement_matches_quint() {
         owner: 0,
         storage: storage.clone(),
     });
+    // The machine does not know how many tokens the statement declares.
+    // Only the final comparison rejects the unloaded one.
     assert!(matches!(
-        verifier.verify_transaction(&trace, &statement),
-        Err(QuintError::RejectedStep { .. })
+        lean::verify_transaction(&trace, &statement),
+        Err(VerificationError::IncompleteExecution)
     ));
     trace.0.insert(
         2,
         Step::SetStorage {
-            kind: starstream_interleaving_spec::StorageKind::Token { interface: 0 },
+            kind: starstream_interleaving_spec::StorageKind::Token { token_type_id: 0 },
             storage,
             entry_handle: ResourceHandle(8),
         },
@@ -953,20 +956,20 @@ fn signer_and_token_statement_matches_quint() {
     trace.0.insert(
         trace.0.len() - 2,
         Step::GetTokenStorage {
-            interface: 0,
+            token_type_id: 0,
             storage: statement.output_tokens[0].storage.clone().into(),
         },
     );
-    verifier.verify_transaction(&trace, &statement).unwrap();
+    lean::verify_transaction(&trace, &statement).unwrap();
     statement.signers.clear();
     assert!(matches!(
-        verifier.verify_transaction(&trace, &statement),
-        Err(QuintError::RejectedStep { .. })
+        lean::verify_transaction(&trace, &statement),
+        Err(VerificationError::RejectedStep { .. })
     ));
     statement.signers.insert(17);
     statement.output_tokens[0].token = 1;
     assert!(matches!(
-        verifier.verify_transaction(&trace, &statement),
-        Err(QuintError::RejectedStep { .. })
+        lean::verify_transaction(&trace, &statement),
+        Err(VerificationError::IncompleteExecution)
     ));
 }

@@ -20,6 +20,7 @@ use crate::{
 use crate::step::normalize;
 use std::collections::BTreeSet;
 
+pub(crate) mod lean;
 pub mod proving;
 
 /// One witness row per circuit slot, in execution order.

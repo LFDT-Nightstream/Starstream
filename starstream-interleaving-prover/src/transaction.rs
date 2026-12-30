@@ -294,8 +294,7 @@ pub(crate) fn constraints(b: &mut TaggedR1csBuilder<'_, ConstraintScope>) {
                             (COL_LAST_INPUT_HAS_ABI_BEFORE, -F::ONE),
                         ],
                     );
-                    // Both setters use the same event and resolver port. The kind
-                    // selects the allocator and the packed target's low bits.
+                    // The load kind selects the allocator and the packed target's low bits.
                     for (load, index, tag) in [
                         (
                             COL_UTXO_LOAD,

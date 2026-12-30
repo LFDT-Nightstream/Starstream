@@ -15,6 +15,7 @@ mod padding {
         // selectors. New activation schemes need review.
         let derived = [
             COL_INSTANCE_PUSH,
+            COL_INSTANCE_POP,
             COL_EFFECT_SCOPE_READ,
             COL_CALL_STACK_PUSH,
             COL_CALL_STACK_POP,
@@ -28,7 +29,7 @@ mod padding {
             COL_RESOURCE_RESOLVER_READ,
             COL_RESOURCE_RESOLVER_WRITE,
             COL_ABI_METHOD_COUNT_READ,
-            COL_TOKEN_INTERFACE_WRITE,
+            COL_TOKEN_TYPE_ID_WRITE,
             COL_UTXO_EVENT,
             COL_COORD_EVENT,
             COL_ABI_METHOD_COUNT_WRITE,
@@ -880,6 +881,61 @@ fn accepts_method_replacement_after_yield() {
         &Default::default(),
     )
     .unwrap();
+}
+
+#[test]
+fn rejects_method_reentry_while_its_effect_is_handled() {
+    let effect = MethodHash([23; 8]);
+    let mut trace = method_call_trace(true);
+    let call = trace
+        .0
+        .iter()
+        .position(|s| matches!(s, Step::CallMethod { .. }))
+        .unwrap();
+    let nested = trace.0[call..call + 4].to_vec();
+    let end = trace.0.len() - 1;
+    trace.0.insert(end, Step::PopEffectHandlerFrame);
+    let handler = [
+        Step::RaiseEffect {
+            effect,
+            arguments: StarstreamValue::UNIT_VALUE,
+        },
+        Step::EnterEffectHandler {
+            frame_id: 1,
+            effect,
+            arguments: StarstreamValue::UNIT_VALUE,
+        },
+        Step::ExitEffectHandler {
+            result: StarstreamValue::UNIT_VALUE.into(),
+        },
+        Step::ResumeEffect {
+            result: StarstreamValue::UNIT_VALUE.into(),
+        },
+    ];
+    trace.0.splice(call + 2..call + 2, handler);
+    trace.0.splice(call..call, effect_scope(1, &[effect]));
+    verify_sat(&trace, &Default::default()).unwrap();
+
+    let callback = trace
+        .0
+        .iter()
+        .position(|s| matches!(s, Step::ExitEffectHandler { .. }))
+        .unwrap();
+    trace.0.splice(callback..callback, nested);
+    let error = verify_sat(&trace, &Default::default()).unwrap_err();
+    assert!(
+        matches!(
+            &error,
+            Error::Unsatisfied(Unsatisfied::Memory(MemoryCheckError::ReadModifyWriteMismatch {
+                memory: MemoryId::ActiveInstance,
+                row,
+                expected: 1,
+                actual: 0,
+                ..
+            })) if *row == callback
+        ),
+        "{error:?}"
+    );
 }
 
 #[test]

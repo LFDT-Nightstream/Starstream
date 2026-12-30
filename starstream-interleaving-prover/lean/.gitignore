@@ -1,0 +1,4 @@
+/.lake
+# Exported from the Rust circuit by check.sh.
+/StarstreamCircuit.lean
+/StarstreamCircuit/

@@ -245,6 +245,7 @@ impl Limits {
         // Wide enough for the local index plus the two kind bits.
         let packed_id = bits(self.utxos.max(self.coordinators).max(self.tokens)) + 2;
         match memory {
+            MemoryId::ActiveInstance => vec![packed_id],
             MemoryId::InstanceStack
             | MemoryId::CallStackCaller
             | MemoryId::CallStackEffectIndex
@@ -265,7 +266,7 @@ impl Limits {
             MemoryId::MethodMembership => vec![bits(self.utxos), bits(self.methods)],
             MemoryId::MethodTable => vec![bits(self.methods) + 3],
             MemoryId::ResourceResolver => vec![packed_id, bits(self.handles_per_holder)],
-            MemoryId::TokenOwner | MemoryId::TokenInterface => vec![bits(self.tokens) + 2],
+            MemoryId::TokenOwner | MemoryId::TokenTypeId => vec![bits(self.tokens) + 2],
             MemoryId::TokenTraceCommitments => vec![bits(self.tokens) + 3],
             MemoryId::UtxoTraceCommitments => vec![bits(self.utxos) + 3],
             MemoryId::CoordTraceCommitments => vec![bits(self.coordinators) + 3],
@@ -449,13 +450,15 @@ fn pad_to_segments(
     Ok(())
 }
 
-fn state_words(state: &[F]) -> Vec<u64> {
+pub(super) fn state_words(state: &[F]) -> Vec<u64> {
     state.iter().map(FieldOps::as_canonical_u64).collect()
 }
 
 // Verifier-owned initial state, independent of the witness being proved.
 // An added carried column must acquire an explicit initialization here.
-fn initial_state(methods: &[MethodHash]) -> Vec<F> {
+// The Lean export records the empty-dictionary instance, so the dictionary
+// length must stay the only dependence on `methods`.
+pub(super) fn initial_state(methods: &[MethodHash]) -> Vec<F> {
     build_ivc_state_continuity_links()
         .iter()
         .flat_map(|group| &group.links)

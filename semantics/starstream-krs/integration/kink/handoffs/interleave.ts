@@ -58,7 +58,7 @@ type Word = number | bigint;
 export type Root = readonly [Word, Word, Word, Word];
 export type Step =
   | { event: "set_storage"; kind: "utxo"; storage: Root; entry_handle: number }
-  | { event: "set_storage"; kind: { token: { interface: number } }; storage: Root; entry_handle: number }
+  | { event: "set_storage"; kind: { token: { token_type_id: number } }; storage: Root; entry_handle: number }
   | { event: "enter_call"; method: Identity; arguments: Root }
   | { event: "call_coordinator"; script: Identity; arguments: Root }
   | { event: "call_method"; resource: number; method: Identity; arguments: Root }
@@ -68,11 +68,11 @@ export type Step =
   | { event: "register_method"; method: Identity }
   | { event: "get_storage"; storage: Root }
   | { event: "mint" | "new_utxo" | "enter_constructor"; constructor: Identity; arguments: Root }
-  | { event: "enter_mint"; constructor: Identity; arguments: Root; interface: number }
+  | { event: "enter_mint"; constructor: Identity; arguments: Root; token_type_id: number }
   | { event: "receive_new_resource_handle"; resource: number }
   | { event: "attach"; token: number; destination: number }
-  | { event: "enter_attach"; interface: number; destination: number }
-  | { event: "get_token_storage"; interface: number; storage: Root };
+  | { event: "enter_attach"; token_type_id: number; destination: number }
+  | { event: "get_token_storage"; token_type_id: number; storage: Root };
 
 export interface ReplayEncoding {
   target(declaration: CallTarget): Identity;

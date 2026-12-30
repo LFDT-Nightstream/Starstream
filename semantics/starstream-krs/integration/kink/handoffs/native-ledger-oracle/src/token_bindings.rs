@@ -224,10 +224,10 @@ fn observe_attachment(trace: &Trace) -> Result<Value> {
     );
 
     let mut wrong_interface = trace.clone();
-    let Step::EnterAttach { interface, .. } = &mut wrong_interface.0[entered] else {
+    let Step::EnterAttach { token_type_id, .. } = &mut wrong_interface.0[entered] else {
         unreachable!("callback entry was selected above");
     };
-    *interface ^= 1;
+    *token_type_id ^= 1;
     expect_rejection(
         verifier.verify(&wrong_interface),
         entered,

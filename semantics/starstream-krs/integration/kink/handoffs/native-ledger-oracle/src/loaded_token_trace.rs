@@ -176,14 +176,14 @@ pub(super) async fn capture(inputs: &Value) -> Result<LoadedTokenCapture> {
     let utxo_process = utxo_process.context("UTXO process was not captured")?;
     let token_steps = &traces[token_process].0;
     let Some(Step::SetStorage {
-        kind: StorageKind::Token { interface },
+        kind: StorageKind::Token { token_type_id },
         storage,
         entry_handle,
     }) = token_steps.first()
     else {
         anyhow::bail!("the token callback process did not start with a load");
     };
-    let interface = *interface;
+    let token_type_id = *token_type_id;
     let setter_words = storage.0;
     ensure!(
         *entry_handle == token_handle
@@ -194,14 +194,14 @@ pub(super) async fn capture(inputs: &Value) -> Result<LoadedTokenCapture> {
         .iter()
         .filter_map(|step| match step {
             Step::EnterAttach {
-                interface,
+                token_type_id,
                 destination,
-            } => Some((*interface, *destination)),
+            } => Some((*token_type_id, *destination)),
             _ => None,
         })
         .collect::<Vec<_>>();
     ensure!(
-        matches!(callbacks.as_slice(), [(callback_interface, _)] if *callback_interface == interface),
+        matches!(callbacks.as_slice(), [(callback_type_id, _)] if *callback_type_id == token_type_id),
         "expected one attach entry in the loaded token process"
     );
     // These storage getters run after the execution-only replay boundary.
@@ -222,14 +222,14 @@ pub(super) async fn capture(inputs: &Value) -> Result<LoadedTokenCapture> {
         &mut [token_handle].into_iter(),
     )?;
     let Some(Step::GetTokenStorage {
-        interface: getter_interface,
+        token_type_id: getter_type_id,
         storage: Out(getter_storage),
     }) = token_steps.0.last()
     else {
         anyhow::bail!("missing final token storage getter");
     };
     ensure!(
-        *getter_interface == interface
+        *getter_type_id == token_type_id
             && *getter_storage == flat_value_root(&[ValType::I64], &[*final_count as u64]),
         "token storage observation did not match its getter"
     );

@@ -2137,7 +2137,9 @@ impl Compiler {
                 existing_idx
             } else {
                 let idx = self.add_function(&stackified.ty, stackified.code);
-                self.callables.insert(function.id, idx);
+                if this.is_none() && resource_local.is_none() {
+                    self.callables.insert(function.id, idx);
+                }
                 idx
             };
 
@@ -2574,7 +2576,6 @@ impl Compiler {
         });
 
         // Visit each Utxo part.
-        let old_callables = self.callables.clone();
         let mut utxo_storage = HashMap::new();
         let start_global = self.globals.len();
         for part in &utxo.parts {
@@ -2688,7 +2689,6 @@ impl Compiler {
             .export_interface(&export_interface_name, &iface);
 
         // Restore old scope.
-        self.callables = old_callables;
         self.star_to_component
             .insert(this_ty, old_resource.unwrap());
         self.current_resource = None;
@@ -2937,7 +2937,6 @@ impl Compiler {
         });
 
         // Visit each token part.
-        let old_callables = self.callables.clone();
         let mut token_storage = HashMap::new();
         let start_global = self.globals.len();
         for part in &token.parts {
@@ -3098,7 +3097,6 @@ impl Compiler {
             .export_interface(&export_interface_name, &iface);
 
         // Restore old scope.
-        self.callables = old_callables;
         self.star_to_component
             .insert(this_ty, old_resource.unwrap());
         self.current_resource = None;

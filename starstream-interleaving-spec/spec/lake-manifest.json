@@ -1,0 +1,6 @@
+{"version": "1.3.0",
+ "packagesDir": ".lake/packages",
+ "packages": [],
+ "name": "starstream_spec",
+ "lakeDir": ".lake",
+ "fixedToolchain": false}
