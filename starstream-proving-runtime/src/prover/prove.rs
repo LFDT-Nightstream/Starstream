@@ -1,5 +1,7 @@
 //! One compressed argument for the transaction's Wasm runs and interleaving.
 
+#[cfg(all(test, feature = "proof-tests"))]
+mod ordered_create;
 mod wire;
 pub use wire::EncodedTransactionProof;
 
@@ -228,7 +230,76 @@ struct Applications {
     interleaving: Option<LiveInterleaving>,
 }
 
+struct NativeExecution {
+    instances: Vec<WasmInstance>,
+    wasm: Vec<(u32, Execution)>,
+    interleaving: Execution,
+    methods: Vec<MethodHash>,
+}
+
 impl Applications {
+    fn capture(
+        &mut self,
+        registry: &pgl_wasm::WasmtimeTraceRegistry,
+        execution: &CapturedExecution,
+    ) -> wasmtime::Result<NativeExecution> {
+        let transaction = &execution.transaction;
+        let coroutines = coroutine_ids(execution)?;
+
+        let mut instances = Vec::with_capacity(coroutines.len());
+        let captured = registry
+            .instances()
+            .map_err(|error| wasmtime::format_err!("trace capture failed: {error}"))?
+            .collect::<Vec<_>>();
+        ensure!(
+            captured.len() == coroutines.len(),
+            "the registry holds {} instances but the execution has {} coroutines",
+            captured.len(),
+            coroutines.len()
+        );
+        let methods = method_dictionary(&transaction.trace);
+
+        let mut wasm = Vec::with_capacity(captured.len());
+        for ((index, captured), id) in captured.into_iter().zip(coroutines) {
+            let input = WasmInput::from_capture(index, captured, self)?;
+            let app = self.wasm(input.size)?;
+            let coroutine = id.checked_encoded().context("coroutine ID out of range")?;
+            let (instance, execution) = input.capture(app, coroutine)?;
+            instances.push(instance);
+            wasm.push((coroutine, execution));
+        }
+        let app = self.interleaving()?;
+        let (interleaving, roots) = app
+            .execution_with_finalized_roots(&transaction.trace, &transaction.statement)
+            .map_err(wasmtime::Error::from_anyhow)?;
+        if roots != trace_commitments(&instances) || roots.len() != instances.len() {
+            return Err(ProvingError::Circuit(
+                Unsatisfied::TransactionCommitment.into(),
+            ))
+            .context("failed to prove the interleaving");
+        }
+        Ok(NativeExecution {
+            instances,
+            wasm,
+            interleaving,
+            methods,
+        })
+    }
+
+    fn wasm_template(
+        &mut self,
+        size: WasmSize,
+        program: &nebula::Program,
+    ) -> wasmtime::Result<Run> {
+        let app = self.wasm(size)?;
+        Ok(application::template(
+            program,
+            app,
+            app.r1cs(),
+            &WasmApplication::columns(),
+        )?)
+    }
+
     fn wasm(&mut self, size: WasmSize) -> wasmtime::Result<&WasmApplication> {
         Ok(match self.wasm.entry(size) {
             Entry::Occupied(entry) => entry.into_mut(),
@@ -247,7 +318,17 @@ impl Applications {
     }
 }
 
-type WasmPrograms<'a> = BTreeMap<(WasmSize, &'a [u32]), &'a nebula::Program>;
+#[derive(Default)]
+struct WasmTemplates<'a> {
+    programs: BTreeMap<(WasmSize, &'a [u32]), &'a nebula::Program>,
+}
+
+impl<'a> WasmTemplates<'a> {
+    fn register(&mut self, size: WasmSize, program: &'a nebula::Program) {
+        let (rom, _) = nebula::live::program_images(program);
+        self.programs.insert((size, rom), program);
+    }
+}
 
 #[derive(PartialEq, Eq)]
 struct CircuitSet {
@@ -256,9 +337,10 @@ struct CircuitSet {
 }
 
 impl CircuitSet {
-    fn new(programs: &WasmPrograms<'_>, interleaving: &nebula::Program) -> Self {
+    fn new(templates: &WasmTemplates<'_>, interleaving: &nebula::Program) -> Self {
         Self {
-            wasm: programs
+            wasm: templates
+                .programs
                 .keys()
                 .map(|(size, rom)| (*size, rom.to_vec()))
                 .collect(),
@@ -316,11 +398,11 @@ impl TransactionProver {
 
     fn setup(
         &mut self,
-        programs: WasmPrograms<'_>,
+        wasm_templates: WasmTemplates<'_>,
         interleaving: &nebula::Program,
         proving: bool,
     ) -> wasmtime::Result<(&Backend, bool)> {
-        let circuits = CircuitSet::new(&programs, interleaving);
+        let circuits = CircuitSet::new(&wasm_templates, interleaving);
         let reused = self.cached.as_ref().is_some_and(|(key, backend)| {
             key == &circuits && (!proving || matches!(backend, Backend::Prover(_)))
         });
@@ -328,14 +410,8 @@ impl TransactionProver {
             self.cached = None;
             let package = lane_package();
             let mut templates = Vec::<Run>::new();
-            for ((size, _), program) in programs {
-                let app = self.applications.wasm(size)?;
-                templates.push(application::template(
-                    program,
-                    app,
-                    app.r1cs(),
-                    &WasmApplication::columns(),
-                )?);
+            for ((size, _), program) in wasm_templates.programs {
+                templates.push(self.applications.wasm_template(size, program)?);
             }
             let wasm = templates.iter().collect::<Vec<_>>();
             let il = self
@@ -364,56 +440,21 @@ impl TransactionProver {
         execution: &CapturedExecution,
     ) -> wasmtime::Result<(TransactionProof, ProofTimings)> {
         self.require_supported_engine()?;
+        let NativeExecution {
+            instances,
+            wasm,
+            interleaving,
+            methods,
+        } = self.applications.capture(registry, execution)?;
         let transaction = &execution.transaction;
-        let coroutines = coroutine_ids(execution)?;
-
-        let mut instances = Vec::with_capacity(coroutines.len());
-        let captured = registry
-            .instances()
-            .map_err(|error| wasmtime::format_err!("trace capture failed: {error}"))?
-            .collect::<Vec<_>>();
-        ensure!(
-            captured.len() == coroutines.len(),
-            "the registry holds {} instances but the execution has {} coroutines",
-            captured.len(),
-            coroutines.len()
-        );
-        let methods = method_dictionary(&transaction.trace);
-
-        let mut wasm = Vec::with_capacity(captured.len());
-        for ((index, captured), id) in captured.into_iter().zip(coroutines) {
-            let input = WasmInput::from_capture(index, captured, &mut self.applications)?;
-            let app = self.applications.wasm(input.size)?;
-            let coroutine = id.checked_encoded().context("coroutine ID out of range")?;
-            let (instance, execution) = input.capture(app, coroutine)?;
-            instances.push(instance);
-            wasm.push((coroutine, execution));
-        }
         let app = self.applications.interleaving()?;
-        let (interleaving, roots) = app
-            .execution_with_finalized_roots(&transaction.trace, &transaction.statement)
-            .map_err(wasmtime::Error::from_anyhow)?;
-        if roots != trace_commitments(&instances) || roots.len() != instances.len() {
-            return Err(ProvingError::Circuit(
-                Unsatisfied::TransactionCommitment.into(),
-            ))
-            .context("failed to prove the interleaving");
-        }
         let started = Instant::now();
         let program = app.program(&methods, &transaction.statement)?;
-        let programs = instances
-            .iter()
-            .map(|instance| {
-                (
-                    (
-                        instance.size,
-                        nebula::live::program_images(&instance.program).0,
-                    ),
-                    &instance.program,
-                )
-            })
-            .collect();
-        let (Backend::Prover(prover), circuit_reused) = self.setup(programs, &program, true)?
+        let mut templates = WasmTemplates::default();
+        for instance in &instances {
+            templates.register(instance.size, &instance.program);
+        }
+        let (Backend::Prover(prover), circuit_reused) = self.setup(templates, &program, true)?
         else {
             unreachable!()
         };
@@ -477,7 +518,7 @@ impl TransactionProver {
         );
 
         proof.check_claims(statement)?;
-        let mut programs = WasmPrograms::new();
+        let mut templates = WasmTemplates::default();
         let mut wasm = Vec::with_capacity(proof.instances.len());
         for instance in &proof.instances {
             let (program, initial) = expected.instance(
@@ -486,10 +527,7 @@ impl TransactionProver {
                 &instance.program,
                 &instance.initial,
             )?;
-            programs.insert(
-                (instance.size, nebula::live::program_images(program).0),
-                program,
-            );
+            templates.register(instance.size, program);
             wasm.push((
                 instance.coroutine,
                 application::run_start(program, &state_words(*initial))?,
@@ -500,7 +538,7 @@ impl TransactionProver {
         let start = app
             .start(&program, &proof.methods)
             .map_err(wasmtime::Error::from_anyhow)?;
-        let (backend, _) = self.setup(programs, &program, false)?;
+        let (backend, _) = self.setup(templates, &program, false)?;
         backend
             .verifier()
             .verify(&[live::Statement::new(&wasm, &start)], &proof.proof)
@@ -534,6 +572,38 @@ fn trace_commitments(instances: &[WasmInstance]) -> TraceCommitments {
         .iter()
         .map(|instance| (instance.coroutine, instance.last.comm_chain))
         .collect()
+}
+
+#[test]
+fn shared_templates_keep_distinct_programs_and_starts() -> wasmtime::Result<()> {
+    use super::verification::program_id;
+    let size = WasmSize::Micro;
+    let geometry = size.geometry();
+    let program = |rom, ram| {
+        nebula::Program::new(
+            geometry,
+            vec![rom; geometry.rom_size()],
+            vec![ram; geometry.ram_size()],
+        )
+    };
+    let a = program(1, 10)?;
+    let b = program(1, 20)?;
+    let other = program(2, 10)?;
+    let mut templates = WasmTemplates::default();
+    templates.register(size, &a);
+    let key = CircuitSet::new(&templates, &a);
+    templates.register(size, &b);
+    assert!(key == CircuitSet::new(&templates, &b));
+    assert_eq!(templates.programs.len(), 1);
+    assert_ne!(program_id(&a), program_id(&b));
+    let starts = [&b, &a, &b].map(|p| application::run_start(p, &[0]).unwrap());
+    assert_eq!(starts.map(|s| s.ram[0]), [20, 10, 20]);
+
+    assert!(key != CircuitSet::new(&templates, &other));
+    templates.register(size, &other);
+    assert!(key != CircuitSet::new(&templates, &a));
+    assert_eq!(templates.programs.len(), 2);
+    Ok(())
 }
 
 #[test]

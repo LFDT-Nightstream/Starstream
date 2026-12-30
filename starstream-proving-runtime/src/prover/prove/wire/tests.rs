@@ -61,7 +61,9 @@ async fn verifier_rejects_rewritten_claims_even_with_a_matching_commitment() -> 
         .position(|w| w == digest)
         .unwrap();
     let mut verifier = TransactionProver::new(Engine::Optimized);
-    verifier.verify(&encoded.decode_proof(&expected)?, &expected, statement)?;
+    let decoded = encoded.decode_proof(&expected)?;
+    verifier.verify(&decoded, &expected, statement)?;
+    assert_eq!(minicbor::to_vec(decoded.encode_proof()?)?, bytes);
 
     let mut reject = |name: &str,
                       mut changed: EncodedTransactionProof,
@@ -91,6 +93,12 @@ async fn verifier_rejects_rewritten_claims_even_with_a_matching_commitment() -> 
         }),
         ("Wasm steps", |p| p.instances[1].run.steps += 1),
         ("interleaving steps", |p| p.interleaving.steps += 1),
+        ("Wasm RAM commitment", |p| {
+            p.instances[1].run.ram_commitment[0] ^= 1
+        }),
+        ("interleaving RAM commitment", |p| {
+            p.interleaving.ram_commitment[0] ^= 1
+        }),
         ("lane order", |p| p.instances.swap(1, 2)),
         ("coroutine assignment", |p| {
             let [_, a, b] = p.instances.as_mut_slice() else {

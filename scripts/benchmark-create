@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+"""Time the native authorized_amount.create ledger path and verify its saved submission."""
+
+import argparse
+import hashlib
+import json
+import platform
+import re
+import statistics
+import subprocess
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def build():
+    subprocess.run([ROOT / "scripts/fetch-nightstream"], cwd=ROOT, check=True)
+    result = subprocess.check_output(
+        [
+            "cargo", "build", "--locked", "--release", "-p", "starstream-ledger",
+            "--example", "benchmark-create", "--message-format=json-render-diagnostics",
+        ],
+        cwd=ROOT, text=True,
+    )
+    artifacts = map(json.loads, result.splitlines())
+    executable, = (
+        item["executable"] for item in artifacts
+        if item.get("executable") and item["target"]["name"] == "benchmark-create"
+    )
+    return executable
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path, help="new directory for measurements and submission")
+    output = parser.parse_args().output.resolve()
+    system = platform.system()
+    if system not in ("Darwin", "Linux"):
+        parser.error("peak memory measurement requires macOS or Linux")
+    output.mkdir(parents=True)
+    binary = build()
+    revision = subprocess.check_output(
+        ["git", "describe", "--always", "--abbrev=40", "--dirty"], cwd=ROOT, text=True,
+    ).strip()
+    darwin = system == "Darwin"
+    measured = subprocess.run(
+        ["/usr/bin/time", "-l" if darwin else "-v", binary, "measure", output],
+        text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+    )
+    log = measured.stdout
+    print(log, end="")
+    measured.check_returncode()
+    subprocess.run([binary, "verify", output], check=True)
+    pattern = r"(\d+)\s+maximum resident set size" if darwin else r"Maximum resident set size \(kbytes\):\s*(\d+)"
+    peak = re.search(pattern, log)
+    if not peak:
+        raise RuntimeError("missing maximum resident set size")
+    cold, *warm = [
+        {key: int(value) for key, value in re.findall(r"(\w+)=(\d+)", line)}
+        for line in log.splitlines() if line.startswith("SAMPLE ")
+    ]
+    if len(warm) not in (2, 3):
+        raise RuntimeError("incomplete sample set")
+    times = [sample["through_first_verify_ns"] for sample in warm]
+    measurements = {
+        "host": platform.node(),
+        "platform": platform.platform(),
+        "starstream": revision,
+        "nightstream": (ROOT / "nightstream.rev").read_text().strip(),
+        "engine": "Optimized",
+        "transaction_sha256": hashlib.sha256((output / "create.cbor").read_bytes()).hexdigest(),
+        "fresh_ledger_verified": True,
+        "peak_rss_bytes": int(peak[1]) * (1 if darwin else 1024),
+        "cold": cold,
+        "warm": warm,
+        "through_first_verify_ns": {
+            "samples": len(times), "median": statistics.median(times),
+            "min": min(times), "max": max(times),
+        },
+    }
+    report = json.dumps(measurements, indent=2)
+    (output / "measurements.json").write_text(report + "\n")
+    print(report)
+
+
+if __name__ == "__main__":
+    main()

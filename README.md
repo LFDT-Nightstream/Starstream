@@ -156,6 +156,42 @@ Interfaces:
 [Visual Studio Code]: https://code.visualstudio.com/
 [Zed]: https://zed.dev/
 
+## Proof circuit
+
+The proving runtime and standalone interleaving prover use
+[Nightstream DR-041](https://github.com/LFDT-Nightstream/Nightstream/pull/30).
+Each submission contains one execution. The CBOR fields and compressed
+argument encoding are unchanged. The circuit uses different keys and
+produces different proof bytes. This verifier rejects DR-040 proofs.
+
+### Native create benchmark
+
+Run `scripts/benchmark-create /tmp/create` with a new directory on macOS
+or Linux. It requires Python 3 and `/usr/bin/time`. The script fetches the
+pinned Nightstream checkout and runs the release ledger with its normal
+prover settings. Each `authorized_amount.create()` call proves the coordinator,
+the new UTXO and interleaving together. After a cold call it takes two warm
+samples, adding a third if the first two differ by more than 10% of the faster time.
+
+The script checks that each submission matches the cold one byte for byte
+and verifies the saved transaction in a separate process. The output includes
+`authorized-amount.wasm`, `create.cbor` and `measurements.json`. Timings cover
+capture through the first ledger verification, including CBOR encoding and
+decoding. Peak RSS includes setup and excludes the separate replay.
+
+To check the same workflow without keeping the files, run the self-contained
+test after `scripts/fetch-nightstream`. It creates a temporary directory
+and verifies the saved transaction with a fresh verifier.
+
+```sh
+cargo test --locked --release -p starstream-ledger --test proving benchmark::create -- --ignored --exact
+```
+
+For linked spends, run `scripts/fetch-nightstream` followed by
+`cargo test --locked --release -p starstream-ledger --test proving coin::three_spends_of_change -- --ignored --exact`.
+Starting from a trusted issuance of 100, the test verifies three payments
+of 10 with one joint proof per spend. It also rejects a stale snapshot.
+
 ## Tests
 
 ```bash

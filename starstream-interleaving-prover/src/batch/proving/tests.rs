@@ -131,6 +131,7 @@ fn transaction_proof_round_trip() -> anyhow::Result<()> {
     let methods = method_dictionary(&trace);
     let prover = InterleavingProver::new(config.clone(), fprime.as_ref(), &methods, &statement)?;
     let proof = prover.prove(&trace, &statement, &roots)?;
+    prover.verify(&methods, &proof, &statement, &roots)?;
     drop(prover);
     let verifier = InterleavingVerifier::new(config, fprime.as_ref(), &methods, &statement)?;
     verifier.verify(&methods, &proof, &statement, &roots)?;
@@ -195,9 +196,7 @@ fn transaction_proof_round_trip() -> anyhow::Result<()> {
     assert!(
         matches!(
             rejected.downcast_ref::<LiveError>(),
-            Some(LiveError::Transaction(
-                pgl_starstream::TransactionReject::Proof(_)
-            ))
+            Some(LiveError::Verification(_))
         ),
         "{rejected:#}"
     );
