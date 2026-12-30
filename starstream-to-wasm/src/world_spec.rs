@@ -345,7 +345,7 @@ impl Compiler {
     pub fn declare_dynamic_method(
         &mut self,
         imported_interfaces: &mut BTreeMap<String, TypeBuilder<InstanceType>>,
-        _abi_ty: &AbiType,
+        abi_ty: &AbiType,
         method_name: &Identifier,
         params: &[TypedFunctionParam],
         result: &Type,
@@ -358,12 +358,12 @@ impl Compiler {
         let mut core_results = Vec::new();
         _ = self.star_to_core_types(method_name.span, &mut core_results, result);
 
-        let interface = "starstream:contract/dynamic-utxo";
+        let interface = format!("starstream:abi/{}", to_kebab_case(abi_ty.name.as_str()));
         let kebab = to_kebab_case(method_name.as_str());
 
         // Core import
         let func_idx = self.import_function(
-            interface,
+            &interface,
             &kebab,
             &FuncType::new(core_params.iter().copied(), core_results),
         );
@@ -371,7 +371,7 @@ impl Compiler {
         // Component import
         let sig = self.star_to_component_signature(Some(&Type::UtxoAny), params, result);
         imported_interfaces
-            .entry(interface.to_owned())
+            .entry(interface)
             .or_insert_with(|| TypeBuilder::new_interface(&self.world_type))
             .export_fn(&kebab, &sig);
 

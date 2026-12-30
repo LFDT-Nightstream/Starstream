@@ -1315,10 +1315,14 @@ mod tests {
     }
 
     #[test]
-    fn method_names_are_hashed_in_starstream_spelling() {
+    fn method_names_are_hashed_as_exact_identities() {
+        assert_eq!(
+            method_hash_from_name("starstream:abi/score#plus-chips"),
+            method_hash("starstream:abi/score#plus-chips")
+        );
         assert_eq!(
             method_hash_from_name("plus-chips"),
-            method_hash("plus_chips")
+            method_hash("plus-chips")
         );
         assert_eq!(method_hash_from_name("add"), method_hash("add"));
     }

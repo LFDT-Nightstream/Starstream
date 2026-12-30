@@ -7138,7 +7138,7 @@ TypedProgram {
   (import "starstream:std/utxo-context" "[method]utxo-context.coroutine-id-self-seed2" (func (;13;) (type 6) (param i32) (result i64)))
   (import "starstream:std/utxo-context" "[method]utxo-context.coroutine-id-self-seed3" (func (;14;) (type 6) (param i32) (result i64)))
   (import "starstream:std/utxo-context" "[method]utxo-context.coroutine-id-self-index" (func (;15;) (type 7) (param i32) (result i32)))
-  (import "starstream:contract/dynamic-utxo" "extra" (func (;16;) (type 0) (param i32)))
+  (import "starstream:abi/extra" "extra" (func (;16;) (type 0) (param i32)))
   (import "starstream:events/observations" "value" (func (;17;) (type 8) (param i64)))
   (import "starstream:self/counter" "[resource-drop]utxo" (func (;18;) (type 0) (param i32)))
   (import "[export]counter" "[resource-new]utxo" (func (;19;) (type 7) (param i32) (result i32)))
@@ -7168,7 +7168,7 @@ TypedProgram {
   (export "counter#[static]utxo.other" (func 34))
   (export "counter#[method]utxo.add" (func 37))
   (export "counter#[method]utxo.spawn" (func 39))
-  (export "counter#[method]utxo.extra" (func 40))
+  (export "counter#[method]utxo.extra-extra" (func 40))
   (export "counter#get-storage" (func 42))
   (export "counter#set-storage" (func 43))
   (export "test17" (func 44))
@@ -7296,10 +7296,10 @@ TypedProgram {
       (local.get 1))
     (call 10
       (global.get 1)
-      (i64.const 7802059248105938632)
-      (i64.const -7464406540535523192)
-      (i64.const -7930903170017996614)
-      (i64.const -7603060425757492419))
+      (i64.const 7544893295689332710)
+      (i64.const 3756817848686107752)
+      (i64.const -3842148324894509885)
+      (i64.const 1842568391963131513))
     (call 10
       (global.get 1)
       (i64.const -4992487955248509468)
@@ -7389,10 +7389,10 @@ TypedProgram {
         (local.get 1))
       (call 10
         (global.get 1)
-        (i64.const 7802059248105938632)
-        (i64.const -7464406540535523192)
-        (i64.const -7930903170017996614)
-        (i64.const -7603060425757492419))
+        (i64.const 7544893295689332710)
+        (i64.const 3756817848686107752)
+        (i64.const -3842148324894509885)
+        (i64.const 1842568391963131513))
       (call 10
         (global.get 1)
         (i64.const -4992487955248509468)
@@ -7713,7 +7713,7 @@ TypedProgram {
                   (export (;0;) "extra" (func (type 4)))
                 )
               )
-              (import "starstream:contract/dynamic-utxo" (instance (;2;) (type 14)))
+              (import "starstream:abi/extra" (instance (;2;) (type 14)))
               (type (;15;)
                 (instance
                   (type (;0;) (func (param "value" s64)))
@@ -7769,7 +7769,7 @@ TypedProgram {
                   (type (;11;) (func (param "self" 1)))
                   (export (;4;) "[method]utxo.spawn" (func (type 11)))
                   (type (;12;) (func (param "self" 1)))
-                  (export (;5;) "[method]utxo.extra" (func (type 12)))
+                  (export (;5;) "[method]utxo.extra-extra" (external-id "starstream:abi/extra#extra") (func (type 12)))
                   (type (;13;) (record (field "yield" s32) (field "count" s64) (field "yield1" s32) (field "yield1-v1" s32) (field "yield2" s32) (field "yield2-v1" s32) (field "yield3" s32) (field "yield3-v1" s32) (field "yield4" s32) (field "yield4-v1" s32) (field "yield5" s32) (field "yield5-v1" s32)))
                   (export (;14;) "storage" (type (eq 13)))
                   (type (;15;) (func (param "self" 1) (result 14)))
@@ -7807,7 +7807,7 @@ package root:component;
 world root {
   import starstream:std/builtin;
   import starstream:std/utxo-context;
-  import starstream:contract/dynamic-utxo;
+  import starstream:abi/extra;
   import starstream:events/observations;
   import starstream:self/counter;
   use starstream:std/builtin.{utxo as s-utxo, token as s-token};
@@ -7835,7 +7835,8 @@ world root {
       other: static func(utxo-context: s-utxo-context) -> utxo;
       add: func(x: s64) -> s64;
       spawn: func();
-      extra: func();
+      @external-id("starstream:abi/extra\u{23}extra")
+      extra-extra: func();
     }
 
     record storage {
@@ -7890,8 +7891,8 @@ package starstream:std {
 }
 
 
-package starstream:contract {
-  interface dynamic-utxo {
+package starstream:abi {
+  interface extra {
     use starstream:std/builtin.{utxo as s-utxo};
 
     extra: func(self: borrow<s-utxo>);
@@ -7979,10 +7980,10 @@ outputs: [
         UtxoCtx {
             methods: [
                 (
-                    7802059248105938632,
-                    10982337533174028424,
-                    10515840903691555002,
-                    10843683647952059197,
+                    7544893295689332710,
+                    3756817848686107752,
+                    14604595748815041731,
+                    1842568391963131513,
                 ),
                 (
                     13454256118461042148,

@@ -476,15 +476,6 @@ impl EnumVariantType {
     }
 }
 
-impl TypedAbiMethodDecl {
-    /// Get the stable hashable identity of this method type.
-    #[must_use]
-    pub fn identity(&self) -> &str {
-        // TODO: specify hashing for types and include real type signature here
-        self.name.as_str()
-    }
-}
-
 // ----------------------------------------------------------------------------
 // Helper types not required by `Type` itself.
 

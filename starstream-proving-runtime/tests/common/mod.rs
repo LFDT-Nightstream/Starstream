@@ -578,7 +578,7 @@ pub fn storage_counter_statement(
             utxo: 0,
             // yield, count, saved context, saved initial argument, saved resource.
             storage: flat_value_root(&[I32, I64, I32, I64, I32], &[1, 68, 1, 55, 2]),
-            methods: vec![method_hash_from_name("add")],
+            methods: vec![method_hash_from_name("starstream:abi/counter#add")],
         }],
     }
 }

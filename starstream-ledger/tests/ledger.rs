@@ -779,13 +779,13 @@ async fn http() {
     assert_eq!(body, include_str!("../wit/ledger.wit"));
 
     let rx = client
-        .call_utxo_method(&TransactionInput::new(setup, 1), "get-chips", &[])
+        .call_utxo_method(&TransactionInput::new(setup, 1), "score-get-chips", &[])
         .await
         .expect("unspent output must remain callable");
     assert_eq!(rx, [42].as_slice());
 
     let rx = client
-        .call_utxo_method(&TransactionInput::new(tx_digest, 0), "get-chips", &[])
+        .call_utxo_method(&TransactionInput::new(tx_digest, 0), "score-get-chips", &[])
         .await
         .expect("transaction output must be callable");
     assert_eq!(rx, [42].as_slice());
@@ -974,7 +974,7 @@ script fn create() {
 
     let input = TransactionInput::new(digest, 0);
     let err = client
-        .call_utxo_method(&input, "spin", &[])
+        .call_utxo_method(&input, "spin-spin", &[])
         .await
         .expect_err("non-terminating method must run out of fuel");
     assert_eq!(
@@ -983,7 +983,7 @@ script fn create() {
     );
 
     let err = client
-        .call_utxo_method(&input, "fail", &[])
+        .call_utxo_method(&input, "spin-fail", &[])
         .await
         .expect_err("`error` must trap");
     assert_eq!(
@@ -992,7 +992,7 @@ script fn create() {
     );
 
     let err = client
-        .call_utxo_method(&input, "guarded", &[])
+        .call_utxo_method(&input, "spin-guarded", &[])
         .await
         .expect_err("guarded method must trap outside of a coordination script");
     let err = err.root_cause().to_string();
@@ -1002,7 +1002,7 @@ script fn create() {
     );
 
     let rx = client
-        .call_utxo_method(&input, "get", &[])
+        .call_utxo_method(&input, "spin-get", &[])
         .await
         .expect("ledger must keep serving after a trap");
     assert_eq!(rx, [0].as_slice());

@@ -299,6 +299,12 @@ pub enum TypeErrorKind {
         binding_name: String,
         across_yield: bool,
     },
+    /// A method call on a concrete UTXO handle matches methods from multiple ABIs.
+    AmbiguousUtxoMethod {
+        utxo_name: String,
+        method_name: String,
+        abi_names: Vec<String>,
+    },
     ImportWasm {
         path: PathBuf,
         inner: ImportWasmError,
@@ -377,6 +383,7 @@ impl TypeErrorKind {
             TypeErrorKind::DuplicateParameter { .. } => error_code!(E0068),
             TypeErrorKind::EffectHandlerCapture { .. } => error_code!(E0069),
             TypeErrorKind::StorageHandle { .. } => error_code!(E0070),
+            TypeErrorKind::AmbiguousUtxoMethod { .. } => error_code!(E0071),
         }
     }
 }
@@ -867,6 +874,21 @@ impl fmt::Display for TypeErrorKind {
                         "{owner_kind} `{owner_name}` storage cannot hold a handle, but field `{binding_name}` holds one"
                     )
                 }
+            }
+            TypeErrorKind::AmbiguousUtxoMethod {
+                utxo_name,
+                method_name,
+                abi_names,
+            } => {
+                let abis = abi_names
+                    .iter()
+                    .map(|name| format!("`{name}`"))
+                    .collect::<Vec<_>>()
+                    .join(", ");
+                write!(
+                    f,
+                    "method `{method_name}` on UTXO `{utxo_name}` is ambiguous across ABIs {abis}"
+                )
             }
             TypeErrorKind::ImportWasm { path, .. } => {
                 write!(f, "error importing {path:?}")

@@ -235,20 +235,25 @@ world root {
 
 ### ABI methods
 
-To call methods on a Utxo without knowing its concrete type, import the methods
-from `starstream:contract/dynamic-utxo`:
+To call ABI methods on a Utxo without knowing its concrete type, import the
+methods from `starstream:abi/<abi-name>`:
 
 ```wit
-interface starstream:contract/dynamic-utxo {
+interface starstream:abi/my-abi {
     use starstream:std/builtin.utxo;
 
     my-method: func(this: borrow<utxo>, parameter: s32);
 }
 
 world root {
-    import starstream:contract/dynamic-utxo;
+    import starstream:abi/my-abi;
 }
 ```
+
+On the implementing Utxo interface, each ABI method is exported as
+`[method]utxo.<abi-name>-<method-name>` with
+`@external-id("starstream:abi/<abi-name>#<method-name>")`, and registered via
+`implements-method` using the SHA-256 of `starstream:abi/<abi-name>#<method-name>`.
 
 ### ABI casting
 

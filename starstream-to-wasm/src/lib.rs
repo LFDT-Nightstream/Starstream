@@ -111,6 +111,10 @@ pub struct CompileError {
     /// The module whose source `span` points into. Always `Some` from
     /// [`compile_contract`]; `None` from [`compile`], which has no graph.
     pub module: Option<starstream_compiler::ModuleId>,
+    /// Optional secondary label (e.g. first declaration in a WIT name collision).
+    pub secondary: Option<(Span, Option<starstream_compiler::ModuleId>, String)>,
+    /// Optional help text explaining how to resolve the error.
+    pub help: Option<String>,
 }
 
 /// Compile a Starstream program to a Wasm module with default options.
@@ -190,6 +194,11 @@ impl CompileOptions {
         // Errors raised outside any one module's definitions are attributed
         // to the entry.
         compiler.module = Some(entry);
+        for module in &graph.modules {
+            compiler
+                .module_paths
+                .insert(module.id, module.abs_path.display().to_string());
+        }
         let mut definitions = Vec::new();
         for &module_id in &graph.topo_order {
             if reachable.contains(&module_id) {
@@ -216,9 +225,25 @@ impl CompileOptions {
 
 impl Diagnostic for CompileError {
     fn labels(&self) -> Option<Box<dyn Iterator<Item = miette::LabeledSpan> + '_>> {
-        Some(Box::new(std::iter::once(
-            LabeledSpan::new_primary_with_span(Some(self.message.clone()), self.span.into_range()),
-        )))
+        let mut labels = vec![LabeledSpan::new_primary_with_span(
+            Some(self.message.clone()),
+            self.span.into_range(),
+        )];
+        if let Some((sec_span, sec_module, sec_msg)) = &self.secondary
+            && *sec_module == self.module
+        {
+            labels.push(LabeledSpan::new_with_span(
+                Some(sec_msg.clone()),
+                sec_span.into_range(),
+            ));
+        }
+        Some(Box::new(labels.into_iter()))
+    }
+
+    fn help<'a>(&'a self) -> Option<Box<dyn std::fmt::Display + 'a>> {
+        self.help
+            .as_deref()
+            .map(|h| Box::new(h) as Box<dyn std::fmt::Display + 'a>)
     }
 }
 
@@ -259,6 +284,8 @@ struct Compiler {
     errors: Vec<CompileError>,
     /// The module currently being visited, recorded on each [`CompileError`].
     module: Option<starstream_compiler::ModuleId>,
+    /// Display paths of modules in the graph, for cross-module collision diagnostics.
+    module_paths: HashMap<ModuleId, String>,
     mermaid: Vec<(String, String)>,
 
     // Debug info.
@@ -498,9 +525,475 @@ impl Compiler {
             message: message.into(),
             span,
             module: self.module,
+            secondary: None,
+            help: None,
         });
         self.fatal = true;
         ErrorToken
+    }
+
+    fn push_collision_error(
+        &mut self,
+        context: &str,
+        wit_name: &str,
+        source_name: &str,
+        span: Span,
+        first_wit_name: &str,
+        first_source: &str,
+        first_span: Span,
+        first_module: Option<ModuleId>,
+    ) {
+        let message = if first_source == source_name {
+            format!("duplicate WIT {context} `{wit_name}` (from `{source_name}`)")
+        } else if first_wit_name == wit_name {
+            format!(
+                "WIT {context} collision: `{source_name}` and `{first_source}` both normalize to `{wit_name}`"
+            )
+        } else {
+            format!(
+                "WIT {context} collision: `{source_name}` (`{wit_name}`) conflicts with `{first_source}` (`{first_wit_name}`) under Component Model naming rules"
+            )
+        };
+        let other_location = if first_module != self.module {
+            match first_module.and_then(|id| self.module_paths.get(&id)) {
+                Some(path) => format!("first declared as `{first_source}` in `{path}`; "),
+                None => format!("first declared as `{first_source}` in another module; "),
+            }
+        } else {
+            String::new()
+        };
+        let help = format!(
+            "{other_location}WIT normalizes identifiers to kebab-case and ignores case and hyphens when comparing names; rename one of the declarations so their canonical names are distinct"
+        );
+        self.errors.push(CompileError {
+            message,
+            span,
+            module: self.module,
+            secondary: Some((
+                first_span,
+                first_module,
+                format!("first declared as `{first_source}` here"),
+            )),
+            help: Some(help),
+        });
+        self.fatal = true;
+    }
+
+    /// Component Model canonical comparison key: ignores hyphens and ASCII case.
+    fn wit_canonical_key(wit_name: &str) -> String {
+        wit_name
+            .chars()
+            .filter(|&c| c != '-')
+            .map(|c| c.to_ascii_lowercase())
+            .collect()
+    }
+
+    /// D21 Class 1: Detect WIT name collisions up front across all exported
+    /// interfaces, scripts, UTXOs, tokens, fields, variants, parameters,
+    /// storage fields, and ABI/UTXO/token members so users receive clear
+    /// source-attributed diagnostics instead of opaque component validation errors.
+    fn check_wit_name_collisions(
+        &mut self,
+        definitions: &[(Option<starstream_compiler::ModuleId>, &TypedDefinition)],
+    ) {
+        // Maps Component Model canonical key -> (wit_name, source_name, span, module).
+        type SeenMap = HashMap<String, (String, String, Span, Option<ModuleId>)>;
+
+        fn record(
+            compiler: &mut Compiler,
+            seen: &mut SeenMap,
+            context: &str,
+            wit_name: String,
+            source_name: &str,
+            span: Span,
+            module: Option<ModuleId>,
+        ) {
+            let key = Compiler::wit_canonical_key(&wit_name);
+            if let Some((first_wit_name, first_source, first_span, first_module)) = seen.get(&key) {
+                compiler.module = module;
+                compiler.push_collision_error(
+                    context,
+                    &wit_name,
+                    source_name,
+                    span,
+                    first_wit_name,
+                    first_source,
+                    *first_span,
+                    *first_module,
+                );
+            } else {
+                seen.insert(key, (wit_name, source_name.to_owned(), span, module));
+            }
+        }
+
+        fn check_params(
+            compiler: &mut Compiler,
+            params: &[TypedFunctionParam],
+            reserved: &[&str],
+            module: Option<ModuleId>,
+        ) {
+            let mut seen = SeenMap::new();
+            for param in params {
+                let kebab = to_kebab_case(param.name.as_str());
+                let canonical = Compiler::wit_canonical_key(&kebab);
+                if let Some(&reserved_name) = reserved
+                    .iter()
+                    .find(|&&r| Compiler::wit_canonical_key(r) == canonical)
+                {
+                    compiler.module = module;
+                    compiler.errors.push(CompileError {
+                        message: format!(
+                            "parameter `{}` normalizes to reserved WIT parameter name `{reserved_name}`",
+                            param.name
+                        ),
+                        span: param.name.span(),
+                        module,
+                        secondary: None,
+                        help: Some(format!(
+                            "rename parameter `{}` so it does not collide with the implicit `{reserved_name}` WIT parameter",
+                            param.name
+                        )),
+                    });
+                    compiler.fatal = true;
+                    continue;
+                }
+                record(
+                    compiler,
+                    &mut seen,
+                    "parameter name",
+                    kebab,
+                    param.name.as_str(),
+                    param.name.span(),
+                    module,
+                );
+            }
+        }
+
+        // Root world exports: scripts, UTXOs, and tokens share the root export
+        // namespace. Structs and enums are renamed automatically by TypeBuilder
+        // (`foo-bar-v1`) and do not conflict with functions or interfaces.
+        let mut world_exports = SeenMap::new();
+        // Per-ABI-interface member maps (keyed by canonical ABI interface name)
+        // so separate ABI blocks with the same canonical name may coexist as
+        // long as their members do not collide.
+        let mut abi_events: HashMap<String, SeenMap> = HashMap::new();
+        let mut abi_effects: HashMap<String, SeenMap> = HashMap::new();
+        let mut abi_methods: HashMap<String, SeenMap> = HashMap::new();
+        // Track distinct kebab-case ABI interface names per package so that
+        // e.g. `FooBar` (`foo-bar`) vs `Foobar` (`foobar`) is caught when both
+        // emit world imports in the same package, while `FooBar` and `Foo_Bar`
+        // (both `foo-bar`) merge into a single interface.
+        let mut abi_event_ifaces = SeenMap::new();
+        let mut abi_effect_ifaces = SeenMap::new();
+        let mut abi_method_ifaces = SeenMap::new();
+
+        for &(module, definition) in definitions {
+            match definition {
+                TypedDefinition::Function(func) => {
+                    if func.export == Some(FunctionExport::Script) {
+                        record(
+                            self,
+                            &mut world_exports,
+                            "export name",
+                            to_kebab_case(func.name.as_str()),
+                            func.name.as_str(),
+                            func.name.span(),
+                            module,
+                        );
+                        check_params(self, &func.ty.params, &[], module);
+                    }
+                }
+                TypedDefinition::Struct(struct_) => {
+                    let mut fields = SeenMap::new();
+                    for field in &struct_.ty.fields {
+                        record(
+                            self,
+                            &mut fields,
+                            "struct field name",
+                            to_kebab_case(field.name.as_str()),
+                            field.name.as_str(),
+                            field.name.span(),
+                            module,
+                        );
+                    }
+                }
+                TypedDefinition::Enum(enum_) => {
+                    let mut variants = SeenMap::new();
+                    for variant in &enum_.ty.variants {
+                        record(
+                            self,
+                            &mut variants,
+                            "enum variant name",
+                            to_kebab_case(variant.name.as_str()),
+                            variant.name.as_str(),
+                            variant.name.span(),
+                            module,
+                        );
+                        if let EnumVariantKind::Struct(fields) = &variant.kind {
+                            let mut field_seen = SeenMap::new();
+                            for field in fields {
+                                record(
+                                    self,
+                                    &mut field_seen,
+                                    "enum variant field name",
+                                    to_kebab_case(field.name.as_str()),
+                                    field.name.as_str(),
+                                    field.name.span(),
+                                    module,
+                                );
+                            }
+                        }
+                    }
+                }
+                TypedDefinition::Abi(abi) => {
+                    let abi_kebab = to_kebab_case(abi.ty.name.as_str());
+                    let abi_key = Self::wit_canonical_key(&abi_kebab);
+                    let mut checked_event_iface = false;
+                    let mut checked_effect_iface = false;
+                    let mut checked_method_iface = false;
+                    for part in &abi.functions {
+                        let (seen_ifaces, checked_iface, seen_by_abi, context, reserved): (
+                            &mut SeenMap,
+                            &mut bool,
+                            &mut HashMap<String, SeenMap>,
+                            &str,
+                            &[&str],
+                        ) = match part.ty.kind {
+                            FunctionKind::Emit => (
+                                &mut abi_event_ifaces,
+                                &mut checked_event_iface,
+                                &mut abi_events,
+                                "event name",
+                                &[],
+                            ),
+                            FunctionKind::Raise => (
+                                &mut abi_effect_ifaces,
+                                &mut checked_effect_iface,
+                                &mut abi_effects,
+                                "effect name",
+                                &["frame-id"],
+                            ),
+                            FunctionKind::Normal => (
+                                &mut abi_method_ifaces,
+                                &mut checked_method_iface,
+                                &mut abi_methods,
+                                "ABI method name",
+                                &["self"],
+                            ),
+                            FunctionKind::Runtime => continue,
+                        };
+                        if !*checked_iface {
+                            *checked_iface = true;
+                            if let Some((prev_wit_name, ..)) = seen_ifaces.get(&abi_key) {
+                                if prev_wit_name != &abi_kebab {
+                                    record(
+                                        self,
+                                        seen_ifaces,
+                                        "ABI interface name",
+                                        abi_kebab.clone(),
+                                        abi.ty.name.as_str(),
+                                        abi.ty.name.span(),
+                                        module,
+                                    );
+                                }
+                            } else {
+                                seen_ifaces.insert(
+                                    abi_key.clone(),
+                                    (
+                                        abi_kebab.clone(),
+                                        abi.ty.name.as_str().to_owned(),
+                                        abi.ty.name.span(),
+                                        module,
+                                    ),
+                                );
+                            }
+                        }
+                        let seen = seen_by_abi.entry(abi_key.clone()).or_default();
+                        record(
+                            self,
+                            seen,
+                            context,
+                            to_kebab_case(part.name.as_str()),
+                            part.name.as_str(),
+                            part.name.span(),
+                            module,
+                        );
+                        check_params(self, &part.ty.params, reserved, module);
+                    }
+                }
+                TypedDefinition::Utxo(utxo) => {
+                    record(
+                        self,
+                        &mut world_exports,
+                        "export name",
+                        to_kebab_case(utxo.name.as_str()),
+                        utxo.name.as_str(),
+                        utxo.name.span(),
+                        module,
+                    );
+                    // `[static]utxo.x` and `[method]utxo.x` share the same WIT
+                    // resource member namespace and conflict if identical.
+                    let mut members = SeenMap::new();
+                    let mut storage = SeenMap::new();
+                    for part in &utxo.parts {
+                        match part {
+                            TypedUtxoPart::Storage(vars) => {
+                                for var in vars {
+                                    let kebab = to_kebab_case(var.name.as_str());
+                                    if Self::wit_canonical_key(&kebab) == "yield" {
+                                        self.module = module;
+                                        self.errors.push(CompileError {
+                                            message: format!(
+                                                "storage field `{}` normalizes to reserved WIT storage field name `yield`",
+                                                var.name
+                                            ),
+                                            span: var.name.span(),
+                                            module,
+                                            secondary: None,
+                                            help: Some(
+                                                "rename this storage field so it does not collide with the internal `yield` state field"
+                                                    .to_owned(),
+                                            ),
+                                        });
+                                        self.fatal = true;
+                                        continue;
+                                    }
+                                    record(
+                                        self,
+                                        &mut storage,
+                                        "UTXO storage field name",
+                                        kebab,
+                                        var.name.as_str(),
+                                        var.name.span(),
+                                        module,
+                                    );
+                                }
+                            }
+                            TypedUtxoPart::Function(func) => {
+                                if func.export == Some(FunctionExport::UtxoMain) {
+                                    record(
+                                        self,
+                                        &mut members,
+                                        "UTXO member name",
+                                        to_kebab_case(func.name.as_str()),
+                                        func.name.as_str(),
+                                        func.name.span(),
+                                        module,
+                                    );
+                                    check_params(self, &func.ty.params, &["utxo-context"], module);
+                                } else if func.export == Some(FunctionExport::UtxoPublic) {
+                                    record(
+                                        self,
+                                        &mut members,
+                                        "UTXO member name",
+                                        to_kebab_case(func.name.as_str()),
+                                        func.name.as_str(),
+                                        func.name.span(),
+                                        module,
+                                    );
+                                    check_params(self, &func.ty.params, &["self"], module);
+                                }
+                            }
+                            TypedUtxoPart::AbiImpl { abi, parts, .. } => {
+                                let abi_kebab = to_kebab_case(abi.name.as_str());
+                                for func in parts {
+                                    let wit_name = format!(
+                                        "{abi_kebab}-{}",
+                                        to_kebab_case(func.name.as_str())
+                                    );
+                                    let source_name = format!("{}::{}", abi.name, func.name);
+                                    record(
+                                        self,
+                                        &mut members,
+                                        "UTXO member name",
+                                        wit_name,
+                                        &source_name,
+                                        func.name.span(),
+                                        module,
+                                    );
+                                    check_params(self, &func.ty.params, &["self"], module);
+                                }
+                            }
+                        }
+                    }
+                }
+                TypedDefinition::Token(token) => {
+                    record(
+                        self,
+                        &mut world_exports,
+                        "export name",
+                        to_kebab_case(token.name.as_str()),
+                        token.name.as_str(),
+                        token.name.span(),
+                        module,
+                    );
+                    // `mint fn`, `burn fn`, and `impl Token` methods all share
+                    // the token resource member namespace.
+                    let mut members = SeenMap::new();
+                    let mut storage = SeenMap::new();
+                    for part in &token.parts {
+                        match part {
+                            TypedTokenPart::Storage(vars) => {
+                                for var in vars {
+                                    record(
+                                        self,
+                                        &mut storage,
+                                        "token storage field name",
+                                        to_kebab_case(var.name.as_str()),
+                                        var.name.as_str(),
+                                        var.name.span(),
+                                        module,
+                                    );
+                                }
+                            }
+                            TypedTokenPart::Function(func) => {
+                                if func.export == Some(FunctionExport::TokenMint) {
+                                    record(
+                                        self,
+                                        &mut members,
+                                        "token member name",
+                                        to_kebab_case(func.name.as_str()),
+                                        func.name.as_str(),
+                                        func.name.span(),
+                                        module,
+                                    );
+                                    check_params(self, &func.ty.params, &[], module);
+                                } else if func.export == Some(FunctionExport::TokenBurn) {
+                                    record(
+                                        self,
+                                        &mut members,
+                                        "token member name",
+                                        to_kebab_case(func.name.as_str()),
+                                        func.name.as_str(),
+                                        func.name.span(),
+                                        module,
+                                    );
+                                    // Imported `burn fn` uses `self`; exported `burn fn` uses `this`.
+                                    check_params(self, &func.ty.params, &["self", "this"], module);
+                                }
+                            }
+                            TypedTokenPart::AbiImpl { parts, .. } => {
+                                for func in parts {
+                                    record(
+                                        self,
+                                        &mut members,
+                                        "token member name",
+                                        to_kebab_case(func.name.as_str()),
+                                        func.name.as_str(),
+                                        func.name.span(),
+                                        module,
+                                    );
+                                    check_params(self, &func.ty.params, &["self"], module);
+                                }
+                            }
+                        }
+                    }
+                }
+                TypedDefinition::Contract
+                | TypedDefinition::Import(_)
+                | TypedDefinition::Test(_) => {}
+            }
+        }
     }
 
     fn generate_storage_exports(
@@ -1310,6 +1803,12 @@ impl Compiler {
         &mut self,
         definitions: &[(Option<starstream_compiler::ModuleId>, &TypedDefinition)],
     ) {
+        // Validate WIT kebab-case names before emitting any Wasm/component sections.
+        self.check_wit_name_collisions(definitions);
+        if self.fatal {
+            return;
+        }
+
         // Core Wasm requires that all imported functions must precede all
         // defined functions, so import everything first.
 
@@ -1939,10 +2438,13 @@ impl Compiler {
                             &self.star_to_component_signature(None, &function.ty.params, &this_ty),
                         );
                     } else if function.export == Some(FunctionExport::UtxoPublic) {
+                        let wit_method_name = to_kebab_case(function.name.as_str());
                         self.import_resource_method(
                             &mut iface,
                             &import_interface_name,
                             resource_name,
+                            &wit_method_name,
+                            None,
                             &this_ty,
                             function,
                             function.id,
@@ -1956,6 +2458,7 @@ impl Compiler {
                 } => {
                     let always_on = utxo.ty.always_abis.iter().any(|a| a == abi);
                     if always_on {
+                        let abi_kebab = to_kebab_case(abi.name.as_str());
                         for function in parts {
                             let method_id = abi
                                 .methods
@@ -1963,10 +2466,15 @@ impl Compiler {
                                 .find(|method| method.name == function.name)
                                 .unwrap()
                                 .id;
+                            let method_kebab = to_kebab_case(function.name.as_str());
+                            let wit_method_name = format!("{abi_kebab}-{method_kebab}");
+                            let external_id = format!("starstream:abi/{abi_kebab}#{method_kebab}");
                             self.import_resource_method(
                                 &mut iface,
                                 &import_interface_name,
                                 resource_name,
+                                &wit_method_name,
+                                Some(&external_id),
                                 &this_ty,
                                 function,
                                 method_id,
@@ -1989,6 +2497,8 @@ impl Compiler {
         iface: &mut TypeBuilder<InstanceType>,
         import_interface_name: &str,
         resource_name: &str,
+        wit_method_name: &str,
+        external_id: Option<&str>,
         this_ty: &Type,
         function: &TypedFunctionDef,
         method_id: NameId,
@@ -2002,10 +2512,7 @@ impl Compiler {
         let mut results = Vec::with_capacity(1);
         _ = self.star_to_core_types(function.name.span(), &mut results, &function.ty.result);
 
-        let wit_name = format!(
-            "[method]{resource_name}.{}",
-            to_kebab_case(function.name.as_str())
-        );
+        let wit_name = format!("[method]{resource_name}.{wit_method_name}");
         let idx = self.import_function(
             import_interface_name,
             &wit_name,
@@ -2015,8 +2522,14 @@ impl Compiler {
             .insert((this_ty.clone(), method_id), idx);
 
         // Component import.
+        let extern_name = ComponentExternName {
+            name: wit_name.as_str().into(),
+            implements: None,
+            version_suffix: None,
+            external_id: external_id.map(From::from),
+        };
         iface.export_fn(
-            &wit_name,
+            extern_name,
             &self.star_to_component_signature(
                 Some(this_ty),
                 &function.ty.params,
@@ -2111,9 +2624,12 @@ impl Compiler {
                             iface.export_fn(&wit_name, &sig);
                         }
                     } else if function.export == Some(FunctionExport::UtxoPublic) {
+                        let wit_method_name = to_kebab_case(function.name.as_str());
                         self.export_utxo_method(
                             &mut iface,
                             &export_interface_name,
+                            &wit_method_name,
+                            None,
                             &this_ty,
                             function,
                             &(&() as &dyn Locals, &utxo_storage),
@@ -2130,14 +2646,20 @@ impl Compiler {
                 }
                 TypedUtxoPart::AbiImpl {
                     span: _,
-                    abi: _,
+                    abi,
                     parts,
                 } => {
                     // TODO: generate cast functions
+                    let abi_kebab = to_kebab_case(abi.name.as_str());
                     for function in parts {
+                        let method_kebab = to_kebab_case(function.name.as_str());
+                        let wit_method_name = format!("{abi_kebab}-{method_kebab}");
+                        let external_id = format!("starstream:abi/{abi_kebab}#{method_kebab}");
                         self.export_utxo_method(
                             &mut iface,
                             &export_interface_name,
+                            &wit_method_name,
+                            Some(&external_id),
                             &this_ty,
                             function,
                             &(&() as &dyn Locals, &utxo_storage),
@@ -2177,6 +2699,8 @@ impl Compiler {
         &mut self,
         iface: &mut TypeBuilder<InstanceType>,
         export_interface_name: &str,
+        wit_method_name: &str,
+        external_id: Option<&str>,
         this_ty: &Type,
         function: &TypedFunctionDef,
         locals: &dyn Locals,
@@ -2188,7 +2712,7 @@ impl Compiler {
             &function.ty.params,
             &function.ty.result,
         );
-        let wit_name = format!("[method]utxo.{}", to_kebab_case(function.name.as_str()));
+        let wit_name = format!("[method]utxo.{wit_method_name}");
         if let Some(func_idx) = self.make_component_export_wrapper_fn(
             function.name.span,
             &sig,
@@ -2197,7 +2721,13 @@ impl Compiler {
             Vec::new(),
         ) {
             self.export_core_fn(&format!("{export_interface_name}#{wit_name}"), func_idx);
-            iface.export_fn(&wit_name, &sig);
+            let extern_name = ComponentExternName {
+                name: wit_name.as_str().into(),
+                implements: None,
+                version_suffix: None,
+                external_id: external_id.map(From::from),
+            };
+            iface.export_fn(extern_name, &sig);
         }
     }
 
@@ -2354,10 +2884,13 @@ impl Compiler {
                             .find(|method| method.name == function.name)
                             .unwrap()
                             .id;
+                        let wit_method_name = to_kebab_case(function.name.as_str());
                         self.import_resource_method(
                             &mut iface,
                             &import_interface_name,
                             resource_name,
+                            &wit_method_name,
+                            None,
                             &this_ty,
                             function,
                             method_id,
@@ -4053,14 +4586,18 @@ impl Compiler {
 
                 // Advertise explicit ABI methods and public methods at every yield.
                 let public_methods = &self.current_resource.as_ref().unwrap().public_methods;
-                for method in abis
+                for (abi_name, method) in abis
                     .iter()
-                    .flat_map(|abi| &abi.methods)
-                    .chain(public_methods)
+                    .flat_map(|abi| {
+                        abi.methods
+                            .iter()
+                            .map(move |method| (Some(abi.name.as_str()), method))
+                    })
+                    .chain(public_methods.iter().map(|method| (None, method)))
                 {
                     func.instructions(bb)
                         .global_get(self.context_global.unwrap());
-                    self.push_method_identity(func, bb, method);
+                    self.push_method_identity(func, bb, abi_name, method);
                     func.instructions(bb)
                         .call(self.builtins.implements_method.unwrap());
                 }
@@ -4113,7 +4650,7 @@ impl Compiler {
         func.instructions(bb).i32_const(1);
         for method in &abi.methods {
             var.load(func.instructions(bb), 1);
-            self.push_method_identity(func, bb, method);
+            self.push_method_identity(func, bb, Some(abi.name.as_str()), method);
             func.instructions(bb)
                 .call(self.builtins.has_method.unwrap());
             func.instructions(bb).i32_and();
@@ -4124,9 +4661,18 @@ impl Compiler {
         &self,
         func: &mut StFunction,
         bb: &mut usize,
+        abi_name: Option<&str>,
         method: &TypedAbiMethodDecl,
     ) {
-        let digest = sha2::Sha256::digest(method.identity());
+        let identity = match abi_name {
+            Some(abi) => format!(
+                "starstream:abi/{}#{}",
+                to_kebab_case(abi),
+                to_kebab_case(method.name.as_str())
+            ),
+            None => to_kebab_case(method.name.as_str()),
+        };
+        let digest = sha2::Sha256::digest(identity);
         assert_eq!(digest.len(), 32);
         for chunk in digest.as_chunks::<8>().0 {
             func.instructions(bb).i64_const(i64::from_le_bytes(*chunk));
